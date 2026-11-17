@@ -106,8 +106,6 @@ export type BCloseButtonEmits = {
 export type BCarouselEmits = {
   slide: [value: BvCarouselEvent]
   slid: [value: BvCarouselEvent]
-  'prev-click': [value: MouseEvent]
-  'next-click': [value: MouseEvent]
 }
 
 export type BMenuItemEmits = {
