@@ -1,6 +1,6 @@
 <template>
   <div>
-    <BFormGroup
+    <BFormField
       v-slot="{ariaDescribedby}"
       label="Table Options"
       :label-cols="{lg: 2}"
@@ -62,9 +62,9 @@
           >No border collapse</BFormCheckbox
         >
       </div>
-    </BFormGroup>
+    </BFormField>
 
-    <BFormGroup
+    <BFormField
       label="Theme"
       label-for="table-style-theme"
       :label-cols="{lg: 2}"
@@ -79,9 +79,9 @@
           <option :value="null">-- None --</option>
         </template>
       </BFormSelect>
-    </BFormGroup>
+    </BFormField>
 
-    <BFormGroup
+    <BFormField
       label="Head Theme"
       label-for="head-style-theme"
       :label-cols="{lg: 2}"
@@ -96,9 +96,9 @@
           <option :value="null">-- None --</option>
         </template>
       </BFormSelect>
-    </BFormGroup>
+    </BFormField>
 
-    <BFormGroup
+    <BFormField
       label="Foot Theme"
       label-for="foot-style-theme"
       :label-cols="{lg: 2}"
@@ -113,7 +113,7 @@
           <option :value="null">-- None --</option>
         </template>
       </BFormSelect>
-    </BFormGroup>
+    </BFormField>
 
     <BTable
       :striped="striped"
