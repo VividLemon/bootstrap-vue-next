@@ -73,9 +73,9 @@
         </div>
       </BCol>
       <BCol>
-        <BAccordion flush free>
-          <BAccordionItem id="iddddd" title="Accordion Item #1" visible>
-            Accordion is also using collapse. Openned by visible prop
+        <BAccordion v-model="accordionOpen" flush free>
+          <BAccordionItem id="iddddd" title="Accordion Item #1">
+            Opened by the accordion v-model
           </BAccordionItem>
 
           <BAccordionItem v-model="collapseState" title="Openned with v-model">
@@ -107,6 +107,7 @@
 import {ref, useTemplateRef} from 'vue'
 import {useComponentToggle} from 'bootstrap-vue-next/composables/useComponentToggle'
 const collapseState = ref(true)
+const accordionOpen = ref<string | readonly string[] | undefined>(['iddddd'])
 const collapseRef = useTemplateRef('collapseRef')
 const innerToggle = useComponentToggle('collapse-1-inner')
 </script>
