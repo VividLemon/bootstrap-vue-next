@@ -6,8 +6,8 @@ Always reference these instructions first and fallback to search or bash command
 
 ### Required Setup
 
-- Install Node.js 20.x or 22.x (engine requires >=22.0.0 but 20.x works with warnings)
-- Install pnpm globally: `npm install -g pnpm@10.13.1` (ONLY pnpm is allowed as package manager) Use the version specified in the packageManager field of the package.json file
+- Install Node.js 24.x (engine requires >=24.0.0)
+- Install pnpm globally: `npm install -g pnpm@12` (ONLY pnpm is allowed as package manager) Use the version specified in the packageManager field of the package.json file
 - Clone repository and open the **root** directory (not subdirectories like packages/bootstrap-vue-next)
 
 ### Bootstrap, Build, and Test the Repository
@@ -219,7 +219,7 @@ templates/
 ## Package Manager Rules
 
 - **ONLY pnpm is allowed** - npm and yarn will cause errors
-- Use exact version `pnpm@10.13.1` for consistency
+- Use the exact pnpm version from the `packageManager` field of the root package.json for consistency
 - Always use `--frozen-lockfile` for reproducible installs
 - Use workspace filters: `--filter <package-name>` for targeted operations
 
