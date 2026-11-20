@@ -1,5 +1,5 @@
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import {afterEach, describe, expect, it} from 'vite-plus/test'
 import BMenuDivider from './BMenuDivider.vue'
 import BMenuHeader from './BMenuHeader.vue'
 import BMenuText from './BMenuText.vue'

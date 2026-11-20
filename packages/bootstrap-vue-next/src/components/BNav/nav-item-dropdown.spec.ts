@@ -1,5 +1,5 @@
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import {afterEach, describe, expect, it} from 'vite-plus/test'
 import {nextTick} from 'vue'
 import BNavItemDropdown from './BNavItemDropdown.vue'
 import BMenu from '../BMenu/BMenu.vue'

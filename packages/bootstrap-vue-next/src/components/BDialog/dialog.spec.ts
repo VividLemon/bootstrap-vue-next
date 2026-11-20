@@ -1,5 +1,5 @@
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vite-plus/test'
 import {h, nextTick} from 'vue'
 import BDialog from './BDialog.vue'
 import BDialogActions from './BDialogActions.vue'

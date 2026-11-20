@@ -1,4 +1,4 @@
-import {describe, expect, it, vi} from 'vitest'
+import {describe, expect, it, vi} from 'vite-plus/test'
 import {type Ref, ref, shallowReactive, shallowRef} from 'vue'
 import {buildController} from '.'
 import type {

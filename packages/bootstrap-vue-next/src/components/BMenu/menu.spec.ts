@@ -1,5 +1,5 @@
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it, vi} from 'vitest'
+import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
 import {defineComponent, h, inject, nextTick} from 'vue'
 import BMenu from './BMenu.vue'
 import BMenuItem from './BMenuItem.vue'

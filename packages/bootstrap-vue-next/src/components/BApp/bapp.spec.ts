@@ -1,5 +1,5 @@
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import {afterEach, describe, expect, it} from 'vite-plus/test'
 import {defineComponent, h, inject, type Ref} from 'vue'
 import BApp from './BApp.vue'
 import BAlert from '../BAlert/BAlert.vue'

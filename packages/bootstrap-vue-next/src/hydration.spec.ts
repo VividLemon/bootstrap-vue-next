@@ -1,4 +1,4 @@
-import {afterEach, describe, expect, it, vi} from 'vitest'
+import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
 import {type Component, createSSRApp, defineComponent, h, type VNode} from 'vue'
 import {renderToString, type SSRContext} from 'vue/server-renderer'
 import * as Components from './components'

@@ -1,5 +1,5 @@
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 import {createSSRApp, defineComponent, h, nextTick, ref} from 'vue'
 import {renderToString} from 'vue/server-renderer'
 import {useScrollspy} from './index'

@@ -1,5 +1,5 @@
 import {mount} from '@vue/test-utils'
-import {describe, expect, it, vi} from 'vitest'
+import {describe, expect, it, vi} from 'vite-plus/test'
 import {defineComponent, h, nextTick, ref, type SlotsType, type VNode} from 'vue'
 import {useHasSlot} from './useHasSlot'
 

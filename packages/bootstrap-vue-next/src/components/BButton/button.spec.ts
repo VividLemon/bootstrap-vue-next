@@ -1,5 +1,5 @@
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import {afterEach, describe, expect, it} from 'vite-plus/test'
 import {h} from 'vue'
 import BSpinner from '../BSpinner/BSpinner.vue'
 import BButton from './BButton.vue'

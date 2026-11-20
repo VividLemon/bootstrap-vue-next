@@ -1,4 +1,4 @@
-import {afterEach, describe, expect, it} from 'vitest'
+import {afterEach, describe, expect, it} from 'vite-plus/test'
 import {enableAutoUnmount, mount} from '@vue/test-utils'
 import {h} from 'vue'
 import BFormSelectBase from './BFormSelectBase.vue'

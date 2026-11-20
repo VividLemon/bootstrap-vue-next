@@ -15,7 +15,7 @@
             in, egestas eget quam. Morbi leo risus, porta ac consectetur ac, vestibulum at eros.
           </p>
           <BImg
-            src="https://picsum.photos/500/500/?image=54"
+            :src="imageSrc"
             fluid
             thumbnail
           />
@@ -35,4 +35,8 @@
 import {useComponentToggle} from 'bootstrap-vue-next/composables/useComponentToggle'
 
 const {props: offcanvasNoHeaderToggle} = useComponentToggle('offcanvas-no-header')
+
+// Kept out of the template: vue-tsc >=3.3.12 loses slot-scope variables after an inline URL
+// in a template attribute (https://github.com/vuejs/language-tools/issues/6240)
+const imageSrc = 'https://picsum.photos/500/500/?image=54'
 </script>

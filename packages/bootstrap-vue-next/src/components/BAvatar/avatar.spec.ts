@@ -1,5 +1,5 @@
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import {afterEach, describe, expect, it} from 'vite-plus/test'
 import BAvatar from './BAvatar.vue'
 import type {AvatarImgProps} from '../../types'
 import {h} from 'vue'
