@@ -8,19 +8,16 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-deploy:
+  # Build and deploy are separate jobs on purpose: when upload-pages-artifact and
+  # deploy-pages run in the same job, deploy-pages can list the run's artifacts
+  # before the just-finalized upload is visible and fail with
+  # 'No artifacts named "github-pages"' (actions/deploy-pages#451).
+  build:
     permissions:
       contents: read
-      pages: write
-      id-token: write
-
-    concurrency: ci-${{ github.ref }} # Recommended if you intend to make multiple deployments in quick succession.
+      pages: read # configure-pages reads the Pages site config
 
     runs-on: ubuntu-latest
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Early Exit If Not BVN release
@@ -28,17 +25,17 @@ jobs:
         run: exit 0
 
       - name: Clone Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Install Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24.x.x
 
       - name: Install PNPM
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         id: pnpm-install
 
       - name: Get PNPM Store Directory
@@ -48,7 +45,7 @@ jobs:
           echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
 
       - name: Setup PNPM Cache
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         with:
           path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
@@ -62,13 +59,28 @@ jobs:
         run: pnpm run build --filter docs
 
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./apps/docs/.vitepress/dist
 
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+
+    concurrency: ci-${{ github.ref }} # Recommended if you intend to make multiple deployments in quick succession.
+
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
