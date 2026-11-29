@@ -57,7 +57,7 @@ import type {
   OrchestratorArrayValue,
 } from '../../types'
 import ConditionalTeleport from '../ConditionalTeleport.vue'
-import OrchestratorItem from './OrchestratorItem'
+import OrchestratorItem from './OrchestratorItem.vue'
 import type {ValueInMapRecord} from '../../composables/orchestratorShared'
 
 const props = withDefaults(defineProps<BOrchestratorProps>(), {
