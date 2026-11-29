@@ -40,7 +40,7 @@ and domain parts.
 ## With a label
 
 Adornments are hidden from assistive technology, so give the input its own label. Inside a
-[`BFormGroup`](/docs/components/form-group) the label is linked to the input automatically.
+[`BFormField`](/docs/components/form-field) the label is linked to the input automatically.
 
 <<< DEMO ./demo/FormAdornLabel.vue#template{vue-html}
 
