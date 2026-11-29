@@ -13,3 +13,12 @@ export type AvatarVariant = 'subtle'
  * Bootstrap v6 avatar status indicators (`.avatar-status.status-{status}`)
  */
 export type AvatarStatus = 'online' | 'offline' | 'busy' | 'away'
+
+/**
+ * Props for the image in `BAvatar`'s `img` slot. Bind them with `v-bind="props"` on the `<img>`:
+ * the `.avatar-img` class, and the error listener that falls back to the default slot / `text`
+ */
+export interface AvatarImgProps {
+  class: string
+  onError: (event: Event) => void
+}

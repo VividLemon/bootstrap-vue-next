@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type {AvatarImgProps} from './AvatarTypes'
 import type {Placement} from './Alignment'
 import type {ValidationState} from './CommonTypes'
 import type {LiteralUnion} from './LiteralUnion'
@@ -175,8 +176,10 @@ export type BAccordionSlots = {
 }
 
 export type BAvatarSlots = {
-  /** Bind `props` on a custom image: `<img v-bind="props" src="...">` */
-  default?: (props: {props: {class: string}}) => any
+  /** The text: initials, an icon. Replaces `text`; the image (`img` slot or `src`) wins over it */
+  default?: (props: Record<string, never>) => any
+  /** A custom image. Bind `props` on it: `<img v-bind="props" src="...">`. Wins over `src` */
+  img?: (props: {props: AvatarImgProps}) => any
 }
 export type BAvatarGroupSlots = {
   default?: (props: Record<string, never>) => any

@@ -1,6 +1,7 @@
 import {enableAutoUnmount, mount} from '@vue/test-utils'
 import {afterEach, describe, expect, it} from 'vitest'
 import BAvatar from './BAvatar.vue'
+import type {AvatarImgProps} from '../../types'
 import {h} from 'vue'
 
 describe('avatar', () => {
@@ -63,23 +64,47 @@ describe('avatar', () => {
       expect(wrapper.text()).toBe('')
     })
 
-    it('default slot takes precedence over src and text', () => {
+    it('img slot wins over src, the default slot and text', () => {
       const wrapper = mount(BAvatar, {
         props: {src: '/a.png', text: 'BV'},
+        slots: {
+          img: ({props}: {props: AvatarImgProps}) => h('img', {...props, src: '/slot.png'}),
+          default: () => 'JD',
+        },
+      })
+      expect(wrapper.findAll('img')).toHaveLength(1)
+      expect(wrapper.get('img').attributes('src')).toBe('/slot.png')
+      expect(wrapper.get('img').classes()).toEqual(['avatar-img'])
+      expect(wrapper.text()).toBe('')
+    })
+
+    it('src wins over the default slot', () => {
+      const wrapper = mount(BAvatar, {props: {src: '/a.png'}, slots: {default: () => 'JD'}})
+      expect(wrapper.get('img').attributes('src')).toBe('/a.png')
+      expect(wrapper.text()).toBe('')
+    })
+
+    it('default slot wins over text', () => {
+      const wrapper = mount(BAvatar, {
+        props: {text: 'BV'},
         slots: {default: () => h('i', {class: 'icon'})},
       })
-      expect(wrapper.find('img').exists()).toBe(false)
       expect(wrapper.find('i.icon').exists()).toBe(true)
       expect(wrapper.text()).toBe('')
     })
 
-    it('default slot passes props with the avatar-img class for a custom image', () => {
+    it('an img slot image that fails falls back to the default slot and emits img-error', async () => {
       const wrapper = mount(BAvatar, {
+        props: {text: 'BV'},
         slots: {
-          default: ({props}: {props: {class: string}}) => h('img', {...props, src: '/a.png'}),
+          img: ({props}: {props: AvatarImgProps}) => h('img', {...props, src: '/bad.png'}),
+          default: () => 'JD',
         },
       })
-      expect(wrapper.get('img').classes()).toEqual(['avatar-img'])
+      await wrapper.get('img').trigger('error')
+      expect(wrapper.emitted('img-error')).toHaveLength(1)
+      expect(wrapper.find('img').exists()).toBe(false)
+      expect(wrapper.text()).toBe('JD')
     })
 
     it('falls back to text and emits img-error when the image fails', async () => {

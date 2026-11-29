@@ -85,11 +85,16 @@ export default {
       slots: {
         default: {
           description:
-            'Custom avatar content. Takes precedence over the `src` and `text` props. Bind `props` on a custom image (`<img v-bind="props" src="...">`) for the `.avatar-img` class',
+            'Text content such as an icon or SVG. Replaces `text`; the image (`img` slot or `src`) wins over it',
+        },
+        img: {
+          description:
+            'A custom image (`srcset`, `loading`, another image component). Wins over `src`. Bind `props` on it: `<img v-bind="props" src="...">`',
           scope: {
             props: {
-              type: '{class: string}',
-              description: 'Bind with `v-bind="props"` on a custom image',
+              type: 'AvatarImgProps',
+              description:
+                'Bind with `v-bind="props"` on the image: the `.avatar-img` class and the `onError` listener that falls back to the default slot / `text`',
             },
           },
         },

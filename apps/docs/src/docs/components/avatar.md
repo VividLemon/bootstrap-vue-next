@@ -15,8 +15,9 @@ vertically centered beside adjoining text and can be used inside other component
 
 ## Avatar content
 
-An avatar shows, in order of precedence: the default slot, the `src` image, the `text`, or nothing.
-There is no default icon.
+An avatar shows, in order of precedence: the `img` slot, the `src` image, the default slot, the
+`text`, or nothing. The image wins over the text, and a slot wins over its prop. There is no default
+icon.
 
 ### Image content
 
@@ -29,8 +30,14 @@ Set `alt` to describe the image (it defaults to `'avatar'`).
 
 - When using a module bundler and project relative image URLs, please refer to the
   [Image Support](/docs/reference/images) reference section for additional details
-- If the image fails to load, the avatar falls back to the `text` prop (or renders empty) and emits
-  the `img-error` event
+- If the image fails to load, the avatar falls back to the default slot or the `text` prop (or
+  renders empty) and emits the `img-error` event
+
+For attributes `src` doesn't cover (`srcset`, `loading`, or another image component), use the `img`
+slot. Bind its `props` on the image: they carry the `.avatar-img` class and the error listener, so a
+custom image falls back to the text the same way.
+
+<<< DEMO ./demo/AvatarImageSlot.vue#template{vue-html}
 
 ### Text content
 
@@ -41,8 +48,8 @@ and scales the font with the avatar size.
 
 ### Custom content
 
-Use the `default` slot for custom content such as an icon or SVG. The slot takes precedence over the
-`src` and `text` props.
+Use the default slot for text content `text` can't express, such as an icon, an SVG or markup. It
+replaces `text`; an image (the `img` slot or `src`) still wins over it.
 
 <<< DEMO ./demo/AvatarCustom.vue#template{vue-html}
 

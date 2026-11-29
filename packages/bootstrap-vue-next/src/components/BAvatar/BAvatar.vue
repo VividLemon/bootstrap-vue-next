@@ -1,15 +1,13 @@
 <template>
   <span class="avatar" :class="computedClasses" :style="computedStyle">
-    <slot :props="{class: 'avatar-img'}">
-      <img
-        v-if="!!localSrc"
-        class="avatar-img"
-        :src="localSrc"
-        :alt="props.alt"
-        @error="onImgError"
-      />
-      <template v-else-if="!!props.text">{{ props.text }}</template>
-    </slot>
+    <slot v-if="slots.img && !imgFailed" name="img" :props="imgProps" />
+    <img
+      v-else-if="!!props.src && !imgFailed"
+      v-bind="imgProps"
+      :src="props.src"
+      :alt="props.alt"
+    />
+    <slot v-else>{{ props.text }}</slot>
     <span
       v-if="props.status"
       class="avatar-status"
@@ -24,7 +22,7 @@
 import {avatarGroupInjectionKey} from '../../utils/keys'
 import {computed, inject, ref, type StyleValue, watch} from 'vue'
 import {useThemeClasses} from '../../composables/useThemeClasses'
-import type {BAvatarEmits, BAvatarProps, BAvatarSlots} from '../../types'
+import type {AvatarImgProps, BAvatarEmits, BAvatarProps, BAvatarSlots} from '../../types'
 import {useDefaults} from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<BAvatarProps>(), {
@@ -39,20 +37,30 @@ const _props = withDefaults(defineProps<BAvatarProps>(), {
 })
 const props = useDefaults(_props, 'BAvatar')
 const emit = defineEmits<BAvatarEmits>()
-defineSlots<BAvatarSlots>()
+const slots = defineSlots<BAvatarSlots>()
 
 const parentData = inject(avatarGroupInjectionKey, null)
 
 /** Default `--bs-avatar-stack-spacing` overlap in Bootstrap's CSS */
 const DEFAULT_OVERLAP = 0.3
 
-const localSrc = ref(props.src)
+// The image (`img` slot or `src`) failed to load: show the default slot / `text` instead. A new
+// `src` gets another try
+const imgFailed = ref(false)
 watch(
   () => props.src,
-  (value) => {
-    localSrc.value = value
+  () => {
+    imgFailed.value = false
   }
 )
+
+const onImgError = (e: Event) => {
+  imgFailed.value = true
+  emit('img-error', e)
+}
+
+// Bound on the `src` image, and passed to the `img` slot so a custom image falls back the same way
+const imgProps: AvatarImgProps = {class: 'avatar-img', onError: onImgError}
 
 const computedStatusLabel = computed(
   () =>
@@ -77,9 +85,4 @@ const computedStyle = computed<StyleValue>(() => {
     ? {'--bs-avatar-stack-spacing': `${-overlap}`}
     : undefined
 })
-
-const onImgError = (e: Readonly<Event>) => {
-  localSrc.value = undefined
-  emit('img-error', e)
-}
 </script>
