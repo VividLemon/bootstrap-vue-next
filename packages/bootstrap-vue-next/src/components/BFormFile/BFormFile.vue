@@ -138,7 +138,7 @@
 </template>
 
 <script setup lang="ts">
-import {useGroupDisabled} from '../../composables/useGroupDisabled'
+import {useGroupMerged} from '../../composables/useGroup'
 import {useDropZone, useFileDialog} from '@vueuse/core'
 import {computed, nextTick, onMounted, ref, type Ref, useAttrs, useTemplateRef, watch} from 'vue'
 import {useDefaults} from '../../composables/useDefaults'
@@ -179,7 +179,7 @@ const _props = withDefaults(defineProps<Omit<BFormFileProps, 'modelValue'>>(), {
   state: null,
 })
 const props = useDefaults(_props, 'BFormFile')
-const isDisabled = useGroupDisabled(() => props.disabled)
+const {disabled: isDisabled} = useGroupMerged(props)
 const slots = defineSlots<BFormFileSlots>()
 
 const emit = defineEmits<{

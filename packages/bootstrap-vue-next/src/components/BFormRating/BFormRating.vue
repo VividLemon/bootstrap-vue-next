@@ -75,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-import {useGroupDisabled} from '../../composables/useGroupDisabled'
+import {useGroupMerged} from '../../composables/useGroup'
 import {getThemeColor, resolvePartColor, toColorClasses} from '../../composables/useThemeClasses'
 import {computed, ref} from 'vue'
 import {useToNumber} from '@vueuse/core'
@@ -105,7 +105,7 @@ const _props = withDefaults(defineProps<Omit<BFormRatingProps, 'modelValue'>>(),
   color: undefined,
 })
 const props = useDefaults(_props, 'BFormRating')
-const isDisabled = useGroupDisabled(() => props.disabled)
+const {disabled: isDisabled} = useGroupMerged(props)
 const computedColor = computed(() => resolvePartColor(props.color, {}))
 defineSlots<BFormRatingSlots>()
 

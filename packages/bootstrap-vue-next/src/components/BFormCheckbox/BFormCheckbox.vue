@@ -35,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import {useGroupDisabled} from '../../composables/useGroupDisabled'
+import {useGroupMerged} from '../../composables/useGroup'
 import {useFocus} from '@vueuse/core'
 import {computed, inject, useAttrs, useTemplateRef} from 'vue'
 import {resolvePartColor} from '../../composables/useThemeClasses'
@@ -81,7 +81,7 @@ const _props = withDefaults(
   }
 )
 const props = useDefaults(_props, 'BFormCheckbox')
-const isDisabled = useGroupDisabled(() => props.disabled)
+const {disabled: isDisabled} = useGroupMerged(props)
 const slots = defineSlots<BFormCheckboxSlots>()
 const attrs = useAttrs()
 

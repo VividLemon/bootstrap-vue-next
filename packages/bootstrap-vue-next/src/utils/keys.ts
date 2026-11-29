@@ -260,13 +260,13 @@ export const orchestratorRegistryKey: InjectionKey<{
 }> = createBvnRegistryInjectionKey('orchestrator')
 
 /**
- * Provided by `BFormGroup`: whether the group is disabled (its own `disabled`, or a disabled group
- * around it). Form controls inside it read it through `useGroupDisabled`.
+ * Provided by `BFormGroup`: the options it passes to the form controls inside it (`disabled`,
+ * already merged with any group around it). Read through `useGroup` / `useGroupMerged`.
  *
  * @internal
  */
-export const formGroupDisabledKey: InjectionKey<Readonly<Ref<boolean>>> =
-  createBvnInjectionKey('formGroupDisabled')
+export const formGroupKey: InjectionKey<{readonly disabled: boolean}> =
+  createBvnInjectionKey('formGroup')
 
 export const formSelectKey: InjectionKey<{
   modelValue: Readonly<Ref<unknown>>

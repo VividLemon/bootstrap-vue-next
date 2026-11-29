@@ -90,15 +90,7 @@ export default {
           description: 'Invalid feedback. Overrides the `invalid-feedback` prop',
         },
         'label': {
-          description:
-            'Replaces the label. Bind `props` on your label element (`<label v-bind="props">`) to keep it linked to the control',
-          scope: {
-            props: {
-              type: 'FormFieldLabelProps',
-              description:
-                "The label's `id`, `for` the control, its classes (`form-label`, `visually-hidden`) and `label-attrs`",
-            },
-          },
+          description: 'Label content. Overrides the `label` prop',
         },
         'valid-feedback': {
           description: 'Valid feedback. Overrides the `valid-feedback` prop',

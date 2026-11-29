@@ -1,5 +1,5 @@
 import type {Numberish} from '../types/CommonTypes'
-import {useGroupDisabled} from './useGroupDisabled'
+import {useGroupMerged} from './useGroup'
 import {
   computed,
   nextTick,
@@ -30,7 +30,7 @@ export const useFormInput = (
   const debounceMaxWaitNumber = useToNumber(() => props.debounceMaxWait ?? Number.NaN)
 
   const computedState = computed(() => props.state ?? null)
-  const isDisabled = useGroupDisabled(() => props.disabled)
+  const {disabled: isDisabled} = useGroupMerged(props)
   const {ariaInvalid: computedAriaInvalid} = useAriaInvalid(() => props.ariaInvalid, computedState)
   const {stateClass} = useStateClass(computedState)
 

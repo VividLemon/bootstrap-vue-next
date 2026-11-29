@@ -30,14 +30,9 @@ that is labelled with `aria-labelledby` instead of `for`.
 
 ## Label
 
-Set the label text with the `label` prop. `label-visually-hidden` hides it visually while keeping it
-for screen readers, and `label-attrs` adds attributes to it (its `class` merges with `form-label`).
-
-For richer content, the `label` slot replaces the label. It passes `props` (the label's `id`, `for`
-the control, its classes and `label-attrs`): bind them on your `<label>` and it stays linked to the
-control.
-
-<<< DEMO ./demo/FormFieldLabelSlot.vue#template{vue-html}
+Set the label with the `label` prop or the `label` slot. `label-visually-hidden` hides it visually
+while keeping it for screen readers, and `label-attrs` adds attributes to it (its `class` merges
+with `form-label`).
 
 ## Description
 

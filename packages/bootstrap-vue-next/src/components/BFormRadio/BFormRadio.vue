@@ -24,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import {useGroupDisabled} from '../../composables/useGroupDisabled'
+import {useGroupMerged} from '../../composables/useGroup'
 import {useFocus} from '@vueuse/core'
 import {computed, inject, useTemplateRef} from 'vue'
 import {resolvePartColor} from '../../composables/useThemeClasses'
@@ -61,7 +61,7 @@ const _props = withDefaults(defineProps<Omit<BFormRadioProps, 'modelValue'>>(), 
   value: true,
 })
 const props = useDefaults(_props, 'BFormRadio')
-const isDisabled = useGroupDisabled(() => props.disabled)
+const {disabled: isDisabled} = useGroupMerged(props)
 const slots = defineSlots<BFormRadioSlots>()
 
 const modelValue = defineModel<BFormRadioProps['modelValue']>({

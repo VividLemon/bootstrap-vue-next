@@ -71,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import {useGroupDisabled} from '../../composables/useGroupDisabled'
+import {useGroupMerged} from '../../composables/useGroup'
 import {computed, onUnmounted, useTemplateRef} from 'vue'
 import {
   CODE_DOWN,
@@ -119,7 +119,7 @@ const _props = withDefaults(defineProps<Omit<BFormSpinbuttonProps, 'modelValue'>
   wrap: false,
 })
 const props = useDefaults(_props, 'BFormSpinbutton')
-const isDisabled = useGroupDisabled(() => props.disabled)
+const {disabled: isDisabled} = useGroupMerged(props)
 const emit = defineEmits<BFormSpinbuttonEmits>()
 defineSlots<BFormSpinbuttonSlots>()
 

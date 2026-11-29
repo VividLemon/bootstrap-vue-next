@@ -7,7 +7,7 @@ import BFormInput from '../BFormInput/BFormInput.vue'
 import BFormRadio from '../BFormRadio/BFormRadio.vue'
 import BFormCheckbox from '../BFormCheckbox/BFormCheckbox.vue'
 import BFormSelect from '../BFormSelect/BFormSelect.vue'
-import type {FormFieldControlProps, FormFieldLabelProps} from '../../types'
+import type {FormFieldControlProps} from '../../types'
 
 type Scope = {props: FormFieldControlProps; labelId: string}
 
@@ -74,22 +74,12 @@ describe('form-field', () => {
       expect(label.text()).toBe('Name')
     })
 
-    it('replaces the label with the label slot, which binds props for the control', () => {
+    it('renders the label slot over the label prop', () => {
       const wrapper = mount(BFormField, {
-        props: {label: 'Prop', labelVisuallyHidden: true},
-        slots: {
-          label: ({props}: {props: FormFieldLabelProps}) =>
-            h('label', {...props, 'data-custom': ''}, 'Slot'),
-          default: ({props}: Scope) => h(BFormInput, {...props}),
-        },
+        props: {label: 'Prop'},
+        slots: {label: () => h('strong', 'Slot')},
       })
-      const labels = wrapper.findAll('label')
-      expect(labels).toHaveLength(1)
-      const label = labels[0]!
-      expect(label.text()).toBe('Slot')
-      expect(label.attributes('data-custom')).toBe('')
-      expect(label.classes()).toEqual(['form-label', 'visually-hidden'])
-      expect(label.attributes('for')).toBe(wrapper.get('input').attributes('id'))
+      expect(wrapper.get('label').text()).toBe('Slot')
     })
 
     it('adds visually-hidden with labelVisuallyHidden', () => {
