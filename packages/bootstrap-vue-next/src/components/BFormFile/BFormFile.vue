@@ -27,7 +27,7 @@
       <div
         class="b-form-file-control form-control"
         :class="computedClasses"
-        :aria-disabled="props.disabled"
+        :aria-disabled="isDisabled"
         @click="handleControlClick"
       >
         <!-- Custom browse button (now on LEFT to match Bootstrap v5) -->
@@ -37,7 +37,7 @@
           ref="browseButtonRef"
           type="button"
           class="b-form-file-button"
-          :disabled="props.disabled"
+          :disabled="isDisabled"
           :aria-label="props.ariaLabel"
           :aria-labelledby="props.ariaLabelledby"
           @click.stop="openFileDialog"
@@ -73,7 +73,7 @@
         :name="props.name"
         :form="props.form"
         :multiple="props.multiple || props.directory"
-        :disabled="props.disabled"
+        :disabled="isDisabled"
         :required="props.required"
         :accept="computedAccept || undefined"
         :capture="props.capture"
@@ -104,7 +104,7 @@
       :form="props.form"
       :name="props.name"
       :multiple="props.multiple || props.directory"
-      :disabled="props.disabled"
+      :disabled="isDisabled"
       :capture="props.capture"
       :accept="computedAccept || undefined"
       :required="props.required || undefined"
@@ -138,6 +138,7 @@
 </template>
 
 <script setup lang="ts">
+import {useGroupDisabled} from '../../composables/useGroupDisabled'
 import {useDropZone, useFileDialog} from '@vueuse/core'
 import {computed, nextTick, onMounted, ref, type Ref, useAttrs, useTemplateRef, watch} from 'vue'
 import {useDefaults} from '../../composables/useDefaults'
@@ -178,6 +179,7 @@ const _props = withDefaults(defineProps<Omit<BFormFileProps, 'modelValue'>>(), {
   state: null,
 })
 const props = useDefaults(_props, 'BFormFile')
+const isDisabled = useGroupDisabled(() => props.disabled)
 const slots = defineSlots<BFormFileSlots>()
 
 const emit = defineEmits<{
@@ -400,7 +402,7 @@ const handleFiles = (files: File[] | FileList, nativeEvent?: Event) => {
 
 // Open file dialog
 const openFileDialog = () => {
-  if (!props.disabled) {
+  if (!isDisabled.value) {
     open({
       accept: computedAccept.value,
       multiple: props.multiple || props.directory,
@@ -413,7 +415,7 @@ const openFileDialog = () => {
 const handleControlClick = () => {
   // Don't trigger if clicking the button itself (button has its own handler with .stop)
   // Don't trigger if disabled
-  if (!props.disabled) {
+  if (!isDisabled.value) {
     openFileDialog()
   }
 }

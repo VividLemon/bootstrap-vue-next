@@ -1,27 +1,21 @@
 <template>
   <!-- #region template -->
   <BFormGroup
-    label="Shipping method"
-    description="Choose your preferred shipping speed."
+    label="Shipping address"
+    description="We only ship within the country."
   >
-    <BFormRadio
-      v-model="method"
-      name="shipping"
-      value="standard"
-      >Standard</BFormRadio
+    <BFormField
+      v-slot="{props}"
+      label="Street"
     >
-    <BFormRadio
-      v-model="method"
-      name="shipping"
-      value="express"
-      >Express</BFormRadio
+      <BFormInput v-bind="props" />
+    </BFormField>
+    <BFormField
+      v-slot="{props}"
+      label="City"
     >
+      <BFormInput v-bind="props" />
+    </BFormField>
   </BFormGroup>
   <!-- #endregion template -->
 </template>
-
-<script setup lang="ts">
-import {ref} from 'vue'
-
-const method = ref('standard')
-</script>

@@ -13,7 +13,7 @@
         type="checkbox"
         :role="isSwitch ? 'switch' : undefined"
         :switch="isSwitch ? '' : undefined"
-        :disabled="props.disabled || parentData?.disabled.value"
+        :disabled="isDisabled || parentData?.disabled.value"
         :required="computedRequired || undefined"
         :name="props.name || parentData?.name.value"
         :form="props.form || parentData?.form.value"
@@ -35,6 +35,7 @@
 </template>
 
 <script setup lang="ts">
+import {useGroupDisabled} from '../../composables/useGroupDisabled'
 import {useFocus} from '@vueuse/core'
 import {computed, inject, useAttrs, useTemplateRef} from 'vue'
 import {resolvePartColor} from '../../composables/useThemeClasses'
@@ -80,6 +81,7 @@ const _props = withDefaults(
   }
 )
 const props = useDefaults(_props, 'BFormCheckbox')
+const isDisabled = useGroupDisabled(() => props.disabled)
 const slots = defineSlots<BFormCheckboxSlots>()
 const attrs = useAttrs()
 

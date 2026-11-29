@@ -7,7 +7,7 @@
       v-model="localValue"
       :class="inputClasses"
       type="radio"
-      :disabled="props.disabled || parentData?.disabled.value"
+      :disabled="isDisabled || parentData?.disabled.value"
       :required="computedRequired || undefined"
       :name="props.name || parentData?.name.value"
       :form="props.form || parentData?.form.value"
@@ -24,6 +24,7 @@
 </template>
 
 <script setup lang="ts">
+import {useGroupDisabled} from '../../composables/useGroupDisabled'
 import {useFocus} from '@vueuse/core'
 import {computed, inject, useTemplateRef} from 'vue'
 import {resolvePartColor} from '../../composables/useThemeClasses'
@@ -60,6 +61,7 @@ const _props = withDefaults(defineProps<Omit<BFormRadioProps, 'modelValue'>>(), 
   value: true,
 })
 const props = useDefaults(_props, 'BFormRadio')
+const isDisabled = useGroupDisabled(() => props.disabled)
 const slots = defineSlots<BFormRadioSlots>()
 
 const modelValue = defineModel<BFormRadioProps['modelValue']>({

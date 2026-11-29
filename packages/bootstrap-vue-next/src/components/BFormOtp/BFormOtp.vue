@@ -50,6 +50,7 @@
 </template>
 
 <script setup lang="ts">
+import {useGroupDisabled} from '../../composables/useGroupDisabled'
 import {computed, nextTick, onMounted, ref, useTemplateRef} from 'vue'
 import {useEventListener, useToNumber} from '@vueuse/core'
 import type {BFormOtpEmits, BFormOtpProps, OtpType} from '../../types'
@@ -120,7 +121,7 @@ const sanitize = (value: string) =>
 const computedValue = computed(() => sanitize(modelValue.value ?? ''))
 
 const computedState = computed(() => props.state ?? null)
-const isDisabled = computed(() => props.disabled ?? false)
+const isDisabled = useGroupDisabled(() => props.disabled)
 const {ariaInvalid: computedAriaInvalid} = useAriaInvalid(() => props.ariaInvalid, computedState)
 const {stateClass} = useStateClass(computedState)
 

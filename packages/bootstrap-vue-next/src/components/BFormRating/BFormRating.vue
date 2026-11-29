@@ -9,13 +9,13 @@
     :aria-valuemax="computedLength"
     :aria-valuenow="displayValue"
     :aria-valuetext="props.labelValueCurrent(displayValue, computedLength)"
-    :aria-disabled="props.disabled ? true : undefined"
+    :aria-disabled="isDisabled ? true : undefined"
     :aria-readonly="props.readonly ? true : undefined"
-    :tabindex="props.disabled ? undefined : '0'"
+    :tabindex="isDisabled ? undefined : '0'"
     @keydown="onKeydown"
   >
     <input
-      v-if="props.name && !props.disabled"
+      v-if="props.name && !isDisabled"
       key="hidden"
       type="hidden"
       :name="props.name"
@@ -23,7 +23,7 @@
       :value="modelValue"
     />
     <span
-      v-if="props.showClear && !props.readonly && !props.disabled"
+      v-if="props.showClear && !props.readonly && !isDisabled"
       class="rating-clear-button"
       @click="clearRating"
     >
@@ -75,6 +75,7 @@
 </template>
 
 <script setup lang="ts">
+import {useGroupDisabled} from '../../composables/useGroupDisabled'
 import {getThemeColor, resolvePartColor, toColorClasses} from '../../composables/useThemeClasses'
 import {computed, ref} from 'vue'
 import {useToNumber} from '@vueuse/core'
@@ -104,6 +105,7 @@ const _props = withDefaults(defineProps<Omit<BFormRatingProps, 'modelValue'>>(),
   color: undefined,
 })
 const props = useDefaults(_props, 'BFormRating')
+const isDisabled = useGroupDisabled(() => props.disabled)
 const computedColor = computed(() => resolvePartColor(props.color, {}))
 defineSlots<BFormRatingSlots>()
 
@@ -139,7 +141,7 @@ const computedClasses = computed(() => [
   'align-items-center',
   {
     'is-readonly': props.readonly,
-    'is-disabled': props.disabled,
+    'is-disabled': isDisabled.value,
     'no-border': props.noBorder,
     'd-flex': !props.inline,
     'd-inline-flex': props.inline,
@@ -216,7 +218,7 @@ const roundedValue = computed(() => {
 
 const iconColors = computed(() =>
   Array.from({length: computedLength.value}, () => {
-    if (props.disabled) {
+    if (isDisabled.value) {
       return {class: 'is-disabled', style: {}}
     }
     const colorClasses = {
@@ -233,7 +235,7 @@ const iconColors = computed(() =>
 
 //add keyboard support
 const onKeydown = (e: KeyboardEvent) => {
-  if (props.readonly || props.disabled) return
+  if (props.readonly || isDisabled.value) return
 
   let newValue = modelValue.value
 
@@ -265,7 +267,7 @@ const onKeydown = (e: KeyboardEvent) => {
 }
 
 const selectRating = (itemIndex: number) => {
-  if (props.readonly || props.disabled) return
+  if (props.readonly || isDisabled.value) return
   modelValue.value = hoverValue.value !== null ? hoverValue.value : itemIndex
 }
 

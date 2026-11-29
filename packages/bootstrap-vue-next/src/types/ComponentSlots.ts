@@ -10,6 +10,7 @@ import type {BSpinnerProps} from './ComponentProps'
 import type {TableField} from './TableTypes'
 import type {DateRange, DateValue, SegmentPart, TimeValue} from 'reka-ui'
 import type {StringAriaInvalid} from './AriaInvalid'
+import type {ClassValue} from './AnyValuedAttributes'
 import type {ComponentPublicInstance} from 'vue'
 
 type TimeRange = {start: TimeValue | undefined; end: TimeValue | undefined}
@@ -340,7 +341,8 @@ export type BFormFieldSlots = {
   'invalid-feedback'?: (props: Record<string, never>) => any
   'valid-feedback'?: (props: Record<string, never>) => any
   'description'?: (props: Record<string, never>) => any
-  'label'?: (props: Record<string, never>) => any
+  /** Replaces the label. Bind `props` on your label: `<label v-bind="props">…</label>` */
+  'label'?: (props: {props: FormFieldLabelProps}) => any
   /** The control. Bind `props` on it: `<BFormInput v-bind="props" />` */
   'default'?: (props: {props: FormFieldControlProps; labelId: string}) => any
 }
@@ -353,6 +355,17 @@ export type BFormFieldSlots = {
 export interface FormFieldControlProps {
   'id': string
   'aria-describedby': string | undefined
+}
+
+/**
+ * Props for the label rendered by `BFormField`'s `label` slot: its id, `for` the control, the
+ * `form-label` class, and `labelAttrs`. Bind them with `v-bind="props"` on the label element.
+ */
+export interface FormFieldLabelProps {
+  [key: string]: unknown
+  id: string
+  for: string
+  class: ClassValue
 }
 
 export type BFormGroupSlots = {

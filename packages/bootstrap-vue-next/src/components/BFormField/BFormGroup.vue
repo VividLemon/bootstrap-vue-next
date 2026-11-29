@@ -1,41 +1,41 @@
 <template>
-  <div
+  <fieldset
     class="form-group"
-    role="group"
-    :aria-labelledby="slots.label || props.label ? labelId : undefined"
+    :disabled="isDisabled || undefined"
     :aria-describedby="slots.description || props.description ? descriptionId : undefined"
   >
-    <label
-      v-if="slots.label || props.label"
-      v-bind="props.labelAttrs"
-      :id="labelId"
-      class="form-label"
-    >
+    <legend v-if="slots.label || props.label" v-bind="props.labelAttrs" class="form-label">
       <slot name="label">{{ props.label }}</slot>
-    </label>
+    </legend>
     <slot />
     <BFormText v-if="slots.description || props.description" :id="descriptionId">
       <slot name="description">{{ props.description }}</slot>
     </BFormText>
-  </div>
+  </fieldset>
 </template>
 
 <script setup lang="ts">
+import {provide} from 'vue'
 import {useDefaults} from '../../composables/useDefaults'
+import {useGroupDisabled} from '../../composables/useGroupDisabled'
 import {useId} from '../../composables/useId'
 import type {BFormGroupProps, BFormGroupSlots} from '../../types'
+import {formGroupDisabledKey} from '../../utils/keys'
 import BFormText from '../BForm/BFormText.vue'
 
 const _props = withDefaults(defineProps<BFormGroupProps>(), {
   description: undefined,
+  disabled: false,
   label: undefined,
   labelAttrs: undefined,
 })
 const props = useDefaults(_props, 'BFormGroup')
 const slots = defineSlots<BFormGroupSlots>()
 
-// The group is named by its label and described by its description (`role="group"`), which
-// Bootstrap's markup leaves unconnected
-const labelId = useId(undefined, 'group-label')
+// A `fieldset` + `legend` names the group of controls natively. `disabled` (or a disabled group
+// around this one) reaches every form control inside through `useGroupDisabled`
+const isDisabled = useGroupDisabled(() => props.disabled)
+provide(formGroupDisabledKey, isDisabled)
+
 const descriptionId = useId(undefined, 'group-description')
 </script>

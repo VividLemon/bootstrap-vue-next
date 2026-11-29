@@ -1668,6 +1668,8 @@ export interface BFormFieldProps {
 
 export interface BFormGroupProps {
   description?: string
+  /** Disables the group and every form control inside it, nested groups included */
+  disabled?: boolean
   label?: string
   labelAttrs?: Readonly<AttrsValue>
 }

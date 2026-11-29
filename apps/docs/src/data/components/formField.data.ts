@@ -90,7 +90,15 @@ export default {
           description: 'Invalid feedback. Overrides the `invalid-feedback` prop',
         },
         'label': {
-          description: 'Label content. Overrides the `label` prop',
+          description:
+            'Replaces the label. Bind `props` on your label element (`<label v-bind="props">`) to keep it linked to the control',
+          scope: {
+            props: {
+              type: 'FormFieldLabelProps',
+              description:
+                "The label's `id`, `for` the control, its classes (`form-label`, `visually-hidden`) and `label-attrs`",
+            },
+          },
         },
         'valid-feedback': {
           description: 'Valid feedback. Overrides the `valid-feedback` prop',
@@ -106,15 +114,21 @@ export default {
           description:
             'Help text for the group, rendered as `.form-text` and set as its `aria-describedby`',
         },
+        disabled: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Disables the fieldset and every form control inside it, nested groups included',
+        },
         label: {
           type: 'string',
           default: undefined,
-          description: "Text of the group's `label.form-label`, set as its `aria-labelledby`",
+          description: "Text of the group's `legend.form-label`",
         },
         labelAttrs: {
           type: 'Readonly<AttrsValue>',
           default: undefined,
-          description: 'Attributes for the label. Its `class` merges with `form-label`',
+          description: 'Attributes for the legend. Its `class` merges with `form-label`',
         },
       } satisfies PropRecord<keyof BFormGroupProps>,
       slots: {

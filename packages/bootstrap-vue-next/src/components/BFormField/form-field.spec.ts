@@ -5,7 +5,9 @@ import BFormField from './BFormField.vue'
 import BFormGroup from './BFormGroup.vue'
 import BFormInput from '../BFormInput/BFormInput.vue'
 import BFormRadio from '../BFormRadio/BFormRadio.vue'
-import type {FormFieldControlProps} from '../../types'
+import BFormCheckbox from '../BFormCheckbox/BFormCheckbox.vue'
+import BFormSelect from '../BFormSelect/BFormSelect.vue'
+import type {FormFieldControlProps, FormFieldLabelProps} from '../../types'
 
 type Scope = {props: FormFieldControlProps; labelId: string}
 
@@ -72,12 +74,22 @@ describe('form-field', () => {
       expect(label.text()).toBe('Name')
     })
 
-    it('renders the label slot over the label prop', () => {
+    it('replaces the label with the label slot, which binds props for the control', () => {
       const wrapper = mount(BFormField, {
-        props: {label: 'Prop'},
-        slots: {label: () => h('strong', 'Slot')},
+        props: {label: 'Prop', labelVisuallyHidden: true},
+        slots: {
+          label: ({props}: {props: FormFieldLabelProps}) =>
+            h('label', {...props, 'data-custom': ''}, 'Slot'),
+          default: ({props}: Scope) => h(BFormInput, {...props}),
+        },
       })
-      expect(wrapper.get('label').text()).toBe('Slot')
+      const labels = wrapper.findAll('label')
+      expect(labels).toHaveLength(1)
+      const label = labels[0]!
+      expect(label.text()).toBe('Slot')
+      expect(label.attributes('data-custom')).toBe('')
+      expect(label.classes()).toEqual(['form-label', 'visually-hidden'])
+      expect(label.attributes('for')).toBe(wrapper.get('input').attributes('id'))
     })
 
     it('adds visually-hidden with labelVisuallyHidden', () => {
@@ -218,21 +230,20 @@ describe('form-field', () => {
 })
 
 describe('form-group', () => {
-  it('renders div.form-group with role group', () => {
+  it('renders fieldset.form-group, with no legend without a label', () => {
     const wrapper = mount(BFormGroup)
-    expect(wrapper.element.tagName).toBe('DIV')
+    expect(wrapper.element.tagName).toBe('FIELDSET')
     expect(wrapper.classes()).toEqual(['form-group'])
-    expect(wrapper.attributes('role')).toBe('group')
-    expect(wrapper.attributes('aria-labelledby')).toBeUndefined()
+    expect(wrapper.find('legend').exists()).toBe(false)
+    expect(wrapper.attributes('disabled')).toBeUndefined()
     expect(wrapper.attributes('aria-describedby')).toBeUndefined()
   })
 
-  it('is labelled by its label', () => {
+  it('renders its label in a legend.form-label', () => {
     const wrapper = mount(BFormGroup, {props: {label: 'Shipping method'}})
-    const label = wrapper.get('label')
-    expect(label.classes()).toEqual(['form-label'])
-    expect(label.attributes('for')).toBeUndefined()
-    expect(wrapper.attributes('aria-labelledby')).toBe(label.attributes('id'))
+    const legend = wrapper.get('legend')
+    expect(legend.classes()).toEqual(['form-label'])
+    expect(legend.text()).toBe('Shipping method')
   })
 
   it('is described by its description', () => {
@@ -244,22 +255,79 @@ describe('form-group', () => {
     const wrapper = mount(BFormGroup, {
       slots: {label: () => 'Slot label', description: () => 'Slot help'},
     })
-    expect(wrapper.get('label').text()).toBe('Slot label')
+    expect(wrapper.get('legend').text()).toBe('Slot label')
     expect(wrapper.get('.form-text').text()).toBe('Slot help')
   })
 
-  it('holds form-field children between the label and the description', () => {
+  it('holds form-field children between the legend and the description', () => {
     const wrapper = mount(BFormGroup, {
-      props: {label: 'Shipping method', description: 'Choose a speed'},
+      props: {label: 'Address', description: 'Where we ship to'},
       slots: {
         default: () =>
-          ['Standard', 'Express'].map((text) =>
-            h(BFormField, null, () => h(BFormRadio, {name: 'ship', value: text}, () => text))
+          ['Street', 'City'].map((label) =>
+            h(BFormField, {label}, {default: ({props}: Scope) => h(BFormInput, {...props})})
           ),
       },
     })
-    const children = partsOf(wrapper.element)
-    expect(children).toEqual(['form-label', 'form-field', 'form-field', 'form-text'])
-    expect(wrapper.findAll('.form-field input[type="radio"]')).toHaveLength(2)
+    expect(partsOf(wrapper.element)).toEqual([
+      'form-label',
+      'form-field',
+      'form-field',
+      'form-text',
+    ])
+    expect(wrapper.element.firstElementChild!.tagName).toBe('LEGEND')
+  })
+
+  describe('disabled', () => {
+    const mountDisabledGroup = (disabled: boolean) =>
+      mount(BFormGroup, {
+        props: {disabled},
+        slots: {
+          default: () => [
+            h(BFormField, null, {default: ({props}: Scope) => h(BFormInput, {...props})}),
+            h(BFormCheckbox, {value: 'a'}, () => 'A'),
+            h(BFormSelect, {options: ['x']}),
+            h(BFormGroup, null, () => h(BFormRadio, {value: 'b'}, () => 'B')),
+          ],
+        },
+      })
+
+    it('disables the fieldset and every control inside, nested groups included', () => {
+      const wrapper = mountDisabledGroup(true)
+      expect(wrapper.attributes('disabled')).toBe('')
+      for (const selector of [
+        'input.form-control',
+        'input[type="checkbox"]',
+        'select',
+        'input[type="radio"]',
+      ]) {
+        expect({selector, disabled: wrapper.get(selector).attributes('disabled')}).toEqual({
+          selector,
+          disabled: '',
+        })
+      }
+    })
+
+    it('leaves the controls enabled when not disabled', () => {
+      const wrapper = mountDisabledGroup(false)
+      expect(wrapper.attributes('disabled')).toBeUndefined()
+      for (const selector of [
+        'input.form-control',
+        'input[type="checkbox"]',
+        'select',
+        'input[type="radio"]',
+      ]) {
+        expect({selector, disabled: wrapper.get(selector).attributes('disabled')}).toEqual({
+          selector,
+          disabled: undefined,
+        })
+      }
+    })
+
+    it('follows the prop', async () => {
+      const wrapper = mountDisabledGroup(false)
+      await wrapper.setProps({disabled: true})
+      expect(wrapper.get('input.form-control').attributes('disabled')).toBe('')
+    })
   })
 })

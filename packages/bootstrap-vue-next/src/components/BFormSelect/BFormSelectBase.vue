@@ -32,6 +32,7 @@
 </template>
 
 <script setup lang="ts">
+import {useGroupDisabled} from '../../composables/useGroupDisabled'
 import type {BFormSelectExposes, BFormSelectBaseProps} from '../../types'
 import {computed, provide, readonly, useTemplateRef} from 'vue'
 import BFormSelectOption from './BFormSelectOption.vue'
@@ -73,7 +74,7 @@ const modelValue = defineModel<BFormSelectBaseProps['modelValue']>({
 
 const computedId = useId(() => props.id, 'input')
 
-const isDisabled = computed(() => props.disabled ?? false)
+const isDisabled = useGroupDisabled(() => props.disabled)
 
 const selectSizeNumber = useToNumber(() => props.selectSize)
 

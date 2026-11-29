@@ -1,15 +1,8 @@
 <template>
   <div class="form-field">
-    <label
-      v-if="slots.label || props.label"
-      v-bind="props.labelAttrs"
-      :id="labelId"
-      :for="controlId"
-      class="form-label"
-      :class="{'visually-hidden': props.labelVisuallyHidden}"
-    >
-      <slot name="label">{{ props.label }}</slot>
-    </label>
+    <slot name="label" :props="labelProps()">
+      <label v-if="props.label" v-bind="labelProps()">{{ props.label }}</label>
+    </slot>
     <slot :props="controlProps()" :label-id="labelId" />
     <BFormInvalidFeedback
       v-if="slots['invalid-feedback'] || props.invalidFeedback"
@@ -38,7 +31,12 @@
 <script setup lang="ts">
 import {useDefaults} from '../../composables/useDefaults'
 import {useId} from '../../composables/useId'
-import type {BFormFieldProps, BFormFieldSlots, FormFieldControlProps} from '../../types'
+import type {
+  BFormFieldProps,
+  BFormFieldSlots,
+  FormFieldControlProps,
+  FormFieldLabelProps,
+} from '../../types'
 import BFormInvalidFeedback from '../BForm/BFormInvalidFeedback.vue'
 import BFormText from '../BForm/BFormText.vue'
 import BFormValidFeedback from '../BForm/BFormValidFeedback.vue'
@@ -80,6 +78,15 @@ const ariaDescribedby = (): string | undefined => {
   }
   return ids.length > 0 ? ids.join(' ') : undefined
 }
+
+// The label's attributes: `labelAttrs`, its id, `for` the control, and its classes. The `label`
+// slot gets them to bind on its own label element
+const labelProps = (): FormFieldLabelProps => ({
+  ...props.labelAttrs,
+  id: labelId.value,
+  for: controlId.value,
+  class: ['form-label', {'visually-hidden': props.labelVisuallyHidden}, props.labelAttrs?.class],
+})
 
 const controlProps = (): FormFieldControlProps => ({
   'id': controlId.value,

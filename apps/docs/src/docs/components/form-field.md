@@ -30,9 +30,14 @@ that is labelled with `aria-labelledby` instead of `for`.
 
 ## Label
 
-Set the label with the `label` prop or the `label` slot. `label-visually-hidden` hides it visually
-while keeping it for screen readers, and `label-attrs` adds attributes to it (its `class` merges
-with `form-label`).
+Set the label text with the `label` prop. `label-visually-hidden` hides it visually while keeping it
+for screen readers, and `label-attrs` adds attributes to it (its `class` merges with `form-label`).
+
+For richer content, the `label` slot replaces the label. It passes `props` (the label's `id`, `for`
+the control, its classes and `label-attrs`): bind them on your `<label>` and it stays linked to the
+control.
+
+<<< DEMO ./demo/FormFieldLabelSlot.vue#template{vue-html}
 
 ## Description
 
@@ -54,18 +59,29 @@ Set `tooltip` to render the feedback as a static tooltip, and `feedback-aria-liv
 
 ## Form group
 
-`BFormGroup` renders Bootstrap v6's
-[grouped field](https://getbootstrap.com/docs/6.0/forms/field/#grouped): a `div.form-group` with
-a `label.form-label`, the fields or controls, and an optional `.form-text` description. Checks and
-radios already render their own `.form-field`, so they go in directly.
+`BFormGroup` gathers several fields under one label, Bootstrap v6's
+[grouped field](https://getbootstrap.com/docs/6.0/forms/field/#grouped). It renders a
+`fieldset.form-group` with a `legend.form-label`, the fields, and an optional `.form-text`
+description (set as the fieldset's `aria-describedby`). The `fieldset` and `legend` name the group
+for screen readers.
 
 <<< DEMO ./demo/FormGroupGrouped.vue#template{vue-html}
 
-Bootstrap's markup leaves the group label unconnected. `BFormGroup` adds `role="group"`, with
-`aria-labelledby` pointing to its label and `aria-describedby` to its description, so screen
-readers announce the group's name.
+`BFormCheckbox` and `BFormRadio` render their own `.form-field` (the input and its label), so in a
+group of checks or radios they go in directly, without a `BFormField` around each:
 
-Use it as well when one label covers several inputs, and give each input its own accessible name:
+<<< DEMO ./demo/FormGroupChecks.vue#template{vue-html}
+
+### Disabling a group
+
+Set `disabled` to disable the fieldset and every form control inside it, nested groups included.
+
+<<< DEMO ./demo/FormGroupDisabled.vue#template{vue-html}
+
+### Several inputs under one label
+
+Use a group as well when one label covers several inputs, and give each input its own accessible
+name:
 
 <<< DEMO ./demo/FormGroupMultipleInputs.vue#template{vue-html}
 

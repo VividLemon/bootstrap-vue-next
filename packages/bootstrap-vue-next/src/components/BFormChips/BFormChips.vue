@@ -65,6 +65,7 @@
 </template>
 
 <script setup lang="ts">
+import {useGroupDisabled} from '../../composables/useGroupDisabled'
 import {
   computed,
   nextTick,
@@ -121,7 +122,7 @@ const inputValue = ref('')
 
 const computedId = useId(() => props.id, 'chips')
 const computedState = computed(() => props.state ?? null)
-const isDisabled = computed(() => props.disabled ?? false)
+const isDisabled = useGroupDisabled(() => props.disabled)
 const {ariaInvalid: computedAriaInvalid} = useAriaInvalid(() => props.ariaInvalid, computedState)
 const {stateClass} = useStateClass(computedState)
 
