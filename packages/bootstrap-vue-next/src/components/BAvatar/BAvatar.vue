@@ -1,6 +1,6 @@
 <template>
   <span class="avatar" :class="computedClasses" :style="computedStyle">
-    <slot>
+    <slot :props="{class: 'avatar-img'}">
       <img
         v-if="!!localSrc"
         class="avatar-img"
@@ -22,10 +22,9 @@
 
 <script setup lang="ts">
 import {avatarGroupInjectionKey} from '../../utils/keys'
-import {computed, type CSSProperties, inject, ref, watch} from 'vue'
-import {useNumberishToStyle} from '../../composables/useNumberishToStyle'
+import {computed, inject, ref, type StyleValue, watch} from 'vue'
 import {useThemeClasses} from '../../composables/useThemeClasses'
-import type {AvatarSize, BAvatarEmits, BAvatarProps, BAvatarSlots} from '../../types'
+import type {BAvatarEmits, BAvatarProps, BAvatarSlots} from '../../types'
 import {useDefaults} from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<BAvatarProps>(), {
@@ -47,22 +46,12 @@ const parentData = inject(avatarGroupInjectionKey, null)
 /** Default `--bs-avatar-stack-spacing` overlap in Bootstrap's CSS */
 const DEFAULT_OVERLAP = 0.3
 
-const AVATAR_SIZES: ReadonlySet<string> = new Set(
-  Object.keys({xs: null, sm: null, md: null, lg: null, xl: null} satisfies Record<AvatarSize, null>)
-)
-
 const localSrc = ref(props.src)
 watch(
   () => props.src,
   (value) => {
     localSrc.value = value
   }
-)
-
-// The group's size wins over the avatar's own size, as before
-const {style: computedSize} = useNumberishToStyle(() => parentData?.size.value ?? props.size)
-const computedSizeIsLiteral = computed(
-  () => computedSize.value !== undefined && AVATAR_SIZES.has(computedSize.value)
 )
 
 const computedStatusLabel = computed(
@@ -76,23 +65,17 @@ const {classes: colorClasses} = useThemeClasses(() => props.color ?? {})
 const computedClasses = computed(() => [
   colorClasses.value,
   {
-    [`avatar-${computedSize.value}`]: computedSizeIsLiteral.value && computedSize.value !== 'md',
+    [`avatar-${props.size}`]: !!props.size,
     [`avatar-${props.variant}`]: !!props.variant,
   },
 ])
 
-const computedStyle = computed<CSSProperties | undefined>(() => {
-  const style: Record<string, string> = {}
-  if (computedSize.value && !computedSizeIsLiteral.value) {
-    // `.avatar` declares `--bs-avatar-size` itself, so it must be set on the avatar
-    style['--bs-avatar-size'] = computedSize.value
-  }
+const computedStyle = computed<StyleValue>(() => {
   const overlap = parentData?.overlap.value
-  if (overlap !== undefined && Number.isFinite(overlap) && overlap !== DEFAULT_OVERLAP) {
-    // `.avatar` declares `--bs-avatar-stack-spacing` itself too, a value on the stack never reaches it
-    style['--bs-avatar-stack-spacing'] = `${-overlap}`
-  }
-  return Object.keys(style).length ? (style as CSSProperties) : undefined
+  // `.avatar` declares `--bs-avatar-stack-spacing` itself, so a value on the stack never reaches it
+  return overlap !== undefined && Number.isFinite(overlap) && overlap !== DEFAULT_OVERLAP
+    ? {'--bs-avatar-stack-spacing': `${-overlap}`}
+    : undefined
 })
 
 const onImgError = (e: Readonly<Event>) => {

@@ -7,7 +7,7 @@
         <BAvatar text="MD" :color="{theme: 'primary'}" variant="subtle" />
         <BAvatar size="lg" text="LG" :color="{theme: 'warning', fg: 'danger'}" />
         <BAvatar size="xl" src="https://picsum.photos/160/160/?image=40" alt="Person" />
-        <BAvatar size="5rem" text="5r" status="online" />
+        <BAvatar text="5r" status="online" style="--bs-avatar-size: 5rem" />
       </BCol>
     </BRow>
 

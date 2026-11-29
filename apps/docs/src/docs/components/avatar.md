@@ -67,9 +67,10 @@ The `bg` and `fg` keys of `color` override the theme colors with utility classes
 
 ### Sizing
 
-The `size` prop accepts `'xs'`, `'sm'`, `'md'` (the default), `'lg'` and `'xl'`, which map to
-Bootstrap's `.avatar-{size}` classes (1.5rem, 2rem, 2.5rem, 3rem and 4rem). Any other value is set as
-the `--bs-avatar-size` CSS variable: numbers are converted to pixels, strings must include their unit.
+The `size` prop accepts `'xs'`, `'sm'`, `'lg'` and `'xl'`, which map to Bootstrap's
+`.avatar-{size}` classes (1.5rem, 2rem, 3rem and 4rem). Without `size`, an avatar is 2.5rem. For any
+other size, set the `--bs-avatar-size` CSS variable, for example
+`<BAvatar text="BV" style="--bs-avatar-size: 6rem" />`.
 
 <<< DEMO ./demo/AvatarSize.vue#template{vue-html}
 
@@ -125,8 +126,9 @@ avatar is a plain `BAvatar` with `text`.
 
 ### Group size
 
-The group `size` prop takes the same values as `BAvatar`'s and wins over the size of each avatar.
-Literal sizes render `.avatar-stack-{size}`; custom sizes are set on every child avatar.
+The group `size` prop takes the same values as `BAvatar`'s. It renders `.avatar-stack-{size}`, which
+Bootstrap's CSS applies to every avatar in the stack, over their own `size`. For a custom size, set
+`--bs-avatar-size` on each avatar.
 
 <<< DEMO ./demo/AvatarGroupSize.vue#template{vue-html}
 

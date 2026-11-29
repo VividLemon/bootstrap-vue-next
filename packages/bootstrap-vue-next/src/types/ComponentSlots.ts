@@ -175,7 +175,8 @@ export type BAccordionSlots = {
 }
 
 export type BAvatarSlots = {
-  default?: (props: Record<string, never>) => any
+  /** Bind `props` on a custom image: `<img v-bind="props" src="...">` */
+  default?: (props: {props: {class: string}}) => any
 }
 export type BAvatarGroupSlots = {
   default?: (props: Record<string, never>) => any

@@ -64,7 +64,6 @@ import type {ButtonType} from './ButtonType'
 import type {LinkOpacity, LinkUnderline} from './LinkDecorators'
 import type {GroupedOptionFields, OptionFields} from './OptionsTypes'
 import type {HoverState} from './HoverState'
-import type {LiteralUnion} from './LiteralUnion'
 import type {BreadcrumbItemRaw} from './BreadcrumbTypes'
 import type {TransitionMode} from './TransitionMode'
 import type {
@@ -1091,7 +1090,7 @@ export interface BAlertProps extends BLinkProps, ShowHideProps {
 export interface BAvatarProps {
   alt?: string
   color?: ColorExtendables | null
-  size?: LiteralUnion<AvatarSize, Numberish>
+  size?: AvatarSize
   src?: string
   status?: AvatarStatus
   statusLabel?: string
@@ -1101,7 +1100,7 @@ export interface BAvatarProps {
 
 export interface BAvatarGroupProps {
   overlap?: Numberish
-  size?: LiteralUnion<AvatarSize, Numberish>
+  size?: AvatarSize
   tag?: string
 }
 

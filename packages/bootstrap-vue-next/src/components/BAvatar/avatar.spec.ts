@@ -73,6 +73,15 @@ describe('avatar', () => {
       expect(wrapper.text()).toBe('')
     })
 
+    it('default slot passes props with the avatar-img class for a custom image', () => {
+      const wrapper = mount(BAvatar, {
+        slots: {
+          default: ({props}: {props: {class: string}}) => h('img', {...props, src: '/a.png'}),
+        },
+      })
+      expect(wrapper.get('img').classes()).toEqual(['avatar-img'])
+    })
+
     it('falls back to text and emits img-error when the image fails', async () => {
       const wrapper = mount(BAvatar, {props: {src: '/bad.png', text: 'BV'}})
       await wrapper.get('img').trigger('error')
@@ -98,26 +107,10 @@ describe('avatar', () => {
       expect(wrapper.attributes('style')).toBeUndefined()
     })
 
-    it('size md adds no class', () => {
-      const wrapper = mount(BAvatar, {props: {size: 'md'}})
-      expect(wrapper.classes()).not.toContain('avatar-md')
+    it('without size, adds no size class and no inline style', () => {
+      const wrapper = mount(BAvatar)
+      expect(wrapper.classes()).toEqual(['avatar'])
       expect(wrapper.attributes('style')).toBeUndefined()
-    })
-
-    it('numeric size sets --bs-avatar-size in px', () => {
-      const wrapper = mount(BAvatar, {props: {size: 64}})
-      expect(wrapper.attributes('style')).toContain('--bs-avatar-size: 64px')
-    })
-
-    it('custom string size sets --bs-avatar-size as is', () => {
-      const wrapper = mount(BAvatar, {props: {size: '5rem'}})
-      expect(wrapper.attributes('style')).toContain('--bs-avatar-size: 5rem')
-    })
-
-    it('does not set inline width or height', () => {
-      const wrapper = mount(BAvatar, {props: {size: '5rem'}})
-      expect(wrapper.attributes('style')).not.toContain('width')
-      expect(wrapper.attributes('style')).not.toContain('height')
     })
   })
 

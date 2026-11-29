@@ -12,13 +12,13 @@ import {
   type SlotRecord,
   StyleKind,
 } from '../../types'
-import { pick } from '../../utils/objectUtils'
-import { buildCommonProps } from '../../utils/commonProps'
+import {pick} from '../../utils/objectUtils'
+import {buildCommonProps} from '../../utils/commonProps'
 
 export default {
   load: (): ComponentReference => ({
     BAvatar: {
-      styleSpec: { kind: StyleKind.OverrideClass, value: '.avatar' },
+      styleSpec: {kind: StyleKind.OverrideClass, value: '.avatar'},
       props: {
         ...pick(
           buildCommonProps({
@@ -29,7 +29,7 @@ export default {
                 'Colors the avatar with one object: `theme` renders `theme-*`, `bg` renders `bg-*` and `fg` renders `fg-*`. Without a color the avatar uses the neutral `--bs-avatar-bg`. See [Color variants](/docs/reference/color-variants)',
             },
           }),
-          ['color'],
+          ['color']
         ),
         alt: {
           type: 'string',
@@ -37,10 +37,10 @@ export default {
           description: 'Value for the `alt` attribute of the image rendered by `src`',
         },
         size: {
-          type: 'LiteralUnion<AvatarSize, Numberish>',
+          type: 'AvatarSize',
           default: undefined,
           description:
-            "Avatar size. `'xs'`, `'sm'`, `'lg'` and `'xl'` render `.avatar-{size}` (`'md'` is the default and adds no class). Any other value is set as `--bs-avatar-size`; numbers are converted to pixels. Overridden by the `size` of a parent `BAvatarGroup`",
+            "Avatar size: `'xs'`, `'sm'`, `'lg'` or `'xl'` renders `.avatar-{size}`. For any other size, set the `--bs-avatar-size` CSS variable. A parent `BAvatarGroup` `size` wins",
         },
         src: {
           type: 'string',
@@ -84,12 +84,19 @@ export default {
       } satisfies EmitRecord<keyof BAvatarEmits>,
       slots: {
         default: {
-          description: 'Custom avatar content. Takes precedence over the `src` and `text` props',
+          description:
+            'Custom avatar content. Takes precedence over the `src` and `text` props. Bind `props` on a custom image (`<img v-bind="props" src="...">`) for the `.avatar-img` class',
+          scope: {
+            props: {
+              type: '{class: string}',
+              description: 'Bind with `v-bind="props"` on a custom image',
+            },
+          },
         },
       } satisfies SlotRecord<keyof BAvatarSlots>,
     },
     BAvatarGroup: {
-      styleSpec: { kind: StyleKind.OverrideClass, value: '.avatar-stack' },
+      styleSpec: {kind: StyleKind.OverrideClass, value: '.avatar-stack'},
       props: {
         overlap: {
           type: 'Numberish',
@@ -98,10 +105,10 @@ export default {
             'Overlap of the child avatars as a fraction of their size, between `0` (none) and `1`. Set as `--bs-avatar-stack-spacing` on each child avatar',
         },
         size: {
-          type: 'LiteralUnion<AvatarSize, Numberish>',
+          type: 'AvatarSize',
           default: undefined,
           description:
-            "Size of the child avatars; wins over their own `size`. `'xs'`, `'sm'`, `'lg'` and `'xl'` render `.avatar-stack-{size}`; other values are set as `--bs-avatar-size` on each child",
+            "Size of the child avatars: `'xs'`, `'sm'`, `'lg'` or `'xl'` renders `.avatar-stack-{size}`, which wins over their own `size`",
         },
         tag: {
           type: 'string',

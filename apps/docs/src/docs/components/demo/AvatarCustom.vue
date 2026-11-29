@@ -1,9 +1,12 @@
 <template>
   <!-- #region template -->
-  <div class="d-flex" style="column-gap: 1%">
-    <BAvatar size="4em">Hello<br />World</BAvatar>
-    <BAvatar size="4em">你好<br />世界</BAvatar>
-    <BAvatar size="4em"
+  <div
+    class="d-flex"
+    style="column-gap: 1%"
+  >
+    <BAvatar style="--bs-avatar-size: 4em">Hello<br />World</BAvatar>
+    <BAvatar style="--bs-avatar-size: 4em">你好<br />世界</BAvatar>
+    <BAvatar style="--bs-avatar-size: 4em"
       ><svg
         xmlns="http://www.w3.org/2000/svg"
         width="80%"

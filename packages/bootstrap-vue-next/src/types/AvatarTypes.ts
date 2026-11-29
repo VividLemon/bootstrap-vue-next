@@ -1,8 +1,8 @@
 /**
- * Bootstrap v6 avatar sizes (`.avatar-xs` … `.avatar-xl`, `.avatar-stack-{size}`). `md` is the
- * default size and adds no class
+ * Bootstrap v6 avatar sizes (`.avatar-{size}`, `.avatar-stack-{size}`). Without one, the avatar
+ * has the default size (`--bs-avatar-size`, 2.5rem)
  */
-export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+export type AvatarSize = 'xs' | 'sm' | 'lg' | 'xl'
 
 /**
  * Bootstrap v6 avatar style variants (`.avatar-subtle`)

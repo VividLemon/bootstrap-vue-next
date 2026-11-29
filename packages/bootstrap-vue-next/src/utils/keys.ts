@@ -2,9 +2,7 @@ import type {ComponentInternalInstance, ComputedRef, InjectionKey, Ref, ShallowR
 import type {TabType} from '../types/Tab'
 import type {AttrsValue} from '../types/AnyValuedAttributes'
 import type {Numberish, ValidationState} from '../types/CommonTypes'
-import type {LiteralUnion} from '../types/LiteralUnion'
 import type {Size} from '../types/Size'
-import type {AvatarSize} from '../types/AvatarTypes'
 import type {ButtonVariant, ColorExtendables} from '../types/ColorTypes'
 import type {CheckboxValue} from '../types/CheckboxTypes'
 import type {RadioValue} from '../types/RadioTypes'
@@ -66,7 +64,6 @@ export const listGroupInjectionKey: InjectionKey<{
 // BAvatarGroup
 export const avatarGroupInjectionKey: InjectionKey<{
   overlap: Readonly<Ref<number>>
-  size: Readonly<Ref<LiteralUnion<AvatarSize, Numberish> | undefined>>
 }> = createBvnInjectionKey('avatarGroup')
 
 // BAccordion

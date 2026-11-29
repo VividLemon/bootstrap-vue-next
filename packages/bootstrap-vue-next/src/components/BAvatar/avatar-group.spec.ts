@@ -50,38 +50,16 @@ describe('avatar-group', () => {
       expect(wrapper.classes()).toContain(`avatar-stack-${size}`)
     })
 
-    it('size md adds no stack size class', () => {
-      const wrapper = mount(BAvatarGroup, {props: {size: 'md'}})
-      expect(wrapper.classes()).toEqual(['avatar-stack'])
-    })
-
-    it('custom size adds no class and is set on each child avatar', () => {
-      const wrapper = mount(BAvatarGroup, {
-        props: {size: '5rem'},
-        slots: {default: () => [h(BAvatar, {text: 'A', size: 'sm'})]},
-      })
-      expect(wrapper.classes()).toEqual(['avatar-stack'])
-      const avatar = wrapper.get('.avatar')
-      expect(avatar.attributes('style')).toContain('--bs-avatar-size: 5rem')
-      expect(avatar.classes()).not.toContain('avatar-sm')
-    })
-
-    it('numeric size is converted to px on children', () => {
-      const wrapper = mount(BAvatarGroup, {
-        props: {size: 40},
-        slots: {default: () => h(BAvatar)},
-      })
-      expect(wrapper.get('.avatar').attributes('style')).toContain('--bs-avatar-size: 40px')
-    })
-
-    it('literal group size wins over the child size', () => {
+    it('size renders the stack class and leaves the child avatars alone', () => {
+      // Bootstrap's `.avatar-stack-{size} > .avatar` outranks the avatar's own `.avatar-{size}`
       const wrapper = mount(BAvatarGroup, {
         props: {size: 'lg'},
         slots: {default: () => h(BAvatar, {size: 'sm'})},
       })
+      expect(wrapper.classes()).toContain('avatar-stack-lg')
       const avatar = wrapper.get('.avatar')
-      expect(avatar.classes()).toContain('avatar-lg')
-      expect(avatar.classes()).not.toContain('avatar-sm')
+      expect(avatar.classes()).toContain('avatar-sm')
+      expect(avatar.attributes('style')).toBeUndefined()
     })
 
     it('child keeps its own size when the group has none', () => {
