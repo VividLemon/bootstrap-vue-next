@@ -1,6 +1,7 @@
 <template>
   <!-- #region template -->
   <BFormField
+    v-slot="{props}"
     label="Search"
     description="Search across all pages and posts."
   >
@@ -9,6 +10,7 @@
         <SearchIcon />
       </template>
       <BFormInput
+        v-bind="props"
         type="search"
         placeholder="Search..."
       />

@@ -64,6 +64,7 @@ export const componentsWithExternalPath = {
   BFormFile: '/components/BFormFile',
   BFormFloatingLabel: '/components/BForm',
   BFormField: '/components/BFormField',
+  BFormGroup: '/components/BFormField',
   BFormInput: '/components/BFormInput',
   BFormInvalidFeedback: '/components/BForm',
   BFormRadio: '/components/BFormRadio',
@@ -297,6 +298,7 @@ type UnmappedComponentProps<BFormSelectOption = any, BTableLite = any, BTable = 
   BFormInvalidFeedback: ComponentProps.BFormInvalidFeedbackProps
   BFormValidFeedback: ComponentProps.BFormValidFeedbackProps
   BFormField: ComponentProps.BFormFieldProps
+  BFormGroup: ComponentProps.BFormGroupProps
   BNavItemDropdown: ComponentProps.BDropdownProps
   BRow: ComponentProps.BRowProps
   BInput: ComponentProps.BFormInputProps

@@ -3,13 +3,16 @@
     <BRow>
       <BCol>
         <BFormField
+          v-slot="{props}"
           label="Chips"
           :state="state"
           invalid-feedback="Add between 2 and 5 chips"
           description="Type a value and press Enter, or separate values with a comma"
         >
           <BFormChips
+            v-bind="props"
             v-model="value"
+            :state="state"
             name="chips"
             :max-chips="5"
             :color="{theme: 'primary'}"

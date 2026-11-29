@@ -1,130 +1,133 @@
-import type {BFormFieldProps, BFormFieldSlots} from 'bootstrap-vue-next'
-import type {ComponentReference, PropRecord, SlotRecord} from '../../types'
+import type {
+  BFormFieldProps,
+  BFormFieldSlots,
+  BFormGroupProps,
+  BFormGroupSlots,
+} from 'bootstrap-vue-next'
+import {type ComponentReference, type PropRecord, type SlotRecord, StyleKind} from '../../types'
 import {pick} from '../../utils/objectUtils'
 import {buildCommonProps} from '../../utils/commonProps'
 
 export default {
   load: (): ComponentReference => ({
     BFormField: {
+      styleSpec: {kind: StyleKind.OverrideClass, value: '.form-field'},
       props: {
         ...pick(
           buildCommonProps({
-            disabled: {
+            state: {
               description:
-                'Disables the fieldset element, which in turn disables the form controls (on browsers that support disabled fieldsets). Has no effect if `label-for` is set',
+                "Shows the matching feedback, and adds it to the control's `aria-describedby`. The control keeps its own `state`",
+            },
+            tooltip: {
+              description: 'Renders the feedback as a static tooltip',
             },
           }),
-          ['ariaInvalid', 'disabled', 'id', 'state', 'tooltip']
+          ['state', 'tooltip']
         ),
-        contentCols: {
-          type: 'Responsive<ColsValue>',
-          default: 'undefined',
-          description:
-            "Number of columns (1 to 12), 'auto', or `true` for an equal-width column, for the content (`{md: 8}` renders `md:col-8`). Takes a responsive object keyed by breakpoint ('xs', 'sm', 'md', 'lg', 'xl', '2xl'). Setting it switches the form field into horizontal layout",
-        },
         description: {
           type: 'string',
-          default: 'undefined',
-          description: 'Text to place in the help text area of the form field',
+          default: undefined,
+          description: 'Help text, rendered as `.form-text` after the control',
         },
         feedbackAriaLive: {
           type: 'string',
-          default: "'assertive'",
-          description: 'Value to use for the `aria-live` attribute on the feedback text',
-        },
-        floating: {
-          type: 'boolean',
-          default: 'undefined',
-          description: 'When set, renders the label in the floating style',
+          default: 'assertive',
+          description: 'Value of the `aria-live` attribute on the feedback',
         },
         invalidFeedback: {
           type: 'string',
-          default: 'undefined',
-          description: 'Text to show when the form field has an invalid state',
+          default: undefined,
+          description: 'Text of the invalid feedback',
         },
         label: {
           type: 'string',
-          default: 'undefined',
-          description: 'Text to place in the label/legend of the form field',
-        },
-        labelAlign: {
-          type: 'Responsive<AlignmentTextHorizontal>',
-          default: 'undefined',
-          description:
-            "Text alignment 'start', 'center' or 'end' of the label (`{md: 'end'}` renders `md:text-end`). Takes a responsive object keyed by breakpoint ('xs', 'sm', 'md', 'lg', 'xl', '2xl'); 'xs' has no class prefix",
+          default: undefined,
+          description: 'Text of the `label.form-label`',
         },
         labelAttrs: {
           type: 'Readonly<AttrsValue>',
-          default: 'undefined',
-          description:
-            'Attributes to apply to the label/legend element. `class` and `style` merge with the component classes',
-        },
-        labelCols: {
-          type: 'Responsive<ColsValue>',
-          default: 'undefined',
-          description:
-            "Number of columns (1 to 12), 'auto', or `true` for an equal-width column, for the label (`{xs: 12, md: 4}` renders `col-12 md:col-4`). Takes a responsive object keyed by breakpoint ('xs', 'sm', 'md', 'lg', 'xl', '2xl'). Setting it switches the form field into horizontal layout",
+          default: undefined,
+          description: 'Attributes for the label. Its `class` merges with `form-label`',
         },
         labelFor: {
           type: 'string',
-          default: 'undefined',
+          default: undefined,
           description:
-            'Set to the ID of the singular form control in the form field. Do not set a value if there is more than one form control in the group',
-        },
-        labelSize: {
-          type: 'string',
-          default: 'undefined',
-          description:
-            "Sets the text size of the label: 'sm' or 'lg'. Use this prop to have the label size match the form control size",
+            "The control's id. The label's `for` points to it, and the default slot's `props` carry it. Generated when not set",
         },
         labelVisuallyHidden: {
           type: 'boolean',
-          default: 'false',
-          description:
-            'Visually hides the label content, but makes it available to screen reader users',
+          default: false,
+          description: 'Hides the label visually, keeping it for screen readers',
         },
         validFeedback: {
           type: 'string',
-          default: 'undefined',
-          description: 'Text to show when the form field has a valid state',
+          default: undefined,
+          description: 'Text of the valid feedback',
         },
       } satisfies PropRecord<keyof BFormFieldProps>,
-      emits: {},
       slots: {
         'default': {
-          description:
-            'Content to place in the form field. Bind `props` on the control(s): `<BFormRadioGroup v-bind="props">`',
+          description: 'The control. Bind `props` on it: `<BFormInput v-bind="props" />`',
           scope: {
             props: {
               type: 'FormFieldControlProps',
               description:
-                'Bind with `v-bind="props"` on each control (several controls can share it): `aria-describedby` names the description and the feedback that applies, and `aria-invalid` follows `state` / `aria-invalid`',
-            },
-            descriptionId: {
-              type: 'string',
-              description: 'The ID of the description element',
+                'Bind with `v-bind="props"` on the control: `id` (the label points to it) and `aria-describedby` (the description and the feedback that applies)',
             },
             labelId: {
               type: 'string',
-              description: 'The ID of the label element',
+              description:
+                'The id of the label, for a custom control labelled with `aria-labelledby`',
             },
           },
         },
         'description': {
-          description: 'Content to place in the description area. Overrides the `description` prop',
+          description: 'Help text. Overrides the `description` prop',
         },
         'invalid-feedback': {
-          description:
-            'Content to place in the invalid feedback area. Overrides the `invalid-feedback` prop',
+          description: 'Invalid feedback. Overrides the `invalid-feedback` prop',
         },
         'label': {
-          description: 'Content to place inside the label element. Overrides the `label` prop',
+          description: 'Label content. Overrides the `label` prop',
         },
         'valid-feedback': {
-          description:
-            'Content to place in the valid feedback area. Overrides the `valid-feedback` prop',
+          description: 'Valid feedback. Overrides the `valid-feedback` prop',
         },
       } satisfies SlotRecord<keyof BFormFieldSlots>,
+    },
+    BFormGroup: {
+      styleSpec: {kind: StyleKind.OverrideClass, value: '.form-group'},
+      props: {
+        description: {
+          type: 'string',
+          default: undefined,
+          description:
+            'Help text for the group, rendered as `.form-text` and set as its `aria-describedby`',
+        },
+        label: {
+          type: 'string',
+          default: undefined,
+          description: "Text of the group's `label.form-label`, set as its `aria-labelledby`",
+        },
+        labelAttrs: {
+          type: 'Readonly<AttrsValue>',
+          default: undefined,
+          description: 'Attributes for the label. Its `class` merges with `form-label`',
+        },
+      } satisfies PropRecord<keyof BFormGroupProps>,
+      slots: {
+        default: {
+          description: 'The fields or controls of the group',
+        },
+        description: {
+          description: 'Help text. Overrides the `description` prop',
+        },
+        label: {
+          description: 'Label content. Overrides the `label` prop',
+        },
+      } satisfies SlotRecord<keyof BFormGroupSlots>,
     },
   }),
 }

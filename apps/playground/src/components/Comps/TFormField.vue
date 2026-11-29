@@ -2,112 +2,57 @@
   <BContainer fluid>
     <BRow>
       <BCol>
-        <BFormField label="Tags validation example" label-for="tags-validation" :state="state">
-          <!-- <label for="tags-basic">Type a new tag and press enter</label> -->
+        <h4 class="mt-2 mb-3">Linked through props</h4>
+        <BFormField
+          v-slot="{props}"
+          label="Tags validation example"
+          :state="tagsState"
+          invalid-feedback="You must provide at least 3 tags and no more than 8"
+          description="Tags must be 3 to 5 characters in length and all lower case."
+        >
           <BFormChips
-            id="tags-validation"
+            v-bind="props"
             v-model="value"
-            :color="{ theme: 'warning' }"
-            autofocus
+            :state="tagsState"
+            :color="{theme: 'warning'}"
             separator=" "
             name="tag-names"
-            :input-attrs="{'aria-describedby': 'tags-validation-help'}"
             @add="onAdd"
           />
-          <template #invalid-feedback>
-            You must provide at least 3 tags and no more than 8
-          </template>
-
-          <template #description>
-            <div id="tags-validation-help">
-              Tags must be 3 to 5 characters in length and all lower case. Enter tags separated by
-              spaces or press enter.
-            </div>
-          </template>
         </BFormField>
-      </BCol>
-    </BRow>
-    <BRow>
-      <BCol>
         <p class="mt-2">Value: {{ value }}</p>
       </BCol>
     </BRow>
     <BRow>
       <BCol>
+        <h4 class="mt-4 mb-3">label-for and a visually hidden label</h4>
         <BFormField
+          v-slot="{props}"
           label="Enter your name"
           label-for="input-1"
           valid-feedback="Thank you!"
+          :state="nameState"
           label-visually-hidden
         >
-          <BFormInput id="input-1" v-model="name" :state="state" trim />
+          <BFormInput v-bind="props" v-model="name" :state="nameState" trim />
         </BFormField>
       </BCol>
     </BRow>
     <BRow>
       <BCol>
-        <h4 class="mt-4 mb-3">Using label-attrs prop</h4>
-
-        <BFormField
-          label="Aktiv:"
-          label-for="test-active-fixed"
-          :label-align="{ md: 'end' }"
-          :label-cols="{ md: 3 }"
-          :label-attrs="{class: 'custom-label-field'}"
-          class="align-items-center test-form-group"
-        >
-          <BFormCheckbox id="test-active-fixed" placeholder="" switch />
-        </BFormField>
-
-        <BFormField
-          label="Standard:"
-          label-for="test-default-fixed"
-          :label-align="{ md: 'end' }"
-          :label-cols="{ md: 3 }"
-          :label-attrs="{class: 'custom-label-field'}"
-          class="align-items-center test-form-group"
-        >
-          <BFormCheckbox id="test-default-fixed" placeholder="" switch />
-        </BFormField>
-
-        <BFormField
-          label="Name:"
-          label-for="test-name-fixed"
-          :label-align="{ md: 'end' }"
-          :label-cols="{ md: 3 }"
-          :label-attrs="{class: 'custom-label-field'}"
-          class="align-items-center test-form-group"
-        >
-          <BFormInput id="test-name-fixed" placeholder="Enter name" />
-        </BFormField>
-      </BCol>
-    </BRow>
-    <BRow>
-      <BCol>
-        <h4 class="mt-4 mb-3">Legend Click Focus Test (Horizontal Fieldset)</h4>
-        <p class="fg-info mb-3">
-          <strong>Test:</strong> Click on the legend text below. The input should receive focus.
-          This tests that legend clicks work correctly in horizontal fieldset mode.
-        </p>
-
-        <BFormField
-          label="Click me to focus input"
-          :label-cols="{ md: 4 }"
-          :label-align="{ md: 'end' }"
-          class="test-form-group"
-        >
-          <BFormInput
-            id="legend-click-test"
-            v-model="legendTestValue"
-            placeholder="Should focus when legend is clicked"
-          />
-        </BFormField>
-
-        <p class="fg-2 small">
-          ✓ Clicking the legend should focus the input<br />
-          ✓ No console errors should appear<br />
-          ✓ Works because BFormField now accesses $el from BCol component ref
-        </p>
+        <h4 class="mt-4 mb-3">BFormGroup</h4>
+        <BFormGroup label="Shipping method" description="Choose your preferred shipping speed.">
+          <BFormRadio v-model="shipping" name="shipping" value="standard">Standard</BFormRadio>
+          <BFormRadio v-model="shipping" name="shipping" value="express">Express</BFormRadio>
+        </BFormGroup>
+        <BFormGroup class="mt-3" label="Address">
+          <BFormField v-slot="{props}" label="Street">
+            <BFormInput v-bind="props" />
+          </BFormField>
+          <BFormField v-slot="{props}" label="City">
+            <BFormInput v-bind="props" />
+          </BFormField>
+        </BFormGroup>
       </BCol>
     </BRow>
   </BContainer>
@@ -118,31 +63,14 @@ import type {BvEvent} from 'bootstrap-vue-next'
 import {computed, ref} from 'vue'
 
 const value = ref(['apple', 'orange'])
-
-const state = computed(() => value.value.length > 2 && value.value.length < 9)
+const tagsState = computed(() => value.value.length > 2 && value.value.length < 9)
 
 const onAdd = (tag: string, event: BvEvent) => {
   if (!(tag === tag.toLowerCase() && tag.length > 2 && tag.length < 6)) event.preventDefault()
 }
 
 const name = ref('')
-const legendTestValue = ref('')
+const nameState = computed(() => (name.value === '' ? null : name.value.length >= 2))
+
+const shipping = ref('standard')
 </script>
-
-<style scoped>
-@media (min-width: 768px) {
-  :deep(.custom-label-field) {
-    flex: 0 0 120px !important;
-    max-width: 120px !important;
-    padding-right: 5px !important;
-    background-color: rgba(255, 0, 0, 0.1); /* Visual indicator to see if it's applied */
-  }
-}
-
-:deep(.test-form-group) {
-  border: 1px solid #dee2e6;
-  padding: 1rem;
-  margin-bottom: 1rem;
-  border-radius: 0.25rem;
-}
-</style>

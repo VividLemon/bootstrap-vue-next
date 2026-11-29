@@ -1,26 +1,18 @@
 <template>
   <div>
-    <BFormField
-      v-slot="{props}"
-      label="Using options array:"
-    >
+    <BFormGroup label="Using options array:">
       <BFormCheckboxGroup
         id="checkbox-group-1"
         v-model="selected"
         :options="options"
-        v-bind="props"
         name="flavour-1"
       />
-    </BFormField>
+    </BFormGroup>
 
-    <BFormField
-      v-slot="{props}"
-      label="Using sub-components:"
-    >
+    <BFormGroup label="Using sub-components:">
       <BFormCheckboxGroup
         id="checkbox-group-2"
         v-model="selected"
-        v-bind="props"
         name="flavour-2"
       >
         <BFormCheckbox value="orange">Orange</BFormCheckbox>
@@ -28,7 +20,7 @@
         <BFormCheckbox value="pineapple">Pineapple</BFormCheckbox>
         <BFormCheckbox value="grape">Grape</BFormCheckbox>
       </BFormCheckboxGroup>
-    </BFormField>
+    </BFormGroup>
 
     <div>
       Selected: <strong>{{ selected }}</strong>

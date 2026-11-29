@@ -53,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, inject, useTemplateRef} from 'vue'
+import {computed, useTemplateRef} from 'vue'
 import {useToNumber} from '@vueuse/core'
 import type {BFormRangeEmits, BFormRangeProps} from '../../types'
 import {useDefaults} from '../../composables/useDefaults'
@@ -61,7 +61,6 @@ import {useId} from '../../composables/useId'
 import {useAriaInvalid} from '../../composables/useAriaInvalid'
 import {useStateClass} from '../../composables/useStateClass'
 import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
-import {formGroupKey} from '../../utils/keys'
 
 defineOptions({
   inheritAttrs: false,
@@ -97,13 +96,8 @@ const input = useTemplateRef('input')
 const computedId = useId(() => props.id, 'range')
 const listId = computed(() => `${computedId.value}__ticks`)
 
-// Lets an ancestor BFormField point its label at this input and pass down state / disabled
-const formGroupData = inject(formGroupKey, null)?.()
-formGroupData?.track(computedId)
-const computedState = computed(() =>
-  props.state !== undefined ? props.state : (formGroupData?.state.value ?? null)
-)
-const isDisabled = computed(() => props.disabled || (formGroupData?.disabled.value ?? false))
+const computedState = computed(() => props.state ?? null)
+const isDisabled = computed(() => props.disabled ?? false)
 const {ariaInvalid: computedAriaInvalid} = useAriaInvalid(() => props.ariaInvalid, computedState)
 const {stateClass} = useStateClass(computedState)
 

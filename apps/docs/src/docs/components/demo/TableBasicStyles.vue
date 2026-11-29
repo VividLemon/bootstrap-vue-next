@@ -1,73 +1,24 @@
 <template>
   <div>
-    <BFormField
-      v-slot="{props}"
-      label="Table Options"
-      :label-cols="{lg: 2}"
-    >
+    <BFormGroup label="Table Options">
       <div class="d-flex flex-wrap column-gap-5">
-        <BFormCheckbox
-          v-model="striped"
-          v-bind="props"
-          >Striped</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="stripedColumns"
-          v-bind="props"
-          >Striped Columns</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="bordered"
-          v-bind="props"
-          >Bordered</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="borderless"
-          v-bind="props"
-          >Borderless</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="outlined"
-          v-bind="props"
-          >Outlined</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="small"
-          v-bind="props"
-          >Small</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="hover"
-          v-bind="props"
-          >Hover</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="dark"
-          v-bind="props"
-          >Dark</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="fixed"
-          v-bind="props"
-          >Fixed</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="footClone"
-          v-bind="props"
-          >Foot Clone</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="noCollapse"
-          v-bind="props"
-          >No border collapse</BFormCheckbox
-        >
+        <BFormCheckbox v-model="striped">Striped</BFormCheckbox>
+        <BFormCheckbox v-model="stripedColumns">Striped Columns</BFormCheckbox>
+        <BFormCheckbox v-model="bordered">Bordered</BFormCheckbox>
+        <BFormCheckbox v-model="borderless">Borderless</BFormCheckbox>
+        <BFormCheckbox v-model="outlined">Outlined</BFormCheckbox>
+        <BFormCheckbox v-model="small">Small</BFormCheckbox>
+        <BFormCheckbox v-model="hover">Hover</BFormCheckbox>
+        <BFormCheckbox v-model="dark">Dark</BFormCheckbox>
+        <BFormCheckbox v-model="fixed">Fixed</BFormCheckbox>
+        <BFormCheckbox v-model="footClone">Foot Clone</BFormCheckbox>
+        <BFormCheckbox v-model="noCollapse">No border collapse</BFormCheckbox>
       </div>
-    </BFormField>
+    </BFormGroup>
 
     <BFormField
       label="Theme"
       label-for="table-style-theme"
-      :label-cols="{lg: 2}"
       class="my-2"
     >
       <BFormSelect
@@ -84,7 +35,6 @@
     <BFormField
       label="Head Theme"
       label-for="head-style-theme"
-      :label-cols="{lg: 2}"
       class="my-2"
     >
       <BFormSelect
@@ -101,7 +51,6 @@
     <BFormField
       label="Foot Theme"
       label-for="foot-style-theme"
-      :label-cols="{lg: 2}"
       class="my-2"
     >
       <BFormSelect

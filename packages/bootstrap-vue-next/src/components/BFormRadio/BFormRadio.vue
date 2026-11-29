@@ -7,7 +7,7 @@
       v-model="localValue"
       :class="inputClasses"
       type="radio"
-      :disabled="props.disabled || parentData?.disabled.value || formGroupData?.disabled.value"
+      :disabled="props.disabled || parentData?.disabled.value"
       :required="computedRequired || undefined"
       :name="props.name || parentData?.name.value"
       :form="props.form || parentData?.form.value"
@@ -35,7 +35,7 @@ import {
 import {useHasSlot} from '../../composables/useHasSlot'
 import {useDefaults} from '../../composables/useDefaults'
 import {useId} from '../../composables/useId'
-import {formGroupKey, radioGroupKey} from '../../utils/keys'
+import {radioGroupKey} from '../../utils/keys'
 import type {BFormRadioProps, BFormRadioSlots, RadioValue} from '../../types'
 
 defineOptions({
@@ -105,10 +105,6 @@ const resolvedProps = computed(() => ({
 // Shorthand for template usage
 const resolvedPlain = computed(() => resolvedProps.value.plain)
 const hasOwnLabel = computed(() => hasDefaultSlot.value || !resolvedPlain.value)
-
-const labelTargetId = computed(() => (hasOwnLabel.value ? null : computedId.value))
-const formGroupData = inject(formGroupKey, null)?.()
-formGroupData?.track(labelTargetId)
 
 const localValue = computed({
   get: () => (parentData ? parentData.modelValue.value : modelValue.value),

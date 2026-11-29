@@ -13,7 +13,7 @@
         type="checkbox"
         :role="isSwitch ? 'switch' : undefined"
         :switch="isSwitch ? '' : undefined"
-        :disabled="props.disabled || parentData?.disabled.value || formGroupData?.disabled.value"
+        :disabled="props.disabled || parentData?.disabled.value"
         :required="computedRequired || undefined"
         :name="props.name || parentData?.name.value"
         :form="props.form || parentData?.form.value"
@@ -44,7 +44,7 @@ import {
   useFormCheckLabelClasses,
   useFormCheckSwitchClasses,
 } from '../../composables/useFormCheck'
-import {checkboxGroupKey, formGroupKey} from '../../utils/keys'
+import {checkboxGroupKey} from '../../utils/keys'
 import ConditionalWrapper from '../ConditionalWrapper.vue'
 import {useHasSlot} from '../../composables/useHasSlot'
 import {useDefaults} from '../../composables/useDefaults'
@@ -140,10 +140,6 @@ const resolvedProps = computed(() => ({
 // Shorthand for template usage
 const resolvedPlain = computed(() => resolvedProps.value.plain)
 const hasOwnLabel = computed(() => hasDefaultSlot.value || !resolvedPlain.value)
-
-const labelTargetId = computed(() => (hasOwnLabel.value ? null : computedId.value))
-const formGroupData = inject(formGroupKey, null)?.()
-formGroupData?.track(labelTargetId)
 
 const localValue = computed({
   get: () => (parentData ? parentData.modelValue.value : modelValue.value),

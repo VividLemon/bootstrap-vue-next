@@ -1,10 +1,8 @@
 import {afterEach, describe, expect, it} from 'vitest'
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {ref} from 'vue'
 import {renderToString} from 'vue/server-renderer'
 import {createSSRApp, h} from 'vue'
 import BFormRange from './BFormRange.vue'
-import {provideFormGroupStub} from '../../../tests/utils'
 
 describe('form-range', () => {
   enableAutoUnmount(afterEach)
@@ -164,15 +162,6 @@ describe('form-range', () => {
       expect(input.classes()).toContain('is-invalid')
       expect(input.attributes('aria-invalid')).toBe('true')
       expect(wrapper.classes()).not.toContain('is-invalid')
-    })
-
-    it('inherits state and disabled from a form field', () => {
-      const wrapper = mount(BFormRange, {
-        global: {provide: provideFormGroupStub(ref(true), ref(true))},
-      })
-      const input = wrapper.find('input')
-      expect(input.classes()).toContain('is-valid')
-      expect(input.attributes('disabled')).toBeDefined()
     })
 
     it('passes name, form and required to the input', () => {

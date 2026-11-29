@@ -6,13 +6,8 @@
         :cols="{lg: 6}"
         class="my-1"
       >
-        <BFormField
-          v-slot="{props}"
+        <BFormGroup
           label="Sort"
-          label-for="sort-by-select"
-          :label-cols="{sm: 3}"
-          :label-align="{sm: 'end'}"
-          label-size="sm"
           class="mb-0"
         >
           <BButton
@@ -29,7 +24,6 @@
               id="sort-by-select"
               v-model="sort.key"
               :options="sortOptions"
-              v-bind="props"
               class="w-75"
             >
               <template #first>
@@ -39,7 +33,6 @@
             <BFormSelect
               v-model="sort.order"
               :disabled="!sortBy"
-              v-bind="props"
               size="sm"
               class="w-25"
             >
@@ -47,7 +40,7 @@
               <option value="desc">Desc</option>
             </BFormSelect>
           </BInputGroup>
-        </BFormField>
+        </BFormGroup>
       </BCol>
 
       <BCol
@@ -57,9 +50,6 @@
         <BFormField
           label="Initial Direction"
           label-for="initial-sort-direction"
-          :label-cols="{sm: 6, md: 4, lg: 3}"
-          :label-align="{sm: 'end'}"
-          label-size="sm"
           class="mb-0"
         >
           <BFormSelect
@@ -74,36 +64,29 @@
         :cols="{lg: 6}"
         class="my-1"
       >
-        <BFormField
-          v-slot="{props}"
+        <BFormGroup
           label="Filter On"
           description="Leave all unchecked to filter on all data"
-          :label-cols="{sm: 3}"
-          :label-align="{sm: 'end'}"
-          label-size="sm"
           class="mb-0"
         >
           <div class="d-flex gap-2">
             <BFormCheckbox
               v-model="filterOn"
               value="name"
-              v-bind="props"
               >Name</BFormCheckbox
             >
             <BFormCheckbox
               v-model="filterOn"
               value="age"
-              v-bind="props"
               >Age</BFormCheckbox
             >
             <BFormCheckbox
               v-model="filterOn"
               value="isActive"
-              v-bind="props"
               >Active</BFormCheckbox
             >
           </div>
-        </BFormField>
+        </BFormGroup>
       </BCol>
       <BCol
         :cols="{lg: 6}"
@@ -112,9 +95,6 @@
         <BFormField
           label="Filter"
           label-for="filter-input"
-          :label-cols="{sm: 3}"
-          :label-align="{sm: 'end'}"
-          label-size="sm"
           class="mb-0"
         >
           <BInputGroup size="sm">
@@ -155,9 +135,6 @@
         <BFormField
           label="Per page"
           label-for="per-page-select"
-          :label-cols="{sm: 6, md: 4, lg: 3}"
-          :label-align="{sm: 'end'}"
-          label-size="sm"
           class="mb-0"
         >
           <BFormSelect

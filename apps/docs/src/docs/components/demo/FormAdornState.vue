@@ -1,6 +1,7 @@
 <template>
   <!-- #region template -->
   <BFormField
+    v-slot="{props}"
     label="Email"
     invalid-feedback="Enter a valid email address."
     :state="false"
@@ -10,8 +11,10 @@
         <EnvelopeIcon />
       </template>
       <BFormInput
+        v-bind="props"
         type="email"
         model-value="not-an-email"
+        :state="false"
       />
     </BFormAdorn>
   </BFormField>

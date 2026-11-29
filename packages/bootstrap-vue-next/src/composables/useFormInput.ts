@@ -1,7 +1,6 @@
 import type {Numberish} from '../types/CommonTypes'
 import {
   computed,
-  inject,
   nextTick,
   onActivated,
   onMounted,
@@ -14,7 +13,6 @@ import {useAriaInvalid} from './useAriaInvalid'
 import {useId} from './useId'
 import {useFocus, useToNumber} from '@vueuse/core'
 import type {CommonInputProps} from '../types/FormCommonInputProps'
-import {formGroupKey} from '../utils/keys'
 import {useDebounceFn} from '../utils/debounce'
 import {useStateClass} from './useStateClass'
 
@@ -30,13 +28,8 @@ export const useFormInput = (
   const debounceNumber = useToNumber(() => props.debounce ?? 0, {nanToZero: true})
   const debounceMaxWaitNumber = useToNumber(() => props.debounceMaxWait ?? Number.NaN)
 
-  // This automatically adds the appropriate "for" attribute to a BFormField label
-  const formGroupData = inject(formGroupKey, null)?.()
-  formGroupData?.track(computedId)
-  const computedState = computed(() =>
-    props.state !== undefined ? props.state : (formGroupData?.state.value ?? null)
-  )
-  const isDisabled = computed(() => props.disabled || (formGroupData?.disabled.value ?? false))
+  const computedState = computed(() => props.state ?? null)
+  const isDisabled = computed(() => props.disabled ?? false)
   const {ariaInvalid: computedAriaInvalid} = useAriaInvalid(() => props.ariaInvalid, computedState)
   const {stateClass} = useStateClass(computedState)
 

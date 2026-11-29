@@ -1,5 +1,5 @@
 <template>
-  <BFormField>
+  <BFormGroup>
     <template #label>
       <b>Choose your flavors:</b><br />
       <BFormCheckbox
@@ -13,19 +13,18 @@
       </BFormCheckbox>
     </template>
 
-    <template #default="{props}">
+    <template #default>
       <BFormCheckboxGroup
         id="flavors"
         v-model="flavorSelected"
         :options="flavors"
-        v-bind="props"
         name="flavors"
         class="ms-4"
         aria-label="Individual flavors"
         stacked
       />
     </template>
-  </BFormField>
+  </BFormGroup>
 
   <div>
     Selected: <strong>{{ flavorSelected }}</strong

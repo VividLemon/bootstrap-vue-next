@@ -33,7 +33,7 @@
 
 <script setup lang="ts">
 import type {BFormSelectExposes, BFormSelectBaseProps} from '../../types'
-import {computed, inject, provide, readonly, useTemplateRef} from 'vue'
+import {computed, provide, readonly, useTemplateRef} from 'vue'
 import BFormSelectOption from './BFormSelectOption.vue'
 import BFormSelectOptionGroup from './BFormSelectOptionGroup.vue'
 import {useAriaInvalid} from '../../composables/useAriaInvalid'
@@ -42,7 +42,7 @@ import {useDefaults} from '../../composables/useDefaults'
 import {useId} from '../../composables/useId'
 import {useStateClass} from '../../composables/useStateClass'
 import {useFormSelect, resolveOptionFields} from '../../composables/useFormSelect'
-import {formGroupKey, formSelectKey} from '../../utils/keys'
+import {formSelectKey} from '../../utils/keys'
 
 /**
  * Base component for BFormSelect - non-generic implementation using useDefaults.
@@ -73,9 +73,7 @@ const modelValue = defineModel<BFormSelectBaseProps['modelValue']>({
 
 const computedId = useId(() => props.id, 'input')
 
-const formGroupData = inject(formGroupKey, null)?.()
-formGroupData?.track(computedId)
-const isDisabled = computed(() => props.disabled || (formGroupData?.disabled.value ?? false))
+const isDisabled = computed(() => props.disabled ?? false)
 
 const selectSizeNumber = useToNumber(() => props.selectSize)
 

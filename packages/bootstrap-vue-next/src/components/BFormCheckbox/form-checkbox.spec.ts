@@ -4,7 +4,6 @@ import {ref} from 'vue'
 import BFormCheckbox from './BFormCheckbox.vue'
 import BFormCheckboxGroup from './BFormCheckboxGroup.vue'
 import {checkboxGroupKey} from '../../utils/keys'
-import {provideFormGroupStub} from '../../../tests/utils'
 import type {CheckboxValue} from '../../types/CheckboxTypes'
 
 describe('form-checkbox', () => {
@@ -1396,24 +1395,9 @@ describe('form-checkbox', () => {
       expect($input.attributes('disabled')).toBe('')
     })
 
-    it('is disabled when formGroup disabled is true', () => {
-      const disabled = ref(true)
-      const state = ref<boolean | undefined>(undefined)
-      const wrapper = mount(BFormCheckbox, {
-        global: {provide: provideFormGroupStub(state, disabled)},
-      })
-      const $input = wrapper.get('input')
-      expect($input.attributes('disabled')).toBe('')
-    })
-
     it('is not disabled when all sources are false', () => {
-      const disabled = ref(false)
-      const state = ref<boolean | undefined>(undefined)
       const wrapper = mount(BFormCheckbox, {
         props: {disabled: false},
-        global: {
-          provide: provideFormGroupStub(state, disabled),
-        },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('disabled')).toBeUndefined()

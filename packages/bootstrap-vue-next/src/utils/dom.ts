@@ -1,5 +1,3 @@
-import {error} from './console'
-
 export const getSafeDocument = () => (typeof document !== 'undefined' ? document : null)
 export const getSafeWindow = () => (typeof window !== 'undefined' ? window : null)
 
@@ -12,24 +10,7 @@ export const getActiveElement = (excludes: readonly HTMLElement[] = []): Element
 }
 
 /**
- * @deprecated only used in BFormField, which is not an SFC... Function could probably be replaced with pure Vue
- */
-export const attemptFocus = (
-  el: Readonly<HTMLElement>,
-  options: Readonly<FocusOptions> = {}
-): boolean => {
-  const isActiveElement = (el: Readonly<HTMLElement>): boolean => el === getActiveElement()
-
-  try {
-    el.focus(options)
-  } catch (e) {
-    error('dom', e)
-  }
-  return isActiveElement(el)
-}
-
-/**
- * @deprecated only used in BFormField, which is not an SFC... Function could probably be replaced with pure Vue
+ * Whether an element is rendered and not hidden (used by `useTextareaResize`)
  */
 export const isVisible = (el: Readonly<Element>): boolean => {
   //if (!isElement(el) || !el.parentNode || !contains(DOCUMENT.body, el)) {

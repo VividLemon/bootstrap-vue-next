@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, inject, nextTick, onMounted, ref, useTemplateRef} from 'vue'
+import {computed, nextTick, onMounted, ref, useTemplateRef} from 'vue'
 import {useEventListener, useToNumber} from '@vueuse/core'
 import type {BFormOtpEmits, BFormOtpProps, OtpType} from '../../types'
 import {useDefaults} from '../../composables/useDefaults'
@@ -58,7 +58,6 @@ import {useId} from '../../composables/useId'
 import {useAriaInvalid} from '../../composables/useAriaInvalid'
 import {useStateClass} from '../../composables/useStateClass'
 import {getSafeDocument} from '../../utils/dom'
-import {formGroupKey} from '../../utils/keys'
 
 defineOptions({
   inheritAttrs: false,
@@ -110,8 +109,6 @@ const setSlotRef = (el: unknown, index: number) => {
 }
 
 const computedId = useId(() => props.id, 'form-otp')
-const formGroupData = inject(formGroupKey, null)?.()
-formGroupData?.track(computedId)
 
 const lengthNumber = useToNumber(() => props.length, {nanToZero: true, method: 'parseInt'})
 const computedLength = computed(() => (lengthNumber.value > 0 ? lengthNumber.value : lengthDefault))
@@ -122,10 +119,8 @@ const sanitize = (value: string) =>
 
 const computedValue = computed(() => sanitize(modelValue.value ?? ''))
 
-const computedState = computed(() =>
-  props.state !== undefined ? props.state : (formGroupData?.state.value ?? null)
-)
-const isDisabled = computed(() => props.disabled || (formGroupData?.disabled.value ?? false))
+const computedState = computed(() => props.state ?? null)
+const isDisabled = computed(() => props.disabled ?? false)
 const {ariaInvalid: computedAriaInvalid} = useAriaInvalid(() => props.ariaInvalid, computedState)
 const {stateClass} = useStateClass(computedState)
 

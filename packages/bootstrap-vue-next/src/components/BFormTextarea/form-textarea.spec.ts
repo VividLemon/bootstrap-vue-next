@@ -1,8 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {nextTick, ref} from 'vue'
+import {nextTick} from 'vue'
 import BFormTextarea from './BFormTextarea.vue'
-import {provideFormGroupStub} from '../../../tests/utils'
 
 describe('form-textarea', () => {
   enableAutoUnmount(afterEach)
@@ -406,55 +405,6 @@ describe('form-textarea', () => {
       wrapper.element.value = 'test'
       await wrapper.trigger('input')
       expect(formatter).toHaveBeenCalledWith('test', expect.any(Event))
-    })
-  })
-
-  describe('formGroupKey injection', () => {
-    it('inherits disabled from form group', () => {
-      const disabled = ref(true)
-      const state = ref<boolean | undefined>(undefined)
-      const wrapper = mount(BFormTextarea, {
-        global: {
-          provide: provideFormGroupStub(state, disabled),
-        },
-      })
-      expect(wrapper.attributes('disabled')).toBeDefined()
-    })
-
-    it('inherits state from form group when own state is undefined', () => {
-      const disabled = ref(false)
-      const state = ref<boolean | undefined>(false)
-      const wrapper = mount(BFormTextarea, {
-        global: {
-          provide: provideFormGroupStub(state, disabled),
-        },
-      })
-      expect(wrapper.classes()).toContain('is-invalid')
-    })
-
-    it('own state takes precedence over form group state', () => {
-      const disabled = ref(false)
-      const state = ref<boolean | undefined>(false)
-      const wrapper = mount(BFormTextarea, {
-        props: {state: true},
-        global: {
-          provide: provideFormGroupStub(state, disabled),
-        },
-      })
-      expect(wrapper.classes()).toContain('is-valid')
-      expect(wrapper.classes()).not.toContain('is-invalid')
-    })
-
-    it('disabled from form group combines with own disabled', () => {
-      const disabled = ref(true)
-      const state = ref<boolean | undefined>(undefined)
-      const wrapper = mount(BFormTextarea, {
-        props: {disabled: false},
-        global: {
-          provide: provideFormGroupStub(state, disabled),
-        },
-      })
-      expect(wrapper.attributes('disabled')).toBeDefined()
     })
   })
 

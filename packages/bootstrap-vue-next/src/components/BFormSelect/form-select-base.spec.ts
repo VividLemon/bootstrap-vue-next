@@ -1,8 +1,7 @@
 import {afterEach, describe, expect, it} from 'vitest'
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {h, ref} from 'vue'
+import {h} from 'vue'
 import BFormSelectBase from './BFormSelectBase.vue'
-import {provideFormGroupStub} from '../../../tests/utils'
 
 describe('form-select-base', () => {
   enableAutoUnmount(afterEach)
@@ -552,43 +551,6 @@ describe('form-select-base', () => {
     const selected = options.find((o) => o.attributes('selected') !== undefined)
     expect(selected).toBeDefined()
     expect(selected?.attributes('value')).toBe('two')
-  })
-
-  // --- formGroupKey injection ---
-
-  it('inherits disabled from form group', () => {
-    const disabled = ref(true)
-    const state = ref<boolean | undefined>(undefined)
-    const wrapper = mount(BFormSelectBase, {
-      global: {
-        provide: provideFormGroupStub(state, disabled),
-      },
-    })
-    expect(wrapper.attributes('disabled')).toBeDefined()
-  })
-
-  it('own disabled OR form group disabled results in disabled', () => {
-    const disabled = ref(true)
-    const state = ref<boolean | undefined>(undefined)
-    const wrapper = mount(BFormSelectBase, {
-      props: {disabled: false},
-      global: {
-        provide: provideFormGroupStub(state, disabled),
-      },
-    })
-    expect(wrapper.attributes('disabled')).toBeDefined()
-  })
-
-  it('is not disabled when both own and form group disabled are false', () => {
-    const disabled = ref(false)
-    const state = ref<boolean | undefined>(undefined)
-    const wrapper = mount(BFormSelectBase, {
-      props: {disabled: false},
-      global: {
-        provide: provideFormGroupStub(state, disabled),
-      },
-    })
-    expect(wrapper.attributes('disabled')).toBeUndefined()
   })
 
   // --- formSelectKey provide ---

@@ -67,7 +67,6 @@
 <script setup lang="ts">
 import {
   computed,
-  inject,
   nextTick,
   onMounted,
   provide,
@@ -82,7 +81,7 @@ import {useId} from '../../composables/useId'
 import {useAriaInvalid} from '../../composables/useAriaInvalid'
 import {useStateClass} from '../../composables/useStateClass'
 import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
-import {chipInputKey, formGroupKey} from '../../utils/keys'
+import {chipInputKey} from '../../utils/keys'
 import {BvEvent} from '../../utils'
 import BChip from './BChip.vue'
 
@@ -121,12 +120,8 @@ const input = useTemplateRef<HTMLInputElement>('input')
 const inputValue = ref('')
 
 const computedId = useId(() => props.id, 'chips')
-const formGroupData = inject(formGroupKey, null)?.()
-formGroupData?.track(computedId)
-const computedState = computed(() =>
-  props.state !== undefined ? props.state : (formGroupData?.state.value ?? null)
-)
-const isDisabled = computed(() => props.disabled || (formGroupData?.disabled.value ?? false))
+const computedState = computed(() => props.state ?? null)
+const isDisabled = computed(() => props.disabled ?? false)
 const {ariaInvalid: computedAriaInvalid} = useAriaInvalid(() => props.ariaInvalid, computedState)
 const {stateClass} = useStateClass(computedState)
 

@@ -174,22 +174,13 @@
         <!-- User Interface controls -->
         <BRow>
           <BCol :cols="{lg: 6}" class="my-1">
-            <BFormField
-              v-slot="{props}"
-              label="Sort"
-              label-for="sort-by-select"
-              :label-cols="{sm: 3}"
-              :label-align="{sm: 'end'}"
-              label-size="sm"
-              class="mb-0"
-            >
+            <BFormGroup label="Sort" class="mb-0">
               <BButton size="sm" @click="onAddSort">Add Sort...</BButton>
               <BInputGroup v-for="sort in sortBy" :key="sort.key" size="sm">
                 <BFormSelect
                   id="sort-by-select"
                   v-model="sort.key"
                   :options="sortOptions"
-                  v-bind="props"
                   class="w-75"
                 >
                   <template #first>
@@ -197,29 +188,16 @@
                   </template>
                 </BFormSelect>
 
-                <BFormSelect
-                  v-model="sort.order"
-                  :disabled="!sortBy"
-                  v-bind="props"
-                  size="sm"
-                  class="w-25"
-                >
+                <BFormSelect v-model="sort.order" :disabled="!sortBy" size="sm" class="w-25">
                   <option value="asc">Asc</option>
                   <option value="desc">Desc</option>
                 </BFormSelect>
               </BInputGroup>
-            </BFormField>
+            </BFormGroup>
           </BCol>
 
           <BCol :cols="{lg: 6}" class="my-1">
-            <BFormField
-              label="Filter"
-              label-for="filter-input"
-              :label-cols="{sm: 3}"
-              :label-align="{sm: 'end'}"
-              label-size="sm"
-              class="mb-0"
-            >
+            <BFormField label="Filter" label-for="filter-input" class="mb-0">
               <BInputGroup size="sm">
                 <BFormInput
                   id="filter-input"
@@ -236,35 +214,21 @@
           </BCol>
 
           <BCol :cols="{lg: 6}" class="my-1">
-            <BFormField
-              v-slot="{props}"
-              v-model="sortDirection"
+            <BFormGroup
               label="Filter On"
               description="Leave all unchecked to filter on all data"
-              :label-cols="{sm: 3}"
-              :label-align="{sm: 'end'}"
-              label-size="sm"
               class="mb-0"
             >
               <div class="d-flex gap-2">
-                <BFormCheckbox v-model="filterOn" value="name" v-bind="props">Name</BFormCheckbox>
-                <BFormCheckbox v-model="filterOn" value="age" v-bind="props">Age</BFormCheckbox>
-                <BFormCheckbox v-model="filterOn" value="isActive" v-bind="props"
-                  >Active</BFormCheckbox
-                >
+                <BFormCheckbox v-model="filterOn" value="name">Name</BFormCheckbox>
+                <BFormCheckbox v-model="filterOn" value="age">Age</BFormCheckbox>
+                <BFormCheckbox v-model="filterOn" value="isActive">Active</BFormCheckbox>
               </div>
-            </BFormField>
+            </BFormGroup>
           </BCol>
 
           <BCol :cols="{sm: 5, md: 6}" class="my-1">
-            <BFormField
-              label="Per page"
-              label-for="per-page-select"
-              :label-cols="{sm: 6, md: 4, lg: 3}"
-              :label-align="{sm: 'end'}"
-              label-size="sm"
-              class="mb-0"
-            >
+            <BFormField label="Per page" label-for="per-page-select" class="mb-0">
               <BFormSelect
                 id="per-page-select"
                 v-model="perPage"
