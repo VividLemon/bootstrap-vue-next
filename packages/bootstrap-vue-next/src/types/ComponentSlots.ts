@@ -344,12 +344,22 @@ export type BFormFieldSlots = {
   'description'?: (props: Record<string, never>) => any
 
   'label'?: (props: Record<string, never>) => any
+  /** Bind `props` on the control(s): `<BFormRadioGroup v-bind="props">` */
   'default'?: (props: {
-    id: string
-    ariaDescribedby: string | null
+    props: FormFieldControlProps
     descriptionId: string | undefined
     labelId: string | null
   }) => any
+}
+
+/**
+ * Props for the controls in `BFormField`'s default slot. Bind them with `v-bind="props"` on each
+ * control (several controls can share them): `aria-describedby` names the description and the
+ * feedback that applies, and `aria-invalid` follows `state` / `ariaInvalid`.
+ */
+export interface FormFieldControlProps {
+  'aria-describedby': string | undefined
+  'aria-invalid': StringAriaInvalid | undefined
 }
 
 export type BFormRadioSlots = {

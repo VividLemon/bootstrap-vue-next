@@ -175,7 +175,7 @@
         <BRow>
           <BCol :cols="{lg: 6}" class="my-1">
             <BFormField
-              v-slot="{ariaDescribedby}"
+              v-slot="{props}"
               label="Sort"
               label-for="sort-by-select"
               :label-cols="{sm: 3}"
@@ -189,7 +189,7 @@
                   id="sort-by-select"
                   v-model="sort.key"
                   :options="sortOptions"
-                  :aria-describedby="ariaDescribedby"
+                  v-bind="props"
                   class="w-75"
                 >
                   <template #first>
@@ -200,7 +200,7 @@
                 <BFormSelect
                   v-model="sort.order"
                   :disabled="!sortBy"
-                  :aria-describedby="ariaDescribedby"
+                  v-bind="props"
                   size="sm"
                   class="w-25"
                 >
@@ -237,7 +237,7 @@
 
           <BCol :cols="{lg: 6}" class="my-1">
             <BFormField
-              v-slot="{ariaDescribedby}"
+              v-slot="{props}"
               v-model="sortDirection"
               label="Filter On"
               description="Leave all unchecked to filter on all data"
@@ -247,16 +247,9 @@
               class="mb-0"
             >
               <div class="d-flex gap-2">
-                <BFormCheckbox v-model="filterOn" value="name" :aria-describedby="ariaDescribedby"
-                  >Name</BFormCheckbox
-                >
-                <BFormCheckbox v-model="filterOn" value="age" :aria-describedby="ariaDescribedby"
-                  >Age</BFormCheckbox
-                >
-                <BFormCheckbox
-                  v-model="filterOn"
-                  value="isActive"
-                  :aria-describedby="ariaDescribedby"
+                <BFormCheckbox v-model="filterOn" value="name" v-bind="props">Name</BFormCheckbox>
+                <BFormCheckbox v-model="filterOn" value="age" v-bind="props">Age</BFormCheckbox>
+                <BFormCheckbox v-model="filterOn" value="isActive" v-bind="props"
                   >Active</BFormCheckbox
                 >
               </div>

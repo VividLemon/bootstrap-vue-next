@@ -1,64 +1,64 @@
 <template>
   <div>
     <BFormField
-      v-slot="{ariaDescribedby}"
+      v-slot="{props}"
       label="Table Options"
       :label-cols="{lg: 2}"
     >
       <div class="d-flex flex-wrap column-gap-5">
         <BFormCheckbox
           v-model="striped"
-          :aria-describedby="ariaDescribedby"
+          v-bind="props"
           >Striped</BFormCheckbox
         >
         <BFormCheckbox
           v-model="stripedColumns"
-          :aria-describedby="ariaDescribedby"
+          v-bind="props"
           >Striped Columns</BFormCheckbox
         >
         <BFormCheckbox
           v-model="bordered"
-          :aria-describedby="ariaDescribedby"
+          v-bind="props"
           >Bordered</BFormCheckbox
         >
         <BFormCheckbox
           v-model="borderless"
-          :aria-describedby="ariaDescribedby"
+          v-bind="props"
           >Borderless</BFormCheckbox
         >
         <BFormCheckbox
           v-model="outlined"
-          :aria-describedby="ariaDescribedby"
+          v-bind="props"
           >Outlined</BFormCheckbox
         >
         <BFormCheckbox
           v-model="small"
-          :aria-describedby="ariaDescribedby"
+          v-bind="props"
           >Small</BFormCheckbox
         >
         <BFormCheckbox
           v-model="hover"
-          :aria-describedby="ariaDescribedby"
+          v-bind="props"
           >Hover</BFormCheckbox
         >
         <BFormCheckbox
           v-model="dark"
-          :aria-describedby="ariaDescribedby"
+          v-bind="props"
           >Dark</BFormCheckbox
         >
         <BFormCheckbox
           v-model="fixed"
-          :aria-describedby="ariaDescribedby"
+          v-bind="props"
           >Fixed</BFormCheckbox
         >
         <BFormCheckbox
           v-model="footClone"
-          :aria-describedby="ariaDescribedby"
+          v-bind="props"
           >Foot Clone</BFormCheckbox
         >
         <BFormCheckbox
           v-model="noCollapse"
-          :aria-describedby="ariaDescribedby"
+          v-bind="props"
           >No border collapse</BFormCheckbox
         >
       </div>

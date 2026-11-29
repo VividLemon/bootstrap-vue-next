@@ -20,12 +20,7 @@
         </template>
       </BFormFieldLabel>
       <BCol v-bind="contentColProps" ref="content">
-        <slot
-          :id="computedId"
-          :aria-describedby="computedAriaDescribedby"
-          :description-id="descriptionId"
-          :label-id="labelId"
-        />
+        <slot v-bind="defaultSlotScope" />
         <BFormFieldContent v-bind="contentComponentProps">
           <template v-if="slots['invalid-feedback']" #invalid-feedback>
             <slot name="invalid-feedback" />
@@ -50,12 +45,7 @@
             <slot name="label" />
           </template>
         </BFormFieldLabel>
-        <slot
-          :id="computedId"
-          :aria-describedby="computedAriaDescribedby"
-          :description-id="descriptionId"
-          :label-id="labelId"
-        />
+        <slot v-bind="defaultSlotScope" />
         <BFormFieldContent v-bind="contentComponentProps">
           <template v-if="slots['invalid-feedback']" #invalid-feedback>
             <slot name="invalid-feedback" />
@@ -78,12 +68,7 @@
             <slot name="label" />
           </template>
         </BFormFieldLabel>
-        <slot
-          :id="computedId"
-          :aria-describedby="computedAriaDescribedby"
-          :description-id="descriptionId"
-          :label-id="labelId"
-        />
+        <slot v-bind="defaultSlotScope" />
         <BFormFieldContent v-bind="contentComponentProps">
           <template v-if="slots['invalid-feedback']" #invalid-feedback>
             <slot name="invalid-feedback" />
@@ -109,7 +94,13 @@ import BFormRow from '../BForm/BFormRow.vue'
 import {getResponsiveClasses, responsiveKeys} from '../../utils/responsive'
 import {useStateClass} from '../../composables/useStateClass'
 import {useId} from '../../composables/useId'
-import type {BFormFieldProps, BFormFieldSlots, ColsValue, Responsive} from '../../types'
+import type {
+  BFormFieldProps,
+  BFormFieldSlots,
+  ColsValue,
+  FormFieldControlProps,
+  Responsive,
+} from '../../types'
 import {useDefaults} from '../../composables/useDefaults'
 import {useProvideFormGroupData} from '../../composables/useProvideFormGroupData'
 import BFormFieldContent from '../BFormFieldContent.vue'
@@ -251,6 +242,17 @@ const computedAriaDescribedby = computed<string | null>(() => {
   if (computedState.value === true && hasValidFeedback.value) ids.push(validFeedbackId.value)
   return ids.length > 0 ? ids.join(' ') : null
 })
+
+// The default slot scope. `props` go on the control(s) in the slot; several controls can share
+// them, so they carry no id or ref
+const defaultSlotScope = computed(() => ({
+  props: {
+    'aria-describedby': computedAriaDescribedby.value ?? undefined,
+    'aria-invalid': computedAriaInvalid.value,
+  } satisfies FormFieldControlProps,
+  descriptionId: descriptionId.value,
+  labelId: labelId.value,
+}))
 
 const labelShowing = computed(() => !!slots.label || !!props.label || isHorizontal.value)
 

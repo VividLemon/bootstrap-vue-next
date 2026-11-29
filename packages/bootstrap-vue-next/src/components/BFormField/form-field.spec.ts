@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, it} from 'vitest'
 import {enableAutoUnmount, mount} from '@vue/test-utils'
 import BFormField from './BFormField.vue'
+import type {FormFieldControlProps} from '../../types'
 import {h, nextTick} from 'vue'
 import BFormInput from '../BFormInput/BFormInput.vue'
 import BFormTextarea from '../BFormTextarea/BFormTextarea.vue'
@@ -1338,21 +1339,6 @@ describe('form-field', () => {
   })
 
   describe('default slot props', () => {
-    it('passes id to default slot', () => {
-      let slotProps: Record<string, unknown> | undefined
-      mount(BFormField, {
-        props: {id: 'my-group'},
-        slots: {
-          default: (props: Record<string, unknown>) => {
-            slotProps = props
-            return h('div')
-          },
-        },
-      })
-      expect(slotProps).toBeDefined()
-      expect(slotProps!.id).toBe('my-group')
-    })
-
     it('passes descriptionId to default slot', () => {
       let slotProps: Record<string, unknown> | undefined
       mount(BFormField, {
@@ -1383,7 +1369,7 @@ describe('form-field', () => {
       expect(slotProps!.labelId).toBeDefined()
     })
 
-    it('passes ariaDescribedby as null to default slot', () => {
+    it('passes props with no aria-describedby or aria-invalid by default', () => {
       let slotProps: Record<string, unknown> | undefined
       mount(BFormField, {
         slots: {
@@ -1394,10 +1380,10 @@ describe('form-field', () => {
         },
       })
       expect(slotProps).toBeDefined()
-      expect(slotProps!.ariaDescribedby).toBeNull()
+      expect(slotProps!.props).toEqual({'aria-describedby': undefined, 'aria-invalid': undefined})
     })
 
-    it('passes descriptionId as ariaDescribedby when description exists', () => {
+    it('passes the description id as aria-describedby when description exists', () => {
       let slotProps: Record<string, unknown> | undefined
       mount(BFormField, {
         props: {description: 'Help text'},
@@ -1410,10 +1396,12 @@ describe('form-field', () => {
       })
 
       expect(slotProps).toBeDefined()
-      expect(slotProps!.ariaDescribedby).toBe(slotProps!.descriptionId)
+      expect((slotProps!.props as FormFieldControlProps)['aria-describedby']).toBe(
+        slotProps!.descriptionId
+      )
     })
 
-    it('includes invalid feedback id in ariaDescribedby when state is invalid', () => {
+    it('includes the invalid feedback id and aria-invalid when state is invalid', () => {
       let slotProps: Record<string, unknown> | undefined
       const wrapper = mount(BFormField, {
         props: {description: 'Help text', invalidFeedback: 'Invalid', state: false},
@@ -1425,9 +1413,24 @@ describe('form-field', () => {
         },
       })
 
-      const describedBy = slotProps!.ariaDescribedby as string
-      expect(describedBy).toContain(slotProps!.descriptionId as string)
-      expect(describedBy).toContain(wrapper.find('.invalid-feedback').attributes('id'))
+      const controlProps = slotProps!.props as FormFieldControlProps
+      expect(controlProps['aria-describedby']).toContain(slotProps!.descriptionId as string)
+      expect(controlProps['aria-describedby']).toContain(
+        wrapper.find('.invalid-feedback').attributes('id')
+      )
+      expect(controlProps['aria-invalid']).toBe('true')
+    })
+
+    it('binds props on a control with v-bind', () => {
+      const wrapper = mount(BFormField, {
+        props: {description: 'Help text', state: false},
+        slots: {
+          default: ({props}: {props: FormFieldControlProps}) => h('input', {...props}),
+        },
+      })
+      const input = wrapper.get('input')
+      expect(input.attributes('aria-describedby')).toBe(wrapper.get('.form-text').attributes('id'))
+      expect(input.attributes('aria-invalid')).toBe('true')
     })
   })
 

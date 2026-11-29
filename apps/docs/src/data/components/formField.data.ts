@@ -1,7 +1,7 @@
-import type { BFormFieldProps, BFormFieldSlots } from 'bootstrap-vue-next'
-import type { ComponentReference, PropRecord, SlotRecord } from '../../types'
-import { pick } from '../../utils/objectUtils'
-import { buildCommonProps } from '../../utils/commonProps'
+import type {BFormFieldProps, BFormFieldSlots} from 'bootstrap-vue-next'
+import type {ComponentReference, PropRecord, SlotRecord} from '../../types'
+import {pick} from '../../utils/objectUtils'
+import {buildCommonProps} from '../../utils/commonProps'
 
 export default {
   load: (): ComponentReference => ({
@@ -14,7 +14,7 @@ export default {
                 'Disables the fieldset element, which in turn disables the form controls (on browsers that support disabled fieldsets). Has no effect if `label-for` is set',
             },
           }),
-          ['ariaInvalid', 'disabled', 'id', 'state', 'tooltip'],
+          ['ariaInvalid', 'disabled', 'id', 'state', 'tooltip']
         ),
         contentCols: {
           type: 'Responsive<ColsValue>',
@@ -91,38 +91,33 @@ export default {
       } satisfies PropRecord<keyof BFormFieldProps>,
       emits: {},
       slots: {
-        default: {
-          description: 'Content to place in the form field',
+        'default': {
+          description:
+            'Content to place in the form field. Bind `props` on the control(s): `<BFormRadioGroup v-bind="props">`',
           scope: {
-            ariaDescribedby: {
-              type: 'string',
+            props: {
+              type: 'FormFieldControlProps',
               description:
-                'The value for the `aria-describedby` attribute for input elements in the form field. Will be auto-assigned when `label-for` prop is given',
-            },
-            id: {
-              type: 'string',
-              description: 'The ID of the form field. Will equal `id` prop, when provided',
+                'Bind with `v-bind="props"` on each control (several controls can share it): `aria-describedby` names the description and the feedback that applies, and `aria-invalid` follows `state` / `aria-invalid`',
             },
             descriptionId: {
               type: 'string',
-              description:
-                'The ID of the description element. Will be `null` when no description content given',
+              description: 'The ID of the description element',
             },
             labelId: {
               type: 'string',
-              description:
-                'The ID of the label element. Will be `null` when no description content given',
+              description: 'The ID of the label element',
             },
           },
         },
-        description: {
+        'description': {
           description: 'Content to place in the description area. Overrides the `description` prop',
         },
         'invalid-feedback': {
           description:
             'Content to place in the invalid feedback area. Overrides the `invalid-feedback` prop',
         },
-        label: {
+        'label': {
           description: 'Content to place inside the label element. Overrides the `label` prop',
         },
         'valid-feedback': {

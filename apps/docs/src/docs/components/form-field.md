@@ -258,7 +258,7 @@ input control instead of using a `label`. For `BFormRadio` and `BFormCheckbox` (
 group versions), you do not need to set individual labels, as the rendered markup for these types of
 inputs already includes a `label` element.
 
-When the `BFormField` has a `label-for` prop set, the `aria-describedby` attribute will be
-auto-assigned to the input. When the form group has multiple form controls, make sure to set the
-attribute to each control yourself by using the `ariaDescribedby` prop value from the optionally
-scoped `default` slot.
+The scoped `default` slot passes `props` for the controls: `aria-describedby` (the description and
+the feedback that applies) and `aria-invalid` (from `state` / `aria-invalid`). Bind them with
+`v-bind="props"` on each control, which is needed when the field holds several controls. Several
+controls can share the same `props`.
