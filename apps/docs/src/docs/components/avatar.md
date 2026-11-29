@@ -34,8 +34,7 @@ Set `alt` to describe the image (it defaults to `'avatar'`).
   renders empty) and emits the `img-error` event
 
 For attributes `src` doesn't cover (`srcset`, `loading`, or another image component), use the `img`
-slot. Bind its `props` on the image: they carry the `.avatar-img` class and the error listener, so a
-custom image falls back to the text the same way.
+slot. Bind its `props` on the image for the `.avatar-img` class.
 
 <<< DEMO ./demo/AvatarImageSlot.vue#template{vue-html}
 

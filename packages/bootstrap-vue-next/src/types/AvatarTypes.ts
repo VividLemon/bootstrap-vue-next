@@ -15,10 +15,9 @@ export type AvatarVariant = 'subtle'
 export type AvatarStatus = 'online' | 'offline' | 'busy' | 'away'
 
 /**
- * Props for the image in `BAvatar`'s `img` slot. Bind them with `v-bind="props"` on the `<img>`:
- * the `.avatar-img` class, and the error listener that falls back to the default slot / `text`
+ * Props for the image in `BAvatar`'s `img` slot: the `.avatar-img` class. Bind them with
+ * `v-bind="props"` on the `<img>`
  */
 export interface AvatarImgProps {
   class: string
-  onError: (event: Event) => void
 }

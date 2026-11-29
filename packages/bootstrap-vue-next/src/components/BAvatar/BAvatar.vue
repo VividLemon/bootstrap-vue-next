@@ -1,11 +1,12 @@
 <template>
   <span class="avatar" :class="computedClasses" :style="computedStyle">
-    <slot v-if="slots.img && !imgFailed" name="img" :props="imgProps" />
+    <slot v-if="slots.img" name="img" :props="imgProps" />
     <img
       v-else-if="!!props.src && !imgFailed"
       v-bind="imgProps"
       :src="props.src"
       :alt="props.alt"
+      @error="onImgError"
     />
     <slot v-else>{{ props.text }}</slot>
     <span
@@ -44,8 +45,8 @@ const parentData = inject(avatarGroupInjectionKey, null)
 /** Default `--bs-avatar-stack-spacing` overlap in Bootstrap's CSS */
 const DEFAULT_OVERLAP = 0.3
 
-// The image (`img` slot or `src`) failed to load: show the default slot / `text` instead. A new
-// `src` gets another try
+// The `src` image failed to load: show the default slot / `text` instead. A new `src` gets another
+// try
 const imgFailed = ref(false)
 watch(
   () => props.src,
@@ -59,8 +60,8 @@ const onImgError = (e: Event) => {
   emit('img-error', e)
 }
 
-// Bound on the `src` image, and passed to the `img` slot so a custom image falls back the same way
-const imgProps: AvatarImgProps = {class: 'avatar-img', onError: onImgError}
+// Bound on the `src` image, and passed to the `img` slot for a custom image
+const imgProps: AvatarImgProps = {class: 'avatar-img'}
 
 const computedStatusLabel = computed(
   () =>

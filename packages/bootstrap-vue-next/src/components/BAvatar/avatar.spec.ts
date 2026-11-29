@@ -93,20 +93,6 @@ describe('avatar', () => {
       expect(wrapper.text()).toBe('')
     })
 
-    it('an img slot image that fails falls back to the default slot and emits img-error', async () => {
-      const wrapper = mount(BAvatar, {
-        props: {text: 'BV'},
-        slots: {
-          img: ({props}: {props: AvatarImgProps}) => h('img', {...props, src: '/bad.png'}),
-          default: () => 'JD',
-        },
-      })
-      await wrapper.get('img').trigger('error')
-      expect(wrapper.emitted('img-error')).toHaveLength(1)
-      expect(wrapper.find('img').exists()).toBe(false)
-      expect(wrapper.text()).toBe('JD')
-    })
-
     it('falls back to text and emits img-error when the image fails', async () => {
       const wrapper = mount(BAvatar, {props: {src: '/bad.png', text: 'BV'}})
       await wrapper.get('img').trigger('error')

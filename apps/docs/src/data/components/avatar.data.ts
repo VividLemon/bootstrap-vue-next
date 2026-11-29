@@ -46,7 +46,7 @@ export default {
           type: 'string',
           default: undefined,
           description:
-            'Image URL. Renders `<img class="avatar-img">`; falls back to `text` and emits `img-error` when the image fails to load',
+            'Image URL. Renders `<img class="avatar-img">`; falls back to the default slot or `text` and emits `img-error` when the image fails to load',
         },
         status: {
           type: 'AvatarStatus',
@@ -93,8 +93,7 @@ export default {
           scope: {
             props: {
               type: 'AvatarImgProps',
-              description:
-                'Bind with `v-bind="props"` on the image: the `.avatar-img` class and the `onError` listener that falls back to the default slot / `text`',
+              description: 'Bind with `v-bind="props"` on the image for the `.avatar-img` class',
             },
           },
         },
