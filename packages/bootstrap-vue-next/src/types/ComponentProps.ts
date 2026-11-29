@@ -56,6 +56,7 @@ import type {
 } from './Alignment'
 import type {RadiusElementExtendables} from './RadiusElement'
 import type {SpinnerType} from './SpinnerType'
+import type {AvatarSize, AvatarStatus, AvatarVariant} from './AvatarTypes'
 import type {BadgeVariant} from './BadgeTypes'
 import type {PlaceholderAnimation, PlaceholderSize} from './PlaceholderTypes'
 import type {DialogSize, DialogSlide} from './DialogTypes'
@@ -63,7 +64,6 @@ import type {ButtonType} from './ButtonType'
 import type {LinkOpacity, LinkUnderline} from './LinkDecorators'
 import type {GroupedOptionFields, OptionFields} from './OptionsTypes'
 import type {HoverState} from './HoverState'
-import type {LiteralUnion} from './LiteralUnion'
 import type {BreadcrumbItemRaw} from './BreadcrumbTypes'
 import type {TransitionMode} from './TransitionMode'
 import type {
@@ -1095,26 +1095,20 @@ export interface BAlertProps extends BLinkProps, ShowHideProps {
   title?: string
 }
 
-export interface BAvatarProps extends Omit<BLinkProps, 'icon'>, RadiusElementExtendables {
+export interface BAvatarProps {
   alt?: string
-  badge?: boolean | string
-  badgeColor?: ColorExtendables
-  badgePlacement?: CombinedPlacement
-  badgePill?: boolean
-  badgeDotIndicator?: boolean
-  button?: boolean
-  buttonType?: ButtonType
-  size?: LiteralUnion<Size, Numberish>
-  square?: boolean
+  color?: ColorExtendables | null
+  size?: AvatarSize
   src?: string
+  status?: AvatarStatus
+  statusLabel?: string
   text?: string
+  variant?: AvatarVariant | null
 }
 
-export interface BAvatarGroupProps extends RadiusElementExtendables {
-  color?: ColorExtendables | null
+export interface BAvatarGroupProps {
   overlap?: Numberish
-  size?: LiteralUnion<Size, Numberish>
-  square?: boolean
+  size?: AvatarSize
   tag?: string
 }
 
