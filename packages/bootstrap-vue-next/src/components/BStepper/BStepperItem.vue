@@ -34,30 +34,14 @@ const props = useDefaults(_props, 'BStepperItem')
 const emit = defineEmits<BStepperItemEmits>()
 defineSlots<BStepperItemSlots>()
 
-const parentData = inject(stepperInjectionKey, null)
-
 const rootRef = useTemplateRef<HTMLElement | ComponentPublicInstance>('rootRef')
-const el = computed<HTMLElement | null>(() => {
-  const value = rootRef.value
-  if (!value) return null
-  return '$el' in value ? (value.$el as HTMLElement | null) : value
-})
 
-const key = Symbol('stepperItem')
-parentData?.register(key, el)
-onBeforeUnmount(() => parentData?.unregister(key))
+// The stepper derives this item's state from its place in the list and the stepper's `v-model`
+const stepperItem = inject(stepperInjectionKey, null)?.(rootRef)
+onBeforeUnmount(() => stepperItem?.unregister())
 
-const index = computed(() => parentData?.indexOf(key) ?? -1)
-const step = computed(() => parentData?.step.value)
-
-// Bootstrap marks every completed step and the current one `.active`
-const isActive = computed(
-  () =>
-    props.active ?? (step.value !== undefined && index.value !== -1 && index.value <= step.value)
-)
-const isCurrent = computed(
-  () => props.current ?? (step.value !== undefined && index.value === step.value)
-)
+const isActive = computed(() => props.active ?? stepperItem?.active.value ?? false)
+const isCurrent = computed(() => props.current ?? stepperItem?.current.value ?? false)
 
 const isLink = computed(() => !props.button && (!!props.href || props.to !== undefined))
 const isInteractive = computed(() => props.button || isLink.value)

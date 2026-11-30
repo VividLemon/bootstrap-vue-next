@@ -10,8 +10,9 @@
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, onUpdated, provide, type Ref, shallowRef, toRef} from 'vue'
-import {stepperInjectionKey} from '../../utils/keys'
+import {computed, onMounted, onUpdated, provide, shallowRef} from 'vue'
+import {unrefElement} from '@vueuse/core'
+import {type StepperItemElement, stepperInjectionKey} from '../../utils/keys'
 import {useDefaults} from '../../composables/useDefaults'
 import {sortSlotElementsByPosition} from '../../utils/dom'
 import type {BStepperProps, BStepperSlots} from '../../types'
@@ -37,30 +38,32 @@ const computedClasses = computed(() => ({
   [`${props.horizontal}:stepper-horizontal`]: typeof props.horizontal === 'string',
 }))
 
-interface StepperItem {
-  key: symbol
-  el: Readonly<Ref<HTMLElement | null>>
-}
-
-// Items register during setup, so the order is the render order on the server and the client.
-// After mount and updates the order is re-read from the DOM (reordered `v-for` lists).
-const items = shallowRef<readonly StepperItem[]>([])
+// Registration order is setup order, which matches the render order on the server and the client.
+// A `v-for` reorder, or an item added between others, registers out of place: after mount and
+// every update the list is re-sorted by DOM position so each item's index is its place in the list
+const items = shallowRef<readonly StepperItemElement[]>([])
 
 const sortItems = () => {
-  const sorted = [...items.value].sort((a, b) => sortSlotElementsByPosition(a.el.value, b.el.value))
+  const sorted = [...items.value].sort((a, b) =>
+    sortSlotElementsByPosition(unrefElement(a) ?? null, unrefElement(b) ?? null)
+  )
   if (sorted.some((item, i) => item !== items.value[i])) items.value = sorted
 }
 onMounted(sortItems)
 onUpdated(sortItems)
 
-provide(stepperInjectionKey, {
-  step: toRef(() => modelValue.value),
-  register: (key, el) => {
-    items.value = [...items.value, {key, el}]
-  },
-  unregister: (key) => {
-    items.value = items.value.filter((item) => item.key !== key)
-  },
-  indexOf: (key) => items.value.findIndex((item) => item.key === key),
+provide(stepperInjectionKey, (item) => {
+  items.value = [...items.value, item]
+  const index = computed(() => items.value.indexOf(item))
+  return {
+    // Bootstrap marks every completed step and the current one `.active`
+    active: computed(
+      () => modelValue.value !== undefined && index.value !== -1 && index.value <= modelValue.value
+    ),
+    current: computed(() => modelValue.value !== undefined && index.value === modelValue.value),
+    unregister: () => {
+      items.value = items.value.filter((other) => other !== item)
+    },
+  }
 })
 </script>

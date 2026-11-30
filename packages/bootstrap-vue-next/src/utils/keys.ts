@@ -1,4 +1,11 @@
-import type {ComponentInternalInstance, ComputedRef, InjectionKey, Ref, ShallowRef} from 'vue'
+import type {
+  ComponentInternalInstance,
+  ComponentPublicInstance,
+  ComputedRef,
+  InjectionKey,
+  Ref,
+  ShallowRef,
+} from 'vue'
 import type {TabType} from '../types/Tab'
 import type {AttrsValue} from '../types/AnyValuedAttributes'
 import type {Numberish, ValidationState} from '../types/CommonTypes'
@@ -63,12 +70,17 @@ export const listGroupInjectionKey: InjectionKey<{
 }> = createBvnInjectionKey('listGroup')
 
 // BStepper
-export const stepperInjectionKey: InjectionKey<{
-  step: Readonly<Ref<number | undefined>>
-  register: (key: symbol, el: Readonly<Ref<HTMLElement | null>>) => void
-  unregister: (key: symbol) => void
-  indexOf: (key: symbol) => number
-}> = createBvnInjectionKey('stepper')
+/** A stepper item's root: an element, or a component (`BLink`) whose `$el` is one */
+export type StepperItemElement = Readonly<Ref<HTMLElement | ComponentPublicInstance | null>>
+
+/** Registers an item with its stepper, which returns the item's state */
+export const stepperInjectionKey: InjectionKey<
+  (el: StepperItemElement) => {
+    active: Readonly<Ref<boolean>>
+    current: Readonly<Ref<boolean>>
+    unregister: () => void
+  }
+> = createBvnInjectionKey('stepper')
 
 // BAvatarGroup
 export const avatarGroupInjectionKey: InjectionKey<{
