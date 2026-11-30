@@ -265,8 +265,9 @@ export const orchestratorRegistryKey: InjectionKey<{
  *
  * @internal
  */
-export const formGroupKey: InjectionKey<{readonly disabled: boolean}> =
-  createBvnInjectionKey('formGroup')
+export const formGroupKey: InjectionKey<{
+  disabled: ComputedRef<boolean>
+}> = createBvnInjectionKey('formGroup')
 
 export const formSelectKey: InjectionKey<{
   modelValue: Readonly<Ref<unknown>>

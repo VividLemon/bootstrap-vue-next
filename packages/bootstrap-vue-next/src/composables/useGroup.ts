@@ -16,7 +16,7 @@ export const useGroup = () => inject(formGroupKey, null)
  */
 export const useGroupMerged = (value: MaybeRef<{disabled?: boolean | undefined}>) => {
   const grouped = useGroup()
-  const disabled = computed(() => unref(value).disabled || grouped?.disabled || false)
+  const disabled = computed(() => unref(value).disabled || grouped?.disabled.value || false)
 
   return {
     disabled,

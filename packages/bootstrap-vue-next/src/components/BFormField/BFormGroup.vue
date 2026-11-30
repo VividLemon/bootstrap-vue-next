@@ -15,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-import {provide, reactive, readonly} from 'vue'
+import {provide} from 'vue'
 import {useDefaults} from '../../composables/useDefaults'
 import {useGroupMerged} from '../../composables/useGroup'
 import {useId} from '../../composables/useId'
@@ -35,7 +35,7 @@ const slots = defineSlots<BFormGroupSlots>()
 // A `fieldset` + `legend` names the group of controls natively. `disabled` (or a disabled group
 // around this one) reaches every form control inside through `useGroupMerged`
 const {disabled: isDisabled} = useGroupMerged(props)
-provide(formGroupKey, readonly(reactive({disabled: isDisabled})))
+provide(formGroupKey, {disabled: isDisabled})
 
 const descriptionId = useId(undefined, 'group-description')
 </script>
