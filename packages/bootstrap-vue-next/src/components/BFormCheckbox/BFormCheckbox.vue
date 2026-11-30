@@ -13,7 +13,7 @@
         type="checkbox"
         :role="isSwitch ? 'switch' : undefined"
         :switch="isSwitch ? '' : undefined"
-        :disabled="props.disabled || parentData?.disabled.value || formGroupData?.disabled.value"
+        :disabled="isDisabled || parentData?.disabled.value"
         :required="computedRequired || undefined"
         :name="props.name || parentData?.name.value"
         :form="props.form || parentData?.form.value"
@@ -35,6 +35,7 @@
 </template>
 
 <script setup lang="ts">
+import {useGroupMerged} from '../../composables/useGroup'
 import {useFocus} from '@vueuse/core'
 import {computed, inject, useAttrs, useTemplateRef} from 'vue'
 import {resolvePartColor} from '../../composables/useThemeClasses'
@@ -44,7 +45,7 @@ import {
   useFormCheckLabelClasses,
   useFormCheckSwitchClasses,
 } from '../../composables/useFormCheck'
-import {checkboxGroupKey, formGroupKey} from '../../utils/keys'
+import {checkboxGroupKey} from '../../utils/keys'
 import ConditionalWrapper from '../ConditionalWrapper.vue'
 import {useHasSlot} from '../../composables/useHasSlot'
 import {useDefaults} from '../../composables/useDefaults'
@@ -80,6 +81,7 @@ const _props = withDefaults(
   }
 )
 const props = useDefaults(_props, 'BFormCheckbox')
+const {disabled: isDisabled} = useGroupMerged(props)
 const slots = defineSlots<BFormCheckboxSlots>()
 const attrs = useAttrs()
 
@@ -140,10 +142,6 @@ const resolvedProps = computed(() => ({
 // Shorthand for template usage
 const resolvedPlain = computed(() => resolvedProps.value.plain)
 const hasOwnLabel = computed(() => hasDefaultSlot.value || !resolvedPlain.value)
-
-const labelTargetId = computed(() => (hasOwnLabel.value ? null : computedId.value))
-const formGroupData = inject(formGroupKey, null)?.()
-formGroupData?.track(labelTargetId)
 
 const localValue = computed({
   get: () => (parentData ? parentData.modelValue.value : modelValue.value),

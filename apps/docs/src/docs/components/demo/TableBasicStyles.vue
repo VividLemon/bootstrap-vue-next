@@ -1,73 +1,24 @@
 <template>
   <div>
-    <BFormGroup
-      v-slot="{ariaDescribedby}"
-      label="Table Options"
-      :label-cols="{lg: 2}"
-    >
+    <BFormGroup label="Table Options">
       <div class="d-flex flex-wrap column-gap-5">
-        <BFormCheckbox
-          v-model="striped"
-          :aria-describedby="ariaDescribedby"
-          >Striped</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="stripedColumns"
-          :aria-describedby="ariaDescribedby"
-          >Striped Columns</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="bordered"
-          :aria-describedby="ariaDescribedby"
-          >Bordered</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="borderless"
-          :aria-describedby="ariaDescribedby"
-          >Borderless</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="outlined"
-          :aria-describedby="ariaDescribedby"
-          >Outlined</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="small"
-          :aria-describedby="ariaDescribedby"
-          >Small</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="hover"
-          :aria-describedby="ariaDescribedby"
-          >Hover</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="dark"
-          :aria-describedby="ariaDescribedby"
-          >Dark</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="fixed"
-          :aria-describedby="ariaDescribedby"
-          >Fixed</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="footClone"
-          :aria-describedby="ariaDescribedby"
-          >Foot Clone</BFormCheckbox
-        >
-        <BFormCheckbox
-          v-model="noCollapse"
-          :aria-describedby="ariaDescribedby"
-          >No border collapse</BFormCheckbox
-        >
+        <BFormCheckbox v-model="striped">Striped</BFormCheckbox>
+        <BFormCheckbox v-model="stripedColumns">Striped Columns</BFormCheckbox>
+        <BFormCheckbox v-model="bordered">Bordered</BFormCheckbox>
+        <BFormCheckbox v-model="borderless">Borderless</BFormCheckbox>
+        <BFormCheckbox v-model="outlined">Outlined</BFormCheckbox>
+        <BFormCheckbox v-model="small">Small</BFormCheckbox>
+        <BFormCheckbox v-model="hover">Hover</BFormCheckbox>
+        <BFormCheckbox v-model="dark">Dark</BFormCheckbox>
+        <BFormCheckbox v-model="fixed">Fixed</BFormCheckbox>
+        <BFormCheckbox v-model="footClone">Foot Clone</BFormCheckbox>
+        <BFormCheckbox v-model="noCollapse">No border collapse</BFormCheckbox>
       </div>
     </BFormGroup>
 
-    <BFormGroup
+    <BFormField
       label="Theme"
       label-for="table-style-theme"
-      :label-cols="{lg: 2}"
       class="my-2"
     >
       <BFormSelect
@@ -79,12 +30,11 @@
           <option :value="null">-- None --</option>
         </template>
       </BFormSelect>
-    </BFormGroup>
+    </BFormField>
 
-    <BFormGroup
+    <BFormField
       label="Head Theme"
       label-for="head-style-theme"
-      :label-cols="{lg: 2}"
       class="my-2"
     >
       <BFormSelect
@@ -96,12 +46,11 @@
           <option :value="null">-- None --</option>
         </template>
       </BFormSelect>
-    </BFormGroup>
+    </BFormField>
 
-    <BFormGroup
+    <BFormField
       label="Foot Theme"
       label-for="foot-style-theme"
-      :label-cols="{lg: 2}"
       class="my-2"
     >
       <BFormSelect
@@ -113,7 +62,7 @@
           <option :value="null">-- None --</option>
         </template>
       </BFormSelect>
-    </BFormGroup>
+    </BFormField>
 
     <BTable
       :striped="striped"

@@ -1,9 +1,8 @@
 <template>
   <div>
-    <BFormGroup
+    <BFormField
       label="Selection mode:"
       label-for="table-select-mode-select"
-      :label-cols="{ md: 4 }"
     >
       <BFormSelect
         id="table-select-mode-select"
@@ -11,7 +10,7 @@
         :options="modes"
         class="mb-3"
       />
-    </BFormGroup>
+    </BFormField>
 
     <BTable
       ref="selectable-table"

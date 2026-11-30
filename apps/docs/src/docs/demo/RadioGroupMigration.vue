@@ -1,18 +1,13 @@
 <!-- eslint-disable vue/no-v-html -->
 <template>
   <div>
-    <BFormGroup
-      class="form-group"
-      label="Color"
-      label-for="color-group"
-      :label-attrs="{ class: 'mb-1' }"
-    >
+    <BFormGroup label="Color">
       <BFormRadioGroup
         id="color-group"
         v-model="model"
         name="color-group"
         button-variant="outline"
-        :button-color="{ theme: 'secondary' }"
+        :button-color="{theme: 'secondary'}"
         :options="options"
         buttons
       >
@@ -23,7 +18,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue'
+import {ref} from 'vue'
 
 const myColors = ['Black', 'Red', 'Green', 'Blue', 'Purple']
 

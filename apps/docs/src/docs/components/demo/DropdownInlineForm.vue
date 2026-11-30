@@ -5,11 +5,9 @@
     auto-close="outside"
   >
     <BDropdownForm form-class="d-flex flex-row align-items-center flex-wrap">
-      <BFormGroup
+      <BFormField
         label="Email:"
         label-for="email-inline"
-        :label-cols="{ xs: 3 }"
-        :label-align="{ xs: 'end' }"
       >
         <BFormInput
           id="email-inline"
@@ -17,19 +15,17 @@
           placeholder="Enter email"
           required
         />
-      </BFormGroup>
-      <BFormGroup
+      </BFormField>
+      <BFormField
         label="Password:"
         label-for="password-inline"
-        :label-cols="{ xs: 4 }"
-        :label-align="{ xs: 'end' }"
       >
         <BFormInput
           id="password-inline"
           type="password"
           required
         />
-      </BFormGroup>
+      </BFormField>
     </BDropdownForm>
     <BDropdownDivider />
     <BDropdownItemButton>New around here? Sign up</BDropdownItemButton>

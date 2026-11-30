@@ -1,17 +1,24 @@
 <template>
-  <BFormGroup
+  <BFormField
+    v-slot="{props}"
     label="Tags"
     description="Lowercase letters only, up to 4 tags"
     :state="state"
     :invalid-feedback="message"
   >
-    <BFormChips v-model="tags" :max-chips="4" :state="state" @add="onAdd" />
-  </BFormGroup>
+    <BFormChips
+      v-bind="props"
+      v-model="tags"
+      :max-chips="4"
+      :state="state"
+      @add="onAdd"
+    />
+  </BFormField>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { BvEvent } from 'bootstrap-vue-next'
+import {computed, ref} from 'vue'
+import type {BvEvent} from 'bootstrap-vue-next'
 
 const tags = ref(['vue'])
 const message = ref('')

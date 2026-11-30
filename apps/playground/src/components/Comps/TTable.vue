@@ -174,22 +174,13 @@
         <!-- User Interface controls -->
         <BRow>
           <BCol :cols="{lg: 6}" class="my-1">
-            <BFormGroup
-              v-slot="{ariaDescribedby}"
-              label="Sort"
-              label-for="sort-by-select"
-              :label-cols="{sm: 3}"
-              :label-align="{sm: 'end'}"
-              label-size="sm"
-              class="mb-0"
-            >
+            <BFormGroup label="Sort" class="mb-0">
               <BButton size="sm" @click="onAddSort">Add Sort...</BButton>
               <BInputGroup v-for="sort in sortBy" :key="sort.key" size="sm">
                 <BFormSelect
                   id="sort-by-select"
                   v-model="sort.key"
                   :options="sortOptions"
-                  :aria-describedby="ariaDescribedby"
                   class="w-75"
                 >
                   <template #first>
@@ -197,13 +188,7 @@
                   </template>
                 </BFormSelect>
 
-                <BFormSelect
-                  v-model="sort.order"
-                  :disabled="!sortBy"
-                  :aria-describedby="ariaDescribedby"
-                  size="sm"
-                  class="w-25"
-                >
+                <BFormSelect v-model="sort.order" :disabled="!sortBy" size="sm" class="w-25">
                   <option value="asc">Asc</option>
                   <option value="desc">Desc</option>
                 </BFormSelect>
@@ -212,14 +197,7 @@
           </BCol>
 
           <BCol :cols="{lg: 6}" class="my-1">
-            <BFormGroup
-              label="Filter"
-              label-for="filter-input"
-              :label-cols="{sm: 3}"
-              :label-align="{sm: 'end'}"
-              label-size="sm"
-              class="mb-0"
-            >
+            <BFormField label="Filter" label-for="filter-input" class="mb-0">
               <BInputGroup size="sm">
                 <BFormInput
                   id="filter-input"
@@ -232,53 +210,32 @@
                   <BButton :disabled="!filter" @click="filter = ''">Clear</BButton>
                 </BInputGroupText>
               </BInputGroup>
-            </BFormGroup>
+            </BFormField>
           </BCol>
 
           <BCol :cols="{lg: 6}" class="my-1">
             <BFormGroup
-              v-slot="{ariaDescribedby}"
-              v-model="sortDirection"
               label="Filter On"
               description="Leave all unchecked to filter on all data"
-              :label-cols="{sm: 3}"
-              :label-align="{sm: 'end'}"
-              label-size="sm"
               class="mb-0"
             >
               <div class="d-flex gap-2">
-                <BFormCheckbox v-model="filterOn" value="name" :aria-describedby="ariaDescribedby"
-                  >Name</BFormCheckbox
-                >
-                <BFormCheckbox v-model="filterOn" value="age" :aria-describedby="ariaDescribedby"
-                  >Age</BFormCheckbox
-                >
-                <BFormCheckbox
-                  v-model="filterOn"
-                  value="isActive"
-                  :aria-describedby="ariaDescribedby"
-                  >Active</BFormCheckbox
-                >
+                <BFormCheckbox v-model="filterOn" value="name">Name</BFormCheckbox>
+                <BFormCheckbox v-model="filterOn" value="age">Age</BFormCheckbox>
+                <BFormCheckbox v-model="filterOn" value="isActive">Active</BFormCheckbox>
               </div>
             </BFormGroup>
           </BCol>
 
           <BCol :cols="{sm: 5, md: 6}" class="my-1">
-            <BFormGroup
-              label="Per page"
-              label-for="per-page-select"
-              :label-cols="{sm: 6, md: 4, lg: 3}"
-              :label-align="{sm: 'end'}"
-              label-size="sm"
-              class="mb-0"
-            >
+            <BFormField label="Per page" label-for="per-page-select" class="mb-0">
               <BFormSelect
                 id="per-page-select"
                 v-model="perPage"
                 :options="pageOptions"
                 size="sm"
               />
-            </BFormGroup>
+            </BFormField>
           </BCol>
 
           <BCol :cols="{sm: 7, md: 6}" class="my-1">

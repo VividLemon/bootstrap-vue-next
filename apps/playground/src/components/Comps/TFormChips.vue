@@ -2,21 +2,24 @@
   <BContainer fluid>
     <BRow>
       <BCol>
-        <BFormGroup
+        <BFormField
+          v-slot="{props}"
           label="Chips"
           :state="state"
           invalid-feedback="Add between 2 and 5 chips"
           description="Type a value and press Enter, or separate values with a comma"
         >
           <BFormChips
+            v-bind="props"
             v-model="value"
+            :state="state"
             name="chips"
             :max-chips="5"
             :color="{theme: 'primary'}"
             placeholder="Add a chip..."
             @add="onAdd"
           />
-        </BFormGroup>
+        </BFormField>
         <p>Value: {{ value }}</p>
         <div class="d-flex flex-wrap gap-2">
           <BChip>Plain</BChip>

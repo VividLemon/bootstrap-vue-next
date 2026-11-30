@@ -5,7 +5,7 @@
     :class="computedClasses"
     role="group"
     :lang="computedLocale"
-    :tabindex="props.disabled ? undefined : '-1'"
+    :tabindex="isDisabled ? undefined : '-1'"
     :title="props.ariaLabel"
     @click="focused = true"
   >
@@ -23,7 +23,7 @@
       </button>
     </slot>
     <input
-      v-if="props.name && !props.disabled"
+      v-if="props.name && !isDisabled"
       key="hidden"
       type="hidden"
       :name="props.name"
@@ -36,7 +36,7 @@
       class="flex-grow-1"
       :class="computedSpinClasses"
       :dir="(isRtl ?? false) ? 'rtl' : 'ltr'"
-      :tabindex="props.disabled ? undefined : '0'"
+      :tabindex="isDisabled ? undefined : '0'"
       role="spinbutton"
       aria-live="off"
       :aria-label="props.ariaLabel || undefined"
@@ -71,6 +71,7 @@
 </template>
 
 <script setup lang="ts">
+import {useGroupMerged} from '../../composables/useGroup'
 import {computed, onUnmounted, useTemplateRef} from 'vue'
 import {
   CODE_DOWN,
@@ -118,6 +119,7 @@ const _props = withDefaults(defineProps<Omit<BFormSpinbuttonProps, 'modelValue'>
   wrap: false,
 })
 const props = useDefaults(_props, 'BFormSpinbutton')
+const {disabled: isDisabled} = useGroupMerged(props)
 const emit = defineEmits<BFormSpinbuttonEmits>()
 defineSlots<BFormSpinbuttonSlots>()
 
@@ -132,7 +134,7 @@ const {focused} = useFocus(element)
 const computedId = useId(() => props.id, 'spinbutton')
 
 const computedClasses = computed(() => ({
-  'disabled': props.disabled,
+  'disabled': isDisabled.value,
   'readonly': props.readonly,
   'focus': focused.value,
   'd-inline-flex': props.inline || props.vertical,
@@ -159,7 +161,7 @@ let $_keyIsDown = false
 
 // const computedInline = computed(() => props.inline && !props.vertical)
 
-// const computedReadonly = computed(() => props.readonly && !props.disabled)
+// const computedReadonly = computed(() => props.readonly && !isDisabled.value)
 
 const stepNumber = useToNumber(() => props.step)
 const computedStep = computed(() =>
@@ -265,7 +267,7 @@ const stepValue = (direction: number) => {
   // Sets a new incremented or decremented value, supporting optional wrapping
   // Direction is either +1 or -1 (or a multiple thereof)
   let {value} = modelValue
-  if (!props.disabled && value !== null) {
+  if (!isDisabled.value && value !== null) {
     const step = computedStep.value * direction
     const min = computedMin.value
     const max = computedMax.value
@@ -306,7 +308,7 @@ onKeyStroke(
   (event) => {
     const {code, altKey, ctrlKey, metaKey} = event
 
-    if (props.disabled || props.readonly || altKey || ctrlKey || metaKey) return
+    if (isDisabled.value || props.readonly || altKey || ctrlKey || metaKey) return
 
     // https://w3c.github.io/aria-practices/#spinbutton
     stopEvent(event)
@@ -356,7 +358,7 @@ onKeyStroke(
 
     const {altKey, ctrlKey, metaKey} = event
 
-    if (props.disabled || props.readonly || altKey || ctrlKey || metaKey) return
+    if (isDisabled.value || props.readonly || altKey || ctrlKey || metaKey) return
 
     stopEvent(event)
     resetTimers()
@@ -370,7 +372,7 @@ onKeyStroke(
 const handleStepRepeat = (event: Readonly<Event>, stepper: (step: number) => void) => {
   const {type} = event || {}
 
-  if (!props.disabled && !props.readonly) {
+  if (!isDisabled.value && !props.readonly) {
     if (isMouseEvent(event)) {
       // We only respond to left (main === 0) button clicks
       if (type === 'mousedown' && event.button) return
@@ -468,8 +470,8 @@ const buttons = computed(() => {
     'class': [{'py-0': !props.vertical}, 'btn', 'btn-sm', 'border-0', 'rounded-0'],
     'tabindex': '-1',
     'type': 'button' as ButtonType,
-    'disabled': props.disabled || props.readonly,
-    'aria-disabled': props.disabled || props.readonly ? true : undefined,
+    'disabled': isDisabled.value || props.readonly,
+    'aria-disabled': isDisabled.value || props.readonly ? true : undefined,
     'aria-controls': computedId.value,
   }
 
@@ -479,7 +481,7 @@ const buttons = computed(() => {
   }
 
   const handler = (event: Readonly<Event>, stepper: (multiplier?: number) => void) => {
-    if (!props.disabled && !props.readonly) {
+    if (!isDisabled.value && !props.readonly) {
       stopEvent(event)
       setMouseup('addEventListener')
       // Since we `preventDefault()`, we must manually focus the button

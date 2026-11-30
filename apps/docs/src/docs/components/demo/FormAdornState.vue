@@ -1,13 +1,23 @@
 <template>
   <!-- #region template -->
-  <BFormGroup label="Email" invalid-feedback="Enter a valid email address." :state="false">
+  <BFormField
+    v-slot="{props}"
+    label="Email"
+    invalid-feedback="Enter a valid email address."
+    :state="false"
+  >
     <BFormAdorn>
       <template #start>
         <EnvelopeIcon />
       </template>
-      <BFormInput type="email" model-value="not-an-email" />
+      <BFormInput
+        v-bind="props"
+        type="email"
+        model-value="not-an-email"
+        :state="false"
+      />
     </BFormAdorn>
-  </BFormGroup>
+  </BFormField>
   <!-- #endregion template -->
 </template>
 

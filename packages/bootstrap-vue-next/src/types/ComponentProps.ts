@@ -1651,25 +1651,27 @@ export interface BColProps {
   cols?: Responsive<ColsValue>
 }
 
-export interface BFormGroupProps {
-  contentCols?: Responsive<ColsValue>
-  labelCols?: Responsive<ColsValue>
-  labelAlign?: Responsive<AlignmentTextHorizontal>
-  ariaInvalid?: AriaInvalid
+export interface BFormFieldProps {
   description?: string
-  disabled?: boolean
   feedbackAriaLive?: string
-  floating?: boolean
-  id?: string
   invalidFeedback?: string
   label?: string
   labelAttrs?: Readonly<AttrsValue>
+  /** The control's id. The label points to it, and the default slot's `props` carry it */
   labelFor?: string
-  labelSize?: string
   labelVisuallyHidden?: boolean
+  /** Which feedback shows, and which one the control's `aria-describedby` names */
   state?: ValidationState
   tooltip?: boolean
   validFeedback?: string
+}
+
+export interface BFormGroupProps {
+  description?: string
+  /** Disables the group and every form control inside it, nested groups included */
+  disabled?: boolean
+  label?: string
+  labelAttrs?: Readonly<AttrsValue>
 }
 
 export interface BTimeFieldProps {

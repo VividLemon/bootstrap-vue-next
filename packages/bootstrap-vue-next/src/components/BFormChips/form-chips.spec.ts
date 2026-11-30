@@ -1,11 +1,11 @@
 import {afterEach, describe, expect, it} from 'vitest'
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {h, nextTick, ref} from 'vue'
+import {h, nextTick} from 'vue'
 import BFormChips from './BFormChips.vue'
-import BFormField from '../BFormGroup/BFormGroup.vue'
+import type {FormFieldControlProps} from '../../types'
+import BFormField from '../BFormField/BFormField.vue'
 import type {BvEvent} from '../../utils'
 import type {ChipProps} from '../../types'
-import {provideFormGroupStub} from '../../../tests/utils'
 
 type ChipScope = {value: string; index: number; selected: boolean; props: ChipProps}
 
@@ -420,19 +420,16 @@ describe('form-chips', () => {
   })
 
   describe('form field', () => {
-    it('inherits state and disabled from the field', () => {
-      const w = mount(BFormChips, {global: {provide: provideFormGroupStub(ref(false), ref(true))}})
-      expect(ghost(w).classes()).toContain('is-invalid')
-      expect(ghost(w).attributes('disabled')).toBeDefined()
-    })
-
-    it('lets the field label target the ghost input', async () => {
+    it('links the field label to the ghost input through the slot props', () => {
       const w = mount(BFormField, {
         props: {label: 'Tags'},
-        slots: {default: () => h(BFormChips, {id: 'my-chips'})},
+        slots: {
+          default: ({props}: {props: FormFieldControlProps}) => h(BFormChips, {...props}),
+        },
       })
-      await nextTick()
-      expect(w.find('label').attributes('for')).toBe('my-chips')
+      const labelFor = w.get('label').attributes('for')
+      expect(labelFor).toBeTruthy()
+      expect(w.get('input').attributes('id')).toBe(labelFor)
     })
   })
 })

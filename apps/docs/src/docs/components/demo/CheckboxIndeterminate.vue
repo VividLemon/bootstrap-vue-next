@@ -13,12 +13,11 @@
       </BFormCheckbox>
     </template>
 
-    <template #default="{ariaDescribedby}">
+    <template #default>
       <BFormCheckboxGroup
         id="flavors"
         v-model="flavorSelected"
         :options="flavors"
-        :aria-describedby="ariaDescribedby"
         name="flavors"
         class="ms-4"
         aria-label="Individual flavors"

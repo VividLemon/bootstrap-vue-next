@@ -1,26 +1,18 @@
 <template>
   <div>
-    <BFormGroup
-      v-slot="{ariaDescribedby}"
-      label="Using options array:"
-    >
+    <BFormGroup label="Using options array:">
       <BFormCheckboxGroup
         id="checkbox-group-1"
         v-model="selected"
         :options="options"
-        :aria-describedby="ariaDescribedby"
         name="flavour-1"
       />
     </BFormGroup>
 
-    <BFormGroup
-      v-slot="{ariaDescribedby}"
-      label="Using sub-components:"
-    >
+    <BFormGroup label="Using sub-components:">
       <BFormCheckboxGroup
         id="checkbox-group-2"
         v-model="selected"
-        :aria-describedby="ariaDescribedby"
         name="flavour-2"
       >
         <BFormCheckbox value="orange">Orange</BFormCheckbox>
