@@ -175,6 +175,14 @@ export type BAccordionSlots = {
   default?: (props: Record<string, never>) => any
 }
 
+export type BStepperSlots = {
+  default?: (props: Record<string, never>) => any
+}
+
+export type BStepperItemSlots = {
+  default?: (props: Record<string, never>) => any
+}
+
 export type BAvatarSlots = {
   /** The text: initials, an icon. Replaces `text`; the image (`img` slot or `src`) wins over it */
   default?: (props: Record<string, never>) => any

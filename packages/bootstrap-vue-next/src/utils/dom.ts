@@ -40,8 +40,8 @@ export const getTransitionDelay = (element: Readonly<HTMLElement>) => {
 }
 
 export const sortSlotElementsByPosition = (
-  a: Readonly<HTMLElement> | null,
-  b: Readonly<HTMLElement> | null
+  a: Readonly<Node> | null,
+  b: Readonly<Node> | null
 ): number => {
   if (typeof Node === 'undefined' || !Node || !a || !b) return 0
   const position = a.compareDocumentPosition(b)
