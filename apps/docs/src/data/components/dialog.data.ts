@@ -154,8 +154,7 @@ export default {
         size: {
           type: 'DialogSize',
           default: undefined,
-          description:
-            "Sets the dialog's width and renders `.dialog-<size>`. `'2xl'` needs Bootstrap 6.0.0-alpha.2 or later",
+          description: "Sets the dialog's width and renders `.dialog-<size>`",
         },
         slide: {
           type: 'DialogSlide',

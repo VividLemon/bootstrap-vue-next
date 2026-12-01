@@ -176,8 +176,7 @@ as the exposed `returnValue`.
 
 ### Sizes
 
-Dialogs have several sizes available through the `size` prop, which renders `.dialog-<size>`. The
-`2xl` size needs Bootstrap 6.0.0-alpha.2 or later.
+Dialogs have several sizes available through the `size` prop, which renders `.dialog-<size>`.
 
 <<< DEMO ./demo/DialogSizes.vue
 
