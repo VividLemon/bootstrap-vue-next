@@ -5,7 +5,7 @@ import type {
   BAccordionProps,
   BAccordionSlots,
 } from 'bootstrap-vue-next'
-import type { ComponentReference, EmitRecord, PropRecord, SlotRecord } from '../../types'
+import type {ComponentReference, EmitRecord, PropRecord, SlotRecord} from '../../types'
 
 export default {
   load: (): ComponentReference => ({
@@ -46,10 +46,10 @@ export default {
             'Default `lazy` for every item: an item body renders on its first open and stays rendered',
         },
         modelValue: {
-          type: 'string | readonly string[]',
+          type: 'AccordionModelValue<Free>',
           default: undefined,
           description:
-            'Id of the open item, or an array of open item ids when `free` is set. `undefined` when no item is open',
+            'Id of the open item, or an array of open item ids when `free` is set. `undefined` when no item is open. Typed from `free`: `free` (`true`) types it `readonly string[]`, no `free` types it `string`, and `:free` bound to a `boolean` accepts either. Without `free`, an array opens only its first id and is emitted back as that id',
         },
         name: {
           type: 'string',
@@ -65,7 +65,7 @@ export default {
         },
         size: {
           type: 'AccordionSize',
-          default: 'md',
+          default: undefined,
           description: "Accordion size: `'sm'` renders `.accordion-sm`",
         },
       } satisfies PropRecord<keyof BAccordionProps>,
@@ -138,7 +138,7 @@ export default {
             },
           },
         },
-        toggle: {
+        'toggle': {
           description:
             'The native `toggle` event of the `<details>`. Fired after the state changed and not cancelable',
           args: {

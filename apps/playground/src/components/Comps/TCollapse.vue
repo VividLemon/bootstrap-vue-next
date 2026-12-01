@@ -107,7 +107,7 @@
 import {ref, useTemplateRef} from 'vue'
 import {useComponentToggle} from 'bootstrap-vue-next/composables/useComponentToggle'
 const collapseState = ref(true)
-const accordionOpen = ref<string | readonly string[] | undefined>(['iddddd'])
+const accordionOpen = ref<readonly string[] | undefined>(['iddddd'])
 const collapseRef = useTemplateRef('collapseRef')
 const innerToggle = useComponentToggle('collapse-1-inner')
 </script>

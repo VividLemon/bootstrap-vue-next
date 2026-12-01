@@ -231,14 +231,19 @@ export interface BFormOtpProps {
   wrapperAttrs?: Readonly<AttrsValue>
 }
 
-export interface BAccordionProps {
+/** The `v-model` of `BAccordion`: an array of open ids when `free` is `true`, else one open id */
+export type AccordionModelValue<Free extends boolean = boolean> = Free extends true
+  ? readonly string[]
+  : string
+
+export interface BAccordionProps<Free extends boolean = boolean> {
   color?: Pick<ColorExtendables, 'theme'> | null
   flush?: boolean
-  free?: boolean
+  free?: Free
   gap?: boolean
   id?: string
   lazy?: boolean
-  modelValue?: string | readonly string[]
+  modelValue?: AccordionModelValue<Free>
   name?: string
   noTransition?: boolean
   size?: AccordionSize

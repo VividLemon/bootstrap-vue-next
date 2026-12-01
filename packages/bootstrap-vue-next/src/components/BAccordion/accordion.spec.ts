@@ -42,10 +42,10 @@ describe('accordion', () => {
       expect(wrapper.classes()).toContain('accordion-gap')
     })
 
-    it('size sm adds accordion-sm, md adds nothing', async () => {
+    it('size sm adds accordion-sm, no size adds nothing', async () => {
       const wrapper = mount(BAccordion, {props: {size: 'sm'}})
       expect(wrapper.classes()).toContain('accordion-sm')
-      await wrapper.setProps({size: 'md'})
+      await wrapper.setProps({size: undefined})
       expect(wrapper.classes()).toEqual(['accordion'])
     })
 
@@ -151,6 +151,22 @@ describe('accordion', () => {
       })
       expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['b'])
     })
+
+    it('opens only the first id of an array model, and emits it as one id', () => {
+      const wrapper = mount(BAccordion, {
+        props: {modelValue: ['b', 'c']},
+        slots: {default: () => items()},
+      })
+      expect(['a', 'b', 'c'].map((id) => isOpen(wrapper, id))).toEqual([false, true, false])
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['b'])
+    })
+
+    it('opens only the first id when the model changes to an array', async () => {
+      const wrapper = mount(BAccordion, {props: {modelValue: 'a'}, slots: {default: () => items()}})
+      await wrapper.setProps({modelValue: ['c', 'b']})
+      expect(['a', 'b', 'c'].map((id) => isOpen(wrapper, id))).toEqual([false, false, true])
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['c'])
+    })
   })
 
   describe('free v-model', () => {
@@ -215,6 +231,14 @@ describe('accordion', () => {
       expect(html.match(/<details[^>]*\sopen/g)).toHaveLength(1)
       expect(html).toMatch(/<details[^>]*id="b"[^>]*\sopen|<details[^>]*\sopen[^>]*id="b"/)
       expect(html).toContain('name="acc"')
+    })
+
+    it('renders only the first id of an array model as open', async () => {
+      const html = await renderToString(
+        h(BAccordion, {id: 'acc', modelValue: ['b', 'c']}, {default: () => items()})
+      )
+      expect(html.match(/<details[^>]*\sopen/g)).toHaveLength(1)
+      expect(html).toMatch(/<details[^>]*id="b"[^>]*\sopen|<details[^>]*\sopen[^>]*id="b"/)
     })
   })
 })

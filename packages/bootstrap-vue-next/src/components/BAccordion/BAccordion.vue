@@ -4,31 +4,32 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import {computed, type CSSProperties, provide, readonly, toRef, watch} from 'vue'
+<script setup lang="ts" generic="Free extends boolean = false">
+import {computed, provide, type StyleValue, toRef, watch} from 'vue'
 import {accordionInjectionKey} from '../../utils/keys'
 import {useId} from '../../composables/useId'
 import {useDefaults} from '../../composables/useDefaults'
 import {useThemeClasses} from '../../composables/useThemeClasses'
-import type {BAccordionProps, BAccordionSlots} from '../../types'
+import type {AccordionModelValue, BAccordionProps, BAccordionSlots} from '../../types'
 import {isReadOnlyArray} from '../../utils/object'
 import {accordionNoTransitionStyle} from './accordionNoTransitionStyle'
 
-const _props = withDefaults(defineProps<Omit<BAccordionProps, 'modelValue'>>(), {
+const _props = withDefaults(defineProps<Omit<BAccordionProps<Free>, 'modelValue'>>(), {
   color: undefined,
   flush: false,
-  free: false,
+  // The default is `false`; `Free` only narrows the `v-model` type
+  free: false as never,
   gap: false,
   id: undefined,
   lazy: false,
   name: undefined,
   noTransition: false,
-  size: 'md',
+  size: undefined,
 })
 const props = useDefaults(_props, 'BAccordion')
 defineSlots<BAccordionSlots>()
 
-const modelValue = defineModel<BAccordionProps['modelValue']>({
+const modelValue = defineModel<AccordionModelValue<Free> | undefined>({
   default: undefined,
 })
 
@@ -44,50 +45,51 @@ const computedClasses = computed(() => [
   {
     'accordion-flush': props.flush,
     'accordion-gap': props.gap,
-    'accordion-sm': props.size === 'sm',
+    [`accordion-${props.size}`]: !!props.size,
   },
 ])
 
-const computedStyle = computed<CSSProperties | undefined>(() =>
+const computedStyle = computed<StyleValue>(() =>
   props.noTransition ? accordionNoTransitionStyle : undefined
 )
 
-watch(
-  () => props.free,
-  (free) => {
-    if (modelValue.value === undefined) return
-    if (!free && isReadOnlyArray(modelValue.value)) {
-      modelValue.value = modelValue.value[0]
-    } else if (free && !isReadOnlyArray(modelValue.value)) {
-      modelValue.value = [modelValue.value]
-    }
-  }
-)
+// The open ids. Without `free` at most one item is open, so an array model opens only its first id
+const openIds = computed<readonly string[]>(() => {
+  const value: string | readonly string[] | undefined = modelValue.value
+  const ids = value === undefined ? [] : isReadOnlyArray(value) ? value : [value]
+  return props.free ? ids : ids.slice(0, 1)
+})
 
-const setItemOpen = (id: string, open: boolean) => {
-  const current = modelValue.value
-  if (props.free) {
-    const list = isReadOnlyArray(current) ? current : current !== undefined ? [current] : []
-    if (open && !list.includes(id)) {
-      modelValue.value = [...list, id]
-    } else if (!open && list.includes(id)) {
-      const next = list.filter((item) => item !== id)
-      modelValue.value = next.length ? next : undefined
-    }
-    return
-  }
-  const currentId = isReadOnlyArray(current) ? current[0] : current
-  if (open) {
-    if (currentId !== id || isReadOnlyArray(current)) modelValue.value = id
-  } else if (currentId === id) {
-    modelValue.value = undefined
-  }
+const setOpenIds = (ids: readonly string[]) => {
+  const next = props.free ? ids : ids[0]
+  modelValue.value = (ids.length > 0 ? next : undefined) as AccordionModelValue<Free> | undefined
 }
 
+// Keeps the model in the shape that `free` calls for: an array with it, one id without it
+watch(
+  [() => props.free, modelValue],
+  ([free, value]) => {
+    if (value === undefined) return
+    if (free !== isReadOnlyArray(value)) setOpenIds(openIds.value)
+  },
+  {immediate: true}
+)
+
 provide(accordionInjectionKey, {
-  openItem: readonly(modelValue),
   name: computedName,
   lazy: toRef(() => props.lazy),
-  setItemOpen,
+  bindItem: (id) => ({
+    open: computed(() => openIds.value.includes(id.value)),
+    setOpen: (open) => {
+      if (open === openIds.value.includes(id.value)) return
+      setOpenIds(
+        open
+          ? props.free
+            ? [...openIds.value, id.value]
+            : [id.value]
+          : openIds.value.filter((item) => item !== id.value)
+      )
+    },
+  }),
 })
 </script>

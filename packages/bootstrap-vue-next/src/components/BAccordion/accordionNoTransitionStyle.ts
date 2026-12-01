@@ -11,4 +11,4 @@ export const accordionNoTransitionStyle: Readonly<CSSProperties> = Object.freeze
   '--bs-accordion-panel-transition-duration': '0s',
   '--bs-accordion-transition-duration': '0s',
   '--bs-accordion-btn-icon-transition': 'none',
-} as CSSProperties)
+})

@@ -1,4 +1,4 @@
 /**
- * Bootstrap v6 accordion sizes. `sm` renders `.accordion-sm`; `md` is the default and adds no class
+ * Bootstrap v6 accordion sizes. `sm` renders `.accordion-sm`; leave `size` unset for the default size
  */
-export type AccordionSize = 'sm' | 'md'
+export type AccordionSize = 'sm'
