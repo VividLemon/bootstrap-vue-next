@@ -136,6 +136,7 @@ describe('dialog', () => {
       [{size: 'sm'}, 'dialog-sm'],
       [{size: 'lg'}, 'dialog-lg'],
       [{size: 'xl'}, 'dialog-xl'],
+      [{size: '2xl'}, 'dialog-2xl'],
       [{fullscreen: true}, 'dialog-fullscreen'],
       [{fullscreen: 'md'}, 'md-down:dialog-fullscreen'],
       [{fullscreen: '2xl'}, '2xl-down:dialog-fullscreen'],
