@@ -176,7 +176,7 @@ as the exposed `returnValue`.
 
 ### Sizes
 
-`size` accepts `sm`, `lg` and `xl` and renders `.dialog-<size>`.
+Dialogs have several sizes available through the `size` prop, which renders `.dialog-<size>`.
 
 <<< DEMO ./demo/DialogSizes.vue
 
