@@ -1,3 +1,5 @@
 export {default as BCol} from './BCol.vue'
 export {default as BContainer} from './BContainer.vue'
+export {default as BGrid} from './BGrid.vue'
+export {default as BGridItem} from './BGridItem.vue'
 export {default as BRow} from './BRow.vue'
