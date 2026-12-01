@@ -59,6 +59,7 @@ import type {
 } from './Alignment'
 import type {RadiusElementExtendables} from './RadiusElement'
 import type {SpinnerType} from './SpinnerType'
+import type {AccordionSize} from './AccordionTypes'
 import type {AvatarSize, AvatarStatus, AvatarVariant} from './AvatarTypes'
 import type {BadgeVariant} from './BadgeTypes'
 import type {PlaceholderAnimation, PlaceholderSize} from './PlaceholderTypes'
@@ -230,38 +231,32 @@ export interface BFormOtpProps {
   wrapperAttrs?: Readonly<AttrsValue>
 }
 
-export interface BAccordionProps {
+/** The `v-model` of `BAccordion`: an array of open ids when `free` is `true`, else one open id */
+export type AccordionModelValue<Free extends boolean = boolean> = Free extends true
+  ? readonly string[]
+  : string
+
+export interface BAccordionProps<Free extends boolean = boolean> {
+  color?: Pick<ColorExtendables, 'theme'> | null
   flush?: boolean
-  free?: boolean
+  free?: Free
+  gap?: boolean
   id?: string
-  index?: number | readonly number[]
-  initialAnimation?: boolean
   lazy?: boolean
-  modelValue?: string | readonly string[]
-  unmountLazy?: boolean
+  modelValue?: AccordionModelValue<Free>
+  name?: string
+  noTransition?: boolean
+  size?: AccordionSize
 }
 
 export interface BAccordionItemProps {
   bodyAttrs?: Readonly<AttrsValue>
-  bodyClass?: ClassValue
-  buttonAttrs?: Readonly<AttrsValue>
-  buttonClass?: ClassValue
-  collapseClass?: ClassValue
   headerAttrs?: Readonly<AttrsValue>
-  headerClass?: ClassValue
-  headerTag?: string
-  horizontal?: boolean
   id?: string
-  isNav?: boolean
-  modelValue?: boolean
   lazy?: boolean
+  modelValue?: boolean
   noTransition?: boolean
-  unmountLazy?: boolean
-  tag?: string
   title?: string
-  show?: boolean
-  visible?: boolean
-  wrapperAttrs?: Readonly<AttrsValue>
 }
 
 export interface BDropdownDividerProps {

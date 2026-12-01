@@ -89,15 +89,13 @@ export const avatarGroupInjectionKey: InjectionKey<{
 
 // BAccordion
 export const accordionInjectionKey: InjectionKey<{
-  openItem: Readonly<Ref<string | readonly string[] | undefined>>
-  free: Readonly<Ref<boolean>>
-  initialAnimation: Readonly<Ref<boolean>>
+  name: Readonly<Ref<string | undefined>>
   lazy: Readonly<Ref<boolean>>
-  unmountLazy: Readonly<Ref<boolean>>
-  setOpenItem: (id: string) => void
-  setCloseItem: (id: string) => void
-  registerAccordionItem: (id: string, el: Readonly<ShallowRef<HTMLElement | null>>) => void
-  unregisterAccordionItem: (id: string) => void
+  /** Binds an item by its id: whether the accordion has it open, and a way to open or close it */
+  bindItem: (id: Readonly<Ref<string>>) => {
+    open: Readonly<Ref<boolean>>
+    setOpen: (open: boolean) => void
+  }
 }> = createBvnInjectionKey('accordion')
 
 // BFormCheckboxGroup
