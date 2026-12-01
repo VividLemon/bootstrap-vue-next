@@ -528,7 +528,7 @@ Phases (about 2–3 weeks part-time):
 
 ## Final step: consolidate the library rules for agents
 
-The very last step of the v6 migration, after everything above (including Post-migration). Its goal is to consolidate the library-wide rules decided during the migration so they outlive this plan. Write rules, not reasoning: the reasoning stays in git history and the architecture docs.
+The second-to-last step of the v6 migration, after everything above (including Post-migration) and before the [code comment audit](#absolute-last-step-audit-code-comments). Its goal is to consolidate the library-wide rules decided during the migration so they outlive this plan. Write rules, not reasoning: the reasoning stays in git history and the architecture docs.
 
 1. **Project skills** under `.agents/skills/`, prefixed `bvn-` to keep them apart from the vendored skills. Each has a `SKILL.md` whose description says when to load it, the rules, and a few worked examples:
 
@@ -549,3 +549,37 @@ The very last step of the v6 migration, after everything above (including Post-m
    - Delete or move to `architecture/archive/` the finished working plans (this file and the `BOOTSTRAP_V6_*` group plans).
    - Keep `BOOTSTRAP_V6_BREAKING_CHANGES.md` until the migration-data pages and the v1 → next migration skills are built from it. `bvn-breaking-changes` describes the same changes from the maintainer's side and can seed those skills.
    - Leave undecided documents (`USE_TABLE_COMPOSABLE.md` and similar) in place.
+
+## Absolute last step: audit code comments
+
+The very last step of the v6 migration, after everything above, including the agent rules. It comes last because every earlier step still adds and rewrites comments (the JSDoc move in Post-migration adds about 1,600), and an audit done earlier would go stale again.
+
+Why: comments written by AI agents have been flagged as reading poorly or being outdated. Most of this codebase's v6 comments were written that way, so assume any comment may be wrong until checked.
+
+Scope: every comment and JSDoc block in `packages/bootstrap-vue-next` (components, composables, utils, types, specs, SCSS), `packages/nuxt`, the docs app (demos, docs components, `*.data.ts` leftovers), the playground and `scripts/`. Not `architecture/`: the agent rules step already sorts it.
+
+For each comment, check:
+
+- **Accurate:** it matches what the code does now. A comment that contradicts the code is fixed or deleted, never left.
+- **Present state only:** no history or migration narration ("now", "no longer", "used to", "was moved", "after the rewrite", "v5 did…"). The history lives in git and the ledger.
+- **No pointers into the process:** no PR or issue numbers, review threads, plan names or decision ids (`G5 Q9`, `#198`) unless the comment links a still-open upstream bug.
+- **Says why, not what:** delete comments that restate the next line. Keep the ones that explain a constraint, a browser quirk or a non-obvious choice.
+- **Reads well:** full sentences, plain words, one idea each; short enough to read at a glance.
+- **JSDoc matches the signature:** parameter names, defaults, return values, `@deprecated`.
+- **No leftovers:** commented-out code, stale `TODO` / `FIXME`, duplicated comments on copies of the same code.
+
+### Mark ported Bootstrap JS with its upstream source
+
+Where a component or composable ports behavior from Bootstrap's own JS (for example `BCarousel` from `js/src/carousel.ts`, `BTabs` from `tab.ts`, menu keyboard navigation from `menu.ts`, `BScrollspy` from `scrollspy.ts`), Bootstrap's later JS fixes don't reach us on their own: only its CSS does. As part of this audit:
+
+1. Build the list of ported files and give each one a header comment naming its upstream source and the Bootstrap version it follows, for example `Follows bootstrap js/src/carousel.ts @ 6.0.0`.
+2. Add a script (for example `scripts/bootstrap-upstream-diff`) that diffs those upstream files between the Bootstrap version in the header and a new one, and prints the commits that touched them. Run it on every Bootstrap version bump, port the fixes that apply (with their regression tests), then update the version in the headers.
+3. Add a line about both to the `bvn-*` skills and `packages/bootstrap-vue-next/AGENTS.md` from the previous step.
+
+### How
+
+- One PR per area (library components, composables and utils, types, specs, Nuxt, docs, playground), so each diff stays reviewable.
+- Start each area with a search for the usual problems, for example `grep -rnE "no longer|now |previously|used to|#[0-9]{2,}|G[0-9] Q[0-9]|TODO|FIXME"`, then read every remaining comment in the files touched.
+- A person reviews every diff line by line: agents produced the problem, so an agent's audit is not trusted on its own.
+- Comment-only changes: no behavior changes, no ledger rows. Anything the audit finds that is a real bug goes in its own PR.
+- Add the comment rules above to the agent skills from the previous step, so new comments follow them.
