@@ -2,7 +2,7 @@
   <!-- #region template -->
   <BButtonGroup>
     <BButton :color="{ theme: 'primary' }" @click="clicks++">Save</BButton>
-    <BMenu placement="bottom-end" reference="parent">
+    <BMenu placement="bottom-end">
       <template #activator="{ props }">
         <BButton v-bind="props" :color="{ theme: 'primary' }" class="menu-toggle-split">
           <svg

@@ -56,10 +56,10 @@
             <BMenuItem href="#">Action</BMenuItem>
             <BMenuItem href="#">Action</BMenuItem>
           </BMenu>
-          <BMenu text="Responsive" :responsive-placement="{ md: 'end-start', lg: 'top-end' }">
+          <BMenu text="Responsive" :responsive-placement="{ md: 'right-start', lg: 'top-end' }">
             <BMenuItem href="#">Action</BMenuItem>
           </BMenu>
-          <BMenu text="Offset [10, 20]" :offset="[10, 20]">
+          <BMenu text="Offset { mainAxis: 20, crossAxis: 10 }" :offset="{ mainAxis: 20, crossAxis: 10 }">
             <BMenuItem href="#">Action</BMenuItem>
           </BMenu>
         </div>
@@ -104,7 +104,7 @@
         <div class="d-flex flex-wrap gap-2 m-2">
           <BButtonGroup>
             <BButton @click="consoleLog('split click')">Split</BButton>
-            <BMenu placement="bottom-end" reference="parent">
+            <BMenu placement="bottom-end">
               <template #activator="{ props }">
                 <BButton v-bind="props" class="menu-toggle-split">
                   <span class="visually-hidden">More actions</span>⌄
@@ -148,12 +148,18 @@
 </template>
 
 <script setup lang="ts">
-import type {MenuPlacement} from 'bootstrap-vue-next'
+import type {BMenuProps} from 'bootstrap-vue-next'
 import {ref} from 'vue'
 
 const consoleLog = (...args: unknown[]) => console.log(...args)
 const state = ref(false)
 const disabled = ref(false)
 const selected = ref(false)
-const placements: MenuPlacement[] = ['bottom-start', 'bottom-end', 'top', 'start', 'end-start']
+const placements: NonNullable<BMenuProps['placement']>[] = [
+  'bottom-start',
+  'bottom-end',
+  'top',
+  'left',
+  'right-start',
+]
 </script>

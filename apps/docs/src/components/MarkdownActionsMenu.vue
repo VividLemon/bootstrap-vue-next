@@ -8,7 +8,7 @@
     >
       {{ copied ? 'Copied as Markdown' : 'Copy as Markdown' }}
     </BButton>
-    <BMenu placement="bottom-end" reference="parent" :disabled="!actionsReady">
+    <BMenu placement="bottom-end" :disabled="!actionsReady">
       <template #activator="{ props }">
         <BButton
           v-bind="props"

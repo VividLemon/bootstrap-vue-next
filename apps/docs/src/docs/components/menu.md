@@ -61,11 +61,11 @@ Put a [`BForm`](/docs/components/form) in the menu. Clicks on form controls, and
 
 ## Placement
 
-The `placement` prop takes `top`, `bottom`, `left`, `right`, or the logical `start` and `end`, each optionally with `-start` or `-end` (for example `bottom-end` or `end-start`). `start` and `end` follow the document direction: in `<html dir="rtl">` they swap sides. The default is `bottom-start`.
+`placement` takes a [Floating UI placement](https://floating-ui.com/docs/computePosition#placement): `top`, `bottom`, `left` or `right`, optionally with `-start` or `-end` (for example `bottom-end` or `right-start`). The default is `bottom-start`.
 
 <<< DEMO ./demo/MenuPlacement.vue#template{vue-html}
 
-When there is no room, the menu flips to the opposite side, then tries the other alignment, using Bootstrap's fallback order; when nothing fits it keeps the requested placement. It is also shifted to stay inside `boundary` (its clipping ancestors by default). The final placement is written to `data-bs-placement` on the menu, which Bootstrap's CSS uses for the opening animation's origin.
+When there is no room, the menu flips to the opposite side, then tries the other alignment, using Bootstrap's fallback order; when nothing fits it keeps the requested placement. It is also shifted to stay inside `boundary` (`clippingAncestors` by default, with `boundary-padding` around it). `no-flip` and `no-shift` turn those two steps off. The final placement is written to `data-bs-placement` on the menu, which Bootstrap's CSS uses for the opening animation's origin.
 
 ### Responsive placement
 
@@ -75,16 +75,16 @@ When there is no room, the menu flips to the opposite side, then tries the other
 
 ### Offset
 
-`offset` is `[skidding, distance]` in pixels (default `[0, 2]`), or a function that receives `{ placement, reference, floating }` and returns it.
+`offset` is the distance from the toggle in pixels (default `2`), or Floating UI's `{ mainAxis, crossAxis, alignmentAxis }` object.
 
 <<< DEMO ./demo/MenuOffset.vue#template{vue-html}
 
 ### Reference, strategy and static display
 
-- `reference` positions the menu against the toggle (default), the toggle's parent (`'parent'`), an element, or a Floating UI virtual element.
+- `reference` positions the menu against another element instead of the toggle: an id, a selector, an element or a component, as on `BPopover`.
 - `strategy="fixed"` uses fixed positioning, which escapes `overflow: hidden` ancestors without moving the menu in the DOM.
 - `display="static"` turns positioning off, for menus laid out by their container (for example inside an expanded navbar drawer).
-- `floating-config` gives full control: an object merged over the default Floating UI config, or a function that receives the default config and returns the one to use.
+- `floating-middleware` replaces the default Floating UI middleware (`offset`, `flip`, `shift`) with your own list.
 - The exposed `update()` method recomputes the position of an open menu.
 
 ### Teleporting
@@ -107,7 +107,7 @@ toggle and menu as direct children of the group, which is what `.btn-group` need
 
 The main button is an ordinary `BButton`, so `href`, `to`, `type`, `disabled`, `variant` and
 `color` work on it as anywhere else. Give the toggle a visually hidden label, since it only shows
-an icon. `reference="parent"` positions the menu against the whole group instead of the toggle.
+an icon. `placement="bottom-end"` lines the menu up with the end of the group.
 
 <<< DEMO ./demo/MenuSplit.vue#template{vue-html}
 

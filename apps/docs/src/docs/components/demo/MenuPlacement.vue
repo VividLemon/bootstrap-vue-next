@@ -15,14 +15,14 @@
 </template>
 
 <script setup lang="ts">
-import type { MenuPlacement } from 'bootstrap-vue-next'
+import type { BMenuProps } from 'bootstrap-vue-next'
 
-const placements: MenuPlacement[] = [
+const placements: NonNullable<BMenuProps['placement']>[] = [
   'bottom-start',
   'bottom-end',
   'top-start',
   'top-end',
-  'start',
-  'end',
+  'left',
+  'right',
 ]
 </script>

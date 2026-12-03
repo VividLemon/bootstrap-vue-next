@@ -6,7 +6,7 @@
       <BButton>Edit</BButton>
       <BButton>Undo</BButton>
     </BButtonGroup>
-    <BMenu placement="end" text="menu">
+    <BMenu placement="right" text="menu">
       <BMenuItem>Item 1</BMenuItem>
       <BMenuItem>Item 2</BMenuItem>
       <BMenuItem>Item 3</BMenuItem>

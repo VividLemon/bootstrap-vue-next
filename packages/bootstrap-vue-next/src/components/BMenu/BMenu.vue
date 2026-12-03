@@ -23,7 +23,7 @@
       v-bind="props.menuAttrs"
       class="menu"
       :class="menuClasses"
-      :style="finalPlacement ? floatingStyles : undefined"
+      :style="floatingStyles"
       :data-bs-placement="finalPlacement"
       :data-bs-display="isStatic ? 'static' : undefined"
       @keydown="onKeydown"
@@ -34,7 +34,16 @@
 </template>
 
 <script setup lang="ts">
-import {useEventListener} from '@vueuse/core'
+import {useBreakpoints, useEventListener} from '@vueuse/core'
+import {
+  autoUpdate,
+  flip,
+  type Middleware,
+  offset as offsetMiddleware,
+  type Placement,
+  shift,
+  useFloating,
+} from '@floating-ui/vue'
 import {
   type ComponentPublicInstance,
   computed,
@@ -45,6 +54,7 @@ import {
   provide,
   readonly,
   shallowRef,
+  toValue,
   useAttrs,
   useTemplateRef,
   watch,
@@ -56,10 +66,12 @@ import {useId} from '../../composables/useId'
 import {resolvePartColor} from '../../composables/useThemeClasses'
 import {useCssTransition} from '../../composables/useCssTransition'
 import {useShowHide} from '../../composables/useShowHide'
-import {useMenuPosition} from '../../composables/useMenuPosition'
 import {useMenuKeyboard} from '../../composables/useMenuKeyboard'
 import {menuInjectionKey} from '../../utils/keys'
 import {getSafeDocument} from '../../utils/dom'
+import {getElement} from '../../utils/getElement'
+import {getMenuFallbackPlacements, isBoundary, isRootBoundary} from '../../utils/floatingUi'
+import {breakpointWidths, responsiveKeys} from '../../utils/responsive'
 import type {
   BMenuActivatorSlotsData,
   BMenuEmits,
@@ -75,19 +87,22 @@ defineOptions({
 
 const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
   autoClose: true,
-  boundary: 'clippingParents',
+  boundary: 'clippingAncestors',
+  boundaryPadding: undefined,
   color: undefined,
   disabled: false,
   display: 'dynamic',
-  floatingConfig: undefined,
+  floatingMiddleware: undefined,
   id: undefined,
   initialAnimation: false,
   lazy: false,
   menuAttrs: undefined,
   noTransition: false,
-  offset: () => [0, 2] as const,
+  noFlip: false,
+  noShift: false,
+  offset: 2,
   placement: 'bottom-start',
-  reference: 'toggle',
+  reference: undefined,
   responsivePlacement: undefined,
   scrollable: false,
   show: false,
@@ -133,18 +148,101 @@ const {visible, isActive, instant, contentShowing, show, hide, toggle} = useShow
   }
 )
 
-const {floatingStyles, finalPlacement, isStatic, start, update, reset} = useMenuPosition({
-  toggle: toggleElement,
-  menu: menuElement,
-  placement: () => props.placement,
-  responsivePlacement: () => props.responsivePlacement,
-  offset: () => props.offset,
-  boundary: () => props.boundary,
-  strategy: () => props.strategy,
-  reference: () => props.reference,
-  display: () => props.display,
-  floatingConfig: () => props.floatingConfig,
+// Positioning (a port of v6 `menu.ts` on Floating UI): `offset`, `flip` with v6's fallback map and
+// `fallbackStrategy: 'initialPlacement'`, and `shift`. `transform: false` writes `left` / `top`
+// (v6's CSS animates `transform`); the final placement goes to `data-bs-placement` for v6's
+// `transform-origin` rules
+const activeBreakpoint = useBreakpoints(breakpointWidths).active()
+const computedPlacement = computed<Placement>(() => {
+  let value = props.placement
+  const responsive = props.responsivePlacement
+  if (responsive) {
+    const width = breakpointWidths[activeBreakpoint.value as keyof typeof breakpointWidths] ?? 0
+    for (const bp of responsiveKeys) {
+      const entry = responsive[bp]
+      if (entry && breakpointWidths[bp] <= width) value = entry
+    }
+  }
+  return value
 })
+
+// Between a show starting and `hidden`: v6 keeps positioning during the exit transition
+const positioning = shallowRef(false)
+const isStatic = computed(() => positioning.value && props.display === 'static')
+
+// `reference` (an id, selector, element or component, as BPopover takes it), else the toggle
+const referenceElement = computed<HTMLElement | null>(() => {
+  const reference = toValue(props.reference)
+  return reference ? (getElement(reference) ?? null) : toggleElement.value
+})
+
+const boundary = computed(() => (isBoundary(props.boundary) ? props.boundary : undefined))
+const rootBoundary = computed(() => (isRootBoundary(props.boundary) ? props.boundary : undefined))
+const floatingMiddleware = computed<Middleware[]>(() => {
+  if (props.floatingMiddleware !== undefined) return [...props.floatingMiddleware]
+  const overflow = {
+    boundary: boundary.value,
+    rootBoundary: rootBoundary.value,
+    padding: props.boundaryPadding,
+  }
+  const middleware: Middleware[] = [
+    offsetMiddleware(
+      typeof props.offset === 'object'
+        ? {...props.offset}
+        : Number.parseFloat(String(props.offset)) || 0
+    ),
+  ]
+  if (!props.noFlip) {
+    middleware.push(
+      flip({
+        ...overflow,
+        fallbackPlacements: getMenuFallbackPlacements(computedPlacement.value),
+        // When no placement fits, keep the initial one. Overflow below can be scrolled to;
+        // overflow above the scroll origin can never be reached
+        fallbackStrategy: 'initialPlacement',
+      })
+    )
+  }
+  if (!props.noShift) middleware.push(shift(overflow))
+  return middleware
+})
+
+// Floating UI only gets the reference while the menu shows, so a closed menu is never positioned
+const {
+  floatingStyles: positionStyles,
+  placement: floatingPlacement,
+  isPositioned,
+  update,
+} = useFloating(
+  computed(() => (positioning.value && !isStatic.value ? referenceElement.value : null)),
+  menuElement,
+  {
+    placement: computedPlacement,
+    middleware: floatingMiddleware,
+    strategy: () => props.strategy,
+    transform: false,
+    open: positioning,
+  }
+)
+const floatingStyles = computed(() =>
+  isPositioned.value ? {...positionStyles.value, margin: '0'} : undefined
+)
+const finalPlacement = computed(() => (isPositioned.value ? floatingPlacement.value : undefined))
+
+let stopAutoUpdate: (() => void) | undefined
+const start = () => {
+  stopAutoUpdate?.()
+  stopAutoUpdate = undefined
+  positioning.value = true
+  if (isStatic.value || !referenceElement.value || !menuElement.value) return
+  stopAutoUpdate = autoUpdate(referenceElement.value, menuElement.value, update)
+}
+const reset = () => {
+  stopAutoUpdate?.()
+  stopAutoUpdate = undefined
+  positioning.value = false
+}
+onBeforeUnmount(reset)
 
 const {onKeydown} = useMenuKeyboard({
   toggle: toggleElement,

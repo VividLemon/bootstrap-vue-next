@@ -11,7 +11,7 @@
   </div>
   <div class="mt-2">
     <BButtonToolbar aria-label="Toolbar with menu size sm">
-      <BMenu size="sm" placement="end" text="menu">
+      <BMenu size="sm" placement="right" text="menu">
         <BMenuItem>Item 1</BMenuItem>
         <BMenuItem>Item 2</BMenuItem>
         <BMenuItem>Item 3</BMenuItem>
@@ -29,7 +29,7 @@
   </div>
   <div class="mt-2">
     <BButtonToolbar aria-label="Toolbar with menu size lg">
-      <BMenu size="lg" placement="end" text="menu">
+      <BMenu size="lg" placement="right" text="menu">
         <BMenuItem>Item 1</BMenuItem>
         <BMenuItem>Item 2</BMenuItem>
         <BMenuItem>Item 3</BMenuItem>

@@ -1,9 +1,9 @@
 <template>
   <!-- #region template -->
   <BMenu
-    text="bottom-start, md: end-start"
+    text="bottom-start, md: right-start"
     placement="bottom-start"
-    :responsive-placement="{ md: 'end-start' }"
+    :responsive-placement="{ md: 'right-start' }"
   >
     <BMenuItem>Action</BMenuItem>
     <BMenuItem>Another action</BMenuItem>

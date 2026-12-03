@@ -12,10 +12,15 @@ export const menuProps = {
       "Which clicks close the open menu: `true` any click (except on the toggle and on form controls in the menu), `'inside'` only clicks inside the menu, `'outside'` only clicks outside it, `false` none. Escape always closes it",
   },
   boundary: {
-    type: "'clippingParents' | HTMLElement",
-    default: 'clippingParents',
+    type: 'Boundary | RootBoundary',
+    default: 'clippingAncestors',
     description:
-      'The area the menu is shifted to stay inside of: its clipping ancestors, or an element',
+      'The area the menu flips and shifts to stay inside of (Floating UI `boundary` or `rootBoundary`)',
+  },
+  boundaryPadding: {
+    type: 'Padding',
+    default: undefined,
+    description: 'Space in px the menu keeps from the edges of the boundary',
   },
   display: {
     type: "'dynamic' | 'static'",
@@ -23,11 +28,11 @@ export const menuProps = {
     description:
       "`'static'` turns positioning off (no Floating UI); use it for menus laid out by their container, such as menus in an expanded navbar drawer",
   },
-  floatingConfig: {
-    type: 'Partial<ComputePositionConfig> | ((defaultConfig: ComputePositionConfig) => ComputePositionConfig)',
+  floatingMiddleware: {
+    type: 'Middleware[]',
     default: undefined,
     description:
-      'Floating UI `computePosition` config merged over the default one (`placement`, `middleware`, `strategy`), or a function that receives the default config and returns the one to use',
+      "Replaces the default Floating UI middleware (`offset`, `flip` with Bootstrap's fallback order, `shift`) with your own list",
   },
   menuAttrs: {
     type: 'Readonly<AttrsValue>',
@@ -35,26 +40,36 @@ export const menuProps = {
     description:
       "Attributes for the `.menu` element (`class` and `style` merge with the component's own). Use `{role: 'menu'}` to opt into ARIA menu semantics",
   },
+  noFlip: {
+    type: 'boolean',
+    default: false,
+    description: 'Turns off flipping the menu to another side when it does not fit',
+  },
+  noShift: {
+    type: 'boolean',
+    default: false,
+    description: 'Turns off shifting the menu to stay inside the boundary',
+  },
   offset: {
-    type: 'readonly [number, number] | ((state: {placement, reference, floating}) => readonly [number, number])',
-    default: '[0, 2]',
+    type: 'number | string | { mainAxis?: number; crossAxis?: number; alignmentAxis?: number | null }',
+    default: 2,
     description:
-      'Distance of the menu from its reference in px as `[skidding, distance]`, or a function returning it',
+      "Distance of the menu from its reference in px, or Floating UI's offset axes object",
   },
   placement: {
-    type: 'MenuPlacement',
+    type: 'Placement',
     default: 'bottom-start',
     description:
-      'Where the menu opens: `top`, `bottom`, `left`, `right`, or the logical `start` / `end` (resolved from the document direction), each optionally with `-start` / `-end`. The menu flips when there is no room',
+      'Where the menu opens (a Floating UI placement): `top`, `bottom`, `left` or `right`, optionally with `-start` / `-end`. The menu flips when there is no room',
   },
   reference: {
-    type: "'toggle' | 'parent' | HTMLElement | VirtualElement",
-    default: 'toggle',
+    type: 'string | ComponentPublicInstance | HTMLElement | null | (() => string | ComponentPublicInstance | HTMLElement | null)',
+    default: undefined,
     description:
-      "The element the menu is positioned against: the toggle, the toggle's parent element, or any element or Floating UI virtual element",
+      'The element the menu is positioned against instead of the toggle: an id, a selector, an element or a component',
   },
   responsivePlacement: {
-    type: 'Readonly<Responsive<MenuPlacement>>',
+    type: 'Readonly<Responsive<Placement>>',
     default: undefined,
     description: "Overrides `placement` from a breakpoint up, for example `{ md: 'bottom-end' }`",
   },
@@ -151,7 +166,7 @@ export const menuExposed = {
     description: 'Toggles the menu',
   },
   update: {
-    type: '() => Promise<void>',
+    type: '() => void',
     description: 'Recomputes the position of the open menu',
   },
 } as const satisfies ExposedRecord

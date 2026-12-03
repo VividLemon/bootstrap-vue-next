@@ -1,5 +1,5 @@
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import {afterEach, describe, expect, it, vi} from 'vitest'
 import {defineComponent, h, inject, nextTick} from 'vue'
 import BMenu from './BMenu.vue'
 import BMenuItem from './BMenuItem.vue'
@@ -199,10 +199,32 @@ describe('menu', () => {
       expect(style.transform).toBe('')
     })
 
-    it('resolves logical placements', async () => {
-      const wrapper = mountMenu({modelValue: true, placement: 'end'})
+    it('uses the Floating UI placement', async () => {
+      const wrapper = mountMenu({modelValue: true, placement: 'right-end'})
       await flush(5)
-      expect(wrapper.get('.menu').attributes('data-bs-placement')).toBe('right')
+      expect(wrapper.get('.menu').attributes('data-bs-placement')).toBe('right-end')
+    })
+
+    it('positions against the reference element instead of the toggle', async () => {
+      const anchor = document.createElement('div')
+      anchor.id = 'menu-anchor'
+      document.body.append(anchor)
+      const spy = vi.spyOn(anchor, 'getBoundingClientRect')
+      const wrapper = mountMenu({modelValue: true, reference: '#menu-anchor'})
+      await flush(5)
+      expect(spy).toHaveBeenCalled()
+      expect(wrapper.get('.menu').attributes('data-bs-placement')).toBe('bottom-start')
+      anchor.remove()
+    })
+
+    it('replaces the default middleware with floatingMiddleware', async () => {
+      const fn = vi.fn<(state: {x: number; y: number}) => {x: number; y: number}>(({x, y}) => ({
+        x: x + 7,
+        y,
+      }))
+      mountMenu({modelValue: true, floatingMiddleware: [{name: 'custom', fn}]})
+      await flush(5)
+      expect(fn).toHaveBeenCalled()
     })
 
     it('skips positioning with display static', async () => {

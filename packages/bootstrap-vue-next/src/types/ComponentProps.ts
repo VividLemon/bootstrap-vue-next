@@ -1,4 +1,11 @@
-import type {Boundary, Middleware, Padding, RootBoundary, Strategy} from '@floating-ui/vue'
+import type {
+  Boundary,
+  Placement as FloatingPlacement,
+  Middleware,
+  Padding,
+  RootBoundary,
+  Strategy,
+} from '@floating-ui/vue'
 import type {Component, ComponentPublicInstance, TeleportProps} from 'vue'
 import type {RouteLocationRaw} from 'vue-router'
 import type {LinkTarget} from './LinkTarget'
@@ -57,13 +64,7 @@ import type {AvatarSize, AvatarStatus, AvatarVariant} from './AvatarTypes'
 import type {BadgeVariant} from './BadgeTypes'
 import type {PlaceholderAnimation, PlaceholderSize} from './PlaceholderTypes'
 import type {DialogSize, DialogSlide} from './DialogTypes'
-import type {
-  MenuAutoClose,
-  MenuFloatingConfig,
-  MenuOffset,
-  MenuPlacement,
-  MenuReference,
-} from './MenuTypes'
+import type {MenuAutoClose, MenuOffset} from './MenuTypes'
 import type {ButtonType} from './ButtonType'
 import type {LinkOpacity, LinkUnderline} from './LinkDecorators'
 import type {GroupedOptionFields, OptionFields} from './OptionsTypes'
@@ -1457,19 +1458,26 @@ export type BFormValidFeedbackProps = BFormFeedbackSharedProps
 
 export interface BMenuProps extends ShowHideProps {
   autoClose?: MenuAutoClose
-  boundary?: 'clippingParents' | HTMLElement
+  boundary?: Boundary | RootBoundary
+  boundaryPadding?: Padding
   color?: ColorExtendables | null
   disabled?: boolean
   display?: 'dynamic' | 'static'
-  floatingConfig?: MenuFloatingConfig
+  /** Replaces the default middleware (`offset`, `flip`, `shift`) */
+  floatingMiddleware?: readonly Middleware[]
   id?: string
   menuAttrs?: Readonly<AttrsValue>
   modelValue?: boolean
+  noFlip?: boolean
+  noShift?: boolean
   offset?: MenuOffset
-  placement?: MenuPlacement
-  reference?: MenuReference
+  placement?: FloatingPlacement
+  /** The element to position against (an id, selector, element or component). Default: the toggle */
+  reference?: ValueOrCallBack<
+    string | Readonly<ComponentPublicInstance> | Readonly<HTMLElement> | null
+  >
   /** Overrides `placement` from a breakpoint up, e.g. `{md: 'bottom-end'}` */
-  responsivePlacement?: Readonly<Responsive<MenuPlacement>>
+  responsivePlacement?: Readonly<Responsive<FloatingPlacement>>
   scrollable?: boolean
   size?: Size
   strategy?: Strategy
