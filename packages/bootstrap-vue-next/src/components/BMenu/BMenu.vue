@@ -78,7 +78,6 @@ import {
   provide,
   readonly,
   shallowRef,
-  toRef,
   useAttrs,
   useTemplateRef,
   watch,
@@ -296,9 +295,25 @@ onMounted(() => {
 })
 onBeforeUnmount(removeTouchWorkaround)
 
+// A click inside a form in the menu keeps it open, like any interaction with a form control
+const isInMenuForm = (target: EventTarget | null) => {
+  const form = (target as HTMLElement | null)?.closest?.('form')
+  return !!form && !!menuElement.value?.contains(form)
+}
+
+// Item clicks are handled here, with trigger `'item'`. The click then bubbles to the document,
+// where `onDocumentEvent` skips it, so a cancelled `'item'` hide is not retried as `'click-inside'`
+const itemClicks = new WeakSet<Event>()
+const itemClick = (event: Event) => {
+  itemClicks.add(event)
+  if (props.autoClose !== true && props.autoClose !== 'inside') return
+  if (isInMenuForm(event.currentTarget)) return
+  void hide('item')
+}
+
 // Auto-close: a port of v6 `Menu.clearMenus`, listening on the document only while open
 const onDocumentEvent = (event: Event) => {
-  if (!visible.value || props.autoClose === false) return
+  if (!visible.value || props.autoClose === false || itemClicks.has(event)) return
   const isKeyup = event.type === 'keyup'
   if ((event as MouseEvent).button === 2 || (isKeyup && (event as KeyboardEvent).key !== 'Tab')) {
     return
@@ -317,12 +332,9 @@ const onDocumentEvent = (event: Event) => {
   // Interacting with form controls, or with anything inside a form in the menu, keeps it open,
   // and so does tabbing between its items
   const target = event.target as HTMLElement
-  const form = target.closest?.('form')
   if (
     menu?.contains(target) &&
-    (isKeyup ||
-      /input|select|option|textarea|form/i.test(target.tagName) ||
-      (!!form && menu.contains(form)))
+    (isKeyup || /input|select|option|textarea|form/i.test(target.tagName) || isInMenuForm(target))
   ) {
     return
   }
@@ -337,7 +349,7 @@ provide(menuInjectionKey, {
   hide,
   toggle,
   visible: readonly(visible),
-  autoClose: toRef(() => props.autoClose),
+  itemClick,
 })
 
 defineExpose({

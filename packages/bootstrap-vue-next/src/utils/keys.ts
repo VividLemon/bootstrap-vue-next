@@ -10,7 +10,6 @@ import type {TabType} from '../types/Tab'
 import type {AttrsValue} from '../types/AnyValuedAttributes'
 import type {Numberish, ValidationState} from '../types/CommonTypes'
 import type {Size} from '../types/Size'
-import type {MenuAutoClose} from '../types/MenuTypes'
 import type {ButtonVariant, ColorExtendables} from '../types/ColorTypes'
 import type {CheckboxValue} from '../types/CheckboxTypes'
 import type {RadioValue} from '../types/RadioTypes'
@@ -187,7 +186,8 @@ export const menuInjectionKey: InjectionKey<{
   readonly hide: (trigger?: string) => Promise<boolean | string>
   readonly toggle: () => Promise<boolean | string>
   visible: Readonly<Ref<boolean>>
-  autoClose: Readonly<Ref<MenuAutoClose>>
+  /** An item was clicked: the menu hides with trigger `'item'` when `autoClose` allows it */
+  readonly itemClick: (event: Event) => void
 }> = createBvnInjectionKey('menu')
 
 export const navbarInjectionKey: InjectionKey<{

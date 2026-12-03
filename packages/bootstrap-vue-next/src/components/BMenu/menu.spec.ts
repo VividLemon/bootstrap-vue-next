@@ -341,6 +341,31 @@ describe('menu', () => {
       expect(lastTrigger(wrapper)).toBe('item')
     })
 
+    it('stays open on an item click inside a form in the menu', async () => {
+      const wrapper = await open(
+        {},
+        {default: () => h('form', null, [h(BMenuItem, {class: 'in-form'}, () => 'Apply')])}
+      )
+      await wrapper.get('.in-form').trigger('click')
+      await flush()
+      expect(wrapper.get('.menu').classes()).toContain('show')
+      expect(wrapper.emitted('hide')).toBeUndefined()
+    })
+
+    it('an item click asks to hide once, and a prevented item hide keeps the menu open', async () => {
+      const triggers: string[] = []
+      const wrapper = await open({
+        onHide: (event: BvTriggerableEvent) => {
+          triggers.push(event.trigger ?? '')
+          if (event.trigger === 'item') event.preventDefault()
+        },
+      })
+      await wrapper.findAll('.menu-item')[0].trigger('click')
+      await flush()
+      expect(triggers).toEqual(['item'])
+      expect(wrapper.get('.menu').classes()).toContain('show')
+    })
+
     it('closes on another click inside the menu', async () => {
       const wrapper = await open({}, {default: () => h('span', {class: 'menu-text'}, 'Text')})
       ;(wrapper.get('.menu-text').element as HTMLElement).click()

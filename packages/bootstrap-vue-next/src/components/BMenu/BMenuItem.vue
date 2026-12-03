@@ -3,9 +3,12 @@
     :is="computedLink ? BLink : 'button'"
     class="menu-item"
     :class="computedClasses"
-    v-bind="computedLink ? computedLinkProps : {type: 'button', disabled: props.disabled || null}"
+    v-bind="{
+      ...(computedLink ? computedLinkProps : {type: 'button', disabled: props.disabled || null}),
+      ...selectedAttrs,
+    }"
     :aria-disabled="props.disabled ? 'true' : null"
-    :aria-current="props.active ? 'true' : null"
+    :aria-current="props.active || (computedLink && props.selected) ? 'true' : null"
     @click="clicked"
   >
     <slot name="icon" />
@@ -36,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, inject} from 'vue'
+import {computed, inject, useAttrs} from 'vue'
 import BLink from '../BLink/BLink.vue'
 import {useBLinkHelper} from '../../composables/useBLinkHelper'
 import {useDefaults} from '../../composables/useDefaults'
@@ -102,6 +105,19 @@ const computedClasses = computed(() => [
   },
 ])
 
+// `.selected` and the check mark are visual only. Selectable items also expose the state to
+// assistive technology: `aria-checked` for checkbox / radio menu item roles, `aria-pressed` for
+// button items, and `aria-current` (above) for link items. Attributes passed by the caller win
+const attrs = useAttrs()
+const selectedAttrs = computed(() => {
+  if (props.selected === undefined) return {}
+  const state = props.selected ? 'true' : 'false'
+  if (attrs.role === 'menuitemcheckbox' || attrs.role === 'menuitemradio') {
+    return {'aria-checked': state}
+  }
+  return computedLink.value ? {} : {'aria-pressed': state}
+})
+
 const collapseData = inject(collapseInjectionKey, null)
 const menuData = inject(menuInjectionKey, null)
 const navbarData = inject(navbarInjectionKey, null)
@@ -115,7 +131,6 @@ const clicked = (e: MouseEvent): void => {
   if (navbarData !== null && navbarData?.noAutoClose?.value !== true) {
     collapseData?.hide?.()
   }
-  const autoClose = menuData?.autoClose.value
-  if (autoClose === true || autoClose === 'inside') void menuData?.hide('item')
+  menuData?.itemClick(e)
 }
 </script>

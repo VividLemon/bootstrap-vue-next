@@ -4,20 +4,19 @@ import {h, ref} from 'vue'
 import BMenuItem from './BMenuItem.vue'
 import BLink from '../BLink/BLink.vue'
 import {menuInjectionKey} from '../../utils/keys'
-import type {MenuAutoClose} from '../../types'
 
-const provideMenu = (autoClose: MenuAutoClose = true) => {
-  const hide = vi.fn<(trigger?: string) => Promise<string>>(() => Promise.resolve(''))
+const provideMenu = () => {
+  const itemClick = vi.fn<(event: Event) => void>()
   return {
-    hide,
+    itemClick,
     provide: {
       [menuInjectionKey as symbol]: {
         id: ref('m'),
         show: () => Promise.resolve(true),
-        hide,
+        hide: () => Promise.resolve(true),
         toggle: () => Promise.resolve(true),
         visible: ref(true),
-        autoClose: ref(autoClose),
+        itemClick,
       },
     },
   }
@@ -84,6 +83,21 @@ describe('menu-item', () => {
     expect(selected.get('svg.menu-item-check').attributes('aria-hidden')).toBe('true')
   })
 
+  it('exposes the selected state to assistive technology', async () => {
+    const wrapper = mount(BMenuItem, {props: {selected: true}})
+    expect(wrapper.attributes('aria-pressed')).toBe('true')
+    await wrapper.setProps({selected: false})
+    expect(wrapper.attributes('aria-pressed')).toBe('false')
+    await wrapper.setProps({selected: undefined})
+    expect(wrapper.attributes('aria-pressed')).toBeUndefined()
+  })
+
+  it('uses aria-checked for checkbox and radio menu item roles', () => {
+    const wrapper = mount(BMenuItem, {props: {selected: true}, attrs: {role: 'menuitemradio'}})
+    expect(wrapper.attributes('aria-checked')).toBe('true')
+    expect(wrapper.attributes('aria-pressed')).toBeUndefined()
+  })
+
   it('wraps content and description in .menu-item-content', () => {
     const wrapper = mount(BMenuItem, {
       props: {description: 'Details'},
@@ -106,27 +120,20 @@ describe('menu-item', () => {
     expect(wrapper.element.firstElementChild?.classList.contains('menu-item-icon')).toBe(true)
   })
 
-  it('emits click and hides the menu with trigger item', async () => {
-    const {hide, provide} = provideMenu()
+  it('emits click and reports the click to the menu', async () => {
+    const {itemClick, provide} = provideMenu()
     const wrapper = mount(BMenuItem, {global: {provide}})
     await wrapper.trigger('click')
     expect(wrapper.emitted('click')).toHaveLength(1)
-    expect(hide).toHaveBeenCalledWith('item')
-  })
-
-  it.each([false, 'outside'] as const)('does not hide with autoClose %s', async (autoClose) => {
-    const {hide, provide} = provideMenu(autoClose)
-    const wrapper = mount(BMenuItem, {global: {provide}})
-    await wrapper.trigger('click')
-    expect(wrapper.emitted('click')).toHaveLength(1)
-    expect(hide).not.toHaveBeenCalled()
+    expect(itemClick).toHaveBeenCalledOnce()
+    expect(itemClick.mock.calls[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 
   it('does not emit or hide when a disabled link is clicked', async () => {
-    const {hide, provide} = provideMenu()
+    const {itemClick, provide} = provideMenu()
     const wrapper = mount(BMenuItem, {props: {href: '/x', disabled: true}, global: {provide}})
     await wrapper.trigger('click')
     expect(wrapper.emitted('click')).toBeUndefined()
-    expect(hide).not.toHaveBeenCalled()
+    expect(itemClick).not.toHaveBeenCalled()
   })
 })

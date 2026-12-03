@@ -273,7 +273,9 @@ export interface BMenuItemProps extends Omit<BLinkProps, 'color'> {
   description?: string
   /**
    * `true` marks the item selected (`.selected`). Any boolean renders the `.menu-item-check`
-   * mark, which is only visible while selected; leave it unset for items that are never selectable
+   * mark, which is only visible while selected, and the matching ARIA state (`aria-pressed`,
+   * `aria-checked` for checkbox / radio item roles, `aria-current` on links). Leave it unset for
+   * items that are never selectable
    */
   selected?: boolean
   /** The item's content when the default slot is not used */

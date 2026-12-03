@@ -44,7 +44,7 @@ export default {
             type: 'boolean',
             default: undefined,
             description:
-              '`true` marks the item selected (`.selected`). Any boolean renders the check mark (`.menu-item-check`), which is only visible while selected; leave it unset for items that are never selectable',
+              '`true` marks the item selected (`.selected`). Any boolean renders the check mark (`.menu-item-check`), which is only visible while selected, and the state for assistive technology: `aria-pressed` on button items, `aria-checked` with a `menuitemcheckbox` / `menuitemradio` role, `aria-current` on link items. Leave it unset for items that are never selectable',
           },
           text: {
             type: 'string',
