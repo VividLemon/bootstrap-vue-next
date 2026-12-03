@@ -338,6 +338,85 @@ describe('carousel', () => {
     })
   })
 
+  describe('several visible slides', () => {
+    const ITEM_WIDTH = 100
+    const VISIBLE = 3
+
+    // No layout in happy-dom: a viewport showing three 100px slides of six, scrolled to `scrollLeft`
+    const fakeScrollLayout = (wrapper: ReturnType<typeof mount>, scrollLeft: number) => {
+      const viewport = wrapper.get('.carousel-inner').element as HTMLElement
+      const items = Array.from(viewport.querySelectorAll<HTMLElement>(':scope > .carousel-item'))
+      let left = scrollLeft
+      Object.defineProperties(viewport, {
+        clientWidth: { configurable: true, get: () => ITEM_WIDTH * VISIBLE },
+        scrollWidth: { configurable: true, get: () => ITEM_WIDTH * items.length },
+        scrollLeft: { configurable: true, get: () => left },
+      })
+      viewport.scrollTo = ((options: ScrollToOptions) => {
+        left = options.left ?? left
+      }) as HTMLElement['scrollTo']
+      viewport.getBoundingClientRect = () =>
+        ({ left: 0, right: ITEM_WIDTH * VISIBLE, width: ITEM_WIDTH * VISIBLE }) as DOMRect
+      items.forEach((item, i) => {
+        item.getBoundingClientRect = () =>
+          ({
+            left: i * ITEM_WIDTH - left,
+            right: (i + 1) * ITEM_WIDTH - left,
+            width: ITEM_WIDTH,
+          }) as DOMRect
+      })
+    }
+
+    // Slide 3 is the last active slide: slides 3, 4 and 5 fill the viewport at the end of the scroll
+    const mountAtEnd = (ends: 'wrap' | 'stop', props: Record<string, unknown> = {}) => {
+      const wrapper = mount(BCarousel, {
+        props: { modelValue: 3, ends, ...props },
+        slots: { default: () => slides(6) },
+      })
+      fakeScrollLayout(wrapper, ITEM_WIDTH * (6 - VISIBLE))
+      return wrapper
+    }
+
+    it('next wraps to the first slide from the end of the scroll range', async () => {
+      const wrapper = mountAtEnd('wrap')
+      ;(wrapper.vm as unknown as { next: () => void }).next()
+      await nextTick()
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([0])
+    })
+
+    it('next before the end still steps one slide', async () => {
+      const wrapper = mount(BCarousel, {
+        props: { modelValue: 1, ends: 'wrap' },
+        slots: { default: () => slides(6) },
+      })
+      fakeScrollLayout(wrapper, ITEM_WIDTH)
+      ;(wrapper.vm as unknown as { next: () => void }).next()
+      await nextTick()
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([2])
+    })
+
+    it('ends stop does not wrap at the end', async () => {
+      const wrapper = mountAtEnd('stop')
+      ;(wrapper.vm as unknown as { next: () => void }).next()
+      await nextTick()
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).not.toEqual([0])
+    })
+
+    it('autoplay wraps to the first slide from the end of the scroll range', async () => {
+      vi.useFakeTimers()
+      vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
+        {} as DOMRect,
+      ] as unknown as DOMRectList)
+      const wrapper = mountAtEnd('wrap', { autoplay: true, interval: 1000 })
+      await nextTick()
+      // The tick, then the 300ms scroll animation (fake timers also drive requestAnimationFrame)
+      vi.advanceTimersByTime(1000)
+      vi.advanceTimersByTime(400)
+      await nextTick()
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([0])
+    })
+  })
+
   describe('controls slot and exposed', () => {
     it('the controls slot replaces the bar and receives navigation props', async () => {
       let scope: CarouselControlsSlotProps | undefined

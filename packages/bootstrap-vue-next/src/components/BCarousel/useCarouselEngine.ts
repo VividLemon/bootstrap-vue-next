@@ -154,6 +154,21 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     return index
   }
 
+  // The index `next()` and autoplay go to. At the end of the scroll range it is one past the last
+  // slide, so `wrap` / `loop` return to the start: with several slides visible, the last slides can
+  // never become the active (left-most) one, and `navIndex() + 1` would ask for a slide the viewport
+  // cannot scroll to. From twbs/bootstrap#43538 (open, at 80e1351)
+  const nextIndex = (): number => {
+    const vp = viewport.value
+    if (vp && wrapsAround() && !toValue(options.fade)) {
+      const maxScroll = vp.scrollWidth - vp.clientWidth
+      if (maxScroll > 0 && Math.abs(vp.scrollLeft) >= maxScroll - Math.min(1, maxScroll / 2)) {
+        return getItems().length
+      }
+    }
+    return navIndex() + 1
+  }
+
   const scrollToLeft = (left: number) => {
     viewport.value?.scrollTo?.({ left, behavior: 'instant' })
   }
@@ -352,7 +367,7 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   }
 
   const next = () => {
-    to(navIndex() + 1)
+    to(nextIndex())
   }
   const prev = () => {
     to(navIndex() - 1)
@@ -384,7 +399,7 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     currentInterval.value = wait
     timer = setTimeout(() => {
       // Capture where the advance lands before navigating; the active index updates asynchronously
-      const upcoming = normalizeIndex(navIndex() + 1, getItems().length)
+      const upcoming = normalizeIndex(nextIndex(), getItems().length)
       nextWhenVisible()
       if (upcoming === null) {
         pause()
