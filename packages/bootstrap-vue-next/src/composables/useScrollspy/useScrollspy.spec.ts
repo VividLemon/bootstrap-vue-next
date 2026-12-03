@@ -245,6 +245,18 @@ describe('useScrollspy', () => {
       expect(spy.activeLinks.value).toEqual([byId('mi'), byId('toggle')])
     })
 
+    it('returns the toggle whose aria-controls names the menu (BMenu)', () => {
+      document.body.innerHTML = `
+        <div id="toc">
+          <button id="toggle" aria-controls="bvn-menu" aria-expanded="false">Menu</button>
+          <div id="bvn-menu" class="menu"><a id="mi" class="menu-item" href="#m">m</a></div>
+        </div>
+        <div id="content"><h2 id="m">m</h2></div>`
+      const {spy} = mountSpy()
+      sectionObserver().trigger([{target: byId('m'), isIntersecting: true}])
+      expect(spy.activeLinks.value).toEqual([byId('mi'), byId('toggle')])
+    })
+
     it('never writes the active state to the DOM', () => {
       mountSpy()
       sectionObserver().trigger([{target: byId('one-a'), isIntersecting: true}])

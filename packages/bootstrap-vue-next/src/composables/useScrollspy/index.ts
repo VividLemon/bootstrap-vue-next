@@ -56,7 +56,8 @@ export interface UseScrollspyReturn {
   /**
    * The active link followed by the parent links Bootstrap would activate
    * (previous `.nav-link` / `.list-group-item` of each ancestor `.nav` / `.list-group`,
-   * or the `[data-bs-toggle="menu"]` toggle of a `.menu-item`)
+   * or the menu toggle of a `.menu-item`: `[data-bs-toggle="menu"]`, or the `BMenu` toggle whose
+   * `aria-controls` names the menu)
    */
   activeLinks: Readonly<Ref<readonly HTMLElement[]>>
   /**
@@ -182,14 +183,25 @@ export const useScrollspy = (
 
   // --- Active state (reactive output only) --------------------------------
 
+  // Bootstrap's toggle is the menu's previous sibling with `data-bs-toggle="menu"`. BMenu renders
+  // no `data-bs-toggle`: its toggle names the menu in `aria-controls`
+  const getMenuToggle = (menu: HTMLElement | null): HTMLElement | null => {
+    if (!menu) return null
+    const previous = menu.previousElementSibling
+    if (previous?.matches(SELECTOR_MENU_TOGGLE)) return previous as HTMLElement
+    if (!menu.id) return null
+    const root = menu.getRootNode() as ParentNode
+    return root.querySelector<HTMLElement>(`[aria-controls~="${CSS.escape(menu.id)}"]`)
+  }
+
   const getParentChain = (link: HTMLElement): HTMLElement[] => {
     const chain: HTMLElement[] = [link]
     const container = resolvedTarget.value
 
     // Menu parents
     if (link.classList.contains(CLASS_NAME_MENU_ITEM)) {
-      const menuToggle = link.closest('.menu')?.previousElementSibling
-      if (menuToggle?.matches(SELECTOR_MENU_TOGGLE)) chain.push(menuToggle as HTMLElement)
+      const menuToggle = getMenuToggle(link.closest<HTMLElement>('.menu'))
+      if (menuToggle) chain.push(menuToggle)
       return chain
     }
 

@@ -172,7 +172,7 @@ If a menu holds only actions and you want ARIA menu semantics, add the roles you
 
 <<< DEMO ./demo/MenuAriaMenu.vue#template{vue-html}
 
-For registering other elements as triggers (with `v-b-toggle`), see [ARIA Trigger Registration for Component Visibility](/docs/reference/accessibility#aria-trigger-registration-for-component-visibility).
+For registering other elements as triggers (with [`useComponentToggle`](/docs/composables/useComponentToggle)), see [ARIA Trigger Registration for Component Visibility](/docs/reference/accessibility#aria-trigger-registration-for-component-visibility).
 
 ### Keyboard navigation
 
