@@ -2,9 +2,9 @@
 
 **Status 2026-11-25: step 1 (Menu core) implemented, PR open (#212).** `BMenu`, `BMenuItem`, `BMenuHeader`, `BMenuText`, `BMenuDivider` replace the `BDropdown*` family; steps 2–6 are open. What step 1 decided where this plan was silent, or did differently:
 
-- **Split mode** renders `div.btn-group` around the main button, the split toggle and the `.menu`, except inside `BButtonGroup` / `BInputGroup` (group injection), where all three are direct children of the group. The group takes no attrs (`wrapperAttrs` is gone per Q3); wrap the menu in a `BButtonGroup` to style it.
-- **Fallthrough attrs and `id`** go to the toggle; in split mode that is the split toggle (the element with `aria-expanded` / `aria-controls`). The main split button gets `splitAttrs` only.
-- **`#activator="{ props }"`** (Slot props rule) replaces the toggle (the split toggle in split mode); `props` holds `ref`, `id`, `class` (`show`), `aria-expanded`, `aria-controls`, `onClick`, `onKeydown`.
+- **Split mode removed (2026-12-03).** Bootstrap (v4, v5 and v6) has no split feature: a split button is markup, a `.btn-group` holding a button and a menu toggle with `.menu-toggle-split`. The `split*` props, `split-click`, `toggleText` and the `#split-toggle` slot were bootstrap-vue's `BDropdown` API, and they made `BMenu` mirror `BButton`'s API and render its own `.btn-group` (which then took no attrs). `BMenu` is now only an activator plus a floating menu: a split button is `BButtonGroup` > `BButton` + `BMenu` whose `#activator` renders the `.menu-toggle-split` toggle. Inside a group `BMenu` already renders the toggle and `.menu` as direct children, so the `ConditionalWrapper` and the group injection in `BMenu` went too.
+- **Fallthrough attrs and `id`** go to the toggle (the element with `aria-expanded` / `aria-controls`).
+- **`#activator="{ props }"`** (Slot props rule) replaces the toggle; `props` holds `ref`, `id`, `class` (`show`), `aria-expanded`, `aria-controls`, `onClick`, `onKeydown`.
 - **Toggle click** hides with trigger `'toggle'` (as listed under Emits) and shows through `show()`, so it does not emit the cancelable `toggle` event; the exposed `toggle()` still does. The trigger is reported on `hide` / `hidden` only (no separate trigger event).
 - **Keyboard:** Home / End only act inside the menu (v6 alpha.2 guard; alpha.1 throws on the toggle). Hidden items are detected with `getComputedStyle` (`display` / `visibility`) instead of v6 `isVisible`'s `getClientRects`.
 - **`BMenuItem`:** `text` prop added; the `.menu-item-check` mark renders whenever `selected` is a boolean (unset = never selectable); the `icon` slot renders the user's element as-is (give it `.menu-item-icon`).
@@ -102,14 +102,14 @@ Markup: the toggle and the `.menu` are siblings. The JS finds the menu next to o
 | `noTransition`                                             | keep             | Adds the **`transition-none`** utility to `.menu` (no `menu-instant` in v6). Layered, so it wins; no inline workaround needed, unlike `BCollapse`                            |
 | `noCaret`                                                  | remove           | v6 toggles have no caret. Remove the `.dropdown-toggle-no-caret` rules from `styles.scss` (Q4)                                                                               |
 | `split`                                                    | keep             | v6 split-button pattern                                                                                                                                                      |
-| `splitHref`, `splitTo`, `splitButtonType`, `splitDisabled` | keep             | Behavior of the main split button                                                                                                                                            |
-| `splitVariant`, `splitColor`                               | keep             | Style of the main split button (`splitColor` landed in part one)                                                                                                             |
-| `splitClass`                                               | replace          | `splitAttrs`                                                                                                                                                                 |
+| `splitHref`, `splitTo`, `splitButtonType`, `splitDisabled` | remove           | Removed with split mode (status note above)                                                                                                                                  |
+| `splitVariant`, `splitColor`                               | remove           | Removed with split mode                                                                                                                                                      |
+| `splitClass`                                               | remove           | Removed with split mode                                                                                                                                                      |
 | `toggleClass`                                              | replace          | merged into `toggleAttrs` (already exists)                                                                                                                                   |
 | `menuClass`                                                | replace          | `menuAttrs`                                                                                                                                                                  |
 | `wrapperClass`                                             | replace          | `wrapperAttrs` (Q3 decides whether a wrapper exists by default)                                                                                                              |
 | `noWrapper`                                                | replace          | Settled by Q3                                                                                                                                                                |
-| `toggleText`                                               | keep             | Visually hidden label of the split toggle. Default `'Toggle menu'` (v6 wording)                                                                                              |
+| `toggleText`                                               | remove           | Removed with split mode: the composed toggle carries its own label                                                                                                           |
 | `ariaLabel`                                                | remove           | Use `toggleAttrs: {'aria-label': …}`                                                                                                                                         |
 | `variant`, `color`, `size`                                 | keep             | Toggle `BButton` style (`btn-solid theme-secondary` by default, matching v6 examples; `color` is the `{ theme, bg, fg }` object)                                             |
 | `icon`                                                     | remove           | Link-variant `icon-link` styling is unrelated to menus; put icons in the `toggle` slot                                                                                       |
@@ -119,11 +119,11 @@ Markup: the toggle and the `.menu` are siblings. The JS finds the menu next to o
 | _new_ `display`                                            | add (v6)         | `'dynamic' \| 'static'`; static skips Floating UI (menus inside navbars or drawers)                                                                                          |
 | _new_ `submenuTrigger`, `submenuDelay`                     | add (v6)         | Defaults `'both'`, `100`                                                                                                                                                     |
 | _new_ `translucent`, `scrollable`                          | add (v6 classes) | `.menu-translucent`, `.menu-scrollable`                                                                                                                                      |
-| _new_ `splitAttrs`, `menuAttrs`, `wrapperAttrs`            | add              | Part attrs rule                                                                                                                                                              |
+| _new_ `menuAttrs`, `wrapperAttrs`                          | add              | Part attrs rule                                                                                                                                                              |
 
-Slots: `button-content` → `toggle` (renamed: it is the toggle's content in both modes, including the main button in split mode; see Q1), `toggle-text` → kept as `split-toggle` (content of the split toggle; default: v6 chevron SVG plus the visually hidden `toggleText`), `default` keeps its slot props (`id`, `show`, `hide`, `toggle`, `visible`, `active`; drop `click`).
+Slots: `button-content` → `toggle` (renamed; see Q1), `toggle-text` → removed with split mode, `default` keeps its slot props (`id`, `show`, `hide`, `toggle`, `visible`, `active`; drop `click`).
 
-Emits: `show` / `shown` / `hide` / `hidden` / `*-prevented` / `toggle` from `useShowHide` (keep), `update:modelValue` (keep), `split-click` (keep). `hide` / `hidden` carry the trigger (`'click-outside'`, `'click-inside'`, `'esc'`, `'tab'`, `'toggle'`, `'item'`) in `BvTriggerableEvent.trigger`. That replaces v6's `clickEvent`.
+Emits: `show` / `shown` / `hide` / `hidden` / `*-prevented` / `toggle` from `useShowHide` (keep), `update:modelValue` (keep), `split-click` (removed with split mode). `hide` / `hidden` carry the trigger (`'click-outside'`, `'click-inside'`, `'esc'`, `'tab'`, `'toggle'`, `'item'`) in `BvTriggerableEvent.trigger`. That replaces v6's `clickEvent`.
 
 Exposed: `show`, `hide`, `toggle` (keep); add `update()` (v6: recompute the position).
 
@@ -171,20 +171,9 @@ interface BMenuProps extends ShowHideProps {
   submenuDelay?: number
   translucent?: boolean
   scrollable?: boolean
-  split?: boolean
-  // The split-button family stays flat: `split` is the on-switch and is commonly used alone
-  // (prop-family rule in BOOTSTRAP_V6_MIGRATION.md)
-  splitHref?: string
-  splitTo?: RouteLocationRaw
-  splitButtonType?: ButtonType
-  splitDisabled?: boolean
-  splitVariant?: ButtonVariant | null
-  splitColor?: ColorExtendables
-  toggleText?: string
   variant?: ButtonVariant | null
   size?: Size
   toggleAttrs?: AttrsValue
-  splitAttrs?: AttrsValue
   menuAttrs?: AttrsValue
   wrapperAttrs?: AttrsValue
 }
@@ -217,7 +206,7 @@ interface BMenuProps extends ShowHideProps {
   </div>
 </div>
 
-<!-- split -->
+<!-- split button: composed by the user (BButtonGroup > BButton + BMenu with #activator) -->
 <div class="btn-group">
   <button class="btn-solid theme-secondary" type="button">Split</button>
   <button
@@ -226,7 +215,7 @@ interface BMenuProps extends ShowHideProps {
     aria-expanded="false"
     aria-controls="m2-menu"
   >
-    <svg aria-hidden="true">…chevron…</svg><span class="visually-hidden">Toggle menu</span>
+    <svg aria-hidden="true">…chevron…</svg><span class="visually-hidden">More options</span>
   </button>
   <div class="menu">…</div>
 </div>

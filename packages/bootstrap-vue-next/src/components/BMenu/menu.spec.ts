@@ -3,6 +3,7 @@ import {afterEach, describe, expect, it} from 'vitest'
 import {defineComponent, h, inject, nextTick} from 'vue'
 import BMenu from './BMenu.vue'
 import BMenuItem from './BMenuItem.vue'
+import BButton from '../BButton/BButton.vue'
 import BButtonGroup from '../BButton/BButtonGroup.vue'
 import BInputGroup from '../BInputGroup/BInputGroup.vue'
 import {menuInjectionKey} from '../../utils/keys'
@@ -127,14 +128,6 @@ describe('menu', () => {
       expect(menu.classes()).toContain('custom-menu')
       expect(menu.classes()).toContain('menu')
       expect(menu.attributes('role')).toBe('menu')
-    })
-
-    it('merges splitAttrs into the main split button', () => {
-      const wrapper = mountMenu({split: true, splitAttrs: {class: 'custom-split'}})
-      const buttons = wrapper.findAll('button')
-      expect(buttons[0].classes()).toContain('custom-split')
-      expect(buttons[0].classes()).toContain('btn-solid')
-      expect(buttons[1].classes()).not.toContain('custom-split')
     })
   })
 
@@ -502,66 +495,56 @@ describe('menu', () => {
     })
   })
 
-  describe('split', () => {
-    it('renders a .btn-group with the main button, the split toggle and the menu', () => {
-      const wrapper = mountMenu({split: true})
-      const group = wrapper.get('.btn-group')
-      const children = Array.from(group.element.children)
-      expect(children).toHaveLength(3)
-      expect(children[1].classList.contains('menu-toggle-split')).toBe(true)
-      expect(children[2].classList.contains('menu')).toBe(true)
-    })
-
-    it('puts the id and aria on the split toggle', () => {
-      const wrapper = mountMenu({split: true})
-      const toggle = wrapper.get('.menu-toggle-split')
-      expect(toggle.attributes('id')).toBe('m')
-      expect(toggle.attributes('aria-expanded')).toBe('false')
-      expect(toggle.attributes('aria-controls')).toBe('m-menu')
-      expect(toggle.find('svg[aria-hidden="true"]').exists()).toBe(true)
-      expect(toggle.get('.visually-hidden').text()).toBe('Toggle menu')
-    })
-
-    it('emits split-click from the main button without opening', async () => {
-      const wrapper = mountMenu({split: true})
-      await wrapper.findAll('button')[0].trigger('click')
-      await flush()
-      expect(wrapper.emitted('split-click')).toHaveLength(1)
-      expect(wrapper.get('.menu').classes()).not.toContain('show')
-    })
-
-    it('opens from the split toggle', async () => {
-      const wrapper = mountMenu({split: true})
-      await wrapper.get('.menu-toggle-split').trigger('click')
-      await flush()
-      expect(wrapper.get('.menu').classes()).toContain('show')
-      expect(wrapper.get('.btn-group').classes()).toContain('show')
-    })
-
-    it('renders the main button as a link with splitHref', () => {
-      const wrapper = mountMenu({split: true, splitHref: '/foo'})
-      expect(wrapper.get('a').attributes('href')).toBe('/foo')
-    })
-
-    it('uses toggleText and the split-toggle slot', () => {
-      const wrapper = mountMenu({split: true, toggleText: 'More'})
-      expect(wrapper.get('.menu-toggle-split .visually-hidden').text()).toBe('More')
-      const custom = mountMenu({split: true}, {'split-toggle': () => 'Chevron'})
-      expect(custom.get('.menu-toggle-split').text()).toBe('Chevron')
-    })
-
-    it('renders no .btn-group inside BButtonGroup or BInputGroup', () => {
+  describe('in groups', () => {
+    it('renders the toggle and the menu as direct children of a group', () => {
       for (const Group of [BButtonGroup, BInputGroup]) {
-        const wrapper = mount(Group, {
-          slots: {default: () => h(BMenu, {id: 'g', split: true})},
-        })
+        const wrapper = mount(Group, {slots: {default: () => h(BMenu, {id: 'g'})}})
         const group = wrapper.element as HTMLElement
-        // The group itself is the root; the menu renders no `.btn-group` of its own inside it
-        expect(group.querySelectorAll('.btn-group')).toHaveLength(0)
-        const menu = group.querySelector('.menu') as HTMLElement
-        expect(menu.previousElementSibling?.classList.contains('menu-toggle-split')).toBe(true)
+        const children = Array.from(group.children)
+        expect(children).toHaveLength(2)
+        expect(children[0]?.getAttribute('aria-controls')).toBe('g-menu')
+        expect(children[1]?.classList.contains('menu')).toBe(true)
         wrapper.unmount()
       }
+    })
+
+    it('composes a split button from a BButtonGroup, a BButton and the activator slot', async () => {
+      let mainClicks = 0
+      const wrapper = mount(BButtonGroup, {
+        slots: {
+          default: () => [
+            h(BButton, {class: 'main', onClick: () => mainClicks++}, () => 'Save'),
+            h(
+              BMenu,
+              {id: 's'},
+              {
+                activator: ({props}: {props: Record<string, unknown>}) =>
+                  h(BButton, {...props, class: [props.class, 'menu-toggle-split']}, () => 'More'),
+                default: items,
+              }
+            ),
+          ],
+        },
+        attachTo: document.body,
+      })
+      const group = wrapper.element as HTMLElement
+      expect(group.querySelectorAll('.btn-group')).toHaveLength(0)
+      const children = Array.from(group.children)
+      expect(children).toHaveLength(3)
+      expect(children[1]?.classList.contains('menu-toggle-split')).toBe(true)
+      expect(children[2]?.classList.contains('menu')).toBe(true)
+      const toggle = wrapper.get('.menu-toggle-split')
+      expect(toggle.attributes('id')).toBe('s')
+      expect(toggle.attributes('aria-controls')).toBe('s-menu')
+
+      await wrapper.get('.main').trigger('click')
+      await flush()
+      expect(mainClicks).toBe(1)
+      expect(wrapper.get('.menu').classes()).not.toContain('show')
+
+      await toggle.trigger('click')
+      await flush()
+      expect(wrapper.get('.menu').classes()).toContain('show')
     })
   })
 

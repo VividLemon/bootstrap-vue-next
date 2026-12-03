@@ -87,7 +87,7 @@ Navbars may contain bits of text with the help of `BNavText`. This component adj
 
 ### `BNavItemDropdown`
 
-`BNavItemDropdown` renders a `.nav-link` toggle and a [`BMenu`](./menu.md) menu; see the [nav docs](./nav.md#menus). Split menus are not supported in `BNavbar` and `BNavbarNav`.
+`BNavItemDropdown` renders a `.nav-link` toggle and a [`BMenu`](./menu.md) menu; see the [nav docs](./nav.md#menus).
 
 <<< DEMO ./demo/NavbarItemDropdown.vue#template{vue-html}
 

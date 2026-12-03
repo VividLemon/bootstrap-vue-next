@@ -30,15 +30,15 @@ Set the `divider` prop to draw a line between the buttons of a group. It is most
 ## Vertical variation
 
 Make a set of buttons appear vertically stacked rather than horizontally by setting the `vertical`
-prop. Split menus are not supported here.
+prop.
 
 <<< DEMO ./demo/ButtonGroupVertical.vue#template{vue-html}
 
 ## Menu support
 
 Add [`BMenu`](/docs/components/menu) menus directly inside your `BButtonGroup`: the toggle and the
-menu become children of the group, so the toggle joins the other buttons. Note that split menus are
-not supported when prop `vertical` is set.
+menu become children of the group, so the toggle joins the other buttons. A split button is a
+`BButton` and a `BMenu` in a group; see [Split button](/docs/components/menu#split-button).
 
 <<< DEMO ./demo/ButtonGroupMenu.vue#template{vue-html}
 

@@ -395,7 +395,7 @@ These map to components Bootstrap marks "New" in v6 and need large structural ch
 
 - **Now:** `noTransition`, `transProps` removed, `splitColor`; `BDropdownForm` loses `validated` (forms decision); `BDropdownGroup` header colors → `headerColor`.
 - **Pending:** v6 Menu markup and classes; part attrs (`menuClass`, `splitClass`, `toggleClass`, `wrapperClass` → `*Attrs`); `.dropdown-toggle-no-caret` overrides in `styles.scss`.
-- **G2 step 1 (PR #212):** all of the pending list is done by the Menu core (`BMenu*`, native path, `menuAttrs` / `splitAttrs` / `toggleAttrs`, no wrapper, no caret CSS). `BNavItemDropdown` renders on `BMenu` until step 3 (`BNavItemMenu`).
+- **G2 step 1 (PR #212):** all of the pending list is done by the Menu core (`BMenu*`, native path, `menuAttrs` / `toggleAttrs`, no wrapper, no caret CSS). Split mode was removed rather than ported: a split button is composed from `BButtonGroup`, `BButton` and `BMenu`'s `#activator` (see `BOOTSTRAP_V6_MENUS.md`). `BNavItemDropdown` renders on `BMenu` until step 3 (`BNavItemMenu`).
 
 ### BNavbar
 

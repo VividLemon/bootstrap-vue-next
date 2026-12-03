@@ -63,43 +63,6 @@ export const menuProps = {
     default: false,
     description: 'Limits the menu height (`.menu-scrollable`) so long menus scroll',
   },
-  split: {
-    type: 'boolean',
-    default: false,
-    description:
-      'Renders a split button: a main button plus a separate toggle (`.menu-toggle-split`), in a `.btn-group` unless the menu is already inside a `BButtonGroup` or `BInputGroup`',
-  },
-  splitAttrs: {
-    type: 'Readonly<AttrsValue>',
-    default: undefined,
-    description: 'Attributes for the main button in split mode',
-  },
-  splitButtonType: {
-    type: 'ButtonType',
-    default: 'button',
-    description: "The `type` of the main button in split mode: 'button', 'submit' or 'reset'",
-  },
-  splitDisabled: {
-    type: 'boolean',
-    default: false,
-    description: 'Disables the main button in split mode',
-  },
-  splitHref: {
-    type: 'string',
-    default: undefined,
-    description: 'Renders the main button in split mode as a link to this URL',
-  },
-  splitTo: {
-    type: 'RouteLocationRaw',
-    default: undefined,
-    description: 'Renders the main button in split mode as a router link to this route',
-  },
-  splitVariant: {
-    type: 'ButtonVariant | null',
-    default: undefined,
-    description:
-      "Button style of the main button in split mode ('solid', 'outline', 'subtle', 'text' or 'link'). Defaults to `variant`",
-  },
   strategy: {
     type: "'absolute' | 'fixed'",
     default: 'absolute',
@@ -115,18 +78,12 @@ export const menuProps = {
   text: {
     type: 'string',
     default: undefined,
-    description: 'Content of the toggle (of the main button in split mode)',
+    description: 'Content of the toggle',
   },
   toggleAttrs: {
     type: 'Readonly<AttrsValue>',
     default: undefined,
-    description:
-      'Attributes for the toggle (the split toggle in split mode). Fallthrough attributes go there too',
-  },
-  toggleText: {
-    type: 'string',
-    default: 'Toggle menu',
-    description: 'Visually hidden label of the split toggle',
+    description: 'Attributes for the toggle. Fallthrough attributes go there too',
   },
   translucent: {
     type: 'boolean',
@@ -150,21 +107,12 @@ export const menuProps = {
         description: 'ID of the toggle. The menu gets `${id}-menu`',
       },
     }),
-    ['color', 'disabled', 'id', 'size', 'variant', 'splitColor'],
+    ['color', 'disabled', 'id', 'size', 'variant'],
   ),
 } as const satisfies PropRecord<keyof BMenuProps>
 
 export const menuEmits = {
   ...showHideEmits,
-  'split-click': {
-    description: 'Emitted when the main button is clicked in split mode',
-    args: {
-      value: {
-        type: 'MouseEvent',
-        description: 'Native click event object',
-      },
-    },
-  },
 } as const satisfies EmitRecord<keyof BMenuEmits>
 
 export const menuSlots = {
@@ -174,7 +122,7 @@ export const menuSlots = {
   },
   activator: {
     description:
-      'Replaces the toggle (the split toggle in split mode) with your own element. Bind `props` to it with `v-bind="props"`',
+      'Replaces the toggle with your own element, for example the toggle of a split button. Bind `props` to it with `v-bind="props"`',
     scope: {
       ...showHideSlotsData,
       props: {
@@ -185,11 +133,7 @@ export const menuSlots = {
     },
   },
   toggle: {
-    description: 'Content of the toggle (of the main button in split mode). Replaces `text`',
-  },
-  'split-toggle': {
-    description:
-      'Content of the split toggle. Default: a chevron icon and the visually hidden `toggle-text`',
+    description: 'Content of the toggle. Replaces `text`',
   },
 } as const satisfies SlotRecord
 

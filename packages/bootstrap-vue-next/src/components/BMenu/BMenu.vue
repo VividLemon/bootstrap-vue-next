@@ -1,68 +1,36 @@
 <template>
-  <ConditionalWrapper :skip="!props.split || inGroup" class="btn-group" :class="{show: visible}">
+  <slot name="activator" v-bind="activatorSlotData">
     <BButton
-      v-if="props.split"
-      v-bind="props.splitAttrs"
-      :variant="props.splitVariant ?? props.variant"
-      :color="computedSplitColor"
+      v-bind="toggleAttrs"
+      :ref="toggleProps.ref"
+      :variant="props.variant"
+      :color="computedColor"
       :size="props.size"
-      :disabled="props.splitDisabled || props.disabled"
-      :type="props.splitButtonType"
-      :href="props.splitHref"
-      :to="props.splitTo"
-      @click="onSplitClick"
+      :disabled="props.disabled"
+      :class="toggleProps.class"
+      :aria-expanded="toggleProps['aria-expanded']"
+      :aria-controls="toggleProps['aria-controls']"
+      @click="toggleProps.onClick"
+      @keydown="toggleProps.onKeydown"
     >
       <slot name="toggle">{{ props.text }}</slot>
     </BButton>
-    <slot name="activator" v-bind="activatorSlotData">
-      <BButton
-        v-bind="toggleAttrs"
-        :ref="toggleProps.ref"
-        :variant="props.variant"
-        :color="computedColor"
-        :size="props.size"
-        :disabled="props.disabled"
-        :class="[toggleProps.class, {'menu-toggle-split': props.split}]"
-        :aria-expanded="toggleProps['aria-expanded']"
-        :aria-controls="toggleProps['aria-controls']"
-        @click="toggleProps.onClick"
-        @keydown="toggleProps.onKeydown"
-      >
-        <slot v-if="props.split" name="split-toggle">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            fill="currentColor"
-            viewBox="0 0 16 16"
-            aria-hidden="true"
-          >
-            <path
-              fill-rule="evenodd"
-              d="M3.646 9.146a.5.5 0 0 1 .708 0L8 12.793l3.646-3.647a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 0-.708m0-2.292a.5.5 0 0 0 .708 0L8 3.207l3.646 3.647a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 0 0 0 .708"
-            />
-          </svg>
-          <span class="visually-hidden">{{ props.toggleText }}</span>
-        </slot>
-        <slot v-else name="toggle">{{ props.text }}</slot>
-      </BButton>
-    </slot>
-    <ConditionalTeleport :to="props.teleportTo" :disabled="!props.teleportTo">
-      <div
-        :id="menuId"
-        ref="menu"
-        v-bind="props.menuAttrs"
-        class="menu"
-        :class="menuClasses"
-        :style="finalPlacement ? floatingStyles : undefined"
-        :data-bs-placement="finalPlacement"
-        :data-bs-display="isStatic ? 'static' : undefined"
-        @keydown="onKeydown"
-      >
-        <slot v-if="contentShowing" v-bind="sharedSlots" />
-      </div>
-    </ConditionalTeleport>
-  </ConditionalWrapper>
+  </slot>
+  <ConditionalTeleport :to="props.teleportTo" :disabled="!props.teleportTo">
+    <div
+      :id="menuId"
+      ref="menu"
+      v-bind="props.menuAttrs"
+      class="menu"
+      :class="menuClasses"
+      :style="finalPlacement ? floatingStyles : undefined"
+      :data-bs-placement="finalPlacement"
+      :data-bs-display="isStatic ? 'static' : undefined"
+      @keydown="onKeydown"
+    >
+      <slot v-if="contentShowing" v-bind="sharedSlots" />
+    </div>
+  </ConditionalTeleport>
 </template>
 
 <script setup lang="ts">
@@ -71,7 +39,6 @@ import {
   type ComponentPublicInstance,
   computed,
   type EmitFn,
-  inject,
   mergeProps,
   onBeforeUnmount,
   onMounted,
@@ -84,7 +51,6 @@ import {
 } from 'vue'
 import BButton from '../BButton/BButton.vue'
 import ConditionalTeleport from '../ConditionalTeleport.vue'
-import ConditionalWrapper from '../ConditionalWrapper.vue'
 import {useDefaults} from '../../composables/useDefaults'
 import {useId} from '../../composables/useId'
 import {resolvePartColor} from '../../composables/useThemeClasses'
@@ -92,7 +58,7 @@ import {useCssTransition} from '../../composables/useCssTransition'
 import {useShowHide} from '../../composables/useShowHide'
 import {useMenuPosition} from '../../composables/useMenuPosition'
 import {useMenuKeyboard} from '../../composables/useMenuKeyboard'
-import {buttonGroupKey, inputGroupKey, menuInjectionKey} from '../../utils/keys'
+import {menuInjectionKey} from '../../utils/keys'
 import {getSafeDocument} from '../../utils/dom'
 import type {
   BMenuActivatorSlotsData,
@@ -126,19 +92,10 @@ const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
   scrollable: false,
   show: false,
   size: undefined,
-  split: false,
-  splitAttrs: undefined,
-  splitButtonType: 'button',
-  splitColor: undefined,
-  splitDisabled: false,
-  splitHref: undefined,
-  splitTo: undefined,
-  splitVariant: undefined,
   strategy: 'absolute',
   teleportTo: undefined,
   text: undefined,
   toggleAttrs: undefined,
-  toggleText: 'Toggle menu',
   translucent: false,
   unmountLazy: false,
   variant: 'solid',
@@ -154,18 +111,7 @@ const modelValue = defineModel<Exclude<BMenuProps['modelValue'], undefined>>({de
 const computedId = useId(() => props.id, 'menu')
 const menuId = computed(() => `${computedId.value}-menu`)
 
-// Inside a button or input group the toggle and the `.menu` must be direct children of the group
-// (v6 `:has(+ .menu)` and `.input-group > .menu` rules), so split mode renders no `.btn-group`
-const inGroup = inject(buttonGroupKey, false) || inject(inputGroupKey, false)
-
 const computedColor = computed(() => resolvePartColor(props.color, {theme: 'secondary'}))
-const computedSplitColor = computed(() =>
-  resolvePartColor(props.splitColor, {
-    theme: computedColor.value.theme,
-    bg: computedColor.value.bg,
-    fg: computedColor.value.fg,
-  })
-)
 
 const menuElement = useTemplateRef<HTMLElement>('menu')
 const toggleElement = shallowRef<HTMLElement | null>(null)
@@ -217,10 +163,6 @@ const menuClasses = computed(() => ({
 
 const onToggleClick = () => {
   void (visible.value ? hide('toggle') : show())
-}
-
-const onSplitClick = (event: MouseEvent) => {
-  emit('split-click', event)
 }
 
 const toggleProps = computed<BMenuToggleProps>(() => ({

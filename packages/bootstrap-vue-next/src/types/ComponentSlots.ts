@@ -283,13 +283,11 @@ export type BCarouselSlideSlots = {
 }
 
 export type BMenuSlots = {
-  /** Replaces the toggle (the split toggle in split mode) with your own element */
-  'activator'?: (props: BMenuActivatorSlotsData) => any
-  'default'?: (props: ShowHideSlotsData) => any
-  /** Content of the split toggle. Default: a chevron and the visually hidden `toggleText` */
-  'split-toggle'?: (props: Record<string, never>) => any
-  /** Content of the toggle (of the main button in split mode). Default: `text` */
-  'toggle'?: (props: Record<string, never>) => any
+  /** Replaces the toggle with your own element: bind `props` to it */
+  activator?: (props: BMenuActivatorSlotsData) => any
+  default?: (props: ShowHideSlotsData) => any
+  /** Content of the toggle. Default: `text` */
+  toggle?: (props: Record<string, never>) => any
 }
 
 export type BMenuItemSlots = {

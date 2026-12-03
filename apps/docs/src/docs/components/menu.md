@@ -99,17 +99,17 @@ Server-side rendering: the menu renders hidden and is positioned on the client w
 
 ## Split button
 
-With `split`, the main button runs its own action (`split-click`, or `split-href` / `split-to` for links) and a separate toggle opens the menu. The toggle shows a chevron and the visually hidden `toggle-text` (default "Toggle menu"); replace them through the `split-toggle` slot. The `toggle` slot and `text` prop fill the main button.
+A split button is a main button with its own action next to a toggle that opens the menu. Compose
+it like Bootstrap does: put a `BButton` and a `BMenu` in a
+[`BButtonGroup`](/docs/components/button-group), and render the toggle through the `activator` slot
+with the `.menu-toggle-split` class (it tightens the padding). Inside a group, `BMenu` renders its
+toggle and menu as direct children of the group, which is what `.btn-group` needs.
+
+The main button is an ordinary `BButton`, so `href`, `to`, `type`, `disabled`, `variant` and
+`color` work on it as anywhere else. Give the toggle a visually hidden label, since it only shows
+an icon. `reference="parent"` positions the menu against the whole group instead of the toggle.
 
 <<< DEMO ./demo/MenuSplit.vue#template{vue-html}
-
-<<< DEMO ./demo/MenuSplitLink.vue#template{vue-html}
-
-Split mode renders a `.btn-group` around the buttons and the menu. Inside a [`BButtonGroup`](/docs/components/button-group) or [`BInputGroup`](/docs/components/input-group) it renders none, so the buttons join the existing group. To style the group (for example spacing), wrap the menu in a `BButtonGroup` and put the classes there.
-
-`split-variant`, `split-color`, `split-attrs`, `split-button-type` and `split-disabled` apply to the main button; `variant`, `color`, `size` and `toggle-attrs` to the toggle.
-
-<<< DEMO ./demo/MenuSplitVariant.vue#template{vue-html}
 
 ## Auto close
 
@@ -142,7 +142,7 @@ The toggle is a [`BButton`](/docs/components/button): `variant` (default `solid`
 
 ## Custom toggle
 
-The `activator` slot replaces the toggle (the split toggle in split mode) with your own element. Bind the slot's `props` to it with `v-bind="props"`: they wire the click and keyboard handlers, `id`, `aria-expanded`, `aria-controls` and the `show` class.
+The `activator` slot replaces the toggle with your own element. Bind the slot's `props` to it with `v-bind="props"`: they wire the click and keyboard handlers, `id`, `aria-expanded`, `aria-controls` and the `show` class.
 
 <<< DEMO ./demo/MenuActivator.vue#template{vue-html}
 

@@ -4,13 +4,7 @@
     <BMenu size="lg" text="Large">
       <BMenuItem>Action</BMenuItem>
     </BMenu>
-    <BMenu size="lg" split text="Large split">
-      <BMenuItem>Action</BMenuItem>
-    </BMenu>
     <BMenu size="sm" text="Small">
-      <BMenuItem>Action</BMenuItem>
-    </BMenu>
-    <BMenu size="sm" split text="Small split">
       <BMenuItem>Action</BMenuItem>
     </BMenu>
   </div>

@@ -102,21 +102,25 @@
       <BCol>
         <h4 class="m-2">Split</h4>
         <div class="d-flex flex-wrap gap-2 m-2">
-          <BMenu split text="Split" @split-click="consoleLog('split click')">
-            <BMenuItem href="#">Action</BMenuItem>
-          </BMenu>
-          <BMenu
-            split
-            split-href="#foo"
-            text="Split link"
-            variant="outline"
-            :color="{ theme: 'primary' }"
-          >
-            <BMenuItem href="#">Action</BMenuItem>
-          </BMenu>
           <BButtonGroup>
-            <BButton>Left</BButton>
-            <BMenu split text="In a group">
+            <BButton @click="consoleLog('split click')">Split</BButton>
+            <BMenu placement="bottom-end" reference="parent">
+              <template #activator="{ props }">
+                <BButton v-bind="props" class="menu-toggle-split">
+                  <span class="visually-hidden">More actions</span>⌄
+                </BButton>
+              </template>
+              <BMenuItem href="#">Action</BMenuItem>
+            </BMenu>
+          </BButtonGroup>
+          <BButtonGroup>
+            <BButton href="#foo" variant="outline" :color="{ theme: 'primary' }">Split link</BButton>
+            <BMenu
+              variant="outline"
+              :color="{ theme: 'primary' }"
+              :toggle-attrs="{ class: 'menu-toggle-split', 'aria-label': 'More link actions' }"
+            >
+              <template #toggle>⌄</template>
               <BMenuItem href="#">Action</BMenuItem>
             </BMenu>
           </BButtonGroup>

@@ -12,7 +12,6 @@
       @show-prevented="emit('show-prevented', $event)"
       @toggle-prevented="emit('toggle-prevented', $event)"
       @toggle="emit('toggle', $event)"
-      @split-click="emit('split-click', $event)"
     >
       <template #activator="{props: toggleProps}">
         <button
@@ -62,19 +61,10 @@ const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
   scrollable: false,
   show: false,
   size: undefined,
-  split: false,
-  splitAttrs: undefined,
-  splitButtonType: 'button',
-  splitColor: undefined,
-  splitDisabled: false,
-  splitHref: undefined,
-  splitTo: undefined,
-  splitVariant: undefined,
   strategy: 'absolute',
   teleportTo: undefined,
   text: undefined,
   toggleAttrs: undefined,
-  toggleText: 'Toggle menu',
   translucent: false,
   unmountLazy: false,
   variant: 'solid',

@@ -34,8 +34,10 @@ describe('ssr-smoke', async () => {
     expect(html).toMatch(/<button[^>]*id="ssr-menu"[^>]*aria-controls="ssr-menu-menu"/)
     // (Vue's SSR renders an unset style binding as `style=""`)
     expect(html).toMatch(/<div id="ssr-menu-menu" class="menu"(?: style="")?>/)
-    // An initially open menu renders `.show`
-    expect(html).toMatch(/<div class="btn-group show">/)
+    // An initially open menu renders `.show` on the menu and `aria-expanded` on the toggle
+    expect(html.match(/<button[^>]*id="ssr-menu-open"[^>]*>/)?.[0]).toContain(
+      'aria-expanded="true"',
+    )
     expect(html).toMatch(/<div id="ssr-menu-open-menu" class="menu show[ "]/)
   })
 })

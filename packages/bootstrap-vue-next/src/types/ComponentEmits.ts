@@ -28,9 +28,7 @@ export interface BAutocompleteEmits {
   focus: [event: FocusEvent]
 }
 
-export interface BMenuEmits extends showHideEmits {
-  'split-click': [value: MouseEvent]
-}
+export type BMenuEmits = showHideEmits
 export interface BDialogEmits extends showHideEmits {
   /** Escape or another close request, before `hide`. Cancelable */
   cancel: [value: BvTriggerableEvent]

@@ -1,19 +1,37 @@
 <template>
-  <!-- The group carries the spacing: a split BMenu inside BButtonGroup renders no group of its own -->
   <BButtonGroup class="me-2">
-    <BMenu
-      split
+    <BButton
       variant="outline"
       :color="{ theme: 'info' }"
-      split-variant="outline"
-      :split-color="{ theme: 'info' }"
-      toggle-text="More markdown actions"
       :disabled="!actionsReady"
-      :split-disabled="!actionsReady"
-      @split-click="onSplitClick"
+      @click="onCopyClick"
     >
-      <template #toggle>
-        {{ copied ? 'Copied as Markdown' : 'Copy as Markdown' }}
+      {{ copied ? 'Copied as Markdown' : 'Copy as Markdown' }}
+    </BButton>
+    <BMenu placement="bottom-end" reference="parent" :disabled="!actionsReady">
+      <template #activator="{ props }">
+        <BButton
+          v-bind="props"
+          variant="outline"
+          :color="{ theme: 'info' }"
+          :disabled="!actionsReady"
+          class="menu-toggle-split"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            fill="currentColor"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M3.646 9.146a.5.5 0 0 1 .708 0L8 12.793l3.646-3.647a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 0-.708m0-2.292a.5.5 0 0 0 .708 0L8 3.207l3.646 3.647a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 0 0 0 .708"
+            />
+          </svg>
+          <span class="visually-hidden">More markdown actions</span>
+        </BButton>
       </template>
 
       <BMenuItem :disabled="!actionsReady" @click="onDownloadClick"> Download Markdown </BMenuItem>
@@ -51,7 +69,7 @@ const isMounted = ref(false)
 
 const actionsReady = computed(() => isMounted.value && Boolean(markdownPageURL.value))
 
-const onSplitClick = async () => {
+const onCopyClick = async () => {
   if (!actionsReady.value) return
   await copyAsMarkdown()
 }

@@ -15,7 +15,6 @@
     <BMenu
       id="ssr-menu-open"
       text="Open menu"
-      split
       :model-value="true"
     >
       <BMenuItem>Item</BMenuItem>

@@ -1472,19 +1472,10 @@ export interface BMenuProps extends ShowHideProps {
   responsivePlacement?: Readonly<Responsive<MenuPlacement>>
   scrollable?: boolean
   size?: Size
-  split?: boolean
-  splitAttrs?: Readonly<AttrsValue>
-  splitButtonType?: ButtonType
-  splitColor?: ColorExtendables
-  splitDisabled?: boolean
-  splitHref?: string
-  splitTo?: RouteLocationRaw
-  splitVariant?: ButtonVariant | null
   strategy?: Strategy
   teleportTo?: string | HTMLElement
   text?: string
   toggleAttrs?: Readonly<AttrsValue>
-  toggleText?: string
   translucent?: boolean
   variant?: ButtonVariant | null
 }
