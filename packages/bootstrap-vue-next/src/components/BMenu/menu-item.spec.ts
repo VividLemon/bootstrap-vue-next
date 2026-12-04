@@ -18,8 +18,8 @@ const provideMenu = () => {
         visible: ref(true),
         itemClick,
         ariaMenu: ref(false),
-        submenuTrigger: ref('both'),
-        submenuDelay: ref(100),
+        submenuTriggers: ref(['click', 'hover']),
+        submenuDelay: ref({show: 0, hide: 100}),
       },
     },
   }

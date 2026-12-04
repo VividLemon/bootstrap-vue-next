@@ -14,7 +14,7 @@ import type {ButtonVariant, ColorExtendables} from '../types/ColorTypes'
 import type {CheckboxValue} from '../types/CheckboxTypes'
 import type {RadioValue} from '../types/RadioTypes'
 import type {BreadcrumbItemRaw} from '../types/BreadcrumbTypes'
-import type {MenuSubmenuTrigger} from '../types/MenuTypes'
+import type {TriggerDelay, Triggers} from '../types/Triggers'
 import type {
   DialogOrchestratorArrayValue,
   OrchestratorItemLink,
@@ -191,8 +191,8 @@ export const menuInjectionKey: InjectionKey<{
   readonly itemClick: (event: Event) => void
   /** The menu opted into ARIA menu semantics (`menuAttrs: {role: 'menu'}`): items take menu item roles */
   ariaMenu: Readonly<Ref<boolean>>
-  submenuTrigger: Readonly<Ref<MenuSubmenuTrigger>>
-  submenuDelay: Readonly<Ref<number>>
+  submenuTriggers: Readonly<Ref<Readonly<Triggers<'click' | 'hover'>>>>
+  submenuDelay: Readonly<Ref<TriggerDelay>>
 }> = createBvnInjectionKey('menu')
 
 /**

@@ -140,8 +140,8 @@ describe('submenu', () => {
       expect(isOpen(wrapper, 'deep')).toBe(false)
     })
 
-    it('ignores clicks with submenuTrigger hover', async () => {
-      const wrapper = mountMenu({submenuTrigger: 'hover', autoClose: false})
+    it('ignores clicks with submenuTriggers hover', async () => {
+      const wrapper = mountMenu({submenuTriggers: 'hover', autoClose: false})
       await flush()
       await wrapper.get('#a').trigger('click')
       await flush()
@@ -163,7 +163,7 @@ describe('submenu', () => {
   describe('hover', () => {
     it('opens on hover and closes submenuDelay ms after the pointer leaves', async () => {
       vi.useFakeTimers()
-      const wrapper = mountMenu({submenuDelay: 300})
+      const wrapper = mountMenu({submenuDelay: {show: 0, hide: 300}})
       await wrapper.get('#a').trigger('mouseenter')
       await nextTick()
       expect(isOpen(wrapper, 'a')).toBe(true)
@@ -187,6 +187,43 @@ describe('submenu', () => {
       expect(isOpen(wrapper, 'a')).toBe(true)
     })
 
+    it('opens after the show delay, and not when the pointer leaves first', async () => {
+      vi.useFakeTimers()
+      const wrapper = mountMenu({submenuDelay: 200})
+      await wrapper.get('#a').trigger('mouseenter')
+      vi.advanceTimersByTime(199)
+      await nextTick()
+      expect(isOpen(wrapper, 'a')).toBe(false)
+      vi.advanceTimersByTime(1)
+      await nextTick()
+      expect(isOpen(wrapper, 'a')).toBe(true)
+
+      await wrapper.get('#b').trigger('mouseenter')
+      submenu(wrapper, 'b').dispatchEvent(new MouseEvent('mouseleave'))
+      vi.advanceTimersByTime(500)
+      await nextTick()
+      expect(isOpen(wrapper, 'b')).toBe(false)
+    })
+
+    it('lets a submenu override the menu with its own triggers and delay', async () => {
+      vi.useFakeTimers()
+      const wrapper = mountMenu({submenuTriggers: 'click'}, () => [
+        h(BSubmenu, {id: 'a', text: 'A', triggers: ['hover'], delay: {show: 0, hide: 50}}, () =>
+          h(BMenuItem, null, () => 'A1')
+        ),
+      ])
+      await wrapper.get('#a').trigger('click')
+      await nextTick()
+      expect(isOpen(wrapper, 'a')).toBe(false)
+      await wrapper.get('#a').trigger('mouseenter')
+      await nextTick()
+      expect(isOpen(wrapper, 'a')).toBe(true)
+      submenu(wrapper, 'a').dispatchEvent(new MouseEvent('mouseleave'))
+      vi.advanceTimersByTime(50)
+      await nextTick()
+      expect(isOpen(wrapper, 'a')).toBe(false)
+    })
+
     it('closes the open sibling on hover', async () => {
       const wrapper = mountMenu()
       await wrapper.get('#a').trigger('mouseenter')
@@ -196,8 +233,8 @@ describe('submenu', () => {
       expect(isOpen(wrapper, 'b')).toBe(true)
     })
 
-    it('ignores hover with submenuTrigger click', async () => {
-      const wrapper = mountMenu({submenuTrigger: 'click'})
+    it('ignores hover with submenuTriggers click', async () => {
+      const wrapper = mountMenu({submenuTriggers: ['click']})
       await wrapper.get('#a').trigger('mouseenter')
       await nextTick()
       expect(isOpen(wrapper, 'a')).toBe(false)

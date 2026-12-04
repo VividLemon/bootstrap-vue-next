@@ -64,7 +64,8 @@ import type {AvatarSize, AvatarStatus, AvatarVariant} from './AvatarTypes'
 import type {BadgeVariant} from './BadgeTypes'
 import type {PlaceholderAnimation, PlaceholderSize} from './PlaceholderTypes'
 import type {DialogSize, DialogSlide} from './DialogTypes'
-import type {MenuAutoClose, MenuOffset, MenuSubmenuTrigger} from './MenuTypes'
+import type {MenuAutoClose, MenuOffset} from './MenuTypes'
+import type {TriggerDelay, Triggers} from './Triggers'
 import type {ButtonType} from './ButtonType'
 import type {LinkOpacity, LinkUnderline} from './LinkDecorators'
 import type {GroupedOptionFields, OptionFields} from './OptionsTypes'
@@ -284,6 +285,8 @@ export interface BMenuItemProps extends Omit<BLinkProps, 'color'> {
 }
 
 export interface BSubmenuProps {
+  /** Overrides the menu's `submenuDelay` for this submenu */
+  delay?: TriggerDelay
   disabled?: boolean
   /** ID of the trigger. The nested menu gets `${id}-menu` */
   id?: string
@@ -291,6 +294,8 @@ export interface BSubmenuProps {
   menuAttrs?: Readonly<AttrsValue>
   /** Content of the trigger when the `button-content` slot is not used */
   text?: string
+  /** Overrides the menu's `submenuTriggers` for this submenu */
+  triggers?: Readonly<Triggers<'click' | 'hover'>>
 }
 
 export interface BMenuTextProps {
@@ -1491,10 +1496,17 @@ export interface BMenuProps extends ShowHideProps {
   scrollable?: boolean
   size?: Size
   strategy?: Strategy
-  /** Milliseconds a submenu stays open after the pointer leaves it */
-  submenuDelay?: number
-  /** What opens the submenus: hovering their trigger, clicking it, or both */
-  submenuTrigger?: MenuSubmenuTrigger
+  /**
+   * Milliseconds before a hovered submenu opens and before it closes once the pointer leaves it.
+   * Each `BSubmenu` can override it with `delay`. Default: `{show: 0, hide: 100}`
+   */
+  submenuDelay?: TriggerDelay
+  /**
+   * What opens the submenus: `'click'`, `'hover'`, or both as a list. An empty list opens them only
+   * from the keyboard or `show()`. Each `BSubmenu` can override it with `triggers`.
+   * Default: `['click', 'hover']`
+   */
+  submenuTriggers?: Readonly<Triggers<'click' | 'hover'>>
   teleportTo?: string | HTMLElement
   text?: string
   translucent?: boolean
@@ -1525,21 +1537,13 @@ export interface BPopoverProps extends TeleporterProps, ShowHideProps {
   bodyAttrs?: Readonly<AttrsValue>
   boundary?: Boundary | RootBoundary
   boundaryPadding?: Padding
-  click?: boolean
   closeOnHide?: boolean
-  focus?: boolean
-  hover?: boolean
-  delay?:
-    | number
-    | Readonly<{
-        show: number
-        hide: number
-      }>
+  /** Milliseconds before showing and before hiding. Default: `{show: 100, hide: 300}` */
+  delay?: TriggerDelay
   floatingMiddleware?: readonly Middleware[]
   hideMargin?: number
   id?: string
   inline?: boolean
-  manual?: boolean
   modelValue?: boolean
   noAutoClose?: boolean
   noFlip?: boolean
@@ -1564,6 +1568,12 @@ export interface BPopoverProps extends TeleporterProps, ShowHideProps {
   title?: string
   titleAttrs?: Readonly<AttrsValue>
   tooltip?: boolean
+  /**
+   * What opens it: `'click'`, `'hover'`, `'focus'`, or a list of them. An empty list opens it
+   * only programmatically and turns off its automatic closing (click outside, Escape,
+   * `closeOnHide`). Default: `['hover', 'focus']`
+   */
+  triggers?: Readonly<Triggers>
 }
 
 export interface BTooltipProps extends Omit<BPopoverProps, 'tooltip'> {

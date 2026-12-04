@@ -279,7 +279,7 @@ describe('tooltip', () => {
 
     it('respects click prop', async () => {
       const wrapper = mount(BTooltip, {
-        props: {click: true, body: 'test'},
+        props: {triggers: 'click', body: 'test'},
         slots: {activator: activatorButton},
         attachTo: document.body,
       })
@@ -291,9 +291,9 @@ describe('tooltip', () => {
       wrapper.unmount()
     })
 
-    it('respects manual prop to disable all triggers', async () => {
+    it('disables every trigger with an empty triggers list', async () => {
       const wrapper = mount(BTooltip, {
-        props: {manual: true, body: 'test'},
+        props: {triggers: [], body: 'test'},
         slots: {activator: activatorButton},
         attachTo: document.body,
       })
@@ -475,8 +475,11 @@ describe('tooltip', () => {
       expect(wrapper.emitted('hide')).toBeUndefined()
     })
 
-    it.each(['manual', 'noAutoClose'])('Escape does not hide with %s', async (prop) => {
-      const wrapper = mountWithActivator({modelValue: true, [prop]: true})
+    it.each([
+      ['an empty triggers list', {triggers: []}],
+      ['noAutoClose', {noAutoClose: true}],
+    ])('Escape does not hide with %s', async (_, props) => {
+      const wrapper = mountWithActivator({modelValue: true, ...props})
       await flush()
       const event = new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true})
       document.body.dispatchEvent(event)

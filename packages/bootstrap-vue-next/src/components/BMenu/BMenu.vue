@@ -113,8 +113,8 @@ const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
   show: false,
   size: undefined,
   strategy: 'absolute',
-  submenuDelay: 100,
-  submenuTrigger: 'both',
+  submenuDelay: () => ({show: 0, hide: 100}),
+  submenuTriggers: () => ['click', 'hover'],
   teleportTo: undefined,
   text: undefined,
   translucent: false,
@@ -400,7 +400,7 @@ provide(menuInjectionKey, {
   visible: readonly(visible),
   itemClick,
   ariaMenu: isAriaMenu,
-  submenuTrigger: toRef(() => props.submenuTrigger),
+  submenuTriggers: toRef(() => props.submenuTriggers),
   submenuDelay: toRef(() => props.submenuDelay),
 })
 

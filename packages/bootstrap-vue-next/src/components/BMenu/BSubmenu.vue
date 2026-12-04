@@ -33,7 +33,7 @@
       :class="{show: isOpen}"
       :style="menuStyles"
       :data-bs-placement="lastPlacement"
-      @mouseenter="cancelClose"
+      @mouseenter="cancelHoverTimer"
       @keydown="onMenuKeydown"
     >
       <slot />
@@ -70,6 +70,7 @@ import {
   isTextInput,
 } from '../../composables/useMenuKeyboard'
 import {useMenuLevel} from '../../composables/useMenuLevel'
+import {resolveTriggerDelay, resolveTriggers} from '../../utils/triggers'
 import {menuInjectionKey, menuLevelInjectionKey, type MenuLevelSubmenu} from '../../utils/keys'
 import type {BSubmenuProps, BSubmenuSlots} from '../../types'
 
@@ -79,10 +80,12 @@ defineOptions({
 })
 
 const _props = withDefaults(defineProps<BSubmenuProps>(), {
+  delay: undefined,
   disabled: false,
   id: undefined,
   menuAttrs: undefined,
   text: undefined,
+  triggers: undefined,
 })
 const props = useDefaults(_props, 'BSubmenu')
 defineSlots<BSubmenuSlots>()
@@ -142,16 +145,17 @@ const menuStyles = computed<CSSProperties | undefined>(() =>
   isOpen.value && !isPositioned.value ? {...lastStyles.value, opacity: '0'} : lastStyles.value
 )
 
-let closeTimeout: ReturnType<typeof setTimeout> | undefined
-const cancelClose = () => {
-  clearTimeout(closeTimeout)
-  closeTimeout = undefined
+// The pending hover open (show delay) or close (hide delay)
+let hoverTimeout: ReturnType<typeof setTimeout> | undefined
+const cancelHoverTimer = () => {
+  clearTimeout(hoverTimeout)
+  hoverTimeout = undefined
 }
 
 const handle: MenuLevelSubmenu = {
   element: wrapperElement,
   close: () => {
-    cancelClose()
+    cancelHoverTimer()
     if (!isOpen.value) return
     closeNested()
     isOpen.value = false
@@ -160,6 +164,7 @@ const handle: MenuLevelSubmenu = {
 const close = handle.close
 
 const open = () => {
+  cancelHoverTimer()
   if (props.disabled) return
   parentLevel?.closeOthers(handle)
   if (isOpen.value) return
@@ -169,7 +174,7 @@ const open = () => {
 
 parentLevel?.register(handle)
 onBeforeUnmount(() => {
-  cancelClose()
+  cancelHoverTimer()
   parentLevel?.unregister(handle)
 })
 watch(
@@ -179,8 +184,13 @@ watch(
   }
 )
 
-const hoverOpens = computed(() => menuData?.submenuTrigger.value !== 'click')
-const clickOpens = computed(() => menuData?.submenuTrigger.value !== 'hover')
+// This submenu's own `triggers` / `delay` win over the menu's `submenuTriggers` / `submenuDelay`
+const triggers = computed(() =>
+  resolveTriggers(props.triggers ?? menuData?.submenuTriggers.value ?? ['click', 'hover'])
+)
+const delay = computed(() => props.delay ?? menuData?.submenuDelay.value ?? {show: 0, hide: 100})
+const hoverOpens = computed(() => triggers.value.hover)
+const clickOpens = computed(() => triggers.value.click)
 
 // Hover intent: the last pointer position inside the submenu, for the safe triangle
 let lastPointer: {x: number; y: number} | undefined
@@ -215,14 +225,22 @@ const isMovingTowardMenu = (event: MouseEvent) => {
 
 const onTriggerEnter = () => {
   if (!hoverOpens.value) return
-  cancelClose()
-  open()
+  cancelHoverTimer()
+  const ms = resolveTriggerDelay(delay.value, 'show')
+  if (ms > 0) hoverTimeout = setTimeout(open, ms)
+  else open()
 }
 
 const onLeave = (event: MouseEvent) => {
-  if (!hoverOpens.value || !isOpen.value || isMovingTowardMenu(event)) return
-  cancelClose()
-  closeTimeout = setTimeout(close, menuData?.submenuDelay.value ?? 100)
+  if (!hoverOpens.value) return
+  // Leaving before the show delay ran out cancels the open
+  if (!isOpen.value) {
+    cancelHoverTimer()
+    return
+  }
+  if (isMovingTowardMenu(event)) return
+  cancelHoverTimer()
+  hoverTimeout = setTimeout(close, resolveTriggerDelay(delay.value, 'hide'))
 }
 
 // The click does not reach the menu's auto-close
