@@ -1,0 +1,4 @@
+# apps/* are formatted by oxfmt (their .oxfmtrc.json, `format` script and lint-staged).
+# Prettier's root config disagrees with it ({x} vs { x }), so it must not touch them.
+apps/docs
+apps/playground

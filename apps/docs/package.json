@@ -9,13 +9,14 @@
     "type-check": "vue-tsc --noEmit -p tsconfig.app.json",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vitepress preview",
-    "format": "oxfmt src/",
+    "format": "oxfmt",
+    "test:format": "oxfmt --check",
     "lint": "run-s lint:*",
     "lint:eslint": "eslint . --fix --cache",
     "lint:oxlint": "oxlint . --fix",
     "test:lint:eslint": "eslint src tests",
     "test:lint:oxlint": "oxlint src tests",
-    "test:lint": "run-s test:lint:eslint test:lint:oxlint",
+    "test:lint": "run-s test:lint:eslint test:lint:oxlint test:format",
     "test:unit": "vitest",
     "test:unit:ci": "vitest run",
     "test": "run-s test:lint test:unit",
@@ -57,6 +58,6 @@
   },
   "lint-staged": {
     "*.{js,ts,vue}": "eslint --cache --fix",
-    "*.{js,ts,mts,tsx,vue}": "oxfmt"
+    "*.{js,ts,mts,tsx,vue,md,json,css,scss,html}": "oxfmt"
   }
 }

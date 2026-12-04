@@ -12,7 +12,9 @@
     "lint": "run-s lint:*",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
-    "format": "oxfmt src/"
+    "format": "oxfmt",
+    "test:format": "oxfmt --check",
+    "test:lint:ci": "pnpm run test:format"
   },
   "dependencies": {
     "@vueuse/core": "~14.2.1",
@@ -39,6 +41,10 @@
     "vite": "^8.2.1",
     "vite-plugin-vue-devtools": "^8.2.1",
     "vue-tsc": "^3.3.9"
+  },
+  "lint-staged": {
+    "*.{js,ts,vue}": "eslint --cache --fix",
+    "*.{js,ts,mts,tsx,vue,md,json,css,scss,html}": "oxfmt"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
