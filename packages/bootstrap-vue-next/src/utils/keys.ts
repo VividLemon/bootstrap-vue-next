@@ -200,7 +200,8 @@ export const menuInjectionKey: InjectionKey<{
  * so opening one closes its siblings and closing a level closes everything nested in it
  */
 export const menuLevelInjectionKey: InjectionKey<{
-  readonly register: (submenu: MenuLevelSubmenu) => () => void
+  readonly register: (submenu: MenuLevelSubmenu) => void
+  readonly unregister: (submenu: MenuLevelSubmenu) => void
   /** Closes the open submenus of this level, except `keep` */
   readonly closeOthers: (keep?: MenuLevelSubmenu) => void
 }> = createBvnInjectionKey('menuLevel')

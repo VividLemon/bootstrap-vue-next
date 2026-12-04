@@ -167,10 +167,10 @@ const open = () => {
   isOpen.value = true
 }
 
-const unregister = parentLevel?.register(handle)
+parentLevel?.register(handle)
 onBeforeUnmount(() => {
   cancelClose()
-  unregister?.()
+  parentLevel?.unregister(handle)
 })
 watch(
   () => props.disabled,
