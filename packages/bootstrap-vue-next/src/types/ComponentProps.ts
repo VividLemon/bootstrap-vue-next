@@ -282,7 +282,7 @@ export interface BSubmenuProps {
   menuAttrs?: Readonly<AttrsValue>
   /** Content of the trigger when the `button-content` slot is not used */
   text?: string
-  /** Overrides the menu's `submenuTriggers` for this submenu */
+  /** Overrides the menu's `submenuTriggers` for this submenu (`null`: no trigger; unset: the menu's) */
   triggers?: Readonly<Triggers<'click' | 'hover'>>
 }
 
@@ -1490,7 +1490,7 @@ export interface BMenuProps extends ShowHideProps {
    */
   submenuDelay?: TriggerDelay
   /**
-   * What opens the submenus: `'click'`, `'hover'`, or both as a list. An empty list opens them only
+   * What opens the submenus: `'click'`, `'hover'`, or both as a list. `null` (or `[]`) opens them only
    * from the keyboard or `show()`. Each `BSubmenu` can override it with `triggers`.
    * Default: `['click', 'hover']`
    */
@@ -1557,7 +1557,7 @@ export interface BPopoverProps extends TeleporterProps, ShowHideProps {
   titleAttrs?: Readonly<AttrsValue>
   tooltip?: boolean
   /**
-   * What opens it: `'click'`, `'hover'`, `'focus'`, or a list of them. An empty list opens it
+   * What opens it: `'click'`, `'hover'`, `'focus'`, or a list of them. `null` (or `[]`) opens it
    * only programmatically and turns off its automatic closing (click outside, Escape,
    * `closeOnHide`). Default: `['hover', 'focus']`
    */

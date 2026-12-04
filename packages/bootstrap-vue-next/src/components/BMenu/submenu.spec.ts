@@ -224,6 +224,19 @@ describe('submenu', () => {
       expect(isOpen(wrapper, 'a')).toBe(false)
     })
 
+    it('opens from neither click nor hover with triggers null, overriding the menu', async () => {
+      const wrapper = mountMenu({}, () => [
+        h(BSubmenu, {id: 'a', text: 'A', triggers: null}, () => h(BMenuItem, null, () => 'A1')),
+      ])
+      await wrapper.get('#a').trigger('mouseenter')
+      await wrapper.get('#a').trigger('click')
+      await nextTick()
+      expect(isOpen(wrapper, 'a')).toBe(false)
+      await wrapper.get('#a').trigger('keydown', {key: 'ArrowRight'})
+      await flush()
+      expect(isOpen(wrapper, 'a')).toBe(true)
+    })
+
     it('closes the open sibling on hover', async () => {
       const wrapper = mountMenu()
       await wrapper.get('#a').trigger('mouseenter')

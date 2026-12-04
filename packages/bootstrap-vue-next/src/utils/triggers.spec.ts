@@ -15,8 +15,9 @@ describe('resolveTriggers', () => {
     expect(resolveTriggers(['hover', 'focus'])).toEqual(resolveTriggers(['focus', 'hover']))
   })
 
-  it('turns every trigger off for an empty list or undefined', () => {
+  it('turns every trigger off for null, an empty list or undefined', () => {
     const off = {click: false, hover: false, focus: false}
+    expect(resolveTriggers(null)).toEqual(off)
     expect(resolveTriggers([])).toEqual(off)
     expect(resolveTriggers(undefined)).toEqual(off)
   })

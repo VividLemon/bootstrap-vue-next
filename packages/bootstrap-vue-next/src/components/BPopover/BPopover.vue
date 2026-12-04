@@ -150,6 +150,13 @@ const modelValue = defineModel<Exclude<BPopoverProps['modelValue'], undefined>>(
 
 const computedId = useId(() => props.id, 'popover')
 
+const computedTriggers = computed(() => resolveTriggers(props.triggers))
+// No trigger: it opens and closes only programmatically, so nothing closes it automatically either
+const isManual = computed(
+  () =>
+    !computedTriggers.value.click && !computedTriggers.value.hover && !computedTriggers.value.focus
+)
+
 const hidden = ref(false)
 
 const floatingElement = useTemplateRef('element')
@@ -415,13 +422,6 @@ const localToggle = (e: Event) => {
 const localShow = () => {
   void show()
 }
-
-const computedTriggers = computed(() => resolveTriggers(props.triggers))
-// No trigger: it opens and closes only programmatically, so nothing closes it automatically either
-const isManual = computed(
-  () =>
-    !computedTriggers.value.click && !computedTriggers.value.hover && !computedTriggers.value.focus
-)
 
 // Listeners for the `activator` prop's element. The slot's element gets the same handlers
 // declaratively through `props` (see `activatorProps`)

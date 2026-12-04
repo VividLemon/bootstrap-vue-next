@@ -476,6 +476,7 @@ describe('tooltip', () => {
     })
 
     it.each([
+      ['triggers null', {triggers: null}],
       ['an empty triggers list', {triggers: []}],
       ['noAutoClose', {noAutoClose: true}],
     ])('Escape does not hide with %s', async (_, props) => {

@@ -243,6 +243,24 @@ describe('popover', () => {
 
     wrapper.unmount()
   })
+  it('disables every automatic trigger with triggers null', async () => {
+    const wrapper = mount(BPopover, {
+      props: {triggers: null, body: 'test'},
+      slots: {activator: activatorButton},
+      attachTo: document.body,
+    })
+
+    const button = wrapper.find('button')
+
+    // No triggers should work
+    await button.trigger('click')
+    await button.trigger('pointerenter')
+    await button.trigger('focus')
+
+    expect(wrapper.emitted('show')).toBeFalsy()
+
+    wrapper.unmount()
+  })
 
   it('content div has class b-floating-size', () => {
     const wrapper = mount(BPopover, {
@@ -702,6 +720,7 @@ describe('popover', () => {
     })
 
     it.each([
+      ['triggers null', {triggers: null}],
       ['an empty triggers list', {triggers: []}],
       ['noAutoClose', {noAutoClose: true}],
     ])('Escape does not hide with %s', async (_, props) => {
