@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BFormDatalist from './BFormDatalist.vue'
 
 describe('form-datalist', () => {
@@ -19,23 +19,23 @@ describe('form-datalist', () => {
 
   it('has custom id when id prop is provided', () => {
     const wrapper = mount(BFormDatalist, {
-      props: {id: 'my-datalist'},
+      props: { id: 'my-datalist' },
     })
     expect(wrapper.attributes('id')).toBe('my-datalist')
   })
 
   it('id prop is reactive', async () => {
     const wrapper = mount(BFormDatalist, {
-      props: {id: 'first-id'},
+      props: { id: 'first-id' },
     })
     expect(wrapper.attributes('id')).toBe('first-id')
-    await wrapper.setProps({id: 'second-id'})
+    await wrapper.setProps({ id: 'second-id' })
     expect(wrapper.attributes('id')).toBe('second-id')
   })
 
   it('renders string options as option elements', () => {
     const wrapper = mount(BFormDatalist, {
-      props: {options: ['Apple', 'Banana', 'Cherry']},
+      props: { options: ['Apple', 'Banana', 'Cherry'] },
     })
     const options = wrapper.findAll('option')
     expect(options).toHaveLength(3)
@@ -46,7 +46,7 @@ describe('form-datalist', () => {
 
   it('string options have correct value attributes', () => {
     const wrapper = mount(BFormDatalist, {
-      props: {options: ['Apple', 'Banana']},
+      props: { options: ['Apple', 'Banana'] },
     })
     const options = wrapper.findAll('option')
     expect(options[0].attributes('value')).toBe('Apple')
@@ -55,7 +55,7 @@ describe('form-datalist', () => {
 
   it('renders number options converted to strings', () => {
     const wrapper = mount(BFormDatalist, {
-      props: {options: [1, 2, 3]},
+      props: { options: [1, 2, 3] },
     })
     const options = wrapper.findAll('option')
     expect(options).toHaveLength(3)
@@ -66,7 +66,7 @@ describe('form-datalist', () => {
 
   it('renders boolean options converted to strings', () => {
     const wrapper = mount(BFormDatalist, {
-      props: {options: [true, false]},
+      props: { options: [true, false] },
     })
     const options = wrapper.findAll('option')
     expect(options).toHaveLength(2)
@@ -78,8 +78,8 @@ describe('form-datalist', () => {
     const wrapper = mount(BFormDatalist, {
       props: {
         options: [
-          {value: 'a', text: 'Option A'},
-          {value: 'b', text: 'Option B'},
+          { value: 'a', text: 'Option A' },
+          { value: 'b', text: 'Option B' },
         ],
       },
     })
@@ -95,8 +95,8 @@ describe('form-datalist', () => {
     const wrapper = mount(BFormDatalist, {
       props: {
         options: [
-          {value: 'a', text: 'Option A', disabled: true},
-          {value: 'b', text: 'Option B', disabled: false},
+          { value: 'a', text: 'Option A', disabled: true },
+          { value: 'b', text: 'Option B', disabled: false },
         ],
       },
     })
@@ -109,10 +109,10 @@ describe('form-datalist', () => {
     const wrapper = mount(BFormDatalist, {
       props: {
         options: [
-          {id: '1', text: 'First'},
-          {id: '2', text: 'Second'},
+          { id: '1', text: 'First' },
+          { id: '2', text: 'Second' },
         ],
-        fields: {value: 'id'},
+        fields: { value: 'id' },
       },
     })
     const options = wrapper.findAll('option')
@@ -124,10 +124,10 @@ describe('form-datalist', () => {
     const wrapper = mount(BFormDatalist, {
       props: {
         options: [
-          {value: 'a', label: 'Label A'},
-          {value: 'b', label: 'Label B'},
+          { value: 'a', label: 'Label A' },
+          { value: 'b', label: 'Label B' },
         ],
-        fields: {text: 'label'},
+        fields: { text: 'label' },
       },
     })
     const options = wrapper.findAll('option')
@@ -139,10 +139,10 @@ describe('form-datalist', () => {
     const wrapper = mount(BFormDatalist, {
       props: {
         options: [
-          {value: 'a', text: 'A', inactive: true},
-          {value: 'b', text: 'B', inactive: false},
+          { value: 'a', text: 'A', inactive: true },
+          { value: 'b', text: 'B', inactive: false },
         ],
-        fields: {disabled: 'inactive'},
+        fields: { disabled: 'inactive' },
       },
     })
     const options = wrapper.findAll('option')
@@ -158,8 +158,8 @@ describe('form-datalist', () => {
 
   it('renders default slot content after options', () => {
     const wrapper = mount(BFormDatalist, {
-      props: {options: ['Apple']},
-      slots: {default: '<option value="manual">Manual</option>'},
+      props: { options: ['Apple'] },
+      slots: { default: '<option value="manual">Manual</option>' },
     })
     const options = wrapper.findAll('option')
     expect(options).toHaveLength(2)
@@ -169,8 +169,8 @@ describe('form-datalist', () => {
 
   it('renders first slot content before options', () => {
     const wrapper = mount(BFormDatalist, {
-      props: {options: ['Apple']},
-      slots: {first: '<option value="first">First</option>'},
+      props: { options: ['Apple'] },
+      slots: { first: '<option value="first">First</option>' },
     })
     const options = wrapper.findAll('option')
     expect(options).toHaveLength(2)
@@ -180,7 +180,7 @@ describe('form-datalist', () => {
 
   it('renders both first slot and default slot with options', () => {
     const wrapper = mount(BFormDatalist, {
-      props: {options: ['Middle']},
+      props: { options: ['Middle'] },
       slots: {
         first: '<option value="first">First</option>',
         default: '<option value="last">Last</option>',
@@ -195,18 +195,18 @@ describe('form-datalist', () => {
 
   it('options prop is reactive', async () => {
     const wrapper = mount(BFormDatalist, {
-      props: {options: ['Apple']},
+      props: { options: ['Apple'] },
     })
     expect(wrapper.findAll('option')).toHaveLength(1)
     expect(wrapper.findAll('option')[0].text()).toBe('Apple')
-    await wrapper.setProps({options: ['Apple', 'Banana', 'Cherry']})
+    await wrapper.setProps({ options: ['Apple', 'Banana', 'Cherry'] })
     expect(wrapper.findAll('option')).toHaveLength(3)
     expect(wrapper.findAll('option')[2].text()).toBe('Cherry')
   })
 
   it('renders mixed string and number options', () => {
     const wrapper = mount(BFormDatalist, {
-      props: {options: ['Apple', 42]},
+      props: { options: ['Apple', 42] },
     })
     const options = wrapper.findAll('option')
     expect(options).toHaveLength(2)
@@ -217,7 +217,7 @@ describe('form-datalist', () => {
   it('renders object option text as empty string when text field is missing', () => {
     const wrapper = mount(BFormDatalist, {
       props: {
-        options: [{value: 'a'}],
+        options: [{ value: 'a' }],
       },
     })
     const options = wrapper.findAll('option')

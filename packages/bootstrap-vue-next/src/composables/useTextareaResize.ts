@@ -1,5 +1,5 @@
-import {useToNumber} from '@vueuse/core'
-import type {Numberish} from '../types/CommonTypes'
+import { useToNumber } from '@vueuse/core'
+import type { Numberish } from '../types/CommonTypes'
 import {
   computed,
   type CSSProperties,
@@ -10,7 +10,7 @@ import {
   type ShallowRef,
   toValue,
 } from 'vue'
-import {isVisible} from '../utils/dom'
+import { isVisible } from '../utils/dom'
 
 export const useTextareaResize = (
   input: Readonly<ShallowRef<HTMLTextAreaElement | null>>,
@@ -22,7 +22,7 @@ export const useTextareaResize = (
     rows: MaybeRefOrGetter<Numberish>
     maxRows: MaybeRefOrGetter<Numberish | undefined>
     noAutoShrink: MaybeRefOrGetter<boolean>
-  }
+  },
 ) => {
   const height = ref<number | null | string>(0)
   const maxRowsNumber = useToNumber(
@@ -30,7 +30,7 @@ export const useTextareaResize = (
     {
       method: 'parseInt',
       nanToZero: true,
-    }
+    },
   )
   const rowsNumber = useToNumber(rows, {
     method: 'parseInt',
@@ -39,7 +39,7 @@ export const useTextareaResize = (
   const computedMinRows = computed(() => Math.max(rowsNumber.value || 2, 2))
   const computedMaxRows = computed(() => Math.max(computedMinRows.value, maxRowsNumber.value || 0))
   const computedRows = computed(() =>
-    computedMinRows.value === computedMaxRows.value ? computedMinRows.value : null
+    computedMinRows.value === computedMaxRows.value ? computedMinRows.value : null,
   )
 
   const handleHeightChange = async () => {
@@ -74,7 +74,7 @@ export const useTextareaResize = (
     // Re-check input.value after await since the element may have been unmounted
     // (e.g., during SSR hydration when BFormField re-renders its wrapper element)
     if (!input.value) return
-    const {scrollHeight} = input.value
+    const { scrollHeight } = input.value
     // Place the original old height back on the element, just in case `computedProp`
     // returns the same value as before
     height.value = oldHeight

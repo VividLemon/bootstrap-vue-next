@@ -1,7 +1,7 @@
-import {type MaybeRefOrGetter, onMounted, readonly, ref, type Ref, toRef, watch} from 'vue'
-import {useFocusTrap, type UseFocusTrapOptions} from '@vueuse/integrations/useFocusTrap'
-import {useMutationObserver} from '@vueuse/core'
-import {getSafeDocument} from '../utils/dom'
+import { type MaybeRefOrGetter, onMounted, readonly, ref, type Ref, toRef, watch } from 'vue'
+import { useFocusTrap, type UseFocusTrapOptions } from '@vueuse/integrations/useFocusTrap'
+import { useMutationObserver } from '@vueuse/core'
+import { getSafeDocument } from '../utils/dom'
 
 export const useActivatedFocusTrap = (
   {
@@ -35,14 +35,14 @@ export const useActivatedFocusTrap = (
     clickOutsideDeactivates: false,
     initialFocus: focus,
     delayInitialFocus: false,
-  }
+  },
 ) => {
   const resolvedIsActive = readonly(toRef(isActive))
   const resolvedNoTrap = readonly(toRef(noTrap))
 
   const checkNeedsFallback = () => {
     const tabbableElements = element.value?.querySelectorAll(
-      `a, button, input, select, textarea, [tabindex]:not([tabindex="-1"]):not(.${fallbackFocus.classSelector})`
+      `a, button, input, select, textarea, [tabindex]:not([tabindex="-1"]):not(.${fallbackFocus.classSelector})`,
     )
     return !tabbableElements?.length
   }
@@ -54,7 +54,7 @@ export const useActivatedFocusTrap = (
       () => {
         needsFallback.value = checkNeedsFallback()
       },
-      {childList: true, subtree: true}
+      { childList: true, subtree: true },
     )
   })
 

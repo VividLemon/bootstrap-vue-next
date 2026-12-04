@@ -1,5 +1,5 @@
-import {useDocumentVisibility, useIntervalFn, useRafFn, useTimestamp} from '@vueuse/core'
-import {computed, type MaybeRefOrGetter, readonly, ref, toRef, watch} from 'vue'
+import { useDocumentVisibility, useIntervalFn, useRafFn, useTimestamp } from '@vueuse/core'
+import { computed, type MaybeRefOrGetter, readonly, ref, toRef, watch } from 'vue'
 
 /**
  * A simple interval timer that counts down the remaining seconds
@@ -11,7 +11,7 @@ import {computed, type MaybeRefOrGetter, readonly, ref, toRef, watch} from 'vue'
 export const useCountdown = (
   length: MaybeRefOrGetter<number>,
   interval: number | 'requestAnimationFrame',
-  {immediate = true}: Readonly<{immediate?: boolean}> = {}
+  { immediate = true }: Readonly<{ immediate?: boolean }> = {},
 ) => {
   const resolvedLength = readonly(toRef(length))
 
@@ -19,12 +19,12 @@ export const useCountdown = (
 
   const target = ref(Date.now() + resolvedLength.value)
 
-  const {isActive, pause, resume, timestamp} = useTimestamp({
+  const { isActive, pause, resume, timestamp } = useTimestamp({
     // VueUse 15 replaced the `interval`/`immediate` options with a scheduler
     scheduler: (cb) =>
       interval === 'requestAnimationFrame'
-        ? useRafFn(cb, {immediate})
-        : useIntervalFn(cb, interval, {immediate}),
+        ? useRafFn(cb, { immediate })
+        : useIntervalFn(cb, interval, { immediate }),
     controls: true,
     callback: (v) => {
       if (v >= target.value) {

@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BCardGroup from './BCardGroup.vue'
 
 describe('card-group', () => {
@@ -12,30 +12,30 @@ describe('card-group', () => {
 
   it('tag is prop tag', () => {
     const wrapper = mount(BCardGroup, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     expect(wrapper.element.tagName).toBe('SPAN')
   })
 
   it('tag prop changes element when updated', async () => {
     const wrapper = mount(BCardGroup, {
-      props: {tag: 'div'},
+      props: { tag: 'div' },
     })
     expect(wrapper.element.tagName).toBe('DIV')
-    await wrapper.setProps({tag: 'section'})
+    await wrapper.setProps({ tag: 'section' })
     expect(wrapper.element.tagName).toBe('SECTION')
   })
 
   it('renders default slot', () => {
     const wrapper = mount(BCardGroup, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders HTML content in default slot', () => {
     const wrapper = mount(BCardGroup, {
-      slots: {default: '<div class="test-child">content</div>'},
+      slots: { default: '<div class="test-child">content</div>' },
     })
     expect(wrapper.find('.test-child').exists()).toBe(true)
     expect(wrapper.find('.test-child').text()).toBe('content')
@@ -43,7 +43,7 @@ describe('card-group', () => {
 
   it('renders multiple children in default slot', () => {
     const wrapper = mount(BCardGroup, {
-      slots: {default: '<span>one</span><span>two</span><span>three</span>'},
+      slots: { default: '<span>one</span><span>two</span><span>three</span>' },
     })
     const spans = wrapper.findAll('span')
     expect(spans).toHaveLength(3)
@@ -70,10 +70,10 @@ describe('card-group', () => {
 
   it('retains card-group class when tag changes', async () => {
     const wrapper = mount(BCardGroup, {
-      props: {tag: 'div'},
+      props: { tag: 'div' },
     })
     expect(wrapper.classes()).toContain('card-group')
-    await wrapper.setProps({tag: 'section'})
+    await wrapper.setProps({ tag: 'section' })
     expect(wrapper.classes()).toContain('card-group')
   })
 })

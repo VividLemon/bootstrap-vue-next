@@ -31,12 +31,12 @@
     :prevent-deselect="props.preventDeselect"
   >
     <DatePickerField
-      v-slot="{segments}"
+      v-slot="{ segments }"
       class="b-date-picker-field form-control d-inline-flex align-items-center gap-0"
       :class="computedFieldClasses"
     >
       <slot name="field" :segments="segments">
-        <template v-for="{part, value} in segments" :key="part">
+        <template v-for="{ part, value } in segments" :key="part">
           <DatePickerInput v-if="part === 'literal'" :part="part" class="b-date-picker-literal">
             {{ value }}
           </DatePickerInput>
@@ -67,7 +67,7 @@
     </DatePickerField>
 
     <DatePickerContent :side-offset="4" class="b-date-picker-content dropdown-menu show p-2">
-      <DatePickerCalendar v-slot="{weekDays, grid}">
+      <DatePickerCalendar v-slot="{ weekDays, grid }">
         <slot name="calendar" :week-days="weekDays" :grid="grid">
           <DatePickerHeader class="d-flex align-items-center justify-content-between mb-2">
             <DatePickerPrev class="btn btn-sm btn-outline theme-secondary">
@@ -146,7 +146,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
+import { computed } from 'vue'
 import {
   DatePickerCalendar,
   DatePickerCell,
@@ -166,9 +166,9 @@ import {
   DatePickerRoot,
   DatePickerTrigger,
 } from 'reka-ui'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import type {BDatePickerProps, BDatePickerSlots} from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import type { BDatePickerProps, BDatePickerSlots } from '../../types'
 
 const _props = withDefaults(
   defineProps<Omit<BDatePickerProps, 'modelValue' | 'open' | 'placeholder'>>(),
@@ -201,7 +201,7 @@ const _props = withDefaults(
     step: undefined,
     weekStartsOn: undefined,
     weekdayFormat: undefined,
-  }
+  },
 )
 const props = useDefaults(_props, 'BDatePicker')
 defineSlots<BDatePickerSlots>()
@@ -210,15 +210,15 @@ const modelValue = defineModel<Exclude<BDatePickerProps['modelValue'], undefined
   default: null,
 })
 
-const openModel = defineModel<boolean>('open', {default: false})
+const openModel = defineModel<boolean>('open', { default: false })
 
 const placeholderModel = defineModel<BDatePickerProps['placeholder']>('placeholder')
 
 const computedId = useId(() => props.id, 'date-picker')
 
 const computedFieldClasses = computed(() => ({
-  'disabled': props.disabled,
-  'readonly': props.readonly,
+  disabled: props.disabled,
+  readonly: props.readonly,
   'is-valid': props.state === true,
   'is-invalid': props.state === false,
   [`form-control-${props.size}`]: props.size !== undefined,

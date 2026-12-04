@@ -1,6 +1,6 @@
-import {fileURLToPath} from 'node:url'
-import {describe, it, expect} from 'vitest'
-import {setup, $fetch, createPage} from '@nuxt/test-utils/e2e'
+import { fileURLToPath } from 'node:url'
+import { describe, it, expect } from 'vitest'
+import { setup, $fetch, createPage } from '@nuxt/test-utils/e2e'
 
 describe('module-options', async () => {
   await setup({
@@ -34,7 +34,7 @@ describe('module-options', async () => {
     await page.click('#configured-dialog-trigger')
     await page.waitForSelector('#configured-dialog[open].dialog-lg')
     expect(await page.locator('#configured-dialog .dialog-body').textContent()).toContain(
-      'Configured dialog body'
+      'Configured dialog body',
     )
 
     await page.close()
@@ -45,10 +45,10 @@ describe('module-options', async () => {
 
     // The stand-in NuxtLink marks its links active through the `custom` slot scope
     expect(await page.locator('#configured-link').getAttribute('class')).toContain(
-      'router-link-active'
+      'router-link-active',
     )
     expect(await page.locator('#configured-link').getAttribute('href')).toBe(
-      '/module-options-target'
+      '/module-options-target',
     )
 
     await page.close()

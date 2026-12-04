@@ -1,6 +1,6 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
-import {h, nextTick} from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { h, nextTick } from 'vue'
 import BPopover from './BPopover.vue'
 import BButton from '../BButton/BButton.vue'
 
@@ -21,13 +21,13 @@ describe('popover', () => {
   enableAutoUnmount(afterEach)
 
   it('has div.popover', () => {
-    const wrapper = mount(BPopover, {props: {modelValue: true}})
+    const wrapper = mount(BPopover, { props: { modelValue: true } })
     const $div = wrapper.find('div.popover')
     expect($div.exists()).toBe(true)
   })
 
   it('has static class popover', () => {
-    const wrapper = mount(BPopover, {props: {modelValue: true}})
+    const wrapper = mount(BPopover, { props: { modelValue: true } })
     const $div = wrapper.get('div.popover')
 
     expect($div.classes()).toContain('popover')
@@ -35,7 +35,7 @@ describe('popover', () => {
 
   it('has static class b-popover', () => {
     const wrapper = mount(BPopover, {
-      props: {modelValue: true},
+      props: { modelValue: true },
     })
     const $div = wrapper.get('div.popover')
 
@@ -43,13 +43,13 @@ describe('popover', () => {
   })
 
   it('has role tooltip', () => {
-    const wrapper = mount(BPopover, {props: {modelValue: true}})
+    const wrapper = mount(BPopover, { props: { modelValue: true } })
     const $div = wrapper.get('div.popover')
     expect($div.attributes('role')).toBe('tooltip')
   })
 
   it('has tabindex -1', () => {
-    const wrapper = mount(BPopover, {props: {modelValue: true}})
+    const wrapper = mount(BPopover, { props: { modelValue: true } })
     const $div = wrapper.get('div.popover')
 
     expect($div.attributes('tabindex')).toBe('-1')
@@ -61,18 +61,18 @@ describe('popover', () => {
   })
 
   it('has prop id', async () => {
-    const wrapper = mount(BPopover, {props: {id: 'abc', modelValue: true}})
+    const wrapper = mount(BPopover, { props: { id: 'abc', modelValue: true } })
     const $div = wrapper.get('div.popover')
 
     expect($div.attributes('id')).toBe('abc')
-    await wrapper.setProps({id: undefined})
+    await wrapper.setProps({ id: undefined })
     expect($div.attributes('id')).toBeDefined()
   })
 
   it('first child contains slot title', () => {
     const wrapper = mount(BPopover, {
-      props: {modelValue: true},
-      slots: {title: 'foobar'},
+      props: { modelValue: true },
+      slots: { title: 'foobar' },
     })
     const $div = wrapper.get('div.popover-header')
     expect($div.text()).toBe('foobar')
@@ -80,7 +80,7 @@ describe('popover', () => {
 
   it('first child contains prop title', () => {
     const wrapper = mount(BPopover, {
-      props: {title: 'foobar', modelValue: true},
+      props: { title: 'foobar', modelValue: true },
     })
     const $div = wrapper.get('div.popover-header')
     expect($div.text()).toBe('foobar')
@@ -88,8 +88,8 @@ describe('popover', () => {
 
   it('first child contains slot title if both slot and prop exists', () => {
     const wrapper = mount(BPopover, {
-      props: {title: 'propbar', modelValue: true},
-      slots: {title: 'slotbar'},
+      props: { title: 'propbar', modelValue: true },
+      slots: { title: 'slotbar' },
     })
     const $div = wrapper.get('div.popover-header')
     expect($div.text()).toBe('slotbar')
@@ -97,15 +97,15 @@ describe('popover', () => {
 
   it('contains slot default', () => {
     const wrapper = mount(BPopover, {
-      props: {modelValue: true},
-      slots: {default: 'foobar'},
+      props: { modelValue: true },
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toContain('foobar')
   })
 
   it('second child contains prop content', () => {
     const wrapper = mount(BPopover, {
-      props: {body: 'foobar', modelValue: true},
+      props: { body: 'foobar', modelValue: true },
     })
     const $div = wrapper.get('div.popover-body')
     expect($div.text()).toBe('foobar')
@@ -113,8 +113,8 @@ describe('popover', () => {
 
   it('contains slot default if both slot and prop exists', () => {
     const wrapper = mount(BPopover, {
-      props: {body: 'propbar', modelValue: true},
-      slots: {default: '<div class="trigger">slotbar</div>'},
+      props: { body: 'propbar', modelValue: true },
+      slots: { default: '<div class="trigger">slotbar</div>' },
     })
     const $div = wrapper.get('div.trigger')
     expect($div.text()).toBe('slotbar')
@@ -123,8 +123,8 @@ describe('popover', () => {
   // Test new trigger props
   it('defaults to hover and focus triggers', async () => {
     const wrapper = mount(BPopover, {
-      props: {body: 'test'},
-      slots: {activator: activatorButton},
+      props: { body: 'test' },
+      slots: { activator: activatorButton },
       attachTo: document.body,
     })
 
@@ -145,8 +145,8 @@ describe('popover', () => {
 
   it('opens only on click with triggers click', async () => {
     const wrapper = mount(BPopover, {
-      props: {triggers: 'click', body: 'test'},
-      slots: {activator: activatorButton},
+      props: { triggers: 'click', body: 'test' },
+      slots: { activator: activatorButton },
       attachTo: document.body,
     })
 
@@ -166,8 +166,8 @@ describe('popover', () => {
 
   it('opens only on focus with triggers [focus]', async () => {
     const wrapper = mount(BPopover, {
-      props: {triggers: ['focus'], body: 'test'},
-      slots: {activator: activatorButton},
+      props: { triggers: ['focus'], body: 'test' },
+      slots: { activator: activatorButton },
       attachTo: document.body,
     })
 
@@ -186,8 +186,8 @@ describe('popover', () => {
 
   it('opens only on hover with triggers [hover]', async () => {
     const wrapper = mount(BPopover, {
-      props: {triggers: ['hover'], body: 'test'},
-      slots: {activator: activatorButton},
+      props: { triggers: ['hover'], body: 'test' },
+      slots: { activator: activatorButton },
       attachTo: document.body,
     })
 
@@ -206,8 +206,8 @@ describe('popover', () => {
 
   it('allows combining click with hover and focus', async () => {
     const wrapper = mount(BPopover, {
-      props: {triggers: ['click', 'hover', 'focus'], body: 'test'},
-      slots: {activator: activatorButton},
+      props: { triggers: ['click', 'hover', 'focus'], body: 'test' },
+      slots: { activator: activatorButton },
       attachTo: document.body,
     })
 
@@ -227,8 +227,8 @@ describe('popover', () => {
 
   it('disables every automatic trigger with an empty triggers list', async () => {
     const wrapper = mount(BPopover, {
-      props: {triggers: [], body: 'test'},
-      slots: {activator: activatorButton},
+      props: { triggers: [], body: 'test' },
+      slots: { activator: activatorButton },
       attachTo: document.body,
     })
 
@@ -245,8 +245,8 @@ describe('popover', () => {
   })
   it('disables every automatic trigger with triggers null', async () => {
     const wrapper = mount(BPopover, {
-      props: {triggers: null, body: 'test'},
-      slots: {activator: activatorButton},
+      props: { triggers: null, body: 'test' },
+      slots: { activator: activatorButton },
       attachTo: document.body,
     })
 
@@ -264,7 +264,7 @@ describe('popover', () => {
 
   it('content div has class b-floating-size', () => {
     const wrapper = mount(BPopover, {
-      props: {modelValue: true},
+      props: { modelValue: true },
     })
     const $div = wrapper.find('.b-floating-size')
     expect($div.exists()).toBe(true)
@@ -274,7 +274,7 @@ describe('popover', () => {
   describe('tooltip mode', () => {
     it('has tooltip class instead of popover when tooltip prop is true', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, tooltip: true},
+        props: { modelValue: true, tooltip: true },
       })
       const $div = wrapper.find('div.tooltip')
       expect($div.exists()).toBe(true)
@@ -283,7 +283,7 @@ describe('popover', () => {
 
     it('has b-tooltip class instead of b-popover when tooltip prop is true', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, tooltip: true},
+        props: { modelValue: true, tooltip: true },
       })
       const $div = wrapper.get('div.tooltip')
       expect($div.classes()).toContain('b-tooltip')
@@ -292,7 +292,7 @@ describe('popover', () => {
 
     it('arrow has tooltip-arrow class when tooltip prop is true', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, tooltip: true},
+        props: { modelValue: true, tooltip: true },
       })
       const $arrow = wrapper.find('.tooltip-arrow')
       expect($arrow.exists()).toBe(true)
@@ -301,7 +301,7 @@ describe('popover', () => {
 
     it('arrow has popover-arrow class by default', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true},
+        props: { modelValue: true },
       })
       const $arrow = wrapper.find('.popover-arrow')
       expect($arrow.exists()).toBe(true)
@@ -310,7 +310,7 @@ describe('popover', () => {
 
     it('title uses tooltip-inner class when tooltip prop is true', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, tooltip: true, title: 'test'},
+        props: { modelValue: true, tooltip: true, title: 'test' },
       })
       const $header = wrapper.find('.tooltip-inner')
       expect($header.exists()).toBe(true)
@@ -319,7 +319,7 @@ describe('popover', () => {
 
     it('body uses tooltip-inner class when tooltip prop is true', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, tooltip: true, body: 'test body'},
+        props: { modelValue: true, tooltip: true, body: 'test body' },
       })
       const $body = wrapper.find('.tooltip-inner')
       expect($body.exists()).toBe(true)
@@ -328,7 +328,7 @@ describe('popover', () => {
 
     it('only renders body when no title in tooltip mode', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, tooltip: true, body: 'body content'},
+        props: { modelValue: true, tooltip: true, body: 'body content' },
       })
       const $inner = wrapper.findAll('.tooltip-inner')
       expect($inner.length).toBe(1)
@@ -337,7 +337,7 @@ describe('popover', () => {
 
     it('only renders title when title is provided in tooltip mode', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, tooltip: true, title: 'title content'},
+        props: { modelValue: true, tooltip: true, title: 'title content' },
       })
       // In tooltip mode with title, body is not rendered
       const $inner = wrapper.findAll('.tooltip-inner')
@@ -348,7 +348,7 @@ describe('popover', () => {
 
   describe('classes and styling', () => {
     it('has the popover-instant class when noTransition is true', () => {
-      const wrapper = mount(BPopover, {props: {modelValue: true, noTransition: true}})
+      const wrapper = mount(BPopover, { props: { modelValue: true, noTransition: true } })
       const $div = wrapper.get('div.popover')
       expect($div.classes()).toContain('popover-instant')
     })
@@ -357,7 +357,7 @@ describe('popover', () => {
       // When modelValue is true on mount and initialAnimation is false (default),
       // the transition is skipped for the initial render
       // happy-dom has no layout, so the reference always counts as hidden: skip that check
-      const wrapper = mount(BPopover, {props: {modelValue: true, noHide: true}})
+      const wrapper = mount(BPopover, { props: { modelValue: true, noHide: true } })
       const $div = wrapper.get('div.popover')
       expect($div.classes()).toEqual(expect.arrayContaining(['show', 'popover-instant']))
       await flush()
@@ -367,7 +367,7 @@ describe('popover', () => {
 
     it('shows with a transition on mount when initialAnimation is true', async () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, initialAnimation: true, delay: 0},
+        props: { modelValue: true, initialAnimation: true, delay: 0 },
       })
       const $div = wrapper.get('div.popover')
       expect($div.classes()).not.toContain('popover-instant')
@@ -377,13 +377,17 @@ describe('popover', () => {
     })
 
     it('never has the v5 fade class', () => {
-      const wrapper = mount(BPopover, {props: {modelValue: true, initialAnimation: true}})
+      const wrapper = mount(BPopover, { props: { modelValue: true, initialAnimation: true } })
       expect(wrapper.get('div.popover').classes()).not.toContain('fade')
     })
 
     it('merges bodyAttrs with the popover-body div', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, body: 'test', bodyAttrs: {'class': 'custom-body', 'data-x': '1'}},
+        props: {
+          modelValue: true,
+          body: 'test',
+          bodyAttrs: { class: 'custom-body', 'data-x': '1' },
+        },
       })
       const $body = wrapper.get('div.popover-body')
       expect($body.classes()).toEqual(expect.arrayContaining(['popover-body', 'custom-body']))
@@ -392,21 +396,21 @@ describe('popover', () => {
 
     it('merges titleAttrs with the popover-header div', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, title: 'test', titleAttrs: {class: ['class-a', 'class-b']}},
+        props: { modelValue: true, title: 'test', titleAttrs: { class: ['class-a', 'class-b'] } },
       })
       const $header = wrapper.get('div.popover-header')
       expect($header.classes()).toEqual(
-        expect.arrayContaining(['popover-header', 'position-sticky', 'class-a', 'class-b'])
+        expect.arrayContaining(['popover-header', 'position-sticky', 'class-a', 'class-b']),
       )
     })
 
     it('merges titleAttrs and bodyAttrs with tooltip-inner in tooltip mode', () => {
       const withTitle = mount(BPopover, {
-        props: {modelValue: true, tooltip: true, title: 'test', titleAttrs: {class: 'custom'}},
+        props: { modelValue: true, tooltip: true, title: 'test', titleAttrs: { class: 'custom' } },
       })
       expect(withTitle.get('div.tooltip-inner').classes()).toContain('custom')
       const withBody = mount(BPopover, {
-        props: {modelValue: true, tooltip: true, body: 'test', bodyAttrs: {class: 'custom'}},
+        props: { modelValue: true, tooltip: true, body: 'test', bodyAttrs: { class: 'custom' } },
       })
       expect(withBody.get('div.tooltip-inner').classes()).toContain('custom')
     })
@@ -414,7 +418,7 @@ describe('popover', () => {
 
   describe('arrow element', () => {
     it('has data-popper-arrow attribute', () => {
-      const wrapper = mount(BPopover, {props: {modelValue: true}})
+      const wrapper = mount(BPopover, { props: { modelValue: true } })
       const $arrow = wrapper.find('[data-popper-arrow]')
       expect($arrow.exists()).toBe(true)
     })
@@ -422,15 +426,15 @@ describe('popover', () => {
 
   describe('activator', () => {
     it('renders no placeholder element', () => {
-      const wrapper = mount(BPopover, {props: {modelValue: true, id: 'test-id'}})
+      const wrapper = mount(BPopover, { props: { modelValue: true, id: 'test-id' } })
       expect(wrapper.find('span[style="display: none;"]').exists()).toBe(false)
       expect(document.getElementById('test-id_placeholder')).toBeNull()
     })
 
     it('renders activator slot content', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true},
-        slots: {activator: '<button class="activator-btn">Click me</button>'},
+        props: { modelValue: true },
+        slots: { activator: '<button class="activator-btn">Click me</button>' },
       })
       const $btn = wrapper.find('.activator-btn')
       expect($btn.exists()).toBe(true)
@@ -439,7 +443,7 @@ describe('popover', () => {
 
     it('activator slot receives the show/hide scope and props', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, id: 'test-popover'},
+        props: { modelValue: true, id: 'test-popover' },
         slots: {
           activator: `<template #activator="scope"><span class="activator-scope">{{ scope.id }} {{ typeof scope.props.ref }}</span></template>`,
         },
@@ -450,9 +454,9 @@ describe('popover', () => {
     it('slot props carry only the listeners of the active triggers', () => {
       let captured: Record<string, unknown> = {}
       const wrapper = mount(BPopover, {
-        props: {triggers: 'click'},
+        props: { triggers: 'click' },
         slots: {
-          activator: (scope: {props: Record<string, unknown>}) => {
+          activator: (scope: { props: Record<string, unknown> }) => {
             captured = scope.props
             return h('button', scope.props, 'Test')
           },
@@ -464,16 +468,16 @@ describe('popover', () => {
 
     it('slot props set aria-describedby on the slot element while active', async () => {
       const wrapper = mount(BPopover, {
-        props: {id: 'pop', delay: 0, noHide: true},
-        slots: {activator: activatorButton},
+        props: { id: 'pop', delay: 0, noHide: true },
+        slots: { activator: activatorButton },
         attachTo: document.body,
       })
       const $btn = wrapper.get('button')
       expect($btn.attributes('aria-describedby')).toBeUndefined()
-      await wrapper.setProps({modelValue: true})
+      await wrapper.setProps({ modelValue: true })
       await flush()
       expect($btn.attributes('aria-describedby')).toBe('pop')
-      await wrapper.setProps({modelValue: false})
+      await wrapper.setProps({ modelValue: false })
       await flush()
       expect($btn.attributes('aria-describedby')).toBeUndefined()
       wrapper.unmount()
@@ -481,9 +485,9 @@ describe('popover', () => {
 
     it('resolves a component rendered in the activator slot to its root element', async () => {
       const wrapper = mount(BPopover, {
-        props: {id: 'pop-btn', delay: 0, noHide: true, triggers: 'click'},
+        props: { id: 'pop-btn', delay: 0, noHide: true, triggers: 'click' },
         slots: {
-          activator: (scope: {props: Record<string, unknown>}) =>
+          activator: (scope: { props: Record<string, unknown> }) =>
             h(BButton, scope.props, () => 'Go'),
         },
         attachTo: document.body,
@@ -501,7 +505,7 @@ describe('popover', () => {
       button.id = 'outside-activator'
       document.body.appendChild(button)
       const wrapper = mount(BPopover, {
-        props: {activator: 'outside-activator', triggers: 'click'},
+        props: { activator: 'outside-activator', triggers: 'click' },
         attachTo: document.body,
       })
       button.click()
@@ -515,7 +519,7 @@ describe('popover', () => {
   describe('content rendering', () => {
     it('popover-header has position-sticky and top-0 classes', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, title: 'test'},
+        props: { modelValue: true, title: 'test' },
       })
       const $header = wrapper.get('div.popover-header')
       expect($header.classes()).toContain('position-sticky')
@@ -524,7 +528,7 @@ describe('popover', () => {
 
     it('does not render popover-header when no title prop or slot', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, body: 'just body'},
+        props: { modelValue: true, body: 'just body' },
       })
       const $header = wrapper.find('.popover-header')
       expect($header.exists()).toBe(false)
@@ -532,7 +536,7 @@ describe('popover', () => {
 
     it('renders both popover-header and popover-body when both title and body are set', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, title: 'my title', body: 'my body'},
+        props: { modelValue: true, title: 'my title', body: 'my body' },
       })
       expect(wrapper.find('.popover-header').exists()).toBe(true)
       expect(wrapper.find('.popover-body').exists()).toBe(true)
@@ -542,8 +546,8 @@ describe('popover', () => {
 
     it('renders title slot with HTML content', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true},
-        slots: {title: '<strong>Bold Title</strong>'},
+        props: { modelValue: true },
+        slots: { title: '<strong>Bold Title</strong>' },
       })
       const $header = wrapper.get('.popover-header')
       expect($header.find('strong').exists()).toBe(true)
@@ -552,8 +556,8 @@ describe('popover', () => {
 
     it('renders default slot with HTML content', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true},
-        slots: {default: '<em>Italic body</em>'},
+        props: { modelValue: true },
+        slots: { default: '<em>Italic body</em>' },
       })
       expect(wrapper.find('em').exists()).toBe(true)
       expect(wrapper.find('em').text()).toBe('Italic body')
@@ -561,7 +565,7 @@ describe('popover', () => {
 
     it('title slot provides scoped data', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, id: 'scoped-test'},
+        props: { modelValue: true, id: 'scoped-test' },
         slots: {
           title: `<template #title="scope"><span class="scoped">{{ scope.id }}</span></template>`,
         },
@@ -573,7 +577,7 @@ describe('popover', () => {
 
     it('default slot provides scoped data', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, id: 'scoped-body'},
+        props: { modelValue: true, id: 'scoped-body' },
         slots: {
           default: `<template #default="scope"><span class="scoped">{{ scope.id }}</span></template>`,
         },
@@ -587,7 +591,7 @@ describe('popover', () => {
   describe('noSize prop', () => {
     it('b-floating-size class is always present on content div regardless of noSize', () => {
       const wrapper = mount(BPopover, {
-        props: {modelValue: true, noSize: true},
+        props: { modelValue: true, noSize: true },
       })
       // b-floating-size is a static class on the content div;
       // noSize controls whether the sizeMiddleware is included, not this class
@@ -598,40 +602,40 @@ describe('popover', () => {
 
   describe('expose', () => {
     it('exposes hide method', () => {
-      const wrapper = mount(BPopover, {props: {modelValue: true}})
+      const wrapper = mount(BPopover, { props: { modelValue: true } })
       expect(typeof wrapper.vm.hide).toBe('function')
     })
 
     it('exposes show method', () => {
-      const wrapper = mount(BPopover, {props: {modelValue: true}})
+      const wrapper = mount(BPopover, { props: { modelValue: true } })
       expect(typeof wrapper.vm.show).toBe('function')
     })
 
     it('exposes toggle method', () => {
-      const wrapper = mount(BPopover, {props: {modelValue: true}})
+      const wrapper = mount(BPopover, { props: { modelValue: true } })
       expect(typeof wrapper.vm.toggle).toBe('function')
     })
   })
 
   describe('id generation', () => {
     it('generates an id when id prop is not provided', () => {
-      const wrapper = mount(BPopover, {props: {modelValue: true}})
+      const wrapper = mount(BPopover, { props: { modelValue: true } })
       const $div = wrapper.get('div.popover')
       expect($div.attributes('id')).toBeDefined()
       expect($div.attributes('id')).not.toBe('')
     })
 
     it('uses provided id prop', () => {
-      const wrapper = mount(BPopover, {props: {modelValue: true, id: 'custom-id'}})
+      const wrapper = mount(BPopover, { props: { modelValue: true, id: 'custom-id' } })
       const $div = wrapper.get('div.popover')
       expect($div.attributes('id')).toBe('custom-id')
     })
 
     it('id is reactive', async () => {
-      const wrapper = mount(BPopover, {props: {modelValue: true, id: 'first-id'}})
+      const wrapper = mount(BPopover, { props: { modelValue: true, id: 'first-id' } })
       const $div = wrapper.get('div.popover')
       expect($div.attributes('id')).toBe('first-id')
-      await wrapper.setProps({id: 'second-id'})
+      await wrapper.setProps({ id: 'second-id' })
       expect($div.attributes('id')).toBe('second-id')
     })
   })
@@ -640,8 +644,8 @@ describe('popover', () => {
     const mountWithActivator = (props: Record<string, unknown> = {}) =>
       mount(BPopover, {
         // happy-dom has no layout, so the reference always counts as hidden: skip that check
-        props: {body: 'test', delay: 0, id: 'tip', noHide: true, ...props},
-        slots: {activator: activatorButton},
+        props: { body: 'test', delay: 0, id: 'tip', noHide: true, ...props },
+        slots: { activator: activatorButton },
         attachTo: document.body,
       })
 
@@ -651,13 +655,13 @@ describe('popover', () => {
       expect($div.classes()).not.toContain('show')
       expect(($div.element as HTMLElement).style.display).toBe('none')
 
-      await wrapper.setProps({modelValue: true})
+      await wrapper.setProps({ modelValue: true })
       expect($div.classes()).toContain('show')
       expect(($div.element as HTMLElement).style.display).not.toBe('none')
       await flush()
       expect(wrapper.emitted('shown')).toHaveLength(1)
 
-      await wrapper.setProps({modelValue: false})
+      await wrapper.setProps({ modelValue: false })
       expect($div.classes()).not.toContain('show')
       // Still displayed until the fade ended
       expect(($div.element as HTMLElement).style.display).not.toBe('none')
@@ -668,7 +672,7 @@ describe('popover', () => {
 
     it('waits for the element transition before shown', async () => {
       let finish!: () => void
-      const proto = HTMLElement.prototype as unknown as {getAnimations?: () => Animation[]}
+      const proto = HTMLElement.prototype as unknown as { getAnimations?: () => Animation[] }
       const original = proto.getAnimations
       proto.getAnimations = function (this: HTMLElement) {
         if (!this.classList.contains('popover') || this.classList.contains('popover-instant'))
@@ -677,12 +681,15 @@ describe('popover', () => {
           finish = resolve
         })
         return [
-          {finished, effect: {getComputedTiming: () => ({endTime: 150})}} as unknown as Animation,
+          {
+            finished,
+            effect: { getComputedTiming: () => ({ endTime: 150 }) },
+          } as unknown as Animation,
         ]
       }
       try {
         const wrapper = mountWithActivator()
-        await wrapper.setProps({modelValue: true})
+        await wrapper.setProps({ modelValue: true })
         await flush()
         expect(wrapper.emitted('show')).toHaveLength(1)
         expect(wrapper.emitted('shown')).toBeUndefined()
@@ -696,15 +703,15 @@ describe('popover', () => {
     })
 
     it('Escape hides it with trigger esc and consumes the key press', async () => {
-      const wrapper = mountWithActivator({modelValue: true})
+      const wrapper = mountWithActivator({ modelValue: true })
       await flush()
-      const event = new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true})
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
       const stop = vi.spyOn(event, 'stopPropagation')
       document.body.dispatchEvent(event)
       await flush()
       expect(event.defaultPrevented).toBe(true)
       expect(stop).toHaveBeenCalled()
-      const hidden = wrapper.emitted('hidden') as [{trigger: string | null}][]
+      const hidden = wrapper.emitted('hidden') as [{ trigger: string | null }][]
       expect(hidden).toHaveLength(1)
       expect(hidden[0]?.[0].trigger).toBe('esc')
       expect(wrapper.emitted('esc')).toBeUndefined()
@@ -712,7 +719,7 @@ describe('popover', () => {
 
     it('Escape is left alone while hidden', async () => {
       const wrapper = mountWithActivator()
-      const event = new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true})
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
       document.body.dispatchEvent(event)
       await flush()
       expect(event.defaultPrevented).toBe(false)
@@ -720,13 +727,13 @@ describe('popover', () => {
     })
 
     it.each([
-      ['triggers null', {triggers: null}],
-      ['an empty triggers list', {triggers: []}],
-      ['noAutoClose', {noAutoClose: true}],
+      ['triggers null', { triggers: null }],
+      ['an empty triggers list', { triggers: [] }],
+      ['noAutoClose', { noAutoClose: true }],
     ])('Escape does not hide with %s', async (_, props) => {
-      const wrapper = mountWithActivator({modelValue: true, ...props})
+      const wrapper = mountWithActivator({ modelValue: true, ...props })
       await flush()
-      const event = new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true})
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
       document.body.dispatchEvent(event)
       await flush()
       expect(event.defaultPrevented).toBe(false)
@@ -736,10 +743,10 @@ describe('popover', () => {
     it('sets aria-describedby on the slot activator while shown', async () => {
       const wrapper = mountWithActivator()
       const button = wrapper.get('button')
-      await wrapper.setProps({modelValue: true})
+      await wrapper.setProps({ modelValue: true })
       await flush()
       expect(button.attributes('aria-describedby')).toBe('tip')
-      await wrapper.setProps({modelValue: false})
+      await wrapper.setProps({ modelValue: false })
       await flush()
       expect(button.attributes('aria-describedby')).toBeUndefined()
     })
@@ -750,16 +757,16 @@ describe('popover', () => {
       button.setAttribute('aria-describedby', 'help')
       document.body.appendChild(button)
       const wrapper = mount(BPopover, {
-        props: {body: 'test', delay: 0, id: 'tip', noHide: true, activator: 'pop-activator'},
+        props: { body: 'test', delay: 0, id: 'tip', noHide: true, activator: 'pop-activator' },
         attachTo: document.body,
       })
-      await wrapper.setProps({modelValue: true})
+      await wrapper.setProps({ modelValue: true })
       await flush()
       expect(button.getAttribute('aria-describedby')).toBe('help tip')
-      await wrapper.setProps({modelValue: false})
+      await wrapper.setProps({ modelValue: false })
       await flush()
       expect(button.getAttribute('aria-describedby')).toBe('help')
-      await wrapper.setProps({modelValue: true})
+      await wrapper.setProps({ modelValue: true })
       await flush()
       wrapper.unmount()
       expect(button.getAttribute('aria-describedby')).toBe('help')

@@ -1,1 +1,1 @@
-export {default as BTooltip} from './BTooltip.vue'
+export { default as BTooltip } from './BTooltip.vue'

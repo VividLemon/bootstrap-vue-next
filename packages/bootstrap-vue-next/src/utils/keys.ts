@@ -6,15 +6,15 @@ import type {
   Ref,
   ShallowRef,
 } from 'vue'
-import type {TabType} from '../types/Tab'
-import type {AttrsValue} from '../types/AnyValuedAttributes'
-import type {Numberish, ValidationState} from '../types/CommonTypes'
-import type {Size} from '../types/Size'
-import type {ButtonVariant, ColorExtendables} from '../types/ColorTypes'
-import type {CheckboxValue} from '../types/CheckboxTypes'
-import type {RadioValue} from '../types/RadioTypes'
-import type {BreadcrumbItemRaw} from '../types/BreadcrumbTypes'
-import type {TriggerDelay, Triggers} from '../types/Triggers'
+import type { TabType } from '../types/Tab'
+import type { AttrsValue } from '../types/AnyValuedAttributes'
+import type { Numberish, ValidationState } from '../types/CommonTypes'
+import type { Size } from '../types/Size'
+import type { ButtonVariant, ColorExtendables } from '../types/ColorTypes'
+import type { CheckboxValue } from '../types/CheckboxTypes'
+import type { RadioValue } from '../types/RadioTypes'
+import type { BreadcrumbItemRaw } from '../types/BreadcrumbTypes'
+import type { TriggerDelay, Triggers } from '../types/Triggers'
 import type {
   DialogOrchestratorArrayValue,
   OrchestratorItemLink,
@@ -22,7 +22,7 @@ import type {
   ToastOrchestratorArrayValue,
   TooltipOrchestratorArrayValue,
 } from '../types/ComponentOrchestratorTypes'
-import type {BvnComponentProps} from '../types/BootstrapVueOptions'
+import type { BvnComponentProps } from '../types/BootstrapVueOptions'
 
 export const genericBvnPrefix = 'BootstrapVueNext__'
 

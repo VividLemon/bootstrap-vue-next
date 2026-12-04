@@ -116,13 +116,13 @@ interface UseScrollspyOptions {
 declare function useScrollspy(
   content: MaybeRefOrGetter<string | ComponentPublicInstance | HTMLElement | null>,
   target?: MaybeRefOrGetter<string | ComponentPublicInstance | HTMLElement | null>,
-  options?: MaybeRefOrGetter<UseScrollspyOptions> // re-reads on change, then refresh()
+  options?: MaybeRefOrGetter<UseScrollspyOptions>, // re-reads on change, then refresh()
 ): {
   current: Readonly<Ref<string | null>>
   sections: Readonly<Ref<readonly ScrollspySection[]>> // {id, el, text, link: HTMLElement | null}
   content: Readonly<Ref<HTMLElement | null>>
   target: Readonly<Ref<HTMLElement | null>>
-  scrollTo: (idOrEvent: string | Event, opts?: {smooth?: boolean}) => void
+  scrollTo: (idOrEvent: string | Event, opts?: { smooth?: boolean }) => void
   refresh: () => void
   dispose: () => void
 }

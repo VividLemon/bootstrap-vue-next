@@ -137,15 +137,11 @@ export default {
     // ✅ CORRECT: Primary component listed first
     BTabs: {
       // This will use /BTabs/BTabs.vue as the source
-      props: {
-        /* ... */
-      },
+      props: {/* ... */},
     },
     BTab: {
       // This will use /BTabs/BTab.vue as the source
-      props: {
-        /* ... */
-      },
+      props: {/* ... */},
     },
   }),
 }
@@ -156,14 +152,10 @@ export default {
   load: (): ComponentReference => ({
     // ❌ INCORRECT: Secondary component listed first
     BTab: {
-      props: {
-        /* ... */
-      },
+      props: {/* ... */},
     },
     BTabs: {
-      props: {
-        /* ... */
-      },
+      props: {/* ... */},
     },
   }),
 }
@@ -279,7 +271,7 @@ This file defines the component's props, emits, and slots for the API reference.
 **Component Ordering:** List the **primary component first**. The first component name determines the source directory:
 
 ```typescript
-import type {BMyComponentProps, BMyComponentEmits, BMyComponentSlots} from 'bootstrap-vue-next'
+import type { BMyComponentProps, BMyComponentEmits, BMyComponentSlots } from 'bootstrap-vue-next'
 import {
   type ComponentReference,
   type PropRecord,

@@ -4,7 +4,7 @@
     <BFormSelectOption
       v-for="(option, index) in normalizedOptions"
       :key="index"
-      v-bind="{...$attrs, ...option}"
+      v-bind="{ ...$attrs, ...option }"
     >
       <slot name="option" v-bind="option">
         {{ option.text }}
@@ -15,11 +15,11 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import {computed} from 'vue'
+import { computed } from 'vue'
 import BFormSelectOption from './BFormSelectOption.vue'
-import {useDefaults} from '../../composables/useDefaults'
-import type {ComputedRef} from 'vue'
-import {useFormSelect, resolveOptionFields} from '../../composables/useFormSelect'
+import { useDefaults } from '../../composables/useDefaults'
+import type { ComputedRef } from 'vue'
+import { useFormSelect, resolveOptionFields } from '../../composables/useFormSelect'
 import type {
   BFormSelectOptionGroupProps,
   BFormSelectOptionGroupSlots,
@@ -42,7 +42,7 @@ defineSlots<BFormSelectOptionGroupSlots<T>>()
 // Type assertion is needed because useFormSelect is not generic-aware.
 // This is acceptable in the wrapper/base pattern where the wrapper (BFormSelect)
 // handles type-safe normalization before passing to base components.
-const {normalizedOptions} = useFormSelect(() => props.options, optionFields) as {
+const { normalizedOptions } = useFormSelect(() => props.options, optionFields) as {
   normalizedOptions: ComputedRef<SelectOption<T>[]>
 }
 </script>

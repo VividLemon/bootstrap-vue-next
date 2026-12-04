@@ -1,11 +1,11 @@
-import {linkProps} from '../../utils/linkProps'
-import {type ComponentReference, type EmitRecord, type SlotRecord, StyleKind} from '../../types'
-import type {BLinkEmits, BLinkSlots} from 'bootstrap-vue-next'
+import { linkProps } from '../../utils/linkProps'
+import { type ComponentReference, type EmitRecord, type SlotRecord, StyleKind } from '../../types'
+import type { BLinkEmits, BLinkSlots } from 'bootstrap-vue-next'
 
 export default {
   load: (): ComponentReference => ({
     BLink: {
-      styleSpec: {kind: StyleKind.Tag, value: 'a, router-link'},
+      styleSpec: { kind: StyleKind.Tag, value: 'a, router-link' },
       props: linkProps,
       emits: {
         click: {

@@ -10,13 +10,11 @@
       I accept the terms and use
     </BFormCheckbox>
 
-    <div>
-      State: <strong>{{ status }}</strong>
-    </div>
+    <div>State: <strong>{{ status }}</strong></div>
   </div>
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 const status = ref(false)
 </script>

@@ -1,7 +1,7 @@
 // @vitest-environment node
-import {describe, it, expect} from 'vite-plus/test'
-import {createSSRApp, h} from 'vue'
-import {renderToString} from 'vue/server-renderer'
+import { describe, it, expect } from 'vite-plus/test'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import BFormInput from '../src/components/BFormInput/BFormInput.vue'
 import BFormTextarea from '../src/components/BFormTextarea/BFormTextarea.vue'
 import BFormField from '../src/components/BFormField/BFormField.vue'
@@ -34,8 +34,8 @@ describe('SSR BFormField floating label', () => {
   it('renders a label element (never a legend) in floating mode so hydration matches', async () => {
     const app = createSSRApp({
       render() {
-        return h(BFormField, {floating: true, label: 'Email'}, () =>
-          h(BFormInput, {id: 'email-input'})
+        return h(BFormField, { floating: true, label: 'Email' }, () =>
+          h(BFormInput, { id: 'email-input' }),
         )
       },
     })

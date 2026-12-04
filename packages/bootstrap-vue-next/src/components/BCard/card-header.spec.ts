@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BCardHeader from './BCardHeader.vue'
 import BCardHeadFoot from '../BCardHeadFoot.vue'
 
@@ -24,14 +24,14 @@ describe('card-header', () => {
 
   it('tag is prop tag', () => {
     const wrapper = mount(BCardHeader, {
-      props: {tag: 'header'},
+      props: { tag: 'header' },
     })
     expect(wrapper.element.tagName).toBe('HEADER')
   })
 
   it('gives prop text to child', () => {
     const wrapper = mount(BCardHeader, {
-      props: {text: 'foobar'},
+      props: { text: 'foobar' },
     })
     const $headfoot = wrapper.getComponent(BCardHeadFoot)
     expect($headfoot.props('text')).toBe('foobar')
@@ -39,7 +39,7 @@ describe('card-header', () => {
 
   it('gives prop bg to child', () => {
     const wrapper = mount(BCardHeader, {
-      props: {color: {bg: 'danger'}},
+      props: { color: { bg: 'danger' } },
     })
     const $headfoot = wrapper.getComponent(BCardHeadFoot)
     expect($headfoot.props('color')?.bg).toBe('danger')
@@ -47,7 +47,7 @@ describe('card-header', () => {
 
   it('gives prop border to child', () => {
     const wrapper = mount(BCardHeader, {
-      props: {color: {border: 'danger'}},
+      props: { color: { border: 'danger' } },
     })
     const $headfoot = wrapper.getComponent(BCardHeadFoot)
     expect($headfoot.props('color')?.border).toBe('danger')
@@ -55,7 +55,7 @@ describe('card-header', () => {
 
   it('gives prop tag to child', () => {
     const wrapper = mount(BCardHeader, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     const $headfoot = wrapper.getComponent(BCardHeadFoot)
     expect($headfoot.props('tag')).toBe('span')
@@ -63,7 +63,7 @@ describe('card-header', () => {
 
   it('gives prop fg to child', () => {
     const wrapper = mount(BCardHeader, {
-      props: {color: {fg: 'danger'}},
+      props: { color: { fg: 'danger' } },
     })
     const $headfoot = wrapper.getComponent(BCardHeadFoot)
     expect($headfoot.props('color')?.fg).toBe('danger')
@@ -71,7 +71,7 @@ describe('card-header', () => {
 
   it('gives prop theme to child', () => {
     const wrapper = mount(BCardHeader, {
-      props: {color: {theme: 'primary'}},
+      props: { color: { theme: 'primary' } },
     })
     const $headfoot = wrapper.getComponent(BCardHeadFoot)
     expect($headfoot.props('color')?.theme).toBe('primary')
@@ -79,7 +79,7 @@ describe('card-header', () => {
 
   it('renders default slot', () => {
     const wrapper = mount(BCardHeader, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     const $headfoot = wrapper.getComponent(BCardHeadFoot)
     expect($headfoot.text()).toBe('foobar')
@@ -87,43 +87,43 @@ describe('card-header', () => {
 
   it('renders prop text', () => {
     const wrapper = mount(BCardHeader, {
-      props: {text: 'foobar'},
+      props: { text: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders default slot over prop text', () => {
     const wrapper = mount(BCardHeader, {
-      props: {text: 'props'},
-      slots: {default: 'slots'},
+      props: { text: 'props' },
+      slots: { default: 'slots' },
     })
     expect(wrapper.text()).toBe('slots')
   })
 
   it('has class fg-{type} when prop fg', async () => {
     const wrapper = mount(BCardHeader, {
-      props: {color: {fg: 'primary'}},
+      props: { color: { fg: 'primary' } },
     })
     expect(wrapper.classes()).toContain('fg-primary')
-    await wrapper.setProps({color: {fg: undefined}})
+    await wrapper.setProps({ color: { fg: undefined } })
     expect(wrapper.classes()).not.toContain('fg-primary')
   })
 
   it('has class bg-{type} when prop bg', async () => {
     const wrapper = mount(BCardHeader, {
-      props: {color: {bg: 'primary'}},
+      props: { color: { bg: 'primary' } },
     })
     expect(wrapper.classes()).toContain('bg-primary')
-    await wrapper.setProps({color: {bg: undefined}})
+    await wrapper.setProps({ color: { bg: undefined } })
     expect(wrapper.classes()).not.toContain('bg-primary')
   })
 
   it('has class border-{type} when prop border', async () => {
     const wrapper = mount(BCardHeader, {
-      props: {color: {border: 'primary'}},
+      props: { color: { border: 'primary' } },
     })
     expect(wrapper.classes()).toContain('border-primary')
-    await wrapper.setProps({color: {border: undefined}})
+    await wrapper.setProps({ color: { border: undefined } })
     expect(wrapper.classes()).not.toContain('border-primary')
   })
 })

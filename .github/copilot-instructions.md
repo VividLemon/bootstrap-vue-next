@@ -293,7 +293,7 @@ FRAGMENT syntax should be used for:
 The component accepts [`BTooltipProps`](link):
 
 ```typescript
-import type {BTooltipProps} from 'bootstrap-vue-next'
+import type { BTooltipProps } from 'bootstrap-vue-next'
 ```
 
 :::

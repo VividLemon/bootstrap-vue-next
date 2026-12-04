@@ -1,7 +1,7 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BProgress from './BProgress.vue'
 import BProgressBar from './BProgressBar.vue'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 
 describe('progress', () => {
   enableAutoUnmount(afterEach)
@@ -28,10 +28,10 @@ describe('progress', () => {
 
   it('has aria-valuemax to be prop max', async () => {
     const wrapper = mount(BProgress, {
-      props: {max: 50},
+      props: { max: 50 },
     })
     expect(wrapper.attributes('aria-valuemax')).toBe('50')
-    await wrapper.setProps({max: 200})
+    await wrapper.setProps({ max: 200 })
     expect(wrapper.attributes('aria-valuemax')).toBe('200')
   })
 
@@ -42,10 +42,10 @@ describe('progress', () => {
 
   it('has aria-valuenow to be prop value', async () => {
     const wrapper = mount(BProgress, {
-      props: {value: 25},
+      props: { value: 25 },
     })
     expect(wrapper.attributes('aria-valuenow')).toBe('25')
-    await wrapper.setProps({value: 75})
+    await wrapper.setProps({ value: 75 })
     expect(wrapper.attributes('aria-valuenow')).toBe('75')
   })
 
@@ -56,7 +56,7 @@ describe('progress', () => {
 
   it('has style to be prop height', async () => {
     const wrapper = mount(BProgress, {
-      props: {height: '100px'},
+      props: { height: '100px' },
     })
     expect(wrapper.attributes('style')).toContain('height: 100px;')
   })
@@ -68,10 +68,10 @@ describe('progress', () => {
 
   it('height style is reactive', async () => {
     const wrapper = mount(BProgress, {
-      props: {height: '50px'},
+      props: { height: '50px' },
     })
     expect(wrapper.attributes('style')).toContain('height: 50px;')
-    await wrapper.setProps({height: '200px'})
+    await wrapper.setProps({ height: '200px' })
     expect(wrapper.attributes('style')).toContain('height: 200px;')
   })
 
@@ -83,7 +83,7 @@ describe('progress', () => {
 
   it('does not have BProgressBar when default slot', () => {
     const wrapper = mount(BProgress, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     const $progressbar = wrapper.findComponent(BProgressBar)
     expect($progressbar.exists()).toBe(false)
@@ -91,14 +91,14 @@ describe('progress', () => {
 
   it('renders default slot content', () => {
     const wrapper = mount(BProgress, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders HTML in default slot', () => {
     const wrapper = mount(BProgress, {
-      slots: {default: '<span class="custom">bar</span>'},
+      slots: { default: '<span class="custom">bar</span>' },
     })
     const $span = wrapper.find('.custom')
     expect($span.exists()).toBe(true)
@@ -107,107 +107,107 @@ describe('progress', () => {
 
   it('BProgressBar has prop animated to be prop animated', async () => {
     const wrapper = mount(BProgress, {
-      props: {animated: true},
+      props: { animated: true },
     })
     const $progressbar = wrapper.getComponent(BProgressBar)
     expect($progressbar.props('animated')).toBe(true)
-    await wrapper.setProps({animated: false})
+    await wrapper.setProps({ animated: false })
     expect($progressbar.props('animated')).toBe(false)
   })
 
   it('BProgressBar has prop max to be prop max', async () => {
     const wrapper = mount(BProgress, {
-      props: {max: '50'},
+      props: { max: '50' },
     })
     const $progressbar = wrapper.getComponent(BProgressBar)
     expect($progressbar.props('max')).toBe('50')
-    await wrapper.setProps({max: '20'})
+    await wrapper.setProps({ max: '20' })
     expect($progressbar.props('max')).toBe('20')
   })
 
   it('BProgressBar has prop precision to be prop precision', async () => {
     const wrapper = mount(BProgress, {
-      props: {precision: '50'},
+      props: { precision: '50' },
     })
     const $progressbar = wrapper.getComponent(BProgressBar)
     expect($progressbar.props('precision')).toBe('50')
-    await wrapper.setProps({precision: '20'})
+    await wrapper.setProps({ precision: '20' })
     expect($progressbar.props('precision')).toBe('20')
   })
 
   it('BProgressBar has prop showProgress to be prop showProgress', async () => {
     const wrapper = mount(BProgress, {
-      props: {showProgress: true},
+      props: { showProgress: true },
     })
     const $progressbar = wrapper.getComponent(BProgressBar)
     expect($progressbar.props('showProgress')).toBe(true)
-    await wrapper.setProps({showProgress: false})
+    await wrapper.setProps({ showProgress: false })
     expect($progressbar.props('showProgress')).toBe(false)
   })
 
   it('BProgressBar has prop showValue to be prop showValue', async () => {
     const wrapper = mount(BProgress, {
-      props: {showValue: true},
+      props: { showValue: true },
     })
     const $progressbar = wrapper.getComponent(BProgressBar)
     expect($progressbar.props('showValue')).toBe(true)
-    await wrapper.setProps({showValue: false})
+    await wrapper.setProps({ showValue: false })
     expect($progressbar.props('showValue')).toBe(false)
   })
 
   it('BProgressBar has prop striped to be prop striped', async () => {
     const wrapper = mount(BProgress, {
-      props: {striped: true},
+      props: { striped: true },
     })
     const $progressbar = wrapper.getComponent(BProgressBar)
     expect($progressbar.props('striped')).toBe(true)
-    await wrapper.setProps({striped: false})
+    await wrapper.setProps({ striped: false })
     expect($progressbar.props('striped')).toBe(false)
   })
 
   it('BProgressBar has prop value to be prop value', async () => {
     const wrapper = mount(BProgress, {
-      props: {value: '50'},
+      props: { value: '50' },
     })
     const $progressbar = wrapper.getComponent(BProgressBar)
     expect($progressbar.props('value')).toBe('50')
-    await wrapper.setProps({value: '20'})
+    await wrapper.setProps({ value: '20' })
     expect($progressbar.props('value')).toBe('20')
   })
 
   it('BProgressBar has prop theme to be prop theme', async () => {
     const wrapper = mount(BProgress, {
-      props: {color: {theme: 'danger'}},
+      props: { color: { theme: 'danger' } },
     })
     const $progressbar = wrapper.getComponent(BProgressBar)
     expect($progressbar.props('color')?.theme).toBe('danger')
-    await wrapper.setProps({color: {theme: 'secondary'}})
+    await wrapper.setProps({ color: { theme: 'secondary' } })
     expect($progressbar.props('color')?.theme).toBe('secondary')
   })
 
   it('BProgressBar has prop bg to be prop bg', async () => {
     const wrapper = mount(BProgress, {
-      props: {color: {bg: 'danger'}},
+      props: { color: { bg: 'danger' } },
     })
     const $progressbar = wrapper.getComponent(BProgressBar)
     expect($progressbar.props('color')?.bg).toBe('danger')
-    await wrapper.setProps({color: {bg: 'success'}})
+    await wrapper.setProps({ color: { bg: 'success' } })
     expect($progressbar.props('color')?.bg).toBe('success')
   })
 
   it('BProgressBar has prop fg to be prop fg', async () => {
     const wrapper = mount(BProgress, {
-      props: {color: {fg: 'primary'}},
+      props: { color: { fg: 'primary' } },
     })
     const $progressbar = wrapper.getComponent(BProgressBar)
     expect($progressbar.props('color')?.fg).toBe('primary')
-    await wrapper.setProps({color: {fg: 'warning'}})
+    await wrapper.setProps({ color: { fg: 'warning' } })
     expect($progressbar.props('color')?.fg).toBe('warning')
   })
 
   it('provides progressInjectionKey with animated', () => {
     const wrapper = mount(BProgress, {
-      props: {animated: true},
+      props: { animated: true },
     })
     const $bar = wrapper.getComponent(BProgressBar)
     const bar = $bar.find('.progress-bar')
@@ -216,7 +216,7 @@ describe('progress', () => {
 
   it('provides progressInjectionKey with max', () => {
     const wrapper = mount(BProgress, {
-      props: {max: 200, value: 100},
+      props: { max: 200, value: 100 },
     })
     const $bar = wrapper.getComponent(BProgressBar)
     const bar = $bar.find('.progress-bar')
@@ -225,7 +225,7 @@ describe('progress', () => {
 
   it('provides progressInjectionKey with showProgress', () => {
     const wrapper = mount(BProgress, {
-      props: {showProgress: true, value: 50, max: 100},
+      props: { showProgress: true, value: 50, max: 100 },
     })
     const $bar = wrapper.getComponent(BProgressBar)
     expect($bar.text()).toBe('50')
@@ -233,7 +233,7 @@ describe('progress', () => {
 
   it('provides progressInjectionKey with showValue', () => {
     const wrapper = mount(BProgress, {
-      props: {showValue: true, value: 25},
+      props: { showValue: true, value: 25 },
     })
     const $bar = wrapper.getComponent(BProgressBar)
     expect($bar.text()).toBe('25')
@@ -241,7 +241,7 @@ describe('progress', () => {
 
   it('provides progressInjectionKey with striped', () => {
     const wrapper = mount(BProgress, {
-      props: {striped: true},
+      props: { striped: true },
     })
     const $bar = wrapper.getComponent(BProgressBar)
     const bar = $bar.find('.progress-bar')

@@ -1,10 +1,10 @@
-import {afterEach, describe, expect, it} from 'vite-plus/test'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {defineComponent, h, nextTick, ref} from 'vue'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import BApp from '../../components/BApp/BApp.vue'
 import BButton from '../../components/BButton/BButton.vue'
 import BCollapse from '../../components/BCollapse/BCollapse.vue'
-import {useComponentToggle} from './index'
+import { useComponentToggle } from './index'
 
 enableAutoUnmount(afterEach)
 
@@ -18,7 +18,7 @@ const flush = async () => {
 describe('useComponentToggle trigger props', () => {
   const mountWith = (
     targetIds: string | readonly string[] | (() => string | readonly string[]),
-    {asComponent = false, showCollapses = ref(['a', 'b'])} = {}
+    { asComponent = false, showCollapses = ref(['a', 'b']) } = {},
   ) => {
     let toggle: ReturnType<typeof useComponentToggle> | undefined
     const Trigger = defineComponent({
@@ -26,8 +26,8 @@ describe('useComponentToggle trigger props', () => {
         toggle = useComponentToggle(targetIds)
         return () =>
           asComponent
-            ? h(BButton, {id: 'trigger', ...toggle!.props.value}, () => 'Toggle')
-            : h('button', {id: 'trigger', type: 'button', ...toggle!.props.value}, 'Toggle')
+            ? h(BButton, { id: 'trigger', ...toggle!.props.value }, () => 'Toggle')
+            : h('button', { id: 'trigger', type: 'button', ...toggle!.props.value }, 'Toggle')
       },
     })
     const wrapper = mount(BApp, {
@@ -36,17 +36,17 @@ describe('useComponentToggle trigger props', () => {
         default: () => [
           h(Trigger),
           ...showCollapses.value.map((id) =>
-            h(BCollapse, {id, key: id, noTransition: true}, () => id)
+            h(BCollapse, { id, key: id, noTransition: true }, () => id),
           ),
         ],
       },
     })
     const trigger = () => wrapper.find('#trigger')
-    return {wrapper, trigger, toggle: () => toggle!, showCollapses}
+    return { wrapper, trigger, toggle: () => toggle!, showCollapses }
   }
 
   it('sets aria-controls and keeps aria-expanded in step with the target', async () => {
-    const {wrapper, trigger} = mountWith('a')
+    const { wrapper, trigger } = mountWith('a')
     await flush()
     expect(trigger().attributes('aria-controls')).toBe('a')
     expect(trigger().attributes('aria-expanded')).toBe('false')
@@ -64,7 +64,7 @@ describe('useComponentToggle trigger props', () => {
 
   it('toggles every target, from an array or a space-separated string', async () => {
     for (const ids of [['a', 'b'], 'a b'] as const) {
-      const {wrapper, trigger} = mountWith(ids)
+      const { wrapper, trigger } = mountWith(ids)
       await flush()
       expect(trigger().attributes('aria-controls')).toBe('a b')
       await trigger().trigger('click')
@@ -76,7 +76,7 @@ describe('useComponentToggle trigger props', () => {
   })
 
   it('works on a component trigger (BButton)', async () => {
-    const {wrapper, trigger} = mountWith('a', {asComponent: true})
+    const { wrapper, trigger } = mountWith('a', { asComponent: true })
     await flush()
     expect(trigger().element.tagName).toBe('BUTTON')
     await trigger().trigger('click')
@@ -88,7 +88,7 @@ describe('useComponentToggle trigger props', () => {
   it('picks up a target that mounts later, and follows changed ids', async () => {
     const showCollapses = ref<string[]>([])
     const ids = ref('a')
-    const {wrapper, trigger} = mountWith(() => ids.value, {showCollapses})
+    const { wrapper, trigger } = mountWith(() => ids.value, { showCollapses })
     await flush()
     expect(trigger().attributes('aria-expanded')).toBeUndefined()
 
@@ -113,13 +113,13 @@ describe('useComponentToggle trigger props', () => {
         toggle = useComponentToggle('a')
         return () => [
           visible.value
-            ? h('button', {id: 'trigger', type: 'button', ...toggle!.props.value}, 'Toggle')
+            ? h('button', { id: 'trigger', type: 'button', ...toggle!.props.value }, 'Toggle')
             : null,
-          h(BCollapse, {id: 'a', noTransition: true}, () => 'a'),
+          h(BCollapse, { id: 'a', noTransition: true }, () => 'a'),
         ]
       },
     })
-    const wrapper = mount(BApp, {attachTo: document.body, slots: {default: () => h(Root)}})
+    const wrapper = mount(BApp, { attachTo: document.body, slots: { default: () => h(Root) } })
     await flush()
     const button = wrapper.find('#trigger').element as HTMLButtonElement
     expect(button.getAttribute('aria-expanded')).toBe('false')
@@ -138,15 +138,15 @@ describe('useComponentToggle trigger props', () => {
       setup() {
         const toggle = useComponentToggle('a')
         return () => [
-          h('button', {id: 'one', type: 'button', ...toggle.props.value}, 'One'),
+          h('button', { id: 'one', type: 'button', ...toggle.props.value }, 'One'),
           showSecond.value
-            ? h('button', {id: 'two', type: 'button', ...toggle.props.value}, 'Two')
+            ? h('button', { id: 'two', type: 'button', ...toggle.props.value }, 'Two')
             : null,
-          h(BCollapse, {id: 'a', noTransition: true}, () => 'a'),
+          h(BCollapse, { id: 'a', noTransition: true }, () => 'a'),
         ]
       },
     })
-    const wrapper = mount(BApp, {attachTo: document.body, slots: {default: () => h(Root)}})
+    const wrapper = mount(BApp, { attachTo: document.body, slots: { default: () => h(Root) } })
     await flush()
     const one = wrapper.find('#one')
     const two = wrapper.find('#two').element as HTMLButtonElement
@@ -170,7 +170,7 @@ describe('useComponentToggle trigger props', () => {
   })
 
   it('still shows, hides and toggles the target programmatically', async () => {
-    const {wrapper, toggle} = mountWith('a')
+    const { wrapper, toggle } = mountWith('a')
     await flush()
     void toggle().show()
     await flush()

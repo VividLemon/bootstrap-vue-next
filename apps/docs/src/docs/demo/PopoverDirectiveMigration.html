@@ -1,20 +1,11 @@
 <!-- #region basic-bsv -->
 <!-- BootstrapVue -->
-<button
-  v-b-popover.hover="'Content'"
-  title="Title"
->
-  Hover
-</button>
+<button v-b-popover.hover="'Content'" title="Title">Hover</button>
 <!-- #endregion basic-bsv -->
 
 <!-- #region basic-bsvn -->
 <!-- BootstrapVueNext -->
-<BPopover
-  title="Title"
-  body="Content"
-  triggers="hover"
->
+<BPopover title="Title" body="Content" triggers="hover">
   <template #activator="{ props }">
     <BButton v-bind="props">Hover</BButton>
   </template>
@@ -23,22 +14,12 @@
 
 <!-- #region click-bsv -->
 <!-- BootstrapVue -->
-<button
-  v-b-popover.click.topright="'Content'"
-  title="Title"
->
-  Click
-</button>
+<button v-b-popover.click.topright="'Content'" title="Title">Click</button>
 <!-- #endregion click-bsv -->
 
 <!-- #region click-bsvn -->
 <!-- BootstrapVueNext: any Floating UI placement -->
-<BPopover
-  title="Title"
-  body="Content"
-  placement="top-end"
-  triggers="click"
->
+<BPopover title="Title" body="Content" placement="top-end" triggers="click">
   <template #activator="{ props }">
     <BButton v-bind="props">Click</BButton>
   </template>
@@ -47,12 +28,7 @@
 
 <!-- #region manual-bsvn -->
 <!-- BootstrapVueNext: `triggers` set to `null` plus `v-model` replaces `bv::show::popover` -->
-<BPopover
-  v-model="isShown"
-  title="Title"
-  body="Content"
-  :triggers="null"
->
+<BPopover v-model="isShown" title="Title" body="Content" :triggers="null">
   <template #activator="{ props }">
     <BButton v-bind="props">Manual</BButton>
   </template>

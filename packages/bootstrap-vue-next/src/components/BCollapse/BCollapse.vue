@@ -16,13 +16,13 @@
 </template>
 
 <script setup lang="ts">
-import {computed, type EmitFn, provide, toRef, useTemplateRef} from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import {collapseInjectionKey} from '../../utils/keys'
-import type {BCollapseEmits, BCollapseProps, BCollapseSlots, ShowHideSlotsData} from '../../types'
-import {useShowHide} from '../../composables/useShowHide'
-import {useCssTransition} from '../../composables/useCssTransition'
+import { computed, type EmitFn, provide, toRef, useTemplateRef } from 'vue'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import { collapseInjectionKey } from '../../utils/keys'
+import type { BCollapseEmits, BCollapseProps, BCollapseSlots, ShowHideSlotsData } from '../../types'
+import { useShowHide } from '../../composables/useShowHide'
+import { useCssTransition } from '../../composables/useCssTransition'
 
 defineOptions({
   inheritAttrs: false,
@@ -54,17 +54,17 @@ const element = useTemplateRef<HTMLElement | null>('element')
 
 // Bootstrap v6 animates the collapse purely in CSS: the element always keeps `.collapse` and
 // only `.show` is toggled. `shown` / `hidden` fire once the element's own transition ended.
-const {run} = useCssTransition(element)
+const { run } = useCssTransition(element)
 
-const {visible, isActive, instant, contentShowing, show, hide, toggle} = useShowHide(
-  {modelValue, props, emit: emit as EmitFn, element, id: computedId},
-  {transition: () => run()}
+const { visible, isActive, instant, contentShowing, show, hide, toggle } = useShowHide(
+  { modelValue, props, emit: emit as EmitFn, element, id: computedId },
+  { transition: () => run() },
 )
 
 const isInstant = computed(() => props.noTransition || instant.value)
 
 const computedClasses = computed(() => ({
-  'show': visible.value,
+  show: visible.value,
   'navbar-collapse': props.isNav,
   'collapse-horizontal': props.horizontal,
   // Bootstrap v6 has no `collapse-instant` class; its collapse JS treats `transition-none`
@@ -76,7 +76,7 @@ const computedClasses = computed(() => ({
 // beats the layered `transition-none` utility. Zeroing v6's own duration token inline works
 // regardless of layers. Remove once upstream layers `_transitions.scss`.
 const computedStyle = computed(() =>
-  isInstant.value ? {'--bs-transition-collapse-duration': '0s'} : undefined
+  isInstant.value ? { '--bs-transition-collapse-duration': '0s' } : undefined,
 )
 
 const sharedSlots = computed<ShowHideSlotsData>(() => ({

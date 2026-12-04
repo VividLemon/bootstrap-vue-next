@@ -1,4 +1,4 @@
-import {Fragment, type VNode} from 'vue'
+import { Fragment, type VNode } from 'vue'
 
 export function flattenFragments(nodes: VNode[]): VNode[] {
   return nodes

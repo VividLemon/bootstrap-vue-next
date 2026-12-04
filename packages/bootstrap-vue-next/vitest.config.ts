@@ -1,5 +1,5 @@
-import {fileURLToPath} from 'node:url'
-import {configDefaults, defineConfig, mergeConfig} from 'vite-plus'
+import { fileURLToPath } from 'node:url'
+import { configDefaults, defineConfig, mergeConfig } from 'vite-plus'
 import viteConfig from './vite.config'
 
 export default mergeConfig(
@@ -14,5 +14,5 @@ export default mergeConfig(
         reporter: ['text', 'html'],
       },
     },
-  })
+  }),
 )

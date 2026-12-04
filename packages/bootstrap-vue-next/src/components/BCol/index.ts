@@ -1,1 +1,1 @@
-export {default as BCol} from '../BContainer/BCol.vue'
+export { default as BCol } from '../BContainer/BCol.vue'

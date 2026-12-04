@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BNavItem from './BNavItem.vue'
 import BLink from '../BLink/BLink.vue'
 
@@ -26,7 +26,7 @@ describe('nav-item', () => {
   it('blink merges class and style from prop linkAttrs', () => {
     const wrapper = mount(BNavItem, {
       props: {
-        linkAttrs: {class: 'custom-class', style: {color: 'red'}},
+        linkAttrs: { class: 'custom-class', style: { color: 'red' } },
       },
     })
     const $blink = wrapper.findComponent(BLink)
@@ -127,7 +127,7 @@ describe('nav-item', () => {
 
   it('renders content from after slot', () => {
     const wrapper = mount(BNavItem, {
-      slots: {after: 'after-content'},
+      slots: { after: 'after-content' },
     })
     expect(wrapper.text()).toBe('after-content')
   })
@@ -141,17 +141,17 @@ describe('nav-item', () => {
 
   it('passes active prop to BLink', async () => {
     const wrapper = mount(BNavItem, {
-      props: {active: true},
+      props: { active: true },
     })
     const $blink = wrapper.findComponent(BLink)
     expect($blink.props('active')).toBe(true)
-    await wrapper.setProps({active: false})
+    await wrapper.setProps({ active: false })
     expect($blink.props('active')).toBe(false)
   })
 
   it('passes href prop to BLink', () => {
     const wrapper = mount(BNavItem, {
-      props: {href: '/test'},
+      props: { href: '/test' },
     })
     const $blink = wrapper.findComponent(BLink)
     expect($blink.props('href')).toBe('/test')
@@ -159,7 +159,7 @@ describe('nav-item', () => {
 
   it('passes to prop to BLink', () => {
     const wrapper = mount(BNavItem, {
-      props: {to: '/test'},
+      props: { to: '/test' },
     })
     const $blink = wrapper.findComponent(BLink)
     expect($blink.props('to')).toBe('/test')
@@ -167,7 +167,7 @@ describe('nav-item', () => {
 
   it('passes activeClass prop to BLink', () => {
     const wrapper = mount(BNavItem, {
-      props: {activeClass: 'custom-active'},
+      props: { activeClass: 'custom-active' },
     })
     const $blink = wrapper.findComponent(BLink)
     expect($blink.props('activeClass')).toBe('custom-active')
@@ -175,7 +175,7 @@ describe('nav-item', () => {
 
   it('passes rel prop to BLink', () => {
     const wrapper = mount(BNavItem, {
-      props: {rel: 'noopener'},
+      props: { rel: 'noopener' },
     })
     const $blink = wrapper.findComponent(BLink)
     expect($blink.props('rel')).toBe('noopener')
@@ -183,7 +183,7 @@ describe('nav-item', () => {
 
   it('passes target prop to BLink', () => {
     const wrapper = mount(BNavItem, {
-      props: {target: '_blank'},
+      props: { target: '_blank' },
     })
     const $blink = wrapper.findComponent(BLink)
     expect($blink.props('target')).toBe('_blank')
@@ -191,7 +191,7 @@ describe('nav-item', () => {
 
   it('passes theme prop to BLink', () => {
     const wrapper = mount(BNavItem, {
-      props: {color: {theme: 'primary'}},
+      props: { color: { theme: 'primary' } },
     })
     const $blink = wrapper.findComponent(BLink)
     expect($blink.props('color')?.theme).toBe('primary')
@@ -199,7 +199,7 @@ describe('nav-item', () => {
 
   it('passes replace prop to BLink', () => {
     const wrapper = mount(BNavItem, {
-      props: {replace: true},
+      props: { replace: true },
     })
     const $blink = wrapper.findComponent(BLink)
     expect($blink.props('replace')).toBe(true)
@@ -207,9 +207,9 @@ describe('nav-item', () => {
 
   it('passes opacity prop to BLink', () => {
     const wrapper = mount(BNavItem, {
-      props: {opacity: {xs: 50, hover: 70}},
+      props: { opacity: { xs: 50, hover: 70 } },
     })
     const $blink = wrapper.findComponent(BLink)
-    expect($blink.props('opacity')).toStrictEqual({xs: 50, hover: 70})
+    expect($blink.props('opacity')).toStrictEqual({ xs: 50, hover: 70 })
   })
 })

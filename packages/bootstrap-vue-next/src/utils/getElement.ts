@@ -1,9 +1,9 @@
-import type {ComponentPublicInstance} from 'vue'
-import {getSafeDocument} from './dom'
+import type { ComponentPublicInstance } from 'vue'
+import { getSafeDocument } from './dom'
 
 export const getElement = (
   element: string | Readonly<ComponentPublicInstance> | Readonly<HTMLElement> | null,
-  root: HTMLElement | Document | null = getSafeDocument()
+  root: HTMLElement | Document | null = getSafeDocument(),
 ): HTMLElement | undefined => {
   if (!element) return undefined
   if (typeof element === 'string') {

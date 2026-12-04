@@ -2,7 +2,7 @@
   <div
     class="progress"
     role="progressbar"
-    :style="{height: props.height}"
+    :style="{ height: props.height }"
     :aria-valuenow="props.value"
     aria-valuemin="0"
     :aria-valuemax="props.max"
@@ -24,10 +24,10 @@
 
 <script setup lang="ts">
 import BProgressBar from './BProgressBar.vue'
-import {provide, toRef} from 'vue'
-import {progressInjectionKey} from '../../utils/keys'
-import {useDefaults} from '../../composables/useDefaults'
-import type {BProgressProps, BProgressSlots} from '../../types'
+import { provide, toRef } from 'vue'
+import { progressInjectionKey } from '../../utils/keys'
+import { useDefaults } from '../../composables/useDefaults'
+import type { BProgressProps, BProgressSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BProgressProps>(), {
   color: undefined,

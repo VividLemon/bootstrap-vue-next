@@ -5,7 +5,7 @@
     height="24"
     fill="currentColor"
     :class="iconClass"
-    :style="{opacity: iconOpacity}"
+    :style="{ opacity: iconOpacity }"
     viewBox="0 0 16 16"
     aria-hidden="true"
   >
@@ -14,9 +14,9 @@
 </template>
 
 <script setup lang="ts" generic="Item">
-import {computed} from 'vue'
-import {getFieldSort} from '../types/TableTypes'
-import type {BTableInitialSortDirection, BTableSortBy, TableField} from '../types'
+import { computed } from 'vue'
+import { getFieldSort } from '../types/TableTypes'
+import type { BTableInitialSortDirection, BTableSortBy, TableField } from '../types'
 
 const props = defineProps<{
   fieldInfo: TableField<Item>
@@ -48,7 +48,7 @@ const resolvedDirection = computed(() => {
 const iconPath = computed(() => (resolvedDirection.value === 'desc' ? descPath : ascPath))
 
 const iconClass = computed(() =>
-  resolvedDirection.value === 'desc' ? 'bi bi-arrow-down-short' : 'bi bi-arrow-up-short'
+  resolvedDirection.value === 'desc' ? 'bi bi-arrow-down-short' : 'bi bi-arrow-up-short',
 )
 
 const iconOpacity = computed(() => (currentSort.value?.order ? 1 : 0.4))

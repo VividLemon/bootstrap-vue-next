@@ -1,6 +1,6 @@
-import {fileURLToPath} from 'node:url'
-import {describe, it, expect} from 'vitest'
-import {setup, $fetch, createPage} from '@nuxt/test-utils/e2e'
+import { fileURLToPath } from 'node:url'
+import { describe, it, expect } from 'vitest'
+import { setup, $fetch, createPage } from '@nuxt/test-utils/e2e'
 
 // The trigger patterns that replaced the v1 directives: `BTooltip` / `BPopover` with the
 // `activator` slot, and `useComponentToggle().props`
@@ -38,7 +38,7 @@ describe('triggers', async () => {
     await page.click('#modal-trigger')
     await page.waitForSelector('#my-modal[open]')
     expect(await page.locator('#my-modal .dialog-body').textContent()).toContain(
-      'Toggled modal body'
+      'Toggled modal body',
     )
 
     await page.close()

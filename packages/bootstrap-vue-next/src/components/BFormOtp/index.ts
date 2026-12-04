@@ -1,1 +1,1 @@
-export {default as BFormOtp} from './BFormOtp.vue'
+export { default as BFormOtp } from './BFormOtp.vue'

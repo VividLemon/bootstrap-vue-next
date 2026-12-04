@@ -30,10 +30,10 @@
 </template>
 
 <script setup lang="ts">
-import {computed, useTemplateRef} from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import BPopover from '../BPopover/BPopover.vue'
-import type {BPopoverProps, BTooltipEmits, BTooltipProps, BTooltipSlots} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
+import type { BPopoverProps, BTooltipEmits, BTooltipProps, BTooltipSlots } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<Omit<BTooltipProps, 'modelValue'>>(), {
   teleportDisabled: undefined,
@@ -75,8 +75,8 @@ const modelValue = defineModel<Exclude<BTooltipProps['modelValue'], undefined>>(
 })
 
 const computedProps = computed<BPopoverProps>(() => {
-  const {interactive, noninteractive, ...rest} = props
-  return {noninteractive: noninteractive !== undefined ? noninteractive : !interactive, ...rest}
+  const { interactive, noninteractive, ...rest } = props
+  return { noninteractive: noninteractive !== undefined ? noninteractive : !interactive, ...rest }
 })
 
 const popover = useTemplateRef('popover')

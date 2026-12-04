@@ -68,8 +68,8 @@
 </template>
 
 <script setup lang="ts">
-import {useGroupMerged} from '../../composables/useGroup'
-import {computed, onUnmounted, useTemplateRef} from 'vue'
+import { useGroupMerged } from '../../composables/useGroup'
+import { computed, onUnmounted, useTemplateRef } from 'vue'
 import {
   CODE_DOWN,
   CODE_END,
@@ -78,16 +78,16 @@ import {
   CODE_PAGEUP,
   CODE_UP,
 } from '../../utils/constants'
-import {onKeyStroke, useFocus, useToNumber} from '@vueuse/core'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
+import { onKeyStroke, useFocus, useToNumber } from '@vueuse/core'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
 import type {
   BFormSpinbuttonEmits,
   BFormSpinbuttonProps,
   BFormSpinbuttonSlots,
   ButtonType,
 } from '../../types'
-import {getSafeDocument} from '../../utils/dom'
+import { getSafeDocument } from '../../utils/dom'
 
 const KEY_CODES = [CODE_UP, CODE_DOWN, CODE_HOME, CODE_END, CODE_PAGEUP, CODE_PAGEDOWN]
 
@@ -115,7 +115,7 @@ const _props = withDefaults(defineProps<Omit<BFormSpinbuttonProps, 'modelValue'>
   wrap: false,
 })
 const props = useDefaults(_props, 'BFormSpinbutton')
-const {disabled: isDisabled} = useGroupMerged(props)
+const { disabled: isDisabled } = useGroupMerged(props)
 const emit = defineEmits<BFormSpinbuttonEmits>()
 defineSlots<BFormSpinbuttonSlots>()
 
@@ -125,14 +125,14 @@ const modelValue = defineModel<Exclude<BFormSpinbuttonProps['modelValue'], undef
 
 const element = useTemplateRef('element')
 
-const {focused} = useFocus(element)
+const { focused } = useFocus(element)
 
 const computedId = useId(() => props.id, 'spinbutton')
 
 const computedClasses = computed(() => ({
-  'disabled': isDisabled.value,
-  'readonly': props.readonly,
-  'focus': focused.value,
+  disabled: isDisabled.value,
+  readonly: props.readonly,
+  focus: focused.value,
   'd-inline-flex': props.inline || props.vertical,
   'd-flex': !props.inline && !props.vertical,
   'align-items-stretch': !props.vertical,
@@ -161,12 +161,12 @@ let $_keyIsDown = false
 
 const stepNumber = useToNumber(() => props.step)
 const computedStep = computed(() =>
-  Number.isNaN(stepNumber.value) ? defaultValues.step : stepNumber.value
+  Number.isNaN(stepNumber.value) ? defaultValues.step : stepNumber.value,
 )
 
 const minNumber = useToNumber(() => props.min)
 const computedMin = computed(() =>
-  Number.isNaN(minNumber.value) ? defaultValues.min : minNumber.value
+  Number.isNaN(minNumber.value) ? defaultValues.min : minNumber.value,
 )
 
 const maxNumber = useToNumber(() => props.max)
@@ -181,7 +181,7 @@ const repeatDelayNumber = useToNumber(() => props.repeat?.delay ?? defaultValues
   method: 'parseInt',
 })
 const computedDelay = computed(() =>
-  repeatDelayNumber.value > 0 ? repeatDelayNumber.value : defaultValues.repeatDelay
+  repeatDelayNumber.value > 0 ? repeatDelayNumber.value : defaultValues.repeatDelay,
 )
 
 const repeatIntervalNumber = useToNumber(
@@ -189,10 +189,10 @@ const repeatIntervalNumber = useToNumber(
   {
     nanToZero: true,
     method: 'parseInt',
-  }
+  },
 )
 const computedInterval = computed(() =>
-  repeatIntervalNumber.value > 0 ? repeatIntervalNumber.value : defaultValues.repeatInterval
+  repeatIntervalNumber.value > 0 ? repeatIntervalNumber.value : defaultValues.repeatInterval,
 )
 
 const repeatThresholdNumber = useToNumber(
@@ -200,15 +200,15 @@ const repeatThresholdNumber = useToNumber(
   {
     nanToZero: true,
     method: 'parseInt',
-  }
+  },
 )
 const computedThreshold = computed(() =>
   Math.max(
     Number.isNaN(repeatThresholdNumber.value)
       ? defaultValues.repeatThreshold
       : repeatThresholdNumber.value,
-    1
-  )
+    1,
+  ),
 )
 
 const repeatStepMultiplierNumber = useToNumber(
@@ -216,15 +216,15 @@ const repeatStepMultiplierNumber = useToNumber(
   {
     nanToZero: true,
     method: 'parseInt',
-  }
+  },
 )
 const computedStepMultiplier = computed(() =>
   Math.max(
     Number.isNaN(repeatStepMultiplierNumber.value)
       ? defaultValues.repeatMultiplier
       : repeatStepMultiplierNumber.value,
-    1
-  )
+    1,
+  ),
 )
 
 const computedPrecision = computed(() => {
@@ -235,7 +235,7 @@ const computedPrecision = computed(() => {
 const computedMultiplier = computed(() => Math.pow(10, computedPrecision.value || 0))
 
 const valueAsFixed = computed(() =>
-  modelValue.value === null ? '' : modelValue.value.toFixed(computedPrecision.value)
+  modelValue.value === null ? '' : modelValue.value.toFixed(computedPrecision.value),
 )
 
 const computedLocale = computed(() => {
@@ -260,13 +260,13 @@ const computedFormatter = computed(() => props.formatterFn ?? defaultFormatter()
 const stepValue = (direction: number) => {
   // Sets a new incremented or decremented value, supporting optional wrapping
   // Direction is either +1 or -1 (or a multiple thereof)
-  let {value} = modelValue
+  let { value } = modelValue
   if (!isDisabled.value && value !== null) {
     const step = computedStep.value * direction
     const min = computedMin.value
     const max = computedMax.value
     const multiplier = computedMultiplier.value
-    const {wrap} = props
+    const { wrap } = props
     // We ensure that the value steps like a native input
     value = Math.round((value - min) / step) * step + min + step
     // We ensure that precision is maintained (decimals)
@@ -300,7 +300,7 @@ const stopEvent = (event: Readonly<Event>) => {
 onKeyStroke(
   KEY_CODES,
   (event) => {
-    const {code, altKey, ctrlKey, metaKey} = event
+    const { code, altKey, ctrlKey, metaKey } = event
 
     if (isDisabled.value || props.readonly || altKey || ctrlKey || metaKey) return
 
@@ -342,7 +342,7 @@ onKeyStroke(
       modelValue.value = computedMax.value
     }
   },
-  {target: element, eventName: 'keydown'}
+  { target: element, eventName: 'keydown' },
 )
 
 onKeyStroke(
@@ -350,7 +350,7 @@ onKeyStroke(
   (event: Readonly<KeyboardEvent>) => {
     // Emit a change event when the keyup happens
 
-    const {altKey, ctrlKey, metaKey} = event
+    const { altKey, ctrlKey, metaKey } = event
 
     if (isDisabled.value || props.readonly || altKey || ctrlKey || metaKey) return
 
@@ -359,12 +359,12 @@ onKeyStroke(
     $_keyIsDown = false
     emit('change', modelValue.value)
   },
-  {target: element, eventName: 'keyup'}
+  { target: element, eventName: 'keyup' },
 )
 
 // takes in a mount or Keyboard Event
 const handleStepRepeat = (event: Readonly<Event>, stepper: (step: number) => void) => {
-  const {type} = event || {}
+  const { type } = event || {}
 
   if (!isDisabled.value && !props.readonly) {
     if (isMouseEvent(event)) {
@@ -420,7 +420,7 @@ const setMouseup = (operation: 'addEventListener' | 'removeEventListener') => {
 
   if (operation === 'addEventListener') {
     doc.body.addEventListener('mouseup', onMouseup)
-    doc.body.addEventListener('touchend', onMouseup, {passive: false})
+    doc.body.addEventListener('touchend', onMouseup, { passive: false })
   } else {
     doc.body.removeEventListener('mouseup', onMouseup)
     doc.body.removeEventListener('touchend', onMouseup)
@@ -457,21 +457,21 @@ const buttons = computed(() => {
       class: 'bi bi-dash',
       viewBox: '0 0 16 16',
     },
-    path: {d: 'M4 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 8z'},
+    path: { d: 'M4 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 8z' },
   } as const
 
   const sharedButtonAttrs = {
-    'class': [{'py-0': !props.vertical}, 'btn', 'btn-sm', 'border-0', 'rounded-0'],
-    'tabindex': '-1',
-    'type': 'button' as ButtonType,
-    'disabled': isDisabled.value || props.readonly,
+    class: [{ 'py-0': !props.vertical }, 'btn', 'btn-sm', 'border-0', 'rounded-0'],
+    tabindex: '-1',
+    type: 'button' as ButtonType,
+    disabled: isDisabled.value || props.readonly,
     'aria-disabled': isDisabled.value || props.readonly ? true : undefined,
     'aria-controls': computedId.value,
   }
 
   const sharedSvgAttrs = {
     'aria-hidden': true,
-    'scale': focused.value ? 1.5 : 1.25,
+    scale: focused.value ? 1.5 : 1.25,
   }
 
   const handler = (event: Readonly<Event>, stepper: (multiplier?: number) => void) => {

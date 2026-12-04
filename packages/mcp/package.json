@@ -2,16 +2,44 @@
   "name": "@bootstrap-vue-next/mcp",
   "version": "0.1.0",
   "description": "BootstrapVueNext MCP server foundation",
+  "keywords": [
+    "bootstrap-vue-next",
+    "mcp",
+    "model-context-protocol",
+    "typescript"
+  ],
+  "homepage": "https://github.com/bootstrap-vue-next/bootstrap-vue-next",
+  "bugs": {
+    "url": "https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues"
+  },
   "license": "MIT",
   "author": {
     "name": "Issayah",
     "url": "https://github.com/VividLemon"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bootstrap-vue-next/bootstrap-vue-next.git",
+    "directory": "packages/mcp"
+  },
+  "funding": {
+    "type": "opencollective",
+    "url": "https://opencollective.com/bootstrap-vue-next"
+  },
+  "bin": {
+    "bootstrap-vue-next-mcp": "./dist/src/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "type": "module",
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
-  "bin": {
-    "bootstrap-vue-next-mcp": "./dist/src/cli.js"
+  "imports": {
+    "#mcp-sdk/server": "@modelcontextprotocol/sdk/server/index.js",
+    "#mcp-sdk/stdio": "@modelcontextprotocol/sdk/server/stdio.js",
+    "#mcp-sdk/types": "@modelcontextprotocol/sdk/types.js"
   },
   "exports": {
     ".": {
@@ -19,15 +47,6 @@
       "import": "./dist/src/index.js"
     }
   },
-  "imports": {
-    "#mcp-sdk/server": "@modelcontextprotocol/sdk/server/index.js",
-    "#mcp-sdk/stdio": "@modelcontextprotocol/sdk/server/stdio.js",
-    "#mcp-sdk/types": "@modelcontextprotocol/sdk/types.js"
-  },
-  "files": [
-    "dist",
-    "README.md"
-  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "vpx --watch src/cli.ts",
@@ -49,24 +68,5 @@
     "typescript": "^6.0.3",
     "vite": "catalog:",
     "vite-plus": "catalog:"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/bootstrap-vue-next/bootstrap-vue-next.git",
-    "directory": "packages/mcp"
-  },
-  "bugs": {
-    "url": "https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues"
-  },
-  "funding": {
-    "type": "opencollective",
-    "url": "https://opencollective.com/bootstrap-vue-next"
-  },
-  "homepage": "https://github.com/bootstrap-vue-next/bootstrap-vue-next",
-  "keywords": [
-    "bootstrap-vue-next",
-    "mcp",
-    "model-context-protocol",
-    "typescript"
-  ]
+  }
 }

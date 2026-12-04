@@ -1,8 +1,5 @@
 <template>
-  <BCard
-    header="Card header"
-    footer="Card footer"
-  >
+  <BCard header="Card header" footer="Card footer">
     <BImg
       thumbnail
       rounded="circle"
@@ -15,20 +12,13 @@
       labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
       laboris nisi ut aliquip ex ea commodo consequat.
     </p>
-    <BOverlay
-      :show="show"
-      no-wrap
-    />
+    <BOverlay :show="show" no-wrap />
   </BCard>
-  <BButton
-    class="mt-3"
-    @click="show = !show"
-    >Toggle overlay</BButton
-  >
+  <BButton class="mt-3" @click="show = !show">Toggle overlay</BButton>
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const show = ref(false)
 </script>

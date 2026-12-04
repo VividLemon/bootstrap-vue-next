@@ -1,5 +1,5 @@
 {
-  "private": true,
   "name": "color-mode-absent-fixture",
+  "private": true,
   "type": "module"
 }

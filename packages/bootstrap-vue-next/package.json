@@ -1,14 +1,92 @@
 {
   "name": "bootstrap-vue-next",
   "displayName": "BootstrapVueNext",
-  "description": "Seamless integration of Vue 3, Bootstrap 5, and TypeScript for modern, type-safe UI development",
   "version": "1.3.0",
+  "private": false,
+  "description": "Seamless integration of Vue 3, Bootstrap 5, and TypeScript for modern, type-safe UI development",
+  "keywords": [
+    "a11y",
+    "accordion",
+    "alert",
+    "avatar",
+    "badge",
+    "bootstrap",
+    "bootstrap-vue-3",
+    "bootstrap-vue-next",
+    "breadcrumb",
+    "button",
+    "card",
+    "carousel",
+    "checkbox",
+    "collapse",
+    "column",
+    "components",
+    "container",
+    "css",
+    "datepicker",
+    "dropdown",
+    "file input",
+    "form",
+    "input",
+    "input group",
+    "link",
+    "list group",
+    "modal",
+    "nav",
+    "navbar",
+    "nuxt",
+    "offcanvas",
+    "overlay",
+    "pagination",
+    "placeholder",
+    "popover",
+    "progress",
+    "radio",
+    "rating",
+    "row",
+    "scss",
+    "select",
+    "skeleton",
+    "spinbutton",
+    "spinner",
+    "ssr",
+    "table",
+    "tabs",
+    "tags",
+    "textarea",
+    "timepicker",
+    "toast",
+    "tooltip",
+    "typescript",
+    "vue"
+  ],
+  "homepage": "https://github.com/bootstrap-vue-next/bootstrap-vue-next",
+  "bugs": {
+    "url": "https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues"
+  },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bootstrap-vue-next/bootstrap-vue-next.git",
+    "directory": "packages/bootstrap-vue-next"
+  },
+  "funding": {
+    "type": "opencollective",
+    "url": "https://opencollective.com/bootstrap-vue-next"
+  },
+  "style": "./dist/bootstrap-vue-next.css",
+  "files": [
+    "dist",
+    "src/**/*.scss"
+  ],
   "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "**/*.scss"
+  ],
   "main": "./dist/bootstrap-vue-next.mjs",
   "module": "./dist/bootstrap-vue-next.mjs",
   "types": "./dist/index.d.mts",
-  "style": "./dist/bootstrap-vue-next.css",
   "exports": {
     ".": {
       "types": "./dist/index.d.mts",
@@ -56,15 +134,6 @@
     "./dist/bootstrap-vue-next.css": "./dist/bootstrap-vue-next.css",
     "./src/styles/styles.scss": "./src/styles/styles.scss"
   },
-  "files": [
-    "dist",
-    "src/**/*.scss"
-  ],
-  "sideEffects": [
-    "**/*.css",
-    "**/*.scss"
-  ],
-  "private": false,
   "scripts": {
     "dev": "vp dev --port 5174",
     "preview": "vp preview",
@@ -85,20 +154,6 @@
     "test:lint:ci": "bun run test:lint",
     "test:unit:ci": "vp test run",
     "test:ci": "run-s test:lint:ci test:unit:ci"
-  },
-  "peerDependencies": {
-    "@internationalized/date": "*",
-    "bootstrap": "^6.0.0-alpha.1",
-    "vue": "^3.5.13",
-    "vue-router": "*"
-  },
-  "peerDependenciesMeta": {
-    "@internationalized/date": {
-      "optional": true
-    },
-    "vue-router": {
-      "optional": true
-    }
   },
   "dependencies": {
     "@floating-ui/core": "^1.8.0",
@@ -128,78 +183,23 @@
     "unplugin-vue-components": "^32.1.0",
     "vite": "catalog:",
     "vite-plugin-vue-devtools": "^8.2.1",
+    "vite-plus": "catalog:",
     "vitest": "catalog:",
     "vue": "3.5.45",
-    "vue-tsc": "^3.3.14",
-    "vite-plus": "catalog:"
+    "vue-tsc": "^3.3.14"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/bootstrap-vue-next/bootstrap-vue-next.git",
-    "directory": "packages/bootstrap-vue-next"
+  "peerDependencies": {
+    "@internationalized/date": "*",
+    "bootstrap": "^6.0.0-alpha.1",
+    "vue": "^3.5.13",
+    "vue-router": "*"
   },
-  "bugs": {
-    "url": "https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues"
-  },
-  "funding": {
-    "type": "opencollective",
-    "url": "https://opencollective.com/bootstrap-vue-next"
-  },
-  "homepage": "https://github.com/bootstrap-vue-next/bootstrap-vue-next",
-  "keywords": [
-    "bootstrap-vue-next",
-    "bootstrap-vue-3",
-    "bootstrap",
-    "vue",
-    "nuxt",
-    "typescript",
-    "components",
-    "a11y",
-    "css",
-    "scss",
-    "ssr",
-    "accordion",
-    "alert",
-    "avatar",
-    "badge",
-    "breadcrumb",
-    "button",
-    "card",
-    "carousel",
-    "checkbox",
-    "collapse",
-    "column",
-    "container",
-    "datepicker",
-    "dropdown",
-    "file input",
-    "form",
-    "input",
-    "input group",
-    "link",
-    "list group",
-    "modal",
-    "nav",
-    "navbar",
-    "offcanvas",
-    "overlay",
-    "pagination",
-    "placeholder",
-    "popover",
-    "progress",
-    "radio",
-    "rating",
-    "row",
-    "select",
-    "skeleton",
-    "spinbutton",
-    "spinner",
-    "table",
-    "tabs",
-    "tags",
-    "textarea",
-    "timepicker",
-    "toast",
-    "tooltip"
-  ]
+  "peerDependenciesMeta": {
+    "@internationalized/date": {
+      "optional": true
+    },
+    "vue-router": {
+      "optional": true
+    }
+  }
 }

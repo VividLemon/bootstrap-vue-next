@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import SortIcon from './SortIcon.vue'
 
 const ascPath =
@@ -12,28 +12,28 @@ describe('sort-icon', () => {
 
   it('renders an svg element', () => {
     const wrapper = mount(SortIcon, {
-      props: {fieldInfo: {key: 'name'}},
+      props: { fieldInfo: { key: 'name' } },
     })
     expect(wrapper.element.tagName).toBe('svg')
   })
 
   it('has aria-hidden="true"', () => {
     const wrapper = mount(SortIcon, {
-      props: {fieldInfo: {key: 'name'}},
+      props: { fieldInfo: { key: 'name' } },
     })
     expect(wrapper.attributes('aria-hidden')).toBe('true')
   })
 
   it('has correct viewBox', () => {
     const wrapper = mount(SortIcon, {
-      props: {fieldInfo: {key: 'name'}},
+      props: { fieldInfo: { key: 'name' } },
     })
     expect(wrapper.attributes('viewBox')).toBe('0 0 16 16')
   })
 
   it('has width and height of 24', () => {
     const wrapper = mount(SortIcon, {
-      props: {fieldInfo: {key: 'name'}},
+      props: { fieldInfo: { key: 'name' } },
     })
     expect(wrapper.attributes('width')).toBe('24')
     expect(wrapper.attributes('height')).toBe('24')
@@ -41,14 +41,14 @@ describe('sort-icon', () => {
 
   it('has fill="currentColor"', () => {
     const wrapper = mount(SortIcon, {
-      props: {fieldInfo: {key: 'name'}},
+      props: { fieldInfo: { key: 'name' } },
     })
     expect(wrapper.attributes('fill')).toBe('currentColor')
   })
 
   it('renders a path element inside svg', () => {
     const wrapper = mount(SortIcon, {
-      props: {fieldInfo: {key: 'name'}},
+      props: { fieldInfo: { key: 'name' } },
     })
     const $path = wrapper.find('path')
     expect($path.exists()).toBe(true)
@@ -57,7 +57,7 @@ describe('sort-icon', () => {
 
   it('defaults to ascending icon class when not sorted', () => {
     const wrapper = mount(SortIcon, {
-      props: {fieldInfo: {key: 'name'}},
+      props: { fieldInfo: { key: 'name' } },
     })
     expect(wrapper.classes()).toContain('bi')
     expect(wrapper.classes()).toContain('bi-arrow-up-short')
@@ -65,7 +65,7 @@ describe('sort-icon', () => {
 
   it('defaults to ascending path when not sorted', () => {
     const wrapper = mount(SortIcon, {
-      props: {fieldInfo: {key: 'name'}},
+      props: { fieldInfo: { key: 'name' } },
     })
     const $path = wrapper.find('path')
     expect($path.attributes('d')).toBe(ascPath)
@@ -74,34 +74,34 @@ describe('sort-icon', () => {
   it.each([
     {
       name: 'not sorted',
-      props: {fieldInfo: {key: 'name'}},
+      props: { fieldInfo: { key: 'name' } },
       expectedOpacity: '0.4',
     },
     {
       name: 'sorted ascending',
-      props: {fieldInfo: {key: 'name'}, sortBy: [{key: 'name', order: 'asc'}]},
+      props: { fieldInfo: { key: 'name' }, sortBy: [{ key: 'name', order: 'asc' }] },
       expectedOpacity: '1',
     },
     {
       name: 'sorted descending',
-      props: {fieldInfo: {key: 'name'}, sortBy: [{key: 'name', order: 'desc'}]},
+      props: { fieldInfo: { key: 'name' }, sortBy: [{ key: 'name', order: 'desc' }] },
       expectedOpacity: '1',
     },
     {
       name: 'a different field is sorted',
-      props: {fieldInfo: {key: 'name'}, sortBy: [{key: 'age', order: 'asc'}]},
+      props: { fieldInfo: { key: 'name' }, sortBy: [{ key: 'age', order: 'asc' }] },
       expectedOpacity: '0.4',
     },
-  ])('uses opacity $expectedOpacity when $name', ({props, expectedOpacity}) => {
-    const wrapper = mount(SortIcon, {props})
+  ])('uses opacity $expectedOpacity when $name', ({ props, expectedOpacity }) => {
+    const wrapper = mount(SortIcon, { props })
     expect(wrapper.attributes('style')).toContain(`opacity: ${expectedOpacity}`)
   })
 
   it('shows ascending icon when sorted ascending', () => {
     const wrapper = mount(SortIcon, {
       props: {
-        fieldInfo: {key: 'name'},
-        sortBy: [{key: 'name', order: 'asc'}],
+        fieldInfo: { key: 'name' },
+        sortBy: [{ key: 'name', order: 'asc' }],
       },
     })
     expect(wrapper.classes()).toContain('bi-arrow-up-short')
@@ -111,8 +111,8 @@ describe('sort-icon', () => {
   it('shows descending icon when sorted descending', () => {
     const wrapper = mount(SortIcon, {
       props: {
-        fieldInfo: {key: 'name'},
-        sortBy: [{key: 'name', order: 'desc'}],
+        fieldInfo: { key: 'name' },
+        sortBy: [{ key: 'name', order: 'desc' }],
       },
     })
     expect(wrapper.classes()).toContain('bi-arrow-down-short')
@@ -122,8 +122,8 @@ describe('sort-icon', () => {
   it('defaults to ascending when sortBy has no order', () => {
     const wrapper = mount(SortIcon, {
       props: {
-        fieldInfo: {key: 'name'},
-        sortBy: [{key: 'name', order: undefined as unknown as string}],
+        fieldInfo: { key: 'name' },
+        sortBy: [{ key: 'name', order: undefined as unknown as string }],
       },
     })
     expect(wrapper.classes()).toContain('bi-arrow-up-short')
@@ -134,7 +134,7 @@ describe('sort-icon', () => {
   it('uses initialSortDirection desc from props', () => {
     const wrapper = mount(SortIcon, {
       props: {
-        fieldInfo: {key: 'name'},
+        fieldInfo: { key: 'name' },
         initialSortDirection: 'desc',
       },
     })
@@ -145,7 +145,7 @@ describe('sort-icon', () => {
   it('uses initialSortDirection asc from props', () => {
     const wrapper = mount(SortIcon, {
       props: {
-        fieldInfo: {key: 'name'},
+        fieldInfo: { key: 'name' },
         initialSortDirection: 'asc',
       },
     })
@@ -156,7 +156,7 @@ describe('sort-icon', () => {
   it('field-level initialSortDirection takes precedence over prop', () => {
     const wrapper = mount(SortIcon, {
       props: {
-        fieldInfo: {key: 'name', sort: {initialDirection: 'desc'}},
+        fieldInfo: { key: 'name', sort: { initialDirection: 'desc' } },
         initialSortDirection: 'asc',
       },
     })
@@ -167,9 +167,9 @@ describe('sort-icon', () => {
   it('uses initialSortDirection "last" to use last sorted column direction', () => {
     const wrapper = mount(SortIcon, {
       props: {
-        fieldInfo: {key: 'name'},
+        fieldInfo: { key: 'name' },
         initialSortDirection: 'last',
-        sortBy: [{key: 'age', order: 'desc'}],
+        sortBy: [{ key: 'age', order: 'desc' }],
       },
     })
     // "last" mode looks for the last column with an order and uses that direction
@@ -180,7 +180,7 @@ describe('sort-icon', () => {
   it('uses initialSortDirection "last" defaults to asc when no previous sort', () => {
     const wrapper = mount(SortIcon, {
       props: {
-        fieldInfo: {key: 'name'},
+        fieldInfo: { key: 'name' },
         initialSortDirection: 'last',
         sortBy: [],
       },
@@ -192,9 +192,9 @@ describe('sort-icon', () => {
   it('active sort order overrides initialSortDirection', () => {
     const wrapper = mount(SortIcon, {
       props: {
-        fieldInfo: {key: 'name'},
+        fieldInfo: { key: 'name' },
         initialSortDirection: 'desc',
-        sortBy: [{key: 'name', order: 'asc'}],
+        sortBy: [{ key: 'name', order: 'asc' }],
       },
     })
     // When the field is actively sorted, the order from sortBy takes priority
@@ -206,18 +206,18 @@ describe('sort-icon', () => {
   it('reacts to sortBy prop changes', async () => {
     const wrapper = mount(SortIcon, {
       props: {
-        fieldInfo: {key: 'name'},
-        sortBy: [{key: 'name', order: 'asc'}],
+        fieldInfo: { key: 'name' },
+        sortBy: [{ key: 'name', order: 'asc' }],
       },
     })
     expect(wrapper.classes()).toContain('bi-arrow-up-short')
     expect(wrapper.attributes('style')).toContain('opacity: 1')
 
-    await wrapper.setProps({sortBy: [{key: 'name', order: 'desc'}]})
+    await wrapper.setProps({ sortBy: [{ key: 'name', order: 'desc' }] })
     expect(wrapper.classes()).toContain('bi-arrow-down-short')
     expect(wrapper.attributes('style')).toContain('opacity: 1')
 
-    await wrapper.setProps({sortBy: []})
+    await wrapper.setProps({ sortBy: [] })
     expect(wrapper.classes()).toContain('bi-arrow-up-short')
     expect(wrapper.attributes('style')).toContain('opacity: 0.4')
   })
@@ -225,10 +225,10 @@ describe('sort-icon', () => {
   it('handles sortBy with multiple entries', () => {
     const wrapper = mount(SortIcon, {
       props: {
-        fieldInfo: {key: 'name'},
+        fieldInfo: { key: 'name' },
         sortBy: [
-          {key: 'age', order: 'asc'},
-          {key: 'name', order: 'desc'},
+          { key: 'age', order: 'asc' },
+          { key: 'name', order: 'desc' },
         ],
       },
     })
@@ -239,7 +239,7 @@ describe('sort-icon', () => {
   it('handles undefined sortBy', () => {
     const wrapper = mount(SortIcon, {
       props: {
-        fieldInfo: {key: 'name'},
+        fieldInfo: { key: 'name' },
       },
     })
     expect(wrapper.classes()).toContain('bi-arrow-up-short')

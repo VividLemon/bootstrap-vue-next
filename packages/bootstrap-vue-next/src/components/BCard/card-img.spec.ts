@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BCardImg from './BCardImg.vue'
 import BImg from '../BImg/BImg.vue'
 
@@ -29,59 +29,59 @@ describe('card-img', () => {
 
   it('has class card-img-top when placement is top', () => {
     const wrapper = mount(BCardImg, {
-      props: {placement: 'top'},
+      props: { placement: 'top' },
     })
     expect(wrapper.classes()).toContain('card-img-top')
   })
 
   it('has class card-img-bottom when placement is bottom', () => {
     const wrapper = mount(BCardImg, {
-      props: {placement: 'bottom'},
+      props: { placement: 'bottom' },
     })
     expect(wrapper.classes()).toContain('card-img-bottom')
   })
 
   it('has class card-img-start when placement is start', () => {
     const wrapper = mount(BCardImg, {
-      props: {placement: 'start'},
+      props: { placement: 'start' },
     })
     expect(wrapper.classes()).toContain('card-img-start')
   })
 
   it('has class card-img-end when placement is end', () => {
     const wrapper = mount(BCardImg, {
-      props: {placement: 'end'},
+      props: { placement: 'end' },
     })
     expect(wrapper.classes()).toContain('card-img-end')
   })
 
   it('has class card-img when placement is overlay', () => {
     const wrapper = mount(BCardImg, {
-      props: {placement: 'overlay'},
+      props: { placement: 'overlay' },
     })
     expect(wrapper.classes()).toContain('card-img')
   })
 
   it('placement classes are reactive', async () => {
     const wrapper = mount(BCardImg, {
-      props: {placement: 'top'},
+      props: { placement: 'top' },
     })
     expect(wrapper.classes()).toContain('card-img-top')
-    await wrapper.setProps({placement: 'bottom'})
+    await wrapper.setProps({ placement: 'bottom' })
     expect(wrapper.classes()).toContain('card-img-bottom')
     expect(wrapper.classes()).not.toContain('card-img-top')
   })
 
   it('only has one placement class at a time', async () => {
     const wrapper = mount(BCardImg, {
-      props: {placement: 'top'},
+      props: { placement: 'top' },
     })
     expect(wrapper.classes()).toContain('card-img-top')
     expect(wrapper.classes()).not.toContain('card-img-bottom')
     expect(wrapper.classes()).not.toContain('card-img-start')
     expect(wrapper.classes()).not.toContain('card-img-end')
     expect(wrapper.classes()).not.toContain('card-img')
-    await wrapper.setProps({placement: 'overlay'})
+    await wrapper.setProps({ placement: 'overlay' })
     expect(wrapper.classes()).toContain('card-img')
     expect(wrapper.classes()).not.toContain('card-img-top')
     expect(wrapper.classes()).not.toContain('card-img-bottom')
@@ -91,7 +91,7 @@ describe('card-img', () => {
 
   it('does not pass placement prop to BImg', () => {
     const wrapper = mount(BCardImg, {
-      props: {placement: 'bottom'},
+      props: { placement: 'bottom' },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('placement')).toBeUndefined()
@@ -99,171 +99,171 @@ describe('card-img', () => {
 
   it('BImg is given prop height', async () => {
     const wrapper = mount(BCardImg, {
-      props: {height: '100'},
+      props: { height: '100' },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('height')).toBe('100')
-    await wrapper.setProps({height: undefined})
+    await wrapper.setProps({ height: undefined })
     expect($img.props('height')).toBeUndefined()
   })
 
   it('BImg is given prop src', async () => {
     const wrapper = mount(BCardImg, {
-      props: {src: '100'},
+      props: { src: '100' },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('src')).toBe('100')
-    await wrapper.setProps({src: undefined})
+    await wrapper.setProps({ src: undefined })
     expect($img.props('src')).toBeUndefined()
   })
 
   it('BImg is given prop lazy', async () => {
     const wrapper = mount(BCardImg, {
-      props: {lazy: true},
+      props: { lazy: true },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('lazy')).toBe(true)
-    await wrapper.setProps({lazy: false})
+    await wrapper.setProps({ lazy: false })
     expect($img.props('lazy')).toBe(false)
   })
 
   it('BImg is given prop width', async () => {
     const wrapper = mount(BCardImg, {
-      props: {width: '100'},
+      props: { width: '100' },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('width')).toBe('100')
-    await wrapper.setProps({width: undefined})
+    await wrapper.setProps({ width: undefined })
     expect($img.props('width')).toBeUndefined()
   })
 
   it('BImg is given prop blank', async () => {
     const wrapper = mount(BCardImg, {
-      props: {blank: true},
+      props: { blank: true },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('blank')).toBe(true)
-    await wrapper.setProps({blank: false})
+    await wrapper.setProps({ blank: false })
     expect($img.props('blank')).toBe(false)
   })
 
   it('BImg is given prop blankColor', async () => {
     const wrapper = mount(BCardImg, {
-      props: {blankColor: 'abc'},
+      props: { blankColor: 'abc' },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('blankColor')).toBe('abc')
-    await wrapper.setProps({blankColor: 'def'})
+    await wrapper.setProps({ blankColor: 'def' })
     expect($img.props('blankColor')).toBe('def')
   })
 
   it('BImg is given prop sizes', async () => {
     const wrapper = mount(BCardImg, {
-      props: {sizes: 'abc'},
+      props: { sizes: 'abc' },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('sizes')).toBe('abc')
-    await wrapper.setProps({sizes: 'def'})
+    await wrapper.setProps({ sizes: 'def' })
     expect($img.props('sizes')).toBe('def')
   })
 
   it('BImg is given prop srcset', async () => {
     const wrapper = mount(BCardImg, {
-      props: {srcset: 'abc'},
+      props: { srcset: 'abc' },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('srcset')).toBe('abc')
-    await wrapper.setProps({srcset: 'def'})
+    await wrapper.setProps({ srcset: 'def' })
     expect($img.props('srcset')).toBe('def')
   })
 
   it('BImg is given prop block', async () => {
     const wrapper = mount(BCardImg, {
-      props: {block: true},
+      props: { block: true },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('block')).toBe(true)
-    await wrapper.setProps({block: false})
+    await wrapper.setProps({ block: false })
     expect($img.props('block')).toBe(false)
   })
 
   it('BImg is given prop fluid', async () => {
     const wrapper = mount(BCardImg, {
-      props: {fluid: true},
+      props: { fluid: true },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('fluid')).toBe(true)
-    await wrapper.setProps({fluid: false})
+    await wrapper.setProps({ fluid: false })
     expect($img.props('fluid')).toBe(false)
   })
 
   it('BImg is given prop fluidGrow', async () => {
     const wrapper = mount(BCardImg, {
-      props: {fluidGrow: true},
+      props: { fluidGrow: true },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('fluidGrow')).toBe(true)
-    await wrapper.setProps({fluidGrow: false})
+    await wrapper.setProps({ fluidGrow: false })
     expect($img.props('fluidGrow')).toBe(false)
   })
 
   it('BImg is given prop thumbnail', async () => {
     const wrapper = mount(BCardImg, {
-      props: {thumbnail: true},
+      props: { thumbnail: true },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('thumbnail')).toBe(true)
-    await wrapper.setProps({thumbnail: false})
+    await wrapper.setProps({ thumbnail: false })
     expect($img.props('thumbnail')).toBe(false)
   })
 
   it('BImg is given prop rounded', async () => {
     const wrapper = mount(BCardImg, {
-      props: {rounded: true},
+      props: { rounded: true },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('rounded')).toBe(true)
-    await wrapper.setProps({rounded: false})
+    await wrapper.setProps({ rounded: false })
     expect($img.props('rounded')).toBe(false)
   })
 
   it('BImg is given prop roundedTop', async () => {
     const wrapper = mount(BCardImg, {
-      props: {roundedSides: {top: true}},
+      props: { roundedSides: { top: true } },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('roundedSides')?.top).toBe(true)
-    await wrapper.setProps({roundedSides: {top: undefined}})
+    await wrapper.setProps({ roundedSides: { top: undefined } })
     expect($img.props('roundedSides')?.top).toBeUndefined()
   })
 
   it('BImg is given prop roundedBottom', async () => {
     const wrapper = mount(BCardImg, {
-      props: {roundedSides: {bottom: true}},
+      props: { roundedSides: { bottom: true } },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('roundedSides')?.bottom).toBe(true)
-    await wrapper.setProps({roundedSides: {bottom: undefined}})
+    await wrapper.setProps({ roundedSides: { bottom: undefined } })
     expect($img.props('roundedSides')?.bottom).toBeUndefined()
   })
 
   it('BImg is given prop roundedStart', async () => {
     const wrapper = mount(BCardImg, {
-      props: {roundedSides: {start: true}},
+      props: { roundedSides: { start: true } },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('roundedSides')?.start).toBe(true)
-    await wrapper.setProps({roundedSides: {start: undefined}})
+    await wrapper.setProps({ roundedSides: { start: undefined } })
     expect($img.props('roundedSides')?.start).toBeUndefined()
   })
 
   it('BImg is given prop roundedEnd', async () => {
     const wrapper = mount(BCardImg, {
-      props: {roundedSides: {end: true}},
+      props: { roundedSides: { end: true } },
     })
     const $img = wrapper.getComponent(BImg)
     expect($img.props('roundedSides')?.end).toBe(true)
-    await wrapper.setProps({roundedSides: {end: undefined}})
+    await wrapper.setProps({ roundedSides: { end: undefined } })
     expect($img.props('roundedSides')?.end).toBeUndefined()
   })
 

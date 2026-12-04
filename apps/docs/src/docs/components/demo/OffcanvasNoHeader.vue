@@ -14,15 +14,8 @@
             Cras mattis consectetur purus sit amet fermentum. Cras justo odio, dapibus ac facilisis
             in, egestas eget quam. Morbi leo risus, porta ac consectetur ac, vestibulum at eros.
           </p>
-          <BImg
-            :src="imageSrc"
-            fluid
-            thumbnail
-          />
-          <BButton
-            :color="{theme: 'primary'}"
-            block
-            @click="() => scope.hide()"
+          <BImg :src="imageSrc" fluid thumbnail />
+          <BButton :color="{ theme: 'primary' }" block @click="() => scope.hide()"
             >Close Offcanvas</BButton
           >
         </div>
@@ -32,9 +25,9 @@
 </template>
 
 <script setup lang="ts">
-import {useComponentToggle} from 'bootstrap-vue-next/composables/useComponentToggle'
+import { useComponentToggle } from 'bootstrap-vue-next/composables/useComponentToggle'
 
-const {props: offcanvasNoHeaderToggle} = useComponentToggle('offcanvas-no-header')
+const { props: offcanvasNoHeaderToggle } = useComponentToggle('offcanvas-no-header')
 
 // Kept out of the template: vue-tsc >=3.3.12 loses slot-scope variables after an inline URL
 // in a template attribute (https://github.com/vuejs/language-tools/issues/6240)

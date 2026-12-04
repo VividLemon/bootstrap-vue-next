@@ -1,4 +1,4 @@
-import type {OffsetOptions} from '@floating-ui/vue'
+import type { OffsetOptions } from '@floating-ui/vue'
 
 /**
  * `offset` of `BMenu`: Floating UI's `offset` options, or the distance in px as a numeric string

@@ -1,9 +1,9 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
-import {createSSRApp, defineComponent, h, nextTick, ref} from 'vue'
-import {renderToString} from 'vue/server-renderer'
-import {useScrollspy} from './index'
-import type {UseScrollspyOptions} from '../../types/Scrollspy'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import { useScrollspy } from './index'
+import type { UseScrollspyOptions } from '../../types/Scrollspy'
 
 class MockIntersectionObserver {
   static instances: MockIntersectionObserver[] = []
@@ -11,7 +11,7 @@ class MockIntersectionObserver {
   disconnected = false
   constructor(
     readonly callback: IntersectionObserverCallback,
-    readonly options: IntersectionObserverInit = {}
+    readonly options: IntersectionObserverInit = {},
   ) {
     MockIntersectionObserver.instances.push(this)
   }
@@ -28,10 +28,10 @@ class MockIntersectionObserver {
   takeRecords() {
     return []
   }
-  trigger(entries: {target: Element; isIntersecting: boolean}[]) {
+  trigger(entries: { target: Element; isIntersecting: boolean }[]) {
     this.callback(
       entries as unknown as IntersectionObserverEntry[],
-      this as unknown as IntersectionObserver
+      this as unknown as IntersectionObserver,
     )
   }
 }
@@ -81,9 +81,9 @@ const mountSpy = (options: UseScrollspyOptions | ReturnType<typeof ref> = {}) =>
         result = useScrollspy('#content', '#toc', options as UseScrollspyOptions)
         return () => h('div')
       },
-    })
+    }),
   )
-  return {wrapper, spy: result}
+  return { wrapper, spy: result }
 }
 
 describe('useScrollspy', () => {
@@ -105,7 +105,7 @@ describe('useScrollspy', () => {
 
   describe('sections', () => {
     it('collects sections from the target links, skipping disabled, missing and outside ones', async () => {
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       await nextTick()
       expect(spy.sections.value.map((s) => s.id)).toEqual(['one', 'one-a', 'one-b', 'two'])
       expect(spy.sections.value[0]?.el).toBe(byId('one'))
@@ -113,7 +113,7 @@ describe('useScrollspy', () => {
     })
 
     it('resolves the content and target elements', () => {
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       expect(spy.content.value).toBe(byId('content'))
       expect(spy.target.value).toBe(byId('toc'))
     })
@@ -122,7 +122,7 @@ describe('useScrollspy', () => {
       vi.spyOn(Element.prototype, 'getClientRects').mockImplementation(function (this: Element) {
         return (this.id === 'two' ? [] : [{}]) as unknown as DOMRectList
       })
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       expect(spy.sections.value.map((s) => s.id)).toEqual(['one', 'one-a', 'one-b'])
     })
 
@@ -130,7 +130,7 @@ describe('useScrollspy', () => {
       document.body.innerHTML = `
         <nav id="toc"><a href="#a.b">a</a><a href="#%C3%A9t%C3%A9">b</a></nav>
         <div id="content"><h2 id="a.b">a</h2><h2 id="été">b</h2></div>`
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       expect(spy.sections.value.map((s) => s.id)).toEqual(['a.b', 'été'])
     })
 
@@ -139,70 +139,70 @@ describe('useScrollspy', () => {
         <nav id="toc"><a href="#low">low</a><a href="#high">high</a></nav>
         <div id="content"><h2 id="low">low</h2><h2 id="high">high</h2></div>`
       vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
-        this: Element
+        this: Element,
       ) {
-        return {top: this.id === 'low' ? 500 : 10} as DOMRect
+        return { top: this.id === 'low' ? 500 : 10 } as DOMRect
       })
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       expect(spy.sections.value.map((s) => s.id)).toEqual(['high', 'low'])
     })
   })
 
   describe('active section', () => {
     it('is null before any intersection', () => {
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       expect(spy.current.value).toBeNull()
       expect(spy.activeIds.value).toEqual([])
     })
 
     it('falls back to the first section above the first one', () => {
-      const {spy} = mountSpy()
-      sectionObserver().trigger([{target: byId('one'), isIntersecting: false}])
+      const { spy } = mountSpy()
+      sectionObserver().trigger([{ target: byId('one'), isIntersecting: false }])
       expect(spy.current.value).toBe('one')
     })
 
     it('picks the deepest section crossing the activation line', () => {
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       sectionObserver().trigger([
-        {target: byId('one'), isIntersecting: true},
-        {target: byId('one-a'), isIntersecting: true},
+        { target: byId('one'), isIntersecting: true },
+        { target: byId('one-a'), isIntersecting: true },
       ])
       expect(spy.current.value).toBe('one-a')
     })
 
     it('keeps the last active section in a gap', () => {
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       const observer = sectionObserver()
-      observer.trigger([{target: byId('one-b'), isIntersecting: true}])
+      observer.trigger([{ target: byId('one-b'), isIntersecting: true }])
       expect(spy.current.value).toBe('one-b')
-      observer.trigger([{target: byId('one-b'), isIntersecting: false}])
+      observer.trigger([{ target: byId('one-b'), isIntersecting: false }])
       expect(spy.current.value).toBe('one-b')
     })
 
     it('activates the last section when the bottom sentinel is visible and content overflows', () => {
       const content = byId('content')
-      Object.defineProperty(content, 'scrollHeight', {value: 1000, configurable: true})
-      Object.defineProperty(content, 'clientHeight', {value: 200, configurable: true})
-      const {spy} = mountSpy()
-      sectionObserver().trigger([{target: byId('one'), isIntersecting: true}])
+      Object.defineProperty(content, 'scrollHeight', { value: 1000, configurable: true })
+      Object.defineProperty(content, 'clientHeight', { value: 200, configurable: true })
+      const { spy } = mountSpy()
+      sectionObserver().trigger([{ target: byId('one'), isIntersecting: true }])
       const sentinel = content.lastElementChild as HTMLElement
-      sentinelObserver().trigger([{target: sentinel, isIntersecting: true}])
+      sentinelObserver().trigger([{ target: sentinel, isIntersecting: true }])
       expect(spy.current.value).toBe('two')
-      sentinelObserver().trigger([{target: sentinel, isIntersecting: false}])
+      sentinelObserver().trigger([{ target: sentinel, isIntersecting: false }])
       expect(spy.current.value).toBe('one')
     })
 
     it('ignores the sentinel when content does not overflow', () => {
-      const {spy} = mountSpy()
-      sectionObserver().trigger([{target: byId('one'), isIntersecting: true}])
+      const { spy } = mountSpy()
+      sectionObserver().trigger([{ target: byId('one'), isIntersecting: true }])
       const sentinel = byId('content').lastElementChild as HTMLElement
-      sentinelObserver().trigger([{target: sentinel, isIntersecting: true}])
+      sentinelObserver().trigger([{ target: sentinel, isIntersecting: true }])
       expect(spy.current.value).toBe('one')
     })
 
     it('returns the parent chain for nested navs', () => {
-      const {spy} = mountSpy()
-      sectionObserver().trigger([{target: byId('one-b'), isIntersecting: true}])
+      const { spy } = mountSpy()
+      sectionObserver().trigger([{ target: byId('one-b'), isIntersecting: true }])
       expect(spy.activeIds.value).toEqual(['one-b', 'one'])
       expect(spy.activeLinks.value).toEqual([byId('link-one-b'), byId('link-one')])
     })
@@ -221,12 +221,12 @@ describe('useScrollspy', () => {
           </ul>
         </div>
         <div id="content"><h2 id="p">p</h2><h3 id="c">c</h3><h2 id="q">q</h2><h3 id="r">r</h3></div>`
-      const {spy} = mountSpy()
-      sectionObserver().trigger([{target: byId('c'), isIntersecting: true}])
+      const { spy } = mountSpy()
+      sectionObserver().trigger([{ target: byId('c'), isIntersecting: true }])
       expect(spy.activeIds.value).toEqual(['c', 'p'])
       sectionObserver().trigger([
-        {target: byId('c'), isIntersecting: false},
-        {target: byId('r'), isIntersecting: true},
+        { target: byId('c'), isIntersecting: false },
+        { target: byId('r'), isIntersecting: true },
       ])
       expect(spy.activeIds.value).toEqual(['r', 'q'])
       expect(spy.activeLinks.value).toEqual([byId('ni-child'), byId('ni-parent')])
@@ -239,8 +239,8 @@ describe('useScrollspy', () => {
           <div class="menu"><a id="mi" class="menu-item" href="#m">m</a></div>
         </div>
         <div id="content"><h2 id="m">m</h2></div>`
-      const {spy} = mountSpy()
-      sectionObserver().trigger([{target: byId('m'), isIntersecting: true}])
+      const { spy } = mountSpy()
+      sectionObserver().trigger([{ target: byId('m'), isIntersecting: true }])
       expect(spy.activeIds.value).toEqual(['m'])
       expect(spy.activeLinks.value).toEqual([byId('mi'), byId('toggle')])
     })
@@ -252,14 +252,14 @@ describe('useScrollspy', () => {
           <div id="bvn-menu" class="menu"><a id="mi" class="menu-item" href="#m">m</a></div>
         </div>
         <div id="content"><h2 id="m">m</h2></div>`
-      const {spy} = mountSpy()
-      sectionObserver().trigger([{target: byId('m'), isIntersecting: true}])
+      const { spy } = mountSpy()
+      sectionObserver().trigger([{ target: byId('m'), isIntersecting: true }])
       expect(spy.activeLinks.value).toEqual([byId('mi'), byId('toggle')])
     })
 
     it('never writes the active state to the DOM', () => {
       mountSpy()
-      sectionObserver().trigger([{target: byId('one-a'), isIntersecting: true}])
+      sectionObserver().trigger([{ target: byId('one-a'), isIntersecting: true }])
       expect(document.querySelectorAll('.active')).toHaveLength(0)
       expect(document.querySelectorAll('[aria-current]')).toHaveLength(0)
     })
@@ -284,18 +284,18 @@ describe('useScrollspy', () => {
     })
 
     it('derives the rootMargin from a px topMargin and the root height', () => {
-      Object.defineProperty(byId('content'), 'clientHeight', {value: 400, configurable: true})
-      mountSpy({topMargin: '100px'})
+      Object.defineProperty(byId('content'), 'clientHeight', { value: 400, configurable: true })
+      mountSpy({ topMargin: '100px' })
       expect(sectionObserver().options.rootMargin).toBe('0px 0px -75% 0px')
     })
 
     it('rebuilds the observer on resize for a px topMargin', async () => {
       vi.useFakeTimers()
       const content = byId('content')
-      Object.defineProperty(content, 'clientHeight', {value: 400, configurable: true})
-      mountSpy({topMargin: '100px'})
+      Object.defineProperty(content, 'clientHeight', { value: 400, configurable: true })
+      mountSpy({ topMargin: '100px' })
       const first = sectionObserver()
-      Object.defineProperty(content, 'clientHeight', {value: 200, configurable: true})
+      Object.defineProperty(content, 'clientHeight', { value: 200, configurable: true })
       window.dispatchEvent(new Event('resize'))
       vi.advanceTimersByTime(100)
       expect(first.disconnected).toBe(true)
@@ -309,16 +309,16 @@ describe('useScrollspy', () => {
     })
 
     it('passes rootMargin and threshold straight through', () => {
-      mountSpy({rootMargin: '0px 0px -40%', threshold: [0.5, 1]})
+      mountSpy({ rootMargin: '0px 0px -40%', threshold: [0.5, 1] })
       expect(sectionObserver().options.rootMargin).toBe('0px 0px -40%')
       expect(sectionObserver().options.threshold).toEqual([0.5, 1])
     })
 
     it('refreshes when reactive options change', async () => {
-      const options = ref<UseScrollspyOptions>({topMargin: '50%'})
+      const options = ref<UseScrollspyOptions>({ topMargin: '50%' })
       mountSpy(options)
       expect(sectionObserver().options.rootMargin).toBe('0px 0px -50% 0px')
-      options.value = {topMargin: '20%'}
+      options.value = { topMargin: '20%' }
       await nextTick()
       expect(sectionObserver().options.rootMargin).toBe('0px 0px -80% 0px')
     })
@@ -336,7 +336,7 @@ describe('useScrollspy', () => {
     })
 
     it('re-appends a single sentinel on refresh', () => {
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       byId('content').append(document.createElement('p'))
       spy.refresh()
       const content = byId('content')
@@ -353,7 +353,7 @@ describe('useScrollspy', () => {
 
   describe('watchChanges', () => {
     it('picks up new links in the target', async () => {
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       const link = document.createElement('a')
       link.href = '#disabled'
       byId('toc').append(link)
@@ -363,7 +363,7 @@ describe('useScrollspy', () => {
     })
 
     it('picks up new sections and changed ids in the content', async () => {
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       byId('outside').remove()
       const section = document.createElement('h2')
       section.id = 'outside'
@@ -386,7 +386,7 @@ describe('useScrollspy', () => {
     })
 
     it('ignores changes when disabled', async () => {
-      const {spy} = mountSpy({watchChanges: false})
+      const { spy } = mountSpy({ watchChanges: false })
       const link = document.createElement('a')
       link.href = '#disabled'
       byId('toc').append(link)
@@ -408,31 +408,31 @@ describe('useScrollspy', () => {
         writable: true,
       })
       replaceState = vi.spyOn(window.history, 'replaceState')
-      vi.stubGlobal('matchMedia', () => ({matches: false}))
+      vi.stubGlobal('matchMedia', () => ({ matches: false }))
       vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
-        this: Element
+        this: Element,
       ) {
-        return {top: this.id === 'two' ? 600 : this.id === 'content' ? 100 : 0} as DOMRect
+        return { top: this.id === 'two' ? 600 : this.id === 'content' ? 100 : 0 } as DOMRect
       })
     })
 
     it('scrollTo(id) scrolls the root, replaces the hash and focuses the section', () => {
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       spy.scrollTo('two')
-      expect(scrollTo).toHaveBeenCalledWith({top: 500, behavior: 'auto'})
+      expect(scrollTo).toHaveBeenCalledWith({ top: 500, behavior: 'auto' })
       expect(replaceState).toHaveBeenCalledWith(window.history.state, '', '#two')
       expect(byId('two').getAttribute('tabindex')).toBe('-1')
       expect(document.activeElement).toBe(byId('two'))
     })
 
     it('scrollTo accepts a #hash', () => {
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       spy.scrollTo('#two')
-      expect(scrollTo).toHaveBeenCalledWith({top: 500, behavior: 'auto'})
+      expect(scrollTo).toHaveBeenCalledWith({ top: 500, behavior: 'auto' })
     })
 
     it('scrollTo ignores unknown ids and sections outside the content', () => {
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       spy.scrollTo('nope')
       spy.scrollTo('outside')
       expect(scrollTo).not.toHaveBeenCalled()
@@ -440,26 +440,26 @@ describe('useScrollspy', () => {
 
     it('keeps an existing tabindex', () => {
       byId('two').setAttribute('tabindex', '0')
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       spy.scrollTo('two')
       expect(byId('two').getAttribute('tabindex')).toBe('0')
     })
 
     it('scrollTo(event) uses the clicked link and prevents navigation', () => {
-      const {spy} = mountSpy()
-      const event = new MouseEvent('click', {cancelable: true})
-      Object.defineProperty(event, 'target', {value: byId('link-two')})
+      const { spy } = mountSpy()
+      const event = new MouseEvent('click', { cancelable: true })
+      Object.defineProperty(event, 'target', { value: byId('link-two') })
       spy.scrollTo(event)
       expect(event.defaultPrevented).toBe(true)
-      expect(scrollTo).toHaveBeenCalledWith({top: 500, behavior: 'auto'})
+      expect(scrollTo).toHaveBeenCalledWith({ top: 500, behavior: 'auto' })
     })
 
     it('smoothScroll scrolls smoothly on link click and settles on scrollend', () => {
-      mountSpy({smoothScroll: true})
-      const event = new MouseEvent('click', {bubbles: true, cancelable: true})
+      mountSpy({ smoothScroll: true })
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true })
       byId('link-two').dispatchEvent(event)
       expect(event.defaultPrevented).toBe(true)
-      expect(scrollTo).toHaveBeenCalledWith({top: 500, behavior: 'smooth'})
+      expect(scrollTo).toHaveBeenCalledWith({ top: 500, behavior: 'smooth' })
       expect(replaceState).not.toHaveBeenCalled()
       byId('content').dispatchEvent(new Event('scrollend'))
       expect(replaceState).toHaveBeenCalledWith(window.history.state, '', '#two')
@@ -468,8 +468,8 @@ describe('useScrollspy', () => {
 
     it('smoothScroll settles after scroll idle without scrollend', () => {
       vi.useFakeTimers()
-      mountSpy({smoothScroll: true})
-      byId('link-two').dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}))
+      mountSpy({ smoothScroll: true })
+      byId('link-two').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
       byId('content').dispatchEvent(new Event('scroll'))
       vi.advanceTimersByTime(99)
       expect(replaceState).not.toHaveBeenCalled()
@@ -478,40 +478,40 @@ describe('useScrollspy', () => {
     })
 
     it('smoothScroll scrolls instantly with reduced motion', () => {
-      vi.stubGlobal('matchMedia', () => ({matches: true}))
-      mountSpy({smoothScroll: true})
-      byId('link-two').dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}))
-      expect(scrollTo).toHaveBeenCalledWith({top: 500, behavior: 'auto'})
+      vi.stubGlobal('matchMedia', () => ({ matches: true }))
+      mountSpy({ smoothScroll: true })
+      byId('link-two').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+      expect(scrollTo).toHaveBeenCalledWith({ top: 500, behavior: 'auto' })
       expect(replaceState).toHaveBeenCalledTimes(1)
     })
 
     it('does not intercept clicks without smoothScroll', () => {
       mountSpy()
-      const event = new MouseEvent('click', {bubbles: true, cancelable: true})
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true })
       byId('link-two').dispatchEvent(event)
       expect(event.defaultPrevented).toBe(false)
       expect(scrollTo).not.toHaveBeenCalled()
     })
 
     it('scrollTo uses smoothScroll as the default and can be overridden', () => {
-      const {spy} = mountSpy({smoothScroll: true})
-      spy.scrollTo('two', {smooth: false})
-      expect(scrollTo).toHaveBeenLastCalledWith({top: 500, behavior: 'auto'})
+      const { spy } = mountSpy({ smoothScroll: true })
+      spy.scrollTo('two', { smooth: false })
+      expect(scrollTo).toHaveBeenLastCalledWith({ top: 500, behavior: 'auto' })
       spy.scrollTo('one-a')
-      expect(scrollTo).toHaveBeenLastCalledWith({top: -100, behavior: 'smooth'})
+      expect(scrollTo).toHaveBeenLastCalledWith({ top: -100, behavior: 'smooth' })
     })
   })
 
   describe('lifecycle', () => {
     it('dispose disconnects observers and removes the sentinel', () => {
-      const {spy} = mountSpy()
+      const { spy } = mountSpy()
       spy.dispose()
       expect(activeObservers()).toHaveLength(0)
       expect(byId('content').querySelector('[aria-hidden="true"]')).toBeNull()
     })
 
     it('disposes on unmount', () => {
-      const {wrapper} = mountSpy()
+      const { wrapper } = mountSpy()
       wrapper.unmount()
       expect(activeObservers()).toHaveLength(0)
       expect(byId('content').querySelector('[aria-hidden="true"]')).toBeNull()
@@ -528,7 +528,7 @@ describe('useScrollspy', () => {
             spy = useScrollspy(source, '#toc')
             return () => h('div')
           },
-        })
+        }),
       )
       source.value = '#content2'
       await nextTick()
@@ -541,10 +541,10 @@ describe('useScrollspy', () => {
       const app = createSSRApp(
         defineComponent({
           setup() {
-            const {current} = useScrollspy('#content', '#toc')
+            const { current } = useScrollspy('#content', '#toc')
             return () => h('span', String(current.value))
           },
-        })
+        }),
       )
       expect(await renderToString(app)).toBe('<span>null</span>')
     })

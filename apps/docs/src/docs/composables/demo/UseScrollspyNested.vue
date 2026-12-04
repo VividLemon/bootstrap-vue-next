@@ -44,9 +44,7 @@
       </div>
     </BCol>
   </BRow>
-  <p class="mt-2">
-    Active ids: <strong>{{ activeIds.join(', ') || 'none' }}</strong>
-  </p>
+  <p class="mt-2">Active ids: <strong>{{ activeIds.join(', ') || 'none' }}</strong></p>
 </template>
 
 <script setup lang="ts">

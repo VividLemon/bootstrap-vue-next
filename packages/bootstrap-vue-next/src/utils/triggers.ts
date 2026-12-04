@@ -1,4 +1,4 @@
-import type {ResolvedTriggers, TriggerDelay, Triggers} from '../types/Triggers'
+import type { ResolvedTriggers, TriggerDelay, Triggers } from '../types/Triggers'
 
 /**
  * Resolves a `Triggers` value (one trigger or a list) to one flag per interaction. Order and
@@ -23,5 +23,5 @@ export const resolveTriggers = (value: Readonly<Triggers> | undefined): Resolved
  */
 export const resolveTriggerDelay = (
   delay: TriggerDelay | undefined,
-  direction: 'show' | 'hide'
+  direction: 'show' | 'hide',
 ): number => (typeof delay === 'number' ? delay : (delay?.[direction] ?? 0))

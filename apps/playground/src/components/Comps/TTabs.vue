@@ -80,7 +80,12 @@
             <ChildComp :title="tabs[0]?.title" :content="tabs[0]?.content" />
             <BTab :title="test" @click="log"> test </BTab>
             <BTab v-model:active="activeBool" title="ac" button-id="ac-button"> ac </BTab>
-            <BTab title="test1" lazy-once :title-link-attrs="{class: 'bg-danger'}" class="bg-danger">
+            <BTab
+              title="test1"
+              lazy-once
+              :title-link-attrs="{ class: 'bg-danger' }"
+              class="bg-danger"
+            >
               <template #title> doo</template> doo <LoggerComp>goo</LoggerComp></BTab
             >
           </ParentComp>
@@ -127,12 +132,14 @@
           <BTab v-for="t in tab3" :key="t.title" :title="t.title">{{ t.content }}</BTab>
         </BTabs>
         <BButton
-          @click="tab3.unshift({title: 't' + (tab3.length + 1), content: 't' + (tab3.length + 1)})"
+          @click="
+            tab3.unshift({ title: 't' + (tab3.length + 1), content: 't' + (tab3.length + 1) })
+          "
           >+</BButton
         >
         <BButton @click="tab3.splice(0, 1)">X</BButton> -
         <BButton
-          @click="tab3.push({title: 't' + (tab3.length + 1), content: 't' + (tab3.length + 1)})"
+          @click="tab3.push({ title: 't' + (tab3.length + 1), content: 't' + (tab3.length + 1) })"
           >+</BButton
         >
         {{ tab3Index }} {{ tab3Id }}
@@ -142,8 +149,8 @@
 </template>
 
 <script setup lang="ts">
-import {defineComponent, h, ref} from 'vue'
-import {BTab, BTabs} from 'bootstrap-vue-next/components/BTabs'
+import { defineComponent, h, ref } from 'vue'
+import { BTab, BTabs } from 'bootstrap-vue-next/components/BTabs'
 
 const ChildComp = defineComponent({
   name: 'ChildComp',
@@ -159,11 +166,10 @@ const ChildComp = defineComponent({
     },
   },
   render() {
-    return h(BTab, {title: this.title}, () => this.content)
+    return h(BTab, { title: this.title }, () => this.content)
   },
 })
 
- 
 const ParentComp = defineComponent({
   name: 'ParentComp',
   render() {
@@ -171,17 +177,15 @@ const ParentComp = defineComponent({
   },
 })
 
- 
 const LoggerComp = defineComponent({
   name: 'ParentComp',
   components: {},
   mounted() {
-     
     console.log('logger component mounted')
   },
   render() {
-    return h(BTabs, {class: 'border m-3 p-3'}, () =>
-      this.$slots.default ? this.$slots.default() : null
+    return h(BTabs, { class: 'border m-3 p-3' }, () =>
+      this.$slots.default ? this.$slots.default() : null,
     )
   },
 })
@@ -190,40 +194,41 @@ const tabIndex = ref(1)
 const tabIndex2 = ref(2)
 const activeId = ref('a4')
 const tabs = ref([
-  {uuid: 1, title: '1', content: '1', attrs: {}},
-  {uuid: 2, title: '2', content: '2', attrs: {active: true}},
+  { uuid: 1, title: '1', content: '1', attrs: {} },
+  { uuid: 2, title: '2', content: '2', attrs: { active: true } },
 ])
 const test = ref('test')
 const activeBool = ref(false)
 const tab3Index = ref(0)
 const tab3Id = ref()
 const tab3 = ref([
-  {title: 't1', content: 't1'},
-  {title: 't2', content: 't2'},
-  {title: 't3', content: 't3'},
-  {title: 't4', content: 't4'},
+  { title: 't1', content: 't1' },
+  { title: 't2', content: 't2' },
+  { title: 't3', content: 't3' },
+  { title: 't4', content: 't4' },
 ])
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function log(e: any) {
-   
   console.log('click', e)
 }
 
 setTimeout(() => {
   // console.log('add')
-  tabs.value.push({uuid: 3, title: '3', content: '3', attrs: {}})
-  if(tabs.value[0] === undefined) throw new Error('tabs.value[0] is undefined when it should not be')
+  tabs.value.push({ uuid: 3, title: '3', content: '3', attrs: {} })
+  if (tabs.value[0] === undefined)
+    throw new Error('tabs.value[0] is undefined when it should not be')
   tabs.value[0].title = '11'
   test.value = 'test 2'
 }, 2000)
 setTimeout(() => {
-  if(tabs.value[0] === undefined) throw new Error('tabs.value[0] is undefined when it should not be')
+  if (tabs.value[0] === undefined)
+    throw new Error('tabs.value[0] is undefined when it should not be')
   tabs.value[0].title = '1'
   // console.log('remove')
   tabs.value.splice(1, 1)
 }, 4000)
 setTimeout(() => {
   // console.log('add')
-  tabs.value.push({uuid: 4, title: '4', content: '4', attrs: {active: true}})
+  tabs.value.push({ uuid: 4, title: '4', content: '4', attrs: { active: true } })
 }, 6000)
 </script>

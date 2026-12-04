@@ -1,5 +1,5 @@
-import {provide} from 'vue'
-import {menuLevelInjectionKey, type MenuLevelSubmenu} from '../utils/keys'
+import { provide } from 'vue'
+import { menuLevelInjectionKey, type MenuLevelSubmenu } from '../utils/keys'
 
 /**
  * Provides one level of a menu (the menu itself, or a submenu) to the submenus directly in it.
@@ -35,7 +35,7 @@ export const useMenuLevel = () => {
     })
   }
 
-  provide(menuLevelInjectionKey, {register, unregister, closeOthers})
+  provide(menuLevelInjectionKey, { register, unregister, closeOthers })
 
-  return {closeAll: () => closeOthers(), closeUnrelated}
+  return { closeAll: () => closeOthers(), closeUnrelated }
 }

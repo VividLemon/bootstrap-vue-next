@@ -32,8 +32,8 @@
     "typescript": "^6.0.3",
     "vite": "catalog:",
     "vite-plugin-vue-devtools": "^8.2.1",
-    "vue-tsc": "^3.3.14",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "vue-tsc": "^3.3.14"
   },
   "engines": {
     "node": "^22.18.0 || ^24.11.0 || >=26.0.0"

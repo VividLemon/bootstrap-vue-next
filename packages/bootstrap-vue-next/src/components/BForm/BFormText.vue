@@ -7,10 +7,10 @@
 </template>
 
 <script setup lang="ts">
-import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
-import {computed} from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
-import type {BFormTextProps, BFormTextSlots} from '../../types'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
+import { computed } from 'vue'
+import { useDefaults } from '../../composables/useDefaults'
+import type { BFormTextProps, BFormTextSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BFormTextProps>(), {
   id: undefined,
@@ -20,10 +20,10 @@ const _props = withDefaults(defineProps<BFormTextProps>(), {
   color: undefined,
 })
 const props = useDefaults(_props, 'BFormText')
-const computedColor = computed(() => resolvePartColor(props.color, {fg: '2'}))
+const computedColor = computed(() => resolvePartColor(props.color, { fg: '2' }))
 defineSlots<BFormTextSlots>()
 
-const {classes: colorClasses} = useThemeClasses(computed(() => ({fg: computedColor.value.fg})))
+const { classes: colorClasses } = useThemeClasses(computed(() => ({ fg: computedColor.value.fg })))
 const computedClasses = computed(() => [
   colorClasses.value,
   {

@@ -128,8 +128,8 @@ Install the plugin directly on the component you are testing:
 
 ```typescript
 // MyComponent.spec.ts
-import {mount} from '@vue/test-utils'
-import {createBootstrap} from 'bootstrap-vue-next'
+import { mount } from '@vue/test-utils'
+import { createBootstrap } from 'bootstrap-vue-next'
 import MyComponent from './MyComponent.vue'
 
 test('mounts a component that uses useToast()', () => {
@@ -152,8 +152,8 @@ To avoid repeating the plugin setup in every test, configure it globally in your
 
 ```typescript
 // vitest.setup.ts (or in your test config)
-import {config} from '@vue/test-utils'
-import {createBootstrap} from 'bootstrap-vue-next'
+import { config } from '@vue/test-utils'
+import { createBootstrap } from 'bootstrap-vue-next'
 
 config.global.plugins = [createBootstrap()]
 ```
@@ -166,7 +166,7 @@ Then reference this file in your Vitest configuration:
 
 ```typescript
 // vitest.config.ts
-import {defineConfig} from 'vitest/config'
+import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
@@ -187,7 +187,7 @@ If you want to avoid executing real toast logic entirely, you can also mock the 
 <HighlightCard>
 
 ```typescript
-import {vi} from 'vitest'
+import { vi } from 'vitest'
 
 vi.mock('bootstrap-vue-next', async () => {
   const actual = await vi.importActual('bootstrap-vue-next')

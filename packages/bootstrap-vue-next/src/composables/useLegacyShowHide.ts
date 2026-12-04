@@ -21,11 +21,11 @@ import {
   type TransitionProps,
   watch,
 } from 'vue'
-import {BvTriggerableEvent} from '../utils'
-import {useEventListener, useThrottleFn} from '@vueuse/core'
-import {noop} from '../utils/functions'
-import {useShowHideRegistration} from './useShowHide'
-import {orchestratorItemKey} from '../utils/keys'
+import { BvTriggerableEvent } from '../utils'
+import { useEventListener, useThrottleFn } from '@vueuse/core'
+import { noop } from '../utils/functions'
+import { useShowHideRegistration } from './useShowHide'
+import { orchestratorItemKey } from '../utils/keys'
 
 /** @deprecated legacy show/hide path, delete with `useLegacyShowHide` */
 export const fadeBaseTransitionProps = {
@@ -76,7 +76,7 @@ export const useLegacyShowHide = (
     transitionProps: {},
     showFn: () => {},
     hideFn: () => {},
-  }
+  },
 ) => {
   // Not connected to an orchestrated item's controller (no state machine), but no show/hide
   // component inside it may take its place either
@@ -111,11 +111,11 @@ export const useLegacyShowHide = (
     if (!props.show && initialShow) {
       // show without delay or animation
       const requestSignal = currentRequestSignal()
-      const event = buildTriggerableEvent('show', {cancelable: true, signal: requestSignal})
+      const event = buildTriggerableEvent('show', { cancelable: true, signal: requestSignal })
       emit('show', event)
 
       if (event.defaultPrevented) {
-        emit('show-prevented', buildTriggerableEvent('show-prevented', {signal: requestSignal}))
+        emit('show-prevented', buildTriggerableEvent('show-prevented', { signal: requestSignal }))
         return
       }
       endRequests()
@@ -149,7 +149,7 @@ export const useLegacyShowHide = (
           hide('visible-prop', true)
         }
       })
-    }
+    },
   )
   watch(
     () => props.show,
@@ -159,7 +159,7 @@ export const useLegacyShowHide = (
       } else {
         hide('show-prop', true)
       }
-    }
+    },
   )
   // todo: remove
   useEventListener(
@@ -168,12 +168,12 @@ export const useLegacyShowHide = (
     () => {
       modelValue.value = !modelValue.value
     },
-    {passive: true}
+    { passive: true },
   )
 
   const buildTriggerableEvent = (
     type: string,
-    opts: Readonly<Partial<BvTriggerableEvent>> = {}
+    opts: Readonly<Partial<BvTriggerableEvent>> = {},
   ): BvTriggerableEvent =>
     new BvTriggerableEvent(type, {
       cancelable: false,
@@ -196,7 +196,7 @@ export const useLegacyShowHide = (
    * reverse). It stays 'hide' after the component is hidden, so repeated hides are ignored until
    * the next show
    */
-  let transition: {type: 'show' | 'hide'; controller: AbortController} | undefined
+  let transition: { type: 'show' | 'hide'; controller: AbortController } | undefined
   /**
    * Backs `event.signal` on show and hide request events. Requests share it until the component
    * commits to a show or hide (or unmounts), which aborts it. A prevented request leaves it running,
@@ -212,7 +212,7 @@ export const useLegacyShowHide = (
     endRequests()
     transition?.controller.abort()
     const controller = new AbortController()
-    transition = {type, controller}
+    transition = { type, controller }
     return controller.signal
   }
 
@@ -220,7 +220,7 @@ export const useLegacyShowHide = (
     const frame = requestAnimationFrame(() => {
       if (!signal.aborted) fn()
     })
-    signal.addEventListener('abort', () => cancelAnimationFrame(frame), {once: true})
+    signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true })
   }
 
   const show = (resolveOnHide: boolean = false): Promise<boolean | string> => {
@@ -233,11 +233,11 @@ export const useLegacyShowHide = (
     })
 
     const requestSignal = currentRequestSignal()
-    const event = buildTriggerableEvent('show', {cancelable: true, signal: requestSignal})
+    const event = buildTriggerableEvent('show', { cancelable: true, signal: requestSignal })
     emit('show', event)
 
     if (event.defaultPrevented) {
-      emit('show-prevented', buildTriggerableEvent('show-prevented', {signal: requestSignal}))
+      emit('show-prevented', buildTriggerableEvent('show-prevented', { signal: requestSignal }))
       if (isVisible.value) {
         isVisible.value = false
       }
@@ -272,7 +272,7 @@ export const useLegacyShowHide = (
       }
       showTimeout = setTimeout(
         reveal,
-        typeof props.delay === 'number' ? props.delay : props.delay?.show || 0
+        typeof props.delay === 'number' ? props.delay : props.delay?.show || 0,
       )
       signal.addEventListener(
         'abort',
@@ -280,7 +280,7 @@ export const useLegacyShowHide = (
           clearTimeout(showTimeout)
           showTimeout = undefined
         },
-        {once: true}
+        { once: true },
       )
     })
     return _Promise
@@ -308,7 +308,7 @@ export const useLegacyShowHide = (
     const prevented = (): Promise<string> => {
       emit(
         'hide-prevented',
-        buildTriggerableEvent('hide-prevented', {trigger, signal: requestSignal})
+        buildTriggerableEvent('hide-prevented', { trigger, signal: requestSignal }),
       )
       if (!ownsPromise) return Promise.resolve('hide-prevented')
       // Settle and drop this hide's promise, so the next hide gets its own
@@ -318,7 +318,11 @@ export const useLegacyShowHide = (
       _Resolve = undefined
       return promise
     }
-    const event = buildTriggerableEvent('hide', {cancelable: true, trigger, signal: requestSignal})
+    const event = buildTriggerableEvent('hide', {
+      cancelable: true,
+      trigger,
+      signal: requestSignal,
+    })
     const event2 = buildTriggerableEvent(trigger || 'ignore', {
       cancelable: true,
       trigger,
@@ -374,7 +378,7 @@ export const useLegacyShowHide = (
       const resolve = _Resolve
       _Promise = undefined
       _Resolve = undefined
-      emit('hidden', buildTriggerableEvent('hidden', {trigger, cancelable: false}))
+      emit('hidden', buildTriggerableEvent('hidden', { trigger, cancelable: false }))
       resolve?.(trigger || '')
       return hidePromise
     }
@@ -395,7 +399,7 @@ export const useLegacyShowHide = (
         ? 0
         : typeof props.delay === 'number'
           ? props.delay
-          : props.delay?.hide || 0
+          : props.delay?.hide || 0,
     )
     signal.addEventListener(
       'abort',
@@ -403,7 +407,7 @@ export const useLegacyShowHide = (
         clearTimeout(hideTimeout)
         hideTimeout = undefined
       },
-      {once: true}
+      { once: true },
     )
     return _Promise as Promise<string>
   }
@@ -412,7 +416,7 @@ export const useLegacyShowHide = (
   const throttleShow = useThrottleFn(() => show(), 500, false)
 
   const toggle = (resolveOnHide: boolean = false): Promise<boolean | string> => {
-    const e = buildTriggerableEvent('toggle', {cancelable: true})
+    const e = buildTriggerableEvent('toggle', { cancelable: true })
     emit('toggle', e)
     if (e.defaultPrevented) {
       emit('toggle-prevented', buildTriggerableEvent('toggle-prevented'))
@@ -424,7 +428,7 @@ export const useLegacyShowHide = (
     return show(resolveOnHide)
   }
   const triggerToggle = () => {
-    const e = buildTriggerableEvent('toggle', {cancelable: true})
+    const e = buildTriggerableEvent('toggle', { cancelable: true })
     emit('toggle', e)
     if (e.defaultPrevented) {
       emit('toggle-prevented', buildTriggerableEvent('toggle-prevented'))
@@ -495,7 +499,7 @@ export const useLegacyShowHide = (
       requestAnimationFrame(() => {
         trapActive.value = true
         nextTick(() => {
-          emit('shown', buildTriggerableEvent('shown', {cancelable: false}))
+          emit('shown', buildTriggerableEvent('shown', { cancelable: false }))
         })
       })
       if (!_resolveOnHide) {
@@ -525,7 +529,7 @@ export const useLegacyShowHide = (
 
   const onAfterLeave: TransitionProps['onAfterLeave'] = [
     () => {
-      emit('hidden', buildTriggerableEvent('hidden', {trigger: leaveTrigger, cancelable: false}))
+      emit('hidden', buildTriggerableEvent('hidden', { trigger: leaveTrigger, cancelable: false }))
     },
     ...[options.transitionProps?.onAfterLeave ?? noop].flat(),
     () => {
@@ -551,7 +555,7 @@ export const useLegacyShowHide = (
       localTemporaryHide.value === true ||
       isActive.value === true ||
       props.lazy === false ||
-      (props.lazy === true && lazyLoadCompleted.value === true && props.unmountLazy === false)
+      (props.lazy === true && lazyLoadCompleted.value === true && props.unmountLazy === false),
   )
   const trapActive = ref(false)
   const backdropVisible = ref(false)

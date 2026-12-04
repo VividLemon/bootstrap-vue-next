@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import type {BBreadcrumbDividerSlots} from '../../types'
+import type { BBreadcrumbDividerSlots } from '../../types'
 
 // Bootstrap v6 separates breadcrumb items with explicit divider elements. An empty divider
 // renders the default chevron (`.breadcrumb-divider:empty::before`); slot content replaces it.

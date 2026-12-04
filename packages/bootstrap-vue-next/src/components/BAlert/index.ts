@@ -1,1 +1,1 @@
-export {default as BAlert} from './BAlert.vue'
+export { default as BAlert } from './BAlert.vue'

@@ -1,15 +1,15 @@
-import {afterEach, describe, expect, it} from 'vite-plus/test'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {h} from 'vue'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { h } from 'vue'
 import BFormField from './BFormField.vue'
 import BFormGroup from './BFormGroup.vue'
 import BFormInput from '../BFormInput/BFormInput.vue'
 import BFormRadio from '../BFormRadio/BFormRadio.vue'
 import BFormCheckbox from '../BFormCheckbox/BFormCheckbox.vue'
 import BFormSelect from '../BFormSelect/BFormSelect.vue'
-import type {FormFieldControlProps} from '../../types'
+import type { FormFieldControlProps } from '../../types'
 
-type Scope = {props: FormFieldControlProps; labelId: string}
+type Scope = { props: FormFieldControlProps; labelId: string }
 
 const KNOWN = [
   'form-label',
@@ -29,7 +29,7 @@ enableAutoUnmount(afterEach)
 const mountWithInput = (props: Record<string, unknown> = {}, slots: Record<string, unknown> = {}) =>
   mount(BFormField, {
     props,
-    slots: {default: ({props: control}: Scope) => h(BFormInput, {...control}), ...slots},
+    slots: { default: ({ props: control }: Scope) => h(BFormInput, { ...control }), ...slots },
   })
 
 describe('form-field', () => {
@@ -59,7 +59,7 @@ describe('form-field', () => {
     })
 
     it('forwards attributes to the root', () => {
-      const wrapper = mount(BFormField, {attrs: {'id': 'field', 'class': 'mb-3', 'data-x': '1'}})
+      const wrapper = mount(BFormField, { attrs: { id: 'field', class: 'mb-3', 'data-x': '1' } })
       expect(wrapper.attributes('id')).toBe('field')
       expect(wrapper.attributes('data-x')).toBe('1')
       expect(wrapper.classes()).toEqual(['form-field', 'mb-3'])
@@ -68,7 +68,7 @@ describe('form-field', () => {
 
   describe('label', () => {
     it('renders label.form-label from the label prop', () => {
-      const wrapper = mount(BFormField, {props: {label: 'Name'}})
+      const wrapper = mount(BFormField, { props: { label: 'Name' } })
       const label = wrapper.get('label')
       expect(label.classes()).toEqual(['form-label'])
       expect(label.text()).toBe('Name')
@@ -76,20 +76,20 @@ describe('form-field', () => {
 
     it('renders the label slot over the label prop', () => {
       const wrapper = mount(BFormField, {
-        props: {label: 'Prop'},
-        slots: {label: () => h('strong', 'Slot')},
+        props: { label: 'Prop' },
+        slots: { label: () => h('strong', 'Slot') },
       })
       expect(wrapper.get('label').text()).toBe('Slot')
     })
 
     it('adds visually-hidden with labelVisuallyHidden', () => {
-      const wrapper = mount(BFormField, {props: {label: 'Name', labelVisuallyHidden: true}})
+      const wrapper = mount(BFormField, { props: { label: 'Name', labelVisuallyHidden: true } })
       expect(wrapper.get('label').classes()).toContain('visually-hidden')
     })
 
     it('binds labelAttrs on the label', () => {
       const wrapper = mount(BFormField, {
-        props: {label: 'Name', labelAttrs: {'class': 'fw-bold', 'data-x': '1'}},
+        props: { label: 'Name', labelAttrs: { class: 'fw-bold', 'data-x': '1' } },
       })
       const label = wrapper.get('label')
       expect(label.classes()).toContain('fw-bold')
@@ -100,14 +100,14 @@ describe('form-field', () => {
 
   describe('control linking', () => {
     it('points the label at the control bound with the slot props', () => {
-      const wrapper = mountWithInput({label: 'Name'})
+      const wrapper = mountWithInput({ label: 'Name' })
       const id = wrapper.get('input').attributes('id')
       expect(id).toBeTruthy()
       expect(wrapper.get('label').attributes('for')).toBe(id)
     })
 
     it('uses labelFor as the control id', () => {
-      const wrapper = mountWithInput({label: 'Name', labelFor: 'name-input'})
+      const wrapper = mountWithInput({ label: 'Name', labelFor: 'name-input' })
       expect(wrapper.get('input').attributes('id')).toBe('name-input')
       expect(wrapper.get('label').attributes('for')).toBe('name-input')
     })
@@ -115,7 +115,7 @@ describe('form-field', () => {
     it('passes labelId next to props, matching the label id', () => {
       let scope: Scope | undefined
       const wrapper = mount(BFormField, {
-        props: {label: 'Name'},
+        props: { label: 'Name' },
         slots: {
           default: (s: Scope) => {
             scope = s
@@ -134,32 +134,32 @@ describe('form-field', () => {
     })
 
     it('names the description', () => {
-      const wrapper = mountWithInput({description: 'Help'})
+      const wrapper = mountWithInput({ description: 'Help' })
       expect(wrapper.get('input').attributes('aria-describedby')).toBe(
-        wrapper.get('.form-text').attributes('id')
+        wrapper.get('.form-text').attributes('id'),
       )
     })
 
     it('adds the invalid feedback only when state is false', async () => {
-      const wrapper = mountWithInput({description: 'Help', invalidFeedback: 'Required'})
+      const wrapper = mountWithInput({ description: 'Help', invalidFeedback: 'Required' })
       const feedbackId = wrapper.get('.invalid-feedback').attributes('id')!
       expect(wrapper.get('input').attributes('aria-describedby')).not.toContain(feedbackId)
-      await wrapper.setProps({state: false})
+      await wrapper.setProps({ state: false })
       expect(wrapper.get('input').attributes('aria-describedby')).toContain(feedbackId)
     })
 
     it('adds the valid feedback only when state is true', async () => {
-      const wrapper = mountWithInput({validFeedback: 'Looks good'})
+      const wrapper = mountWithInput({ validFeedback: 'Looks good' })
       const feedbackId = wrapper.get('.valid-feedback').attributes('id')!
       expect(wrapper.get('input').attributes('aria-describedby')).toBeUndefined()
-      await wrapper.setProps({state: true})
+      await wrapper.setProps({ state: true })
       expect(wrapper.get('input').attributes('aria-describedby')).toBe(feedbackId)
     })
 
     it('follows a description slot', () => {
-      const wrapper = mountWithInput({}, {description: () => 'Slot help'})
+      const wrapper = mountWithInput({}, { description: () => 'Slot help' })
       expect(wrapper.get('input').attributes('aria-describedby')).toBe(
-        wrapper.get('.form-text').attributes('id')
+        wrapper.get('.form-text').attributes('id'),
       )
     })
   })
@@ -167,7 +167,7 @@ describe('form-field', () => {
   describe('feedback and description', () => {
     it('renders the feedback and description props', () => {
       const wrapper = mount(BFormField, {
-        props: {invalidFeedback: 'Bad', validFeedback: 'Good', description: 'Help'},
+        props: { invalidFeedback: 'Bad', validFeedback: 'Good', description: 'Help' },
       })
       expect(wrapper.get('.invalid-feedback').text()).toBe('Bad')
       expect(wrapper.get('.valid-feedback').text()).toBe('Good')
@@ -176,11 +176,11 @@ describe('form-field', () => {
 
     it('renders the feedback and description slots over the props', () => {
       const wrapper = mount(BFormField, {
-        props: {invalidFeedback: 'Bad', validFeedback: 'Good', description: 'Help'},
+        props: { invalidFeedback: 'Bad', validFeedback: 'Good', description: 'Help' },
         slots: {
           'invalid-feedback': () => 'Bad slot',
           'valid-feedback': () => 'Good slot',
-          'description': () => 'Help slot',
+          description: () => 'Help slot',
         },
       })
       expect(wrapper.get('.invalid-feedback').text()).toBe('Bad slot')
@@ -190,28 +190,28 @@ describe('form-field', () => {
 
     it('shows the feedback that matches state', () => {
       const wrapper = mount(BFormField, {
-        props: {invalidFeedback: 'Bad', validFeedback: 'Good', state: false},
+        props: { invalidFeedback: 'Bad', validFeedback: 'Good', state: false },
       })
       expect(wrapper.get('.invalid-feedback').classes()).toContain('d-block')
       expect(wrapper.get('.valid-feedback').classes()).not.toContain('d-block')
     })
 
     it('renders tooltip feedback with tooltip', () => {
-      const wrapper = mount(BFormField, {props: {invalidFeedback: 'Bad', tooltip: true}})
+      const wrapper = mount(BFormField, { props: { invalidFeedback: 'Bad', tooltip: true } })
       expect(wrapper.get('.invalid-tooltip').classes()).toContain('tooltip')
     })
 
     it('sets aria-live on the feedback from feedbackAriaLive', async () => {
-      const wrapper = mount(BFormField, {props: {invalidFeedback: 'Bad'}})
+      const wrapper = mount(BFormField, { props: { invalidFeedback: 'Bad' } })
       expect(wrapper.get('.invalid-feedback').attributes('aria-live')).toBe('assertive')
-      await wrapper.setProps({feedbackAriaLive: 'polite'})
+      await wrapper.setProps({ feedbackAriaLive: 'polite' })
       expect(wrapper.get('.invalid-feedback').attributes('aria-live')).toBe('polite')
     })
   })
 
   describe('controls keep their own state', () => {
     it('does not pass state or disabled to the control', () => {
-      const wrapper = mountWithInput({state: false})
+      const wrapper = mountWithInput({ state: false })
       const input = wrapper.get('input')
       expect(input.classes()).not.toContain('is-invalid')
       expect(input.attributes('disabled')).toBeUndefined()
@@ -230,20 +230,20 @@ describe('form-group', () => {
   })
 
   it('renders its label in a legend.form-label', () => {
-    const wrapper = mount(BFormGroup, {props: {label: 'Shipping method'}})
+    const wrapper = mount(BFormGroup, { props: { label: 'Shipping method' } })
     const legend = wrapper.get('legend')
     expect(legend.classes()).toEqual(['form-label'])
     expect(legend.text()).toBe('Shipping method')
   })
 
   it('is described by its description', () => {
-    const wrapper = mount(BFormGroup, {props: {description: 'Choose a speed'}})
+    const wrapper = mount(BFormGroup, { props: { description: 'Choose a speed' } })
     expect(wrapper.attributes('aria-describedby')).toBe(wrapper.get('.form-text').attributes('id'))
   })
 
   it('renders the label and description slots', () => {
     const wrapper = mount(BFormGroup, {
-      slots: {label: () => 'Slot label', description: () => 'Slot help'},
+      slots: { label: () => 'Slot label', description: () => 'Slot help' },
     })
     expect(wrapper.get('legend').text()).toBe('Slot label')
     expect(wrapper.get('.form-text').text()).toBe('Slot help')
@@ -251,11 +251,15 @@ describe('form-group', () => {
 
   it('holds form-field children between the legend and the description', () => {
     const wrapper = mount(BFormGroup, {
-      props: {label: 'Address', description: 'Where we ship to'},
+      props: { label: 'Address', description: 'Where we ship to' },
       slots: {
         default: () =>
           ['Street', 'City'].map((label) =>
-            h(BFormField, {label}, {default: ({props}: Scope) => h(BFormInput, {...props})})
+            h(
+              BFormField,
+              { label },
+              { default: ({ props }: Scope) => h(BFormInput, { ...props }) },
+            ),
           ),
       },
     })
@@ -271,13 +275,13 @@ describe('form-group', () => {
   describe('disabled', () => {
     const mountDisabledGroup = (disabled: boolean) =>
       mount(BFormGroup, {
-        props: {disabled},
+        props: { disabled },
         slots: {
           default: () => [
-            h(BFormField, null, {default: ({props}: Scope) => h(BFormInput, {...props})}),
-            h(BFormCheckbox, {value: 'a'}, () => 'A'),
-            h(BFormSelect, {options: ['x']}),
-            h(BFormGroup, null, () => h(BFormRadio, {value: 'b'}, () => 'B')),
+            h(BFormField, null, { default: ({ props }: Scope) => h(BFormInput, { ...props }) }),
+            h(BFormCheckbox, { value: 'a' }, () => 'A'),
+            h(BFormSelect, { options: ['x'] }),
+            h(BFormGroup, null, () => h(BFormRadio, { value: 'b' }, () => 'B')),
           ],
         },
       })
@@ -291,7 +295,7 @@ describe('form-group', () => {
         'select',
         'input[type="radio"]',
       ]) {
-        expect({selector, disabled: wrapper.get(selector).attributes('disabled')}).toEqual({
+        expect({ selector, disabled: wrapper.get(selector).attributes('disabled') }).toEqual({
           selector,
           disabled: '',
         })
@@ -307,7 +311,7 @@ describe('form-group', () => {
         'select',
         'input[type="radio"]',
       ]) {
-        expect({selector, disabled: wrapper.get(selector).attributes('disabled')}).toEqual({
+        expect({ selector, disabled: wrapper.get(selector).attributes('disabled') }).toEqual({
           selector,
           disabled: undefined,
         })
@@ -316,7 +320,7 @@ describe('form-group', () => {
 
     it('follows the prop', async () => {
       const wrapper = mountDisabledGroup(false)
-      await wrapper.setProps({disabled: true})
+      await wrapper.setProps({ disabled: true })
       expect(wrapper.get('input.form-control').attributes('disabled')).toBe('')
     })
   })

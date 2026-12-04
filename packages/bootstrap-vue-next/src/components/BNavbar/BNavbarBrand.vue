@@ -6,10 +6,10 @@
 
 <script setup lang="ts">
 import BLink from '../BLink/BLink.vue'
-import {useBLinkHelper} from '../../composables/useBLinkHelper'
-import {useDefaults} from '../../composables/useDefaults'
-import {computed} from 'vue'
-import type {BNavbarBrandProps, BNavbarBrandSlots} from '../../types'
+import { useBLinkHelper } from '../../composables/useBLinkHelper'
+import { useDefaults } from '../../composables/useDefaults'
+import { computed } from 'vue'
+import type { BNavbarBrandProps, BNavbarBrandSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BNavbarBrandProps>(), {
   tag: 'div',
@@ -34,7 +34,7 @@ const _props = withDefaults(defineProps<BNavbarBrandProps>(), {
 const props = useDefaults(_props, 'BNavbarBrand')
 defineSlots<BNavbarBrandSlots>()
 
-const {computedLink, computedLinkProps} = useBLinkHelper(props)
+const { computedLink, computedLinkProps } = useBLinkHelper(props)
 
 const computedTag = computed(() => (computedLink.value ? BLink : props.tag))
 </script>

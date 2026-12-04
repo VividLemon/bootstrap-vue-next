@@ -90,7 +90,7 @@ Hiding a toast does not remove it from the orchestrator store, see
 Created toast instances persist until you explicitly dispose them. Hiding a toast does not remove it from the orchestrator store.
 
 ```js
-const toast = create({title: 'Saved!'})
+const toast = create({ title: 'Saved!' })
 try {
   await toast.show()
 } finally {
@@ -101,7 +101,7 @@ try {
 You can also use the TypeScript `await using` syntax for automatic disposal when the scope exits.
 
 ```js
-await using toast = create({title: 'Saved!'})
+await using toast = create({ title: 'Saved!' })
 await toast.show()
 ```
 

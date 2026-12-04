@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BFormText from './BFormText.vue'
 
 describe('form-text', () => {
@@ -12,32 +12,32 @@ describe('form-text', () => {
 
   it('tag is prop tag', () => {
     const wrapper = mount(BFormText, {
-      props: {tag: 'div'},
+      props: { tag: 'div' },
     })
     expect(wrapper.element.tagName).toBe('DIV')
   })
 
   it('has class form-text when not prop inline', async () => {
     const wrapper = mount(BFormText, {
-      props: {inline: false},
+      props: { inline: false },
     })
     expect(wrapper.classes()).toContain('form-text')
-    await wrapper.setProps({inline: true})
+    await wrapper.setProps({ inline: true })
     expect(wrapper.classes()).not.toContain('form-text')
   })
 
   it('has class fg-{type} when prop fg', async () => {
     const wrapper = mount(BFormText, {
-      props: {color: {fg: 'danger'}},
+      props: { color: { fg: 'danger' } },
     })
     expect(wrapper.classes()).toContain('fg-danger')
-    await wrapper.setProps({color: {fg: undefined}})
+    await wrapper.setProps({ color: { fg: undefined } })
     expect(wrapper.classes()).toContain('fg-2')
   })
 
   it('has no fg class when prop fg is null', () => {
     const wrapper = mount(BFormText, {
-      props: {color: {fg: null}},
+      props: { color: { fg: null } },
     })
     const fgClasses = wrapper.classes().filter((c) => c.startsWith('fg-'))
     expect(fgClasses).toHaveLength(0)
@@ -45,31 +45,31 @@ describe('form-text', () => {
 
   it('has attr id when prop id', async () => {
     const wrapper = mount(BFormText, {
-      props: {id: 'foobar'},
+      props: { id: 'foobar' },
     })
     expect(wrapper.attributes('id')).toBe('foobar')
-    await wrapper.setProps({id: undefined})
+    await wrapper.setProps({ id: undefined })
     expect(wrapper.attributes('id')).toBeUndefined()
   })
 
   it('renders default slot', () => {
     const wrapper = mount(BFormText, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders prop text', () => {
     const wrapper = mount(BFormText, {
-      props: {text: 'foobar'},
+      props: { text: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders default slot over prop text', () => {
     const wrapper = mount(BFormText, {
-      slots: {default: 'slots'},
-      props: {text: 'props'},
+      slots: { default: 'slots' },
+      props: { text: 'props' },
     })
     expect(wrapper.text()).toBe('slots')
   })

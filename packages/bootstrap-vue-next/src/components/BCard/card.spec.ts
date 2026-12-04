@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BCard from './BCard.vue'
 import BCardImg from './BCardImg.vue'
 import BCardHeader from './BCardHeader.vue'
@@ -16,7 +16,7 @@ describe('card', () => {
 
   it('tag is prop tag', () => {
     const wrapper = mount(BCard, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     expect(wrapper.element.tagName).toBe('SPAN')
   })
@@ -28,37 +28,37 @@ describe('card', () => {
 
   it('has class text-{type} when prop align', async () => {
     const wrapper = mount(BCard, {
-      props: {align: 'start'},
+      props: { align: 'start' },
     })
     expect(wrapper.classes()).toContain('text-start')
-    await wrapper.setProps({align: undefined})
+    await wrapper.setProps({ align: undefined })
     expect(wrapper.classes()).not.toContain('text-start')
   })
 
   it('has class fg-{type} when prop fg', async () => {
     const wrapper = mount(BCard, {
-      props: {color: {fg: 'primary'}},
+      props: { color: { fg: 'primary' } },
     })
     expect(wrapper.classes()).toContain('fg-primary')
-    await wrapper.setProps({color: {fg: undefined}})
+    await wrapper.setProps({ color: { fg: undefined } })
     expect(wrapper.classes()).not.toContain('fg-primary')
   })
 
   it('has class bg-{type} when prop bg', async () => {
     const wrapper = mount(BCard, {
-      props: {color: {bg: 'primary'}},
+      props: { color: { bg: 'primary' } },
     })
     expect(wrapper.classes()).toContain('bg-primary')
-    await wrapper.setProps({color: {bg: undefined}})
+    await wrapper.setProps({ color: { bg: undefined } })
     expect(wrapper.classes()).not.toContain('bg-primary')
   })
 
   it('has class border-{type} when prop border', async () => {
     const wrapper = mount(BCard, {
-      props: {color: {border: 'primary'}},
+      props: { color: { border: 'primary' } },
     })
     expect(wrapper.classes()).toContain('border-primary')
-    await wrapper.setProps({color: {border: undefined}})
+    await wrapper.setProps({ color: { border: undefined } })
     expect(wrapper.classes()).not.toContain('border-primary')
   })
 
@@ -66,27 +66,27 @@ describe('card', () => {
     'has class card-row and card-img-%s when imgPlacement',
     (placement) => {
       const wrapper = mount(BCard, {
-        props: {imgPlacement: placement, imgSrc: '/a.png'},
+        props: { imgPlacement: placement, imgSrc: '/a.png' },
       })
       expect(wrapper.classes()).toContain('card-row')
       expect(wrapper.find('img').classes()).toContain(`card-img-${placement}`)
       expect(wrapper.classes()).not.toContain('flex-row')
       expect(wrapper.classes()).not.toContain('flex-row-reverse')
-    }
+    },
   )
 
   it.each(['top', 'bottom', 'overlay'] as const)(
     'does not have card-row when imgPlacement %s',
     (placement) => {
-      const wrapper = mount(BCard, {props: {imgPlacement: placement, imgSrc: '/a.png'}})
+      const wrapper = mount(BCard, { props: { imgPlacement: placement, imgSrc: '/a.png' } })
       expect(wrapper.classes()).not.toContain('card-row')
-    }
+    },
   )
 
   it('renders image, header, body and footer in order within the card', () => {
     const wrapper = mount(BCard, {
-      props: {imgSrc: '/a.png', header: 'H', title: 'T', footer: 'F'},
-      slots: {default: 'Body'},
+      props: { imgSrc: '/a.png', header: 'H', title: 'T', footer: 'F' },
+      slots: { default: 'Body' },
     })
     const children = Array.from(wrapper.element.children).map((e) => e.className)
     expect(children[0]).toContain('card-img-top')
@@ -96,29 +96,29 @@ describe('card', () => {
   })
 
   it('renders overlay image with card-img and card-img-overlay body', () => {
-    const wrapper = mount(BCard, {props: {imgPlacement: 'overlay', imgSrc: '/a.png'}})
+    const wrapper = mount(BCard, { props: { imgPlacement: 'overlay', imgSrc: '/a.png' } })
     expect(wrapper.find('img').classes()).toContain('card-img')
     expect(wrapper.find('.card-img-overlay').exists()).toBe(true)
   })
 
   it('renders img slot', () => {
     const wrapper = mount(BCard, {
-      slots: {img: 'foobar'},
+      slots: { img: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders img in correct order when not prop imgBottom', () => {
     const wrapper = mount(BCard, {
-      props: {header: 'header', bodyText: 'bodyText', footer: 'footer', imgBottom: false},
-      slots: {img: 'img'},
+      props: { header: 'header', bodyText: 'bodyText', footer: 'footer', imgBottom: false },
+      slots: { img: 'img' },
     })
     expect(wrapper.text()).toBe('imgheaderbodyTextfooter')
   })
 
   it('does not render b-card-img when slot img', () => {
     const wrapper = mount(BCard, {
-      slots: {img: 'img'},
+      slots: { img: 'img' },
     })
     const $cardimg = wrapper.findComponent(BCardImg)
     expect($cardimg.exists()).toBe(false)
@@ -126,8 +126,8 @@ describe('card', () => {
 
   it('renders img in correct order when prop imgBottom', () => {
     const wrapper = mount(BCard, {
-      props: {header: 'header', bodyText: 'bodyText', footer: 'footer', imgPlacement: 'bottom'},
-      slots: {img: 'img'},
+      props: { header: 'header', bodyText: 'bodyText', footer: 'footer', imgPlacement: 'bottom' },
+      slots: { img: 'img' },
     })
     expect(wrapper.text()).toBe('headerbodyTextfooterimg')
   })
@@ -140,7 +140,7 @@ describe('card', () => {
 
   it('has child BCardImg when prop imgSrc', () => {
     const wrapper = mount(BCard, {
-      props: {imgSrc: '/abc'},
+      props: { imgSrc: '/abc' },
     })
     const $img = wrapper.findComponent(BCardImg)
     expect($img.exists()).toBe(true)
@@ -148,7 +148,7 @@ describe('card', () => {
 
   it('child BCardImg has its prop src as imgSrc', () => {
     const wrapper = mount(BCard, {
-      props: {imgSrc: '/abc'},
+      props: { imgSrc: '/abc' },
     })
     const $img = wrapper.getComponent(BCardImg)
     expect($img.props('src')).toBe('/abc')
@@ -156,7 +156,7 @@ describe('card', () => {
 
   it('child BCardImg has its prop width as imgWidth string', () => {
     const wrapper = mount(BCard, {
-      props: {imgSrc: '/abc', imgWidth: '100'},
+      props: { imgSrc: '/abc', imgWidth: '100' },
     })
     const $img = wrapper.getComponent(BCardImg)
     expect($img.props('width')).toBe('100')
@@ -164,7 +164,7 @@ describe('card', () => {
 
   it('child BCardImg has its prop height as imgHeight', () => {
     const wrapper = mount(BCard, {
-      props: {imgSrc: '/abc', imgHeight: 100},
+      props: { imgSrc: '/abc', imgHeight: 100 },
     })
     const $img = wrapper.getComponent(BCardImg)
     expect($img.props('height')).toBe(100)
@@ -172,7 +172,7 @@ describe('card', () => {
 
   it('child BCardImg has its prop height as imgHeight string', () => {
     const wrapper = mount(BCard, {
-      props: {imgSrc: '/abc', imgHeight: '100'},
+      props: { imgSrc: '/abc', imgHeight: '100' },
     })
     const $img = wrapper.getComponent(BCardImg)
     expect($img.props('height')).toBe('100')
@@ -186,7 +186,7 @@ describe('card', () => {
 
   it('has child BCardHeader when prop header', () => {
     const wrapper = mount(BCard, {
-      props: {header: 'foobar'},
+      props: { header: 'foobar' },
     })
     const $header = wrapper.findComponent(BCardHeader)
     expect($header.exists()).toBe(true)
@@ -194,7 +194,7 @@ describe('card', () => {
 
   it('has child BCardHeader when slot header', () => {
     const wrapper = mount(BCard, {
-      slots: {header: 'foobar'},
+      slots: { header: 'foobar' },
     })
     const $header = wrapper.findComponent(BCardHeader)
     expect($header.exists()).toBe(true)
@@ -202,7 +202,7 @@ describe('card', () => {
 
   it('child BCardHeader merges headerAttrs', () => {
     const wrapper = mount(BCard, {
-      props: {header: 'foobar', headerAttrs: {'class': ['foobar'], 'data-x': '1'}},
+      props: { header: 'foobar', headerAttrs: { class: ['foobar'], 'data-x': '1' } },
     })
     const $header = wrapper.getComponent(BCardHeader)
     expect($header.classes()).toEqual(expect.arrayContaining(['card-header', 'foobar']))
@@ -211,7 +211,7 @@ describe('card', () => {
 
   it('child BCardHeader has internal prop bg as prop headerColor.bg', () => {
     const wrapper = mount(BCard, {
-      props: {header: 'foobar', headerColor: {bg: 'danger'}},
+      props: { header: 'foobar', headerColor: { bg: 'danger' } },
     })
     const $header = wrapper.getComponent(BCardHeader)
     expect($header.props('color')?.bg).toBe('danger')
@@ -219,7 +219,7 @@ describe('card', () => {
 
   it('child BCardHeader has internal prop border as prop headerColor.border', () => {
     const wrapper = mount(BCard, {
-      props: {header: 'foobar', headerColor: {border: 'danger'}},
+      props: { header: 'foobar', headerColor: { border: 'danger' } },
     })
     const $header = wrapper.getComponent(BCardHeader)
     expect($header.props('color')?.border).toBe('danger')
@@ -227,7 +227,7 @@ describe('card', () => {
 
   it('child BCardHeader has internal prop tag as prop headerTag', () => {
     const wrapper = mount(BCard, {
-      props: {header: 'foobar', headerTag: 'span'},
+      props: { header: 'foobar', headerTag: 'span' },
     })
     const $header = wrapper.getComponent(BCardHeader)
     expect($header.props('tag')).toBe('span')
@@ -235,7 +235,7 @@ describe('card', () => {
 
   it('child BCardHeader has internal prop fg as prop headerColor.fg', () => {
     const wrapper = mount(BCard, {
-      props: {header: 'foobar', headerColor: {fg: 'danger'}},
+      props: { header: 'foobar', headerColor: { fg: 'danger' } },
     })
     const $header = wrapper.getComponent(BCardHeader)
     expect($header.props('color')?.fg).toBe('danger')
@@ -243,7 +243,7 @@ describe('card', () => {
 
   it('child BCardHeader text is prop header', () => {
     const wrapper = mount(BCard, {
-      props: {header: 'foobar'},
+      props: { header: 'foobar' },
     })
     const $header = wrapper.getComponent(BCardHeader)
     expect($header.text()).toBe('foobar')
@@ -251,7 +251,7 @@ describe('card', () => {
 
   it('child BCardHeader text is slot header', () => {
     const wrapper = mount(BCard, {
-      slots: {header: 'foobar'},
+      slots: { header: 'foobar' },
     })
     const $header = wrapper.getComponent(BCardHeader)
     expect($header.text()).toBe('foobar')
@@ -259,8 +259,8 @@ describe('card', () => {
 
   it('child BCardHeader text prefers slot header over prop header', () => {
     const wrapper = mount(BCard, {
-      slots: {header: 'slots'},
-      props: {header: 'props'},
+      slots: { header: 'slots' },
+      props: { header: 'props' },
     })
     const $header = wrapper.getComponent(BCardHeader)
     expect($header.text()).toBe('slots')
@@ -274,7 +274,7 @@ describe('card', () => {
 
   it('does not have child BCardBody when prop noBdoy', () => {
     const wrapper = mount(BCard, {
-      props: {noBody: true},
+      props: { noBody: true },
     })
     const $body = wrapper.findComponent(BCardBody)
     expect($body.exists()).toBe(false)
@@ -282,7 +282,7 @@ describe('card', () => {
 
   it('child BCardBody text is prop bodyText', () => {
     const wrapper = mount(BCard, {
-      props: {bodyText: 'foobar'},
+      props: { bodyText: 'foobar' },
     })
     const $body = wrapper.getComponent(BCardBody)
     expect($body.text()).toBe('foobar')
@@ -290,7 +290,7 @@ describe('card', () => {
 
   it('child BCardBody text is slot default', () => {
     const wrapper = mount(BCard, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     const $body = wrapper.getComponent(BCardBody)
     expect($body.text()).toBe('foobar')
@@ -298,8 +298,8 @@ describe('card', () => {
 
   it('child BCardBody text prefers slot default over prop bodyText', () => {
     const wrapper = mount(BCard, {
-      slots: {default: 'slots'},
-      props: {bodyText: 'props'},
+      slots: { default: 'slots' },
+      props: { bodyText: 'props' },
     })
     const $body = wrapper.getComponent(BCardBody)
     expect($body.text()).toBe('slots')
@@ -307,30 +307,30 @@ describe('card', () => {
 
   it('renders default slot when prop noBody', () => {
     const wrapper = mount(BCard, {
-      props: {noBody: true},
-      slots: {default: 'foobar'},
+      props: { noBody: true },
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders prop bodyText when prop noBody', () => {
     const wrapper = mount(BCard, {
-      props: {noBody: true, bodyText: 'foobar'},
+      props: { noBody: true, bodyText: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders default slot over prop bodyText when prop noBody', () => {
     const wrapper = mount(BCard, {
-      props: {noBody: true, bodyText: 'props'},
-      slots: {default: 'slots'},
+      props: { noBody: true, bodyText: 'props' },
+      slots: { default: 'slots' },
     })
     expect(wrapper.text()).toBe('slots')
   })
 
   it('child BCardBody merges bodyAttrs', () => {
     const wrapper = mount(BCard, {
-      props: {bodyAttrs: {'class': ['foobar'], 'data-x': '1'}},
+      props: { bodyAttrs: { class: ['foobar'], 'data-x': '1' } },
     })
     const $body = wrapper.getComponent(BCardBody)
     expect($body.classes()).toEqual(expect.arrayContaining(['card-body', 'foobar']))
@@ -339,7 +339,7 @@ describe('card', () => {
 
   it('child BCardBody has internal prop bg as prop bodyColor.bg', () => {
     const wrapper = mount(BCard, {
-      props: {bodyColor: {bg: 'danger'}},
+      props: { bodyColor: { bg: 'danger' } },
     })
     const $body = wrapper.getComponent(BCardBody)
     expect($body.props('color')?.bg).toBe('danger')
@@ -347,7 +347,7 @@ describe('card', () => {
 
   it('child BCardBody has internal prop border as prop bodyColor.border', () => {
     const wrapper = mount(BCard, {
-      props: {bodyColor: {border: 'danger'}},
+      props: { bodyColor: { border: 'danger' } },
     })
     const $body = wrapper.getComponent(BCardBody)
     expect($body.props('color')?.border).toBe('danger')
@@ -355,7 +355,7 @@ describe('card', () => {
 
   it('child BCardHeader has internal prop bodyTag as prop bodyTag', () => {
     const wrapper = mount(BCard, {
-      props: {bodyTag: 'span'},
+      props: { bodyTag: 'span' },
     })
     const $body = wrapper.getComponent(BCardBody)
     expect($body.props('tag')).toBe('span')
@@ -363,7 +363,7 @@ describe('card', () => {
 
   it('child BCardBody has internal prop fg as prop bodyColor.fg', () => {
     const wrapper = mount(BCard, {
-      props: {bodyColor: {fg: 'danger'}},
+      props: { bodyColor: { fg: 'danger' } },
     })
     const $body = wrapper.getComponent(BCardBody)
     expect($body.props('color')?.fg).toBe('danger')
@@ -371,7 +371,7 @@ describe('card', () => {
 
   it('child BCardHeader has internal prop subtitle as prop subtitle', () => {
     const wrapper = mount(BCard, {
-      props: {subtitle: 'foobar'},
+      props: { subtitle: 'foobar' },
     })
     const $body = wrapper.getComponent(BCardBody)
     expect($body.props('subtitle')).toBe('foobar')
@@ -379,7 +379,7 @@ describe('card', () => {
 
   it('child BCardHeader has internal prop subtitleTag as prop subtitleTag', () => {
     const wrapper = mount(BCard, {
-      props: {subtitleTag: 'span'},
+      props: { subtitleTag: 'span' },
     })
     const $body = wrapper.getComponent(BCardBody)
     expect($body.props('subtitleTag')).toBe('span')
@@ -387,15 +387,15 @@ describe('card', () => {
 
   it('child BCardBody has internal prop subtitleColor as prop subtitleColor', () => {
     const wrapper = mount(BCard, {
-      props: {subtitleColor: {fg: 'danger'}},
+      props: { subtitleColor: { fg: 'danger' } },
     })
     const $body = wrapper.getComponent(BCardBody)
-    expect($body.props('subtitleColor')).toStrictEqual({fg: 'danger'})
+    expect($body.props('subtitleColor')).toStrictEqual({ fg: 'danger' })
   })
 
   it('child BCardHeader has internal prop title as prop title', () => {
     const wrapper = mount(BCard, {
-      props: {title: 'foobar'},
+      props: { title: 'foobar' },
     })
     const $body = wrapper.getComponent(BCardBody)
     expect($body.props('title')).toBe('foobar')
@@ -403,7 +403,7 @@ describe('card', () => {
 
   it('child BCardHeader has internal prop titleTag as prop titleTag', () => {
     const wrapper = mount(BCard, {
-      props: {titleTag: 'span'},
+      props: { titleTag: 'span' },
     })
     const $body = wrapper.getComponent(BCardBody)
     expect($body.props('titleTag')).toBe('span')
@@ -417,7 +417,7 @@ describe('card', () => {
 
   it('has child BCardFooter when prop footer', () => {
     const wrapper = mount(BCard, {
-      props: {footer: 'foobar'},
+      props: { footer: 'foobar' },
     })
     const $footer = wrapper.findComponent(BCardFooter)
     expect($footer.exists()).toBe(true)
@@ -425,7 +425,7 @@ describe('card', () => {
 
   it('has child BCardFooter when slot footer', () => {
     const wrapper = mount(BCard, {
-      slots: {footer: 'foobar'},
+      slots: { footer: 'foobar' },
     })
     const $footer = wrapper.findComponent(BCardFooter)
     expect($footer.exists()).toBe(true)
@@ -433,7 +433,7 @@ describe('card', () => {
 
   it('child BCardFooter merges footerAttrs', () => {
     const wrapper = mount(BCard, {
-      props: {footer: 'foobar', footerAttrs: {'class': ['foobar'], 'data-x': '1'}},
+      props: { footer: 'foobar', footerAttrs: { class: ['foobar'], 'data-x': '1' } },
     })
     const $footer = wrapper.getComponent(BCardFooter)
     expect($footer.classes()).toEqual(expect.arrayContaining(['card-footer', 'foobar']))
@@ -442,7 +442,7 @@ describe('card', () => {
 
   it('child BCardFooter has internal prop bg as prop footerColor.bg', () => {
     const wrapper = mount(BCard, {
-      props: {footer: 'foobar', footerColor: {bg: 'danger'}},
+      props: { footer: 'foobar', footerColor: { bg: 'danger' } },
     })
     const $footer = wrapper.getComponent(BCardFooter)
     expect($footer.props('color')?.bg).toBe('danger')
@@ -450,7 +450,7 @@ describe('card', () => {
 
   it('child BCardFooter has internal prop border as prop footerColor.border', () => {
     const wrapper = mount(BCard, {
-      props: {footer: 'foobar', footerColor: {border: 'danger'}},
+      props: { footer: 'foobar', footerColor: { border: 'danger' } },
     })
     const $footer = wrapper.getComponent(BCardFooter)
     expect($footer.props('color')?.border).toBe('danger')
@@ -458,7 +458,7 @@ describe('card', () => {
 
   it('child BCardFooter has internal prop tag as prop footerTag', () => {
     const wrapper = mount(BCard, {
-      props: {footer: 'foobar', footerTag: 'span'},
+      props: { footer: 'foobar', footerTag: 'span' },
     })
     const $footer = wrapper.getComponent(BCardFooter)
     expect($footer.props('tag')).toBe('span')
@@ -466,7 +466,7 @@ describe('card', () => {
 
   it('child BCardFooter has internal prop fg as prop footerColor.fg', () => {
     const wrapper = mount(BCard, {
-      props: {footer: 'foobar', footerColor: {fg: 'danger'}},
+      props: { footer: 'foobar', footerColor: { fg: 'danger' } },
     })
     const $footer = wrapper.getComponent(BCardFooter)
     expect($footer.props('color')?.fg).toBe('danger')
@@ -474,7 +474,7 @@ describe('card', () => {
 
   it('child BCardFooter has renders text as slot footer', () => {
     const wrapper = mount(BCard, {
-      slots: {footer: 'foobar'},
+      slots: { footer: 'foobar' },
     })
     const $footer = wrapper.getComponent(BCardFooter)
     expect($footer.text()).toBe('foobar')
@@ -482,7 +482,7 @@ describe('card', () => {
 
   it('child BCardFooter has renders text as prop footer', () => {
     const wrapper = mount(BCard, {
-      props: {footer: 'foobar'},
+      props: { footer: 'foobar' },
     })
     const $footer = wrapper.getComponent(BCardFooter)
     expect($footer.text()).toBe('foobar')
@@ -490,8 +490,8 @@ describe('card', () => {
 
   it('child BCardFooter prefers to render slot footer over prop footer', () => {
     const wrapper = mount(BCard, {
-      slots: {footer: 'slots'},
-      props: {footer: 'props'},
+      slots: { footer: 'slots' },
+      props: { footer: 'props' },
     })
     const $footer = wrapper.getComponent(BCardFooter)
     expect($footer.text()).toBe('slots')
@@ -499,14 +499,14 @@ describe('card', () => {
 
   it('renders in correct order', () => {
     const wrapper = mount(BCard, {
-      props: {header: 'header', bodyText: 'bodyText', footer: 'footer'},
+      props: { header: 'header', bodyText: 'bodyText', footer: 'footer' },
     })
     expect(wrapper.text()).toBe('headerbodyTextfooter')
   })
 
   it('renders img in correct order', () => {
     const wrapper = mount(BCard, {
-      props: {header: 'header', headerTag: 'img', imgSrc: '/abc'},
+      props: { header: 'header', headerTag: 'img', imgSrc: '/abc' },
     })
     const [$first, $second] = wrapper.findAll('img')
     expect($first.exists()).toBe(true)
@@ -516,7 +516,7 @@ describe('card', () => {
 
   it('renders img in correct order when imgPlacement', () => {
     const wrapper = mount(BCard, {
-      props: {header: 'header', headerTag: 'img', imgSrc: '/abc', imgPlacement: 'bottom'},
+      props: { header: 'header', headerTag: 'img', imgSrc: '/abc', imgPlacement: 'bottom' },
     })
     const [$first, $second] = wrapper.findAll('img')
     expect($first.exists()).toBe(true)
@@ -526,7 +526,7 @@ describe('card', () => {
 
   it('child BCardImg has its alt attribute as imgAlt', () => {
     const wrapper = mount(BCard, {
-      props: {imgSrc: '/abc', imgAlt: 'foobar'},
+      props: { imgSrc: '/abc', imgAlt: 'foobar' },
     })
     const $img = wrapper.find('img')
     expect($img.attributes('alt')).toBe('foobar')
@@ -534,7 +534,7 @@ describe('card', () => {
 
   it('child BCardImg has its prop width as imgWidth number', () => {
     const wrapper = mount(BCard, {
-      props: {imgSrc: '/abc', imgWidth: 100},
+      props: { imgSrc: '/abc', imgWidth: 100 },
     })
     const $img = wrapper.getComponent(BCardImg)
     expect($img.props('width')).toBe(100)
@@ -542,7 +542,7 @@ describe('card', () => {
 
   it('child BCardImg has its prop placement as imgPlacement', () => {
     const wrapper = mount(BCard, {
-      props: {imgSrc: '/abc', imgPlacement: 'top'},
+      props: { imgSrc: '/abc', imgPlacement: 'top' },
     })
     const $img = wrapper.getComponent(BCardImg)
     expect($img.props('placement')).toBe('top')
@@ -550,7 +550,7 @@ describe('card', () => {
 
   it('child BCardImg has its prop lazy as imgAttrs', () => {
     const wrapper = mount(BCard, {
-      props: {imgSrc: '/abc', imgAttrs: {lazy: true}},
+      props: { imgSrc: '/abc', imgAttrs: { lazy: true } },
     })
     const $img = wrapper.find('img')
     expect($img.attributes('loading')).toBe('lazy')
@@ -558,7 +558,7 @@ describe('card', () => {
 
   it('child BCardImg has its attributes as imgAttrs', () => {
     const wrapper = mount(BCard, {
-      props: {imgSrc: '/abc', imgAttrs: {'data-testid': 'foobar'}},
+      props: { imgSrc: '/abc', imgAttrs: { 'data-testid': 'foobar' } },
     })
     const $img = wrapper.find('img')
     expect($img.attributes('data-testid')).toBe('foobar')
@@ -566,7 +566,7 @@ describe('card', () => {
 
   it('child BCardHeader has internal prop theme as prop headerColor.theme', () => {
     const wrapper = mount(BCard, {
-      props: {header: 'foobar', headerColor: {theme: 'danger'}},
+      props: { header: 'foobar', headerColor: { theme: 'danger' } },
     })
     const $header = wrapper.getComponent(BCardHeader)
     expect($header.props('color')?.theme).toBe('danger')
@@ -574,7 +574,7 @@ describe('card', () => {
 
   it('child BCardFooter has internal prop theme as prop footerColor.theme', () => {
     const wrapper = mount(BCard, {
-      props: {footer: 'foobar', footerColor: {theme: 'danger'}},
+      props: { footer: 'foobar', footerColor: { theme: 'danger' } },
     })
     const $footer = wrapper.getComponent(BCardFooter)
     expect($footer.props('color')?.theme).toBe('danger')
@@ -588,7 +588,7 @@ describe('card', () => {
 
   it('child BCardBody has overlay true when imgPlacement is overlay', () => {
     const wrapper = mount(BCard, {
-      props: {imgPlacement: 'overlay'},
+      props: { imgPlacement: 'overlay' },
     })
     const $body = wrapper.getComponent(BCardBody)
     expect($body.props('overlay')).toBe(true)
@@ -600,12 +600,12 @@ describe('card', () => {
   })
 
   it('has class hover-lift when hoverLift', () => {
-    const wrapper = mount(BCard, {props: {hoverLift: true}})
+    const wrapper = mount(BCard, { props: { hoverLift: true } })
     expect(wrapper.classes()).toEqual(['card', 'hover-lift'])
   })
 
   it('keeps user classes with hoverLift', () => {
-    const wrapper = mount(BCard, {props: {hoverLift: true}, attrs: {class: 'h-100'}})
+    const wrapper = mount(BCard, { props: { hoverLift: true }, attrs: { class: 'h-100' } })
     expect(wrapper.classes()).toEqual(['card', 'hover-lift', 'h-100'])
   })
 
@@ -613,7 +613,7 @@ describe('card', () => {
     ['subtle', 'card-subtle'],
     ['translucent', 'card-translucent'],
   ])('has class %s when prop %s', (prop, expected) => {
-    const wrapper = mount(BCard, {props: {[prop]: true}})
+    const wrapper = mount(BCard, { props: { [prop]: true } })
     expect(wrapper.classes()).toContain(expected)
   })
 
@@ -629,12 +629,12 @@ describe('card', () => {
     // Bootstrap v6: `.card-row > .card-body + .card-img-end`
     ['end', ['DIV', 'IMG']],
   ] as const)('imgPlacement %s orders image and body as %j', (imgPlacement, order) => {
-    const wrapper = mount(BCard, {props: {imgSrc: '/abc', imgPlacement}})
+    const wrapper = mount(BCard, { props: { imgSrc: '/abc', imgPlacement } })
     expect(Array.from(wrapper.element.children).map((el) => el.tagName)).toEqual(order)
   })
 
   it('imgPlacement end renders card-row with the image after the body', () => {
-    const wrapper = mount(BCard, {props: {imgSrc: '/abc', imgPlacement: 'end'}})
+    const wrapper = mount(BCard, { props: { imgSrc: '/abc', imgPlacement: 'end' } })
     expect(wrapper.classes()).toContain('card-row')
     const last = wrapper.element.lastElementChild
     expect(last?.classList.contains('card-img-end')).toBe(true)

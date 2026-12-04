@@ -1,7 +1,7 @@
-import {afterEach, describe, expect, it} from 'vite-plus/test'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BFormSelect from './BFormSelect.vue'
-import {h, ref} from 'vue'
+import { h, ref } from 'vue'
 
 describe('BFormSelect', () => {
   enableAutoUnmount(afterEach)
@@ -33,9 +33,9 @@ describe('BFormSelect', () => {
     const wrapper = mount(BFormSelect, {
       props: {
         options: [
-          {value: 1, text: 'One'},
-          {value: 2, text: 'Two'},
-          {value: 3, text: 'Three'},
+          { value: 1, text: 'One' },
+          { value: 2, text: 'Two' },
+          { value: 3, text: 'Three' },
         ],
       },
     })
@@ -78,7 +78,7 @@ describe('BFormSelect', () => {
 
   it('renders empty when options is empty array', () => {
     const wrapper = mount(BFormSelect, {
-      props: {options: []},
+      props: { options: [] },
     })
     expect(wrapper.findAll('option')).toHaveLength(0)
   })
@@ -87,9 +87,9 @@ describe('BFormSelect', () => {
     const wrapper = mount(BFormSelect, {
       props: {
         options: [
-          {value: 'a', text: 'A', disabled: true},
-          {value: 'b', text: 'B'},
-          {value: 'c', text: 'C', disabled: false},
+          { value: 'a', text: 'A', disabled: true },
+          { value: 'b', text: 'B' },
+          { value: 'c', text: 'C', disabled: false },
         ],
       },
     })
@@ -126,9 +126,9 @@ describe('BFormSelect', () => {
       props: {
         modelValue: 2,
         options: [
-          {value: 1, text: 'One'},
-          {value: 2, text: 'Two'},
-          {value: 3, text: 'Three'},
+          { value: 1, text: 'One' },
+          { value: 2, text: 'Two' },
+          { value: 3, text: 'Three' },
         ],
       },
     })
@@ -194,9 +194,9 @@ describe('BFormSelect', () => {
       props: {
         modelValue: '',
         options: [
-          {value: '', text: '-- Please select --', disabled: true},
-          {value: 'yes', text: 'Yes'},
-          {value: 'no', text: 'No'},
+          { value: '', text: '-- Please select --', disabled: true },
+          { value: 'yes', text: 'Yes' },
+          { value: 'no', text: 'No' },
         ],
       },
     })
@@ -217,11 +217,11 @@ describe('BFormSelect', () => {
     const modelValue = ref('one')
     const wrapper = mount(BFormSelect, {
       props: {
-        'modelValue': modelValue.value,
+        modelValue: modelValue.value,
         'onUpdate:modelValue': (value: string) => {
           modelValue.value = value
         },
-        'options': ['one', 'two', 'three'],
+        options: ['one', 'two', 'three'],
       },
     })
 
@@ -236,7 +236,7 @@ describe('BFormSelect', () => {
 
   it('has form-control-sm class when size is sm', () => {
     const wrapper = mount(BFormSelect, {
-      props: {size: 'sm'},
+      props: { size: 'sm' },
     })
     expect(wrapper.classes()).toContain('form-control')
     expect(wrapper.classes()).toContain('form-control-sm')
@@ -245,7 +245,7 @@ describe('BFormSelect', () => {
 
   it('has form-control-lg class when size is lg', () => {
     const wrapper = mount(BFormSelect, {
-      props: {size: 'lg'},
+      props: { size: 'lg' },
     })
     expect(wrapper.classes()).toContain('form-control')
     expect(wrapper.classes()).toContain('form-control-lg')
@@ -260,7 +260,7 @@ describe('BFormSelect', () => {
 
   it('has is-valid class when state is true', () => {
     const wrapper = mount(BFormSelect, {
-      props: {state: true},
+      props: { state: true },
     })
     expect(wrapper.classes()).toContain('is-valid')
     expect(wrapper.classes()).not.toContain('is-invalid')
@@ -268,7 +268,7 @@ describe('BFormSelect', () => {
 
   it('has is-invalid class when state is false', () => {
     const wrapper = mount(BFormSelect, {
-      props: {state: false},
+      props: { state: false },
     })
     expect(wrapper.classes()).toContain('is-invalid')
     expect(wrapper.classes()).not.toContain('is-valid')
@@ -284,21 +284,21 @@ describe('BFormSelect', () => {
 
   it('has disabled attribute when disabled is true', () => {
     const wrapper = mount(BFormSelect, {
-      props: {disabled: true},
+      props: { disabled: true },
     })
     expect(wrapper.attributes('disabled')).toBeDefined()
   })
 
   it('does not have disabled attribute when disabled is false', () => {
     const wrapper = mount(BFormSelect, {
-      props: {disabled: false},
+      props: { disabled: false },
     })
     expect(wrapper.attributes('disabled')).toBeUndefined()
   })
 
   it('has required attribute when required is true', () => {
     const wrapper = mount(BFormSelect, {
-      props: {required: true},
+      props: { required: true },
     })
     expect(wrapper.attributes('required')).toBeDefined()
     expect(wrapper.attributes('aria-required')).toBe('true')
@@ -306,49 +306,49 @@ describe('BFormSelect', () => {
 
   it('has name attribute when name prop is set', () => {
     const wrapper = mount(BFormSelect, {
-      props: {name: 'my-select'},
+      props: { name: 'my-select' },
     })
     expect(wrapper.attributes('name')).toBe('my-select')
   })
 
   it('has form attribute when form prop is set', () => {
     const wrapper = mount(BFormSelect, {
-      props: {form: 'my-form'},
+      props: { form: 'my-form' },
     })
     expect(wrapper.attributes('form')).toBe('my-form')
   })
 
   it('has id attribute when id prop is set', () => {
     const wrapper = mount(BFormSelect, {
-      props: {id: 'my-id'},
+      props: { id: 'my-id' },
     })
     expect(wrapper.attributes('id')).toBe('my-id')
   })
 
   it('has multiple attribute when multiple is true', () => {
     const wrapper = mount(BFormSelect, {
-      props: {multiple: true},
+      props: { multiple: true },
     })
     expect(wrapper.attributes('multiple')).toBeDefined()
   })
 
   it('has HTML size attribute when selectSize > 0', () => {
     const wrapper = mount(BFormSelect, {
-      props: {selectSize: 4},
+      props: { selectSize: 4 },
     })
     expect(wrapper.attributes('size')).toBe('4')
   })
 
   it('has aria-invalid when ariaInvalid is true', () => {
     const wrapper = mount(BFormSelect, {
-      props: {ariaInvalid: true},
+      props: { ariaInvalid: true },
     })
     expect(wrapper.attributes('aria-invalid')).toBe('true')
   })
 
   it('has aria-invalid when state is false', () => {
     const wrapper = mount(BFormSelect, {
-      props: {state: false},
+      props: { state: false },
     })
     expect(wrapper.attributes('aria-invalid')).toBe('true')
   })
@@ -359,9 +359,9 @@ describe('BFormSelect', () => {
     const wrapper = mount(BFormSelect, {
       props: {
         options: [
-          {value: 1, text: 'One', class: 'custom-class'},
-          {value: 2, text: 'Two', class: 'another-class'},
-          {value: 3, text: 'Three'},
+          { value: 1, text: 'One', class: 'custom-class' },
+          { value: 2, text: 'Two', class: 'another-class' },
+          { value: 3, text: 'Three' },
         ],
       },
     })
@@ -377,8 +377,8 @@ describe('BFormSelect', () => {
     const wrapper = mount(BFormSelect, {
       props: {
         options: [
-          {value: 1, text: 'One', class: {'class-a': true, 'class-b': false}},
-          {value: 2, text: 'Two', class: {'class-c': true}},
+          { value: 1, text: 'One', class: { 'class-a': true, 'class-b': false } },
+          { value: 2, text: 'Two', class: { 'class-c': true } },
         ],
       },
     })
@@ -394,8 +394,8 @@ describe('BFormSelect', () => {
     const wrapper = mount(BFormSelect, {
       props: {
         options: [
-          {value: 1, text: 'One', class: ['class-a', 'class-b']},
-          {value: 2, text: 'Two', class: ['class-c']},
+          { value: 1, text: 'One', class: ['class-a', 'class-b'] },
+          { value: 2, text: 'Two', class: ['class-c'] },
         ],
       },
     })
@@ -411,9 +411,9 @@ describe('BFormSelect', () => {
     const wrapper = mount(BFormSelect, {
       props: {
         options: [
-          {'value': 1, 'text': 'One', 'data-test': 'test-value'},
-          {'value': 2, 'text': 'Two', 'data-id': '123'},
-          {value: 3, text: 'Three'},
+          { value: 1, text: 'One', 'data-test': 'test-value' },
+          { value: 2, text: 'Two', 'data-id': '123' },
+          { value: 3, text: 'Three' },
         ],
       },
     })
@@ -432,8 +432,8 @@ describe('BFormSelect', () => {
           {
             label: 'Group 1',
             options: [
-              {'value': 1, 'text': 'One', 'class': 'group-class', 'data-group': '1'},
-              {value: 2, text: 'Two', class: 'group-class'},
+              { value: 1, text: 'One', class: 'group-class', 'data-group': '1' },
+              { value: 2, text: 'Two', class: 'group-class' },
             ],
           },
         ],
@@ -452,20 +452,20 @@ describe('BFormSelect', () => {
   it('renders grouped options with custom field names', () => {
     const wrapper = mount(BFormSelect, {
       props: {
-        fields: {label: 'name', value: 'id', text: 'name', options: 'items'},
+        fields: { label: 'name', value: 'id', text: 'name', options: 'items' },
         options: [
           {
             name: 'Fruits',
             items: [
-              {id: 1, name: 'Apple'},
-              {id: 2, name: 'Banana'},
+              { id: 1, name: 'Apple' },
+              { id: 2, name: 'Banana' },
             ],
           },
           {
             name: 'Vegetables',
             items: [
-              {id: 3, name: 'Carrot'},
-              {id: 4, name: 'Potato'},
+              { id: 3, name: 'Carrot' },
+              { id: 4, name: 'Potato' },
             ],
           },
         ],
@@ -493,13 +493,13 @@ describe('BFormSelect', () => {
     const wrapper = mount(BFormSelect, {
       props: {
         modelValue: 2,
-        fields: {label: 'name', value: 'id', text: 'name', options: 'items'},
+        fields: { label: 'name', value: 'id', text: 'name', options: 'items' },
         options: [
           {
             name: 'Fruits',
             items: [
-              {id: 1, name: 'Apple'},
-              {id: 2, name: 'Banana'},
+              { id: 1, name: 'Apple' },
+              { id: 2, name: 'Banana' },
             ],
           },
         ],
@@ -517,10 +517,10 @@ describe('BFormSelect', () => {
   it('renders options with custom disabledField', () => {
     const wrapper = mount(BFormSelect, {
       props: {
-        fields: {value: 'id', text: 'label', disabled: 'inactive'},
+        fields: { value: 'id', text: 'label', disabled: 'inactive' },
         options: [
-          {id: 1, label: 'Active', inactive: false},
-          {id: 2, label: 'Inactive', inactive: true},
+          { id: 1, label: 'Active', inactive: false },
+          { id: 2, label: 'Inactive', inactive: true },
         ],
       },
     })
@@ -533,8 +533,8 @@ describe('BFormSelect', () => {
     const wrapper = mount(BFormSelect, {
       props: {
         options: [
-          {value: 'a', text: 'Option A', label: 'Label A'},
-          {value: 'b', text: 'Option B', label: 'Label B'},
+          { value: 'a', text: 'Option A', label: 'Label A' },
+          { value: 'b', text: 'Option B', label: 'Label B' },
         ],
       },
     })
@@ -551,8 +551,8 @@ describe('BFormSelect', () => {
     const wrapper = mount(BFormSelect, {
       props: {
         // Null can come from runtime bindings even though the prop type is string.
-        fields: {label: null as unknown as string, options: null as unknown as string},
-        options: [{value: 'a', text: 'Option A', label: 'Label A'}],
+        fields: { label: null as unknown as string, options: null as unknown as string },
+        options: [{ value: 'a', text: 'Option A', label: 'Label A' }],
       },
     })
 
@@ -565,8 +565,8 @@ describe('BFormSelect', () => {
   it('keeps textField precedence when labelField and optionsField are empty strings', () => {
     const wrapper = mount(BFormSelect, {
       props: {
-        fields: {label: '', options: ''},
-        options: [{value: 'a', text: 'Option A', label: 'Label A'}],
+        fields: { label: '', options: '' },
+        options: [{ value: 'a', text: 'Option A', label: 'Label A' }],
       },
     })
 
@@ -580,9 +580,9 @@ describe('BFormSelect', () => {
 
   it('renders first slot before options', () => {
     const wrapper = mount(BFormSelect, {
-      props: {options: ['one', 'two']},
+      props: { options: ['one', 'two'] },
       slots: {
-        first: h('option', {value: ''}, 'Choose...'),
+        first: h('option', { value: '' }, 'Choose...'),
       },
     })
     const options = wrapper.findAll('option')
@@ -594,9 +594,9 @@ describe('BFormSelect', () => {
 
   it('renders default slot after options', () => {
     const wrapper = mount(BFormSelect, {
-      props: {options: ['one']},
+      props: { options: ['one'] },
       slots: {
-        default: h('option', {value: 'extra'}, 'Extra'),
+        default: h('option', { value: 'extra' }, 'Extra'),
       },
     })
     const options = wrapper.findAll('option')
@@ -607,10 +607,10 @@ describe('BFormSelect', () => {
 
   it('renders first, options, and default slots in correct order', () => {
     const wrapper = mount(BFormSelect, {
-      props: {options: ['middle']},
+      props: { options: ['middle'] },
       slots: {
-        first: h('option', {value: 'first'}, 'First'),
-        default: h('option', {value: 'last'}, 'Last'),
+        first: h('option', { value: 'first' }, 'First'),
+        default: h('option', { value: 'last' }, 'Last'),
       },
     })
     const options = wrapper.findAll('option')
@@ -624,7 +624,7 @@ describe('BFormSelect', () => {
     let receivedProps: Record<string, unknown> | undefined
     mount(BFormSelect, {
       props: {
-        options: [{value: 'x', text: 'Option X'}],
+        options: [{ value: 'x', text: 'Option X' }],
       },
       slots: {
         option: (props: Record<string, unknown>) => {
@@ -642,11 +642,11 @@ describe('BFormSelect', () => {
 
   it('options are reactive', async () => {
     const wrapper = mount(BFormSelect, {
-      props: {options: ['a', 'b']},
+      props: { options: ['a', 'b'] },
     })
     expect(wrapper.findAll('option')).toHaveLength(2)
 
-    await wrapper.setProps({options: ['x', 'y', 'z']})
+    await wrapper.setProps({ options: ['x', 'y', 'z'] })
     expect(wrapper.findAll('option')).toHaveLength(3)
     expect(wrapper.findAll('option')[0].text()).toBe('x')
   })
@@ -657,12 +657,12 @@ describe('BFormSelect', () => {
     const wrapper = mount(BFormSelect, {
       props: {
         options: [
-          {value: 'solo', text: 'Solo option'},
+          { value: 'solo', text: 'Solo option' },
           {
             label: 'Grouped',
             options: [
-              {value: 'g1', text: 'Grouped 1'},
-              {value: 'g2', text: 'Grouped 2'},
+              { value: 'g1', text: 'Grouped 1' },
+              { value: 'g2', text: 'Grouped 2' },
             ],
           },
         ],

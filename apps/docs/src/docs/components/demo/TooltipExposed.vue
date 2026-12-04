@@ -1,6 +1,5 @@
 <template>
   <div class="d-flex flex-column text-md-center">
-
     <div class="p-2">
       <BButton class="mx-2" @click="show">Show</BButton>
       <BButton class="mx-2" @click="hide">Hide</BButton>

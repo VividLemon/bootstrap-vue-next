@@ -10,8 +10,8 @@
 </template>
 
 <script setup lang="ts">
-import type {BFormFloatingLabelProps, BFormFloatingLabelSlots} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
+import type { BFormFloatingLabelProps, BFormFloatingLabelSlots } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<BFormFloatingLabelProps>(), {
   label: undefined,

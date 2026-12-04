@@ -1,6 +1,6 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
-import {nextTick} from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { nextTick } from 'vue'
 import BNavItemDropdown from './BNavItemDropdown.vue'
 import BMenu from '../BMenu/BMenu.vue'
 
@@ -20,7 +20,7 @@ describe('nav-item-dropdown', () => {
   })
 
   it('renders BMenu with a button.nav-link toggle and a sibling .menu', () => {
-    const wrapper = mount(BNavItemDropdown, {props: {id: 'n', text: 'Nav'}})
+    const wrapper = mount(BNavItemDropdown, { props: { id: 'n', text: 'Nav' } })
     expect(wrapper.findComponent(BMenu).exists()).toBe(true)
     const toggle = wrapper.get('button#n')
     expect(toggle.classes()).toEqual(['nav-link'])
@@ -30,7 +30,9 @@ describe('nav-item-dropdown', () => {
   })
 
   it('puts fallthrough attrs on the toggle', () => {
-    const wrapper = mount(BNavItemDropdown, {attrs: {'class': 'from-attrs', 'aria-label': 'Open'}})
+    const wrapper = mount(BNavItemDropdown, {
+      attrs: { class: 'from-attrs', 'aria-label': 'Open' },
+    })
     const toggle = wrapper.get('button')
     expect(toggle.classes()).toContain('nav-link')
     expect(toggle.classes()).toContain('from-attrs')
@@ -39,13 +41,13 @@ describe('nav-item-dropdown', () => {
   })
 
   it('renders the toggle slot', () => {
-    const wrapper = mount(BNavItemDropdown, {slots: {'button-content': 'Custom'}})
+    const wrapper = mount(BNavItemDropdown, { slots: { 'button-content': 'Custom' } })
     expect(wrapper.get('button').text()).toBe('Custom')
   })
 
   it('passes props on to BMenu', () => {
     const wrapper = mount(BNavItemDropdown, {
-      props: {placement: 'bottom-end', autoClose: 'outside', disabled: true},
+      props: { placement: 'bottom-end', autoClose: 'outside', disabled: true },
     })
     const menu = wrapper.findComponent(BMenu)
     expect(menu.props('placement')).toBe('bottom-end')
@@ -54,7 +56,7 @@ describe('nav-item-dropdown', () => {
   })
 
   it('adds .show to the li, the toggle and the menu while open', async () => {
-    const wrapper = mount(BNavItemDropdown, {attachTo: document.body})
+    const wrapper = mount(BNavItemDropdown, { attachTo: document.body })
     await wrapper.get('button').trigger('click')
     await flush()
     expect(wrapper.classes()).toContain('show')
@@ -65,8 +67,8 @@ describe('nav-item-dropdown', () => {
 
   it('renders the default slot with the show/hide scope', () => {
     const wrapper = mount(BNavItemDropdown, {
-      slots: {default: `<template #default="{id}">content {{ id }}</template>`},
-      props: {id: 'x'},
+      slots: { default: `<template #default="{id}">content {{ id }}</template>` },
+      props: { id: 'x' },
     })
     expect(wrapper.get('.menu').text()).toBe('content x')
   })

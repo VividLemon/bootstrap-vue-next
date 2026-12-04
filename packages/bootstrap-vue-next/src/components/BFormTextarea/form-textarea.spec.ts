@@ -1,6 +1,6 @@
-import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {nextTick} from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import BFormTextarea from './BFormTextarea.vue'
 
 describe('form-textarea', () => {
@@ -23,14 +23,14 @@ describe('form-textarea', () => {
     })
 
     it('uses custom id when prop id is set', () => {
-      const wrapper = mount(BFormTextarea, {props: {id: 'my-textarea'}})
+      const wrapper = mount(BFormTextarea, { props: { id: 'my-textarea' } })
       expect(wrapper.attributes('id')).toBe('my-textarea')
     })
 
     it('updates id when prop id changes', async () => {
-      const wrapper = mount(BFormTextarea, {props: {id: 'first'}})
+      const wrapper = mount(BFormTextarea, { props: { id: 'first' } })
       expect(wrapper.attributes('id')).toBe('first')
-      await wrapper.setProps({id: 'second'})
+      await wrapper.setProps({ id: 'second' })
       expect(wrapper.attributes('id')).toBe('second')
     })
   })
@@ -42,18 +42,18 @@ describe('form-textarea', () => {
     })
 
     it('has form-control-plaintext class when plaintext is true', () => {
-      const wrapper = mount(BFormTextarea, {props: {plaintext: true}})
+      const wrapper = mount(BFormTextarea, { props: { plaintext: true } })
       expect(wrapper.classes()).toContain('form-control-plaintext')
       expect(wrapper.classes()).not.toContain('form-control')
     })
 
     it('has form-control-sm class when size is sm', () => {
-      const wrapper = mount(BFormTextarea, {props: {size: 'sm'}})
+      const wrapper = mount(BFormTextarea, { props: { size: 'sm' } })
       expect(wrapper.classes()).toContain('form-control-sm')
     })
 
     it('has form-control-lg class when size is lg', () => {
-      const wrapper = mount(BFormTextarea, {props: {size: 'lg'}})
+      const wrapper = mount(BFormTextarea, { props: { size: 'lg' } })
       expect(wrapper.classes()).toContain('form-control-lg')
     })
 
@@ -64,9 +64,9 @@ describe('form-textarea', () => {
     })
 
     it('updates size class reactively', async () => {
-      const wrapper = mount(BFormTextarea, {props: {size: 'sm'}})
+      const wrapper = mount(BFormTextarea, { props: { size: 'sm' } })
       expect(wrapper.classes()).toContain('form-control-sm')
-      await wrapper.setProps({size: 'lg'})
+      await wrapper.setProps({ size: 'lg' })
       expect(wrapper.classes()).toContain('form-control-lg')
       expect(wrapper.classes()).not.toContain('form-control-sm')
     })
@@ -74,17 +74,17 @@ describe('form-textarea', () => {
 
   describe('state and validation classes', () => {
     it('has is-valid class when state is true', () => {
-      const wrapper = mount(BFormTextarea, {props: {state: true}})
+      const wrapper = mount(BFormTextarea, { props: { state: true } })
       expect(wrapper.classes()).toContain('is-valid')
     })
 
     it('has is-invalid class when state is false', () => {
-      const wrapper = mount(BFormTextarea, {props: {state: false}})
+      const wrapper = mount(BFormTextarea, { props: { state: false } })
       expect(wrapper.classes()).toContain('is-invalid')
     })
 
     it('has no state class when state is null', () => {
-      const wrapper = mount(BFormTextarea, {props: {state: null}})
+      const wrapper = mount(BFormTextarea, { props: { state: null } })
       expect(wrapper.classes()).not.toContain('is-valid')
       expect(wrapper.classes()).not.toContain('is-invalid')
     })
@@ -96,12 +96,12 @@ describe('form-textarea', () => {
     })
 
     it('updates state class reactively', async () => {
-      const wrapper = mount(BFormTextarea, {props: {state: true}})
+      const wrapper = mount(BFormTextarea, { props: { state: true } })
       expect(wrapper.classes()).toContain('is-valid')
-      await wrapper.setProps({state: false})
+      await wrapper.setProps({ state: false })
       expect(wrapper.classes()).toContain('is-invalid')
       expect(wrapper.classes()).not.toContain('is-valid')
-      await wrapper.setProps({state: null})
+      await wrapper.setProps({ state: null })
       expect(wrapper.classes()).not.toContain('is-valid')
       expect(wrapper.classes()).not.toContain('is-invalid')
     })
@@ -109,7 +109,7 @@ describe('form-textarea', () => {
 
   describe('attributes', () => {
     it('sets name attribute when prop name is provided', () => {
-      const wrapper = mount(BFormTextarea, {props: {name: 'my-textarea'}})
+      const wrapper = mount(BFormTextarea, { props: { name: 'my-textarea' } })
       expect(wrapper.attributes('name')).toBe('my-textarea')
     })
 
@@ -119,7 +119,7 @@ describe('form-textarea', () => {
     })
 
     it('sets form attribute when prop form is provided', () => {
-      const wrapper = mount(BFormTextarea, {props: {form: 'my-form'}})
+      const wrapper = mount(BFormTextarea, { props: { form: 'my-form' } })
       expect(wrapper.attributes('form')).toBe('my-form')
     })
 
@@ -129,22 +129,22 @@ describe('form-textarea', () => {
     })
 
     it('sets placeholder attribute', () => {
-      const wrapper = mount(BFormTextarea, {props: {placeholder: 'Enter text'}})
+      const wrapper = mount(BFormTextarea, { props: { placeholder: 'Enter text' } })
       expect(wrapper.attributes('placeholder')).toBe('Enter text')
     })
 
     it('sets required attribute when prop required is true', () => {
-      const wrapper = mount(BFormTextarea, {props: {required: true}})
+      const wrapper = mount(BFormTextarea, { props: { required: true } })
       expect(wrapper.attributes('required')).toBeDefined()
     })
 
     it('does not set required attribute when prop required is false', () => {
-      const wrapper = mount(BFormTextarea, {props: {required: false}})
+      const wrapper = mount(BFormTextarea, { props: { required: false } })
       expect(wrapper.attributes('required')).toBeUndefined()
     })
 
     it('sets autocomplete attribute', () => {
-      const wrapper = mount(BFormTextarea, {props: {autocomplete: 'off'}})
+      const wrapper = mount(BFormTextarea, { props: { autocomplete: 'off' } })
       expect(wrapper.attributes('autocomplete')).toBe('off')
     })
 
@@ -154,34 +154,34 @@ describe('form-textarea', () => {
     })
 
     it('sets readonly attribute when prop readonly is true', () => {
-      const wrapper = mount(BFormTextarea, {props: {readonly: true}})
+      const wrapper = mount(BFormTextarea, { props: { readonly: true } })
       expect(wrapper.attributes('readonly')).toBeDefined()
     })
 
     it('does not set readonly when readonly is false', () => {
-      const wrapper = mount(BFormTextarea, {props: {readonly: false}})
+      const wrapper = mount(BFormTextarea, { props: { readonly: false } })
       expect(wrapper.attributes('readonly')).toBeUndefined()
     })
 
     it('sets readonly when plaintext is true', () => {
-      const wrapper = mount(BFormTextarea, {props: {plaintext: true}})
+      const wrapper = mount(BFormTextarea, { props: { plaintext: true } })
       expect(wrapper.attributes('readonly')).toBeDefined()
     })
 
     it('sets disabled attribute when prop disabled is true', () => {
-      const wrapper = mount(BFormTextarea, {props: {disabled: true}})
+      const wrapper = mount(BFormTextarea, { props: { disabled: true } })
       expect(wrapper.attributes('disabled')).toBeDefined()
     })
 
     it('does not set disabled when prop disabled is false', () => {
-      const wrapper = mount(BFormTextarea, {props: {disabled: false}})
+      const wrapper = mount(BFormTextarea, { props: { disabled: false } })
       expect(wrapper.attributes('disabled')).toBeUndefined()
     })
 
     it('updates disabled reactively', async () => {
-      const wrapper = mount(BFormTextarea, {props: {disabled: false}})
+      const wrapper = mount(BFormTextarea, { props: { disabled: false } })
       expect(wrapper.attributes('disabled')).toBeUndefined()
-      await wrapper.setProps({disabled: true})
+      await wrapper.setProps({ disabled: true })
       expect(wrapper.attributes('disabled')).toBeDefined()
     })
   })
@@ -193,19 +193,19 @@ describe('form-textarea', () => {
     })
 
     it('sets rows attribute', () => {
-      const wrapper = mount(BFormTextarea, {props: {rows: 5}})
+      const wrapper = mount(BFormTextarea, { props: { rows: 5 } })
       expect(wrapper.attributes('rows')).toBe('5')
     })
 
     it('updates rows reactively', async () => {
-      const wrapper = mount(BFormTextarea, {props: {rows: 3}})
+      const wrapper = mount(BFormTextarea, { props: { rows: 3 } })
       expect(wrapper.attributes('rows')).toBe('3')
-      await wrapper.setProps({rows: 6})
+      await wrapper.setProps({ rows: 6 })
       expect(wrapper.attributes('rows')).toBe('6')
     })
 
     it('enforces minimum of 2 rows', () => {
-      const wrapper = mount(BFormTextarea, {props: {rows: 1}})
+      const wrapper = mount(BFormTextarea, { props: { rows: 1 } })
       expect(wrapper.attributes('rows')).toBe('2')
     })
   })
@@ -217,7 +217,7 @@ describe('form-textarea', () => {
     })
 
     it('sets wrap attribute', () => {
-      const wrapper = mount(BFormTextarea, {props: {wrap: 'hard'}})
+      const wrapper = mount(BFormTextarea, { props: { wrap: 'hard' } })
       expect(wrapper.attributes('wrap')).toBe('hard')
     })
   })
@@ -229,66 +229,66 @@ describe('form-textarea', () => {
     })
 
     it('sets resize none style when noResize is true', () => {
-      const wrapper = mount(BFormTextarea, {props: {noResize: true}})
+      const wrapper = mount(BFormTextarea, { props: { noResize: true } })
       expect(wrapper.element.style.resize).toBe('none')
     })
 
     it('updates noResize reactively', async () => {
-      const wrapper = mount(BFormTextarea, {props: {noResize: false}})
+      const wrapper = mount(BFormTextarea, { props: { noResize: false } })
       expect(wrapper.element.style.resize).not.toBe('none')
-      await wrapper.setProps({noResize: true})
+      await wrapper.setProps({ noResize: true })
       expect(wrapper.element.style.resize).toBe('none')
     })
   })
 
   describe('aria attributes', () => {
     it('sets aria-required when prop required is true', () => {
-      const wrapper = mount(BFormTextarea, {props: {required: true}})
+      const wrapper = mount(BFormTextarea, { props: { required: true } })
       expect(wrapper.attributes('aria-required')).toBe('true')
     })
 
     it('does not set aria-required when prop required is false', () => {
-      const wrapper = mount(BFormTextarea, {props: {required: false}})
+      const wrapper = mount(BFormTextarea, { props: { required: false } })
       expect(wrapper.attributes('aria-required')).toBeUndefined()
     })
 
     it('sets aria-invalid to true when ariaInvalid is true', () => {
-      const wrapper = mount(BFormTextarea, {props: {ariaInvalid: true}})
+      const wrapper = mount(BFormTextarea, { props: { ariaInvalid: true } })
       expect(wrapper.attributes('aria-invalid')).toBe('true')
     })
 
     it('sets aria-invalid to grammar when ariaInvalid is grammar', () => {
-      const wrapper = mount(BFormTextarea, {props: {ariaInvalid: 'grammar'}})
+      const wrapper = mount(BFormTextarea, { props: { ariaInvalid: 'grammar' } })
       expect(wrapper.attributes('aria-invalid')).toBe('grammar')
     })
 
     it('sets aria-invalid to spelling when ariaInvalid is spelling', () => {
-      const wrapper = mount(BFormTextarea, {props: {ariaInvalid: 'spelling'}})
+      const wrapper = mount(BFormTextarea, { props: { ariaInvalid: 'spelling' } })
       expect(wrapper.attributes('aria-invalid')).toBe('spelling')
     })
 
     it('sets aria-invalid to true when state is false', () => {
-      const wrapper = mount(BFormTextarea, {props: {state: false}})
+      const wrapper = mount(BFormTextarea, { props: { state: false } })
       expect(wrapper.attributes('aria-invalid')).toBe('true')
     })
 
     it('does not set aria-invalid when state is true', () => {
-      const wrapper = mount(BFormTextarea, {props: {state: true}})
+      const wrapper = mount(BFormTextarea, { props: { state: true } })
       expect(wrapper.attributes('aria-invalid')).toBeUndefined()
     })
 
     it('does not set aria-invalid when state is null', () => {
-      const wrapper = mount(BFormTextarea, {props: {state: null}})
+      const wrapper = mount(BFormTextarea, { props: { state: null } })
       expect(wrapper.attributes('aria-invalid')).toBeUndefined()
     })
 
     it('ariaInvalid prop takes precedence over state', () => {
-      const wrapper = mount(BFormTextarea, {props: {ariaInvalid: 'grammar', state: false}})
+      const wrapper = mount(BFormTextarea, { props: { ariaInvalid: 'grammar', state: false } })
       expect(wrapper.attributes('aria-invalid')).toBe('grammar')
     })
 
     it('sets aria-invalid to false when ariaInvalid is false', () => {
-      const wrapper = mount(BFormTextarea, {props: {ariaInvalid: false}})
+      const wrapper = mount(BFormTextarea, { props: { ariaInvalid: false } })
       expect(wrapper.attributes('aria-invalid')).toBe('false')
     })
   })
@@ -300,19 +300,19 @@ describe('form-textarea', () => {
     })
 
     it('sets initial value from modelValue prop', () => {
-      const wrapper = mount(BFormTextarea, {props: {modelValue: 'hello'}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: 'hello' } })
       expect(wrapper.element.value).toBe('hello')
     })
 
     it('updates value when modelValue changes', async () => {
-      const wrapper = mount(BFormTextarea, {props: {modelValue: 'hello'}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: 'hello' } })
       expect(wrapper.element.value).toBe('hello')
-      await wrapper.setProps({modelValue: 'world'})
+      await wrapper.setProps({ modelValue: 'world' })
       expect(wrapper.element.value).toBe('world')
     })
 
     it('emits update:modelValue on input event', async () => {
-      const wrapper = mount(BFormTextarea, {props: {modelValue: ''}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: '' } })
       const textarea = wrapper.element
       textarea.value = 'test'
       await wrapper.trigger('input')
@@ -320,7 +320,7 @@ describe('form-textarea', () => {
     })
 
     it('emits update:modelValue on change event', async () => {
-      const wrapper = mount(BFormTextarea, {props: {modelValue: ''}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: '' } })
       const textarea = wrapper.element
       textarea.value = 'test'
       await wrapper.trigger('change')
@@ -328,14 +328,14 @@ describe('form-textarea', () => {
     })
 
     it('accepts numeric modelValue', () => {
-      const wrapper = mount(BFormTextarea, {props: {modelValue: 42}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: 42 } })
       expect(wrapper.element.value).toBe('42')
     })
   })
 
   describe('events', () => {
     it('emits update:modelValue on input', async () => {
-      const wrapper = mount(BFormTextarea, {props: {modelValue: ''}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: '' } })
       wrapper.element.value = 'abc'
       await wrapper.trigger('input')
       expect(wrapper.emitted('update:modelValue')).toBeDefined()
@@ -343,7 +343,7 @@ describe('form-textarea', () => {
     })
 
     it('emits update:modelValue on change', async () => {
-      const wrapper = mount(BFormTextarea, {props: {modelValue: ''}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: '' } })
       wrapper.element.value = 'abc'
       await wrapper.trigger('change')
       expect(wrapper.emitted('update:modelValue')).toBeDefined()
@@ -351,7 +351,7 @@ describe('form-textarea', () => {
     })
 
     it('does not emit update:modelValue on change when value is unchanged', async () => {
-      const wrapper = mount(BFormTextarea, {props: {modelValue: 'abc'}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: 'abc' } })
       wrapper.element.value = 'abc'
       await wrapper.trigger('change')
       expect(wrapper.emitted('update:modelValue')).toBeUndefined()
@@ -361,7 +361,7 @@ describe('form-textarea', () => {
   describe('formatter', () => {
     it('applies formatter on input', async () => {
       const formatter = vi.fn<(val: string) => string>((val: string) => val.toUpperCase())
-      const wrapper = mount(BFormTextarea, {props: {modelValue: '', formatter}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: '', formatter } })
       wrapper.element.value = 'hello'
       await wrapper.trigger('input')
       expect(formatter).toHaveBeenCalled()
@@ -371,7 +371,7 @@ describe('form-textarea', () => {
     it('does not apply formatter on input when lazyFormatter is true', async () => {
       const formatter = vi.fn<(val: string) => string>((val: string) => val.toUpperCase())
       const wrapper = mount(BFormTextarea, {
-        props: {modelValue: '', formatter, lazyFormatter: true},
+        props: { modelValue: '', formatter, lazyFormatter: true },
       })
       wrapper.element.value = 'hello'
       await wrapper.trigger('input')
@@ -381,7 +381,7 @@ describe('form-textarea', () => {
 
     it('applies formatter on change', async () => {
       const formatter = vi.fn<(val: string) => string>((val: string) => val.toUpperCase())
-      const wrapper = mount(BFormTextarea, {props: {modelValue: '', formatter}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: '', formatter } })
       wrapper.element.value = 'hello'
       await wrapper.trigger('change')
       expect(formatter).toHaveBeenCalled()
@@ -391,7 +391,7 @@ describe('form-textarea', () => {
     it('applies lazy formatter on blur', async () => {
       const formatter = vi.fn<(val: string) => string>((val: string) => val.toUpperCase())
       const wrapper = mount(BFormTextarea, {
-        props: {modelValue: '', formatter, lazyFormatter: true},
+        props: { modelValue: '', formatter, lazyFormatter: true },
       })
       wrapper.element.value = 'hello'
       await wrapper.trigger('blur')
@@ -401,7 +401,7 @@ describe('form-textarea', () => {
 
     it('formatter receives value and event', async () => {
       const formatter = vi.fn<(val: string) => string>((val: string) => val)
-      const wrapper = mount(BFormTextarea, {props: {modelValue: '', formatter}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: '', formatter } })
       wrapper.element.value = 'test'
       await wrapper.trigger('input')
       expect(formatter).toHaveBeenCalledWith('test', expect.any(Event))
@@ -432,25 +432,25 @@ describe('form-textarea', () => {
 
   describe('plaintext mode', () => {
     it('has form-control-plaintext class', () => {
-      const wrapper = mount(BFormTextarea, {props: {plaintext: true}})
+      const wrapper = mount(BFormTextarea, { props: { plaintext: true } })
       expect(wrapper.classes()).toContain('form-control-plaintext')
     })
 
     it('does not have form-control class', () => {
-      const wrapper = mount(BFormTextarea, {props: {plaintext: true}})
+      const wrapper = mount(BFormTextarea, { props: { plaintext: true } })
       expect(wrapper.classes()).not.toContain('form-control')
     })
 
     it('is readonly', () => {
-      const wrapper = mount(BFormTextarea, {props: {plaintext: true}})
+      const wrapper = mount(BFormTextarea, { props: { plaintext: true } })
       expect(wrapper.attributes('readonly')).toBeDefined()
     })
 
     it('updates plaintext reactively', async () => {
-      const wrapper = mount(BFormTextarea, {props: {plaintext: false}})
+      const wrapper = mount(BFormTextarea, { props: { plaintext: false } })
       expect(wrapper.classes()).toContain('form-control')
       expect(wrapper.classes()).not.toContain('form-control-plaintext')
-      await wrapper.setProps({plaintext: true})
+      await wrapper.setProps({ plaintext: true })
       expect(wrapper.classes()).toContain('form-control-plaintext')
       expect(wrapper.classes()).not.toContain('form-control')
     })
@@ -458,7 +458,7 @@ describe('form-textarea', () => {
 
   describe('debounce', () => {
     it('emits update:modelValue immediately when debounce is 0', async () => {
-      const wrapper = mount(BFormTextarea, {props: {modelValue: '', debounce: 0}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: '', debounce: 0 } })
       wrapper.element.value = 'test'
       await wrapper.trigger('input')
       expect(wrapper.emitted('update:modelValue')![0]).toEqual(['test'])
@@ -466,7 +466,7 @@ describe('form-textarea', () => {
 
     it('delays update:modelValue when debounce is set', async () => {
       vi.useFakeTimers()
-      const wrapper = mount(BFormTextarea, {props: {modelValue: '', debounce: 200}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: '', debounce: 200 } })
       wrapper.element.value = 'test'
       await wrapper.trigger('input')
       expect(wrapper.emitted('update:modelValue')).toBeUndefined()
@@ -478,7 +478,7 @@ describe('form-textarea', () => {
 
     it('flushes debounce on blur', async () => {
       vi.useFakeTimers()
-      const wrapper = mount(BFormTextarea, {props: {modelValue: '', debounce: 500}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: '', debounce: 500 } })
       wrapper.element.value = 'debounced'
       await wrapper.trigger('input')
       expect(wrapper.emitted('update:modelValue')).toBeUndefined()
@@ -495,7 +495,7 @@ describe('form-textarea', () => {
     it('keeps typed text visible with debounce and maxRows together', async () => {
       vi.useFakeTimers()
       const wrapper = mount(BFormTextarea, {
-        props: {modelValue: '', debounce: 200, maxRows: 5},
+        props: { modelValue: '', debounce: 200, maxRows: 5 },
         attachTo: document.body,
       })
       wrapper.element.value = 'a'
@@ -512,12 +512,12 @@ describe('form-textarea', () => {
     it('lets a new modelValue from the parent override a pending edit', async () => {
       vi.useFakeTimers()
       const wrapper = mount(BFormTextarea, {
-        props: {modelValue: '', debounce: 200, maxRows: 5},
+        props: { modelValue: '', debounce: 200, maxRows: 5 },
         attachTo: document.body,
       })
       wrapper.element.value = 'typed'
       await wrapper.trigger('input')
-      await wrapper.setProps({modelValue: 'from parent'})
+      await wrapper.setProps({ modelValue: 'from parent' })
       await nextTick()
       expect(wrapper.element.value).toBe('from parent')
       // The superseded edit must not fire once its debounce elapses, which
@@ -532,12 +532,12 @@ describe('form-textarea', () => {
 
   describe('extra attributes pass-through', () => {
     it('passes through extra attributes to the textarea element', () => {
-      const wrapper = mount(BFormTextarea, {attrs: {'data-testid': 'custom-textarea'}})
+      const wrapper = mount(BFormTextarea, { attrs: { 'data-testid': 'custom-textarea' } })
       expect(wrapper.attributes('data-testid')).toBe('custom-textarea')
     })
 
     it('passes through tabindex', () => {
-      const wrapper = mount(BFormTextarea, {attrs: {tabindex: '2'}})
+      const wrapper = mount(BFormTextarea, { attrs: { tabindex: '2' } })
       expect(wrapper.attributes('tabindex')).toBe('2')
     })
   })
@@ -546,7 +546,7 @@ describe('form-textarea', () => {
     describe('.number modifier', () => {
       it('converts numeric string to number on input', async () => {
         const wrapper = mount(BFormTextarea, {
-          props: {modelValue: '', modelModifiers: {number: true}},
+          props: { modelValue: '', modelModifiers: { number: true } },
         })
         wrapper.element.value = '42'
         await wrapper.trigger('input')
@@ -555,7 +555,7 @@ describe('form-textarea', () => {
 
       it('keeps non-numeric string as string on input', async () => {
         const wrapper = mount(BFormTextarea, {
-          props: {modelValue: '', modelModifiers: {number: true}},
+          props: { modelValue: '', modelModifiers: { number: true } },
         })
         wrapper.element.value = 'abc'
         await wrapper.trigger('input')
@@ -564,7 +564,7 @@ describe('form-textarea', () => {
 
       it('converts decimal numeric string to float on input', async () => {
         const wrapper = mount(BFormTextarea, {
-          props: {modelValue: '', modelModifiers: {number: true}},
+          props: { modelValue: '', modelModifiers: { number: true } },
         })
         wrapper.element.value = '3.14'
         await wrapper.trigger('input')
@@ -575,7 +575,7 @@ describe('form-textarea', () => {
     describe('.lazy modifier', () => {
       it('does not emit update:modelValue on input event', async () => {
         const wrapper = mount(BFormTextarea, {
-          props: {modelValue: '', modelModifiers: {lazy: true}},
+          props: { modelValue: '', modelModifiers: { lazy: true } },
         })
         wrapper.element.value = 'hello'
         await wrapper.trigger('input')
@@ -584,7 +584,7 @@ describe('form-textarea', () => {
 
       it('emits update:modelValue on change event', async () => {
         const wrapper = mount(BFormTextarea, {
-          props: {modelValue: '', modelModifiers: {lazy: true}},
+          props: { modelValue: '', modelModifiers: { lazy: true } },
         })
         wrapper.element.value = 'hello'
         await wrapper.trigger('change')
@@ -593,7 +593,7 @@ describe('form-textarea', () => {
 
       it('emits update:modelValue on blur event', async () => {
         const wrapper = mount(BFormTextarea, {
-          props: {modelValue: '', modelModifiers: {lazy: true}},
+          props: { modelValue: '', modelModifiers: { lazy: true } },
         })
         wrapper.element.value = 'hello'
         await wrapper.trigger('blur')
@@ -604,7 +604,7 @@ describe('form-textarea', () => {
     describe('.trim modifier', () => {
       it('trims whitespace from value on blur', async () => {
         const wrapper = mount(BFormTextarea, {
-          props: {modelValue: '', modelModifiers: {trim: true}},
+          props: { modelValue: '', modelModifiers: { trim: true } },
         })
         wrapper.element.value = '  hello  '
         await wrapper.trigger('blur')
@@ -613,7 +613,7 @@ describe('form-textarea', () => {
 
       it('trims whitespace from value on input', async () => {
         const wrapper = mount(BFormTextarea, {
-          props: {modelValue: '', modelModifiers: {trim: true}},
+          props: { modelValue: '', modelModifiers: { trim: true } },
         })
         wrapper.element.value = '  hello  '
         await wrapper.trigger('input')
@@ -622,7 +622,7 @@ describe('form-textarea', () => {
 
       it('updates textarea element value to trimmed string on blur', async () => {
         const wrapper = mount(BFormTextarea, {
-          props: {modelValue: '', modelModifiers: {trim: true}},
+          props: { modelValue: '', modelModifiers: { trim: true } },
         })
         wrapper.element.value = '  hello  '
         await wrapper.trigger('blur')
@@ -635,7 +635,7 @@ describe('form-textarea', () => {
     it('fires update before debounce timeout expires when maxWait is reached', async () => {
       vi.useFakeTimers()
       const wrapper = mount(BFormTextarea, {
-        props: {modelValue: '', debounce: 500, debounceMaxWait: 200},
+        props: { modelValue: '', debounce: 500, debounceMaxWait: 200 },
       })
       wrapper.element.value = 'test'
       await wrapper.trigger('input')
@@ -649,38 +649,38 @@ describe('form-textarea', () => {
 
   describe('maxRows prop', () => {
     it('sets rows attribute to rows value when maxRows equals rows', () => {
-      const wrapper = mount(BFormTextarea, {props: {rows: 4, maxRows: 4}})
+      const wrapper = mount(BFormTextarea, { props: { rows: 4, maxRows: 4 } })
       expect(wrapper.attributes('rows')).toBe('4')
     })
 
     it('falls back to rows 2 when maxRows is greater than rows (auto-resize mode)', () => {
-      const wrapper = mount(BFormTextarea, {props: {rows: 4, maxRows: 6}})
+      const wrapper = mount(BFormTextarea, { props: { rows: 4, maxRows: 6 } })
       expect(wrapper.attributes('rows')).toBe('2')
     })
 
     it('updates rows reactively when maxRows is set to match rows', async () => {
-      const wrapper = mount(BFormTextarea, {props: {rows: 4, maxRows: 6}})
+      const wrapper = mount(BFormTextarea, { props: { rows: 4, maxRows: 6 } })
       expect(wrapper.attributes('rows')).toBe('2')
-      await wrapper.setProps({maxRows: 4})
+      await wrapper.setProps({ maxRows: 4 })
       expect(wrapper.attributes('rows')).toBe('4')
     })
   })
 
   describe('noAutoShrink prop', () => {
     it('applies resize none style when noAutoShrink is true', () => {
-      const wrapper = mount(BFormTextarea, {props: {noAutoShrink: true}})
+      const wrapper = mount(BFormTextarea, { props: { noAutoShrink: true } })
       expect(wrapper.element.style.resize).toBe('none')
     })
 
     it('does not apply resize none style from noAutoShrink when false and noResize is false', () => {
-      const wrapper = mount(BFormTextarea, {props: {noAutoShrink: false, noResize: false}})
+      const wrapper = mount(BFormTextarea, { props: { noAutoShrink: false, noResize: false } })
       expect(wrapper.element.style.resize).not.toBe('none')
     })
 
     it('updates noAutoShrink reactively', async () => {
-      const wrapper = mount(BFormTextarea, {props: {noAutoShrink: false, noResize: false}})
+      const wrapper = mount(BFormTextarea, { props: { noAutoShrink: false, noResize: false } })
       expect(wrapper.element.style.resize).not.toBe('none')
-      await wrapper.setProps({noAutoShrink: true})
+      await wrapper.setProps({ noAutoShrink: true })
       expect(wrapper.element.style.resize).toBe('none')
     })
   })
@@ -688,7 +688,7 @@ describe('form-textarea', () => {
   describe('autofocus', () => {
     it('focuses the textarea element on mount when autofocus is true', async () => {
       const wrapper = mount(BFormTextarea, {
-        props: {autofocus: true},
+        props: { autofocus: true },
         attachTo: document.body,
       })
       await nextTick()
@@ -698,7 +698,7 @@ describe('form-textarea', () => {
 
     it('does not focus textarea on mount when autofocus is false', async () => {
       const wrapper = mount(BFormTextarea, {
-        props: {autofocus: false},
+        props: { autofocus: false },
         attachTo: document.body,
       })
       await nextTick()
@@ -709,7 +709,7 @@ describe('form-textarea', () => {
 
   describe('null modelValue', () => {
     it('renders empty value when modelValue is null', () => {
-      const wrapper = mount(BFormTextarea, {props: {modelValue: null}})
+      const wrapper = mount(BFormTextarea, { props: { modelValue: null } })
       expect(wrapper.element.value).toBe('')
     })
   })

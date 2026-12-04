@@ -1,6 +1,9 @@
 <template>
   <component :is="props.tag" class="b-aspect d-flex">
-    <div :style="{paddingBottom: computedPadding, height: 0}" class="b-aspect-sizer flex-grow-1" />
+    <div
+      :style="{ paddingBottom: computedPadding, height: 0 }"
+      class="b-aspect-sizer flex-grow-1"
+    />
     <div class="b-aspect-content flex-grow-1 w-100 max-w-100" style="margin-left: -100%">
       <slot />
     </div>
@@ -8,9 +11,9 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
-import type {BAspectProps, BAspectSlots} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
+import { computed } from 'vue'
+import type { BAspectProps, BAspectSlots } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<BAspectProps>(), {
   tag: 'div',

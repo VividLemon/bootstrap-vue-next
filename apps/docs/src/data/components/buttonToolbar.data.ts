@@ -1,13 +1,13 @@
-import type {BButtonGroupSlots, BButtonToolbarProps} from 'bootstrap-vue-next'
-import {type ComponentReference, type PropRecord, StyleKind} from '../../types'
-import {pick} from '../../utils/objectUtils'
-import {buildCommonProps} from '../../utils/commonProps'
+import type { BButtonGroupSlots, BButtonToolbarProps } from 'bootstrap-vue-next'
+import { type ComponentReference, type PropRecord, StyleKind } from '../../types'
+import { pick } from '../../utils/objectUtils'
+import { buildCommonProps } from '../../utils/commonProps'
 
 export default {
   load: (): ComponentReference => ({
     BButtonToolbar: {
       sourcePath: '/BButton/BButtonToolbar.vue',
-      styleSpec: {kind: StyleKind.OverrideClass, value: '.btn-toolbar'},
+      styleSpec: { kind: StyleKind.OverrideClass, value: '.btn-toolbar' },
       props: {
         ...pick(buildCommonProps(), ['ariaLabel', 'role']),
         justify: {

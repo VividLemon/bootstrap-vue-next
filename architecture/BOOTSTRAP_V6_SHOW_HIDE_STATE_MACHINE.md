@@ -135,12 +135,12 @@ Run on 2026-11-09 at `ba09b1407` with a throwaway spec that mounts a host compon
 
 **Re-checked 2026-11-14** on `bootstrap-v6` at `14641f1ef` (after #174, #167 and the 1.2.4 merge), same method:
 
-| Catalog row | Result on `bootstrap-v6` |
-| --- | --- |
-| #5 `@ok` listener calls `hide()` | **Fixed.** `ok`, `hide`, `hidden`: `hide` is emitted once and the outer call returns the listener's result |
-| #6 `@hide` listener calls `hide('inner')` | **Fixed.** The inner hide wins: one `hidden` with `'inner'`, and both calls resolve `'inner'` |
-| #7 `@hidden` listener calls `show()` | **Fixed.** The hide resolves `'close'`, then the nested show runs and resolves `true` |
-| #11 `@hide` prevents, then calls `hide('cancel')` | **Fixed.** One `hidden` with `'cancel'`, no `hide-prevented`, and both calls resolve `'cancel'` |
+| Catalog row                                       | Result on `bootstrap-v6`                                                                                   |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| #5 `@ok` listener calls `hide()`                  | **Fixed.** `ok`, `hide`, `hidden`: `hide` is emitted once and the outer call returns the listener's result |
+| #6 `@hide` listener calls `hide('inner')`         | **Fixed.** The inner hide wins: one `hidden` with `'inner'`, and both calls resolve `'inner'`              |
+| #7 `@hidden` listener calls `show()`              | **Fixed.** The hide resolves `'close'`, then the nested show runs and resolves `true`                      |
+| #11 `@hide` prevents, then calls `hide('cancel')` | **Fixed.** One `hidden` with `'cancel'`, no `hide-prevented`, and both calls resolve `'cancel'`            |
 
 When this table was written (2026-11-09), the orchestrator rows (#12–#17, #20–#25) applied unchanged: `orchestratorShared` had neither `awaitDismissal` nor any `signal` handling, nor #3374's fixes. All three are on `bootstrap-v6` now; G1.2 still replaces the store sync with one owner. #26 was not run against the native composable; it is the same nested-request pattern as #5 / #6, and S1's table covers it either way.
 
@@ -233,9 +233,9 @@ Open choices to settle in the table, not in code: whether `hide` during `showing
 
 ```ts
 const value = await create({
-  title: "Hello World!",
+  title: 'Hello World!',
   options: { resolveOnHide: true },
-}).show();
+}).show()
 ```
 
 Each helper strips `options` before rendering (`const {component = modalComp, options, slots, ...props} = resolvedProps.value` in `useModal/index.ts`, the same in `useToast` and `usePopover`). A custom `component` with its own `options` prop, a common name for select-like components, never receives it, and the intersection type doesn't report the collision.
@@ -244,11 +244,11 @@ Each helper strips `options` before rendering (`const {component = modalComp, op
 
 ```ts
 const value = await create(
-  { title: "Hello World!", component: MyDialog, slots: { default: Body }, onOk: (e) => {} },
+  { title: 'Hello World!', component: MyDialog, slots: { default: Body }, onOk: (e) => {} },
   { resolveOnHide: true },
-).show();
+).show()
 
-toast.create({ body: "Saved", position: "bottom-end", appendToast: true });
+toast.create({ body: 'Saved', position: 'bottom-end', appendToast: true })
 ```
 
 - **First argument (unchanged apart from `options`):** component props, `on*` listeners, `component`, `slots`, and for toasts `position` / `appendToast`. `component` and `slots` are specific enough not to collide in practice, and `position` / `appendToast` are prop-like (they describe how the item renders). `MaybeRef` as today; `set()` / `get()` keep acting on it.
@@ -262,9 +262,9 @@ Lands in G1.2 (orchestrator and `useDialog`) and applies to `useToast` / `usePop
 
 ```ts
 const value = await create(
-  { title: "Hello World!", onOk: (e) => {} },
+  { title: 'Hello World!', onOk: (e) => {} },
   { component: MyDialog, slots: { default: Body }, resolveOnHide: true },
-).show();
+).show()
 ```
 
 - The first argument holds only props, `on*` listeners and, for toasts, `position` / `appendToast`. A component prop named `component` or `slots` now reaches the component.
@@ -280,10 +280,10 @@ const value = await create(
 
    ```ts
    type ShowHideState =
-     | { status: "hidden" }
-     | { status: "showing"; op: Operation; phase: "delay" | "transition" }
-     | { status: "shown"; cycle: Cycle | null }
-     | { status: "hiding"; op: Operation; phase: "delay" | "transition" };
+     | { status: 'hidden' }
+     | { status: 'showing'; op: Operation; phase: 'delay' | 'transition' }
+     | { status: 'shown'; cycle: Cycle | null }
+     | { status: 'hiding'; op: Operation; phase: 'delay' | 'transition' }
    ```
 
 2. **Pure core, thin Vue wrapper.** A framework-free `transition(state, request) → {next, effects}` is the transition table. A small runner commits `next` first, then runs the effects in order (`emit`, `startDelay`, `runTransition`, `settle`, `abort`). `useShowHide` holds the state in a `shallowRef` and only sends requests. The core can then be tested without mounting, stays SSR-safe, and the "update state, then emit" rule is enforced by the runner's order (Goal 2, root cause 5).
@@ -345,15 +345,15 @@ The machine is its own stacked PR, **S1 "Show/hide machine"**, on `bootstrap-v6`
 
 ### Sequence
 
-| Step | PR / batch                             | Show/hide work                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ---- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| S1   | Show/hide machine (new, after #164)    | Machine + transition table + generated tests; `useShowHide` delegates to it; operation objects with `AbortController`; emit discipline; `sync` requests for `v-model` / `visible` / `show`; `dispose`; `disabled` guard; `event.signal`; read-only `state`; `noCloseOnBackdrop` / `noCloseOnEsc` removed from `UseShowHideProps` (no native adopter sets them)                                                                                                                         |
-| —    | #167 feedback, BPopover/BTooltip batch | Adopt the native `useShowHide` as already planned; nothing machine-specific. BPopover/BTooltip forward all `hide` arguments (#18)                                                                                                                                                                                                                                                                                                                                                      |
-| G1.1 | Dialog core (`BDialog`)                | Native `<dialog>` `close` becomes `sync(false, {trigger, alreadyClosed: true})`; Escape / backdrop are checked in `useDialogBase` before `hide()`; the `transition` callback calls `showModal()` / `show()`                                                                                                                                                                                                                                                                            |
+| Step | PR / batch                             | Show/hide work                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ---- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1   | Show/hide machine (new, after #164)    | Machine + transition table + generated tests; `useShowHide` delegates to it; operation objects with `AbortController`; emit discipline; `sync` requests for `v-model` / `visible` / `show`; `dispose`; `disabled` guard; `event.signal`; read-only `state`; `noCloseOnBackdrop` / `noCloseOnEsc` removed from `UseShowHideProps` (no native adopter sets them)                                                                                                                                                                                                                                            |
+| —    | #167 feedback, BPopover/BTooltip batch | Adopt the native `useShowHide` as already planned; nothing machine-specific. BPopover/BTooltip forward all `hide` arguments (#18)                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| G1.1 | Dialog core (`BDialog`)                | Native `<dialog>` `close` becomes `sync(false, {trigger, alreadyClosed: true})`; Escape / backdrop are checked in `useDialogBase` before `hide()`; the `transition` callback calls `showModal()` / `show()`                                                                                                                                                                                                                                                                                                                                                                                               |
 | G1.2 | Orchestrator and `useDialog`           | **Done** (#209, #214). The controller reads the machine through the show/hide registry instead of the store's `modelValue`; per-cycle results (`DialogResult`); dismissal before mount; `destroy()` → `dispose`; `controller.show({signal})`; `create(props, options)` for all three helpers (D9); an internal `controller.state` (D7 revised); the controller holds a direct handle to its item's machine (no id lookup, #23). Covers #12–#17 and #20–#25. Upstream `awaitDismissal` and #3374's store sync (on `bootstrap-v6` since the 1.2.4 merge) are replaced; their tests are kept as catalog rows |
-| G1.3 | Drawer (`BDrawer`)                     | Same base as Dialog; nothing extra                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| G2   | Menu                                   | Adopts the native path with the `disabled` guard (#19)                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| G1.4 | Cleanup                                | Delete `useLegacyShowHide` once BDropdown/Menu, BModal and BOffcanvas are gone                                                                                                                                                                                                                                                                                                                                                                                                         |
+| G1.3 | Drawer (`BDrawer`)                     | Same base as Dialog; nothing extra                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| G2   | Menu                                   | Adopts the native path with the `disabled` guard (#19)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| G1.4 | Cleanup                                | Delete `useLegacyShowHide` once BDropdown/Menu, BModal and BOffcanvas are gone                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ### S1 scope and checks
 
@@ -366,14 +366,14 @@ The machine is its own stacked PR, **S1 "Show/hide machine"**, on `bootstrap-v6`
 
 Answered by the maintainer on 2026-11-09 (D9 added the same day).
 
-| #   | Question                                     | Decision                                                                                                                                                                                                                                                                                    |
-| --- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | Placement                                    | **Own stacked PR (S1) before Dialog core,** behind the existing `useShowHide` API (option c)                                                                                                                                                                                                |
-| D2  | The verified bugs in #164                    | **Don't patch #164.** S1 replaces the code and adds the cases as tests. *Overtaken: the bugs were fixed on `bootstrap-v6` by #174 and #167 (see the 2026-11-14 update).*                                                                                                                                                                                                                      |
-| D3  | `dispose` while shown or mid-transition (Q1) | **Settle silently.** No `hide` / `hidden` events; pending operation promises resolve `false`; an open cycle (`controller.show()`, `useDialog`) resolves with trigger `'dispose'`                                                                                                            |
-| D4  | `show` during `hiding` (Q2)                  | **Reverse.** Flip the state class back so the CSS transition runs back from where it is; the hide is superseded (resolves `false`)                                                                                                                                                          |
-| D5  | `v-model` changes (Q3)                       | **Keep today's behavior.** `v-model` and the `visible` / `show` props are `sync` requests that emit the cancelable events; a prevented change writes `modelValue` back. A native `<dialog>` `close` that already happened is not cancelable                                                 |
-| D6  | Where `signal` lives (Q4)                    | **On the cancelable request events** (`event.signal` on `show` / `hide` / `ok`; `BvTriggerableEvent` stays the event type). `DialogResult` has no signal. `controller.show({signal})` is separate                                                                                           |
-| D7  | Public state (Q5)                            | **Public and read-only:** `state` (`'hidden' \| 'showing' \| 'shown' \| 'hiding'`) returned by `useShowHide`, next to `visible`. *Revised 2026-11-25 on #209: `controller.state` on the orchestrator controller stays internal, not public*                                                                                                                          |
-| D8  | `disabled` (#19)                             | **Guard in the machine.** While disabled, `show()` resolves `'show-prevented'` without events; turning `disabled` on while open hides with trigger `'disabled'`. Menu (G2) uses it                                                                                                          |
+| #   | Question                                     | Decision                                                                                                                                                                                                                                                                                                                                                                                          |
+| --- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Placement                                    | **Own stacked PR (S1) before Dialog core,** behind the existing `useShowHide` API (option c)                                                                                                                                                                                                                                                                                                      |
+| D2  | The verified bugs in #164                    | **Don't patch #164.** S1 replaces the code and adds the cases as tests. _Overtaken: the bugs were fixed on `bootstrap-v6` by #174 and #167 (see the 2026-11-14 update)._                                                                                                                                                                                                                          |
+| D3  | `dispose` while shown or mid-transition (Q1) | **Settle silently.** No `hide` / `hidden` events; pending operation promises resolve `false`; an open cycle (`controller.show()`, `useDialog`) resolves with trigger `'dispose'`                                                                                                                                                                                                                  |
+| D4  | `show` during `hiding` (Q2)                  | **Reverse.** Flip the state class back so the CSS transition runs back from where it is; the hide is superseded (resolves `false`)                                                                                                                                                                                                                                                                |
+| D5  | `v-model` changes (Q3)                       | **Keep today's behavior.** `v-model` and the `visible` / `show` props are `sync` requests that emit the cancelable events; a prevented change writes `modelValue` back. A native `<dialog>` `close` that already happened is not cancelable                                                                                                                                                       |
+| D6  | Where `signal` lives (Q4)                    | **On the cancelable request events** (`event.signal` on `show` / `hide` / `ok`; `BvTriggerableEvent` stays the event type). `DialogResult` has no signal. `controller.show({signal})` is separate                                                                                                                                                                                                 |
+| D7  | Public state (Q5)                            | **Public and read-only:** `state` (`'hidden' \| 'showing' \| 'shown' \| 'hiding'`) returned by `useShowHide`, next to `visible`. _Revised 2026-11-25 on #209: `controller.state` on the orchestrator controller stays internal, not public_                                                                                                                                                       |
+| D8  | `disabled` (#19)                             | **Guard in the machine.** While disabled, `show()` resolves `'show-prevented'` without events; turning `disabled` on while open hides with trigger `'disabled'`. Menu (G2) uses it                                                                                                                                                                                                                |
 | D9  | `create()` signature                         | **`create(props, options)`.** `options` moves to the second argument (a plain object, read once); toast `position` / `appendToast` stay in the first. Revised on 2026-11-26: `component` and `slots` move to the second argument too, `create(props, {component, slots, resolveOnHide})`. `resolveOnHide` is a create option overridable per call with `controller.show({resolveOnHide, signal})` |

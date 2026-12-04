@@ -6,7 +6,10 @@
           <BCard title="Card with overlay" :aria-hidden="showOverlay ? true : null">
             <BCardText>Laborum consequat non elit enim exercitation cillum.</BCardText>
             <BCardText>Click the button to toggle the overlay:</BCardText>
-            <BButton :disabled="showOverlay" :color="{ theme: 'primary' }" @click="showOverlay = true"
+            <BButton
+              :disabled="showOverlay"
+              :color="{ theme: 'primary' }"
+              @click="showOverlay = true"
               >Show overlay</BButton
             >
           </BCard>
@@ -22,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const showOverlay = ref(false)
 </script>

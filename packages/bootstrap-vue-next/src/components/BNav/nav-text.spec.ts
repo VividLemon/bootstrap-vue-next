@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BNavText from './BNavText.vue'
 
 describe('nav-text', () => {
@@ -26,15 +26,15 @@ describe('nav-text', () => {
 
   it('renders content from prop text', () => {
     const wrapper = mount(BNavText, {
-      props: {text: 'foobar'},
+      props: { text: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('prefers to render default slot over prop text', () => {
     const wrapper = mount(BNavText, {
-      props: {text: 'props'},
-      slots: {default: 'slots'},
+      props: { text: 'props' },
+      slots: { default: 'slots' },
     })
     expect(wrapper.text()).toBe('slots')
   })

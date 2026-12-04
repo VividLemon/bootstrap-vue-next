@@ -89,13 +89,13 @@
 </template>
 
 <script setup lang="ts">
-import {onKeyStroke, unrefElement, useBreakpoints} from '@vueuse/core'
-import {breakpointWidths} from '../../utils/responsive'
-import {useActivatedFocusTrap} from '../../composables/useActivatedFocusTrap'
-import {computed, type EmitFn, nextTick, onMounted, ref, useTemplateRef, watch} from 'vue'
-import {resolvePartColor} from '../../composables/useThemeClasses'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
+import { onKeyStroke, unrefElement, useBreakpoints } from '@vueuse/core'
+import { breakpointWidths } from '../../utils/responsive'
+import { useActivatedFocusTrap } from '../../composables/useActivatedFocusTrap'
+import { computed, type EmitFn, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { resolvePartColor } from '../../composables/useThemeClasses'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
 import type {
   BOffcanvasEmits,
   BOffcanvasProps,
@@ -105,10 +105,10 @@ import type {
 import BButton from '../BButton/BButton.vue'
 import BCloseButton from '../BButton/BCloseButton.vue'
 import ConditionalTeleport from '../ConditionalTeleport.vue'
-import {useSafeScrollLock} from '../../composables/useSafeScrollLock'
-import {useHasSlot} from '../../composables/useHasSlot'
-import {useLegacyShowHide} from '../../composables/useLegacyShowHide'
-import {getElement} from '../../utils/getElement'
+import { useSafeScrollLock } from '../../composables/useSafeScrollLock'
+import { useHasSlot } from '../../composables/useHasSlot'
+import { useLegacyShowHide } from '../../composables/useLegacyShowHide'
+import { getElement } from '../../utils/getElement'
 
 // TODO once the responsive stuff may be implemented correctly,
 // What needs to occur is a fixing of the "body scrolling".
@@ -204,7 +204,7 @@ const {
   trapActive,
   setLocalNoAnimation,
 } = useLegacyShowHide(
-  {modelValue, props, emit: emit as EmitFn, element, id: computedId},
+  { modelValue, props, emit: emit as EmitFn, element, id: computedId },
   {
     transitionProps: {
       onAfterEnter,
@@ -215,7 +215,7 @@ const {
       enterFromClass: '',
       leaveFromClass: '',
     },
-  }
+  },
 )
 
 const breakpoints = useBreakpoints(breakpointWidths)
@@ -239,12 +239,12 @@ onKeyStroke(
   () => {
     hide('esc')
   },
-  {target: element, passive: true}
+  { target: element, passive: true },
 )
 
 const fallbackClassSelector = 'offcanvas-fallback-focus'
 
-const {needsFallback} = useActivatedFocusTrap({
+const { needsFallback } = useActivatedFocusTrap({
   element,
   isActive: trapActive,
   noTrap: () => props.noTrap || isOpenByBreakpoint.value,
@@ -263,20 +263,20 @@ const showBackdrop = computed(
     (props.responsive === undefined || !isOpenByBreakpoint.value) &&
     !props.noBackdrop &&
     (showRef.value === true ||
-      (isLeaving.value && props.backdropFirst && !computedNoAnimation.value))
+      (isLeaving.value && props.backdropFirst && !computedNoAnimation.value)),
 )
 
 const hasHeaderCloseSlot = useHasSlot(slots, 'header-close')
 const headerCloseClasses = computed(() => [
-  {'fg-reset': !hasHeaderCloseSlot.value},
+  { 'fg-reset': !hasHeaderCloseSlot.value },
   props.headerClose?.attrs?.class,
 ])
 const computedHeaderCloseColor = computed(() =>
-  resolvePartColor(props.headerClose?.color, {theme: 'secondary'})
+  resolvePartColor(props.headerClose?.color, { theme: 'secondary' }),
 )
 // `null` clears the variant, so only a missing one falls back to solid
 const headerCloseVariant = computed(() =>
-  props.headerClose?.variant === undefined ? 'solid' : props.headerClose.variant
+  props.headerClose?.variant === undefined ? 'solid' : props.headerClose.variant,
 )
 const headerCloseAttrs = computed(() => ({
   ...props.headerClose?.attrs,
@@ -289,8 +289,8 @@ const computedClasses = computed(() => [
   props.responsive === undefined ? 'offcanvas' : `offcanvas-${props.responsive}`,
   `offcanvas-${props.placement}`,
   {
-    'show': isVisible.value,
-    'hiding': isLeaving.value && !isVisible.value,
+    show: isVisible.value,
+    hiding: isLeaving.value && !isVisible.value,
     [`shadow-${props.shadow}`]: !!props.shadow,
     'no-transition': computedNoAnimation.value,
   },
@@ -350,7 +350,7 @@ watch(
     } else {
       emit('hide', buildTriggerableEvent('hide'))
     }
-  }
+  },
 )
 
 defineExpose({

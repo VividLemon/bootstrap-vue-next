@@ -1,18 +1,18 @@
-import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
-import {computed, defineComponent, h, nextTick, ref, watchEffect} from 'vue'
-import {mount} from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { computed, defineComponent, h, nextTick, ref, watchEffect } from 'vue'
+import { mount } from '@vue/test-utils'
 import BApp from '../../components/BApp/BApp.vue'
 import BOrchestrator from '../../components/BApp/BOrchestrator.vue'
-import {orchestratorPlugin} from '../../plugins/orchestrator'
-import {registryPlugin} from '../../plugins/registry'
+import { orchestratorPlugin } from '../../plugins/orchestrator'
+import { registryPlugin } from '../../plugins/registry'
 import BDialog from '../../components/BDialog/BDialog.vue'
 import BCollapse from '../../components/BCollapse/BCollapse.vue'
-import {useDialog} from './index'
-import {useOrchestratorRegistry} from '../orchestratorShared'
-import {useToast} from '../useToast'
+import { useDialog } from './index'
+import { useOrchestratorRegistry } from '../orchestratorShared'
+import { useToast } from '../useToast'
 
 /** The controller's internal state: the dialog's own state machine, not a copy in the store */
-const stateOf = (controller: unknown) => (controller as {state?: string} | undefined)?.state
+const stateOf = (controller: unknown) => (controller as { state?: string } | undefined)?.state
 
 describe('useDialog', () => {
   it('create method accepts custom component props without TypeScript errors', async () => {
@@ -31,7 +31,7 @@ describe('useDialog', () => {
       },
       setup(props) {
         return () =>
-          h('div', {class: 'custom-modal'}, [
+          h('div', { class: 'custom-modal' }, [
             h('p', `Custom Prop: ${props.customProp}`),
             h('p', `Another Prop: ${props.anotherProp}`),
           ])
@@ -40,7 +40,7 @@ describe('useDialog', () => {
 
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useDialog()
+        const { create } = useDialog()
 
         // This should not cause TypeScript errors
         const modal = create(
@@ -48,7 +48,7 @@ describe('useDialog', () => {
             customProp: 'test value',
             anotherProp: 100,
           },
-          {component: CustomModal}
+          { component: CustomModal },
         )
 
         return () =>
@@ -58,7 +58,7 @@ describe('useDialog', () => {
               {
                 onClick: () => modal.show(),
               },
-              'Show Modal'
+              'Show Modal',
             ),
           ])
       },
@@ -76,7 +76,7 @@ describe('useDialog', () => {
   it('create method accepts BDialog props', async () => {
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useDialog()
+        const { create } = useDialog()
 
         // Standard BModal props should still work
         const modal = create({
@@ -92,7 +92,7 @@ describe('useDialog', () => {
               {
                 onClick: () => modal.show(),
               },
-              'Show Modal'
+              'Show Modal',
             ),
           ])
       },
@@ -117,13 +117,13 @@ describe('useDialog', () => {
         },
       },
       setup(props) {
-        return () => h('div', {class: 'custom'}, props.myCustomField)
+        return () => h('div', { class: 'custom' }, props.myCustomField)
       },
     })
 
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useDialog()
+        const { create } = useDialog()
 
         // Mix of standard and custom props
         const modal = create(
@@ -132,7 +132,7 @@ describe('useDialog', () => {
             myCustomField: 'custom value',
             size: undefined,
           },
-          {component: CustomModal}
+          { component: CustomModal },
         )
 
         return () =>
@@ -142,7 +142,7 @@ describe('useDialog', () => {
               {
                 onClick: () => modal.show(),
               },
-              'Show Modal'
+              'Show Modal',
             ),
           ])
       },
@@ -161,13 +161,13 @@ describe('useDialog', () => {
     let modalRef: ReturnType<ReturnType<typeof useDialog>['create']> | undefined
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useDialog()
-        modalRef = create({title: 'Plain Object Title'})
+        const { create } = useDialog()
+        modalRef = create({ title: 'Plain Object Title' })
         return () => h('div')
       },
     })
 
-    mount(BApp, {slots: {default: () => h(TestComponent)}})
+    mount(BApp, { slots: { default: () => h(TestComponent) } })
     await nextTick()
 
     expect(modalRef?.get()?.value.props.title).toBe('Plain Object Title')
@@ -175,22 +175,22 @@ describe('useDialog', () => {
 
   it('create accepts a ref and stays reactive both ways (external ref -> internal state)', async () => {
     let modalRef: ReturnType<ReturnType<typeof useDialog>['create']> | undefined
-    const myModal = ref({title: 'Initial Title', modelValue: false})
+    const myModal = ref({ title: 'Initial Title', modelValue: false })
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useDialog()
+        const { create } = useDialog()
         modalRef = create(myModal)
         return () => h('div')
       },
     })
 
-    mount(BApp, {slots: {default: () => h(TestComponent)}})
+    mount(BApp, { slots: { default: () => h(TestComponent) } })
     await nextTick()
 
     expect(modalRef?.get()?.value.props.title).toBe('Initial Title')
 
     // Mutating the external ref should be reflected in the orchestrator's internal state
-    myModal.value = {...myModal.value, title: 'Updated From External Ref'}
+    myModal.value = { ...myModal.value, title: 'Updated From External Ref' }
     await nextTick()
 
     expect(modalRef?.get()?.value.props.title).toBe('Updated From External Ref')
@@ -198,19 +198,19 @@ describe('useDialog', () => {
 
   it('create accepts a ref and stays reactive both ways (controller.set -> external ref)', async () => {
     let modalRef: ReturnType<ReturnType<typeof useDialog>['create']> | undefined
-    const myModal = ref({title: 'Initial Title', modelValue: false})
+    const myModal = ref({ title: 'Initial Title', modelValue: false })
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useDialog()
+        const { create } = useDialog()
         modalRef = create(myModal)
         return () => h('div')
       },
     })
 
-    mount(BApp, {slots: {default: () => h(TestComponent)}})
+    mount(BApp, { slots: { default: () => h(TestComponent) } })
     await nextTick()
 
-    modalRef?.set({title: 'Updated Via Controller'})
+    modalRef?.set({ title: 'Updated Via Controller' })
     await nextTick()
 
     // Because `create()` uses the identical ref instance passed in, controller.set()
@@ -223,9 +223,9 @@ describe('useDialog', () => {
     const title = ref('Hello')
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useDialog()
+        const { create } = useDialog()
         const derivedTitle = computed(() => title.value)
-        const myModal = ref({title: derivedTitle.value, modelValue: false})
+        const myModal = ref({ title: derivedTitle.value, modelValue: false })
         watchEffect(() => {
           myModal.value.title = derivedTitle.value
         })
@@ -234,7 +234,7 @@ describe('useDialog', () => {
       },
     })
 
-    mount(BApp, {slots: {default: () => h(TestComponent)}})
+    mount(BApp, { slots: { default: () => h(TestComponent) } })
     await nextTick()
 
     expect(modalRef?.get()?.value.props.title).toBe('Hello')
@@ -251,14 +251,14 @@ describe('useDialog', () => {
     const modalId = 'lifecycle-modal'
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useDialog()
+        const { create } = useDialog()
         modalStore = useOrchestratorRegistry().store
-        modalRef = create({id: modalId, title: 'Lifecycle Modal'})
+        modalRef = create({ id: modalId, title: 'Lifecycle Modal' })
         return () => h('div')
       },
     })
 
-    mount(BApp, {slots: {default: () => h(TestComponent)}})
+    mount(BApp, { slots: { default: () => h(TestComponent) } })
     await nextTick()
 
     expect(modalStore?.value.dialog.has(modalId)).toBe(true)
@@ -275,11 +275,11 @@ describe('useDialog', () => {
     let modal: ReturnType<ReturnType<typeof useDialog>['create']> | undefined
     const TestComponent = defineComponent({
       setup() {
-        modal = useDialog().create({id: 'sync-modal', title: 'Sync'})
+        modal = useDialog().create({ id: 'sync-modal', title: 'Sync' })
         return () => h('div')
       },
     })
-    mount(BApp, {attachTo: document.body, slots: {default: () => h(TestComponent)}})
+    mount(BApp, { attachTo: document.body, slots: { default: () => h(TestComponent) } })
     await nextTick()
     const stored = () => stateOf(modal)
 
@@ -287,7 +287,7 @@ describe('useDialog', () => {
     await vi.waitFor(() => expect(stored()).toBe('shown'))
 
     // hidden through the component itself, not the controller
-    const component = modal?.ref as unknown as {hide: (trigger?: string) => void} | null
+    const component = modal?.ref as unknown as { hide: (trigger?: string) => void } | null
     expect(component).not.toBeNull()
     component?.hide('close')
     await vi.waitFor(() => expect(stored()).toBe('hidden'))
@@ -301,11 +301,11 @@ describe('useDialog', () => {
     const onOk = vi.fn<() => void>()
     const TestComponent = defineComponent({
       setup() {
-        modal = useDialog().create({id: 'controller-hide-modal', title: 'Hide', onOk})
+        modal = useDialog().create({ id: 'controller-hide-modal', title: 'Hide', onOk })
         return () => h('div')
       },
     })
-    mount(BApp, {attachTo: document.body, slots: {default: () => h(TestComponent)}})
+    mount(BApp, { attachTo: document.body, slots: { default: () => h(TestComponent) } })
     await nextTick()
     const stored = () => stateOf(modal)
 
@@ -316,7 +316,7 @@ describe('useDialog', () => {
 
     // BDialog's hide takes (trigger, value, noTriggerEmit): no `ok` event, no `true` return value
     expect(onOk).not.toHaveBeenCalled()
-    const component = modal?.ref as unknown as {returnValue: unknown} | null
+    const component = modal?.ref as unknown as { returnValue: unknown } | null
     expect(component?.returnValue).toBeUndefined()
   })
 
@@ -324,15 +324,15 @@ describe('useDialog', () => {
     let modal: ReturnType<ReturnType<typeof useDialog>['create']> | undefined
     const TestComponent = defineComponent({
       setup() {
-        modal = useDialog().create({id: 'destroy-open-modal', title: 'Destroy'})
+        modal = useDialog().create({ id: 'destroy-open-modal', title: 'Destroy' })
         return () => h('div')
       },
     })
     mount(BApp, {
       attachTo: document.body,
       // real transitions, so the modal emits hidden
-      global: {stubs: {'transition': false, 'transition-group': false}},
-      slots: {default: () => h(TestComponent)},
+      global: { stubs: { transition: false, 'transition-group': false } },
+      slots: { default: () => h(TestComponent) },
     })
     await nextTick()
 
@@ -353,8 +353,8 @@ describe('useDialog', () => {
     })
     return mount(BApp, {
       attachTo: document.body,
-      global: realTransitions ? {stubs: {'transition': false, 'transition-group': false}} : {},
-      slots: {default: () => h(TestComponent)},
+      global: realTransitions ? { stubs: { transition: false, 'transition-group': false } } : {},
+      slots: { default: () => h(TestComponent) },
     })
   }
 
@@ -364,13 +364,13 @@ describe('useDialog', () => {
     mountApp(() => {
       modal = useDialog().create({
         id: 'prevented-before-mount',
-        onShow: (e: {preventDefault: () => void}) => e.preventDefault(),
+        onShow: (e: { preventDefault: () => void }) => e.preventDefault(),
       })
       shown = modal.show() // before the orchestrator mounts it
     })
 
     const result = await shown
-    expect(result).toMatchObject({trigger: 'show-prevented', ok: null})
+    expect(result).toMatchObject({ trigger: 'show-prevented', ok: null })
     expect(result).not.toHaveProperty('value')
     await modal?.destroy()
     expect(modal?.get()).toBeUndefined()
@@ -379,7 +379,7 @@ describe('useDialog', () => {
   it('destroy() finishes right after a resolveOnHide show() resolved', async () => {
     let modal: ReturnType<ReturnType<typeof useDialog>['create']> | undefined
     mountApp(() => {
-      modal = useDialog().create({id: 'resolve-on-hide-destroy'}, {resolveOnHide: true})
+      modal = useDialog().create({ id: 'resolve-on-hide-destroy' }, { resolveOnHide: true })
     }, true)
     await nextTick()
 
@@ -396,8 +396,8 @@ describe('useDialog', () => {
     let modal: ReturnType<ReturnType<typeof useDialog>['create']> | undefined
     let toast: ReturnType<ReturnType<typeof useToast>['create']> | undefined
     mountApp(() => {
-      modal = useDialog().create({id: 'shared-id'})
-      toast = useToast().create({id: 'shared-id', modelValue: false})
+      modal = useDialog().create({ id: 'shared-id' })
+      toast = useToast().create({ id: 'shared-id', modelValue: false })
     })
     await nextTick()
 
@@ -408,11 +408,11 @@ describe('useDialog', () => {
 
   it('hides a modal whose mount-time onShow aborts the show signal', async () => {
     let modal: ReturnType<ReturnType<typeof useDialog>['create']> | undefined
-    let shown: Promise<{trigger: string | null}> | undefined
+    let shown: Promise<{ trigger: string | null }> | undefined
     const scope = new AbortController()
     mountApp(() => {
-      modal = useDialog().create({id: 'abort-in-mount-show', onShow: () => scope.abort()})
-      shown = modal.show({signal: scope.signal}) // before the orchestrator mounts it
+      modal = useDialog().create({ id: 'abort-in-mount-show', onShow: () => scope.abort() })
+      shown = modal.show({ signal: scope.signal }) // before the orchestrator mounts it
     })
 
     expect((await shown)?.trigger).toBe('abort')
@@ -424,7 +424,7 @@ describe('useDialog', () => {
     const hidden: unknown[] = []
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useDialog()
+        const { create } = useDialog()
         modalRef = create(
           {
             title: 'Again',
@@ -433,13 +433,13 @@ describe('useDialog', () => {
               hidden.push(e)
             },
           },
-          {resolveOnHide: true}
+          { resolveOnHide: true },
         )
         return () => h('div')
       },
     })
 
-    mount(BApp, {slots: {default: () => h(TestComponent)}})
+    mount(BApp, { slots: { default: () => h(TestComponent) } })
     await nextTick()
 
     const first = modalRef?.show()
@@ -471,17 +471,17 @@ describe('useDialog', () => {
     it('resolves with a plain {trigger, ok, value} object', async () => {
       let dialog: ReturnType<ReturnType<typeof useDialog>['create']> | undefined
       mountApp(() => {
-        dialog = useDialog().create({id: 'result-ok', title: 'Result', noTransition: true})
+        dialog = useDialog().create({ id: 'result-ok', title: 'Result', noTransition: true })
       })
       await nextTick()
 
       const shown = dialog?.show()
       await vi.waitFor(() => expect(stateOf(dialog)).toBe('shown'))
-      const exposed = dialog?.ref as unknown as {hide: (trigger: string, value: unknown) => void}
-      exposed.hide('ok', {saved: 1})
+      const exposed = dialog?.ref as unknown as { hide: (trigger: string, value: unknown) => void }
+      exposed.hide('ok', { saved: 1 })
 
       const result = await shown
-      expect(result).toMatchObject({trigger: 'ok', ok: true, value: {saved: 1}})
+      expect(result).toMatchObject({ trigger: 'ok', ok: true, value: { saved: 1 } })
       expect(result).not.toHaveProperty('eventType')
       expect(typeof result?.[Symbol.asyncDispose]).toBe('function')
     })
@@ -489,7 +489,7 @@ describe('useDialog', () => {
     it('resolves ok: false for the default Cancel button and ok: null for other triggers', async () => {
       let dialog: ReturnType<ReturnType<typeof useDialog>['create']> | undefined
       const wrapper = mountApp(() => {
-        dialog = useDialog().create({id: 'result-cancel', title: 'Result', noTransition: true})
+        dialog = useDialog().create({ id: 'result-cancel', title: 'Result', noTransition: true })
       })
       await nextTick()
 
@@ -498,13 +498,13 @@ describe('useDialog', () => {
       const cancel = wrapper.findAll('#result-cancel .dialog-footer button').at(0)
       expect(cancel?.text()).toBe('Cancel')
       await cancel?.trigger('click')
-      expect(await first).toMatchObject({trigger: 'cancel', ok: false})
+      expect(await first).toMatchObject({ trigger: 'cancel', ok: false })
 
       const second = dialog?.show()
       await flush()
       dialog?.hide('custom')
       const result = await second
-      expect(result).toMatchObject({trigger: 'custom', ok: null})
+      expect(result).toMatchObject({ trigger: 'custom', ok: null })
       expect(result).not.toHaveProperty('value')
     })
 
@@ -512,11 +512,11 @@ describe('useDialog', () => {
       const wrapper = mountApp(() => {
         void useDialog()
           .create(
-            {id: 'no-footer', title: 'None', noTransition: true},
-            {slots: {footer: undefined}}
+            { id: 'no-footer', title: 'None', noTransition: true },
+            { slots: { footer: undefined } },
           )
           .show()
-        void useDialog().create({id: 'with-footer', title: 'Default', noTransition: true}).show()
+        void useDialog().create({ id: 'with-footer', title: 'Default', noTransition: true }).show()
       })
       await flush()
       expect(wrapper.find('#no-footer .dialog-footer').exists()).toBe(false)
@@ -531,7 +531,7 @@ describe('useDialog', () => {
       const a = ref(false)
       const b = ref(false)
       const model = (state: typeof a) => ({
-        'modelValue': state.value,
+        modelValue: state.value,
         'onUpdate:modelValue': (v: boolean) => {
           state.value = v
         },
@@ -540,18 +540,18 @@ describe('useDialog', () => {
         setup() {
           onReady(useDialog())
           return () => [
-            h(BDialog, {id: 'a', noTransition: true, ...model(a)}, () => 'A'),
-            h(BDialog, {id: 'b', noTransition: true, ...model(b)}, () => 'B'),
+            h(BDialog, { id: 'a', noTransition: true, ...model(a) }, () => 'A'),
+            h(BDialog, { id: 'b', noTransition: true, ...model(b) }, () => 'B'),
           ]
         },
       })
-      const wrapper = mount(BApp, {attachTo: document.body, slots: {default: () => h(Root)}})
-      return {wrapper, a, b}
+      const wrapper = mount(BApp, { attachTo: document.body, slots: { default: () => h(Root) } })
+      return { wrapper, a, b }
     }
 
     it('show(id), hide(trigger, id) and get(id) reach a declared dialog', async () => {
       let api: ReturnType<typeof useDialog> | undefined
-      const {a} = mountDeclared((value) => {
+      const { a } = mountDeclared((value) => {
         api = value
       })
       await flush()
@@ -573,7 +573,7 @@ describe('useDialog', () => {
 
     it('hide() without an id hides the topmost open dialog, hideAll() hides every one', async () => {
       let api: ReturnType<typeof useDialog> | undefined
-      const {a, b} = mountDeclared((value) => {
+      const { a, b } = mountDeclared((value) => {
         api = value
       })
       await flush()
@@ -611,18 +611,18 @@ describe('useDialog', () => {
             h(
               BDialog,
               {
-                'id': 'host',
-                'noTransition': true,
-                'modelValue': open.value,
+                id: 'host',
+                noTransition: true,
+                modelValue: open.value,
                 'onUpdate:modelValue': (v: boolean) => {
                   open.value = v
                 },
               },
-              () => h(Child)
+              () => h(Child),
             )
         },
       })
-      mount(BApp, {attachTo: document.body, slots: {default: () => h(Root)}})
+      mount(BApp, { attachTo: document.body, slots: { default: () => h(Root) } })
       await flush()
 
       expect(outside).toBeNull()
@@ -640,12 +640,12 @@ describe('useDialog', () => {
       let dialog: ReturnType<ReturnType<typeof useDialog>['create']> | undefined
       const Body = defineComponent({
         inheritAttrs: false,
-        setup: () => () => h(BCollapse, {id: 'inner-collapse'}, () => 'inner'),
+        setup: () => () => h(BCollapse, { id: 'inner-collapse' }, () => 'inner'),
       })
       mountApp(() => {
         dialog = useDialog().create(
-          {id: 'outer-dialog', noTransition: true},
-          {slots: {default: Body}}
+          { id: 'outer-dialog', noTransition: true },
+          { slots: { default: Body } },
         )
       })
       await nextTick()
@@ -661,10 +661,10 @@ describe('useDialog', () => {
       let dialog: ReturnType<ReturnType<typeof useDialog>['create']> | undefined
       const Wrapper = defineComponent({
         inheritAttrs: false,
-        setup: () => () => h(BDialog, {id: 'wrapped-dialog', noTransition: true}),
+        setup: () => () => h(BDialog, { id: 'wrapped-dialog', noTransition: true }),
       })
       mountApp(() => {
-        dialog = useDialog().create({}, {component: Wrapper})
+        dialog = useDialog().create({}, { component: Wrapper })
       })
       await nextTick()
 
@@ -678,15 +678,15 @@ describe('useDialog', () => {
 
     it('warns when the rendered component has no show/hide component to drive', async () => {
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-      const Plain = defineComponent({inheritAttrs: false, setup: () => () => h('div')})
+      const Plain = defineComponent({ inheritAttrs: false, setup: () => () => h('div') })
       mountApp(() => {
-        useDialog().create({}, {component: Plain})
+        useDialog().create({}, { component: Plain })
       })
       await flush()
       expect(
         warnSpy.mock.calls.some((call) =>
-          call.join(' ').includes('rendered no show/hide component')
-        )
+          call.join(' ').includes('rendered no show/hide component'),
+        ),
       ).toBe(true)
       warnSpy.mockRestore()
     })
@@ -713,8 +713,8 @@ describe('useDialog', () => {
     })
     mountApp(() => {
       dialog = useDialog().create(
-        {id: 'draft-dialog', noTransition: true},
-        {slots: {default: Draft}}
+        { id: 'draft-dialog', noTransition: true },
+        { slots: { default: Draft } },
       )
     })
     await nextTick()
@@ -756,10 +756,10 @@ describe('useDialog', () => {
         },
       })
       const wrapper = mount(Host, {
-        global: {plugins: [orchestratorPlugin, registryPlugin]},
+        global: { plugins: [orchestratorPlugin, registryPlugin] },
         attachTo: document.body,
       })
-      return {wrapper, showOrchestrator}
+      return { wrapper, showOrchestrator }
     }
     const isPreMountWarning = (args: unknown[]) =>
       String(args[1]).includes('before any BOrchestrator')
@@ -767,20 +767,20 @@ describe('useDialog', () => {
     // useDialog. The plugin and BApp are imported alongside it so they share its injection keys
     const importFresh = async () => {
       vi.resetModules()
-      const [{useDialog}, {orchestratorPlugin}, {default: BApp}] = await Promise.all([
+      const [{ useDialog }, { orchestratorPlugin }, { default: BApp }] = await Promise.all([
         import('./index'),
         import('../../plugins/orchestrator'),
         import('../../components/BApp/BApp.vue'),
       ])
-      return {useDialog, orchestratorPlugin, BApp}
+      return { useDialog, orchestratorPlugin, BApp }
     }
 
     it('does not throw, and renders the dialog once an orchestrator mounts', async () => {
       vi.spyOn(console, 'warn').mockImplementation(() => {})
-      const {wrapper, showOrchestrator} = mountWithoutOrchestrator(() => {
-        const {create} = useDialog()
+      const { wrapper, showOrchestrator } = mountWithoutOrchestrator(() => {
+        const { create } = useDialog()
         expect(() =>
-          create({id: 'early', body: 'early body', modelValue: true, noTransition: true})
+          create({ id: 'early', body: 'early body', modelValue: true, noTransition: true }),
         ).not.toThrow()
       })
       await nextTick()
@@ -803,13 +803,13 @@ describe('useDialog', () => {
         mount(
           defineComponent({
             setup() {
-              const {create} = fresh.useDialog()
-              create({title: 'first'})
-              create({title: 'second'})
+              const { create } = fresh.useDialog()
+              create({ title: 'first' })
+              create({ title: 'second' })
               return () => h('div')
             },
           }),
-          {global: {plugins: [fresh.orchestratorPlugin]}}
+          { global: { plugins: [fresh.orchestratorPlugin] } },
         )
       const first = mountApp()
       const second = mountApp()
@@ -826,11 +826,11 @@ describe('useDialog', () => {
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       const TestComponent = defineComponent({
         setup() {
-          fresh.useDialog().create({title: 'after mount'})
+          fresh.useDialog().create({ title: 'after mount' })
           return () => h('div')
         },
       })
-      mount(fresh.BApp, {slots: {default: () => h(TestComponent)}})
+      mount(fresh.BApp, { slots: { default: () => h(TestComponent) } })
 
       expect(warnSpy.mock.calls.some(isPreMountWarning)).toBe(false)
     })
@@ -839,10 +839,10 @@ describe('useDialog', () => {
       vi.spyOn(console, 'warn').mockImplementation(() => {})
       let dialogs: ReturnType<typeof useDialog> | undefined
       let dismissed: Promise<unknown> | undefined
-      const {wrapper, showOrchestrator} = mountWithoutOrchestrator(() => {
+      const { wrapper, showOrchestrator } = mountWithoutOrchestrator(() => {
         dialogs = useDialog()
         dismissed = dialogs
-          .create({id: 'never-shown', body: 'never shown', modelValue: true})
+          .create({ id: 'never-shown', body: 'never shown', modelValue: true })
           .show()
       })
 
@@ -852,12 +852,12 @@ describe('useDialog', () => {
       let result: unknown
       void dismissed?.then(async (value) => {
         result = value
-        await (value as {[Symbol.asyncDispose]: () => Promise<void>})[Symbol.asyncDispose]()
+        await (value as { [Symbol.asyncDispose]: () => Promise<void> })[Symbol.asyncDispose]()
         disposed = true
       })
       await new Promise((resolve) => setTimeout(resolve, 20))
       // The helper hides an unmounted item through its controller, with the trigger it was given
-      expect(result).toMatchObject({trigger: 'route-change', ok: null})
+      expect(result).toMatchObject({ trigger: 'route-change', ok: null })
       expect(disposed).toBe(true)
       expect(dialogs?.get('never-shown')).toBeNull()
 

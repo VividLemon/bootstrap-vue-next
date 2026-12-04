@@ -1,6 +1,6 @@
-import type {AriaInvalid} from './AriaInvalid'
-import type {Numberish, ValidationState} from './CommonTypes'
-import type {Size} from './Size'
+import type { AriaInvalid } from './AriaInvalid'
+import type { Numberish, ValidationState } from './CommonTypes'
+import type { Size } from './Size'
 
 export interface FormDebounceOptions {
   debounce?: Numberish

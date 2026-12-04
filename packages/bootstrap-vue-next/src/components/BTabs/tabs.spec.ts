@@ -1,6 +1,6 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {h, nextTick} from 'vue'
-import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { h, nextTick } from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import BTabs from './BTabs.vue'
 import BTab from './BTab.vue'
 import BFormInput from '../BFormInput/BFormInput.vue'
@@ -16,7 +16,7 @@ describe('tabs', () => {
 
   it('tag is prop tag', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     expect(wrapper.element.tagName).toBe('SPAN')
   })
@@ -28,7 +28,7 @@ describe('tabs', () => {
 
   it('attr id is prop id', () => {
     const wrapper = mount(BTabs, {
-      props: {id: 'foobar'},
+      props: { id: 'foobar' },
     })
     expect(wrapper.attributes('id')).toBe('foobar')
   })
@@ -40,19 +40,19 @@ describe('tabs', () => {
 
   it('has class d-flex if prop vertical', async () => {
     const wrapper = mount(BTabs, {
-      props: {vertical: true},
+      props: { vertical: true },
     })
     expect(wrapper.classes()).toContain('d-flex')
-    await wrapper.setProps({vertical: false})
+    await wrapper.setProps({ vertical: false })
     expect(wrapper.classes()).not.toContain('d-flex')
   })
 
   it('has class align-items-start if prop vertical', async () => {
     const wrapper = mount(BTabs, {
-      props: {vertical: true},
+      props: { vertical: true },
     })
     expect(wrapper.classes()).toContain('align-items-start')
-    await wrapper.setProps({vertical: false})
+    await wrapper.setProps({ vertical: false })
     expect(wrapper.classes()).not.toContain('align-items-start')
   })
 
@@ -60,7 +60,7 @@ describe('tabs', () => {
 
   it('has first child div when prop end', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', end: true},
+      props: { tag: 'span', end: true },
     })
     const $div = wrapper.find('div')
     expect($div.exists()).toBe(true)
@@ -68,7 +68,7 @@ describe('tabs', () => {
 
   it('first child div has static class tab-content', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', end: true},
+      props: { tag: 'span', end: true },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('tab-content')
@@ -76,7 +76,7 @@ describe('tabs', () => {
 
   it('first child div has attrs from prop contentAttrs', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', end: true, contentAttrs: {'class': ['foo'], 'data-foo': 'bar'}},
+      props: { tag: 'span', end: true, contentAttrs: { class: ['foo'], 'data-foo': 'bar' } },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('tab-content')
@@ -86,7 +86,7 @@ describe('tabs', () => {
 
   it('first child div has another div child when tabs empty', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', end: true},
+      props: { tag: 'span', end: true },
     })
     const $div = wrapper.get('div')
     const $div2 = $div.find('div')
@@ -95,7 +95,7 @@ describe('tabs', () => {
 
   it('first child div nested div child has static class tab-pane', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', end: true},
+      props: { tag: 'span', end: true },
     })
     const $div = wrapper.get('div')
     const $div2 = $div.get('div')
@@ -104,7 +104,7 @@ describe('tabs', () => {
 
   it('first child div nested div child has static class active', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', end: true},
+      props: { tag: 'span', end: true },
     })
     const $div = wrapper.get('div')
     const $div2 = $div.get('div')
@@ -113,19 +113,19 @@ describe('tabs', () => {
 
   it('first child div nested div child class card-body when prop card', async () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', end: true, card: true},
+      props: { tag: 'span', end: true, card: true },
     })
     const $div = wrapper.get('div')
     const $div2 = $div.get('div')
     expect($div2.classes()).toContain('card-body')
-    await wrapper.setProps({card: false})
+    await wrapper.setProps({ card: false })
     expect($div2.classes()).not.toContain('card-body')
   })
 
   it('first child div nested div child renders slot empty', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', end: true},
-      slots: {empty: 'foobar'},
+      props: { tag: 'span', end: true },
+      slots: { empty: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $div2 = $div.get('div')
@@ -134,8 +134,8 @@ describe('tabs', () => {
 
   it('first child div has tab component when default slot', async () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', end: true},
-      slots: {default: () => h(BTab, {tag: 'small'}, () => 'foobar')},
+      props: { tag: 'span', end: true },
+      slots: { default: () => h(BTab, { tag: 'small' }, () => 'foobar') },
     })
     await nextTick()
     const $div = wrapper.get('.tab-content')
@@ -145,8 +145,8 @@ describe('tabs', () => {
 
   it('first child div does not have empty div when default slot has tab', async () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', end: true},
-      slots: {default: () => h(BTab, {tag: 'small'}, () => 'foobar')},
+      props: { tag: 'span', end: true },
+      slots: { default: () => h(BTab, { tag: 'small' }, () => 'foobar') },
     })
     await nextTick()
     const $div = wrapper.get('.tab-content')
@@ -159,7 +159,7 @@ describe('tabs', () => {
 
   it('first child div is next div if not prop end', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     const $div = wrapper.find('div')
     expect($div.exists()).toBe(true)
@@ -167,30 +167,34 @@ describe('tabs', () => {
 
   it('next div has class card-header if prop card', async () => {
     const wrapper = mount(BTabs, {
-      props: {card: true, tag: 'span'},
+      props: { card: true, tag: 'span' },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('card-header')
-    await wrapper.setProps({card: false})
+    await wrapper.setProps({ card: false })
     expect($div.classes()).not.toContain('card-header')
   })
 
   it('next div has class ms-auto when prop vertical and prop end', async () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', vertical: true},
+      props: { tag: 'span', vertical: true },
     })
     const $div = wrapper.get('div')
-    await wrapper.setProps({end: true})
+    await wrapper.setProps({ end: true })
     expect($div.classes()).toContain('ms-auto')
-    await wrapper.setProps({end: false})
+    await wrapper.setProps({ end: false })
     expect($div.classes()).not.toContain('ms-auto')
-    await wrapper.setProps({end: true, vertical: false})
+    await wrapper.setProps({ end: true, vertical: false })
     expect($div.classes()).not.toContain('ms-auto')
   })
 
   it('next div merges classes from prop navWrapperAttrs', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', card: true, navWrapperAttrs: {class: ['foo'], style: {color: 'red'}}},
+      props: {
+        tag: 'span',
+        card: true,
+        navWrapperAttrs: { class: ['foo'], style: { color: 'red' } },
+      },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('foo')
@@ -200,7 +204,7 @@ describe('tabs', () => {
 
   it('next div has child ul', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     const $div = wrapper.get('div')
     const $ul = $div.find('ul')
@@ -209,7 +213,7 @@ describe('tabs', () => {
 
   it('next div child ul has static class nav', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     const $div = wrapper.get('div')
     const $ul = $div.get('ul')
@@ -218,7 +222,7 @@ describe('tabs', () => {
 
   it('next div child ul merges classes from prop navAttrs', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', navAttrs: {'class': ['foo'], 'aria-label': 'Sections'}},
+      props: { tag: 'span', navAttrs: { class: ['foo'], 'aria-label': 'Sections' } },
     })
     const $div = wrapper.get('div')
     const $ul = $div.get('ul')
@@ -230,7 +234,7 @@ describe('tabs', () => {
 
   it('next div child ul has static attr tablist', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     const $div = wrapper.get('div')
     const $ul = $div.get('ul')
@@ -240,91 +244,91 @@ describe('tabs', () => {
   it.each([
     {
       caseName: 'pills',
-      props: {pills: true},
-      resetProps: {pills: false},
+      props: { pills: true },
+      resetProps: { pills: false },
       className: 'nav-pills',
     },
     {
       caseName: 'vertical layout column',
-      props: {vertical: true},
-      resetProps: {vertical: false},
+      props: { vertical: true },
+      resetProps: { vertical: false },
       className: 'flex-column',
     },
     {
       caseName: 'vertical pills',
-      props: {vertical: true, pills: true},
-      resetProps: {vertical: false},
+      props: { vertical: true, pills: true },
+      resetProps: { vertical: false },
       className: 'nav-pills-vertical',
     },
     {
       caseName: 'vertical layout margin',
-      props: {vertical: true},
-      resetProps: {vertical: false},
+      props: { vertical: true },
+      resetProps: { vertical: false },
       className: 'me-3',
     },
     {
       caseName: 'alignment',
-      props: {align: 'end'},
-      resetProps: {align: undefined},
+      props: { align: 'end' },
+      resetProps: { align: undefined },
       className: 'justify-content-end',
     },
     {
       caseName: 'fill',
-      props: {fill: true},
-      resetProps: {fill: false},
+      props: { fill: true },
+      resetProps: { fill: false },
       className: 'nav-fill',
     },
     {
       caseName: 'card',
-      props: {card: true},
-      resetProps: {card: false},
+      props: { card: true },
+      resetProps: { card: false },
       className: 'card-header-tabs',
     },
     {
       caseName: 'justified',
-      props: {justified: true},
-      resetProps: {justified: false},
+      props: { justified: true },
+      resetProps: { justified: false },
       className: 'nav-justified',
     },
     {
       caseName: 'small',
-      props: {small: true},
-      resetProps: {small: false},
+      props: { small: true },
+      resetProps: { small: false },
       className: 'small',
     },
   ])(
     'next div child ul class responds to $caseName prop',
-    async ({props, resetProps, className}) => {
+    async ({ props, resetProps, className }) => {
       const wrapper = mount(BTabs, {
-        props: {tag: 'span', ...props},
+        props: { tag: 'span', ...props },
       })
       const $div = wrapper.get('div')
       const $ul = $div.get('ul')
       expect($ul.classes()).toContain(className)
       await wrapper.setProps(resetProps)
       expect($ul.classes()).not.toContain(className)
-    }
+    },
   )
 
   it('next div child ul has class nav-tabs when not prop noNavStyle and not prop pills', async () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', noNavStyle: false, pills: false},
+      props: { tag: 'span', noNavStyle: false, pills: false },
     })
     const $div = wrapper.get('div')
     const $ul = $div.get('ul')
     expect($ul.classes()).toContain('nav-tabs')
-    await wrapper.setProps({noNavStyle: true})
+    await wrapper.setProps({ noNavStyle: true })
     expect($ul.classes()).not.toContain('nav-tabs')
-    await wrapper.setProps({noNavStyle: false, pills: true})
+    await wrapper.setProps({ noNavStyle: false, pills: true })
     expect($ul.classes()).not.toContain('nav-tabs')
-    await wrapper.setProps({noNavStyle: true, pills: true})
+    await wrapper.setProps({ noNavStyle: true, pills: true })
     expect($ul.classes()).not.toContain('nav-tabs')
   })
 
   it('next div child ul renders slot tabs-start', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', noNavStyle: false, pills: false},
-      slots: {'tabs-start': 'foobar'},
+      props: { tag: 'span', noNavStyle: false, pills: false },
+      slots: { 'tabs-start': 'foobar' },
     })
     const $div = wrapper.get('div')
     const $ul = $div.get('ul')
@@ -334,7 +338,7 @@ describe('tabs', () => {
   // start beginning end div test duplication
   it('second child div is end div', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     const [, $div] = wrapper.findAll('div')
     expect($div.exists()).toBe(true)
@@ -342,7 +346,7 @@ describe('tabs', () => {
 
   it('end div has static class tab-content', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     const [, $div] = wrapper.findAll('div')
     expect($div.classes()).toContain('tab-content')
@@ -350,7 +354,7 @@ describe('tabs', () => {
 
   it('end div has classes from prop contentAttrs', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', contentAttrs: {class: ['foo']}},
+      props: { tag: 'span', contentAttrs: { class: ['foo'] } },
     })
     const [, $div] = wrapper.findAll('div')
     expect($div.classes()).toContain('foo')
@@ -358,7 +362,7 @@ describe('tabs', () => {
 
   it('end div has another div child when tabs empty', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     const [, $div] = wrapper.findAll('div')
     const $div2 = $div.find('div')
@@ -367,7 +371,7 @@ describe('tabs', () => {
 
   it('end div nested div child has static class tab-pane', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     const [, $div] = wrapper.findAll('div')
     const $div2 = $div.get('div')
@@ -376,7 +380,7 @@ describe('tabs', () => {
 
   it('end div nested div child has static class active', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     const [, $div] = wrapper.findAll('div')
     const $div2 = $div.get('div')
@@ -385,19 +389,19 @@ describe('tabs', () => {
 
   it('end div nested div child class card-body when prop card', async () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', card: true},
+      props: { tag: 'span', card: true },
     })
     const [, $div] = wrapper.findAll('div')
     const $div2 = $div.get('div')
     expect($div2.classes()).toContain('card-body')
-    await wrapper.setProps({card: false})
+    await wrapper.setProps({ card: false })
     expect($div2.classes()).not.toContain('card-body')
   })
 
   it('end div nested div child renders slot empty', () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span'},
-      slots: {empty: 'foobar'},
+      props: { tag: 'span' },
+      slots: { empty: 'foobar' },
     })
     const [, $div] = wrapper.findAll('div')
     const $div2 = $div.get('div')
@@ -406,8 +410,8 @@ describe('tabs', () => {
 
   it('end div has tab component when default slot', async () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span'},
-      slots: {default: () => h(BTab, {tag: 'small'}, () => 'foobar')},
+      props: { tag: 'span' },
+      slots: { default: () => h(BTab, { tag: 'small' }, () => 'foobar') },
     })
     await nextTick()
     const $div = wrapper.get('.tab-content')
@@ -417,8 +421,8 @@ describe('tabs', () => {
 
   it('end div does not have empty div when default slot has tab', async () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span'},
-      slots: {default: () => h(BTab, {tag: 'small'}, () => 'foobar')},
+      props: { tag: 'span' },
+      slots: { default: () => h(BTab, { tag: 'small' }, () => 'foobar') },
     })
     await nextTick()
     const $div = wrapper.get('.tab-content')
@@ -429,16 +433,16 @@ describe('tabs', () => {
 
   it('renders in correct order when prop end', () => {
     const wrapper = mount(BTabs, {
-      props: {end: true},
-      slots: {'empty': 'empty', 'tabs-start': 'start'},
+      props: { end: true },
+      slots: { empty: 'empty', 'tabs-start': 'start' },
     })
     expect(wrapper.text()).toBe('emptystart')
   })
 
   it('renders in correct order when not prop end', () => {
     const wrapper = mount(BTabs, {
-      props: {end: false},
-      slots: {'empty': 'empty', 'tabs-start': 'start'},
+      props: { end: false },
+      slots: { empty: 'empty', 'tabs-start': 'start' },
     })
     expect(wrapper.text()).toBe('startempty')
   })
@@ -483,19 +487,19 @@ describe('tabs', () => {
     }
 
     const wrapper = mount(ComplexComponent, {})
-    const HelloWorldComponent = wrapper.findComponent({name: 'HelloWorld'})
+    const HelloWorldComponent = wrapper.findComponent({ name: 'HelloWorld' })
 
-    await HelloWorldComponent.setData({msg: 'bar'})
+    await HelloWorldComponent.setData({ msg: 'bar' })
 
-    expect(wrapper.findComponent({name: 'b-tab'}).find('p').text()).toBe('bar')
+    expect(wrapper.findComponent({ name: 'b-tab' }).find('p').text()).toBe('bar')
   })
 
   it('emits activate-tab with an object payload', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
-          h(BTab, {id: 'first', title: 'First'}, () => 'one'),
-          h(BTab, {id: 'second', title: 'Second'}, () => 'two'),
+          h(BTab, { id: 'first', title: 'First' }, () => 'one'),
+          h(BTab, { id: 'second', title: 'Second' }, () => 'two'),
         ],
       },
     })
@@ -559,8 +563,8 @@ describe('tabs', () => {
     data() {
       return {
         tabs: [
-          {id: 'i1', title: 't1', content: 'c1'},
-          {id: 'i2', title: 't2', content: 'c2'},
+          { id: 'i1', title: 't1', content: 'c1' },
+          { id: 'i2', title: 't2', content: 'c2' },
         ],
         index: 0,
         id: 'i1',
@@ -575,7 +579,7 @@ describe('tabs', () => {
 
   it('renders in complex structure', async () => {
     const wrapper = await mount(ComplexComponent, {})
-    expect(wrapper.findComponent({name: 'b-tab'}).text()).toBe('c1')
+    expect(wrapper.findComponent({ name: 'b-tab' }).text()).toBe('c1')
     const $panes = wrapper.findAll('div.tab-pane')
     expect($panes[0].text()).toBe('c1')
     expect($panes[1].text()).toBe('c2')
@@ -591,7 +595,7 @@ describe('tabs', () => {
 
   it('reactive in v-for and active to stay the same tab', async () => {
     const wrapper = await mount(ComplexComponent, {})
-    expect(wrapper.findComponent({name: 'b-tab'}).text()).toBe('c1')
+    expect(wrapper.findComponent({ name: 'b-tab' }).text()).toBe('c1')
     await wrapper.find('#add').trigger('click')
     const $buttons = wrapper.findAll('button')
     expect($buttons[0].text()).toBe('t0')
@@ -603,7 +607,7 @@ describe('tabs', () => {
 
   it('active tab follow v-models', async () => {
     const wrapper = await mount(ComplexComponent, {})
-    expect(wrapper.findComponent({name: 'b-tab'}).text()).toBe('c1')
+    expect(wrapper.findComponent({ name: 'b-tab' }).text()).toBe('c1')
     await wrapper.find('#change').trigger('click')
 
     let $buttons = wrapper.findAll('button')
@@ -772,17 +776,17 @@ describe('tabs', () => {
 
   it('next div child ul has class nav-underline when prop underline', async () => {
     const wrapper = mount(BTabs, {
-      props: {tag: 'span', underline: true},
+      props: { tag: 'span', underline: true },
     })
     const $ul = wrapper.get('ul')
     expect($ul.classes()).toContain('nav-underline')
-    await wrapper.setProps({underline: false})
+    await wrapper.setProps({ underline: false })
     expect($ul.classes()).not.toContain('nav-underline')
   })
 
   it('does not have nav-tabs class when underline is true', () => {
     const wrapper = mount(BTabs, {
-      props: {underline: true},
+      props: { underline: true },
     })
     const $ul = wrapper.get('ul')
     expect($ul.classes()).not.toContain('nav-tabs')
@@ -792,7 +796,7 @@ describe('tabs', () => {
 
   it('never has class card-header-pills (removed in Bootstrap v6)', () => {
     const wrapper = mount(BTabs, {
-      props: {card: true, pills: true},
+      props: { card: true, pills: true },
     })
     const $ul = wrapper.get('ul')
     expect($ul.classes()).not.toContain('card-header-pills')
@@ -800,7 +804,7 @@ describe('tabs', () => {
 
   it('vertical pills use nav-pills-vertical instead of flex-column', () => {
     const wrapper = mount(BTabs, {
-      props: {vertical: true, pills: true},
+      props: { vertical: true, pills: true },
     })
     const $ul = wrapper.get('ul')
     expect($ul.classes()).toContain('nav-pills')
@@ -810,7 +814,7 @@ describe('tabs', () => {
 
   it('does not have card-header-tabs when card and pills', () => {
     const wrapper = mount(BTabs, {
-      props: {card: true, pills: true},
+      props: { card: true, pills: true },
     })
     const $ul = wrapper.get('ul')
     expect($ul.classes()).not.toContain('card-header-tabs')
@@ -826,11 +830,11 @@ describe('tabs', () => {
 
   it('has aria-orientation vertical when prop vertical', async () => {
     const wrapper = mount(BTabs, {
-      props: {vertical: true},
+      props: { vertical: true },
     })
     const $ul = wrapper.get('ul')
     expect($ul.attributes('aria-orientation')).toBe('vertical')
-    await wrapper.setProps({vertical: false})
+    await wrapper.setProps({ vertical: false })
     expect($ul.attributes('aria-orientation')).toBe('horizontal')
   })
 
@@ -840,9 +844,9 @@ describe('tabs', () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1', title: 'First'}, () => 'one'),
-          h(BTab, {id: 'tab-2', title: 'Second'}, () => 'two'),
-          h(BTab, {id: 'tab-3', title: 'Third'}, () => 'three'),
+          h(BTab, { id: 'tab-1', title: 'First' }, () => 'one'),
+          h(BTab, { id: 'tab-2', title: 'Second' }, () => 'two'),
+          h(BTab, { id: 'tab-3', title: 'Third' }, () => 'three'),
         ],
       },
     })
@@ -853,7 +857,7 @@ describe('tabs', () => {
   it('tab buttons have class nav-link', () => {
     const wrapper = mount(BTabs, {
       slots: {
-        default: () => [h(BTab, {id: 'tab-1', title: 'First'}, () => 'one')],
+        default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
       },
     })
     const button = wrapper.get('button')
@@ -863,7 +867,7 @@ describe('tabs', () => {
   it('tab buttons have role tab', () => {
     const wrapper = mount(BTabs, {
       slots: {
-        default: () => [h(BTab, {id: 'tab-1', title: 'First'}, () => 'one')],
+        default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
       },
     })
     const button = wrapper.get('button')
@@ -873,7 +877,7 @@ describe('tabs', () => {
   it('tab buttons have type button', () => {
     const wrapper = mount(BTabs, {
       slots: {
-        default: () => [h(BTab, {id: 'tab-1', title: 'First'}, () => 'one')],
+        default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
       },
     })
     const button = wrapper.get('button')
@@ -883,7 +887,7 @@ describe('tabs', () => {
   it('tab buttons have aria-controls matching tab id', () => {
     const wrapper = mount(BTabs, {
       slots: {
-        default: () => [h(BTab, {id: 'tab-1', title: 'First'}, () => 'one')],
+        default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
       },
     })
     const button = wrapper.get('button')
@@ -894,8 +898,8 @@ describe('tabs', () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1', title: 'First'}, () => 'one'),
-          h(BTab, {id: 'tab-2', title: 'Second'}, () => 'two'),
+          h(BTab, { id: 'tab-1', title: 'First' }, () => 'one'),
+          h(BTab, { id: 'tab-2', title: 'Second' }, () => 'two'),
         ],
       },
     })
@@ -908,8 +912,8 @@ describe('tabs', () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1', title: 'First'}, () => 'one'),
-          h(BTab, {id: 'tab-2', title: 'Second', disabled: true}, () => 'two'),
+          h(BTab, { id: 'tab-1', title: 'First' }, () => 'one'),
+          h(BTab, { id: 'tab-2', title: 'Second', disabled: true }, () => 'two'),
         ],
       },
     })
@@ -922,8 +926,8 @@ describe('tabs', () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1', title: 'First'}, () => 'one'),
-          h(BTab, {id: 'tab-2', title: 'Second'}, () => 'two'),
+          h(BTab, { id: 'tab-1', title: 'First' }, () => 'one'),
+          h(BTab, { id: 'tab-2', title: 'Second' }, () => 'two'),
         ],
       },
     })
@@ -936,11 +940,11 @@ describe('tabs', () => {
 
   it('tab button has no tabindex attribute when noKeyNav is true', () => {
     const wrapper = mount(BTabs, {
-      props: {noKeyNav: true},
+      props: { noKeyNav: true },
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1', title: 'First'}, () => 'one'),
-          h(BTab, {id: 'tab-2', title: 'Second'}, () => 'two'),
+          h(BTab, { id: 'tab-1', title: 'First' }, () => 'one'),
+          h(BTab, { id: 'tab-2', title: 'Second' }, () => 'two'),
         ],
       },
     })
@@ -954,7 +958,7 @@ describe('tabs', () => {
   it('tab button renders title from prop', () => {
     const wrapper = mount(BTabs, {
       slots: {
-        default: () => [h(BTab, {id: 'tab-1', title: 'My Title'}, () => 'content')],
+        default: () => [h(BTab, { id: 'tab-1', title: 'My Title' }, () => 'content')],
       },
     })
     const button = wrapper.get('button')
@@ -965,7 +969,7 @@ describe('tabs', () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1'}, {default: () => 'content', title: () => 'Slot Title'}),
+          h(BTab, { id: 'tab-1' }, { default: () => 'content', title: () => 'Slot Title' }),
         ],
       },
     })
@@ -978,7 +982,7 @@ describe('tabs', () => {
   it('nav item li has class nav-item', () => {
     const wrapper = mount(BTabs, {
       slots: {
-        default: () => [h(BTab, {id: 'tab-1', title: 'First'}, () => 'one')],
+        default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
       },
     })
     const li = wrapper.get('li')
@@ -988,7 +992,7 @@ describe('tabs', () => {
   it('nav item li has role presentation', () => {
     const wrapper = mount(BTabs, {
       slots: {
-        default: () => [h(BTab, {id: 'tab-1', title: 'First'}, () => 'one')],
+        default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
       },
     })
     const li = wrapper.get('li')
@@ -1001,8 +1005,12 @@ describe('tabs', () => {
         default: () => [
           h(
             BTab,
-            {id: 'tab-1', title: 'First', titleItemAttrs: {'class': 'custom-item', 'data-x': 'y'}},
-            () => 'one'
+            {
+              id: 'tab-1',
+              title: 'First',
+              titleItemAttrs: { class: 'custom-item', 'data-x': 'y' },
+            },
+            () => 'one',
           ),
         ],
       },
@@ -1019,8 +1027,8 @@ describe('tabs', () => {
         default: () => [
           h(
             BTab,
-            {id: 'tab-1', title: 'First', titleLinkAttrs: {class: 'custom-link'}},
-            () => 'one'
+            { id: 'tab-1', title: 'First', titleLinkAttrs: { class: 'custom-link' } },
+            () => 'one',
           ),
         ],
       },
@@ -1032,11 +1040,11 @@ describe('tabs', () => {
   })
 
   it('tab button has titleLinkAttrs', () => {
-    const linkAttrs = {'data-custom': 'value'}
+    const linkAttrs = { 'data-custom': 'value' }
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1', title: 'First', titleLinkAttrs: linkAttrs}, () => 'one'),
+          h(BTab, { id: 'tab-1', title: 'First', titleLinkAttrs: linkAttrs }, () => 'one'),
         ],
       },
     })
@@ -1048,11 +1056,11 @@ describe('tabs', () => {
 
   it('all tab buttons have navLinkAttrs', () => {
     const wrapper = mount(BTabs, {
-      props: {navLinkAttrs: {class: 'all-nav'}},
+      props: { navLinkAttrs: { class: 'all-nav' } },
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1', title: 'First'}, () => 'one'),
-          h(BTab, {id: 'tab-2', title: 'Second'}, () => 'two'),
+          h(BTab, { id: 'tab-1', title: 'First' }, () => 'one'),
+          h(BTab, { id: 'tab-2', title: 'Second' }, () => 'two'),
         ],
       },
     })
@@ -1065,11 +1073,11 @@ describe('tabs', () => {
 
   it('active tab button has activeNavLinkAttrs', () => {
     const wrapper = mount(BTabs, {
-      props: {activeNavLinkAttrs: {class: 'link-active'}},
+      props: { activeNavLinkAttrs: { class: 'link-active' } },
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1', title: 'First'}, () => 'one'),
-          h(BTab, {id: 'tab-2', title: 'Second'}, () => 'two'),
+          h(BTab, { id: 'tab-1', title: 'First' }, () => 'one'),
+          h(BTab, { id: 'tab-2', title: 'Second' }, () => 'two'),
         ],
       },
     })
@@ -1080,11 +1088,11 @@ describe('tabs', () => {
 
   it('inactive tab button has inactiveNavLinkAttrs', () => {
     const wrapper = mount(BTabs, {
-      props: {inactiveNavLinkAttrs: {class: 'link-inactive'}},
+      props: { inactiveNavLinkAttrs: { class: 'link-inactive' } },
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1', title: 'First'}, () => 'one'),
-          h(BTab, {id: 'tab-2', title: 'Second'}, () => 'two'),
+          h(BTab, { id: 'tab-1', title: 'First' }, () => 'one'),
+          h(BTab, { id: 'tab-2', title: 'Second' }, () => 'two'),
         ],
       },
     })
@@ -1099,8 +1107,8 @@ describe('tabs', () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1', title: 'First'}, () => 'one'),
-          h(BTab, {id: 'tab-2', title: 'Second'}, () => 'two'),
+          h(BTab, { id: 'tab-1', title: 'First' }, () => 'one'),
+          h(BTab, { id: 'tab-2', title: 'Second' }, () => 'two'),
         ],
       },
     })
@@ -1123,9 +1131,9 @@ describe('tabs', () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1', title: 'First', disabled: true}, () => 'one'),
-          h(BTab, {id: 'tab-2', title: 'Second'}, () => 'two'),
-          h(BTab, {id: 'tab-3', title: 'Third'}, () => 'three'),
+          h(BTab, { id: 'tab-1', title: 'First', disabled: true }, () => 'one'),
+          h(BTab, { id: 'tab-2', title: 'Second' }, () => 'two'),
+          h(BTab, { id: 'tab-3', title: 'Third' }, () => 'three'),
         ],
       },
     })
@@ -1139,7 +1147,7 @@ describe('tabs', () => {
 
   it('renders tabs-end slot in the ul', () => {
     const wrapper = mount(BTabs, {
-      slots: {'tabs-end': 'endslot'},
+      slots: { 'tabs-end': 'endslot' },
     })
     const $ul = wrapper.get('ul')
     expect($ul.text()).toContain('endslot')
@@ -1147,7 +1155,7 @@ describe('tabs', () => {
 
   it('renders both tabs-start and tabs-end slots', () => {
     const wrapper = mount(BTabs, {
-      slots: {'tabs-start': 'start', 'tabs-end': 'end'},
+      slots: { 'tabs-start': 'start', 'tabs-end': 'end' },
     })
     const $ul = wrapper.get('ul')
     expect($ul.text()).toContain('start')
@@ -1158,9 +1166,9 @@ describe('tabs', () => {
 
   it('tab panes do not have tab-pane-instant when noTransition is false', async () => {
     const wrapper = mount(BTabs, {
-      props: {noTransition: false},
+      props: { noTransition: false },
       slots: {
-        default: () => [h(BTab, {id: 'tab-1', title: 'First'}, () => 'one')],
+        default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
       },
     })
     await nextTick()
@@ -1171,9 +1179,9 @@ describe('tabs', () => {
 
   it('tab panes have tab-pane-instant when noTransition is true', async () => {
     const wrapper = mount(BTabs, {
-      props: {noTransition: true},
+      props: { noTransition: true },
       slots: {
-        default: () => [h(BTab, {id: 'tab-1', title: 'First'}, () => 'one')],
+        default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
       },
     })
     await nextTick()
@@ -1184,15 +1192,19 @@ describe('tabs', () => {
   it('merges navLinkAttrs, state attrs and titleLinkAttrs on the tab button', () => {
     const wrapper = mount(BTabs, {
       props: {
-        navLinkAttrs: {class: 'a', style: {color: 'red'}},
-        activeNavLinkAttrs: {class: 'c'},
+        navLinkAttrs: { class: 'a', style: { color: 'red' } },
+        activeNavLinkAttrs: { class: 'c' },
       },
       slots: {
         default: () => [
           h(
             BTab,
-            {id: 'tab-1', title: 'First', titleLinkAttrs: {class: 'd', style: {margin: '1px'}}},
-            () => 'one'
+            {
+              id: 'tab-1',
+              title: 'First',
+              titleLinkAttrs: { class: 'd', style: { margin: '1px' } },
+            },
+            () => 'one',
           ),
         ],
       },
@@ -1206,21 +1218,21 @@ describe('tabs', () => {
   it('merges tabAttrs and state tab attrs on panes', async () => {
     const wrapper = mount(BTabs, {
       props: {
-        tabAttrs: {class: 'all-tabs'},
-        activeTabAttrs: {class: 'on'},
-        inactiveTabAttrs: {class: 'off'},
+        tabAttrs: { class: 'all-tabs' },
+        activeTabAttrs: { class: 'on' },
+        inactiveTabAttrs: { class: 'off' },
       },
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1', title: 'First'}, () => 'one'),
-          h(BTab, {id: 'tab-2', title: 'Second'}, () => 'two'),
+          h(BTab, { id: 'tab-1', title: 'First' }, () => 'one'),
+          h(BTab, { id: 'tab-2', title: 'Second' }, () => 'two'),
         ],
       },
     })
     await nextTick()
     const panes = wrapper.findAll('.tab-pane')
     expect(panes[0].classes()).toEqual(
-      expect.arrayContaining(['tab-pane', 'active', 'all-tabs', 'on'])
+      expect.arrayContaining(['tab-pane', 'active', 'all-tabs', 'on']),
     )
     expect(panes[0].classes()).not.toContain('off')
     expect(panes[1].classes()).toEqual(expect.arrayContaining(['tab-pane', 'all-tabs', 'off']))
@@ -1243,13 +1255,13 @@ describe('tabs', () => {
         }
       },
       methods: {
-        onActivateTab(payload: {event: {preventDefault: () => void}}) {
+        onActivateTab(payload: { event: { preventDefault: () => void } }) {
           if (this.shouldPrevent) {
             payload.event.preventDefault()
           }
         },
       },
-      components: {BTabs, BTab},
+      components: { BTabs, BTab },
     }
 
     const wrapper = mount(CancelTestComponent)
@@ -1261,7 +1273,7 @@ describe('tabs', () => {
     expect(buttons[0].classes()).toContain('active')
 
     // Now enable prevention before clicking
-    await wrapper.setData({shouldPrevent: true})
+    await wrapper.setData({ shouldPrevent: true })
 
     // Try clicking second tab
     await buttons[1].trigger('click')
@@ -1277,7 +1289,7 @@ describe('tabs', () => {
   it('tab button has id from buttonId prop', () => {
     const wrapper = mount(BTabs, {
       slots: {
-        default: () => [h(BTab, {id: 'tab-1', title: 'First', buttonId: 'my-btn'}, () => 'one')],
+        default: () => [h(BTab, { id: 'tab-1', title: 'First', buttonId: 'my-btn' }, () => 'one')],
       },
     })
     const button = wrapper.get('button')
@@ -1290,8 +1302,8 @@ describe('tabs', () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1', title: 'First'}, () => 'one'),
-          h(BTab, {id: 'tab-2', title: 'Second'}, () => 'two'),
+          h(BTab, { id: 'tab-1', title: 'First' }, () => 'one'),
+          h(BTab, { id: 'tab-2', title: 'Second' }, () => 'two'),
         ],
       },
     })
@@ -1303,8 +1315,8 @@ describe('tabs', () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-1', title: 'First'}, () => 'one'),
-          h(BTab, {id: 'tab-2', title: 'Second', active: true}, () => 'two'),
+          h(BTab, { id: 'tab-1', title: 'First' }, () => 'one'),
+          h(BTab, { id: 'tab-2', title: 'Second', active: true }, () => 'two'),
         ],
       },
     })
@@ -1324,9 +1336,9 @@ describe('tabs', () => {
         </BTabs>
       `,
       data() {
-        return {activeId: 'tab-b'}
+        return { activeId: 'tab-b' }
       },
-      components: {BTabs, BTab},
+      components: { BTabs, BTab },
     }
 
     const wrapper = mount(TestComponent)
@@ -1342,7 +1354,7 @@ describe('tabs', () => {
 
   it('shows empty slot when no tabs are provided', () => {
     const wrapper = mount(BTabs, {
-      slots: {empty: 'No tabs available'},
+      slots: { empty: 'No tabs available' },
     })
     expect(wrapper.text()).toContain('No tabs available')
   })
@@ -1350,7 +1362,7 @@ describe('tabs', () => {
   it('does not show empty slot when tabs are provided', async () => {
     const wrapper = mount(BTabs, {
       slots: {
-        default: () => [h(BTab, {id: 'tab-1', title: 'First'}, () => 'one')],
+        default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
         empty: 'No tabs available',
       },
     })
@@ -1364,28 +1376,28 @@ describe('tabs', () => {
     const errorHandler = vi.fn<(err: unknown) => void>()
     const onClick = vi.fn<(id: string) => void>()
     const wrapper = mount(BTabs, {
-      global: {config: {errorHandler}},
+      global: { config: { errorHandler } },
       slots: {
         default: () => [
           h(
             BTab,
             {
               id: 'tab-1',
-              titleItemAttrs: {'class': 'item', 'data-x': 'y'},
-              titleLinkAttrs: {class: 'link', style: {margin: '1px'}},
+              titleItemAttrs: { class: 'item', 'data-x': 'y' },
+              titleLinkAttrs: { class: 'link', style: { margin: '1px' } },
               onClick: () => onClick('tab-1'),
             },
-            {default: () => 'one', title: () => 'First'}
+            { default: () => 'one', title: () => 'First' },
           ),
           h(
             BTab,
             {
               id: 'tab-2',
-              titleItemAttrs: {class: 'item'},
-              titleLinkAttrs: {class: 'link'},
+              titleItemAttrs: { class: 'item' },
+              titleLinkAttrs: { class: 'link' },
               onClick: () => onClick('tab-2'),
             },
-            {default: () => 'two', title: () => 'Second'}
+            { default: () => 'two', title: () => 'Second' },
           ),
         ],
       },

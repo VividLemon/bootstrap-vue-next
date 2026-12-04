@@ -1,8 +1,8 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BAvatar from './BAvatar.vue'
-import type {AvatarImgProps} from '../../types'
-import {h} from 'vue'
+import type { AvatarImgProps } from '../../types'
+import { h } from 'vue'
 
 describe('avatar', () => {
   enableAutoUnmount(afterEach)
@@ -15,7 +15,7 @@ describe('avatar', () => {
     })
 
     it('does not render v5 library classes', () => {
-      const wrapper = mount(BAvatar, {props: {text: 'AB'}})
+      const wrapper = mount(BAvatar, { props: { text: 'AB' } })
       expect(wrapper.html()).not.toContain('b-avatar')
       expect(wrapper.classes()).not.toContain('badge')
       expect(wrapper.classes()).not.toContain('rounded-circle')
@@ -40,7 +40,7 @@ describe('avatar', () => {
 
   describe('content', () => {
     it('renders img.avatar-img when src is set', () => {
-      const wrapper = mount(BAvatar, {props: {src: '/a.png'}})
+      const wrapper = mount(BAvatar, { props: { src: '/a.png' } })
       const img = wrapper.get('img')
       expect(img.classes()).toContain('avatar-img')
       expect(img.attributes('src')).toBe('/a.png')
@@ -48,27 +48,27 @@ describe('avatar', () => {
     })
 
     it('uses the alt prop', () => {
-      const wrapper = mount(BAvatar, {props: {src: '/a.png', alt: 'mdo'}})
+      const wrapper = mount(BAvatar, { props: { src: '/a.png', alt: 'mdo' } })
       expect(wrapper.get('img').attributes('alt')).toBe('mdo')
     })
 
     it('renders text directly inside .avatar', () => {
-      const wrapper = mount(BAvatar, {props: {text: 'BV'}})
+      const wrapper = mount(BAvatar, { props: { text: 'BV' } })
       expect(wrapper.text()).toBe('BV')
       expect(wrapper.find('span span').exists()).toBe(false)
     })
 
     it('src takes precedence over text', () => {
-      const wrapper = mount(BAvatar, {props: {src: '/a.png', text: 'BV'}})
+      const wrapper = mount(BAvatar, { props: { src: '/a.png', text: 'BV' } })
       expect(wrapper.find('img').exists()).toBe(true)
       expect(wrapper.text()).toBe('')
     })
 
     it('img slot wins over src, the default slot and text', () => {
       const wrapper = mount(BAvatar, {
-        props: {src: '/a.png', text: 'BV'},
+        props: { src: '/a.png', text: 'BV' },
         slots: {
-          img: ({props}: {props: AvatarImgProps}) => h('img', {...props, src: '/slot.png'}),
+          img: ({ props }: { props: AvatarImgProps }) => h('img', { ...props, src: '/slot.png' }),
           default: () => 'JD',
         },
       })
@@ -79,22 +79,22 @@ describe('avatar', () => {
     })
 
     it('src wins over the default slot', () => {
-      const wrapper = mount(BAvatar, {props: {src: '/a.png'}, slots: {default: () => 'JD'}})
+      const wrapper = mount(BAvatar, { props: { src: '/a.png' }, slots: { default: () => 'JD' } })
       expect(wrapper.get('img').attributes('src')).toBe('/a.png')
       expect(wrapper.text()).toBe('')
     })
 
     it('default slot wins over text', () => {
       const wrapper = mount(BAvatar, {
-        props: {text: 'BV'},
-        slots: {default: () => h('i', {class: 'icon'})},
+        props: { text: 'BV' },
+        slots: { default: () => h('i', { class: 'icon' }) },
       })
       expect(wrapper.find('i.icon').exists()).toBe(true)
       expect(wrapper.text()).toBe('')
     })
 
     it('falls back to text and emits img-error when the image fails', async () => {
-      const wrapper = mount(BAvatar, {props: {src: '/bad.png', text: 'BV'}})
+      const wrapper = mount(BAvatar, { props: { src: '/bad.png', text: 'BV' } })
       await wrapper.get('img').trigger('error')
       expect(wrapper.emitted('img-error')).toHaveLength(1)
       expect(wrapper.emitted('img-error')?.[0]?.[0]).toBeInstanceOf(Event)
@@ -103,17 +103,17 @@ describe('avatar', () => {
     })
 
     it('renders a new image when src changes after an error', async () => {
-      const wrapper = mount(BAvatar, {props: {src: '/bad.png'}})
+      const wrapper = mount(BAvatar, { props: { src: '/bad.png' } })
       await wrapper.get('img').trigger('error')
       expect(wrapper.find('img').exists()).toBe(false)
-      await wrapper.setProps({src: '/good.png'})
+      await wrapper.setProps({ src: '/good.png' })
       expect(wrapper.get('img').attributes('src')).toBe('/good.png')
     })
   })
 
   describe('size', () => {
     it.each(['xs', 'sm', 'lg', 'xl'] as const)('size %s adds class avatar-%s', (size) => {
-      const wrapper = mount(BAvatar, {props: {size}})
+      const wrapper = mount(BAvatar, { props: { size } })
       expect(wrapper.classes()).toContain(`avatar-${size}`)
       expect(wrapper.attributes('style')).toBeUndefined()
     })
@@ -127,23 +127,23 @@ describe('avatar', () => {
 
   describe('color and variant', () => {
     it('color theme adds theme class', () => {
-      const wrapper = mount(BAvatar, {props: {color: {theme: 'primary'}}})
+      const wrapper = mount(BAvatar, { props: { color: { theme: 'primary' } } })
       expect(wrapper.classes()).toContain('theme-primary')
     })
 
     it('color bg and fg add utility classes', () => {
-      const wrapper = mount(BAvatar, {props: {color: {bg: 'subtle-primary', fg: 'primary'}}})
+      const wrapper = mount(BAvatar, { props: { color: { bg: 'subtle-primary', fg: 'primary' } } })
       expect(wrapper.classes()).toContain('bg-subtle-primary')
       expect(wrapper.classes()).toContain('fg-primary')
     })
 
     it('variant subtle adds avatar-subtle', () => {
-      const wrapper = mount(BAvatar, {props: {variant: 'subtle'}})
+      const wrapper = mount(BAvatar, { props: { variant: 'subtle' } })
       expect(wrapper.classes()).toContain('avatar-subtle')
     })
 
     it('variant null adds no variant class', () => {
-      const wrapper = mount(BAvatar, {props: {variant: null}})
+      const wrapper = mount(BAvatar, { props: { variant: null } })
       expect(wrapper.classes()).toEqual(['avatar'])
     })
   })
@@ -155,23 +155,23 @@ describe('avatar', () => {
     })
 
     it.each(['online', 'offline', 'busy', 'away'] as const)('renders status %s', (status) => {
-      const wrapper = mount(BAvatar, {props: {status}})
+      const wrapper = mount(BAvatar, { props: { status } })
       const el = wrapper.get('.avatar-status')
       expect(el.element.tagName).toBe('SPAN')
       expect(el.classes()).toContain(`status-${status}`)
       expect(el.attributes('role')).toBe('img')
       expect(el.attributes('aria-label')).toBe(
-        `${status.charAt(0).toUpperCase()}${status.slice(1)}`
+        `${status.charAt(0).toUpperCase()}${status.slice(1)}`,
       )
     })
 
     it('statusLabel overrides the label', () => {
-      const wrapper = mount(BAvatar, {props: {status: 'busy', statusLabel: 'Beschäftigt'}})
+      const wrapper = mount(BAvatar, { props: { status: 'busy', statusLabel: 'Beschäftigt' } })
       expect(wrapper.get('.avatar-status').attributes('aria-label')).toBe('Beschäftigt')
     })
 
     it('status renders after the content', () => {
-      const wrapper = mount(BAvatar, {props: {src: '/a.png', status: 'online'}})
+      const wrapper = mount(BAvatar, { props: { src: '/a.png', status: 'online' } })
       const children = Array.from(wrapper.element.children)
       expect(children[0]?.tagName).toBe('IMG')
       expect(children[1]?.classList.contains('avatar-status')).toBe(true)
@@ -179,8 +179,8 @@ describe('avatar', () => {
 
     it('status renders with a default slot', () => {
       const wrapper = mount(BAvatar, {
-        props: {status: 'away'},
-        slots: {default: 'X'},
+        props: { status: 'away' },
+        slots: { default: 'X' },
       })
       expect(wrapper.find('.avatar-status').exists()).toBe(true)
     })
@@ -188,7 +188,7 @@ describe('avatar', () => {
 
   describe('attrs', () => {
     it('passes attrs and classes to the root', () => {
-      const wrapper = mount(BAvatar, {attrs: {'aria-label': 'User', 'class': 'foo'}})
+      const wrapper = mount(BAvatar, { attrs: { 'aria-label': 'User', class: 'foo' } })
       expect(wrapper.attributes('aria-label')).toBe('User')
       expect(wrapper.classes()).toContain('foo')
       expect(wrapper.classes()).toContain('avatar')

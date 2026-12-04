@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BForm from './BForm.vue'
 
 describe('form', () => {
@@ -12,52 +12,52 @@ describe('form', () => {
 
   it('has attr id to be prop id', async () => {
     const wrapper = mount(BForm, {
-      props: {id: 'foobar'},
+      props: { id: 'foobar' },
     })
     expect(wrapper.attributes('id')).toBe('foobar')
-    await wrapper.setProps({id: undefined})
+    await wrapper.setProps({ id: undefined })
     expect(wrapper.attributes('id')).toBeUndefined()
   })
 
   it('has attr id to be prop novalidate', async () => {
     const wrapper = mount(BForm, {
-      props: {novalidate: true},
+      props: { novalidate: true },
     })
     expect(wrapper.attributes('novalidate')).toBe('')
-    await wrapper.setProps({novalidate: false})
+    await wrapper.setProps({ novalidate: false })
     expect(wrapper.attributes('novalidate')).toBeUndefined()
   })
 
   it('has class form-floating when prop floating', async () => {
     const wrapper = mount(BForm, {
-      props: {floating: true},
+      props: { floating: true },
     })
     expect(wrapper.classes()).toContain('form-floating')
-    await wrapper.setProps({floating: false})
+    await wrapper.setProps({ floating: false })
     expect(wrapper.classes()).not.toContain('form-floating')
   })
 
   it('has attr data-bs-validate when prop validate is true', async () => {
     const wrapper = mount(BForm, {
-      props: {validate: true},
+      props: { validate: true },
     })
     expect(wrapper.attributes('data-bs-validate')).toBe('')
-    await wrapper.setProps({validate: false})
+    await wrapper.setProps({ validate: false })
     expect(wrapper.attributes('data-bs-validate')).toBeUndefined()
   })
 
   it('has attr data-bs-validate="valid" when prop validate is valid', async () => {
     const wrapper = mount(BForm, {
-      props: {validate: 'valid'},
+      props: { validate: 'valid' },
     })
     expect(wrapper.attributes('data-bs-validate')).toBe('valid')
-    await wrapper.setProps({validate: true})
+    await wrapper.setProps({ validate: true })
     expect(wrapper.attributes('data-bs-validate')).toBe('')
   })
 
   it('never has class was-validated', () => {
     const wrapper = mount(BForm, {
-      props: {validate: true},
+      props: { validate: true },
     })
     expect(wrapper.classes()).not.toContain('was-validated')
   })
@@ -90,7 +90,7 @@ describe('form', () => {
 
   it('renders default slot', () => {
     const wrapper = mount(BForm, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })

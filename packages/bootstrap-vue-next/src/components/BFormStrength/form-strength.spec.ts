@@ -1,7 +1,7 @@
-import {afterEach, describe, expect, it} from 'vite-plus/test'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {createSSRApp, h} from 'vue'
-import {renderToString} from 'vue/server-renderer'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import BFormStrength from './BFormStrength.vue'
 
 describe('form-strength', () => {
@@ -23,14 +23,14 @@ describe('form-strength', () => {
     ['abcdefgH1!', 'good', 3],
     ['abcdefgH1!!xyz', 'strong', 4],
   ] as const)('marks %s as %s with %i active segments', (value, level, active) => {
-    const wrapper = mount(BFormStrength, {props: {value}})
+    const wrapper = mount(BFormStrength, { props: { value } })
     const meter = wrapper.find('.strength')
     expect(meter.attributes('data-bs-strength')).toBe(level)
     expect(meter.findAll('.strength-segment.active')).toHaveLength(active)
   })
 
   it('renders a .strength-bar without segments when bar is set', () => {
-    const wrapper = mount(BFormStrength, {props: {bar: true, value: 'abc'}})
+    const wrapper = mount(BFormStrength, { props: { bar: true, value: 'abc' } })
     const bar = wrapper.find('.strength-bar')
     expect(bar.exists()).toBe(true)
     expect(bar.attributes('data-bs-strength')).toBe('weak')
@@ -39,12 +39,12 @@ describe('form-strength', () => {
   })
 
   it('renders no text unless showText is set', () => {
-    const wrapper = mount(BFormStrength, {props: {value: 'abc'}})
+    const wrapper = mount(BFormStrength, { props: { value: 'abc' } })
     expect(wrapper.find('.strength-text').exists()).toBe(false)
   })
 
   it('renders the text as a polite live region with the level color', () => {
-    const wrapper = mount(BFormStrength, {props: {value: 'abc', showText: true}})
+    const wrapper = mount(BFormStrength, { props: { value: 'abc', showText: true } })
     const text = wrapper.find('.strength-text')
     expect(text.attributes('aria-live')).toBe('polite')
     expect(text.text()).toBe('Weak')
@@ -53,7 +53,7 @@ describe('form-strength', () => {
   })
 
   it('renders an empty text without a level', () => {
-    const wrapper = mount(BFormStrength, {props: {value: '', showText: true}})
+    const wrapper = mount(BFormStrength, { props: { value: '', showText: true } })
     const text = wrapper.find('.strength-text')
     expect(text.text()).toBe('')
     expect(text.attributes('style')).toBeUndefined()
@@ -61,33 +61,33 @@ describe('form-strength', () => {
 
   it('uses custom messages, falling back per level', () => {
     const wrapper = mount(BFormStrength, {
-      props: {value: 'abc', showText: true, messages: {fair: 'OK'}},
+      props: { value: 'abc', showText: true, messages: { fair: 'OK' } },
     })
     expect(wrapper.find('.strength-text').text()).toBe('Weak')
   })
 
   it('passes scoring options through', async () => {
     const wrapper = mount(BFormStrength, {
-      props: {value: 'abc', showText: true, scorer: () => 7, messages: {strong: 'Great'}},
+      props: { value: 'abc', showText: true, scorer: () => 7, messages: { strong: 'Great' } },
     })
     expect(wrapper.find('.strength').attributes('data-bs-strength')).toBe('strong')
     expect(wrapper.find('.strength-text').text()).toBe('Great')
-    await wrapper.setProps({scorer: undefined, thresholds: {weak: 0, fair: 0, good: 0}})
+    await wrapper.setProps({ scorer: undefined, thresholds: { weak: 0, fair: 0, good: 0 } })
     expect(wrapper.find('.strength').attributes('data-bs-strength')).toBe('strong')
-    await wrapper.setProps({thresholds: undefined, minLength: 3})
+    await wrapper.setProps({ thresholds: undefined, minLength: 3 })
     expect(wrapper.find('.strength').attributes('data-bs-strength')).toBe('weak')
-    await wrapper.setProps({weights: {lowercase: 4}})
+    await wrapper.setProps({ weights: { lowercase: 4 } })
     expect(wrapper.find('.strength').attributes('data-bs-strength')).toBe('good')
   })
 
   it('emits change when the level changes', async () => {
-    const wrapper = mount(BFormStrength, {props: {value: ''}})
-    await wrapper.setProps({value: 'a'})
-    expect(wrapper.emitted('change')).toEqual([[{strength: 'weak', score: 1}]])
-    await wrapper.setProps({value: 'b'})
+    const wrapper = mount(BFormStrength, { props: { value: '' } })
+    await wrapper.setProps({ value: 'a' })
+    expect(wrapper.emitted('change')).toEqual([[{ strength: 'weak', score: 1 }]])
+    await wrapper.setProps({ value: 'b' })
     expect(wrapper.emitted('change')).toHaveLength(1)
-    await wrapper.setProps({value: 'abcdefgH1!'})
-    expect(wrapper.emitted('change')?.[1]).toEqual([{strength: 'good', score: 5}])
+    await wrapper.setProps({ value: 'abcdefgH1!' })
+    expect(wrapper.emitted('change')?.[1]).toEqual([{ strength: 'good', score: 5 }])
   })
 
   it('puts attrs on the meter and part attrs on segments and text', () => {
@@ -95,10 +95,10 @@ describe('form-strength', () => {
       props: {
         showText: true,
         value: 'abc',
-        segmentAttrs: {'class': 'seg', 'data-s': '1'},
-        textAttrs: {class: 'txt'},
+        segmentAttrs: { class: 'seg', 'data-s': '1' },
+        textAttrs: { class: 'txt' },
       },
-      attrs: {'class': 'meter', 'data-m': '1'},
+      attrs: { class: 'meter', 'data-m': '1' },
     })
     const meter = wrapper.find('.strength')
     expect(meter.classes()).toContain('meter')
@@ -107,13 +107,13 @@ describe('form-strength', () => {
     expect(segment.classes()).toEqual(expect.arrayContaining(['seg', 'active']))
     expect(segment.attributes('data-s')).toBe('1')
     expect(wrapper.find('.strength-text').classes()).toEqual(
-      expect.arrayContaining(['txt', 'strength-text'])
+      expect.arrayContaining(['txt', 'strength-text']),
     )
   })
 
   it('renders the level on the server', async () => {
     const app = createSSRApp({
-      render: () => h(BFormStrength, {value: 'abcdefgH1!!xyz', showText: true}),
+      render: () => h(BFormStrength, { value: 'abcdefgH1!!xyz', showText: true }),
     })
     const html = await renderToString(app)
     expect(html).toContain('data-bs-strength="strong"')

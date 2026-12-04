@@ -9,8 +9,8 @@
 </template>
 
 <script setup lang="ts">
-import type {BCloseButtonEmits, BCloseButtonProps} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
+import type { BCloseButtonEmits, BCloseButtonProps } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<BCloseButtonProps>(), {
   ariaLabel: 'Close',

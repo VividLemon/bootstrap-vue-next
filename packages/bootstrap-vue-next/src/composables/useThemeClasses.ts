@@ -1,4 +1,4 @@
-import {computed, type MaybeRef, type MaybeRefOrGetter, toValue, unref} from 'vue'
+import { computed, type MaybeRef, type MaybeRefOrGetter, toValue, unref } from 'vue'
 import type {
   BorderColor,
   ButtonVariant,
@@ -15,7 +15,7 @@ import type {
  */
 export const toColorClasses = (
   prefix: 'theme' | 'bg' | 'fg' | 'border',
-  value: MaybeArray<string | number> | null | undefined
+  value: MaybeArray<string | number> | null | undefined,
 ): Record<string, boolean> => {
   const values: readonly (string | number | null | undefined)[] = Array.isArray(value)
     ? value
@@ -39,7 +39,7 @@ const themeModifiers: ReadonlySet<string> = new Set<ThemeModifier>([
  * Theme colors are also valid `bg`/`fg` values
  */
 export const getThemeColor = (
-  theme: ThemeProp | null | undefined
+  theme: ThemeProp | null | undefined,
 ): ThemeColor | null | undefined => {
   if (theme === null || theme === undefined) return theme
   const first = typeof theme === 'string' ? theme : theme[0]
@@ -51,12 +51,12 @@ export const getThemeColor = (
  * Keys that are `undefined` (or missing) fall back to the default; `null` clears the default
  */
 export const resolvePartColor = <
-  T extends ColorExtendables & {border?: MaybeArray<BorderColor> | null},
+  T extends ColorExtendables & { border?: MaybeArray<BorderColor> | null },
 >(
   value: Readonly<T> | null | undefined,
-  defaults: Readonly<T>
+  defaults: Readonly<T>,
 ): T => {
-  const out = {...defaults} as Record<string, unknown>
+  const out = { ...defaults } as Record<string, unknown>
   if (value) {
     for (const [key, v] of Object.entries(value)) {
       if (v !== undefined) out[key] = v
@@ -70,7 +70,7 @@ export const resolvePartColor = <
  * `.theme-<theme>`, `.bg-<bg>`, `.fg-<fg>` and `.border-<border>`
  */
 export const useThemeClasses = (
-  obj: MaybeRefOrGetter<ColorExtendables & {border?: MaybeArray<BorderColor> | null}>
+  obj: MaybeRefOrGetter<ColorExtendables & { border?: MaybeArray<BorderColor> | null }>,
 ) => {
   const classes = computed(() => {
     const props = toValue(obj)
@@ -82,7 +82,7 @@ export const useThemeClasses = (
     }
   })
 
-  return {classes}
+  return { classes }
 }
 
 type ButtonThemeClassesInput = ColorExtendables & {
@@ -94,11 +94,11 @@ type ButtonThemeClassesInput = ColorExtendables & {
  * Builds `.btn-<variant>` and color utility classes for buttons
  */
 export const useButtonThemeClasses = (obj: MaybeRef<ButtonThemeClassesInput>) => {
-  const {classes: colorClasses} = useThemeClasses(
+  const { classes: colorClasses } = useThemeClasses(
     computed(() => {
       const props = unref(obj)
-      return {theme: props.theme, bg: props.bg, fg: props.fg}
-    })
+      return { theme: props.theme, bg: props.bg, fg: props.fg }
+    }),
   )
 
   const classes = computed(() => {
@@ -109,5 +109,5 @@ export const useButtonThemeClasses = (obj: MaybeRef<ButtonThemeClassesInput>) =>
       'btn-styled': props.styled === true,
     }
   })
-  return {classes}
+  return { classes }
 }

@@ -1,6 +1,6 @@
-import {computed, type MaybeRef, unref} from 'vue'
-import {useThemeClasses} from './useThemeClasses'
-import type {HoverState} from '../types/HoverState'
+import { computed, type MaybeRef, unref } from 'vue'
+import { useThemeClasses } from './useThemeClasses'
+import type { HoverState } from '../types/HoverState'
 import type {
   LinkIconProps,
   LinkOpacityProps,
@@ -13,7 +13,7 @@ import type {
  */
 export const toHoverStateClasses = (
   base: string,
-  state: HoverState<string | number> | null | undefined
+  state: HoverState<string | number> | null | undefined,
 ): Record<string, boolean> => {
   if (state === null || state === undefined) return {}
   const out: Record<string, boolean> = {}
@@ -23,9 +23,9 @@ export const toHoverStateClasses = (
 }
 
 export const useLinkClasses = (
-  linkProps: MaybeRef<LinkUnderlineProps & LinkOpacityProps & LinkIconProps & LinkThemeProps>
+  linkProps: MaybeRef<LinkUnderlineProps & LinkOpacityProps & LinkIconProps & LinkThemeProps>,
 ) => {
-  const {classes: themeClasses} = useThemeClasses(computed(() => unref(linkProps).color ?? {}))
+  const { classes: themeClasses } = useThemeClasses(computed(() => unref(linkProps).color ?? {}))
 
   const classes = computed(() => {
     const props = unref(linkProps)
@@ -40,5 +40,5 @@ export const useLinkClasses = (
     }
   })
 
-  return {classes}
+  return { classes }
 }

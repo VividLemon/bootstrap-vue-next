@@ -1,1 +1,1 @@
-export {default as BFormAdorn} from './BFormAdorn.vue'
+export { default as BFormAdorn } from './BFormAdorn.vue'

@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BTfoot from './BTfoot.vue'
 
 describe('tfoot', () => {
@@ -12,14 +12,14 @@ describe('tfoot', () => {
 
   it('renders default slot content', () => {
     const wrapper = mount(BTfoot, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders HTML slot content', () => {
     const wrapper = mount(BTfoot, {
-      slots: {default: '<tr><td>Footer</td></tr>'},
+      slots: { default: '<tr><td>Footer</td></tr>' },
     })
     expect(wrapper.find('tr').exists()).toBe(true)
     expect(wrapper.find('td').text()).toBe('Footer')
@@ -32,14 +32,14 @@ describe('tfoot', () => {
 
   it('has class theme-{type} when prop theme is set', () => {
     const wrapper = mount(BTfoot, {
-      props: {color: {theme: 'primary'}},
+      props: { color: { theme: 'primary' } },
     })
     expect(wrapper.classes()).toContain('theme-primary')
   })
 
   it('does not have theme class when theme is null', () => {
     const wrapper = mount(BTfoot, {
-      props: {color: {theme: null}},
+      props: { color: { theme: null } },
     })
     expect(wrapper.classes().join(' ')).not.toMatch(/theme-/)
   })
@@ -51,20 +51,20 @@ describe('tfoot', () => {
 
   it('theme class is reactive', async () => {
     const wrapper = mount(BTfoot, {
-      props: {color: {theme: 'primary'}},
+      props: { color: { theme: 'primary' } },
     })
     expect(wrapper.classes()).toContain('theme-primary')
-    await wrapper.setProps({color: {theme: 'secondary'}})
+    await wrapper.setProps({ color: { theme: 'secondary' } })
     expect(wrapper.classes()).not.toContain('theme-primary')
     expect(wrapper.classes()).toContain('theme-secondary')
   })
 
   it('theme class is removed when theme is set to undefined', async () => {
     const wrapper = mount(BTfoot, {
-      props: {color: {theme: 'primary'}},
+      props: { color: { theme: 'primary' } },
     })
     expect(wrapper.classes()).toContain('theme-primary')
-    await wrapper.setProps({color: {theme: undefined}})
+    await wrapper.setProps({ color: { theme: undefined } })
     expect(wrapper.classes()).not.toContain('theme-primary')
   })
 
@@ -79,7 +79,7 @@ describe('tfoot', () => {
     'inverse',
   ] as const)('has class theme-%s when theme is set', (theme) => {
     const wrapper = mount(BTfoot, {
-      props: {color: {theme}},
+      props: { color: { theme } },
     })
     expect(wrapper.classes()).toContain(`theme-${theme}`)
   })

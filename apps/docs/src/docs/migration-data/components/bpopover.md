@@ -20,7 +20,7 @@ match:
   - title-class
   - .sync
   - v-model
-  - "{show: 100, hide: 300}"
+  - '{show: 100, hide: 300}'
   - fallback-placement
   - target
 tags:
@@ -88,14 +88,14 @@ The default placement has changed from `right` to `top`.
 
 `triggers` takes one trigger or an array of them instead of a space-separated string. The default is `['hover', 'focus']`:
 
-| BootstrapVue             | BootstrapVueNext                         |
-| ------------------------ | ---------------------------------------- |
-| `triggers="click"`       | `triggers="click"`                       |
-| `triggers="hover"`       | `triggers="hover"`                       |
-| `triggers="focus"`       | `triggers="focus"`                       |
-| `triggers="hover focus"` | `:triggers="['hover', 'focus']"`         |
-| `triggers="click blur"`  | `triggers="click"` (blur is automatic)   |
-| `triggers="manual"`      | `:triggers="null"`                       |
+| BootstrapVue             | BootstrapVueNext                       |
+| ------------------------ | -------------------------------------- |
+| `triggers="click"`       | `triggers="click"`                     |
+| `triggers="hover"`       | `triggers="hover"`                     |
+| `triggers="focus"`       | `triggers="focus"`                     |
+| `triggers="hover focus"` | `:triggers="['hover', 'focus']"`       |
+| `triggers="click blur"`  | `triggers="click"` (blur is automatic) |
+| `triggers="manual"`      | `:triggers="null"`                     |
 
 ### Container → Teleport
 

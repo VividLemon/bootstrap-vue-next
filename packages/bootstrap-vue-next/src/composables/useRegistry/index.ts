@@ -1,4 +1,4 @@
-import {inject, provide, readonly, type Ref, ref} from 'vue'
+import { inject, provide, readonly, type Ref, ref } from 'vue'
 import {
   breadcrumbGlobalIndexKey,
   breadcrumbRegistryKey,
@@ -8,14 +8,14 @@ import {
   type RegisterShowHideMapValue,
   showHideRegistryKey,
 } from '../../utils/keys'
-import {_newDialogStack} from '../useDialogStack'
-import type {BreadcrumbItemRaw} from '../../types/BreadcrumbTypes'
+import { _newDialogStack } from '../useDialogStack'
+import type { BreadcrumbItemRaw } from '../../types/BreadcrumbTypes'
 
 export const useRegistry = () => {
   const showHideStorage = inject(showHideRegistryKey, null)
   if (!showHideStorage) {
-    const {register, values} = _newShowHideRegistry()
-    provide(showHideRegistryKey, {register, values})
+    const { register, values } = _newShowHideRegistry()
+    provide(showHideRegistryKey, { register, values })
   }
 
   const dialogStack = inject(dialogStackKey, null)
@@ -32,7 +32,7 @@ export const useRegistry = () => {
       items.value[key] = []
     }
 
-    provide(breadcrumbRegistryKey, {items, reset})
+    provide(breadcrumbRegistryKey, { items, reset })
   }
 }
 
@@ -89,7 +89,7 @@ export const _newShowHideRegistry = () => {
 
         // Remove only this component's instance by UID
         const index = holder.instances.findIndex(
-          (inst: RegisterShowHideMapValue) => inst.component.uid === componentUid
+          (inst: RegisterShowHideMapValue) => inst.component.uid === componentUid,
         )
         if (index !== -1) {
           holder.instances.splice(index, 1)
@@ -106,7 +106,7 @@ export const _newShowHideRegistry = () => {
 
         // Find this component's instance in the array
         const instance = holder.instances.find(
-          (inst: RegisterShowHideMapValue) => inst.component.uid === componentUid
+          (inst: RegisterShowHideMapValue) => inst.component.uid === componentUid,
         )
         if (!instance) return
 
@@ -126,7 +126,7 @@ export const _newShowHideRegistry = () => {
 
         // Move this instance to the new ID's array
         const index = holder.instances.findIndex(
-          (inst: RegisterShowHideMapValue) => inst.component.uid === componentUid
+          (inst: RegisterShowHideMapValue) => inst.component.uid === componentUid,
         )
         if (index !== -1) {
           holder.instances.splice(index, 1)

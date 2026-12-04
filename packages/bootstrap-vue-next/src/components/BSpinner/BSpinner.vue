@@ -12,10 +12,10 @@
 </template>
 
 <script setup lang="ts">
-import {getThemeColor, resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
-import {computed} from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
-import type {BSpinnerProps, BSpinnerSlots} from '../../types'
+import { getThemeColor, resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
+import { computed } from 'vue'
+import { useDefaults } from '../../composables/useDefaults'
+import type { BSpinnerProps, BSpinnerSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BSpinnerProps>(), {
   label: undefined,
@@ -29,12 +29,12 @@ const props = useDefaults(_props, 'BSpinner')
 const computedColor = computed(() => resolvePartColor(props.color, {}))
 const slots = defineSlots<BSpinnerSlots>()
 
-const {classes: colorClasses} = useThemeClasses(
+const { classes: colorClasses } = useThemeClasses(
   computed(() => ({
     theme: computedColor.value.theme,
     bg: computedColor.value.bg,
     fg: computedColor.value.fg ?? getThemeColor(computedColor.value.theme),
-  }))
+  })),
 )
 const computedClasses = computed(() => [
   `spinner-${props.type}`,

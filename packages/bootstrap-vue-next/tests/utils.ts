@@ -1,5 +1,5 @@
-import {defineComponent, h} from 'vue'
-import {mount} from '@vue/test-utils'
+import { defineComponent, h } from 'vue'
+import { mount } from '@vue/test-utils'
 
 export const createContainer = (tag = 'div'): HTMLElement => {
   const container = document.createElement(tag)

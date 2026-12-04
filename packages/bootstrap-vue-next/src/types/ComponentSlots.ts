@@ -1,18 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type {AvatarImgProps} from './AvatarTypes'
-import type {Placement} from './Alignment'
-import type {ValidationState} from './CommonTypes'
-import type {LiteralUnion} from './LiteralUnion'
-import type {SelectOption} from './SelectTypes'
-import type {Size} from './Size'
-import type {SpinnerType} from './SpinnerType'
-import type {BSpinnerProps} from './ComponentProps'
-import type {TableField} from './TableTypes'
-import type {DateRange, DateValue, SegmentPart, TimeValue} from 'reka-ui'
-import type {StringAriaInvalid} from './AriaInvalid'
-import type {ComponentPublicInstance} from 'vue'
+import type { AvatarImgProps } from './AvatarTypes'
+import type { Placement } from './Alignment'
+import type { ValidationState } from './CommonTypes'
+import type { LiteralUnion } from './LiteralUnion'
+import type { SelectOption } from './SelectTypes'
+import type { Size } from './Size'
+import type { SpinnerType } from './SpinnerType'
+import type { BSpinnerProps } from './ComponentProps'
+import type { TableField } from './TableTypes'
+import type { DateRange, DateValue, SegmentPart, TimeValue } from 'reka-ui'
+import type { StringAriaInvalid } from './AriaInvalid'
+import type { ComponentPublicInstance } from 'vue'
 
-type TimeRange = {start: TimeValue | undefined; end: TimeValue | undefined}
+type TimeRange = { start: TimeValue | undefined; end: TimeValue | undefined }
 
 export interface ShowHideSlotsData {
   id: string
@@ -44,15 +44,15 @@ export interface BCollapseSlots {
 }
 
 export type BMenuToggleProps = {
-  'ref': (el: Element | ComponentPublicInstance | null) => void
-  'id': string
-  'class': {show: boolean}
+  ref: (el: Element | ComponentPublicInstance | null) => void
+  id: string
+  class: { show: boolean }
   'aria-expanded': 'true' | 'false'
   'aria-controls': string
   /** `'menu'` when the menu opts into ARIA menu semantics with `menuAttrs: {role: 'menu'}` */
   'aria-haspopup'?: 'menu'
-  'onClick': (event: MouseEvent) => void
-  'onKeydown': (event: KeyboardEvent) => void
+  onClick: (event: MouseEvent) => void
+  onKeydown: (event: KeyboardEvent) => void
 }
 export interface BMenuActivatorSlotsData extends ShowHideSlotsData {
   /**
@@ -68,7 +68,7 @@ export type BSubmenuSlots = {
   /** Content of the trigger. Default: `text` */
   'button-content'?: (props: Record<string, never>) => any
   /** Content of the nested menu */
-  'default'?: (props: Record<string, never>) => any
+  default?: (props: Record<string, never>) => any
 }
 export type BMenuTextSlots = {
   default?: (props: Record<string, never>) => any
@@ -88,11 +88,11 @@ export interface BDialogSlotsData extends Omit<ShowHideSlotsData, 'hide'> {
 }
 
 export interface BDialogSlots {
-  'default'?: (props: BDialogSlotsData) => any
-  'footer'?: (props: BDialogSlotsData) => any
-  'header'?: (props: BDialogSlotsData) => any
+  default?: (props: BDialogSlotsData) => any
+  footer?: (props: BDialogSlotsData) => any
+  header?: (props: BDialogSlotsData) => any
   'header-close'?: (props: BDialogSlotsData) => any
-  'title'?: (props: BDialogSlotsData) => any
+  title?: (props: BDialogSlotsData) => any
 }
 
 export interface BDialogActionsSlots {
@@ -105,12 +105,12 @@ export interface BOffcanvasSlotsData extends ShowHideSlotsData {
 }
 
 export interface BOffcanvasSlots {
-  'backdrop'?: (props: BOffcanvasSlotsData) => any
-  'default'?: (props: BOffcanvasSlotsData) => any
-  'footer'?: (props: BOffcanvasSlotsData) => any
-  'header'?: (props: BOffcanvasSlotsData) => any
+  backdrop?: (props: BOffcanvasSlotsData) => any
+  default?: (props: BOffcanvasSlotsData) => any
+  footer?: (props: BOffcanvasSlotsData) => any
+  header?: (props: BOffcanvasSlotsData) => any
   'header-close'?: (props: BOffcanvasSlotsData) => any
-  'title'?: (props: BOffcanvasSlotsData) => any
+  title?: (props: BOffcanvasSlotsData) => any
 }
 
 /**
@@ -118,13 +118,13 @@ export interface BOffcanvasSlots {
  * element: they carry its ref, the trigger listeners and the ARIA attributes.
  */
 export interface ActivatorProps {
-  'ref': (el: Element | ComponentPublicInstance | null) => void
+  ref: (el: Element | ComponentPublicInstance | null) => void
   'aria-describedby'?: string
-  'onClick'?: (event: MouseEvent) => void
-  'onPointerenter'?: (event: PointerEvent) => void
-  'onPointerleave'?: (event: PointerEvent) => void
-  'onFocus'?: (event: FocusEvent) => void
-  'onBlur'?: (event: FocusEvent) => void
+  onClick?: (event: MouseEvent) => void
+  onPointerenter?: (event: PointerEvent) => void
+  onPointerleave?: (event: PointerEvent) => void
+  onFocus?: (event: FocusEvent) => void
+  onBlur?: (event: FocusEvent) => void
 }
 
 export interface ActivatorSlotsData extends ShowHideSlotsData {
@@ -148,39 +148,39 @@ export type BAlertSlots = BToastSlots
 
 export type BAccordionItemSlots = {
   default?: (props: Record<string, never>) => any
-  icon?: (props: {open: boolean}) => any
-  title?: (props: {open: boolean}) => any
+  icon?: (props: { open: boolean }) => any
+  title?: (props: { open: boolean }) => any
 }
 
 export type BAutocompleteSlots = {
-  'default'?: (props: Record<string, never>) => any
-  'empty'?: (props: Record<string, never>) => any
-  'option'?: (props: SelectOption) => any
+  default?: (props: Record<string, never>) => any
+  empty?: (props: Record<string, never>) => any
+  option?: (props: SelectOption) => any
   'option-indicator'?: (props: Record<string, never>) => any
-  'tags'?: (props: {
+  tags?: (props: {
     selected: SelectOption[]
     remove: (option: SelectOption) => void
     pendingDelete: boolean
   }) => any
-  'toggle'?: (props: {isOpen: boolean; disabled: boolean}) => any
-  'toggle-icon'?: (props: {isOpen: boolean}) => any
-  'input'?: (props: {
-    'id': string
-    'disabled': boolean
-    'form': string | undefined
-    'placeholder': string | undefined
-    'readonly': boolean
-    'required': true | undefined
-    'autocomplete': string | undefined
-    'searchTerm': string
-    'plaintext': boolean
-    'size': Size | undefined
-    'state': ValidationState | undefined
+  toggle?: (props: { isOpen: boolean; disabled: boolean }) => any
+  'toggle-icon'?: (props: { isOpen: boolean }) => any
+  input?: (props: {
+    id: string
+    disabled: boolean
+    form: string | undefined
+    placeholder: string | undefined
+    readonly: boolean
+    required: true | undefined
+    autocomplete: string | undefined
+    searchTerm: string
+    plaintext: boolean
+    size: Size | undefined
+    state: ValidationState | undefined
     'aria-invalid': StringAriaInvalid | undefined
     'aria-required': true | undefined
-    'onBlur': (event: FocusEvent) => void
-    'onFocus': (event: FocusEvent) => void
-    'onKeydown': (event: KeyboardEvent) => void
+    onBlur: (event: FocusEvent) => void
+    onFocus: (event: FocusEvent) => void
+    onKeydown: (event: KeyboardEvent) => void
   }) => any
 }
 
@@ -200,7 +200,7 @@ export type BAvatarSlots = {
   /** The text: initials, an icon. Replaces `text`; the image (`img` slot or `src`) wins over it */
   default?: (props: Record<string, never>) => any
   /** A custom image. Bind `props` on it: `<img v-bind="props" src="...">`. Wins over `src` */
-  img?: (props: {props: AvatarImgProps}) => any
+  img?: (props: { props: AvatarImgProps }) => any
 }
 export type BAvatarGroupSlots = {
   default?: (props: Record<string, never>) => any
@@ -229,9 +229,9 @@ export type BBadgeSlots = {
 }
 
 export type BButtonSlots = {
-  'default'?: (props: Record<string, never>) => any
+  default?: (props: Record<string, never>) => any
 
-  'loading'?: (props: Record<string, never>) => any
+  loading?: (props: Record<string, never>) => any
 
   'loading-spinner'?: (props: Record<string, never>) => any
 }
@@ -292,10 +292,10 @@ export type BCarouselSlideSlots = {
 
 export type BMenuSlots = {
   /** Replaces the toggle with your own element: bind `props` to it */
-  'activator'?: (props: BMenuActivatorSlotsData) => any
+  activator?: (props: BMenuActivatorSlotsData) => any
   /** Content of the toggle. Default: `text` */
   'button-content'?: (props: Record<string, never>) => any
-  'default'?: (props: ShowHideSlotsData) => any
+  default?: (props: ShowHideSlotsData) => any
 }
 
 export type BMenuItemSlots = {
@@ -351,19 +351,19 @@ export type BFormCheckboxGroupSlots = {
 }
 
 export type BFormFileSlots = {
-  'label'?: (props: Record<string, never>) => any
-  'file-name'?: (props: {files: readonly File[]; names: readonly string[]}) => any
-  'placeholder'?: (props: Record<string, never>) => any
+  label?: (props: Record<string, never>) => any
+  'file-name'?: (props: { files: readonly File[]; names: readonly string[] }) => any
+  placeholder?: (props: Record<string, never>) => any
   'drop-placeholder'?: (props: Record<string, never>) => any
 }
 
 export type BFormFieldSlots = {
   'invalid-feedback'?: (props: Record<string, never>) => any
   'valid-feedback'?: (props: Record<string, never>) => any
-  'description'?: (props: Record<string, never>) => any
-  'label'?: (props: Record<string, never>) => any
+  description?: (props: Record<string, never>) => any
+  label?: (props: Record<string, never>) => any
   /** The control. Bind `props` on it: `<BFormInput v-bind="props" />` */
-  'default'?: (props: {props: FormFieldControlProps; labelId: string}) => any
+  default?: (props: { props: FormFieldControlProps; labelId: string }) => any
 }
 
 /**
@@ -372,7 +372,7 @@ export type BFormFieldSlots = {
  * the feedback that applies to the field's `state`.
  */
 export interface FormFieldControlProps {
-  'id': string
+  id: string
   'aria-describedby': string | undefined
 }
 
@@ -402,7 +402,7 @@ export type BFormRadioGroupSlots = {
 
 export type BFormRatingSlots = {
   'icon-clear'?: (props: Record<string, never>) => any
-  'default'?: (props: {itemIndex: number; isFilled: boolean; isHalf: boolean}) => any
+  default?: (props: { itemIndex: number; isFilled: boolean; isHalf: boolean }) => any
 }
 
 export type BFormSelectSlots<T> = {
@@ -540,9 +540,9 @@ export type BTabSlots = {
 }
 
 export type BFormSpinbuttonSlots = {
-  decrement?: (props: {hasFocus: boolean}) => any
+  decrement?: (props: { hasFocus: boolean }) => any
 
-  increment?: (props: {hasFocus: boolean}) => any
+  increment?: (props: { hasFocus: boolean }) => any
 }
 
 /**
@@ -552,28 +552,28 @@ export type BFormSpinbuttonSlots = {
  */
 export interface ChipProps {
   'data-bs-chip-value': string
-  'tabindex': number
+  tabindex: number
   'aria-pressed'?: 'true'
 }
 
 export type BChipSlots = {
-  'default'?: (props: Record<string, never>) => any
+  default?: (props: Record<string, never>) => any
   'dismiss-icon'?: (props: Record<string, never>) => any
-  'icon'?: (props: Record<string, never>) => any
+  icon?: (props: Record<string, never>) => any
   /** Bind `props` on the image: `<img v-bind="props" src="...">` */
-  'img'?: (props: {props: {class: string}}) => any
+  img?: (props: { props: { class: string } }) => any
 }
 
 export type BFormChipsSlots = {
   /** Bind `props` on the chip element: `<BChip v-bind="props">` */
-  'chip'?: (props: {
+  chip?: (props: {
     value: string
     index: number
     selected: boolean
     remove: () => boolean
     props: ChipProps
   }) => any
-  'dismiss-icon'?: (props: {value: string; index: number}) => any
+  'dismiss-icon'?: (props: { value: string; index: number }) => any
 }
 
 export type BLinkSlots = {
@@ -592,22 +592,22 @@ export type BNavItemSlots = {
 
 export type BNavItemDropdownSlots = {
   'button-content'?: (props: Record<string, never>) => any
-  'default'?: (props: ShowHideSlotsData) => any
+  default?: (props: ShowHideSlotsData) => any
 }
 
 export type BNavbarToggleSlots = {
-  default?: (props: {expanded: boolean}) => any
+  default?: (props: { expanded: boolean }) => any
 }
 
 export type BOverlaySlots = {
   default?: (props: Record<string, never>) => any
 
-  overlay?: (props: {type: SpinnerType; color: BSpinnerProps['color']; small: boolean}) => any
+  overlay?: (props: { type: SpinnerType; color: BSpinnerProps['color']; small: boolean }) => any
 }
 
 type EmptySlotScope<Item> = {
   /** The resolved `empty` prop: `text` and `filteredText`, with their defaults */
-  empty: {text: string; filteredText: string}
+  empty: { text: string; filteredText: string }
   fields: TableField<Item>[]
   items: readonly Item[]
 }
@@ -672,7 +672,7 @@ export interface BTableSlots<Item> extends Omit<
 
   'empty-filtered'?: (props: EmptySlotScope<Item>) => any
 
-  'empty'?: (props: EmptySlotScope<Item>) => any
+  empty?: (props: EmptySlotScope<Item>) => any
 }
 export type BColSlots = {
   default?: (props: Record<string, never>) => any
@@ -691,9 +691,9 @@ export type BContainerSlots = {
 }
 
 export type BTableLiteSlots<Item> = {
-  'table-colgroup'?: (props: {fields: TableField<Item>[]}) => any
+  'table-colgroup'?: (props: { fields: TableField<Item>[] }) => any
 
-  'thead-top'?: (props: {columns: number; fields: TableField<Item>[]}) => any
+  'thead-top'?: (props: { columns: number; fields: TableField<Item>[] }) => any
   [key: `head(${string})`]: (props: {
     label: string | undefined
     column: LiteralUnion<keyof Item>
@@ -711,7 +711,7 @@ export type BTableLiteSlots<Item> = {
     columns: number
   }) => any
 
-  'top-row'?: (props: {columns: number; fields: TableField<Item>[]}) => any
+  'top-row'?: (props: { columns: number; fields: TableField<Item>[] }) => any
   [key: `cell(${string})`]: (props: {
     value: unknown
     unformatted: unknown
@@ -729,7 +729,7 @@ export type BTableLiteSlots<Item> = {
     index: number
   }) => any
 
-  'bottom-row'?: (props: {columns: number; fields: TableField<Item>[]}) => any
+  'bottom-row'?: (props: { columns: number; fields: TableField<Item>[] }) => any
 
   [key: `foot(${string})`]: (props: {
     label: string | undefined
@@ -757,9 +757,9 @@ export type BCardFooterSlots = BCardHeadFootSlots
 export type BCardHeaderSlots = BCardHeadFootSlots
 
 export type BTabsSlots = {
-  'default'?: (props: Record<string, never>) => any
+  default?: (props: Record<string, never>) => any
 
-  'empty'?: (props: Record<string, never>) => any
+  empty?: (props: Record<string, never>) => any
 
   'tabs-end'?: (props: Record<string, never>) => any
 
@@ -785,7 +785,7 @@ export type BPaginationSlots = {
 export type BTimeFieldSlots = {
   default?: (props: {
     modelValue: TimeValue | undefined
-    segments: {part: SegmentPart; value: string}[]
+    segments: { part: SegmentPart; value: string }[]
     isInvalid: boolean
   }) => any
 }
@@ -793,7 +793,7 @@ export type BTimeFieldSlots = {
 export type BDateFieldSlots = {
   default?: (props: {
     modelValue: DateValue | undefined
-    segments: {part: SegmentPart; value: string}[]
+    segments: { part: SegmentPart; value: string }[]
     isInvalid: boolean
   }) => any
 }
@@ -802,8 +802,8 @@ export type BDateRangeFieldSlots = {
   default?: (props: {
     modelValue: DateRange | null
     segments: {
-      start: {part: SegmentPart; value: string}[]
-      end: {part: SegmentPart; value: string}[]
+      start: { part: SegmentPart; value: string }[]
+      end: { part: SegmentPart; value: string }[]
     }
     isInvalid: boolean
   }) => any
@@ -813,29 +813,29 @@ export type BTimeRangeFieldSlots = {
   default?: (props: {
     modelValue: TimeRange | undefined
     segments: {
-      start: {part: SegmentPart; value: string}[]
-      end: {part: SegmentPart; value: string}[]
+      start: { part: SegmentPart; value: string }[]
+      end: { part: SegmentPart; value: string }[]
     }
     isInvalid: boolean
   }) => any
 }
 
 export type BDatePickerSlots = {
-  'field'?: (props: {segments: {part: SegmentPart; value: string}[]}) => any
-  'calendar'?: (props: {weekDays: string[]; grid: any[]}) => any
+  field?: (props: { segments: { part: SegmentPart; value: string }[] }) => any
+  calendar?: (props: { weekDays: string[]; grid: any[] }) => any
   'trigger-icon'?: (props: Record<string, never>) => any
   'prev-icon'?: (props: Record<string, never>) => any
   'next-icon'?: (props: Record<string, never>) => any
 }
 
 export type BDateRangePickerSlots = {
-  'field'?: (props: {
+  field?: (props: {
     segments: {
-      start: {part: SegmentPart; value: string}[]
-      end: {part: SegmentPart; value: string}[]
+      start: { part: SegmentPart; value: string }[]
+      end: { part: SegmentPart; value: string }[]
     }
   }) => any
-  'calendar'?: (props: {weekDays: string[]; grid: any[]}) => any
+  calendar?: (props: { weekDays: string[]; grid: any[] }) => any
   'trigger-icon'?: (props: Record<string, never>) => any
   'prev-icon'?: (props: Record<string, never>) => any
   'next-icon'?: (props: Record<string, never>) => any

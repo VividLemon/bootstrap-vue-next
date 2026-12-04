@@ -1,11 +1,11 @@
-import type {AriaInvalid} from '../types/AriaInvalid'
-import {computed, type MaybeRef, readonly, toRef, toValue} from 'vue'
-import {useAriaInvalid} from './useAriaInvalid'
-import {useStateClass} from './useStateClass'
-import type {Size} from '../types/Size'
-import type {ButtonVariant, ColorExtendables} from '../types/ColorTypes'
-import {useButtonThemeClasses} from './useThemeClasses'
-import type {ValidationState} from '../types/CommonTypes'
+import type { AriaInvalid } from '../types/AriaInvalid'
+import { computed, type MaybeRef, readonly, toRef, toValue } from 'vue'
+import { useAriaInvalid } from './useAriaInvalid'
+import { useStateClass } from './useStateClass'
+import type { Size } from '../types/Size'
+import type { ButtonVariant, ColorExtendables } from '../types/ColorTypes'
+import { useButtonThemeClasses } from './useThemeClasses'
+import type { ValidationState } from '../types/CommonTypes'
 
 interface ClassesItemsInput {
   plain?: boolean
@@ -25,7 +25,7 @@ const useFormCheckClasses = (items: MaybeRef<ClassesItemsInput>) => {
     }
   })
 
-  return {classes}
+  return { classes }
 }
 
 interface InputClassesItemsInput {
@@ -44,10 +44,10 @@ interface InputClassesItemsInput {
 const useFormCheckInputClasses = (items: MaybeRef<InputClassesItemsInput>) => {
   const resolvedItems = readonly(toRef(items))
 
-  const {stateClass} = useStateClass(() => resolvedItems.value.state ?? null)
+  const { stateClass } = useStateClass(() => resolvedItems.value.state ?? null)
 
   const classes = computed(() => {
-    const {type, plain, button, switch: isSwitch, size} = resolvedItems.value
+    const { type, plain, button, switch: isSwitch, size } = resolvedItems.value
     const styled = !plain && !button && !isSwitch
     return [
       stateClass.value,
@@ -58,7 +58,7 @@ const useFormCheckInputClasses = (items: MaybeRef<InputClassesItemsInput>) => {
     ]
   })
 
-  return {classes}
+  return { classes }
 }
 
 interface SwitchClassesItemsInput {
@@ -71,10 +71,10 @@ interface SwitchClassesItemsInput {
 const useFormCheckSwitchClasses = (items: MaybeRef<SwitchClassesItemsInput>) => {
   const classes = computed(() => {
     const resolvedItems = toValue(items)
-    return ['switch', {[`switch-${resolvedItems.size}`]: resolvedItems.size !== undefined}]
+    return ['switch', { [`switch-${resolvedItems.size}`]: resolvedItems.size !== undefined }]
   })
 
-  return {classes}
+  return { classes }
 }
 
 interface LabelClasesItemsInput {
@@ -89,7 +89,7 @@ interface LabelClasesItemsInput {
  * Non-button labels carry no class in Bootstrap v6.
  */
 const useFormCheckLabelClasses = (items: MaybeRef<LabelClasesItemsInput>) => {
-  const {classes: buttonThemeClasses} = useButtonThemeClasses(
+  const { classes: buttonThemeClasses } = useButtonThemeClasses(
     computed(() => {
       const resolvedItems = toValue(items)
       return {
@@ -98,7 +98,7 @@ const useFormCheckLabelClasses = (items: MaybeRef<LabelClasesItemsInput>) => {
         bg: resolvedItems.buttonColor?.bg,
         fg: resolvedItems.buttonColor?.fg,
       }
-    })
+    }),
   )
 
   const classes = computed(() => {
@@ -108,11 +108,11 @@ const useFormCheckLabelClasses = (items: MaybeRef<LabelClasesItemsInput>) => {
       'btn',
       'btn-check',
       buttonThemeClasses.value,
-      {[`btn-${resolvedItems.size}`]: resolvedItems.size !== undefined},
+      { [`btn-${resolvedItems.size}`]: resolvedItems.size !== undefined },
     ]
   })
 
-  return {classes}
+  return { classes }
 }
 
 interface GroupAttrItemsInput {
@@ -123,16 +123,16 @@ interface GroupAttrItemsInput {
 
 const useFormCheckGroupAttr = (items: MaybeRef<GroupAttrItemsInput>) => {
   const resolvedItems = readonly(toRef(items))
-  const {ariaInvalid: computedAriaInvalid} = useAriaInvalid(
+  const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(
     () => resolvedItems.value.ariaInvalid,
-    () => resolvedItems.value.state
+    () => resolvedItems.value.state,
   )
   const attrs = computed(() => ({
     'aria-invalid': computedAriaInvalid.value as Exclude<AriaInvalid, ''> | undefined,
     'aria-required': resolvedItems.value.required === true ? true : undefined,
   }))
 
-  return {attrs}
+  return { attrs }
 }
 
 interface GroupClassesItemsInput {
@@ -158,7 +158,7 @@ const useFormCheckGroupClasses = (items: MaybeRef<GroupClassesItemsInput>) => {
     }
   })
 
-  return {classes}
+  return { classes }
 }
 
 export {

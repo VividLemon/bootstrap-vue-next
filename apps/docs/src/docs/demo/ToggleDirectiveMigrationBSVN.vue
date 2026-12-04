@@ -12,17 +12,13 @@
   <BCollapse id="collapse-b">
     <BCard class="mt-2">Collapse B</BCard>
   </BCollapse>
-  <BDialog
-    id="my-modal"
-    title="My dialog"
-    >Hello from my dialog!</BDialog
-  >
+  <BDialog id="my-modal" title="My dialog">Hello from my dialog!</BDialog>
 </template>
 
 <script setup lang="ts">
-import {useComponentToggle} from 'bootstrap-vue-next/composables/useComponentToggle'
+import { useComponentToggle } from 'bootstrap-vue-next/composables/useComponentToggle'
 
-const {props: collapseToggle} = useComponentToggle('my-collapse')
-const {props: modalToggle} = useComponentToggle('my-modal')
-const {props: bothToggle} = useComponentToggle(['collapse-a', 'collapse-b'])
+const { props: collapseToggle } = useComponentToggle('my-collapse')
+const { props: modalToggle } = useComponentToggle('my-modal')
+const { props: bothToggle } = useComponentToggle(['collapse-a', 'collapse-b'])
 </script>

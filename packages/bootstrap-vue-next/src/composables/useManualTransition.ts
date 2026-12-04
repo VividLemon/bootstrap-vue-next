@@ -1,10 +1,10 @@
-import {type MaybeRef, type MaybeRefOrGetter, onUnmounted, shallowRef, toValue} from 'vue'
+import { type MaybeRef, type MaybeRefOrGetter, onUnmounted, shallowRef, toValue } from 'vue'
 
 // I've made something wild here
 export const useManualTransition = (
   el: MaybeRef<HTMLElement | null>,
   classEnter: MaybeRefOrGetter<string | string[]>,
-  classLeave: MaybeRefOrGetter<string | string[]>
+  classLeave: MaybeRefOrGetter<string | string[]>,
 ) => {
   const element = shallowRef(el)
 
@@ -32,7 +32,7 @@ export const useManualTransition = (
       onEnd?.()
     }
 
-    element.value?.addEventListener('transitionend', transitionListener.value, {once: true})
+    element.value?.addEventListener('transitionend', transitionListener.value, { once: true })
   }
 
   const endTransition = (onEnd?: () => void) => {
@@ -48,7 +48,7 @@ export const useManualTransition = (
       onEnd?.()
     }
 
-    element.value?.addEventListener('transitionend', transitionListener.value, {once: true})
+    element.value?.addEventListener('transitionend', transitionListener.value, { once: true })
   }
 
   // Close out any remaining listeners

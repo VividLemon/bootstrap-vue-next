@@ -1,13 +1,13 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
-import {defineComponent, h, inject, nextTick} from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { defineComponent, h, inject, nextTick } from 'vue'
 import BMenu from './BMenu.vue'
 import BMenuItem from './BMenuItem.vue'
 import BButton from '../BButton/BButton.vue'
 import BButtonGroup from '../BButton/BButtonGroup.vue'
 import BInputGroup from '../BInputGroup/BInputGroup.vue'
-import {menuInjectionKey} from '../../utils/keys'
-import type {BvTriggerableEvent} from '../../utils'
+import { menuInjectionKey } from '../../utils/keys'
+import type { BvTriggerableEvent } from '../../utils'
 
 /** Let Vue patch and a few animation frames pass */
 const flush = async (frames = 3) => {
@@ -20,15 +20,15 @@ const flush = async (frames = 3) => {
 
 const items = () => [
   h(BMenuItem, null, () => 'One'),
-  h(BMenuItem, {disabled: true}, () => 'Disabled'),
+  h(BMenuItem, { disabled: true }, () => 'Disabled'),
   h(BMenuItem, null, () => 'Two'),
   h(BMenuItem, null, () => 'Three'),
 ]
 
 const mountMenu = (props: Record<string, unknown> = {}, slots: Record<string, unknown> = {}) =>
   mount(BMenu, {
-    props: {id: 'm', text: 'Menu', ...props},
-    slots: {default: items, ...slots},
+    props: { id: 'm', text: 'Menu', ...props },
+    slots: { default: items, ...slots },
     attachTo: document.body,
   })
 
@@ -74,16 +74,16 @@ describe('menu', () => {
 
     it('makes the items menuitems with menuAttrs role menu', () => {
       const wrapper = mountMenu(
-        {menuAttrs: {role: 'menu'}},
+        { menuAttrs: { role: 'menu' } },
         {
           default: () => [
             h(BMenuItem, null, () => 'Plain'),
-            h(BMenuItem, {href: '/x'}, () => 'Link'),
-            h(BMenuItem, {selected: true}, () => 'Selectable'),
-            h(BMenuItem, {selected: false, role: 'menuitemradio'}, () => 'Radio'),
-            h(BMenuItem, {role: 'presentation'}, () => 'Own role'),
+            h(BMenuItem, { href: '/x' }, () => 'Link'),
+            h(BMenuItem, { selected: true }, () => 'Selectable'),
+            h(BMenuItem, { selected: false, role: 'menuitemradio' }, () => 'Radio'),
+            h(BMenuItem, { role: 'presentation' }, () => 'Own role'),
           ],
-        }
+        },
       )
       expect(wrapper.get('#m').attributes('aria-haspopup')).toBe('menu')
       const [plain, link, selectable, radio, own] = wrapper.findAll('.menu-item')
@@ -104,12 +104,12 @@ describe('menu', () => {
         wrapper
           .get('#m')
           .classes()
-          .some((c) => c.includes('caret'))
+          .some((c) => c.includes('caret')),
       ).toBe(false)
     })
 
     it('uses the button-content slot for the toggle content', () => {
-      const wrapper = mountMenu({}, {'button-content': () => 'Custom'})
+      const wrapper = mountMenu({}, { 'button-content': () => 'Custom' })
       expect(wrapper.get('#m').text()).toBe('Custom')
     })
 
@@ -130,8 +130,8 @@ describe('menu', () => {
   describe('part attrs', () => {
     it('puts fallthrough attrs on the toggle', () => {
       const wrapper = mount(BMenu, {
-        props: {id: 'm'},
-        attrs: {'class': 'from-attrs', 'data-x': '1'},
+        props: { id: 'm' },
+        attrs: { class: 'from-attrs', 'data-x': '1' },
       })
       const toggle = wrapper.get('#m')
       expect(toggle.classes()).toContain('from-attrs')
@@ -141,13 +141,13 @@ describe('menu', () => {
     })
 
     it('keeps its own id over a fallthrough id', () => {
-      const wrapper = mount(BMenu, {props: {id: 'm'}, attrs: {id: 'other'}})
+      const wrapper = mount(BMenu, { props: { id: 'm' }, attrs: { id: 'other' } })
       expect(wrapper.find('#m').exists()).toBe(true)
       expect(wrapper.find('#other').exists()).toBe(false)
     })
 
     it('merges menuAttrs into the menu', () => {
-      const wrapper = mountMenu({menuAttrs: {class: 'custom-menu', role: 'menu'}})
+      const wrapper = mountMenu({ menuAttrs: { class: 'custom-menu', role: 'menu' } })
       const menu = wrapper.get('.menu')
       expect(menu.classes()).toContain('custom-menu')
       expect(menu.classes()).toContain('menu')
@@ -157,19 +157,19 @@ describe('menu', () => {
 
   describe('classes', () => {
     it('adds menu-translucent and menu-scrollable', () => {
-      const wrapper = mountMenu({translucent: true, scrollable: true})
+      const wrapper = mountMenu({ translucent: true, scrollable: true })
       const menu = wrapper.get('.menu')
       expect(menu.classes()).toContain('menu-translucent')
       expect(menu.classes()).toContain('menu-scrollable')
     })
 
     it('adds transition-none with noTransition', () => {
-      const wrapper = mountMenu({noTransition: true})
+      const wrapper = mountMenu({ noTransition: true })
       expect(wrapper.get('.menu').classes()).toContain('transition-none')
     })
 
     it('uses variant, size and color on the toggle', () => {
-      const wrapper = mountMenu({variant: 'outline', size: 'lg', color: {theme: 'primary'}})
+      const wrapper = mountMenu({ variant: 'outline', size: 'lg', color: { theme: 'primary' } })
       const toggle = wrapper.get('#m')
       expect(toggle.classes()).toContain('btn-outline')
       expect(toggle.classes()).toContain('btn-lg')
@@ -196,11 +196,11 @@ describe('menu', () => {
     })
 
     it('follows v-model', async () => {
-      const wrapper = mountMenu({modelValue: false})
-      await wrapper.setProps({modelValue: true})
+      const wrapper = mountMenu({ modelValue: false })
+      await wrapper.setProps({ modelValue: true })
       await flush()
       expect(wrapper.get('.menu').classes()).toContain('show')
-      await wrapper.setProps({modelValue: false})
+      await wrapper.setProps({ modelValue: false })
       await flush()
       expect(wrapper.get('.menu').classes()).not.toContain('show')
     })
@@ -213,7 +213,7 @@ describe('menu', () => {
     })
 
     it('writes data-bs-placement and the inline position once shown', async () => {
-      const wrapper = mountMenu({modelValue: true})
+      const wrapper = mountMenu({ modelValue: true })
       await flush(5)
       const menu = wrapper.get('.menu')
       expect(menu.attributes('data-bs-placement')).toBe('bottom-start')
@@ -224,7 +224,7 @@ describe('menu', () => {
     })
 
     it('uses the Floating UI placement', async () => {
-      const wrapper = mountMenu({modelValue: true, placement: 'right-end'})
+      const wrapper = mountMenu({ modelValue: true, placement: 'right-end' })
       await flush(5)
       expect(wrapper.get('.menu').attributes('data-bs-placement')).toBe('right-end')
     })
@@ -234,7 +234,7 @@ describe('menu', () => {
       anchor.id = 'menu-anchor'
       document.body.append(anchor)
       const spy = vi.spyOn(anchor, 'getBoundingClientRect')
-      const wrapper = mountMenu({modelValue: true, reference: '#menu-anchor'})
+      const wrapper = mountMenu({ modelValue: true, reference: '#menu-anchor' })
       await flush(5)
       expect(spy).toHaveBeenCalled()
       expect(wrapper.get('.menu').attributes('data-bs-placement')).toBe('bottom-start')
@@ -242,17 +242,19 @@ describe('menu', () => {
     })
 
     it('replaces the default middleware with floatingMiddleware', async () => {
-      const fn = vi.fn<(state: {x: number; y: number}) => {x: number; y: number}>(({x, y}) => ({
-        x: x + 7,
-        y,
-      }))
-      mountMenu({modelValue: true, floatingMiddleware: [{name: 'custom', fn}]})
+      const fn = vi.fn<(state: { x: number; y: number }) => { x: number; y: number }>(
+        ({ x, y }) => ({
+          x: x + 7,
+          y,
+        }),
+      )
+      mountMenu({ modelValue: true, floatingMiddleware: [{ name: 'custom', fn }] })
       await flush(5)
       expect(fn).toHaveBeenCalled()
     })
 
     it('skips positioning with display static', async () => {
-      const wrapper = mountMenu({modelValue: true, display: 'static'})
+      const wrapper = mountMenu({ modelValue: true, display: 'static' })
       await flush(5)
       const menu = wrapper.get('.menu')
       expect(menu.attributes('data-bs-display')).toBe('static')
@@ -275,7 +277,7 @@ describe('menu', () => {
     })
 
     it('renders lazy content only once shown', async () => {
-      const wrapper = mountMenu({lazy: true})
+      const wrapper = mountMenu({ lazy: true })
       expect(wrapper.findAll('.menu-item')).toHaveLength(0)
       await wrapper.get('#m').trigger('click')
       await flush()
@@ -286,7 +288,7 @@ describe('menu', () => {
       const target = document.createElement('div')
       target.id = 'menu-target'
       document.body.appendChild(target)
-      const wrapper = mountMenu({teleportTo: '#menu-target'})
+      const wrapper = mountMenu({ teleportTo: '#menu-target' })
       await nextTick()
       expect(target.querySelector('.menu')).not.toBeNull()
       wrapper.unmount()
@@ -296,21 +298,21 @@ describe('menu', () => {
 
   describe('disabled guard', () => {
     it('disables the toggle', () => {
-      const wrapper = mountMenu({disabled: true})
+      const wrapper = mountMenu({ disabled: true })
       expect(wrapper.get('#m').attributes('disabled')).toBeDefined()
     })
 
     it('cannot be opened by show()', async () => {
-      const wrapper = mountMenu({disabled: true})
-      const result = await (wrapper.vm as unknown as {show: () => Promise<unknown>}).show()
+      const wrapper = mountMenu({ disabled: true })
+      const result = await (wrapper.vm as unknown as { show: () => Promise<unknown> }).show()
       expect(result).toBe('show-prevented')
       expect(wrapper.get('.menu').classes()).not.toContain('show')
       expect(wrapper.emitted('show')).toBeUndefined()
     })
 
     it('cannot be opened by v-model and writes it back', async () => {
-      const wrapper = mountMenu({disabled: true, modelValue: false})
-      await wrapper.setProps({modelValue: true})
+      const wrapper = mountMenu({ disabled: true, modelValue: false })
+      await wrapper.setProps({ modelValue: true })
       await flush()
       expect(wrapper.get('.menu').classes()).not.toContain('show')
       const updates = wrapper.emitted('update:modelValue')
@@ -318,24 +320,24 @@ describe('menu', () => {
     })
 
     it('cannot be opened by an injected show', async () => {
-      let injected: {show: () => Promise<boolean | string>} | null = null
+      let injected: { show: () => Promise<boolean | string> } | null = null
       const Child = defineComponent({
         setup() {
           injected = inject(menuInjectionKey, null)
           return () => h('span')
         },
       })
-      const wrapper = mountMenu({disabled: true}, {default: () => h(Child)})
+      const wrapper = mountMenu({ disabled: true }, { default: () => h(Child) })
       const result = await injected!.show()
       expect(result).toBe('show-prevented')
       expect(wrapper.get('.menu').classes()).not.toContain('show')
     })
 
     it('closes when it becomes disabled', async () => {
-      const wrapper = mountMenu({modelValue: true})
+      const wrapper = mountMenu({ modelValue: true })
       await flush()
       expect(wrapper.get('.menu').classes()).toContain('show')
-      await wrapper.setProps({disabled: true})
+      await wrapper.setProps({ disabled: true })
       await flush()
       expect(wrapper.get('.menu').classes()).not.toContain('show')
       const hidden = wrapper.emitted('hidden') as [BvTriggerableEvent][]
@@ -346,7 +348,7 @@ describe('menu', () => {
   describe('auto-close', () => {
     const open = async (
       props: Record<string, unknown> = {},
-      slots: Record<string, unknown> = {}
+      slots: Record<string, unknown> = {},
     ) => {
       const wrapper = mountMenu(props, slots)
       await wrapper.get('#m').trigger('click')
@@ -367,7 +369,7 @@ describe('menu', () => {
 
     it('ignores right clicks', async () => {
       const wrapper = await open()
-      document.body.dispatchEvent(new MouseEvent('click', {bubbles: true, button: 2}))
+      document.body.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 2 }))
       await flush()
       expect(wrapper.get('.menu').classes()).toContain('show')
     })
@@ -383,7 +385,7 @@ describe('menu', () => {
     it('stays open on an item click inside a form in the menu', async () => {
       const wrapper = await open(
         {},
-        {default: () => h('form', null, [h(BMenuItem, {class: 'in-form'}, () => 'Apply')])}
+        { default: () => h('form', null, [h(BMenuItem, { class: 'in-form' }, () => 'Apply')]) },
       )
       await wrapper.get('.in-form').trigger('click')
       await flush()
@@ -406,7 +408,7 @@ describe('menu', () => {
     })
 
     it('closes on another click inside the menu', async () => {
-      const wrapper = await open({}, {default: () => h('span', {class: 'menu-text'}, 'Text')})
+      const wrapper = await open({}, { default: () => h('span', { class: 'menu-text' }, 'Text') })
       ;(wrapper.get('.menu-text').element as HTMLElement).click()
       await flush()
       expect(wrapper.get('.menu').classes()).not.toContain('show')
@@ -414,19 +416,19 @@ describe('menu', () => {
     })
 
     it('stays open with autoClose false, except for Escape', async () => {
-      const wrapper = await open({autoClose: false})
+      const wrapper = await open({ autoClose: false })
       document.body.click()
       await wrapper.findAll('.menu-item')[0].trigger('click')
       await flush()
       expect(wrapper.get('.menu').classes()).toContain('show')
-      await wrapper.get('.menu').trigger('keydown', {key: 'Escape'})
+      await wrapper.get('.menu').trigger('keydown', { key: 'Escape' })
       await flush()
       expect(wrapper.get('.menu').classes()).not.toContain('show')
       expect(lastTrigger(wrapper)).toBe('esc')
     })
 
     it('autoClose inside closes only on inside clicks', async () => {
-      const wrapper = await open({autoClose: 'inside'})
+      const wrapper = await open({ autoClose: 'inside' })
       document.body.click()
       await flush()
       expect(wrapper.get('.menu').classes()).toContain('show')
@@ -436,7 +438,7 @@ describe('menu', () => {
     })
 
     it('autoClose outside closes only on outside clicks', async () => {
-      const wrapper = await open({autoClose: 'outside'})
+      const wrapper = await open({ autoClose: 'outside' })
       await wrapper.findAll('.menu-item')[0].trigger('click')
       await flush()
       expect(wrapper.get('.menu').classes()).toContain('show')
@@ -450,8 +452,8 @@ describe('menu', () => {
         {},
         {
           default: () =>
-            h('form', null, [h('label', {id: 'lbl'}, 'Label'), h('input', {id: 'inp'})]),
-        }
+            h('form', null, [h('label', { id: 'lbl' }, 'Label'), h('input', { id: 'inp' })]),
+        },
       )
       ;(wrapper.get('#lbl').element as HTMLElement).click()
       ;(wrapper.get('#inp').element as HTMLElement).click()
@@ -463,10 +465,10 @@ describe('menu', () => {
       const wrapper = await open()
       wrapper
         .findAll('.menu-item')[0]
-        .element.dispatchEvent(new KeyboardEvent('keyup', {key: 'Tab', bubbles: true}))
+        .element.dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', bubbles: true }))
       await flush()
       expect(wrapper.get('.menu').classes()).toContain('show')
-      document.body.dispatchEvent(new KeyboardEvent('keyup', {key: 'Tab', bubbles: true}))
+      document.body.dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', bubbles: true }))
       await flush()
       expect(wrapper.get('.menu').classes()).not.toContain('show')
       expect(lastTrigger(wrapper)).toBe('tab')
@@ -478,7 +480,7 @@ describe('menu', () => {
 
     it('ArrowDown on the toggle opens and focuses the first item', async () => {
       const wrapper = mountMenu()
-      await wrapper.get('#m').trigger('keydown', {key: 'ArrowDown'})
+      await wrapper.get('#m').trigger('keydown', { key: 'ArrowDown' })
       await flush()
       expect(wrapper.get('.menu').classes()).toContain('show')
       expect(focused()).toBe('One')
@@ -486,56 +488,56 @@ describe('menu', () => {
 
     it('ArrowUp on the toggle opens and focuses the last item', async () => {
       const wrapper = mountMenu()
-      await wrapper.get('#m').trigger('keydown', {key: 'ArrowUp'})
+      await wrapper.get('#m').trigger('keydown', { key: 'ArrowUp' })
       await flush()
       expect(focused()).toBe('Three')
     })
 
     it('moves between items, skipping disabled ones, without wrapping', async () => {
-      const wrapper = mountMenu({modelValue: true})
+      const wrapper = mountMenu({ modelValue: true })
       await flush()
       const menuItems = wrapper.findAll('.menu-item')
       ;(menuItems[0].element as HTMLElement).focus()
-      await menuItems[0].trigger('keydown', {key: 'ArrowDown'})
+      await menuItems[0].trigger('keydown', { key: 'ArrowDown' })
       expect(focused()).toBe('Two')
-      await menuItems[2].trigger('keydown', {key: 'ArrowDown'})
-      await menuItems[3].trigger('keydown', {key: 'ArrowDown'})
+      await menuItems[2].trigger('keydown', { key: 'ArrowDown' })
+      await menuItems[3].trigger('keydown', { key: 'ArrowDown' })
       expect(focused()).toBe('Three')
-      await menuItems[0].trigger('keydown', {key: 'ArrowUp'})
+      await menuItems[0].trigger('keydown', { key: 'ArrowUp' })
       expect(focused()).toBe('One')
     })
 
     it('Home and End go to the first and last item', async () => {
-      const wrapper = mountMenu({modelValue: true})
+      const wrapper = mountMenu({ modelValue: true })
       await flush()
       const menuItems = wrapper.findAll('.menu-item')
-      await menuItems[2].trigger('keydown', {key: 'End'})
+      await menuItems[2].trigger('keydown', { key: 'End' })
       expect(focused()).toBe('Three')
-      await menuItems[3].trigger('keydown', {key: 'Home'})
+      await menuItems[3].trigger('keydown', { key: 'Home' })
       expect(focused()).toBe('One')
     })
 
     it('Escape closes and focuses the toggle', async () => {
-      const wrapper = mountMenu({modelValue: true})
+      const wrapper = mountMenu({ modelValue: true })
       await flush()
-      await wrapper.findAll('.menu-item')[0].trigger('keydown', {key: 'Escape'})
+      await wrapper.findAll('.menu-item')[0].trigger('keydown', { key: 'Escape' })
       await flush()
       expect(wrapper.get('.menu').classes()).not.toContain('show')
       expect(document.activeElement).toBe(wrapper.get('#m').element)
     })
 
     it('leaves arrow keys alone in inputs', async () => {
-      const wrapper = mountMenu({modelValue: true}, {default: () => h('input', {id: 'inp'})})
+      const wrapper = mountMenu({ modelValue: true }, { default: () => h('input', { id: 'inp' }) })
       await flush()
       const input = wrapper.get('#inp')
       ;(input.element as HTMLElement).focus()
-      await input.trigger('keydown', {key: 'ArrowDown'})
+      await input.trigger('keydown', { key: 'ArrowDown' })
       expect(document.activeElement).toBe(input.element)
     })
 
     it('does not open a disabled menu with the arrow keys', async () => {
-      const wrapper = mountMenu({disabled: true})
-      await wrapper.get('#m').trigger('keydown', {key: 'ArrowDown'})
+      const wrapper = mountMenu({ disabled: true })
+      await wrapper.get('#m').trigger('keydown', { key: 'ArrowDown' })
       await flush()
       expect(wrapper.get('.menu').classes()).not.toContain('show')
     })
@@ -544,7 +546,7 @@ describe('menu', () => {
   describe('in groups', () => {
     it('renders the toggle and the menu as direct children of a group', () => {
       for (const Group of [BButtonGroup, BInputGroup]) {
-        const wrapper = mount(Group, {slots: {default: () => h(BMenu, {id: 'g'})}})
+        const wrapper = mount(Group, { slots: { default: () => h(BMenu, { id: 'g' }) } })
         const group = wrapper.element as HTMLElement
         const children = Array.from(group.children)
         expect(children).toHaveLength(2)
@@ -559,15 +561,15 @@ describe('menu', () => {
       const wrapper = mount(BButtonGroup, {
         slots: {
           default: () => [
-            h(BButton, {class: 'main', onClick: () => mainClicks++}, () => 'Save'),
+            h(BButton, { class: 'main', onClick: () => mainClicks++ }, () => 'Save'),
             h(
               BMenu,
-              {id: 's'},
+              { id: 's' },
               {
-                activator: ({props}: {props: Record<string, unknown>}) =>
-                  h(BButton, {...props, class: [props.class, 'menu-toggle-split']}, () => 'More'),
+                activator: ({ props }: { props: Record<string, unknown> }) =>
+                  h(BButton, { ...props, class: [props.class, 'menu-toggle-split'] }, () => 'More'),
                 default: items,
-              }
+              },
             ),
           ],
         },
@@ -597,7 +599,7 @@ describe('menu', () => {
   describe('activator slot', () => {
     it('replaces the toggle with the slot element bound to props', async () => {
       const wrapper = mount(BMenu, {
-        props: {id: 'a'},
+        props: { id: 'a' },
         slots: {
           activator: `<template #activator="{props}"><span class="opener" v-bind="props">Open</span></template>`,
           default: items,
@@ -613,7 +615,7 @@ describe('menu', () => {
       await flush()
       expect(wrapper.get('.menu').classes()).toContain('show')
       expect(opener.classes()).toContain('show')
-      await opener.trigger('keydown', {key: 'Escape'})
+      await opener.trigger('keydown', { key: 'Escape' })
       await flush()
       expect(wrapper.get('.menu').classes()).not.toContain('show')
       expect(document.activeElement).toBe(opener.element)
@@ -630,7 +632,7 @@ describe('menu', () => {
             scope = s
             return h('span')
           },
-        }
+        },
       )
       expect(scope?.id).toBe('m')
       expect(scope?.visible).toBe(false)

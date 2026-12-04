@@ -1,11 +1,11 @@
-import {computed, inject, provide, type Ref, unref} from 'vue'
-import {defaultsKey} from '../../utils/keys'
-import type {BvnComponentProps} from '../../types/BootstrapVueOptions'
-import type {BAppProps} from '../../types/ComponentProps'
+import { computed, inject, provide, type Ref, unref } from 'vue'
+import { defaultsKey } from '../../utils/keys'
+import type { BvnComponentProps } from '../../types/BootstrapVueOptions'
+import type { BAppProps } from '../../types/ComponentProps'
 
 export const useProvideDefaults = (
   defaults: BAppProps['defaults'] | Ref<BAppProps['defaults']>,
-  mergeDefaults: BAppProps['mergeDefaults']
+  mergeDefaults: BAppProps['mergeDefaults'],
 ) => {
   // Inject existing defaults from parent (could be from plugins)
   const injectedDefaults = inject(defaultsKey, null)
@@ -16,7 +16,7 @@ export const useProvideDefaults = (
     if (!injectedDefaults) {
       return _defaults ?? {}
     }
-    const merged = {...injectedDefaults.value} as Partial<BvnComponentProps>
+    const merged = { ...injectedDefaults.value } as Partial<BvnComponentProps>
 
     if (_defaults) {
       // If mergeDefaults is a function, call it with
@@ -50,7 +50,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 function deepMerge<T extends Record<string, unknown>, S extends Record<string, unknown>>(
   target: T,
   source: S,
-  visited = new WeakSet()
+  visited = new WeakSet(),
 ): T & S {
   // Handle circular references
   if (visited.has(source)) {
@@ -59,7 +59,7 @@ function deepMerge<T extends Record<string, unknown>, S extends Record<string, u
   visited.add(source)
 
   // Create a new object to avoid mutating the target
-  const result: Record<string, unknown> = {...target}
+  const result: Record<string, unknown> = { ...target }
 
   for (const key in source) {
     const sourceValue = source[key]
@@ -70,7 +70,7 @@ function deepMerge<T extends Record<string, unknown>, S extends Record<string, u
       result[key] = deepMerge(
         targetValue as Record<string, unknown>,
         sourceValue as Record<string, unknown>,
-        visited
+        visited,
       )
     } else if (Array.isArray(sourceValue)) {
       // Copy arrays to avoid mutation

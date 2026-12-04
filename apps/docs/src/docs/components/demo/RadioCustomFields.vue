@@ -6,9 +6,7 @@
     :fields="{ value: 'item', text: 'name', disabled: 'notEnabled' }"
   />
 
-  <div class="mt-3">
-    Selected: <strong>{{ selected }}</strong>
-  </div>
+  <div class="mt-3">Selected: <strong>{{ selected }}</strong></div>
 </template>
 
 <script setup lang="ts">

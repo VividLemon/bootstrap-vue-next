@@ -46,10 +46,10 @@
 </template>
 
 <script setup lang="ts">
-import {computed, inject, type Ref, watch} from 'vue'
-import {warn} from '../../utils/console'
-import {orchestratorRegistryKey, type OrchestratorStoreObject} from '../../utils/keys'
-import {positionClasses} from '../../utils/positionClasses'
+import { computed, inject, type Ref, watch } from 'vue'
+import { warn } from '../../utils/console'
+import { orchestratorRegistryKey, type OrchestratorStoreObject } from '../../utils/keys'
+import { positionClasses } from '../../utils/positionClasses'
 import type {
   BOrchestratorProps,
   ContainerPosition,
@@ -58,7 +58,7 @@ import type {
 } from '../../types'
 import ConditionalTeleport from '../ConditionalTeleport.vue'
 import OrchestratorItem from './OrchestratorItem.vue'
-import type {ValueInMapRecord} from '../../composables/orchestratorShared'
+import type { ValueInMapRecord } from '../../composables/orchestratorShared'
 
 const props = withDefaults(defineProps<BOrchestratorProps>(), {
   noPopovers: false,
@@ -77,7 +77,7 @@ if (orchestratorRegistry) {
 } else {
   warn(
     'BOrchestrator',
-    'The orchestrator registry not found. Please use BApp, useRegistry or provide the plugin.'
+    'The orchestrator registry not found. Please use BApp, useRegistry or provide the plugin.',
   )
 }
 
@@ -86,13 +86,13 @@ watch(
   (value) => {
     orchestratorRegistry?._setToastAppend(value)
   },
-  {immediate: true}
+  { immediate: true },
 )
 
 /** The items of one store group, filtered, without an intermediate array per step */
 const listItems = <T extends OrchestratorArrayValue>(
   enabled: boolean,
-  group: Map<ControllerKey, Ref<T>> | undefined
+  group: Map<ControllerKey, Ref<T>> | undefined,
 ): T[] => {
   if (!enabled || !group) return []
   const list = Array.from(group.values(), (item) => item.value)
@@ -113,7 +113,7 @@ type Item = ValueInMapRecord<OrchestratorStoreObject[keyof OrchestratorStoreObje
 
 const itemProps = (group: string, item: Item) =>
   // Dialogs live in the top layer; the others render inside the orchestrator container
-  group === 'dialog' ? item.props : {...item.props, teleportDisabled: true}
+  group === 'dialog' ? item.props : { ...item.props, teleportDisabled: true }
 
 type ItemObject = {
   class?: string
@@ -141,14 +141,14 @@ const positionedItems = computed<
 
       return acc
     },
-    {} as Record<ContainerPosition, ItemObject>
+    {} as Record<ContainerPosition, ItemObject>,
   )
 
   // Only groups with items get a container, so no empty element is rendered for them
   const groups: Record<string, ItemObject> = groupedToastItems
-  if (items.value.dialog.length > 0) groups.dialog = {items: items.value.dialog}
-  if (items.value.popover.length > 0) groups.popover = {items: items.value.popover}
-  if (items.value.tooltip.length > 0) groups.tooltip = {items: items.value.tooltip}
+  if (items.value.dialog.length > 0) groups.dialog = { items: items.value.dialog }
+  if (items.value.popover.length > 0) groups.popover = { items: items.value.popover }
+  if (items.value.tooltip.length > 0) groups.tooltip = { items: items.value.tooltip }
   return groups as Record<
     ContainerPosition | keyof Omit<OrchestratorStoreObject, 'toast'>,
     ItemObject

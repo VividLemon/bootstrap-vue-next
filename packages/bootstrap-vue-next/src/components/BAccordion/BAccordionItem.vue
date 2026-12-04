@@ -30,12 +30,12 @@
 </template>
 
 <script setup lang="ts">
-import {computed, inject, ref, type StyleValue, watch} from 'vue'
-import {accordionInjectionKey} from '../../utils/keys'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import type {BAccordionItemEmits, BAccordionItemProps, BAccordionItemSlots} from '../../types'
-import {accordionNoTransitionStyle} from './accordionNoTransitionStyle'
+import { computed, inject, ref, type StyleValue, watch } from 'vue'
+import { accordionInjectionKey } from '../../utils/keys'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import type { BAccordionItemEmits, BAccordionItemProps, BAccordionItemSlots } from '../../types'
+import { accordionNoTransitionStyle } from './accordionNoTransitionStyle'
 
 const _props = withDefaults(defineProps<Omit<BAccordionItemProps, 'modelValue'>>(), {
   bodyAttrs: undefined,
@@ -76,7 +76,7 @@ if (parentItem) {
 // The native `toggle` event covers every browser-driven change: clicks, keyboard, find-in-page,
 // fragment navigation and `name` exclusivity closing a sibling
 const onToggle = (event: Event) => {
-  const {open} = event.currentTarget as HTMLDetailsElement
+  const { open } = event.currentTarget as HTMLDetailsElement
   if (open !== modelValue.value) modelValue.value = open
   emit('toggle', event as ToggleEvent)
 }
@@ -86,10 +86,10 @@ watch(modelValue, (open) => {
   if (open) hasOpened.value = true
 })
 const renderBody = computed(
-  () => !(props.lazy || parentData?.lazy.value) || hasOpened.value || modelValue.value
+  () => !(props.lazy || parentData?.lazy.value) || hasOpened.value || modelValue.value,
 )
 
 const computedStyle = computed<StyleValue>(() =>
-  props.noTransition ? accordionNoTransitionStyle : undefined
+  props.noTransition ? accordionNoTransitionStyle : undefined,
 )
 </script>

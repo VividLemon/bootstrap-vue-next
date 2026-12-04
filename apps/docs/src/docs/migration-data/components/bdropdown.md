@@ -24,8 +24,8 @@ match:
   - right-end
   - button-content
   - $root
-  - "bv::dropdown::hide"
-  - "bv::dropdown::show"
+  - 'bv::dropdown::hide'
+  - 'bv::dropdown::show'
   - split-click
 tags:
   - migration

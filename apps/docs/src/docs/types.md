@@ -524,7 +524,12 @@ type RadioOptionRaw = string | number | (Partial<RadioOption> & Record<string, u
 
 ```ts
 type RadioValue =
-  boolean | string | readonly unknown[] | Readonly<Record<string, unknown>> | number | null
+  | boolean
+  | string
+  | readonly unknown[]
+  | Readonly<Record<string, unknown>>
+  | number
+  | null
 ```
 
 </BCard>
@@ -585,7 +590,12 @@ interface ScrollspySection {
 
 ```ts
 type SelectValue =
-  boolean | string | readonly unknown[] | Readonly<Record<string, unknown>> | number | null
+  | boolean
+  | string
+  | readonly unknown[]
+  | Readonly<Record<string, unknown>>
+  | number
+  | null
 ```
 
 </BCard>
@@ -625,7 +635,7 @@ type SpinnerType = 'border' | 'grow'
 <BCard class="bg-body-tertiary">
 
 ```ts
-type TableFieldFormatter<T = any> = (obj: {value: unknown; key: string; item: T}) => string
+type TableFieldFormatter<T = any> = (obj: { value: unknown; key: string; item: T }) => string
 
 type TableRowType = 'row' | 'row-expansion' | 'row-top' | 'row-bottom' | 'table-busy'
 type TableRowThead = 'top' | 'bottom'
@@ -650,14 +660,14 @@ interface TableField<T = Record<string, unknown>> {
   color?: ColorExtendables | null
   filterByFormatted?: boolean | TableFieldFormatter<T>
   formatter?: TableFieldFormatter<T>
-  header?: {title?: string; abbr?: string}
+  header?: { title?: string; abbr?: string }
   isRowHeader?: boolean
   sort?: boolean | TableFieldSort<T>
   stickyColumn?: boolean
-  tdAttrs?: AttrsValue | ((obj: {value: unknown; key: string; item: T}) => AttrsValue)
+  tdAttrs?: AttrsValue | ((obj: { value: unknown; key: string; item: T }) => AttrsValue)
   thAttrs?:
     | AttrsValue
-    | ((obj: {value: unknown; key: string; item: T | null; type: TableRowThead}) => AttrsValue)
+    | ((obj: { value: unknown; key: string; item: T | null; type: TableRowThead }) => AttrsValue)
 }
 type TableFieldSort<T = any> = {
   direction?: string
@@ -695,7 +705,7 @@ type BTableProviderContext<T = unknown> = {
 }
 
 type BTableProvider<T> = (
-  context: Readonly<BTableProviderContext<T>>
+  context: Readonly<BTableProviderContext<T>>,
 ) => MaybePromise<T[] | undefined>
 ```
 

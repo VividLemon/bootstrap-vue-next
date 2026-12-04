@@ -6,19 +6,19 @@ import type {
   RootBoundary,
   Strategy,
 } from '@floating-ui/vue'
-import type {Component, ComponentPublicInstance, TeleportProps} from 'vue'
-import type {RouteLocationRaw} from 'vue-router'
-import type {LinkTarget} from './LinkTarget'
+import type { Component, ComponentPublicInstance, TeleportProps } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
+import type { LinkTarget } from './LinkTarget'
 import type {
   ButtonVariant,
   ColorBorderExtendables,
   ColorExtendables,
   ThemeColor,
 } from './ColorTypes'
-import type {AttrsValue, ClassValue} from './AnyValuedAttributes'
-import type {CheckboxOptionRaw, CheckboxValue} from './CheckboxTypes'
-import type {ButtonSize, Size} from './Size'
-import type {AriaInvalid} from './AriaInvalid'
+import type { AttrsValue, ClassValue } from './AnyValuedAttributes'
+import type { CheckboxOptionRaw, CheckboxValue } from './CheckboxTypes'
+import type { ButtonSize, Size } from './Size'
+import type { AriaInvalid } from './AriaInvalid'
 import type {
   FormValidate,
   Numberish,
@@ -26,10 +26,10 @@ import type {
   ValidationState,
   ValueOrCallBack,
 } from './CommonTypes'
-import type {CommonInputProps, FormDebounceOptions} from './FormCommonInputProps'
-import type {RadioOption, RadioValue} from './RadioTypes'
-import type {PasswordStrength, PasswordStrengthOptions} from './PasswordStrength'
-import type {FormRangeTick} from './FormRangeTypes'
+import type { CommonInputProps, FormDebounceOptions } from './FormCommonInputProps'
+import type { RadioOption, RadioValue } from './RadioTypes'
+import type { PasswordStrength, PasswordStrengthOptions } from './PasswordStrength'
+import type { FormRangeTick } from './FormRangeTypes'
 import type {
   ComplexSelectOptionRaw,
   SelectOption,
@@ -57,21 +57,21 @@ import type {
   Placement,
   VerticalAlign,
 } from './Alignment'
-import type {RadiusElementExtendables} from './RadiusElement'
-import type {SpinnerType} from './SpinnerType'
-import type {AccordionSize} from './AccordionTypes'
-import type {AvatarSize, AvatarStatus, AvatarVariant} from './AvatarTypes'
-import type {BadgeVariant} from './BadgeTypes'
-import type {PlaceholderAnimation, PlaceholderSize} from './PlaceholderTypes'
-import type {DialogSize, DialogSlide} from './DialogTypes'
-import type {MenuAutoClose, MenuOffset} from './MenuTypes'
-import type {TriggerDelay, Triggers} from './Triggers'
-import type {ButtonType} from './ButtonType'
-import type {LinkOpacity, LinkUnderline} from './LinkDecorators'
-import type {GroupedOptionFields, OptionFields} from './OptionsTypes'
-import type {HoverState} from './HoverState'
-import type {BreadcrumbItemRaw} from './BreadcrumbTypes'
-import type {TransitionMode} from './TransitionMode'
+import type { RadiusElementExtendables } from './RadiusElement'
+import type { SpinnerType } from './SpinnerType'
+import type { AccordionSize } from './AccordionTypes'
+import type { AvatarSize, AvatarStatus, AvatarVariant } from './AvatarTypes'
+import type { BadgeVariant } from './BadgeTypes'
+import type { PlaceholderAnimation, PlaceholderSize } from './PlaceholderTypes'
+import type { DialogSize, DialogSlide } from './DialogTypes'
+import type { MenuAutoClose, MenuOffset } from './MenuTypes'
+import type { TriggerDelay, Triggers } from './Triggers'
+import type { ButtonType } from './ButtonType'
+import type { LinkOpacity, LinkUnderline } from './LinkDecorators'
+import type { GroupedOptionFields, OptionFields } from './OptionsTypes'
+import type { HoverState } from './HoverState'
+import type { BreadcrumbItemRaw } from './BreadcrumbTypes'
+import type { TransitionMode } from './TransitionMode'
 import type {
   BTableFilterFunction,
   BTableInitialSortDirection,
@@ -86,14 +86,14 @@ import type {
   TableRowType,
   TableThScope,
 } from './TableTypes'
-import type {PopoverPlacement} from './PopoverPlacement'
-import type {InputType} from './InputType'
-import type {BvnComponentProps} from './BootstrapVueOptions'
-import type {OrchestratorArrayValue} from './ComponentOrchestratorTypes'
-import type {AcceptableValue, DateRange, DateValue, TimeValue} from 'reka-ui'
+import type { PopoverPlacement } from './PopoverPlacement'
+import type { InputType } from './InputType'
+import type { BvnComponentProps } from './BootstrapVueOptions'
+import type { OrchestratorArrayValue } from './ComponentOrchestratorTypes'
+import type { AcceptableValue, DateRange, DateValue, TimeValue } from 'reka-ui'
 
 type Matcher = (date: DateValue) => boolean
-type TimeRange = {start: TimeValue | undefined; end: TimeValue | undefined}
+type TimeRange = { start: TimeValue | undefined; end: TimeValue | undefined }
 type WeekDayFormat = 'narrow' | 'short' | 'long'
 
 export interface BAppProps {
@@ -110,7 +110,7 @@ export interface BAppProps {
     | boolean
     | ((
         oldDefaults: Partial<BvnComponentProps>,
-        newDefaults: Partial<BvnComponentProps>
+        newDefaults: Partial<BvnComponentProps>,
       ) => Partial<BvnComponentProps>)
   teleportTo?: TeleportProps['to']
   noOrchestrator?: boolean
@@ -367,7 +367,10 @@ export interface BFormCheckboxGroupBaseProps {
 // If Options is a complex object without a 'value' field, use computed mapping to standard format
 export interface BFormCheckboxGroupProps<
   Options extends readonly (object | string | number | boolean)[] = readonly (
-    object | string | number | boolean
+    | object
+    | string
+    | number
+    | boolean
   )[],
 > {
   buttonColor?: ColorExtendables
@@ -519,7 +522,10 @@ export interface BFormRadioGroupBaseProps {
  */
 export interface BFormRadioGroupProps<
   Options extends readonly (object | string | number | boolean)[] = readonly (
-    object | string | number | boolean
+    | object
+    | string
+    | number
+    | boolean
   )[],
 > {
   ariaInvalid?: AriaInvalid
@@ -627,7 +633,10 @@ export interface BFormSelectBaseProps {
 // If Options is a complex object without a 'value' field, use computed mapping to standard format
 export interface BFormSelectProps<
   Options extends readonly (object | string | number | boolean)[] = readonly (
-    object | string | number | boolean
+    | object
+    | string
+    | number
+    | boolean
   )[],
 > {
   ariaInvalid?: AriaInvalid
@@ -667,7 +676,7 @@ export interface BFormSpinbuttonProps {
   formatterFn?: (value: number) => string
   id?: string
   inline?: boolean
-  labels?: {increment?: string; decrement?: string}
+  labels?: { increment?: string; decrement?: string }
   locale?: string
   max?: Numberish
   min?: Numberish
@@ -843,7 +852,12 @@ export interface BOffcanvasProps extends TeleporterProps, ShowHideProps {
   bodyClass?: ClassValue
   bodyScrolling?: boolean
   focus?:
-    'close' | boolean | string | Readonly<ComponentPublicInstance> | Readonly<HTMLElement> | null
+    | 'close'
+    | boolean
+    | string
+    | Readonly<ComponentPublicInstance>
+    | Readonly<HTMLElement>
+    | null
   footerClass?: string
   headerAttrs?: Readonly<AttrsValue>
   headerClass?: string
@@ -1069,7 +1083,7 @@ export interface BSpinnerProps {
   small?: boolean
   tag?: string
   type?: SpinnerType
-  color?: (Omit<ColorExtendables, 'theme'> & {theme?: ThemeColor | null}) | null
+  color?: (Omit<ColorExtendables, 'theme'> & { theme?: ThemeColor | null }) | null
 }
 
 export interface BAlertProps extends BLinkProps, ShowHideProps {
@@ -1382,7 +1396,7 @@ export interface BTableProps<Item> extends BTableLiteProps<Item>, FormDebounceOp
   filterable?: readonly string[]
   // TODO
   // apiUrl?: string
-  labels?: {sortAsc?: string; sortDesc?: string; sortClear?: string}
+  labels?: { sortAsc?: string; sortDesc?: string; sortClear?: string }
   noFooterSorting?: boolean
   noLocalSorting?: boolean
   noSelectOnClick?: boolean
@@ -1390,7 +1404,7 @@ export interface BTableProps<Item> extends BTableLiteProps<Item>, FormDebounceOp
   selectedItems?: readonly Item[]
   noSortableIcon?: boolean
   sortIconLeft?: boolean
-  empty?: {text?: string; filteredText?: string}
+  empty?: { text?: string; filteredText?: string }
   showEmpty?: boolean
 }
 

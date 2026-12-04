@@ -166,13 +166,13 @@ Built-in signals work too: `AbortSignal.timeout(30_000)` closes an unanswered di
 
 `useDialog()` also controls the dialogs of your app, declared in templates or made with `create`.
 
-| Function                 | Description                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------------- |
-| `show(id?)`              | Shows the dialog with this id (the topmost open dialog without one)                               |
-| `hide(trigger?, id?)`    | Hides the dialog with this id, as its own `hide(trigger)` does (the topmost open one without an id) |
-| `hideAll(trigger?)`      | Hides every open dialog, topmost first                                                            |
-| `get(id)`                | `{id, show(), hide(trigger?, value?)}` for that dialog, or `null`                                 |
-| `current()`              | The same for the dialog the calling component is rendered in, or `null`                           |
+| Function              | Description                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------------- |
+| `show(id?)`           | Shows the dialog with this id (the topmost open dialog without one)                                 |
+| `hide(trigger?, id?)` | Hides the dialog with this id, as its own `hide(trigger)` does (the topmost open one without an id) |
+| `hideAll(trigger?)`   | Hides every open dialog, topmost first                                                              |
+| `get(id)`             | `{id, show(), hide(trigger?, value?)}` for that dialog, or `null`                                   |
+| `current()`           | The same for the dialog the calling component is rendered in, or `null`                             |
 
 A dialog made with `create` renders through a mounted orchestrator (`BApp`, or `BOrchestrator`); one created before an orchestrator mounts renders once it does (a warning is logged once in development). For any other show/hide component,
 use [`useComponentToggle`](/docs/composables/useComponentToggle).

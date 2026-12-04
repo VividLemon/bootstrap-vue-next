@@ -1,4 +1,4 @@
-import {type MaybeRefOrGetter, toValue} from 'vue'
+import { type MaybeRefOrGetter, toValue } from 'vue'
 import type {
   AnyFn,
   ArgumentsType,
@@ -7,17 +7,17 @@ import type {
   FunctionArgs,
   UseDebounceFnReturn,
 } from '@vueuse/core'
-import {noop} from './functions'
+import { noop } from './functions'
 
 /**
  * @internal
  */
-function createFilterWrapper<T extends AnyFn>(filter: EventFilter & {cancel: () => void}, fn: T) {
+function createFilterWrapper<T extends AnyFn>(filter: EventFilter & { cancel: () => void }, fn: T) {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   function wrapper(this: any, ...args: ArgumentsType<T>) {
     return new Promise<Awaited<ReturnType<T>>>((resolve, reject) => {
       // make sure it's a promise
-      Promise.resolve(filter(() => fn.apply(this, args), {fn, thisArg: this, args}))
+      Promise.resolve(filter(() => fn.apply(this, args), { fn, thisArg: this, args }))
         .then(resolve)
         .catch(reject)
     })
@@ -44,7 +44,7 @@ function debounceFilter(ms: MaybeRefOrGetter<number>, options: DebounceFilterOpt
 
   let lastInvoker: () => void
 
-  const filter: EventFilter & {cancel: () => void} = (invoke) => {
+  const filter: EventFilter & { cancel: () => void } = (invoke) => {
     const duration = toValue(ms)
     const maxDuration = toValue(options.maxWait)
 
@@ -102,8 +102,8 @@ function debounceFilter(ms: MaybeRefOrGetter<number>, options: DebounceFilterOpt
 export function useDebounceFn<T extends FunctionArgs>(
   fn: T,
   ms: MaybeRefOrGetter<number> = 200,
-  options: DebounceFilterOptions = {}
-): UseDebounceFnReturn<T> & {cancel: () => void} {
+  options: DebounceFilterOptions = {},
+): UseDebounceFnReturn<T> & { cancel: () => void } {
   return createFilterWrapper(debounceFilter(ms, options), fn) as UseDebounceFnReturn<T> & {
     cancel: () => void
   }

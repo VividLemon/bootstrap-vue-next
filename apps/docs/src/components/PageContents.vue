@@ -10,9 +10,9 @@
 </template>
 
 <script setup lang="ts">
-import type {ContentsItem} from '../types'
+import type { ContentsItem } from '../types'
 
-defineProps<{contents?: ContentsItem; activeId: string | null}>()
+defineProps<{ contents?: ContentsItem; activeId: string | null }>()
 </script>
 
 <style lang="scss">

@@ -13,7 +13,7 @@ export type Triggers<T extends Trigger = Trigger> = T | readonly T[] | null
 /**
  * Milliseconds before opening and before closing: one number for both, or each on its own
  */
-export type TriggerDelay = number | Readonly<{show: number; hide: number}>
+export type TriggerDelay = number | Readonly<{ show: number; hide: number }>
 
 /**
  * `Triggers` resolved to one flag per interaction

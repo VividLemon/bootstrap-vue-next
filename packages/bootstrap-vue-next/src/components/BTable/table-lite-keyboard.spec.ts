@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BTableLite from './BTableLite.vue'
 
 interface TestPerson {
@@ -9,13 +9,13 @@ interface TestPerson {
 }
 
 const testItems: TestPerson[] = [
-  {id: 1, name: 'John Doe', age: 30},
-  {id: 2, name: 'Jane Smith', age: 25},
+  { id: 1, name: 'John Doe', age: 30 },
+  { id: 2, name: 'Jane Smith', age: 25 },
 ]
 
 const testFields = [
-  {key: 'name', label: 'Name'},
-  {key: 'age', label: 'Age'},
+  { key: 'name', label: 'Name' },
+  { key: 'age', label: 'Age' },
 ]
 
 describe('BTableLite keyboard accessibility', () => {
@@ -61,10 +61,10 @@ describe('BTableLite keyboard accessibility', () => {
 
     const rows = wrapper.findAll<HTMLTableRowElement>('tbody tr')
     rows[0].element.focus()
-    await rows[0].trigger('keydown', {code: 'ArrowDown'})
+    await rows[0].trigger('keydown', { code: 'ArrowDown' })
     expect(document.activeElement).toBe(rows[1].element)
 
-    await rows[1].trigger('keydown', {code: 'ArrowUp'})
+    await rows[1].trigger('keydown', { code: 'ArrowUp' })
     expect(document.activeElement).toBe(rows[0].element)
   })
 
@@ -72,7 +72,7 @@ describe('BTableLite keyboard accessibility', () => {
     const wrapper = mount(BTableLite, {
       props: {
         items: testItems,
-        fields: [{key: 'name', label: 'Name', isRowHeader: true}],
+        fields: [{ key: 'name', label: 'Name', isRowHeader: true }],
       },
     })
 

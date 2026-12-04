@@ -1,4 +1,4 @@
-import {nextTick, readonly, ref, unref, watch, type MaybeRef, type Ref} from 'vue'
+import { nextTick, readonly, ref, unref, watch, type MaybeRef, type Ref } from 'vue'
 
 /**
  * Manages an ARIA live region message with a clear-then-set pattern.
@@ -10,7 +10,7 @@ import {nextTick, readonly, ref, unref, watch, type MaybeRef, type Ref} from 'vu
  */
 export const useAriaLiveMessage = (
   selectedFiles: Ref<readonly File[]>,
-  formatter: MaybeRef<((files: readonly File[]) => string) | undefined>
+  formatter: MaybeRef<((files: readonly File[]) => string) | undefined>,
 ) => {
   const ariaLiveMessage = ref('')
 

@@ -1,8 +1,8 @@
-import type {ComputedRef} from 'vue'
-import type {ColorExtendables} from './ColorTypes'
-import type {MaybePromise} from './MaybePromise'
-import type {LiteralUnion} from './LiteralUnion'
-import type {AttrsValue, ClassValue} from './AnyValuedAttributes'
+import type { ComputedRef } from 'vue'
+import type { ColorExtendables } from './ColorTypes'
+import type { MaybePromise } from './MaybePromise'
+import type { LiteralUnion } from './LiteralUnion'
+import type { AttrsValue, ClassValue } from './AnyValuedAttributes'
 
 export type TableHeadClickedEventObject<Item, E extends UIEvent = Readonly<MouseEvent>> = {
   key: string
@@ -60,10 +60,10 @@ export type BTableProviderContext = {
 }
 
 export type BTableProvider<T> = (
-  context: Readonly<BTableProviderContext>
+  context: Readonly<BTableProviderContext>,
 ) => MaybePromise<T[] | undefined>
 
-export type TableFieldFormatterObject<T> = {value: unknown; key: string; item: T}
+export type TableFieldFormatterObject<T> = { value: unknown; key: string; item: T }
 
 export type TableFieldFormatter<T> = (obj: TableFieldFormatterObject<T>) => string
 
@@ -107,7 +107,7 @@ export type TableField<T = any> = {
    */
   accessor?: string | ((item: T) => unknown)
   /** The header cell's `title` and `abbr` attributes */
-  header?: {title?: string; abbr?: string}
+  header?: { title?: string; abbr?: string }
   /** `true` makes the column sortable; an object makes it sortable with these options */
   sort?: boolean | TableFieldSort<T>
   stickyColumn?: boolean
@@ -118,12 +118,12 @@ export type TableField<T = any> = {
    */
   thAttrs?:
     | AttrsValue
-    | ((obj: {value: unknown; key: string; item: T | null; type: TableRowThead}) => AttrsValue)
+    | ((obj: { value: unknown; key: string; item: T | null; type: TableRowThead }) => AttrsValue)
   /**
    * Attributes for the column's data cells (`<td>`), including `class` and `style`.
    * A function is called for each cell
    */
-  tdAttrs?: AttrsValue | ((obj: {value: unknown; key: string; item: T}) => AttrsValue)
+  tdAttrs?: AttrsValue | ((obj: { value: unknown; key: string; item: T }) => AttrsValue)
 }
 
 /** Sorting options of a sortable column */
@@ -139,16 +139,16 @@ export type TableFieldSort<T = any> = {
 
 /** Resolves a field's `sort` into whether it is sortable and its options */
 export const getFieldSort = <T>(
-  field: TableField<T> | null | undefined
-): {sortable: boolean} & TableFieldSort<T> => {
+  field: TableField<T> | null | undefined,
+): { sortable: boolean } & TableFieldSort<T> => {
   const sort = field?.sort
-  return {sortable: !!sort, ...(typeof sort === 'object' ? sort : {})}
+  return { sortable: !!sort, ...(typeof sort === 'object' ? sort : {}) }
 }
 
 /** Whether a column's sorting cannot be cleared: the field's `sort.must`, else the table's `mustSort` */
 export const isFieldMustSort = <T>(
   field: TableField<T> | null | undefined,
-  tableMustSort: boolean
+  tableMustSort: boolean,
 ): boolean => getFieldSort(field).must ?? tableMustSort
 
 export type TableFieldRaw<T = unknown> = T extends object
@@ -265,7 +265,8 @@ export type TableSelectedReturn<Item> = ItemTrackerReturn<Item> & {
 }
 
 export type MaybeGetter<Obj extends object, Key extends PropertyKey, Output = unknown> =
-  Key | ((obj: Obj) => Output)
+  | Key
+  | ((obj: Obj) => Output)
 
 // export type MaybeGetter<Obj, Key extends PropertyKey, Output = unknown> = Obj extends object
 // ? Key | ((obj: Obj) => Output)

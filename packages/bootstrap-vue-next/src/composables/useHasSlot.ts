@@ -1,4 +1,4 @@
-import {onBeforeUpdate, readonly, type Ref, ref} from 'vue'
+import { onBeforeUpdate, readonly, type Ref, ref } from 'vue'
 
 /**
  * Whether the parent passed the slot `name`, as a ref, for script code that depends on it (a
@@ -12,7 +12,7 @@ import {onBeforeUpdate, readonly, type Ref, ref} from 'vue'
  */
 export const useHasSlot = <S extends object>(
   slots: Readonly<S>,
-  name: keyof S & string
+  name: keyof S & string,
 ): Readonly<Ref<boolean>> => {
   const isPassed = () => (slots as Readonly<Record<string, unknown>>)[name] !== undefined
   const has = ref(isPassed())

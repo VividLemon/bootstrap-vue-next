@@ -11,12 +11,12 @@
 </template>
 
 <script setup lang="ts">
-import {computed, mergeProps, type StyleValue} from 'vue'
-import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
-import {useDefaults} from '../../composables/useDefaults'
-import {useNumberishToStyle} from '../../composables/useNumberishToStyle'
-import {useId} from '../../composables/useId'
-import type {BTableSimpleProps, BTableSimpleSlots} from '../../types'
+import { computed, mergeProps, type StyleValue } from 'vue'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
+import { useDefaults } from '../../composables/useDefaults'
+import { useNumberishToStyle } from '../../composables/useNumberishToStyle'
+import { useId } from '../../composables/useId'
+import type { BTableSimpleProps, BTableSimpleSlots } from '../../types'
 
 const defaultStickyHeaderHeight = '300px'
 
@@ -44,20 +44,20 @@ defineSlots<BTableSimpleSlots>()
 
 const computedId = useId(() => props.id)
 
-const {classes: colorClasses} = useThemeClasses(
+const { classes: colorClasses } = useThemeClasses(
   computed(() => ({
     border: computedColor.value.border,
     theme: computedColor.value.theme,
     bg: computedColor.value.bg,
     fg: computedColor.value.fg,
-  }))
+  })),
 )
 const computedClasses = computed(() => [
   'table',
   'b-table',
   colorClasses.value,
   {
-    'border': props.outlined,
+    border: props.outlined,
     'table-bordered': props.bordered,
     'table-borderless': props.borderless,
     'caption-top': props.captionTop,
@@ -72,24 +72,24 @@ const computedClasses = computed(() => [
   },
 ])
 const computedTableAttrs = computed(() =>
-  mergeProps({id: computedId.value, class: computedClasses.value}, props.tableAttrs ?? {})
+  mergeProps({ id: computedId.value, class: computedClasses.value }, props.tableAttrs ?? {}),
 )
 
-const {style: computedSticky} = useNumberishToStyle(
+const { style: computedSticky } = useNumberishToStyle(
   computed(
     () =>
-      (props.stickyHeader === true ? defaultStickyHeaderHeight : props.stickyHeader) || Number.NaN
-  )
+      (props.stickyHeader === true ? defaultStickyHeaderHeight : props.stickyHeader) || Number.NaN,
+  ),
 )
 const stickyIsValid = computed(() => props.stickyHeader !== false)
 
 const isStacked = computed(() => props.stacked !== false)
 // Bootstrap's stacked tables use container queries: the `table-responsive` wrapper is the query container
 const isResponsive = computed(
-  () => props.responsive !== false || stickyIsValid.value || isStacked.value
+  () => props.responsive !== false || stickyIsValid.value || isStacked.value,
 )
 const responsiveStyles = computed<StyleValue | undefined>(() =>
-  stickyIsValid.value ? {maxHeight: computedSticky.value} : undefined
+  stickyIsValid.value ? { maxHeight: computedSticky.value } : undefined,
 )
 const responsiveClasses = computed(() => ({
   'table-responsive': props.responsive === true || (props.responsive === false && isStacked.value),

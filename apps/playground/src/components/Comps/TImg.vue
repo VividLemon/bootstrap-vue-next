@@ -42,46 +42,46 @@
     <BRow>
       <BCol>
         <BImg
-          v-bind="{blank: true, blankColor: '#777', width: 75, height: 75, class: 'm1'}"
+          v-bind="{ blank: true, blankColor: '#777', width: 75, height: 75, class: 'm1' }"
           rounded
           alt="Rounded image"
         />
       </BCol>
       <BCol>
         <BImg
-          v-bind="{blank: true, blankColor: '#777', width: 75, height: 75, class: 'm1'}"
+          v-bind="{ blank: true, blankColor: '#777', width: 75, height: 75, class: 'm1' }"
           alt="Top-rounded image"
         />
       </BCol>
       <BCol>
         <BImg
-          v-bind="{blank: true, blankColor: '#777', width: 75, height: 75, class: 'm1'}"
+          v-bind="{ blank: true, blankColor: '#777', width: 75, height: 75, class: 'm1' }"
           alt="Right-rounded image"
         />
       </BCol>
 
       <BCol>
         <BImg
-          v-bind="{blank: true, blankColor: '#777', width: 75, height: 75, class: 'm1'}"
+          v-bind="{ blank: true, blankColor: '#777', width: 75, height: 75, class: 'm1' }"
           alt="Bottom-rounded image"
         />
       </BCol>
       <BCol>
         <BImg
-          v-bind="{blank: true, blankColor: '#777', width: 75, height: 75, class: 'm1'}"
+          v-bind="{ blank: true, blankColor: '#777', width: 75, height: 75, class: 'm1' }"
           alt="Left-rounded image"
         />
       </BCol>
       <BCol>
         <BImg
-          v-bind="{blank: true, blankColor: '#777', width: 75, height: 75, class: 'm1'}"
+          v-bind="{ blank: true, blankColor: '#777', width: 75, height: 75, class: 'm1' }"
           rounded="circle"
           alt="Circle image"
         />
       </BCol>
       <BCol>
         <BImg
-          v-bind="{blank: true, blankColor: '#777', width: 75, height: 75, class: 'm1'}"
+          v-bind="{ blank: true, blankColor: '#777', width: 75, height: 75, class: 'm1' }"
           rounded="0"
           alt="Not rounded image"
         />
@@ -125,46 +125,49 @@
     </BRow>
     <BRow>
       <BCol>
-        <BImg v-bind="{blank: true, width: 75, height: 75, class: 'm1'}" alt="Transparent image" />
+        <BImg
+          v-bind="{ blank: true, width: 75, height: 75, class: 'm1' }"
+          alt="Transparent image"
+        />
       </BCol>
       <BCol>
         <BImg
-          v-bind="{blank: true, width: 75, height: 75, class: 'm1'}"
+          v-bind="{ blank: true, width: 75, height: 75, class: 'm1' }"
           blank-color="#777"
           alt="HEX shorthand color image (#777)"
         />
       </BCol>
       <BCol>
         <BImg
-          v-bind="{blank: true, width: 75, height: 75, class: 'm1'}"
+          v-bind="{ blank: true, width: 75, height: 75, class: 'm1' }"
           blank-color="red"
           alt="Named color image (red)"
         />
       </BCol>
       <BCol>
         <BImg
-          v-bind="{blank: true, width: 75, height: 75, class: 'm1'}"
+          v-bind="{ blank: true, width: 75, height: 75, class: 'm1' }"
           blank-color="black"
           alt="Named color image (black)"
         />
       </BCol>
       <BCol>
         <BImg
-          v-bind="{blank: true, width: 75, height: 75, class: 'm1'}"
+          v-bind="{ blank: true, width: 75, height: 75, class: 'm1' }"
           blank-color="#338833"
           alt="HEX color image"
         />
       </BCol>
       <BCol>
         <BImg
-          v-bind="{blank: true, width: 75, height: 75, class: 'm1'}"
+          v-bind="{ blank: true, width: 75, height: 75, class: 'm1' }"
           blank-color="rgba(128, 255, 255, 0.5)"
           alt="RGBa color image"
         />
       </BCol>
       <BCol>
         <BImg
-          v-bind="{blank: true, width: 75, height: 75, class: 'm1'}"
+          v-bind="{ blank: true, width: 75, height: 75, class: 'm1' }"
           blank-color="#88f"
           alt="HEX shorthand color (#88f)"
         />

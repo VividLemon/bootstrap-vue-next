@@ -20,7 +20,7 @@
   <component
     :is="routerComponent"
     v-else-if="strategy === 'component'"
-    v-bind="{...componentProps, ...anchorAttrs}"
+    v-bind="{ ...componentProps, ...anchorAttrs }"
     :class="anchorClasses"
     @click="clicked($event)"
   >
@@ -38,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import {useIntersectionObserver} from '@vueuse/core'
+import { useIntersectionObserver } from '@vueuse/core'
 import {
   type Component,
   computed,
@@ -48,13 +48,13 @@ import {
   useAttrs,
   useTemplateRef,
 } from 'vue'
-import type {RouteLocationRaw, Router, UseLinkReturn} from 'vue-router'
-import {useDefaults} from '../../composables/useDefaults'
-import {useLinkClasses} from '../../composables/useLinkClasses'
-import {collapseInjectionKey, navbarInjectionKey} from '../../utils/keys'
-import {toPascalCase} from '../../utils/stringUtils'
-import {warn} from '../../utils/console'
-import type {BLinkEmits, BLinkProps, BLinkSlots} from '../../types'
+import type { RouteLocationRaw, Router, UseLinkReturn } from 'vue-router'
+import { useDefaults } from '../../composables/useDefaults'
+import { useLinkClasses } from '../../composables/useLinkClasses'
+import { collapseInjectionKey, navbarInjectionKey } from '../../utils/keys'
+import { toPascalCase } from '../../utils/stringUtils'
+import { warn } from '../../utils/console'
+import type { BLinkEmits, BLinkProps, BLinkSlots } from '../../types'
 
 // The template has three branches and must keep exactly one root element (no comments between
 // them), because BButton, BNavItem, BBadge and others render BLink as their own root:
@@ -120,12 +120,12 @@ type NuxtLinkSlotScope = Omit<RouterLinkSlotScope, 'href' | 'route'> & {
 const isRouterLinkSlotScope = (value: unknown): value is RouterLinkSlotScope =>
   typeof value === 'object' &&
   value !== null &&
-  typeof (value as {navigate?: unknown}).navigate === 'function'
+  typeof (value as { navigate?: unknown }).navigate === 'function'
 
 const isNuxtLinkSlotScope = (value: unknown): value is NuxtLinkSlotScope =>
   isRouterLinkSlotScope(value) &&
-  typeof (value as {prefetch?: unknown}).prefetch === 'function' &&
-  typeof (value as {shouldPrefetch?: unknown}).shouldPrefetch === 'function'
+  typeof (value as { prefetch?: unknown }).prefetch === 'function' &&
+  typeof (value as { shouldPrefetch?: unknown }).shouldPrefetch === 'function'
 
 /**
  * `vue-router` and `nuxt` are optional, so neither can be imported. The router component is
@@ -148,7 +148,7 @@ const routerKind = computed<'router' | 'nuxt' | 'component' | null>(() => {
   if (!component) return null
   const name = props.routerComponentName
   const resolvedName = toPascalCase(
-    typeof name === 'string' ? name : ((component as {name?: string}).name ?? '')
+    typeof name === 'string' ? name : ((component as { name?: string }).name ?? ''),
   )
   if (resolvedName === 'RouterLink') return 'router'
   if (resolvedName === 'NuxtLink') return 'nuxt'
@@ -160,7 +160,7 @@ const isExternal = (to: RouteLocationRaw): boolean =>
   typeof to === 'string' && /^([a-z][a-z\d+\-.]*:|\/\/)/i.test(to)
 
 const strategy = computed<'router' | 'nuxt' | 'component' | 'native'>(() => {
-  const {to} = props
+  const { to } = props
   const kind = routerKind.value
   if (props.disabled || !to || kind === null || isExternal(to)) return 'native'
   if (kind !== 'nuxt') return kind
@@ -198,7 +198,7 @@ const componentProps = computed(() => ({
  * needs: its router picks up clicks on any same-origin `<a href>`
  */
 const nativeHref = computed(() => {
-  const {to} = props
+  const { to } = props
   const fallback = '#'
   if (to && !isExternal(to)) {
     const router = instance?.appContext.config.globalProperties.$router as Router | undefined
@@ -219,7 +219,7 @@ const nativeHref = computed(() => {
           .filter(([, value]) => value !== undefined)
           .map(
             ([key, value]) =>
-              `${encodeURIComponent(key)}=${encodeURIComponent(String(value ?? ''))}`
+              `${encodeURIComponent(key)}=${encodeURIComponent(String(value ?? ''))}`,
           )
           .join('&')}`
       : ''
@@ -230,7 +230,7 @@ const nativeHref = computed(() => {
   warn(
     'BLink',
     'The `to` prop is a named route, but no router is installed to resolve it. Rendering href="#".',
-    to
+    to,
   )
   return fallback
 })
@@ -238,22 +238,22 @@ const nativeHref = computed(() => {
 const collapseData = inject(collapseInjectionKey, null)
 const navbarData = inject(navbarInjectionKey, null)
 
-const {classes: linkValueClasses} = useLinkClasses(props)
+const { classes: linkValueClasses } = useLinkClasses(props)
 const anchorClasses = computed(() => [
   linkValueClasses.value,
   attrs.class,
   {
     [defaultActiveClass]: props.active,
-    'disabled': props.disabled,
+    disabled: props.disabled,
     'stretched-link': props.stretched,
   },
 ])
 
 const computedRel = computed(() =>
-  props.target === '_blank' ? (!props.rel && props.noRel ? 'noopener' : props.rel) : undefined
+  props.target === '_blank' ? (!props.rel && props.noRel ? 'noopener' : props.rel) : undefined,
 )
 const computedTabIndex = computed(() =>
-  props.disabled ? '-1' : (attrs.tabindex as string | number | undefined)
+  props.disabled ? '-1' : (attrs.tabindex as string | number | undefined),
 )
 
 /** Everything on the anchor that does not depend on the router. `class` is bound separately */
@@ -263,12 +263,12 @@ const anchorAttrs = computed(() => {
   return {
     // Without `href` an anchor is not a link to assistive technology, and `aria-disabled` needs a
     // role to apply to. A role the parent set (BButton's `button`) wins
-    ...(props.disabled && {role: 'link'}),
+    ...(props.disabled && { role: 'link' }),
     ...rest,
-    ...(props.target !== undefined && {target: props.target}),
-    ...(computedRel.value !== undefined && {rel: computedRel.value}),
-    ...(computedTabIndex.value !== undefined && {tabindex: computedTabIndex.value}),
-    ...(props.disabled && {'aria-disabled': true}),
+    ...(props.target !== undefined && { target: props.target }),
+    ...(computedRel.value !== undefined && { rel: computedRel.value }),
+    ...(computedTabIndex.value !== undefined && { tabindex: computedTabIndex.value }),
+    ...(props.disabled && { 'aria-disabled': true }),
   }
 })
 
@@ -280,9 +280,9 @@ const routedAnchorAttrs = (link: unknown) => {
   const scope = isRouterLinkSlotScope(link) ? link : undefined
   return {
     ...anchorAttrs.value,
-    'href': scope?.href ?? nativeHref.value,
+    href: scope?.href ?? nativeHref.value,
     'aria-current': scope?.isExactActive ? ('page' as const) : undefined,
-    'class': [
+    class: [
       anchorClasses.value,
       {
         [props.activeClass]: scope?.isActive === true,
@@ -306,7 +306,7 @@ useIntersectionObserver(
   (entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return
     if (nuxtLink?.shouldPrefetch('visibility')) void nuxtLink.prefetch()
-  }
+  },
 )
 
 const clicked = (e: MouseEvent, link?: unknown): void => {

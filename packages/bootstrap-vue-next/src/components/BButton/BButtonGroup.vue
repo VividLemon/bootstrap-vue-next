@@ -5,10 +5,10 @@
 </template>
 
 <script setup lang="ts">
-import {useDefaults} from '../../composables/useDefaults'
-import {computed, provide} from 'vue'
-import {buttonGroupKey} from '../../utils/keys'
-import type {BButtonGroupProps, BButtonGroupSlots} from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { computed, provide } from 'vue'
+import { buttonGroupKey } from '../../utils/keys'
+import type { BButtonGroupProps, BButtonGroupSlots } from '../../types'
 
 provide(buttonGroupKey, true)
 

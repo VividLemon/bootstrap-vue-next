@@ -1,1 +1,1 @@
-export {default as BPagination} from './BPagination.vue'
+export { default as BPagination } from './BPagination.vue'

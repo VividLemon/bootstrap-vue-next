@@ -26,6 +26,7 @@ Load these skills for Vue/Nuxt tasks:
 - vitepress
 
 Load these skills for any Vue/Nuxt task:
+
 - vue-best-practices (vuejs-ai/skills)
 
 ## 2) Directory Roles

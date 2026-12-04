@@ -1,10 +1,10 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BBreadcrumb from './BBreadcrumb.vue'
 import BBreadcrumbDivider from './BBreadcrumbDivider.vue'
 import BBreadcrumbItem from './BBreadcrumbItem.vue'
-import type {BreadcrumbItemRaw} from '../../types'
-import {createBootstrap} from '../../plugins'
+import type { BreadcrumbItemRaw } from '../../types'
+import { createBootstrap } from '../../plugins'
 
 /**
  * What CSS `:empty` matches: no elements and no text. Comments and zero-length text nodes (Vue's
@@ -14,7 +14,7 @@ const isCssEmpty = (el: Element) =>
   Array.from(el.childNodes).every(
     (node) =>
       node.nodeType === Node.COMMENT_NODE ||
-      (node.nodeType === Node.TEXT_NODE && node.textContent === '')
+      (node.nodeType === Node.TEXT_NODE && node.textContent === ''),
   )
 
 describe('breadcrumb', () => {
@@ -64,7 +64,7 @@ describe('breadcrumb', () => {
 
   it('ol child merges the class of olAttrs', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {olAttrs: {class: 'foobar'}},
+      props: { olAttrs: { class: 'foobar' } },
       global: {
         plugins: [createBootstrap()],
       },
@@ -76,7 +76,7 @@ describe('breadcrumb', () => {
 
   it('ol child has olAttrs when prop is provided', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {olAttrs: {'data-foo': 'bar'}},
+      props: { olAttrs: { 'data-foo': 'bar' } },
       global: {
         plugins: [createBootstrap()],
       },
@@ -87,7 +87,7 @@ describe('breadcrumb', () => {
 
   it('renders default slot', () => {
     const wrapper = mount(BBreadcrumb, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
       global: {
         plugins: [createBootstrap()],
       },
@@ -97,7 +97,7 @@ describe('breadcrumb', () => {
 
   it('renders prepend slot', () => {
     const wrapper = mount(BBreadcrumb, {
-      slots: {prepend: 'foobar'},
+      slots: { prepend: 'foobar' },
       global: {
         plugins: [createBootstrap()],
       },
@@ -107,7 +107,7 @@ describe('breadcrumb', () => {
 
   it('renders append slot', () => {
     const wrapper = mount(BBreadcrumb, {
-      slots: {append: 'foobar'},
+      slots: { append: 'foobar' },
       global: {
         plugins: [createBootstrap()],
       },
@@ -117,7 +117,7 @@ describe('breadcrumb', () => {
 
   it('renders all slots in correct order', () => {
     const wrapper = mount(BBreadcrumb, {
-      slots: {prepend: 'prepend', default: 'default', append: 'append'},
+      slots: { prepend: 'prepend', default: 'default', append: 'append' },
       global: {
         plugins: [createBootstrap()],
       },
@@ -127,7 +127,7 @@ describe('breadcrumb', () => {
 
   it('has breadcrumbitem', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: [{text: 'foo'}] as readonly BreadcrumbItemRaw[]},
+      props: { items: [{ text: 'foo' }] as readonly BreadcrumbItemRaw[] },
       global: {
         plugins: [createBootstrap()],
       },
@@ -138,8 +138,8 @@ describe('breadcrumb', () => {
 
   it('renders bbreadcrumbitem before default slot and after prepend slot', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: [{text: 'foo'}] as readonly BreadcrumbItemRaw[]},
-      slots: {default: 'default', prepend: 'prepend'},
+      props: { items: [{ text: 'foo' }] as readonly BreadcrumbItemRaw[] },
+      slots: { default: 'default', prepend: 'prepend' },
       global: {
         plugins: [createBootstrap()],
       },
@@ -151,10 +151,10 @@ describe('breadcrumb', () => {
     const wrapper = mount(BBreadcrumb, {
       props: {
         items: [
-          {text: 'foo', active: true, disabled: true, href: 'href', to: 'to'},
+          { text: 'foo', active: true, disabled: true, href: 'href', to: 'to' },
         ] as readonly BreadcrumbItemRaw[],
       },
-      slots: {default: 'default', prepend: 'prepend'},
+      slots: { default: 'default', prepend: 'prepend' },
       global: {
         plugins: [createBootstrap()],
       },
@@ -167,10 +167,10 @@ describe('breadcrumb', () => {
     const wrapper = mount(BBreadcrumb, {
       props: {
         items: [
-          {text: 'foo', active: true, disabled: true, href: 'href', to: 'to'},
+          { text: 'foo', active: true, disabled: true, href: 'href', to: 'to' },
         ] as readonly BreadcrumbItemRaw[],
       },
-      slots: {default: 'default', prepend: 'prepend'},
+      slots: { default: 'default', prepend: 'prepend' },
       global: {
         plugins: [createBootstrap()],
       },
@@ -185,7 +185,7 @@ describe('breadcrumb', () => {
 
   it('breadcrumbitem exists when items array item is string', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['foobar']},
+      props: { items: ['foobar'] },
       global: {
         plugins: [createBootstrap()],
       },
@@ -196,7 +196,7 @@ describe('breadcrumb', () => {
 
   it('breadcrumbitem has prop text to be string when prop items array item is string', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['foobar']},
+      props: { items: ['foobar'] },
       global: {
         plugins: [createBootstrap()],
       },
@@ -207,7 +207,7 @@ describe('breadcrumb', () => {
 
   it('breadcrumbitem components have prop href to be # when their index is less than items length', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['foo', 'bar']},
+      props: { items: ['foo', 'bar'] },
       global: {
         plugins: [createBootstrap()],
       },
@@ -218,7 +218,7 @@ describe('breadcrumb', () => {
 
   it('breadcrumbitem components dont have prop href to be # when their index is items length', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['foo', 'bar']},
+      props: { items: ['foo', 'bar'] },
       global: {
         plugins: [createBootstrap()],
       },
@@ -229,7 +229,7 @@ describe('breadcrumb', () => {
 
   it('nav has id attribute when id prop is provided', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {id: 'my-breadcrumb'},
+      props: { id: 'my-breadcrumb' },
       global: {
         plugins: [createBootstrap()],
       },
@@ -248,7 +248,7 @@ describe('breadcrumb', () => {
 
   it('renders no BBreadcrumbItem when items is empty array', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: []},
+      props: { items: [] },
       global: {
         plugins: [createBootstrap()],
       },
@@ -271,9 +271,9 @@ describe('breadcrumb', () => {
     const wrapper = mount(BBreadcrumb, {
       props: {
         items: [
-          {text: 'Home', href: '/'},
-          {text: 'Library', href: '/library'},
-          {text: 'Data'},
+          { text: 'Home', href: '/' },
+          { text: 'Library', href: '/library' },
+          { text: 'Data' },
         ] as readonly BreadcrumbItemRaw[],
       },
       global: {
@@ -286,7 +286,7 @@ describe('breadcrumb', () => {
 
   it('renders correct number of BBreadcrumbItem for multiple string items', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['Home', 'Library', 'Data']},
+      props: { items: ['Home', 'Library', 'Data'] },
       global: {
         plugins: [createBootstrap()],
       },
@@ -298,7 +298,7 @@ describe('breadcrumb', () => {
   it('auto-sets active on last item when no active explicitly defined for object items', () => {
     const wrapper = mount(BBreadcrumb, {
       props: {
-        items: [{text: 'Home', href: '/'}, {text: 'Library'}] as readonly BreadcrumbItemRaw[],
+        items: [{ text: 'Home', href: '/' }, { text: 'Library' }] as readonly BreadcrumbItemRaw[],
       },
       global: {
         plugins: [createBootstrap()],
@@ -311,7 +311,7 @@ describe('breadcrumb', () => {
 
   it('auto-sets active on last item for string items', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['Home', 'Library']},
+      props: { items: ['Home', 'Library'] },
       global: {
         plugins: [createBootstrap()],
       },
@@ -325,9 +325,9 @@ describe('breadcrumb', () => {
     const wrapper = mount(BBreadcrumb, {
       props: {
         items: [
-          {text: 'Home', active: true},
-          {text: 'Library'},
-          {text: 'Data'},
+          { text: 'Home', active: true },
+          { text: 'Library' },
+          { text: 'Data' },
         ] as readonly BreadcrumbItemRaw[],
       },
       global: {
@@ -343,7 +343,7 @@ describe('breadcrumb', () => {
   it('renders text content for object items', () => {
     const wrapper = mount(BBreadcrumb, {
       props: {
-        items: [{text: 'Home'}, {text: 'Library'}] as readonly BreadcrumbItemRaw[],
+        items: [{ text: 'Home' }, { text: 'Library' }] as readonly BreadcrumbItemRaw[],
       },
       global: {
         plugins: [createBootstrap()],
@@ -355,7 +355,7 @@ describe('breadcrumb', () => {
 
   it('renders text content for string items', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['Home', 'Library']},
+      props: { items: ['Home', 'Library'] },
       global: {
         plugins: [createBootstrap()],
       },
@@ -367,7 +367,7 @@ describe('breadcrumb', () => {
   it('passes disabled prop to BBreadcrumbItem', () => {
     const wrapper = mount(BBreadcrumb, {
       props: {
-        items: [{text: 'Home', disabled: true}] as readonly BreadcrumbItemRaw[],
+        items: [{ text: 'Home', disabled: true }] as readonly BreadcrumbItemRaw[],
       },
       global: {
         plugins: [createBootstrap()],
@@ -380,7 +380,7 @@ describe('breadcrumb', () => {
   it('passes to prop to BBreadcrumbItem', () => {
     const wrapper = mount(BBreadcrumb, {
       props: {
-        items: [{text: 'Home', to: '/home'}] as readonly BreadcrumbItemRaw[],
+        items: [{ text: 'Home', to: '/home' }] as readonly BreadcrumbItemRaw[],
       },
       global: {
         plugins: [createBootstrap()],
@@ -402,7 +402,7 @@ describe('breadcrumb', () => {
 
   it('string items not at last position have href # and last item does not', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['Home', 'Library', 'Data']},
+      props: { items: ['Home', 'Library', 'Data'] },
       global: {
         plugins: [createBootstrap()],
       },
@@ -415,7 +415,7 @@ describe('breadcrumb', () => {
 
   it('single string item has active true and no href', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['Home']},
+      props: { items: ['Home'] },
       global: {
         plugins: [createBootstrap()],
       },
@@ -428,7 +428,7 @@ describe('breadcrumb', () => {
   it('single object item without active set gets active true', () => {
     const wrapper = mount(BBreadcrumb, {
       props: {
-        items: [{text: 'Home'}] as readonly BreadcrumbItemRaw[],
+        items: [{ text: 'Home' }] as readonly BreadcrumbItemRaw[],
       },
       global: {
         plugins: [createBootstrap()],
@@ -441,7 +441,10 @@ describe('breadcrumb', () => {
   it('object item with explicit active false in middle position is not overridden', () => {
     const wrapper = mount(BBreadcrumb, {
       props: {
-        items: [{text: 'Home', active: false}, {text: 'Library'}] as readonly BreadcrumbItemRaw[],
+        items: [
+          { text: 'Home', active: false },
+          { text: 'Library' },
+        ] as readonly BreadcrumbItemRaw[],
       },
       global: {
         plugins: [createBootstrap()],
@@ -454,8 +457,8 @@ describe('breadcrumb', () => {
 
   it('renders items with append slot in correct order', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: [{text: 'foo'}] as readonly BreadcrumbItemRaw[]},
-      slots: {append: 'append'},
+      props: { items: [{ text: 'foo' }] as readonly BreadcrumbItemRaw[] },
+      slots: { append: 'append' },
       global: {
         plugins: [createBootstrap()],
       },
@@ -465,8 +468,8 @@ describe('breadcrumb', () => {
 
   it('renders items with all slots in correct order', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: [{text: 'item'}] as readonly BreadcrumbItemRaw[]},
-      slots: {prepend: 'prepend', default: 'default', append: 'append'},
+      props: { items: [{ text: 'item' }] as readonly BreadcrumbItemRaw[] },
+      slots: { prepend: 'prepend', default: 'default', append: 'append' },
       global: {
         plugins: [createBootstrap()],
       },
@@ -478,9 +481,9 @@ describe('breadcrumb', () => {
     const wrapper = mount(BBreadcrumb, {
       props: {
         items: [
-          {text: 'Home', href: '/home'},
-          {text: 'Library', href: '/library'},
-          {text: 'Data'},
+          { text: 'Home', href: '/home' },
+          { text: 'Library', href: '/library' },
+          { text: 'Data' },
         ] as readonly BreadcrumbItemRaw[],
       },
       global: {
@@ -495,7 +498,7 @@ describe('breadcrumb', () => {
 
   it('renders a breadcrumb-divider between items but not before the first or after the last', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['Home', 'Library', 'Data']},
+      props: { items: ['Home', 'Library', 'Data'] },
       global: {
         plugins: [createBootstrap()],
       },
@@ -513,7 +516,7 @@ describe('breadcrumb', () => {
 
   it('renders no breadcrumb-divider for a single item', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['Home']},
+      props: { items: ['Home'] },
       global: {
         plugins: [createBootstrap()],
       },
@@ -523,7 +526,7 @@ describe('breadcrumb', () => {
 
   it('marks only the active item with aria-current page', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['Home', 'Library']},
+      props: { items: ['Home', 'Library'] },
       global: {
         plugins: [createBootstrap()],
       },
@@ -535,7 +538,7 @@ describe('breadcrumb', () => {
 
   it('does not add dividers around manually slotted items', () => {
     const wrapper = mount(BBreadcrumb, {
-      slots: {default: '<li class="breadcrumb-item">a</li><li class="breadcrumb-divider"></li>'},
+      slots: { default: '<li class="breadcrumb-item">a</li><li class="breadcrumb-divider"></li>' },
       global: {
         plugins: [createBootstrap()],
       },
@@ -545,8 +548,8 @@ describe('breadcrumb', () => {
 
   it('renders a divider between items, hidden from assistive technology', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['Home', 'Library', 'Data']},
-      global: {plugins: [createBootstrap()]},
+      props: { items: ['Home', 'Library', 'Data'] },
+      global: { plugins: [createBootstrap()] },
     })
     const dividers = wrapper.findAll('li.breadcrumb-divider')
     expect(dividers).toHaveLength(2)
@@ -566,9 +569,9 @@ describe('breadcrumb', () => {
 
   it('renders the divider slot inside every automatic divider', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['Home', 'Library', 'Data']},
-      slots: {divider: '/'},
-      global: {plugins: [createBootstrap()]},
+      props: { items: ['Home', 'Library', 'Data'] },
+      slots: { divider: '/' },
+      global: { plugins: [createBootstrap()] },
     })
     expect(wrapper.findAll('li.breadcrumb-divider').map((divider) => divider.text())).toEqual([
       '/',
@@ -578,9 +581,9 @@ describe('breadcrumb', () => {
 
   it('renders no divider for a single item', () => {
     const wrapper = mount(BBreadcrumb, {
-      props: {items: ['Home']},
-      slots: {divider: '/'},
-      global: {plugins: [createBootstrap()]},
+      props: { items: ['Home'] },
+      slots: { divider: '/' },
+      global: { plugins: [createBootstrap()] },
     })
     expect(wrapper.find('li.breadcrumb-divider').exists()).toBe(false)
   })
@@ -596,7 +599,7 @@ describe('breadcrumb-divider', () => {
   })
 
   it('renders its default slot as the divider content', () => {
-    const wrapper = mount(BBreadcrumbDivider, {slots: {default: '>'}})
+    const wrapper = mount(BBreadcrumbDivider, { slots: { default: '>' } })
     expect(wrapper.text()).toBe('>')
   })
 })

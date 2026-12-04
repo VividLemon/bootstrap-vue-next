@@ -41,10 +41,10 @@
     "unplugin-icons": "^24.0.0",
     "unplugin-vue-components": "^32.1.0",
     "vite": "catalog:",
+    "vite-plus": "catalog:",
     "vitepress": "2.0.0-alpha.21",
     "vitepress-plugin-llms": "^1.15.0",
     "vue": "3.5.45",
-    "yaml": "^2.9.1",
-    "vite-plus": "catalog:"
+    "yaml": "^2.9.1"
   }
 }

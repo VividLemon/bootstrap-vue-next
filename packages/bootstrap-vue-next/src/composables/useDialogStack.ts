@@ -1,6 +1,6 @@
-import {tryOnScopeDispose} from '@vueuse/core'
-import {inject, readonly, type Ref, ref, shallowRef, watch} from 'vue'
-import {dialogStackKey, type DialogStackEntry, type DialogStackValue} from '../utils/keys'
+import { tryOnScopeDispose } from '@vueuse/core'
+import { inject, readonly, type Ref, ref, shallowRef, watch } from 'vue'
+import { dialogStackKey, type DialogStackEntry, type DialogStackValue } from '../utils/keys'
 
 /**
  * A new registry of mounted dialogs and stack of open ones. Provided once per app (the plugin or
@@ -32,7 +32,7 @@ export const _newDialogStack = (): DialogStackValue => {
     }
   }
 
-  return {registry, stack, register}
+  return { registry, stack, register }
 }
 
 /**
@@ -43,9 +43,9 @@ export const _newDialogStack = (): DialogStackValue => {
 export const useDialogStack = (entry: DialogStackEntry, open: Readonly<Ref<boolean>>) => {
   const dialogStack = inject(dialogStackKey, null)
   if (!dialogStack) return
-  const {setOpen, unregister} = dialogStack.register(entry)
+  const { setOpen, unregister } = dialogStack.register(entry)
   // A dialog is in the stack exactly while it is open, including one shown on mount
-  watch(open, setOpen, {immediate: true})
+  watch(open, setOpen, { immediate: true })
   tryOnScopeDispose(unregister)
 }
 
@@ -66,7 +66,7 @@ const swapInClass = 'dialog-swap-in'
  */
 export const useDialogSwap = (
   element: Readonly<Ref<HTMLDialogElement | null>>,
-  isHidden: () => boolean
+  isHidden: () => boolean,
 ) => {
   const dialogStack = inject(dialogStackKey, null)
   const swappingIn = ref(false)
@@ -108,5 +108,5 @@ export const useDialogSwap = (
     swappingIn.value = false
   }
 
-  return {swappingIn: readonly(swappingIn), onTrigger, beforeShowCommit, settle}
+  return { swappingIn: readonly(swappingIn), onTrigger, beforeShowCommit, settle }
 }

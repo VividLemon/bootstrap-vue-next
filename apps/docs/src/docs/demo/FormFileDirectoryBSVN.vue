@@ -1,15 +1,12 @@
 <template>
   <!-- #region template -->
-  <BFormFile
-    v-model="files"
-    directory
-  />
+  <BFormFile v-model="files" directory />
   <!-- #endregion template -->
 </template>
 
 <script setup lang="ts">
 // #region script
-import {ref, watch} from 'vue'
+import { ref, watch } from 'vue'
 
 const files = ref<File[]>([])
 

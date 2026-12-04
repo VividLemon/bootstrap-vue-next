@@ -11,7 +11,7 @@
         :key="level"
         v-bind="props.segmentAttrs"
         class="strength-segment"
-        :class="{active: index <= strengthIndex}"
+        :class="{ active: index <= strengthIndex }"
       />
     </template>
   </div>
@@ -27,11 +27,11 @@
 </template>
 
 <script setup lang="ts">
-import {computed, watch} from 'vue'
-import type {BFormStrengthEmits, BFormStrengthProps} from '../../types'
-import type {PasswordStrength} from '../../types/PasswordStrength'
-import {useDefaults} from '../../composables/useDefaults'
-import {usePasswordStrength} from '../../composables/usePasswordStrength'
+import { computed, watch } from 'vue'
+import type { BFormStrengthEmits, BFormStrengthProps } from '../../types'
+import type { PasswordStrength } from '../../types/PasswordStrength'
+import { useDefaults } from '../../composables/useDefaults'
+import { usePasswordStrength } from '../../composables/usePasswordStrength'
 
 defineOptions({
   inheritAttrs: false,
@@ -77,19 +77,21 @@ const strengthOptions = computed(() => ({
   thresholds: props.thresholds,
   scorer: props.scorer,
 }))
-const {score, strength} = usePasswordStrength(() => props.value ?? '', strengthOptions)
+const { score, strength } = usePasswordStrength(() => props.value ?? '', strengthOptions)
 
 const strengthIndex = computed(() => (strength.value ? levels.indexOf(strength.value) : -1))
 
 const message = computed(() =>
-  strength.value ? (props.messages?.[strength.value] ?? defaultMessages[strength.value]) : ''
+  strength.value ? (props.messages?.[strength.value] ?? defaultMessages[strength.value]) : '',
 )
 
 const textStyle = computed(() =>
-  strength.value ? {'--bs-strength-color': `var(--bs-${textColors[strength.value]}-fg)`} : undefined
+  strength.value
+    ? { '--bs-strength-color': `var(--bs-${textColors[strength.value]}-fg)` }
+    : undefined,
 )
 
 watch(strength, (value) => {
-  emit('change', {strength: value, score: score.value})
+  emit('change', { strength: value, score: score.value })
 })
 </script>

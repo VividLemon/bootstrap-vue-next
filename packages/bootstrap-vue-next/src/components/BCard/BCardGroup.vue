@@ -5,8 +5,8 @@
 </template>
 
 <script setup lang="ts">
-import {useDefaults} from '../../composables/useDefaults'
-import type {BCardGroupProps, BCardGroupSlots} from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import type { BCardGroupProps, BCardGroupSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BCardGroupProps>(), {
   tag: 'div',

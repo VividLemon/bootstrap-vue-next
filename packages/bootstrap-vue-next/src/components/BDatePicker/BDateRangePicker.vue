@@ -36,12 +36,12 @@
     @update:start-value="(val: DateValue | undefined) => emit('update:startValue', val)"
   >
     <DateRangePickerField
-      v-slot="{segments}"
+      v-slot="{ segments }"
       class="b-date-range-picker-field form-control d-inline-flex align-items-center gap-0"
       :class="computedFieldClasses"
     >
       <slot name="field" :segments="segments">
-        <template v-for="{part, value} in segments.start" :key="`start-${part}`">
+        <template v-for="{ part, value } in segments.start" :key="`start-${part}`">
           <DateRangePickerInput
             v-if="part === 'literal'"
             type="start"
@@ -60,7 +60,7 @@
           </DateRangePickerInput>
         </template>
         <span class="b-date-range-picker-separator" aria-hidden="true"> – </span>
-        <template v-for="{part, value} in segments.end" :key="`end-${part}`">
+        <template v-for="{ part, value } in segments.end" :key="`end-${part}`">
           <DateRangePickerInput
             v-if="part === 'literal'"
             type="end"
@@ -99,7 +99,7 @@
       :side-offset="4"
       class="b-date-range-picker-content dropdown-menu show p-2"
     >
-      <DateRangePickerCalendar v-slot="{weekDays, grid}">
+      <DateRangePickerCalendar v-slot="{ weekDays, grid }">
         <slot name="calendar" :week-days="weekDays" :grid="grid">
           <DateRangePickerHeader class="d-flex align-items-center justify-content-between mb-2">
             <DateRangePickerPrev class="btn btn-sm btn-outline theme-secondary">
@@ -178,7 +178,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
+import { computed } from 'vue'
 import {
   DateRangePickerCalendar,
   DateRangePickerCell,
@@ -199,9 +199,13 @@ import {
   DateRangePickerTrigger,
   type DateValue,
 } from 'reka-ui'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import type {BDateRangePickerEmits, BDateRangePickerProps, BDateRangePickerSlots} from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import type {
+  BDateRangePickerEmits,
+  BDateRangePickerProps,
+  BDateRangePickerSlots,
+} from '../../types'
 
 const _props = withDefaults(
   defineProps<Omit<BDateRangePickerProps, 'modelValue' | 'open' | 'placeholder'>>(),
@@ -238,7 +242,7 @@ const _props = withDefaults(
     step: undefined,
     weekStartsOn: undefined,
     weekdayFormat: undefined,
-  }
+  },
 )
 const props = useDefaults(_props, 'BDateRangePicker')
 const emit = defineEmits<BDateRangePickerEmits>()
@@ -248,15 +252,15 @@ const modelValue = defineModel<Exclude<BDateRangePickerProps['modelValue'], unde
   default: null,
 })
 
-const openModel = defineModel<boolean>('open', {default: false})
+const openModel = defineModel<boolean>('open', { default: false })
 
 const placeholderModel = defineModel<BDateRangePickerProps['placeholder']>('placeholder')
 
 const computedId = useId(() => props.id, 'date-range-picker')
 
 const computedFieldClasses = computed(() => ({
-  'disabled': props.disabled,
-  'readonly': props.readonly,
+  disabled: props.disabled,
+  readonly: props.readonly,
   'is-valid': props.state === true,
   'is-invalid': props.state === false,
   [`form-control-${props.size}`]: props.size !== undefined,

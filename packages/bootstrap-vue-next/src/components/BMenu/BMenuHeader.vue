@@ -5,8 +5,8 @@
 </template>
 
 <script setup lang="ts">
-import {useDefaults} from '../../composables/useDefaults'
-import type {BMenuHeaderProps, BMenuHeaderSlots} from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import type { BMenuHeaderProps, BMenuHeaderSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BMenuHeaderProps>(), {
   tag: 'h6',

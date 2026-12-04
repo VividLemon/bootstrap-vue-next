@@ -1,11 +1,6 @@
 <template>
   <div id="toggle-page">
-    <BButton
-      id="toggle-trigger"
-      @click="toggle()"
-    >
-      Toggle
-    </BButton>
+    <BButton id="toggle-trigger" @click="toggle()"> Toggle </BButton>
     <BCollapse id="fixture-toggle">
       <span>fixture content</span>
     </BCollapse>

@@ -3,7 +3,7 @@
     <component
       :is="computedTag"
       class="breadcrumb-link"
-      :class="{active: props.active}"
+      :class="{ active: props.active }"
       v-bind="computedLinkProps"
       @click="clicked"
     >
@@ -15,11 +15,11 @@
 </template>
 
 <script setup lang="ts">
-import {pick} from '../../utils/object'
-import {computed} from 'vue'
+import { pick } from '../../utils/object'
+import { computed } from 'vue'
 import BLink from '../BLink/BLink.vue'
-import {useDefaults} from '../../composables/useDefaults'
-import type {BBreadcrumbItemEmits, BBreadcrumbItemProps, BBreadcrumbItemSlots} from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import type { BBreadcrumbItemEmits, BBreadcrumbItemProps, BBreadcrumbItemSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BBreadcrumbItemProps>(), {
   ariaCurrent: 'page',
@@ -50,7 +50,7 @@ defineSlots<BBreadcrumbItemSlots>()
 const computedTag = computed(() => (props.active ? 'span' : BLink))
 
 const computedAriaCurrent = computed(() =>
-  props.active ? (props.ariaCurrent as never) : undefined
+  props.active ? (props.ariaCurrent as never) : undefined,
 )
 
 const computedLinkProps = computed(() =>
@@ -76,7 +76,7 @@ const computedLinkProps = computed(() =>
         'underline',
         'color',
       ])
-    : {}
+    : {},
 )
 
 const clicked = (e: Readonly<MouseEvent>): void => {

@@ -49,7 +49,7 @@ Manages programmatic file selection through the native file picker dialog.
 **Configuration:**
 
 ```typescript
-const {files, open, reset, onChange} = useFileDialog({
+const { files, open, reset, onChange } = useFileDialog({
   accept: props.accept,
   directory: props.directory,
   multiple: props.multiple || props.directory,
@@ -80,7 +80,7 @@ Handles drag-and-drop file operations on the component wrapper.
 **Configuration:**
 
 ```typescript
-const {isOverDropZone} = useDropZone(dropZoneRef, {
+const { isOverDropZone } = useDropZone(dropZoneRef, {
   onDrop: (files) => {
     if (files && !props.noDrop) {
       handleFiles(files)
@@ -108,7 +108,7 @@ This approach provides a better user experience than showing no feedback, while 
 #### V-Model Integration
 
 ```typescript
-const modelValue = defineModel<File | File[] | null>({default: null})
+const modelValue = defineModel<File | File[] | null>({ default: null })
 
 // Sync VueUse files to v-model
 watch(files, (value) => {
@@ -165,7 +165,7 @@ watch(
     if (autofocus) {
       focus()
     }
-  }
+  },
 )
 ```
 
@@ -189,9 +189,9 @@ Attributes are intelligently routed to appropriate elements:
 
 ```typescript
 const processedAttrs = computed(() => {
-  const {class: className, style, ...rest} = attrs
+  const { class: className, style, ...rest } = attrs
   return {
-    wrapper: {class: className, style}, // Visual attributes
+    wrapper: { class: className, style }, // Visual attributes
     input: rest, // Semantic attributes (aria-*, data-*)
   }
 })

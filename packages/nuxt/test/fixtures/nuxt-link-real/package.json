@@ -1,5 +1,5 @@
 {
-  "private": true,
   "name": "nuxt-link-real-fixture",
+  "private": true,
   "type": "module"
 }

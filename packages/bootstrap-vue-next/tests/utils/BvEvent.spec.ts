@@ -1,5 +1,5 @@
-import {BvEvent} from '../../src/utils'
-import {describe, expect, it} from 'vite-plus/test'
+import { BvEvent } from '../../src/utils'
+import { describe, expect, it } from 'vite-plus/test'
 
 describe('utils/BvEvent class', () => {
   it('BvEvent is instance of BvEvent', () => {
@@ -88,5 +88,4 @@ describe('utils/BvEvent class', () => {
     expect(defaults.relatedTarget).toBeNull()
     expect(defaults.target).toBeNull()
   })
-
 })

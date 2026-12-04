@@ -1,11 +1,6 @@
 <template>
   <div id="offcanvas-page">
-    <BOffcanvas
-      id="test-offcanvas"
-      title="Test Offcanvas"
-    >
-      Offcanvas content
-    </BOffcanvas>
+    <BOffcanvas id="test-offcanvas" title="Test Offcanvas"> Offcanvas content </BOffcanvas>
   </div>
 </template>
 

@@ -1,6 +1,6 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
-import {nextTick, ref} from 'vue'
-import {useCountdown} from './useCountdown'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { nextTick, ref } from 'vue'
+import { useCountdown } from './useCountdown'
 
 describe('useCountdown', () => {
   beforeEach(() => {

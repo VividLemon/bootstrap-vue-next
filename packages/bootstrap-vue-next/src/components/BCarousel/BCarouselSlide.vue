@@ -34,12 +34,12 @@
 </template>
 
 <script setup lang="ts">
-import {computed, type CSSProperties, inject, toRef} from 'vue'
-import {carouselInjectionKey} from '../../utils/keys'
+import { computed, type CSSProperties, inject, toRef } from 'vue'
+import { carouselInjectionKey } from '../../utils/keys'
 import BImg from '../BImg/BImg.vue'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import type {BCarouselSlideProps, BCarouselSlideSlots} from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import type { BCarouselSlideProps, BCarouselSlideSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BCarouselSlideProps>(), {
   background: undefined,

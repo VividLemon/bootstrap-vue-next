@@ -1,7 +1,7 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, beforeEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test'
 import BOffcanvas from './BOffcanvas.vue'
-import {createBootstrap} from '../../plugins'
+import { createBootstrap } from '../../plugins'
 
 describe('BOffcanvas headerAttrs', () => {
   enableAutoUnmount(afterEach)
@@ -25,13 +25,13 @@ describe('BOffcanvas headerAttrs', () => {
         teleportTo: '#body-teleports',
         headerAttrs: {
           'data-bs-theme': 'dark',
-          'id': 'test-header',
+          id: 'test-header',
         },
       },
-      global: {plugins: [createBootstrap()]},
+      global: { plugins: [createBootstrap()] },
     })
 
-    await wrapper.setProps({modelValue: true})
+    await wrapper.setProps({ modelValue: true })
 
     const teleportContainer = document.getElementById('body-teleports')
     const header = teleportContainer?.querySelector('.offcanvas-header')
@@ -47,10 +47,10 @@ describe('BOffcanvas headerAttrs', () => {
         modelValue: false,
         teleportTo: '#body-teleports',
       },
-      global: {plugins: [createBootstrap()]},
+      global: { plugins: [createBootstrap()] },
     })
 
-    await wrapper.setProps({modelValue: true})
+    await wrapper.setProps({ modelValue: true })
 
     const teleportContainer = document.getElementById('body-teleports')
     const header = teleportContainer?.querySelector('.offcanvas-header')
@@ -69,10 +69,10 @@ describe('BOffcanvas headerAttrs', () => {
           'data-bs-theme': 'dark',
         },
       },
-      global: {plugins: [createBootstrap()]},
+      global: { plugins: [createBootstrap()] },
     })
 
-    await wrapper.setProps({modelValue: true})
+    await wrapper.setProps({ modelValue: true })
 
     const teleportContainer = document.getElementById('body-teleports')
     const header = teleportContainer?.querySelector('.offcanvas-header')
@@ -93,10 +93,10 @@ describe('BOffcanvas headerAttrs', () => {
           'data-bs-theme': 'dark',
         },
       },
-      global: {plugins: [createBootstrap()]},
+      global: { plugins: [createBootstrap()] },
     })
 
-    await wrapper.setProps({modelValue: true})
+    await wrapper.setProps({ modelValue: true })
 
     const teleportContainer = document.getElementById('body-teleports')
     const header = teleportContainer?.querySelector('.offcanvas-header')

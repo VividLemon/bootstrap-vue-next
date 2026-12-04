@@ -1,6 +1,6 @@
-import {fileURLToPath} from 'node:url'
-import {globalIgnores} from 'eslint/config'
-import {defineConfigWithVueTs, vueTsConfigs} from '@vue/eslint-config-typescript'
+import { fileURLToPath } from 'node:url'
+import { globalIgnores } from 'eslint/config'
+import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
 import pluginVue from 'eslint-plugin-vue'
 import pluginVitest from '@vitest/eslint-plugin'
 import pluginOxlint from 'eslint-plugin-oxlint'
@@ -42,14 +42,14 @@ export default defineConfigWithVueTs(
   {
     name: 'bvn/node',
     files: ['packages/mcp/**/*.ts', '**/*.config.{ts,mts,js,mjs}'],
-    languageOptions: {globals: globals.node},
+    languageOptions: { globals: globals.node },
   },
 
   {
     name: 'bvn/nuxt-routes',
     // Nuxt names these by file: pages, layouts and the app / error roots
     files: ['packages/nuxt/**/{pages,layouts}/**/*.vue', 'packages/nuxt/**/{app,error}.vue'],
-    rules: {'vue/multi-word-component-names': 'off'},
+    rules: { 'vue/multi-word-component-names': 'off' },
   },
 
   {
@@ -66,9 +66,9 @@ export default defineConfigWithVueTs(
 
   // Rules Oxlint already runs (the `lint` block of vite.config.ts) are turned off here
   ...(await pluginOxlint.buildFromConfigFile(
-    fileURLToPath(new URL('./vite.config.ts', import.meta.url))
+    fileURLToPath(new URL('./vite.config.ts', import.meta.url)),
   )),
 
   // Oxfmt formats; no ESLint formatting rules
-  skipFormatting
+  skipFormatting,
 )

@@ -1,5 +1,5 @@
-import {afterEach, describe, expect, it} from 'vite-plus/test'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BFormCheckbox from './BFormCheckbox.vue'
 import BFormCheckboxGroup from './BFormCheckboxGroup.vue'
 
@@ -116,11 +116,11 @@ describe('form-checkbox-group', () => {
       const wrapper = mount(BFormCheckboxGroup, {
         props: {
           options: [
-            {id: 'a', label: 'First'},
-            {id: 'b', label: 'Second'},
-            {id: 'c', label: 'Third'},
+            { id: 'a', label: 'First' },
+            { id: 'b', label: 'Second' },
+            { id: 'c', label: 'Third' },
           ],
-          fields: {value: 'id', text: 'label'},
+          fields: { value: 'id', text: 'label' },
         },
       })
       const checkboxes = wrapper.findAllComponents(BFormCheckbox)
@@ -137,11 +137,11 @@ describe('form-checkbox-group', () => {
       const wrapper = mount(BFormCheckboxGroup, {
         props: {
           options: [
-            {id: 'a', label: 'First', inactive: false},
-            {id: 'b', label: 'Second', inactive: true},
-            {id: 'c', label: 'Third', inactive: false},
+            { id: 'a', label: 'First', inactive: false },
+            { id: 'b', label: 'Second', inactive: true },
+            { id: 'c', label: 'Third', inactive: false },
           ],
-          fields: {value: 'id', text: 'label', disabled: 'inactive'},
+          fields: { value: 'id', text: 'label', disabled: 'inactive' },
         },
       })
       const checkboxes = wrapper.findAllComponents(BFormCheckbox)
@@ -155,29 +155,29 @@ describe('form-checkbox-group', () => {
       const wrapper = mount(BFormCheckboxGroup, {
         props: {
           options: [
-            {code: {id: 1, type: 'A'}, display: 'Option 1'},
-            {code: {id: 2, type: 'B'}, display: 'Option 2'},
+            { code: { id: 1, type: 'A' }, display: 'Option 1' },
+            { code: { id: 2, type: 'B' }, display: 'Option 2' },
           ],
-          fields: {value: 'code', text: 'display'},
+          fields: { value: 'code', text: 'display' },
         },
       })
       const checkboxes = wrapper.findAllComponents(BFormCheckbox)
       expect(checkboxes).toHaveLength(2)
       expect(checkboxes[0].text()).toBe('Option 1')
       expect(checkboxes[1].text()).toBe('Option 2')
-      expect(checkboxes[0].props('value')).toEqual({id: 1, type: 'A'})
-      expect(checkboxes[1].props('value')).toEqual({id: 2, type: 'B'})
+      expect(checkboxes[0].props('value')).toEqual({ id: 1, type: 'A' })
+      expect(checkboxes[1].props('value')).toEqual({ id: 2, type: 'B' })
     })
 
     it('handles numeric values with custom valueField', () => {
       const wrapper = mount(BFormCheckboxGroup, {
         props: {
           options: [
-            {num: 10, name: 'Ten'},
-            {num: 20, name: 'Twenty'},
-            {num: 30, name: 'Thirty'},
+            { num: 10, name: 'Ten' },
+            { num: 20, name: 'Twenty' },
+            { num: 30, name: 'Thirty' },
           ],
-          fields: {value: 'num', text: 'name'},
+          fields: { value: 'num', text: 'name' },
           modelValue: [20],
         },
       })
@@ -233,11 +233,11 @@ describe('form-checkbox-group', () => {
       const wrapper = mount(BFormCheckboxGroup, {
         props: {
           options: [
-            {id: 'a', label: 'First'},
-            {id: 'b', label: 'Second'},
-            {id: 'c', label: 'Third'},
+            { id: 'a', label: 'First' },
+            { id: 'b', label: 'Second' },
+            { id: 'c', label: 'Third' },
           ],
-          fields: {value: 'id', text: 'label'},
+          fields: { value: 'id', text: 'label' },
           modelValue: ['a'],
         },
         attachTo: document.body,
@@ -251,11 +251,11 @@ describe('form-checkbox-group', () => {
       const wrapper = mount(BFormCheckboxGroup, {
         props: {
           options: [
-            {id: 'a', label: 'First'},
-            {id: 'b', label: 'Second'},
-            {id: 'c', label: 'Third'},
+            { id: 'a', label: 'First' },
+            { id: 'b', label: 'Second' },
+            { id: 'c', label: 'Third' },
           ],
-          fields: {value: 'id', text: 'label'},
+          fields: { value: 'id', text: 'label' },
           modelValue: ['b'],
         },
       })
@@ -326,7 +326,7 @@ describe('form-checkbox-group', () => {
           default: '<BFormCheckbox value="manual">Manual Checkbox</BFormCheckbox>',
         },
         global: {
-          components: {BFormCheckbox},
+          components: { BFormCheckbox },
         },
       })
       const checkboxes = wrapper.findAllComponents(BFormCheckbox)
@@ -472,7 +472,7 @@ describe('form-checkbox-group', () => {
       const wrapper = mount(BFormCheckboxGroup, {
         props: {
           buttons: true,
-          buttonColor: {theme: 'danger'},
+          buttonColor: { theme: 'danger' },
           options: ['a'],
         },
       })
@@ -501,7 +501,7 @@ describe('form-checkbox-group', () => {
       })
       let checkboxes = wrapper.findAllComponents(BFormCheckbox)
       expect(checkboxes).toHaveLength(2)
-      await wrapper.setProps({options: ['a', 'b', 'c', 'd']})
+      await wrapper.setProps({ options: ['a', 'b', 'c', 'd'] })
       checkboxes = wrapper.findAllComponents(BFormCheckbox)
       expect(checkboxes).toHaveLength(4)
     })
@@ -514,7 +514,7 @@ describe('form-checkbox-group', () => {
       })
       let checkboxes = wrapper.findAllComponents(BFormCheckbox)
       expect(checkboxes).toHaveLength(3)
-      await wrapper.setProps({options: ['a']})
+      await wrapper.setProps({ options: ['a'] })
       checkboxes = wrapper.findAllComponents(BFormCheckbox)
       expect(checkboxes).toHaveLength(1)
     })
@@ -526,7 +526,7 @@ describe('form-checkbox-group', () => {
         },
       })
       expect(wrapper.findAllComponents(BFormCheckbox)).toHaveLength(2)
-      await wrapper.setProps({options: []})
+      await wrapper.setProps({ options: [] })
       expect(wrapper.findAllComponents(BFormCheckbox)).toHaveLength(0)
     })
   })
@@ -535,7 +535,7 @@ describe('form-checkbox-group', () => {
     it('uses String(value) when text field is missing from object', () => {
       const wrapper = mount(BFormCheckboxGroup, {
         props: {
-          options: [{value: 42}, {value: 'hello'}],
+          options: [{ value: 42 }, { value: 'hello' }],
         },
       })
       const checkboxes = wrapper.findAllComponents(BFormCheckbox)
@@ -546,8 +546,8 @@ describe('form-checkbox-group', () => {
     it('uses String(value) for custom valueField when textField is missing', () => {
       const wrapper = mount(BFormCheckboxGroup, {
         props: {
-          options: [{id: 100}, {id: 200}],
-          fields: {value: 'id'},
+          options: [{ id: 100 }, { id: 200 }],
+          fields: { value: 'id' },
         },
       })
       const checkboxes = wrapper.findAllComponents(BFormCheckbox)
@@ -562,8 +562,8 @@ describe('form-checkbox-group', () => {
         props: {
           disabled: true,
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
       })
@@ -577,8 +577,8 @@ describe('form-checkbox-group', () => {
         props: {
           disabled: false,
           options: [
-            {text: 'A', value: 'a', disabled: true},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: true },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
       })
@@ -592,10 +592,10 @@ describe('form-checkbox-group', () => {
     it('removes value from modelValue when unchecked', async () => {
       const wrapper = mount(BFormCheckboxGroup, {
         props: {
-          'modelValue': ['a', 'b'],
-          'options': ['a', 'b', 'c'],
+          modelValue: ['a', 'b'],
+          options: ['a', 'b', 'c'],
           'onUpdate:modelValue': (e: unknown) => {
-            wrapper.setProps({modelValue: e as string[]})
+            wrapper.setProps({ modelValue: e as string[] })
           },
         },
         attachTo: document.body,
@@ -608,10 +608,10 @@ describe('form-checkbox-group', () => {
     it('handles checking and unchecking multiple values', async () => {
       const wrapper = mount(BFormCheckboxGroup, {
         props: {
-          'modelValue': [],
-          'options': ['a', 'b', 'c'],
+          modelValue: [],
+          options: ['a', 'b', 'c'],
           'onUpdate:modelValue': (e: unknown) => {
-            wrapper.setProps({modelValue: e as string[]})
+            wrapper.setProps({ modelValue: e as string[] })
           },
         },
         attachTo: document.body,
@@ -629,7 +629,7 @@ describe('form-checkbox-group', () => {
   describe('auto-generated id', () => {
     it('has a generated id when id prop is not provided', () => {
       const wrapper = mount(BFormCheckboxGroup, {
-        props: {options: ['a']},
+        props: { options: ['a'] },
       })
       expect(wrapper.attributes('id')).toBeDefined()
     })
@@ -638,7 +638,7 @@ describe('form-checkbox-group', () => {
   describe('default modelValue', () => {
     it('defaults to empty array when modelValue is not provided', () => {
       const wrapper = mount(BFormCheckboxGroup, {
-        props: {options: ['a', 'b']},
+        props: { options: ['a', 'b'] },
       })
       const inputs = wrapper.findAll('input[type="checkbox"]')
       expect((inputs[0].element as HTMLInputElement).checked).toBe(false)

@@ -1,5 +1,5 @@
-import type {ColorOpacity, ThemeColor} from './ColorTypes'
-import type {HoverState} from './HoverState'
+import type { ColorOpacity, ThemeColor } from './ColorTypes'
+import type { HoverState } from './HoverState'
 
 export type LinkOpacity = ColorOpacity
 export type UnderlineOpacity = ColorOpacity

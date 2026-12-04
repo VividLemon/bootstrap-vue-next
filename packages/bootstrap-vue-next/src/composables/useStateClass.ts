@@ -1,5 +1,5 @@
-import {computed, type MaybeRefOrGetter, toValue} from 'vue'
-import type {ValidationState} from '../types/CommonTypes'
+import { computed, type MaybeRefOrGetter, toValue } from 'vue'
+import type { ValidationState } from '../types/CommonTypes'
 
 export const useStateClass = (value: MaybeRefOrGetter<ValidationState>) => {
   const stateClass = computed(() => {
@@ -8,5 +8,5 @@ export const useStateClass = (value: MaybeRefOrGetter<ValidationState>) => {
     return resolvedValue === true ? 'is-valid' : resolvedValue === false ? 'is-invalid' : null
   })
 
-  return {stateClass}
+  return { stateClass }
 }

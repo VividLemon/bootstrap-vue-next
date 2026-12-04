@@ -1,13 +1,13 @@
 /* oxlint-disable no-explicit-any */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import {type Component, type ComponentPublicInstance, type MaybeRef, type Ref} from 'vue'
-import type {BDialogProps, BPopoverProps, BToastProps, BTooltipProps} from './ComponentProps'
-import type {ContainerPosition} from './Alignment'
-import type {BDialogSlots, BPopoverSlots, BToastSlots, BTooltipSlots} from './ComponentSlots'
-import type {BDialogEmits, BPopoverEmits, BToastEmits, BTooltipEmits} from './ComponentEmits'
-import type {BvTriggerableEvent} from '../utils'
-import type {ShowHideState} from '../composables/showHideMachine'
+import { type Component, type ComponentPublicInstance, type MaybeRef, type Ref } from 'vue'
+import type { BDialogProps, BPopoverProps, BToastProps, BTooltipProps } from './ComponentProps'
+import type { ContainerPosition } from './Alignment'
+import type { BDialogSlots, BPopoverSlots, BToastSlots, BTooltipSlots } from './ComponentSlots'
+import type { BDialogEmits, BPopoverEmits, BToastEmits, BTooltipEmits } from './ComponentEmits'
+import type { BvTriggerableEvent } from '../utils'
+import type { ShowHideState } from '../composables/showHideMachine'
 
 // Common
 export type ControllerKey = symbol | string
@@ -168,7 +168,7 @@ type OrchestratorCreateBase<
   BaseComponentEmits extends Record<string, any>,
 > = BaseComponentProps & {
   [K in Extract<keyof BaseComponentEmits, string> as CamelCase<Prefix<'on-', K>>]?: (
-    e: BaseComponentEmits[K][0]
+    e: BaseComponentEmits[K][0],
   ) => void
 } & SuppliedComponentProps
 type ArrayValue<
@@ -186,7 +186,7 @@ type ArrayValue<
   fns: OrchestratorItemFns
   props: BaseComponentProps & {
     [K in keyof BaseComponentEmits as CamelCase<Prefix<'on-', Extract<K, string>>>]?: (
-      e: BaseComponentEmits[K][0]
+      e: BaseComponentEmits[K][0],
     ) => void
   } & Record<string, unknown>
 }

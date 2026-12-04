@@ -1,1 +1,1 @@
-export {default as BImg} from './BImg.vue'
+export { default as BImg } from './BImg.vue'

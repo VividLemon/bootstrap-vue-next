@@ -20,11 +20,11 @@
 </template>
 
 <script setup lang="ts">
-import {avatarGroupInjectionKey} from '../../utils/keys'
-import {computed, inject, ref, type StyleValue, watch} from 'vue'
-import {useThemeClasses} from '../../composables/useThemeClasses'
-import type {AvatarImgProps, BAvatarEmits, BAvatarProps, BAvatarSlots} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
+import { avatarGroupInjectionKey } from '../../utils/keys'
+import { computed, inject, ref, type StyleValue, watch } from 'vue'
+import { useThemeClasses } from '../../composables/useThemeClasses'
+import type { AvatarImgProps, BAvatarEmits, BAvatarProps, BAvatarSlots } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<BAvatarProps>(), {
   alt: 'avatar',
@@ -52,7 +52,7 @@ watch(
   () => props.src,
   () => {
     imgFailed.value = false
-  }
+  },
 )
 
 const onImgError = (e: Event) => {
@@ -61,15 +61,15 @@ const onImgError = (e: Event) => {
 }
 
 // Bound on the `src` image, and passed to the `img` slot for a custom image
-const imgProps: AvatarImgProps = {class: 'avatar-img'}
+const imgProps: AvatarImgProps = { class: 'avatar-img' }
 
 const computedStatusLabel = computed(
   () =>
     props.statusLabel ??
-    (props.status ? `${props.status.charAt(0).toUpperCase()}${props.status.slice(1)}` : undefined)
+    (props.status ? `${props.status.charAt(0).toUpperCase()}${props.status.slice(1)}` : undefined),
 )
 
-const {classes: colorClasses} = useThemeClasses(() => props.color ?? {})
+const { classes: colorClasses } = useThemeClasses(() => props.color ?? {})
 
 const computedClasses = computed(() => [
   colorClasses.value,
@@ -83,7 +83,7 @@ const computedStyle = computed<StyleValue>(() => {
   const overlap = parentData?.overlap.value
   // `.avatar` declares `--bs-avatar-stack-spacing` itself, so a value on the stack never reaches it
   return overlap !== undefined && Number.isFinite(overlap) && overlap !== DEFAULT_OVERLAP
-    ? {'--bs-avatar-stack-spacing': `${-overlap}`}
+    ? { '--bs-avatar-stack-spacing': `${-overlap}` }
     : undefined
 })
 </script>

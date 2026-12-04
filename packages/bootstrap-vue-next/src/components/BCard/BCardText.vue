@@ -7,8 +7,8 @@
 </template>
 
 <script setup lang="ts">
-import type {BCardTextProps, BCardTextSlots} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
+import type { BCardTextProps, BCardTextSlots } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<BCardTextProps>(), {
   tag: 'p',

@@ -62,7 +62,7 @@ import {
   size as sizeMiddleware,
   useFloating,
 } from '@floating-ui/vue'
-import {onClickOutside, useEventListener, useThrottleFn, useToNumber} from '@vueuse/core'
+import { onClickOutside, useEventListener, useThrottleFn, useToNumber } from '@vueuse/core'
 import {
   type ComponentPublicInstance,
   computed,
@@ -79,9 +79,9 @@ import {
   useTemplateRef,
   watch,
 } from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
-import {useMouse} from '../../composables/useMouse'
-import {useId} from '../../composables/useId'
+import { useDefaults } from '../../composables/useDefaults'
+import { useMouse } from '../../composables/useMouse'
+import { useId } from '../../composables/useId'
 import type {
   ActivatorProps,
   ActivatorSlotsData,
@@ -90,14 +90,14 @@ import type {
   BPopoverSlots,
   ShowHideSlotsData,
 } from '../../types'
-import {isBoundary, isRootBoundary, resolveBootstrapPlacement} from '../../utils/floatingUi'
-import {getElement} from '../../utils/getElement'
-import {resolveTriggers} from '../../utils/triggers'
-import {warn} from '../../utils/console'
+import { isBoundary, isRootBoundary, resolveBootstrapPlacement } from '../../utils/floatingUi'
+import { getElement } from '../../utils/getElement'
+import { resolveTriggers } from '../../utils/triggers'
+import { warn } from '../../utils/console'
 import ConditionalTeleport from '../ConditionalTeleport.vue'
-import {useCssTransition} from '../../composables/useCssTransition'
-import {useShowHide} from '../../composables/useShowHide'
-import {getSafeDocument, getSafeWindow} from '../../utils/dom'
+import { useCssTransition } from '../../composables/useCssTransition'
+import { useShowHide } from '../../composables/useShowHide'
+import { getSafeDocument, getSafeWindow } from '../../utils/dom'
 
 defineOptions({
   inheritAttrs: false,
@@ -111,7 +111,7 @@ const _props = withDefaults(defineProps<Omit<BPopoverProps, 'modelValue'>>(), {
   teleportTo: undefined,
   teleportDisabled: false,
   body: undefined,
-  delay: () => ({show: 100, hide: 300}),
+  delay: () => ({ show: 100, hide: 300 }),
   floatingMiddleware: undefined,
   hideMargin: 2,
   id: undefined,
@@ -154,7 +154,7 @@ const computedTriggers = computed(() => resolveTriggers(props.triggers))
 // No trigger: it opens and closes only programmatically, so nothing closes it automatically either
 const isManual = computed(
   () =>
-    !computedTriggers.value.click && !computedTriggers.value.hover && !computedTriggers.value.focus
+    !computedTriggers.value.click && !computedTriggers.value.hover && !computedTriggers.value.focus,
 )
 
 const hidden = ref(false)
@@ -167,12 +167,12 @@ const arrow = useTemplateRef('arrow')
 const slotActivatorElement = shallowRef<HTMLElement | null>(null)
 const propActivatorElement = shallowRef<HTMLElement | null>(null)
 const triggerElement = computed(() =>
-  props.activator ? propActivatorElement.value : slotActivatorElement.value
+  props.activator ? propActivatorElement.value : slotActivatorElement.value,
 )
 const propReferenceElement = shallowRef<HTMLElement | null>(null)
 /** Positioning anchor: the `reference` prop, else the activator */
 const referenceElement = computed(() =>
-  props.reference ? propReferenceElement.value : triggerElement.value
+  props.reference ? propReferenceElement.value : triggerElement.value,
 )
 const setSlotActivator = (el: Element | ComponentPublicInstance | null) => {
   const node = el === null || el instanceof Element ? el : (el.$el as Node | null)
@@ -183,10 +183,10 @@ const isAutoPlacement = computed(() => props.placement.startsWith('auto'))
 const offsetNumber = useToNumber(() => props.offset ?? Number.NaN)
 
 const boundary = computed<Boundary | undefined>(() =>
-  isBoundary(props.boundary) ? props.boundary : undefined
+  isBoundary(props.boundary) ? props.boundary : undefined,
 )
 const rootBoundary = computed<RootBoundary | undefined>(() =>
-  isRootBoundary(props.boundary) ? props.boundary : undefined
+  isRootBoundary(props.boundary) ? props.boundary : undefined,
 )
 
 const sizeStyles = ref<CSSProperties>({})
@@ -202,7 +202,7 @@ const floatingMiddleware = computed<readonly Middleware[]>(() => {
         boundary: boundary.value,
         rootBoundary: rootBoundary.value,
         padding: props.boundaryPadding,
-      })
+      }),
     )
   }
   if (isAutoPlacement.value) {
@@ -212,7 +212,7 @@ const floatingMiddleware = computed<readonly Middleware[]>(() => {
         boundary: boundary.value,
         rootBoundary: rootBoundary.value,
         padding: props.boundaryPadding,
-      })
+      }),
     )
   }
   if (!props.noShift) {
@@ -221,7 +221,7 @@ const floatingMiddleware = computed<readonly Middleware[]>(() => {
         boundary: boundary.value,
         rootBoundary: rootBoundary.value,
         padding: props.boundaryPadding,
-      })
+      }),
     )
   }
   if (!props.noHide) {
@@ -230,20 +230,20 @@ const floatingMiddleware = computed<readonly Middleware[]>(() => {
         boundary: boundary.value,
         rootBoundary: rootBoundary.value,
         padding: props.boundaryPadding,
-      })
+      }),
     )
   }
   if (props.inline) {
     arr.push(inlineMiddleware())
   }
-  arr.push(arrowMiddleware({element: arrow, padding: 10}))
+  arr.push(arrowMiddleware({ element: arrow, padding: 10 }))
   if (!props.noSize) {
     arr.push(
       sizeMiddleware({
         boundary: boundary.value,
         rootBoundary: rootBoundary.value,
         padding: props.boundaryPadding,
-        apply({availableWidth, availableHeight}) {
+        apply({ availableWidth, availableHeight }) {
           sizeStyles.value = {
             '--bv-floating-max-height':
               availableHeight >= (content.value?.scrollHeight ?? 0)
@@ -259,25 +259,25 @@ const floatingMiddleware = computed<readonly Middleware[]>(() => {
                   : undefined,
           }
         },
-      })
+      }),
     )
   }
   return arr
 })
 
-const {floatingStyles, middlewareData, placement, update} = useFloating(
+const { floatingStyles, middlewareData, placement, update } = useFloating(
   referenceElement,
   floatingElement,
   {
     placement: computed(() =>
-      isAutoPlacement.value ? undefined : (props.placement as FloatingPlacement)
+      isAutoPlacement.value ? undefined : (props.placement as FloatingPlacement),
     ),
     middleware: floatingMiddleware as ComputedRef<Middleware[]>,
     strategy: () => props.strategy,
-  }
+  },
 )
 
-const arrowStyle = ref<CSSProperties>({position: 'absolute'})
+const arrowStyle = ref<CSSProperties>({ position: 'absolute' })
 
 // Keeps the position in sync with the reference while anything is on screen
 let cleanup: ReturnType<typeof autoUpdate> | undefined
@@ -293,22 +293,22 @@ const startAutoUpdate = () => {
       referenceElement.value as ReferenceElement,
       floatingElement.value as HTMLElement,
       update,
-      {animationFrame: props.realtime}
+      { animationFrame: props.realtime },
     )
   })
 }
 
 // Bootstrap v6 fades tooltips and popovers in CSS: `.show` is toggled and `shown` / `hidden`
 // fire once the element's own transition ended. `.popover-instant` / `.tooltip-instant` skip it.
-const {run} = useCssTransition(floatingElement)
-const {state, visible, isActive, instant, contentShowing, show, hide, toggle} = useShowHide(
-  {modelValue, props, emit: emit as EmitFn, element: floatingElement, id: computedId},
+const { run } = useCssTransition(floatingElement)
+const { state, visible, isActive, instant, contentShowing, show, hide, toggle } = useShowHide(
+  { modelValue, props, emit: emit as EmitFn, element: floatingElement, id: computedId },
   {
     transition: (value) => {
       if (value) startAutoUpdate()
       return run()
     },
-  }
+  },
 )
 watch(isActive, (value) => {
   if (!value) stopAutoUpdate()
@@ -332,7 +332,7 @@ watch(middlewareData, (newValue) => {
     }
   }
   if (newValue.arrow) {
-    const {x, y} = newValue.arrow
+    const { x, y } = newValue.arrow
     arrowStyle.value = {
       position: 'absolute',
       top: y ? `${y}px` : '',
@@ -354,7 +354,7 @@ const computedClasses = computed(() => {
   ]
 })
 
-const {x, y} = useMouse()
+const { x, y } = useMouse()
 
 const isElementAndTriggerOutside = () => {
   const triggerRect = triggerElement.value?.getBoundingClientRect()
@@ -376,12 +376,12 @@ const isElementAndTriggerOutside = () => {
     y.value < elementRect.top + offsetY - margin ||
     y.value > elementRect.bottom + offsetY + margin
 
-  return {triggerIsOutside, isOutside}
+  return { triggerIsOutside, isOutside }
 }
 
 let looptimeout: ReturnType<typeof setTimeout> | undefined
 const tryHide = (e?: Readonly<Event>) => {
-  const {triggerIsOutside, isOutside} = isElementAndTriggerOutside()
+  const { triggerIsOutside, isOutside } = isElementAndTriggerOutside()
   const doc = getSafeDocument()
   if (
     (!props.noninteractive &&
@@ -478,7 +478,7 @@ onClickOutside(
     if (isShowing() && computedTriggers.value.click && !props.noAutoClose && !isManual.value)
       void hide('click-outside')
   },
-  {ignore: [triggerElement]}
+  { ignore: [triggerElement] },
 )
 
 watch([computedTriggers, () => props.activator, () => props.reference], () => {
@@ -501,14 +501,14 @@ const sharedSlots = computed<ShowHideSlotsData>(() => ({
 // `aria-describedby` while the popover is on screen. With an `activator` prop, that element is
 // the activator, so the slot's element gets nothing to act on
 const activatorProps = computed<ActivatorProps>(() => {
-  if (props.activator) return {ref: setSlotActivator}
+  if (props.activator) return { ref: setSlotActivator }
   const triggers = computedTriggers.value
   return {
-    'ref': setSlotActivator,
+    ref: setSlotActivator,
     'aria-describedby': isActive.value ? computedId.value : undefined,
-    ...(triggers.click ? {onClick: localToggle} : {}),
-    ...(triggers.hover ? {onPointerenter: localShow, onPointerleave: tryHide} : {}),
-    ...(triggers.focus ? {onFocus: localShow, onBlur: tryHide} : {}),
+    ...(triggers.click ? { onClick: localToggle } : {}),
+    ...(triggers.hover ? { onPointerenter: localShow, onPointerleave: tryHide } : {}),
+    ...(triggers.focus ? { onFocus: localShow, onBlur: tryHide } : {}),
   }
 })
 const activatorSlotData = computed<ActivatorSlotsData>(() => ({
@@ -528,7 +528,7 @@ useEventListener(
     event.stopPropagation()
     void hide('esc', true)
   },
-  {capture: true}
+  { capture: true },
 )
 
 // The `activator` prop's element is described by the tooltip / popover while it is on screen.
@@ -551,7 +551,7 @@ const addDescribedBy = (el: HTMLElement) => {
   el.setAttribute(describedBy, tokens.join(' '))
 }
 const describedElement = computed(() =>
-  isActive.value && props.activator ? propActivatorElement.value : null
+  isActive.value && props.activator ? propActivatorElement.value : null,
 )
 watch(
   describedElement,
@@ -559,7 +559,7 @@ watch(
     if (oldEl) removeDescribedBy(oldEl)
     if (el) addDescribedBy(el)
   },
-  {flush: 'post'}
+  { flush: 'post' },
 )
 
 onMounted(() => {

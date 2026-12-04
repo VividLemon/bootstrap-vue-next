@@ -5,9 +5,7 @@
       Discard draft
     </BButton>
   </div>
-  <p v-if="sent" class="mt-2 mb-0">
-    Sent <code>{{ sent }}</code>
-  </p>
+  <p v-if="sent" class="mt-2 mb-0">Sent <code>{{ sent }}</code></p>
 </template>
 
 <script setup lang="ts">

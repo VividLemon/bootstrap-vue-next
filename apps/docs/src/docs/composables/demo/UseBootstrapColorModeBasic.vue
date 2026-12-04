@@ -7,9 +7,9 @@
 </template>
 
 <script setup lang="ts">
-import {useTemplateRef} from 'vue'
-import {useBootstrapColorMode} from 'bootstrap-vue-next'
-import {type BCard} from 'bootstrap-vue-next/components/BCard'
+import { useTemplateRef } from 'vue'
+import { useBootstrapColorMode } from 'bootstrap-vue-next'
+import { type BCard } from 'bootstrap-vue-next/components/BCard'
 
 const target = useTemplateRef('target')
 

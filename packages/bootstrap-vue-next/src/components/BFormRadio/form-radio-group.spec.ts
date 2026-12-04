@@ -1,5 +1,5 @@
-import {afterEach, describe, expect, it} from 'vite-plus/test'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BFormRadioGroup from './BFormRadioGroup.vue'
 import BFormRadio from './BFormRadio.vue'
 import BFormRadioGroupBase from './BFormRadioGroupBase.vue'
@@ -34,7 +34,7 @@ describe('form-radio-group', () => {
 
   it('has attr id contains content from prop id', () => {
     const wrapper = mount(BFormRadioGroup, {
-      props: {id: 'foobar'},
+      props: { id: 'foobar' },
     })
     expect(wrapper.attributes('id')).toBe('foobar')
   })
@@ -47,74 +47,74 @@ describe('form-radio-group', () => {
 
   it('has class btn-group when prop buttons', async () => {
     const wrapper = mount(BFormRadioGroup, {
-      props: {buttons: true},
+      props: { buttons: true },
     })
     expect(wrapper.classes()).toContain('btn-group')
-    await wrapper.setProps({buttons: false})
+    await wrapper.setProps({ buttons: false })
     expect(wrapper.classes()).not.toContain('btn-group')
-    await wrapper.setProps({buttons: undefined})
+    await wrapper.setProps({ buttons: undefined })
     expect(wrapper.classes()).not.toContain('btn-group')
   })
 
   it('does not have class btn-group when prop buttons but also prop stacked is true', async () => {
     const wrapper = mount(BFormRadioGroup, {
-      props: {buttons: true, stacked: true},
+      props: { buttons: true, stacked: true },
     })
     expect(wrapper.classes()).not.toContain('btn-group')
-    await wrapper.setProps({stacked: false})
+    await wrapper.setProps({ stacked: false })
     expect(wrapper.classes()).toContain('btn-group')
   })
 
   it('has class btn-group-{type} when prop size', async () => {
     const wrapper = mount(BFormRadioGroup, {
-      props: {size: 'lg'},
+      props: { size: 'lg' },
     })
     expect(wrapper.classes()).toContain('btn-group-lg')
-    await wrapper.setProps({size: undefined})
+    await wrapper.setProps({ size: undefined })
     expect(wrapper.classes()).not.toContain('btn-group-lg')
   })
 
   it('has attr aria-required when prop required', async () => {
     const wrapper = mount(BFormRadioGroup, {
-      props: {required: true},
+      props: { required: true },
     })
     expect(wrapper.attributes('aria-required')).toBe('true')
-    await wrapper.setProps({required: false})
+    await wrapper.setProps({ required: false })
     expect(wrapper.attributes('aria-required')).toBeUndefined()
-    await wrapper.setProps({required: undefined})
+    await wrapper.setProps({ required: undefined })
     expect(wrapper.attributes('aria-required')).toBeUndefined()
   })
 
   it('has attr aria-invalid when prop ariaInvalid', async () => {
     const wrapper = mount(BFormRadioGroup, {
-      props: {ariaInvalid: true},
+      props: { ariaInvalid: true },
     })
     expect(wrapper.attributes('aria-invalid')).toBe('true')
-    await wrapper.setProps({ariaInvalid: 'grammar'})
+    await wrapper.setProps({ ariaInvalid: 'grammar' })
     expect(wrapper.attributes('aria-invalid')).toBe('grammar')
-    await wrapper.setProps({ariaInvalid: 'spelling'})
+    await wrapper.setProps({ ariaInvalid: 'spelling' })
     expect(wrapper.attributes('aria-invalid')).toBe('spelling')
-    await wrapper.setProps({ariaInvalid: false})
+    await wrapper.setProps({ ariaInvalid: false })
     expect(wrapper.attributes('aria-invalid')).toBe('false')
   })
 
   it('has attr aria-invalid to be true when state is false and ariaInvalid is false', () => {
     const wrapper = mount(BFormRadioGroup, {
-      props: {ariaInvalid: false, state: false},
+      props: { ariaInvalid: false, state: false },
     })
     expect(wrapper.attributes('aria-invalid')).toBe('true')
   })
 
   it('has attr aria-invalid to be true when state is false and ariaInvalid is undefined', () => {
     const wrapper = mount(BFormRadioGroup, {
-      props: {ariaInvalid: undefined, state: false},
+      props: { ariaInvalid: undefined, state: false },
     })
     expect(wrapper.attributes('aria-invalid')).toBe('true')
   })
 
   it('has attr aria-invalid to be undefined when state is undefined and ariaInvalid is undefined', () => {
     const wrapper = mount(BFormRadioGroup, {
-      props: {ariaInvalid: undefined, state: undefined},
+      props: { ariaInvalid: undefined, state: undefined },
     })
     expect(wrapper.attributes('aria-invalid')).toBeUndefined()
   })
@@ -199,11 +199,11 @@ describe('form-radio-group', () => {
       const wrapper = mount<typeof BFormRadioGroup<CustomOption, 'id'>>(BFormRadioGroup, {
         props: {
           options: [
-            {id: 'a', label: 'First'},
-            {id: 'b', label: 'Second'},
-            {id: 'c', label: 'Third'},
+            { id: 'a', label: 'First' },
+            { id: 'b', label: 'Second' },
+            { id: 'c', label: 'Third' },
           ],
-          fields: {value: 'id', text: 'label'},
+          fields: { value: 'id', text: 'label' },
         },
       })
       const radios = wrapper.findAllComponents(BFormRadio)
@@ -225,11 +225,11 @@ describe('form-radio-group', () => {
       const wrapper = mount<typeof BFormRadioGroup<CustomOption, 'id'>>(BFormRadioGroup, {
         props: {
           options: [
-            {id: 'a', label: 'First', inactive: false},
-            {id: 'b', label: 'Second', inactive: true},
-            {id: 'c', label: 'Third', inactive: false},
+            { id: 'a', label: 'First', inactive: false },
+            { id: 'b', label: 'Second', inactive: true },
+            { id: 'c', label: 'Third', inactive: false },
           ],
-          fields: {value: 'id', text: 'label', disabled: 'inactive'},
+          fields: { value: 'id', text: 'label', disabled: 'inactive' },
         },
       })
       const radios = wrapper.findAllComponents(BFormRadio)
@@ -247,11 +247,11 @@ describe('form-radio-group', () => {
       const wrapper = mount<typeof BFormRadioGroup<CustomOption, 'id'>>(BFormRadioGroup, {
         props: {
           options: [
-            {id: 'a', label: 'First'},
-            {id: 'b', label: 'Second'},
-            {id: 'c', label: 'Third'},
+            { id: 'a', label: 'First' },
+            { id: 'b', label: 'Second' },
+            { id: 'c', label: 'Third' },
           ],
-          fields: {value: 'id', text: 'label'},
+          fields: { value: 'id', text: 'label' },
           modelValue: 'b',
         },
       })
@@ -273,11 +273,11 @@ describe('form-radio-group', () => {
       const wrapper = mount<typeof BFormRadioGroup<CustomOption, 'id'>>(BFormRadioGroup, {
         props: {
           options: [
-            {id: 'a', label: 'First'},
-            {id: 'b', label: 'Second'},
-            {id: 'c', label: 'Third'},
+            { id: 'a', label: 'First' },
+            { id: 'b', label: 'Second' },
+            { id: 'c', label: 'Third' },
           ],
-          fields: {value: 'id', text: 'label'},
+          fields: { value: 'id', text: 'label' },
           modelValue: 'a',
         },
       })
@@ -288,24 +288,24 @@ describe('form-radio-group', () => {
 
     it('handles complex nested object values', async () => {
       interface ProductOption {
-        code: {id: number; type: string}
+        code: { id: number; type: string }
         display: string
       }
       const wrapper = mount<typeof BFormRadioGroup<ProductOption, 'code'>>(BFormRadioGroup, {
         props: {
           options: [
-            {code: {id: 1, type: 'A'}, display: 'Option 1'},
-            {code: {id: 2, type: 'B'}, display: 'Option 2'},
+            { code: { id: 1, type: 'A' }, display: 'Option 1' },
+            { code: { id: 2, type: 'B' }, display: 'Option 2' },
           ],
-          fields: {value: 'code', text: 'display'},
+          fields: { value: 'code', text: 'display' },
         },
       })
       const radios = wrapper.findAllComponents(BFormRadio)
       expect(radios).toHaveLength(2)
       expect(radios[0].text()).toBe('Option 1')
       expect(radios[1].text()).toBe('Option 2')
-      expect(radios[0].vm.value).toEqual({id: 1, type: 'A'})
-      expect(radios[1].vm.value).toEqual({id: 2, type: 'B'})
+      expect(radios[0].vm.value).toEqual({ id: 1, type: 'A' })
+      expect(radios[1].vm.value).toEqual({ id: 2, type: 'B' })
     })
 
     it('handles numeric values with custom valueField', async () => {
@@ -316,11 +316,11 @@ describe('form-radio-group', () => {
       const wrapper = mount<typeof BFormRadioGroup<NumericOption, 'num'>>(BFormRadioGroup, {
         props: {
           options: [
-            {num: 10, name: 'Ten'},
-            {num: 20, name: 'Twenty'},
-            {num: 30, name: 'Thirty'},
+            { num: 10, name: 'Ten' },
+            { num: 20, name: 'Twenty' },
+            { num: 30, name: 'Thirty' },
           ],
-          fields: {value: 'num', text: 'name'},
+          fields: { value: 'num', text: 'name' },
           modelValue: 20,
         },
       })
@@ -394,7 +394,7 @@ describe('form-radio-group', () => {
           default: '<BFormRadio value="manual">Manual Radio</BFormRadio>',
         },
         global: {
-          components: {BFormRadio},
+          components: { BFormRadio },
         },
       })
       const radios = wrapper.findAllComponents(BFormRadio)
@@ -470,7 +470,7 @@ describe('form-radio-group', () => {
   describe('prop forwarding to BFormRadioGroupBase', () => {
     it('forwards buttons prop', () => {
       const wrapper = mount(BFormRadioGroup, {
-        props: {buttons: true},
+        props: { buttons: true },
       })
       const base = wrapper.findComponent(BFormRadioGroupBase)
       expect(base.props('buttons')).toBe(true)
@@ -478,7 +478,7 @@ describe('form-radio-group', () => {
 
     it('forwards stacked prop', () => {
       const wrapper = mount(BFormRadioGroup, {
-        props: {stacked: true},
+        props: { stacked: true },
       })
       const base = wrapper.findComponent(BFormRadioGroupBase)
       expect(base.props('stacked')).toBe(true)
@@ -486,7 +486,7 @@ describe('form-radio-group', () => {
 
     it('forwards size prop', () => {
       const wrapper = mount(BFormRadioGroup, {
-        props: {size: 'lg'},
+        props: { size: 'lg' },
       })
       const base = wrapper.findComponent(BFormRadioGroupBase)
       expect(base.props('size')).toBe('lg')
@@ -494,7 +494,7 @@ describe('form-radio-group', () => {
 
     it('forwards required prop', () => {
       const wrapper = mount(BFormRadioGroup, {
-        props: {required: true},
+        props: { required: true },
       })
       const base = wrapper.findComponent(BFormRadioGroupBase)
       expect(base.props('required')).toBe(true)
@@ -502,7 +502,7 @@ describe('form-radio-group', () => {
 
     it('forwards ariaInvalid prop', () => {
       const wrapper = mount(BFormRadioGroup, {
-        props: {ariaInvalid: 'grammar'},
+        props: { ariaInvalid: 'grammar' },
       })
       const base = wrapper.findComponent(BFormRadioGroupBase)
       expect(base.props('ariaInvalid')).toBe('grammar')
@@ -510,7 +510,7 @@ describe('form-radio-group', () => {
 
     it('forwards plain prop', () => {
       const wrapper = mount(BFormRadioGroup, {
-        props: {plain: true},
+        props: { plain: true },
       })
       const base = wrapper.findComponent(BFormRadioGroupBase)
       expect(base.props('plain')).toBe(true)
@@ -518,7 +518,7 @@ describe('form-radio-group', () => {
 
     it('forwards name prop', () => {
       const wrapper = mount(BFormRadioGroup, {
-        props: {name: 'my-name'},
+        props: { name: 'my-name' },
       })
       const base = wrapper.findComponent(BFormRadioGroupBase)
       expect(base.props('name')).toBe('my-name')
@@ -526,7 +526,7 @@ describe('form-radio-group', () => {
 
     it('forwards form prop', () => {
       const wrapper = mount(BFormRadioGroup, {
-        props: {form: 'my-form'},
+        props: { form: 'my-form' },
       })
       const base = wrapper.findComponent(BFormRadioGroupBase)
       expect(base.props('form')).toBe('my-form')
@@ -534,7 +534,7 @@ describe('form-radio-group', () => {
 
     it('forwards state prop', () => {
       const wrapper = mount(BFormRadioGroup, {
-        props: {state: false},
+        props: { state: false },
       })
       const base = wrapper.findComponent(BFormRadioGroupBase)
       expect(base.props('state')).toBe(false)
@@ -542,15 +542,15 @@ describe('form-radio-group', () => {
 
     it('forwards buttonColor prop', () => {
       const wrapper = mount(BFormRadioGroup, {
-        props: {buttonColor: {theme: 'primary'}},
+        props: { buttonColor: { theme: 'primary' } },
       })
       const base = wrapper.findComponent(BFormRadioGroupBase)
-      expect(base.props('buttonColor')).toStrictEqual({theme: 'primary'})
+      expect(base.props('buttonColor')).toStrictEqual({ theme: 'primary' })
     })
 
     it('forwards id prop', () => {
       const wrapper = mount(BFormRadioGroup, {
-        props: {id: 'my-id'},
+        props: { id: 'my-id' },
       })
       const base = wrapper.findComponent(BFormRadioGroupBase)
       expect(base.props('id')).toBe('my-id')
@@ -558,7 +558,7 @@ describe('form-radio-group', () => {
 
     it('forwards disabled prop', () => {
       const wrapper = mount(BFormRadioGroup, {
-        props: {disabled: true},
+        props: { disabled: true },
       })
       const base = wrapper.findComponent(BFormRadioGroupBase)
       expect(base.props('disabled')).toBe(true)

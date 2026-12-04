@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BCardText from './BCardText.vue'
 
 describe('card-text', () => {
@@ -22,29 +22,29 @@ describe('card-text', () => {
 
   it('tag is prop tag', () => {
     const wrapper = mount(BCardText, {
-      props: {tag: 'div'},
+      props: { tag: 'div' },
     })
     expect(wrapper.element.tagName).toBe('DIV')
   })
 
   it('renders default slot', () => {
     const wrapper = mount(BCardText, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders prop text', () => {
     const wrapper = mount(BCardText, {
-      props: {text: 'foobar'},
+      props: { text: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders default slot over prop text', () => {
     const wrapper = mount(BCardText, {
-      props: {text: 'props'},
-      slots: {default: 'slots'},
+      props: { text: 'props' },
+      slots: { default: 'slots' },
     })
     expect(wrapper.text()).toBe('slots')
   })
@@ -56,7 +56,7 @@ describe('card-text', () => {
 
   it('renders HTML content in default slot', () => {
     const wrapper = mount(BCardText, {
-      slots: {default: '<span class="custom">HTML content</span>'},
+      slots: { default: '<span class="custom">HTML content</span>' },
     })
     expect(wrapper.find('span.custom').exists()).toBe(true)
     expect(wrapper.text()).toBe('HTML content')

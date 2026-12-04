@@ -1,5 +1,5 @@
-import type {Breakpoint} from '../types/BreakpointProps'
-import {computed, type MaybeRefOrGetter, toValue} from 'vue'
+import type { Breakpoint } from '../types/BreakpointProps'
+import { computed, type MaybeRefOrGetter, toValue } from 'vue'
 
 /**
  * Bootstrap v6 container classes
@@ -18,5 +18,5 @@ export const useContainerClasses = (value: MaybeRefOrGetter<boolean | Breakpoint
     return ''
   })
 
-  return {classes}
+  return { classes }
 }

@@ -1,6 +1,6 @@
-import {afterEach, describe, expect, it} from 'vite-plus/test'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {h, nextTick} from 'vue'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { h, nextTick } from 'vue'
 import BAutocomplete from './BAutocomplete.vue'
 
 describe('BAutocomplete', () => {
@@ -28,7 +28,7 @@ describe('BAutocomplete', () => {
 
     it('hides toggle button when noToggle is true', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {noToggle: true},
+        props: { noToggle: true },
       })
       const btn = wrapper.find('.b-autocomplete-trigger')
       expect(btn.exists()).toBe(false)
@@ -48,7 +48,7 @@ describe('BAutocomplete', () => {
 
     it('uses custom id when provided', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {id: 'my-autocomplete'},
+        props: { id: 'my-autocomplete' },
       })
       const input = wrapper.find('input')
       expect(input.attributes('id')).toBe('my-autocomplete')
@@ -66,7 +66,7 @@ describe('BAutocomplete', () => {
 
     it('has form-control-plaintext class when plaintext is true', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {plaintext: true},
+        props: { plaintext: true },
       })
       const input = wrapper.find('input')
       expect(input.classes()).toContain('form-control-plaintext')
@@ -76,13 +76,13 @@ describe('BAutocomplete', () => {
     it.each([
       {
         name: 'small',
-        props: {size: 'sm'},
+        props: { size: 'sm' },
         expectedClasses: ['form-control-sm'],
         absentClasses: ['form-control-lg'],
       },
       {
         name: 'large',
-        props: {size: 'lg'},
+        props: { size: 'lg' },
         expectedClasses: ['form-control-lg'],
         absentClasses: ['form-control-sm'],
       },
@@ -94,17 +94,17 @@ describe('BAutocomplete', () => {
       },
     ])(
       'applies the expected input size classes when size is $name',
-      ({props, expectedClasses, absentClasses}) => {
-        const wrapper = mount(BAutocomplete, {props})
+      ({ props, expectedClasses, absentClasses }) => {
+        const wrapper = mount(BAutocomplete, { props })
         const input = wrapper.find('input')
         expectedClasses.forEach((className) => expect(input.classes()).toContain(className))
         absentClasses.forEach((className) => expect(input.classes()).not.toContain(className))
-      }
+      },
     )
 
     it('has is-valid class when state is true', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {state: true},
+        props: { state: true },
       })
       const input = wrapper.find('input')
       expect(input.classes()).toContain('is-valid')
@@ -113,7 +113,7 @@ describe('BAutocomplete', () => {
 
     it('has is-invalid class when state is false', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {state: false},
+        props: { state: false },
       })
       const input = wrapper.find('input')
       expect(input.classes()).toContain('is-invalid')
@@ -133,7 +133,7 @@ describe('BAutocomplete', () => {
   describe('input attributes', () => {
     it('has disabled attribute when disabled is true', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {disabled: true},
+        props: { disabled: true },
       })
       const input = wrapper.find('input')
       expect(input.attributes('disabled')).toBeDefined()
@@ -141,7 +141,7 @@ describe('BAutocomplete', () => {
 
     it('does not have disabled attribute when disabled is false', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {disabled: false},
+        props: { disabled: false },
       })
       const input = wrapper.find('input')
       expect(input.attributes('disabled')).toBeUndefined()
@@ -149,7 +149,7 @@ describe('BAutocomplete', () => {
 
     it('has readonly attribute when readonly is true', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {readonly: true},
+        props: { readonly: true },
       })
       const input = wrapper.find('input')
       expect(input.attributes('readonly')).toBeDefined()
@@ -157,7 +157,7 @@ describe('BAutocomplete', () => {
 
     it('has readonly attribute when plaintext is true', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {plaintext: true},
+        props: { plaintext: true },
       })
       const input = wrapper.find('input')
       expect(input.attributes('readonly')).toBeDefined()
@@ -165,7 +165,7 @@ describe('BAutocomplete', () => {
 
     it('has required attribute when required is true', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {required: true},
+        props: { required: true },
       })
       const input = wrapper.find('input')
       expect(input.attributes('required')).toBeDefined()
@@ -173,7 +173,7 @@ describe('BAutocomplete', () => {
 
     it('has aria-required when required is true', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {required: true},
+        props: { required: true },
       })
       const input = wrapper.find('input')
       expect(input.attributes('aria-required')).toBe('true')
@@ -181,7 +181,7 @@ describe('BAutocomplete', () => {
 
     it('has placeholder attribute when placeholder is set', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {placeholder: 'Type here...'},
+        props: { placeholder: 'Type here...' },
       })
       const input = wrapper.find('input')
       expect(input.attributes('placeholder')).toBe('Type here...')
@@ -189,7 +189,7 @@ describe('BAutocomplete', () => {
 
     it('has form attribute when form is set', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {form: 'my-form'},
+        props: { form: 'my-form' },
       })
       const input = wrapper.find('input')
       expect(input.attributes('form')).toBe('my-form')
@@ -203,7 +203,7 @@ describe('BAutocomplete', () => {
 
     it('has autocomplete attribute when autocomplete is set', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {autocomplete: 'off'},
+        props: { autocomplete: 'off' },
       })
       const input = wrapper.find('input')
       expect(input.attributes('autocomplete')).toBe('off')
@@ -215,7 +215,7 @@ describe('BAutocomplete', () => {
   describe('ARIA attributes', () => {
     it('has aria-invalid attribute when ariaInvalid is true', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {ariaInvalid: true},
+        props: { ariaInvalid: true },
       })
       const input = wrapper.find('input')
       expect(input.attributes('aria-invalid')).toBe('true')
@@ -223,7 +223,7 @@ describe('BAutocomplete', () => {
 
     it('has aria-invalid when state is false', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {state: false},
+        props: { state: false },
       })
       const input = wrapper.find('input')
       expect(input.attributes('aria-invalid')).toBe('true')
@@ -231,7 +231,7 @@ describe('BAutocomplete', () => {
 
     it('does not have aria-invalid when state is true', () => {
       const wrapper = mount(BAutocomplete, {
-        props: {state: true},
+        props: { state: true },
       })
       const input = wrapper.find('input')
       expect(input.attributes('aria-invalid')).toBeUndefined()
@@ -247,19 +247,19 @@ describe('BAutocomplete', () => {
         options: ['apple', 'banana', 'cherry'],
         expectedTexts: ['apple', 'banana', 'cherry'],
       },
-      {name: 'number options', options: [10, 20, 30], expectedTexts: ['10', '20', '30']},
-      {name: 'boolean options', options: [true, false], expectedTexts: ['true', 'false']},
+      { name: 'number options', options: [10, 20, 30], expectedTexts: ['10', '20', '30'] },
+      { name: 'boolean options', options: [true, false], expectedTexts: ['true', 'false'] },
       {
         name: 'object options',
         options: [
-          {value: 1, text: 'One'},
-          {value: 2, text: 'Two'},
-          {value: 3, text: 'Three'},
+          { value: 1, text: 'One' },
+          { value: 2, text: 'Two' },
+          { value: 3, text: 'Three' },
         ],
         expectedTexts: ['One', 'Two', 'Three'],
       },
-    ])('normalizes $name', async ({options, expectedTexts}) => {
-      const wrapper = mount(BAutocomplete, {props: {options, open: true}})
+    ])('normalizes $name', async ({ options, expectedTexts }) => {
+      const wrapper = mount(BAutocomplete, { props: { options, open: true } })
       await nextTick()
       const items = wrapper.findAll('.b-autocomplete-item')
       expect(items).toHaveLength(expectedTexts.length)
@@ -272,8 +272,8 @@ describe('BAutocomplete', () => {
           valueField: 'id',
           textField: 'label',
           options: [
-            {id: 'a', label: 'Alpha'},
-            {id: 'b', label: 'Beta'},
+            { id: 'a', label: 'Alpha' },
+            { id: 'b', label: 'Beta' },
           ],
           open: true,
         },
@@ -290,8 +290,8 @@ describe('BAutocomplete', () => {
         props: {
           disabledField: 'inactive',
           options: [
-            {value: 'a', text: 'A', inactive: true},
-            {value: 'b', text: 'B', inactive: false},
+            { value: 'a', text: 'A', inactive: true },
+            { value: 'b', text: 'B', inactive: false },
           ],
           open: true,
         },
@@ -343,7 +343,7 @@ describe('BAutocomplete', () => {
       await nextTick()
       expect(wrapper.findAll('.b-autocomplete-item')).toHaveLength(2)
 
-      await wrapper.setProps({options: ['x', 'y', 'z']})
+      await wrapper.setProps({ options: ['x', 'y', 'z'] })
       await nextTick()
       const items = wrapper.findAll('.b-autocomplete-item')
       expect(items).toHaveLength(3)
@@ -351,15 +351,15 @@ describe('BAutocomplete', () => {
     })
 
     it('keeps the selected option label when async-filtered options no longer include that option', async () => {
-      const initialValue = {id: 1, name: 'Leanne Graham'}
+      const initialValue = { id: 1, name: 'Leanne Graham' }
 
       const wrapper = mount(BAutocomplete, {
         props: {
-          'modelValue': initialValue.id,
-          'onUpdate:modelValue': (value) => wrapper.setProps({modelValue: value}),
-          'search': initialValue.name,
-          'onUpdate:search': (value) => wrapper.setProps({search: value}),
-          'options': [initialValue, {id: 2, name: 'Ervin Howell'}],
+          modelValue: initialValue.id,
+          'onUpdate:modelValue': (value) => wrapper.setProps({ modelValue: value }),
+          search: initialValue.name,
+          'onUpdate:search': (value) => wrapper.setProps({ search: value }),
+          options: [initialValue, { id: 2, name: 'Ervin Howell' }],
         },
       })
 
@@ -367,7 +367,7 @@ describe('BAutocomplete', () => {
       expect((input.element as HTMLInputElement).value).toBe('Leanne Graham')
 
       await wrapper.setProps({
-        options: [{id: 2, name: 'Ervin Howell'}],
+        options: [{ id: 2, name: 'Ervin Howell' }],
       })
 
       expect((input.element as HTMLInputElement).value).toBe('Leanne Graham')
@@ -413,8 +413,8 @@ describe('BAutocomplete', () => {
 
     it('uses custom filterFunction when provided', async () => {
       const customFilter = (
-        options: Array<{text?: string; value: unknown; disabled?: boolean}>,
-        term: string
+        options: Array<{ text?: string; value: unknown; disabled?: boolean }>,
+        term: string,
       ) => options.filter((opt) => String(opt.text).startsWith(term))
 
       const wrapper = mount(BAutocomplete, {
@@ -529,9 +529,9 @@ describe('BAutocomplete', () => {
           multiple: true,
           tags: true,
           options: [
-            {value: 1, text: 'One'},
-            {value: 2, text: 'Two'},
-            {value: 3, text: 'Three'},
+            { value: 1, text: 'One' },
+            { value: 2, text: 'Two' },
+            { value: 3, text: 'Three' },
           ],
           modelValue: [1, 2],
         },
@@ -616,16 +616,16 @@ describe('BAutocomplete', () => {
     it('supports v-model:open', async () => {
       const wrapper = mount(BAutocomplete, {
         props: {
-          'open': false,
-          'onUpdate:open': (e: boolean) => wrapper.setProps({open: e}),
-          'options': ['a', 'b'],
+          open: false,
+          'onUpdate:open': (e: boolean) => wrapper.setProps({ open: e }),
+          options: ['a', 'b'],
         },
       })
       // Initially closed - no content visible
       expect(wrapper.find('.b-autocomplete-content').exists()).toBe(false)
 
       // Open the autocomplete
-      await wrapper.setProps({open: true})
+      await wrapper.setProps({ open: true })
       await nextTick()
       expect(wrapper.find('.b-autocomplete-content').exists()).toBe(true)
     })
@@ -655,7 +655,7 @@ describe('BAutocomplete', () => {
           open: true,
         },
         slots: {
-          empty: () => h('div', {class: 'custom-empty'}, 'Nothing here'),
+          empty: () => h('div', { class: 'custom-empty' }, 'Nothing here'),
         },
       })
       await nextTick()
@@ -670,8 +670,8 @@ describe('BAutocomplete', () => {
           open: true,
         },
         slots: {
-          option: (props: {value: unknown; text?: string}) =>
-            h('span', {class: 'custom-option'}, `Custom: ${props.text}`),
+          option: (props: { value: unknown; text?: string }) =>
+            h('span', { class: 'custom-option' }, `Custom: ${props.text}`),
         },
       })
       await nextTick()
@@ -689,7 +689,7 @@ describe('BAutocomplete', () => {
           modelValue: 'apple',
         },
         slots: {
-          'option-indicator': () => h('span', {class: 'custom-indicator'}, '✓'),
+          'option-indicator': () => h('span', { class: 'custom-indicator' }, '✓'),
         },
       })
       await nextTick()
@@ -710,13 +710,13 @@ describe('BAutocomplete', () => {
         },
         slots: {
           tags: (props: {
-            selected: Array<{value: unknown; text?: string}>
-            remove: (opt: {value: unknown; text?: string}) => void
+            selected: Array<{ value: unknown; text?: string }>
+            remove: (opt: { value: unknown; text?: string }) => void
           }) =>
             h(
               'div',
-              {class: 'custom-tags'},
-              props.selected.map((s) => h('span', {key: String(s.value)}, s.text))
+              { class: 'custom-tags' },
+              props.selected.map((s) => h('span', { key: String(s.value) }, s.text)),
             ),
         },
       })
@@ -740,7 +740,7 @@ describe('BAutocomplete', () => {
         },
       })
       const input = wrapper.find('input')
-      await input.trigger('keydown', {key: 'Backspace'})
+      await input.trigger('keydown', { key: 'Backspace' })
       await nextTick()
       const selection = wrapper.find('.b-autocomplete-selection')
       expect(selection.classes()).toContain('b-autocomplete-selection-pending-delete')
@@ -758,7 +758,7 @@ describe('BAutocomplete', () => {
       // Type something into the input to set a non-empty search term
       await input.setValue('some text')
       await nextTick()
-      await input.trigger('keydown', {key: 'Backspace'})
+      await input.trigger('keydown', { key: 'Backspace' })
       await nextTick()
       const selection = wrapper.find('.b-autocomplete-selection')
       expect(selection.classes()).not.toContain('b-autocomplete-selection-pending-delete')
@@ -774,7 +774,7 @@ describe('BAutocomplete', () => {
         },
       })
       const input = wrapper.find('input')
-      await input.trigger('keydown', {key: 'Backspace'})
+      await input.trigger('keydown', { key: 'Backspace' })
       await nextTick()
       const selection = wrapper.find('.b-autocomplete-selection')
       expect(selection.exists()).toBe(false)
@@ -790,7 +790,7 @@ describe('BAutocomplete', () => {
         },
       })
       const input = wrapper.find('input')
-      await input.trigger('keydown', {key: 'Backspace'})
+      await input.trigger('keydown', { key: 'Backspace' })
       await nextTick()
       // No selection container exists
       expect(wrapper.find('.b-autocomplete-selection').exists()).toBe(false)
@@ -799,21 +799,21 @@ describe('BAutocomplete', () => {
     it('removes last selected item on second backspace', async () => {
       const wrapper = mount(BAutocomplete, {
         props: {
-          'multiple': true,
-          'options': ['apple', 'banana', 'cherry'],
-          'modelValue': ['apple', 'banana'],
-          'search': '',
-          'onUpdate:modelValue': (val) => wrapper.setProps({modelValue: val}),
+          multiple: true,
+          options: ['apple', 'banana', 'cherry'],
+          modelValue: ['apple', 'banana'],
+          search: '',
+          'onUpdate:modelValue': (val) => wrapper.setProps({ modelValue: val }),
         },
       })
       const input = wrapper.find('input')
 
       // First backspace: set pending
-      await input.trigger('keydown', {key: 'Backspace'})
+      await input.trigger('keydown', { key: 'Backspace' })
       await nextTick()
 
       // Second backspace: remove last item
-      await input.trigger('keydown', {key: 'Backspace'})
+      await input.trigger('keydown', { key: 'Backspace' })
       await nextTick()
 
       expect(wrapper.emitted('update:modelValue')).toBeTruthy()
@@ -834,17 +834,17 @@ describe('BAutocomplete', () => {
       const input = wrapper.find('input')
 
       // First backspace: set pending
-      await input.trigger('keydown', {key: 'Backspace'})
+      await input.trigger('keydown', { key: 'Backspace' })
       await nextTick()
       expect(wrapper.find('.b-autocomplete-selection').classes()).toContain(
-        'b-autocomplete-selection-pending-delete'
+        'b-autocomplete-selection-pending-delete',
       )
 
       // Another key: resets pending
-      await input.trigger('keydown', {key: 'a'})
+      await input.trigger('keydown', { key: 'a' })
       await nextTick()
       expect(wrapper.find('.b-autocomplete-selection').classes()).not.toContain(
-        'b-autocomplete-selection-pending-delete'
+        'b-autocomplete-selection-pending-delete',
       )
     })
   })
@@ -1011,7 +1011,7 @@ describe('BAutocomplete', () => {
       const input = wrapper.find('input')
 
       // Trigger pending delete
-      await input.trigger('keydown', {key: 'Backspace'})
+      await input.trigger('keydown', { key: 'Backspace' })
       await nextTick()
 
       const tags = wrapper.findAll('.chip')
@@ -1056,7 +1056,7 @@ describe('BAutocomplete', () => {
       const input = wrapper.find('input')
 
       // Trigger pending delete
-      await input.trigger('keydown', {key: 'Backspace'})
+      await input.trigger('keydown', { key: 'Backspace' })
       await nextTick()
 
       const spans = wrapper.find('.b-autocomplete-selection').findAll('span')

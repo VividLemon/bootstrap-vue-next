@@ -13,12 +13,18 @@
 </template>
 
 <script setup lang="ts">
-import {type ComponentPublicInstance, computed, inject, onBeforeUnmount, useTemplateRef} from 'vue'
+import {
+  type ComponentPublicInstance,
+  computed,
+  inject,
+  onBeforeUnmount,
+  useTemplateRef,
+} from 'vue'
 import BLink from '../BLink/BLink.vue'
-import {stepperInjectionKey} from '../../utils/keys'
-import {useDefaults} from '../../composables/useDefaults'
-import {useThemeClasses} from '../../composables/useThemeClasses'
-import type {BStepperItemEmits, BStepperItemProps, BStepperItemSlots} from '../../types'
+import { stepperInjectionKey } from '../../utils/keys'
+import { useDefaults } from '../../composables/useDefaults'
+import { useThemeClasses } from '../../composables/useThemeClasses'
+import type { BStepperItemEmits, BStepperItemProps, BStepperItemSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BStepperItemProps>(), {
   active: undefined,
@@ -50,18 +56,18 @@ const computedTag = computed(() => (props.button ? 'button' : isLink.value ? BLi
 
 const computedTagAttrs = computed(() =>
   props.button
-    ? {type: 'button', disabled: props.disabled || undefined}
+    ? { type: 'button', disabled: props.disabled || undefined }
     : isLink.value
-      ? {href: props.href, to: props.to, disabled: props.disabled || undefined}
-      : {}
+      ? { href: props.href, to: props.to, disabled: props.disabled || undefined }
+      : {},
 )
 
-const {classes: colorClasses} = useThemeClasses(() => ({theme: props.color?.theme}))
+const { classes: colorClasses } = useThemeClasses(() => ({ theme: props.color?.theme }))
 
 const computedClasses = computed(() => [
   colorClasses.value,
   {
-    'active': isActive.value,
+    active: isActive.value,
     // Bootstrap has no button reset for stepper items; utilities strip the native button look
     'p-0 border-0 bg-transparent text-start fg-body': props.button,
   },

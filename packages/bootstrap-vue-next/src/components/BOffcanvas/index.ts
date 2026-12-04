@@ -1,1 +1,1 @@
-export {default as BOffcanvas} from './BOffcanvas.vue'
+export { default as BOffcanvas } from './BOffcanvas.vue'

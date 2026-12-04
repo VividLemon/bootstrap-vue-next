@@ -1,13 +1,13 @@
-import {computed, type MaybeRef, readonly, toRef} from 'vue'
-import {isLink} from '../utils/isLink'
-import {pick} from '../utils/object'
+import { computed, type MaybeRef, readonly, toRef } from 'vue'
+import { isLink } from '../utils/isLink'
+import { pick } from '../utils/object'
 
 export const useBLinkHelper = <
   T extends Record<string, unknown>,
   const B extends ReadonlyArray<PropertyKey>,
 >(
   props: MaybeRef<T>,
-  pickProps?: MaybeRef<B | (keyof T)[]>
+  pickProps?: MaybeRef<B | (keyof T)[]>,
 ) => {
   const pickPropsResolved = readonly(toRef(pickProps))
   const resolvedProps = readonly(toRef(props))
@@ -37,10 +37,10 @@ export const useBLinkHelper = <
             'to',
             'underline',
             'color',
-          ]
+          ],
         )
-      : {}
+      : {},
   )
 
-  return {computedLink, computedLinkProps}
+  return { computedLink, computedLinkProps }
 }

@@ -173,7 +173,7 @@
       <BContainer class="py-5">
         <!-- User Interface controls -->
         <BRow>
-          <BCol :cols="{lg: 6}" class="my-1">
+          <BCol :cols="{ lg: 6 }" class="my-1">
             <BFormGroup label="Sort" class="mb-0">
               <BButton size="sm" @click="onAddSort">Add Sort...</BButton>
               <BInputGroup v-for="sort in sortBy" :key="sort.key" size="sm">
@@ -196,7 +196,7 @@
             </BFormGroup>
           </BCol>
 
-          <BCol :cols="{lg: 6}" class="my-1">
+          <BCol :cols="{ lg: 6 }" class="my-1">
             <BFormField label="Filter" label-for="filter-input" class="mb-0">
               <BInputGroup size="sm">
                 <BFormInput
@@ -213,7 +213,7 @@
             </BFormField>
           </BCol>
 
-          <BCol :cols="{lg: 6}" class="my-1">
+          <BCol :cols="{ lg: 6 }" class="my-1">
             <BFormGroup
               label="Filter On"
               description="Leave all unchecked to filter on all data"
@@ -227,7 +227,7 @@
             </BFormGroup>
           </BCol>
 
-          <BCol :cols="{sm: 5, md: 6}" class="my-1">
+          <BCol :cols="{ sm: 5, md: 6 }" class="my-1">
             <BFormField label="Per page" label-for="per-page-select" class="mb-0">
               <BFormSelect
                 id="per-page-select"
@@ -238,7 +238,7 @@
             </BFormField>
           </BCol>
 
-          <BCol :cols="{sm: 7, md: 6}" class="my-1">
+          <BCol :cols="{ sm: 7, md: 6 }" class="my-1">
             <BPagination
               v-model="currentPage"
               :total-rows="totalRows"
@@ -310,7 +310,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, reactive, ref} from 'vue'
+import { computed, reactive, ref } from 'vue'
 import type {
   BTable,
   BTableSortBy,
@@ -330,21 +330,21 @@ const objectTableDefinitions: TableFieldRaw[] = [
     label: 'Family name',
     formatter: (value: unknown) => (typeof value === 'string' ? value.toUpperCase() : `${value}`),
   },
-  {key: 'first_name', label: 'Given name'},
-  {key: 'age', label: 'Age', formatter: (value: unknown) => `${value} years`},
+  { key: 'first_name', label: 'Given name' },
+  { key: 'age', label: 'Age', formatter: (value: unknown) => `${value} years` },
 ]
 const items: TableItem[] = [
-  {age: 40, first_name: 'Dickerson', last_name: 'Macdonald'},
-  {age: 21, first_name: 'Larsen', last_name: 'Shaw'},
-  {age: 89, first_name: 'Geneva', last_name: 'Wilson'},
+  { age: 40, first_name: 'Dickerson', last_name: 'Macdonald' },
+  { age: 21, first_name: 'Larsen', last_name: 'Shaw' },
+  { age: 89, first_name: 'Geneva', last_name: 'Wilson' },
   {
     age: 89,
     first_name: 'Michael',
     last_name: 'Jordan',
-    _rowColor: {theme: 'primary'},
-    _cellColors: {last_name: {theme: 'danger'}},
+    _rowColor: { theme: 'primary' },
+    _cellColors: { last_name: { theme: 'danger' } },
   },
-  {age: 38, first_name: 'Jami', last_name: 'Carney'},
+  { age: 38, first_name: 'Jami', last_name: 'Carney' },
 ]
 const selection = ref<TableItem[]>([])
 const showSelectBox = ref(false)
@@ -356,10 +356,10 @@ const selectClick = (selected: TableItem[]) => {
 
 const currentTimeTable = ref<typeof BTable | null>(null)
 const currentTimeTableDefinitions: TableFieldRaw[] = [
-  {key: 'hours', label: 'Hours'},
-  {key: 'minutes', label: 'Minutes'},
-  {key: 'seconds', label: 'Seconds'},
-  {key: 'milliseconds', label: 'Milliseconds'},
+  { key: 'hours', label: 'Hours' },
+  { key: 'minutes', label: 'Minutes' },
+  { key: 'seconds', label: 'Seconds' },
+  { key: 'milliseconds', label: 'Milliseconds' },
 ]
 const currentTimeProvider = (): TableItem[] => {
   const now = new Date()
@@ -392,63 +392,63 @@ interface Person {
 }
 
 const itemsTyped: TableItem<Person>[] = [
-  {isActive: true, age: 40, name: {first: 'Dickerson', last: 'Macdonald'}},
-  {isActive: false, age: 21, name: {first: 'Larsen', last: 'Shaw'}},
+  { isActive: true, age: 40, name: { first: 'Dickerson', last: 'Macdonald' } },
+  { isActive: false, age: 21, name: { first: 'Larsen', last: 'Shaw' } },
   {
     isActive: false,
     age: 9,
-    name: {first: 'Mini', last: 'Navarro'},
-    _rowColor: {theme: 'success' as ThemeColor},
+    name: { first: 'Mini', last: 'Navarro' },
+    _rowColor: { theme: 'success' as ThemeColor },
   },
-  {isActive: false, age: 89, name: {first: 'Geneva', last: 'Wilson'}},
-  {isActive: true, age: 38, name: {first: 'Jami', last: 'Carney'}},
-  {isActive: false, age: 27, name: {first: 'Essie', last: 'Dunlap'}},
-  {isActive: true, age: 40, name: {first: 'Thor', last: 'Macdonald'}},
+  { isActive: false, age: 89, name: { first: 'Geneva', last: 'Wilson' } },
+  { isActive: true, age: 38, name: { first: 'Jami', last: 'Carney' } },
+  { isActive: false, age: 27, name: { first: 'Essie', last: 'Dunlap' } },
+  { isActive: true, age: 40, name: { first: 'Thor', last: 'Macdonald' } },
   {
     isActive: true,
     age: 87,
-    name: {first: 'Larsen', last: 'Shaw'},
-    _cellColors: {age: {theme: 'danger'}, isActive: {theme: 'warning'}},
+    name: { first: 'Larsen', last: 'Shaw' },
+    _cellColors: { age: { theme: 'danger' }, isActive: { theme: 'warning' } },
   },
-  {isActive: false, age: 26, name: {first: 'Mitzi', last: 'Navarro'}},
-  {isActive: false, age: 22, name: {first: 'Genevieve', last: 'Wilson'}},
-  {isActive: true, age: 38, name: {first: 'John', last: 'Carney'}},
-  {isActive: false, age: 29, name: {first: 'Dick', last: 'Dunlap'}},
+  { isActive: false, age: 26, name: { first: 'Mitzi', last: 'Navarro' } },
+  { isActive: false, age: 22, name: { first: 'Genevieve', last: 'Wilson' } },
+  { isActive: true, age: 38, name: { first: 'John', last: 'Carney' } },
+  { isActive: false, age: 29, name: { first: 'Dick', last: 'Dunlap' } },
 ]
 
 const fieldsTyped: Exclude<TableFieldRaw<Person>, string>[] = [
   {
     key: 'name',
     label: 'Person full name',
-    sort: {direction: 'desc'},
+    sort: { direction: 'desc' },
   },
   {
     key: 'sortableName',
     label: 'Person sortable name',
-    sort: {direction: 'desc', byFormatted: true},
+    sort: { direction: 'desc', byFormatted: true },
     formatter: (_value: unknown, _key?: LiteralUnion<keyof Person>, item?: Person) =>
       item ? `${item.name.last}, ${item.name.first}` : 'Something went wrong',
     filterByFormatted: true,
   },
-  {key: 'age', label: 'Person age', sort: true, class: 'text-center'},
+  { key: 'age', label: 'Person age', sort: true, class: 'text-center' },
   {
     key: 'isActive',
     label: 'Is Active',
     formatter: (value: unknown) => (value ? 'Yes' : 'No'),
-    sort: {byFormatted: true},
+    sort: { byFormatted: true },
     filterByFormatted: true,
   },
-  {key: 'actions', label: 'Actions'},
+  { key: 'actions', label: 'Actions' },
 ]
 
 // TODO: looks like mixed value/object options are broken in BSelect??/
 //const pageOptions = [5, 10, 15, {value: 100, text: 'Show a lot'}]
 
 const pageOptions = [
-  {value: 5, text: '5'},
-  {value: 10, text: '10'},
-  {value: 15, text: '15'},
-  {value: 100, text: 'Show a lot'},
+  { value: 5, text: '5' },
+  { value: 10, text: '10' },
+  { value: 15, text: '15' },
+  { value: 100, text: 'Show a lot' },
 ]
 
 const totalRows = ref(itemsTyped.length)
@@ -466,7 +466,7 @@ const infoModal = reactive({
 
 // Create an options list from our fields
 const sortOptions = computed(() =>
-  fieldsTyped.filter((f) => f.sort).map((f) => ({text: f.label, value: f.key}))
+  fieldsTyped.filter((f) => f.sort).map((f) => ({ text: f.label, value: f.key })),
 )
 
 function info(item: TableItem<Person>, index: number) {
@@ -488,7 +488,7 @@ function onFiltered(filteredItems: readonly TableItem<Person>[]) {
   // The following lines are just to prove that typing is working
   filteredItems.forEach((item) => {
     console.log(
-      `${item.name.first} ${item.name.last} is ${item.age} years old and is active = ${item.isActive}`
+      `${item.name.first} ${item.name.last} is ${item.age} years old and is active = ${item.isActive}`,
     )
   })
 }
@@ -509,6 +509,6 @@ function onSortUpdate(sortby: readonly BTableSortBy[] | undefined) {
 }
 
 function onAddSort() {
-  sortBy.value.push({key: '', order: 'asc'})
+  sortBy.value.push({ key: '', order: 'asc' })
 }
 </script>

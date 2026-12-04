@@ -5,10 +5,10 @@
 </template>
 
 <script setup lang="ts">
-import {resolvePartColor, toColorClasses} from '../../composables/useThemeClasses'
-import {useDefaults} from '../../composables/useDefaults'
-import type {BTrProps, BTrSlots} from '../../types'
-import {computed} from 'vue'
+import { resolvePartColor, toColorClasses } from '../../composables/useThemeClasses'
+import { useDefaults } from '../../composables/useDefaults'
+import type { BTrProps, BTrSlots } from '../../types'
+import { computed } from 'vue'
 
 const _props = withDefaults(defineProps<BTrProps>(), {
   color: undefined,

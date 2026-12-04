@@ -7,8 +7,8 @@
           :limit="paginationLimit"
           :total-rows="paginationRows"
           :per-page="paginationPerPage"
-          :first="{number: true}"
-          :last="{number: true}"
+          :first="{ number: true }"
+          :last="{ number: true }"
           @page-click="handlePaginationPageClick"
         />
       </BCol>
@@ -35,10 +35,10 @@
           :limit="paginationLimit"
           :total-rows="paginationRows"
           :per-page="paginationPerPage"
-          :prev="{text: 'Prev'}"
-          :next="{text: 'Next'}"
-          :first="{text: 'First'}"
-          :last="{text: 'Last'}"
+          :prev="{ text: 'Prev' }"
+          :next="{ text: 'Next' }"
+          :first="{ text: 'First' }"
+          :last="{ text: 'Last' }"
         />
       </BCol>
     </BRow>
@@ -67,7 +67,7 @@
             <BSpinner small type="grow" />
             <BSpinner small type="grow" />
           </template>
-          <template #page="{page, active}">
+          <template #page="{ page, active }">
             <b v-if="active">{{ page }}</b>
             <i v-else>{{ page }}</i>
           </template>
@@ -81,11 +81,11 @@
           :limit="paginationLimit"
           :total-rows="paginationRows"
           :per-page="paginationPerPage"
-          :prev="{text: 'Prev'}"
-          :next="{text: 'Next'}"
-          :first="{attrs: {class: paginationDangerClasses}, text: 'First'}"
-          :last="{text: 'Last', attrs: {class: 'border border-4 border-info'}}"
-          :ellipsis="{attrs: {class: 'border border-3 border-success'}}"
+          :prev="{ text: 'Prev' }"
+          :next="{ text: 'Next' }"
+          :first="{ attrs: { class: paginationDangerClasses }, text: 'First' }"
+          :last="{ text: 'Last', attrs: { class: 'border border-4 border-info' } }"
+          :ellipsis="{ attrs: { class: 'border border-3 border-success' } }"
         />
       </BCol>
     </BRow>
@@ -96,10 +96,10 @@
           :limit="paginationLimit"
           :total-rows="paginationRows"
           :per-page="paginationPerPage"
-          :prev="{text: 'Prev'}"
-          :next="{text: 'Next'}"
-          :first="{text: 'First'}"
-          :last="{text: 'Last'}"
+          :prev="{ text: 'Prev' }"
+          :next="{ text: 'Next' }"
+          :first="{ text: 'First' }"
+          :last="{ text: 'Last' }"
           align="end"
         />
       </BCol>
@@ -116,8 +116,8 @@
 </template>
 
 <script setup lang="ts">
-import {BvEvent} from 'bootstrap-vue-next/utils'
-import {ref} from 'vue'
+import { BvEvent } from 'bootstrap-vue-next/utils'
+import { ref } from 'vue'
 
 const paginationPageNumber = ref(19)
 const paginationLimit = ref(8)

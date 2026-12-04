@@ -53,14 +53,14 @@
 </template>
 
 <script setup lang="ts">
-import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
-import {computed} from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
+import { computed } from 'vue'
+import { useDefaults } from '../../composables/useDefaults'
 import BCardImg from './BCardImg.vue'
 import BCardHeader from './BCardHeader.vue'
 import BCardBody from './BCardBody.vue'
 import BCardFooter from './BCardFooter.vue'
-import type {BCardProps, BCardSlots} from '../../types'
+import type { BCardProps, BCardSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BCardProps>(), {
   align: undefined,
@@ -100,10 +100,10 @@ const slots = defineSlots<BCardSlots>()
 
 // Bootstrap v6 puts a bottom or end image after the content (`.card-body + .card-img-end`)
 const imgAfterContent = computed(
-  () => props.imgPlacement === 'bottom' || props.imgPlacement === 'end'
+  () => props.imgPlacement === 'bottom' || props.imgPlacement === 'end',
 )
 
-const {classes: colorClasses} = useThemeClasses(computedColor)
+const { classes: colorClasses } = useThemeClasses(computedColor)
 const computedClasses = computed(() => [
   colorClasses.value,
   {

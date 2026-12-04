@@ -1,10 +1,10 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {type ComputedRef, h, nextTick, ref} from 'vue'
-import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { type ComputedRef, h, nextTick, ref } from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import BTab from './BTab.vue'
 import BTabs from './BTabs.vue'
-import {tabsInjectionKey} from '../../utils/keys'
-import type {TabType} from '../../types/Tab'
+import { tabsInjectionKey } from '../../utils/keys'
+import type { TabType } from '../../types/Tab'
 
 // Helper to create a mock parent injection for standalone BTab tests
 function createMockParentData(overrides: Record<string, unknown> = {}) {
@@ -54,17 +54,17 @@ describe('tab', () => {
 
   it('tag is prop tag', () => {
     const wrapper = mount(BTab, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     expect(wrapper.element.tagName).toBe('SPAN')
   })
 
   it('tag is reactive', async () => {
     const wrapper = mount(BTab, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     expect(wrapper.element.tagName).toBe('SPAN')
-    await wrapper.setProps({tag: 'section'})
+    await wrapper.setProps({ tag: 'section' })
     expect(wrapper.element.tagName).toBe('SECTION')
   })
 
@@ -89,17 +89,17 @@ describe('tab', () => {
 
   it('id is prop id', () => {
     const wrapper = mount(BTab, {
-      props: {id: 'my-tab'},
+      props: { id: 'my-tab' },
     })
     expect(wrapper.attributes('id')).toBe('my-tab')
   })
 
   it('id is reactive', async () => {
     const wrapper = mount(BTab, {
-      props: {id: 'first-id'},
+      props: { id: 'first-id' },
     })
     expect(wrapper.attributes('id')).toBe('first-id')
-    await wrapper.setProps({id: 'second-id'})
+    await wrapper.setProps({ id: 'second-id' })
     expect(wrapper.attributes('id')).toBe('second-id')
   })
 
@@ -112,7 +112,7 @@ describe('tab', () => {
 
   it('aria-labelledby uses prop buttonId', () => {
     const wrapper = mount(BTab, {
-      props: {buttonId: 'my-button'},
+      props: { buttonId: 'my-button' },
     })
     expect(wrapper.attributes('aria-labelledby')).toBe('my-button')
   })
@@ -120,44 +120,44 @@ describe('tab', () => {
   // --- Classes from parent injection ---
 
   it('has class card-body when parentData card and prop noBody false', () => {
-    const parentData = createMockParentData({card: ref(true)})
+    const parentData = createMockParentData({ card: ref(true) })
     const wrapper = mount(BTab, {
-      props: {noBody: false},
-      global: {provide: {[tabsInjectionKey as unknown as symbol]: parentData}},
+      props: { noBody: false },
+      global: { provide: { [tabsInjectionKey as unknown as symbol]: parentData } },
     })
     expect(wrapper.classes()).toContain('card-body')
   })
 
   it('does not have class card-body when parentData card but prop noBody true', () => {
-    const parentData = createMockParentData({card: ref(true)})
+    const parentData = createMockParentData({ card: ref(true) })
     const wrapper = mount(BTab, {
-      props: {noBody: true},
-      global: {provide: {[tabsInjectionKey as unknown as symbol]: parentData}},
+      props: { noBody: true },
+      global: { provide: { [tabsInjectionKey as unknown as symbol]: parentData } },
     })
     expect(wrapper.classes()).not.toContain('card-body')
   })
 
   it('does not have class card-body when parentData card false', () => {
-    const parentData = createMockParentData({card: ref(false)})
+    const parentData = createMockParentData({ card: ref(false) })
     const wrapper = mount(BTab, {
-      props: {noBody: false},
-      global: {provide: {[tabsInjectionKey as unknown as symbol]: parentData}},
+      props: { noBody: false },
+      global: { provide: { [tabsInjectionKey as unknown as symbol]: parentData } },
     })
     expect(wrapper.classes()).not.toContain('card-body')
   })
 
   it('does not have class tab-pane-instant when parentData noTransition is false', () => {
-    const parentData = createMockParentData({noTransition: ref(false)})
+    const parentData = createMockParentData({ noTransition: ref(false) })
     const wrapper = mount(BTab, {
-      global: {provide: {[tabsInjectionKey as unknown as symbol]: parentData}},
+      global: { provide: { [tabsInjectionKey as unknown as symbol]: parentData } },
     })
     expect(wrapper.classes()).not.toContain('tab-pane-instant')
   })
 
   it('has class tab-pane-instant when parentData noTransition is true', () => {
-    const parentData = createMockParentData({noTransition: ref(true)})
+    const parentData = createMockParentData({ noTransition: ref(true) })
     const wrapper = mount(BTab, {
-      global: {provide: {[tabsInjectionKey as unknown as symbol]: parentData}},
+      global: { provide: { [tabsInjectionKey as unknown as symbol]: parentData } },
     })
     expect(wrapper.classes()).toContain('tab-pane-instant')
   })
@@ -170,11 +170,11 @@ describe('tab', () => {
 
   it('applies tabAttrs from parent and merges class and style', () => {
     const parentData = createMockParentData({
-      tabAttrs: ref({'class': 'custom-tab-class', 'style': {color: 'red'}, 'data-foo': 'bar'}),
+      tabAttrs: ref({ class: 'custom-tab-class', style: { color: 'red' }, 'data-foo': 'bar' }),
     })
     const wrapper = mount(BTab, {
-      attrs: {class: 'own-class', style: 'margin: 1px;'},
-      global: {provide: {[tabsInjectionKey as unknown as symbol]: parentData}},
+      attrs: { class: 'own-class', style: 'margin: 1px;' },
+      global: { provide: { [tabsInjectionKey as unknown as symbol]: parentData } },
     })
     expect(wrapper.classes()).toContain('tab-pane')
     expect(wrapper.classes()).toContain('custom-tab-class')
@@ -188,7 +188,7 @@ describe('tab', () => {
 
   it('renders default slot when not lazy', () => {
     const wrapper = mount(BTab, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
@@ -196,28 +196,28 @@ describe('tab', () => {
   it('does not render default slot when prop lazy is true and not active', () => {
     const parentData = createMockParentData()
     const wrapper = mount(BTab, {
-      props: {lazy: true},
-      slots: {default: 'foobar'},
-      global: {provide: {[tabsInjectionKey as unknown as symbol]: parentData}},
+      props: { lazy: true },
+      slots: { default: 'foobar' },
+      global: { provide: { [tabsInjectionKey as unknown as symbol]: parentData } },
     })
     expect(wrapper.text()).toBe('')
   })
 
   it('does not render default slot when parentData lazy is true and not active', () => {
-    const parentData = createMockParentData({lazy: ref(true)})
+    const parentData = createMockParentData({ lazy: ref(true) })
     const wrapper = mount(BTab, {
-      slots: {default: 'foobar'},
-      global: {provide: {[tabsInjectionKey as unknown as symbol]: parentData}},
+      slots: { default: 'foobar' },
+      global: { provide: { [tabsInjectionKey as unknown as symbol]: parentData } },
     })
     expect(wrapper.text()).toBe('')
   })
 
   it('does not render slot when both parentData lazy and prop lazy are true and not active', () => {
-    const parentData = createMockParentData({lazy: ref(true)})
+    const parentData = createMockParentData({ lazy: ref(true) })
     const wrapper = mount(BTab, {
-      props: {lazy: true},
-      slots: {default: 'foobar'},
-      global: {provide: {[tabsInjectionKey as unknown as symbol]: parentData}},
+      props: { lazy: true },
+      slots: { default: 'foobar' },
+      global: { provide: { [tabsInjectionKey as unknown as symbol]: parentData } },
     })
     expect(wrapper.text()).toBe('')
   })
@@ -226,7 +226,7 @@ describe('tab', () => {
 
   it('passes through non-onClick attributes', () => {
     const wrapper = mount(BTab, {
-      attrs: {'data-testid': 'my-tab', 'aria-label': 'test'},
+      attrs: { 'data-testid': 'my-tab', 'aria-label': 'test' },
     })
     expect(wrapper.attributes('data-testid')).toBe('my-tab')
     expect(wrapper.attributes('aria-label')).toBe('test')
@@ -235,7 +235,7 @@ describe('tab', () => {
   it('does not pass onClick through to the element', () => {
     const onClick = vi.fn<() => void>()
     const wrapper = mount(BTab, {
-      attrs: {onClick},
+      attrs: { onClick },
     })
     // onClick should be stripped from processedAttrs
     wrapper.trigger('click')
@@ -260,8 +260,8 @@ describe('tab', () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-a', title: 'A'}, () => 'content-a'),
-          h(BTab, {id: 'tab-b', title: 'B'}, () => 'content-b'),
+          h(BTab, { id: 'tab-a', title: 'A' }, () => 'content-a'),
+          h(BTab, { id: 'tab-b', title: 'B' }, () => 'content-b'),
         ],
       },
     })
@@ -274,11 +274,11 @@ describe('tab', () => {
 
   it('adds tab-pane-instant to every pane when BTabs has noTransition', async () => {
     const wrapper = mount(BTabs, {
-      props: {noTransition: true},
+      props: { noTransition: true },
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-a', title: 'A'}, () => 'content-a'),
-          h(BTab, {id: 'tab-b', title: 'B'}, () => 'content-b'),
+          h(BTab, { id: 'tab-a', title: 'A' }, () => 'content-a'),
+          h(BTab, { id: 'tab-b', title: 'B' }, () => 'content-b'),
         ],
       },
     })
@@ -292,8 +292,8 @@ describe('tab', () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-a', title: 'A'}, () => 'content-a'),
-          h(BTab, {id: 'tab-b', title: 'B'}, () => 'content-b'),
+          h(BTab, { id: 'tab-a', title: 'A' }, () => 'content-a'),
+          h(BTab, { id: 'tab-b', title: 'B' }, () => 'content-b'),
         ],
       },
     })
@@ -311,11 +311,11 @@ describe('tab', () => {
 
   it('applies activeTabAttrs from parent when active', async () => {
     const wrapper = mount(BTabs, {
-      props: {activeTabAttrs: {class: 'my-active-class'}},
+      props: { activeTabAttrs: { class: 'my-active-class' } },
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-a', title: 'A'}, () => 'content-a'),
-          h(BTab, {id: 'tab-b', title: 'B'}, () => 'content-b'),
+          h(BTab, { id: 'tab-a', title: 'A' }, () => 'content-a'),
+          h(BTab, { id: 'tab-b', title: 'B' }, () => 'content-b'),
         ],
       },
     })
@@ -329,11 +329,11 @@ describe('tab', () => {
 
   it('applies inactiveTabAttrs from parent when inactive', async () => {
     const wrapper = mount(BTabs, {
-      props: {inactiveTabAttrs: {class: 'my-inactive-class'}},
+      props: { inactiveTabAttrs: { class: 'my-inactive-class' } },
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-a', title: 'A'}, () => 'content-a'),
-          h(BTab, {id: 'tab-b', title: 'B'}, () => 'content-b'),
+          h(BTab, { id: 'tab-a', title: 'A' }, () => 'content-a'),
+          h(BTab, { id: 'tab-b', title: 'B' }, () => 'content-b'),
         ],
       },
     })
@@ -349,11 +349,11 @@ describe('tab', () => {
 
   it('renders active tab content when lazy and active in BTabs', async () => {
     const wrapper = mount(BTabs, {
-      props: {lazy: true},
+      props: { lazy: true },
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-a', title: 'A'}, () => 'content-a'),
-          h(BTab, {id: 'tab-b', title: 'B'}, () => 'content-b'),
+          h(BTab, { id: 'tab-a', title: 'A' }, () => 'content-a'),
+          h(BTab, { id: 'tab-b', title: 'B' }, () => 'content-b'),
         ],
       },
     })
@@ -365,11 +365,11 @@ describe('tab', () => {
 
   it('keeps previously rendered lazy tab content when unmountLazy is false', async () => {
     const wrapper = mount(BTabs, {
-      props: {lazy: true},
+      props: { lazy: true },
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-a', title: 'A'}, () => 'content-a'),
-          h(BTab, {id: 'tab-b', title: 'B'}, () => 'content-b'),
+          h(BTab, { id: 'tab-a', title: 'A' }, () => 'content-a'),
+          h(BTab, { id: 'tab-b', title: 'B' }, () => 'content-b'),
         ],
       },
     })
@@ -400,11 +400,11 @@ describe('tab', () => {
 
   it('unmounts previously rendered lazy tab content when unmountLazy is true', async () => {
     const wrapper = mount(BTabs, {
-      props: {lazy: true},
+      props: { lazy: true },
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-a', title: 'A'}, () => 'content-a'),
-          h(BTab, {id: 'tab-b', title: 'B', unmountLazy: true}, () => 'content-b'),
+          h(BTab, { id: 'tab-a', title: 'A' }, () => 'content-a'),
+          h(BTab, { id: 'tab-b', title: 'B', unmountLazy: true }, () => 'content-b'),
         ],
       },
     })
@@ -434,8 +434,8 @@ describe('tab', () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
-          h(BTab, {id: 'tab-a', title: 'A'}, () => 'content-a'),
-          h(BTab, {id: 'tab-b', title: 'B', disabled: true}, () => 'content-b'),
+          h(BTab, { id: 'tab-a', title: 'A' }, () => 'content-a'),
+          h(BTab, { id: 'tab-b', title: 'B', disabled: true }, () => 'content-b'),
         ],
       },
     })
@@ -450,9 +450,9 @@ describe('tab', () => {
 
   it('has card-body class when BTabs has card prop', async () => {
     const wrapper = mount(BTabs, {
-      props: {card: true},
+      props: { card: true },
       slots: {
-        default: () => [h(BTab, {id: 'tab-a', title: 'A'}, () => 'content-a')],
+        default: () => [h(BTab, { id: 'tab-a', title: 'A' }, () => 'content-a')],
       },
     })
     await nextTick()
@@ -462,9 +462,9 @@ describe('tab', () => {
 
   it('does not have card-body class when BTabs has card but tab has noBody', async () => {
     const wrapper = mount(BTabs, {
-      props: {card: true},
+      props: { card: true },
       slots: {
-        default: () => [h(BTab, {id: 'tab-a', title: 'A', noBody: true}, () => 'content-a')],
+        default: () => [h(BTab, { id: 'tab-a', title: 'A', noBody: true }, () => 'content-a')],
       },
     })
     await nextTick()

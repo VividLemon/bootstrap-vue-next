@@ -93,7 +93,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const password = ref('123')
 const showPassword = ref(false)

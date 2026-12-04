@@ -1,8 +1,8 @@
-import type {Numberish} from '../types/CommonTypes'
+import type { Numberish } from '../types/CommonTypes'
 
 export const normalizeInput = (
   v: Numberish | null,
-  modelModifiers: Record<'number' | 'lazy' | 'trim', true | undefined>
+  modelModifiers: Record<'number' | 'lazy' | 'trim', true | undefined>,
 ) => {
   if (v === null) return
   let update = v

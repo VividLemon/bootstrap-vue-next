@@ -1,6 +1,6 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
-import {h, nextTick} from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { h, nextTick } from 'vue'
 import BMenu from './BMenu.vue'
 import BMenuItem from './BMenuItem.vue'
 import BSubmenu from './BSubmenu.vue'
@@ -16,20 +16,20 @@ const flush = async (frames = 3) => {
 
 const content = () => [
   h(BMenuItem, null, () => 'One'),
-  h(BSubmenu, {id: 'a', text: 'More'}, () => [
+  h(BSubmenu, { id: 'a', text: 'More' }, () => [
     h(BMenuItem, null, () => 'A1'),
-    h(BMenuItem, {disabled: true}, () => 'A-disabled'),
+    h(BMenuItem, { disabled: true }, () => 'A-disabled'),
     h(BMenuItem, null, () => 'A2'),
-    h(BSubmenu, {id: 'deep', text: 'Deeper'}, () => [h(BMenuItem, null, () => 'D1')]),
+    h(BSubmenu, { id: 'deep', text: 'Deeper' }, () => [h(BMenuItem, null, () => 'D1')]),
   ]),
-  h(BSubmenu, {id: 'b', text: 'Other'}, () => [h(BMenuItem, null, () => 'B1')]),
+  h(BSubmenu, { id: 'b', text: 'Other' }, () => [h(BMenuItem, null, () => 'B1')]),
   h(BMenuItem, null, () => 'Two'),
 ]
 
 const mountMenu = (props: Record<string, unknown> = {}, slot = content) =>
   mount(BMenu, {
-    props: {id: 'm', text: 'Menu', modelValue: true, ...props},
-    slots: {default: slot},
+    props: { id: 'm', text: 'Menu', modelValue: true, ...props },
+    slots: { default: slot },
     attachTo: document.body,
   })
 
@@ -41,7 +41,7 @@ const isOpen = (wrapper: Wrapper, id: string) =>
 const focused = () => document.activeElement?.textContent
 const pressOnFocused = (key: string) => {
   ;(document.activeElement as HTMLElement).dispatchEvent(
-    new KeyboardEvent('keydown', {key, bubbles: true})
+    new KeyboardEvent('keydown', { key, bubbles: true }),
   )
 }
 
@@ -78,16 +78,16 @@ describe('submenu', () => {
 
     it('uses the button-content slot for the trigger content', () => {
       const wrapper = mount(BSubmenu, {
-        props: {text: 'Ignored'},
-        slots: {'button-content': () => 'Custom'},
+        props: { text: 'Ignored' },
+        slots: { 'button-content': () => 'Custom' },
       })
       expect(wrapper.get('button').text()).toBe('Custom')
     })
 
     it('puts fallthrough attrs on the trigger and menuAttrs on the nested menu', () => {
       const wrapper = mount(BSubmenu, {
-        props: {id: 's', menuAttrs: {'class': 'nested', 'data-y': '2'}},
-        attrs: {'class': 'custom', 'data-x': '1'},
+        props: { id: 's', menuAttrs: { class: 'nested', 'data-y': '2' } },
+        attrs: { class: 'custom', 'data-x': '1' },
       })
       expect(wrapper.classes()).toEqual(['submenu'])
       expect(wrapper.get('#s').classes()).toContain('custom')
@@ -141,7 +141,7 @@ describe('submenu', () => {
     })
 
     it('ignores clicks with submenuTriggers hover', async () => {
-      const wrapper = mountMenu({submenuTriggers: 'hover', autoClose: false})
+      const wrapper = mountMenu({ submenuTriggers: 'hover', autoClose: false })
       await flush()
       await wrapper.get('#a').trigger('click')
       await flush()
@@ -149,7 +149,7 @@ describe('submenu', () => {
     })
 
     it('does not open when disabled', async () => {
-      const wrapper = mountMenu({}, () => [h(BSubmenu, {id: 'a', disabled: true})])
+      const wrapper = mountMenu({}, () => [h(BSubmenu, { id: 'a', disabled: true })])
       await flush()
       expect(wrapper.get('#a').attributes('disabled')).toBeDefined()
       expect(wrapper.get('#a').classes()).toContain('disabled')
@@ -163,7 +163,7 @@ describe('submenu', () => {
   describe('hover', () => {
     it('opens on hover and closes submenuDelay ms after the pointer leaves', async () => {
       vi.useFakeTimers()
-      const wrapper = mountMenu({submenuDelay: {show: 0, hide: 300}})
+      const wrapper = mountMenu({ submenuDelay: { show: 0, hide: 300 } })
       await wrapper.get('#a').trigger('mouseenter')
       await nextTick()
       expect(isOpen(wrapper, 'a')).toBe(true)
@@ -189,7 +189,7 @@ describe('submenu', () => {
 
     it('opens after the show delay, and not when the pointer leaves first', async () => {
       vi.useFakeTimers()
-      const wrapper = mountMenu({submenuDelay: 200})
+      const wrapper = mountMenu({ submenuDelay: 200 })
       await wrapper.get('#a').trigger('mouseenter')
       vi.advanceTimersByTime(199)
       await nextTick()
@@ -207,9 +207,9 @@ describe('submenu', () => {
 
     it('lets a submenu override the menu with its own triggers and delay', async () => {
       vi.useFakeTimers()
-      const wrapper = mountMenu({submenuTriggers: 'click'}, () => [
-        h(BSubmenu, {id: 'a', text: 'A', triggers: ['hover'], delay: {show: 0, hide: 50}}, () =>
-          h(BMenuItem, null, () => 'A1')
+      const wrapper = mountMenu({ submenuTriggers: 'click' }, () => [
+        h(BSubmenu, { id: 'a', text: 'A', triggers: ['hover'], delay: { show: 0, hide: 50 } }, () =>
+          h(BMenuItem, null, () => 'A1'),
         ),
       ])
       await wrapper.get('#a').trigger('click')
@@ -226,13 +226,13 @@ describe('submenu', () => {
 
     it('opens from neither click nor hover with triggers null, overriding the menu', async () => {
       const wrapper = mountMenu({}, () => [
-        h(BSubmenu, {id: 'a', text: 'A', triggers: null}, () => h(BMenuItem, null, () => 'A1')),
+        h(BSubmenu, { id: 'a', text: 'A', triggers: null }, () => h(BMenuItem, null, () => 'A1')),
       ])
       await wrapper.get('#a').trigger('mouseenter')
       await wrapper.get('#a').trigger('click')
       await nextTick()
       expect(isOpen(wrapper, 'a')).toBe(false)
-      await wrapper.get('#a').trigger('keydown', {key: 'ArrowRight'})
+      await wrapper.get('#a').trigger('keydown', { key: 'ArrowRight' })
       await flush()
       expect(isOpen(wrapper, 'a')).toBe(true)
     })
@@ -247,7 +247,7 @@ describe('submenu', () => {
     })
 
     it('ignores hover with submenuTriggers click', async () => {
-      const wrapper = mountMenu({submenuTriggers: ['click']})
+      const wrapper = mountMenu({ submenuTriggers: ['click'] })
       await wrapper.get('#a').trigger('mouseenter')
       await nextTick()
       expect(isOpen(wrapper, 'a')).toBe(false)
@@ -258,18 +258,18 @@ describe('submenu', () => {
       const wrapper = mountMenu()
       const nested = wrapper.get('#a-menu').element
       vi.spyOn(nested, 'getBoundingClientRect').mockReturnValue(
-        DOMRect.fromRect({x: 100, y: 0, width: 100, height: 100})
+        DOMRect.fromRect({ x: 100, y: 0, width: 100, height: 100 }),
       )
       const parent = submenu(wrapper, 'a')
       await wrapper.get('#a').trigger('mouseenter')
-      parent.dispatchEvent(new MouseEvent('mousemove', {clientX: 10, clientY: 50}))
+      parent.dispatchEvent(new MouseEvent('mousemove', { clientX: 10, clientY: 50 }))
       // Between the last position and the submenu's near edge
-      parent.dispatchEvent(new MouseEvent('mouseleave', {clientX: 60, clientY: 50}))
+      parent.dispatchEvent(new MouseEvent('mouseleave', { clientX: 60, clientY: 50 }))
       vi.advanceTimersByTime(500)
       await nextTick()
       expect(isOpen(wrapper, 'a')).toBe(true)
       // Away from it
-      parent.dispatchEvent(new MouseEvent('mouseleave', {clientX: 10, clientY: 300}))
+      parent.dispatchEvent(new MouseEvent('mouseleave', { clientX: 10, clientY: 300 }))
       vi.advanceTimersByTime(500)
       await nextTick()
       expect(isOpen(wrapper, 'a')).toBe(false)
@@ -282,7 +282,7 @@ describe('submenu', () => {
       await flush()
       await wrapper.get('#a').trigger('click')
       await wrapper.get('#deep').trigger('click')
-      await wrapper.setProps({modelValue: false})
+      await wrapper.setProps({ modelValue: false })
       await flush()
       expect(isOpen(wrapper, 'a')).toBe(false)
       expect(isOpen(wrapper, 'deep')).toBe(false)
@@ -318,21 +318,21 @@ describe('submenu', () => {
         const wrapper = mountMenu()
         await flush()
         ;(wrapper.get('#a').element as HTMLElement).focus()
-        await wrapper.get('#a').trigger('keydown', {key})
+        await wrapper.get('#a').trigger('keydown', { key })
         await flush()
         expect(isOpen(wrapper, 'a')).toBe(true)
         expect(focused()).toBe('A1')
-      }
+      },
     )
 
     it('uses ArrowLeft to open in RTL', async () => {
       document.documentElement.setAttribute('dir', 'rtl')
       const wrapper = mountMenu()
       await flush()
-      await wrapper.get('#a').trigger('keydown', {key: 'ArrowRight'})
+      await wrapper.get('#a').trigger('keydown', { key: 'ArrowRight' })
       await flush()
       expect(isOpen(wrapper, 'a')).toBe(false)
-      await wrapper.get('#a').trigger('keydown', {key: 'ArrowLeft'})
+      await wrapper.get('#a').trigger('keydown', { key: 'ArrowLeft' })
       await flush()
       expect(isOpen(wrapper, 'a')).toBe(true)
       expect(wrapper.get('#a-menu').attributes('data-bs-placement')).toBe('left-start')
@@ -343,7 +343,7 @@ describe('submenu', () => {
       await flush()
       document.documentElement.setAttribute('dir', 'rtl')
       await flush()
-      await wrapper.get('#a').trigger('keydown', {key: 'ArrowLeft'})
+      await wrapper.get('#a').trigger('keydown', { key: 'ArrowLeft' })
       await flush()
       expect(isOpen(wrapper, 'a')).toBe(true)
       expect(wrapper.get('#a-menu').attributes('data-bs-placement')).toBe('left-start')
@@ -352,7 +352,7 @@ describe('submenu', () => {
     it('moves within the submenu, skipping disabled items, and Home / End', async () => {
       const wrapper = mountMenu()
       await flush()
-      await wrapper.get('#a').trigger('keydown', {key: 'ArrowRight'})
+      await wrapper.get('#a').trigger('keydown', { key: 'ArrowRight' })
       await flush()
       pressOnFocused('ArrowDown')
       expect(focused()).toBe('A2')
@@ -368,21 +368,21 @@ describe('submenu', () => {
       async (key) => {
         const wrapper = mountMenu()
         await flush()
-        await wrapper.get('#a').trigger('keydown', {key: 'ArrowRight'})
+        await wrapper.get('#a').trigger('keydown', { key: 'ArrowRight' })
         await flush()
         pressOnFocused(key)
         await flush()
         expect(isOpen(wrapper, 'a')).toBe(false)
         expect(document.activeElement).toBe(wrapper.get('#a').element)
         expect(wrapper.get('#m-menu').classes()).toContain('show')
-      }
+      },
     )
 
     it('Escape in a nested submenu closes the innermost one first', async () => {
       const wrapper = mountMenu()
       await flush()
       await wrapper.get('#a').trigger('click')
-      await wrapper.get('#deep').trigger('keydown', {key: 'Enter'})
+      await wrapper.get('#deep').trigger('keydown', { key: 'Enter' })
       await flush()
       expect(focused()).toBe('D1')
       pressOnFocused('Escape')
@@ -397,7 +397,7 @@ describe('submenu', () => {
       await flush()
       await wrapper.get('#a').trigger('click')
       ;(wrapper.get('#a').element as HTMLElement).focus()
-      await wrapper.get('#a').trigger('keydown', {key: 'ArrowDown'})
+      await wrapper.get('#a').trigger('keydown', { key: 'ArrowDown' })
       await flush()
       expect(focused()).toBe('Other')
       expect(isOpen(wrapper, 'a')).toBe(false)
@@ -405,7 +405,7 @@ describe('submenu', () => {
   })
 
   describe('ARIA menu', () => {
-    const mountAriaMenu = () => mountMenu({menuAttrs: {role: 'menu'}})
+    const mountAriaMenu = () => mountMenu({ menuAttrs: { role: 'menu' } })
 
     it('gives the toggle aria-haspopup menu', () => {
       expect(mountAriaMenu().get('#m').attributes('aria-haspopup')).toBe('menu')
@@ -419,8 +419,8 @@ describe('submenu', () => {
     })
 
     it('lets menuAttrs override the nested menu role', () => {
-      const wrapper = mountMenu({menuAttrs: {role: 'menu'}}, () => [
-        h(BSubmenu, {id: 's', menuAttrs: {role: 'group'}}),
+      const wrapper = mountMenu({ menuAttrs: { role: 'menu' } }, () => [
+        h(BSubmenu, { id: 's', menuAttrs: { role: 'group' } }),
       ])
       expect(wrapper.get('#s-menu').attributes('role')).toBe('group')
     })

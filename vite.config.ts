@@ -1,4 +1,4 @@
-import {defineConfig} from 'vite-plus'
+import { defineConfig } from 'vite-plus'
 
 // Workspace-wide lint and format settings (https://viteplus.dev/guide/monorepo).
 // `vp lint`, `vp fmt` and `vp check` only read this root config; package vite.config.ts files
@@ -16,20 +16,20 @@ export default defineConfig({
       '.agents/skills/**',
       'skills-lock.json',
     ],
-    overrides: [{files: ['**/*.css', '**/*.scss', '**/*.html'], options: {singleQuote: false}}],
+    overrides: [{ files: ['**/*.css', '**/*.scss', '**/*.html'], options: { singleQuote: false } }],
   },
   lint: {
     // Same settings each package's .oxlintrc.json had (packages/bootstrap-vue-next, apps/docs,
     // apps/playground); not type-aware, since vue-tsc type-checks each package
     plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'vue', 'vitest'],
-    env: {browser: true},
-    categories: {correctness: 'error'},
+    env: { browser: true },
+    categories: { correctness: 'error' },
     // templates/vite is the consumer StackBlitz starter for pkg-pr-new (plain Vite, not a
     // workspace member); docs demos (and .github/demo) are rendered as examples; architecture/ holds
     // prototype scripts
     ignorePatterns: ['templates/**', 'apps/docs/**/demo/**', '.github/demo/**', 'architecture/**'],
-    jsPlugins: [{name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin'}],
-    rules: {'vite-plus/prefer-vite-plus-imports': 'error'},
+    jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+    rules: { 'vite-plus/prefer-vite-plus-imports': 'error' },
   },
   // Pre-commit (.vite-hooks/pre-commit runs `vp staged`). One glob so the two commands run one after
   // the other on each file instead of racing: ESLint fixes first, then Oxfmt formats and Oxlint checks

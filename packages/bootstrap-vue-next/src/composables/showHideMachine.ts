@@ -43,11 +43,11 @@ export type ShowHideResult = boolean | string
  * `abort` and `end` also resolve an open `show(true)` cycle with `'dispose'`.
  */
 export type ShowHideTransition =
-  | {readonly action: 'start'; readonly to: 'showing' | 'hiding'; readonly supersedes: boolean}
-  | {readonly action: 'join'}
-  | {readonly action: 'settled'; readonly result: ShowHideResult}
-  | {readonly action: 'abort'}
-  | {readonly action: 'end'}
+  | { readonly action: 'start'; readonly to: 'showing' | 'hiding'; readonly supersedes: boolean }
+  | { readonly action: 'join' }
+  | { readonly action: 'settled'; readonly result: ShowHideResult }
+  | { readonly action: 'abort' }
+  | { readonly action: 'end' }
 
 /**
  * The transition table: one defined outcome for every request in every state. The machine looks
@@ -55,25 +55,25 @@ export type ShowHideTransition =
  */
 export const showHideTransitions = {
   hidden: {
-    show: {action: 'start', to: 'showing', supersedes: false},
-    hide: {action: 'settled', result: ''},
-    dispose: {action: 'end'},
+    show: { action: 'start', to: 'showing', supersedes: false },
+    hide: { action: 'settled', result: '' },
+    dispose: { action: 'end' },
   },
   showing: {
-    show: {action: 'join'},
-    hide: {action: 'start', to: 'hiding', supersedes: true},
-    dispose: {action: 'abort'},
+    show: { action: 'join' },
+    hide: { action: 'start', to: 'hiding', supersedes: true },
+    dispose: { action: 'abort' },
   },
   shown: {
-    show: {action: 'settled', result: true},
-    hide: {action: 'start', to: 'hiding', supersedes: false},
-    dispose: {action: 'end'},
+    show: { action: 'settled', result: true },
+    hide: { action: 'start', to: 'hiding', supersedes: false },
+    dispose: { action: 'end' },
   },
   hiding: {
     // Reverses: the state class flips back and the CSS transition runs back from where it is
-    show: {action: 'start', to: 'showing', supersedes: true},
-    hide: {action: 'join'},
-    dispose: {action: 'abort'},
+    show: { action: 'start', to: 'showing', supersedes: true },
+    hide: { action: 'join' },
+    dispose: { action: 'abort' },
   },
 } as const satisfies Record<ShowHideState, Record<ShowHideRequest, ShowHideTransition>>
 
@@ -163,7 +163,7 @@ const createDeferred = (): Deferred => {
   const promise = new Promise<ShowHideResult>((res) => {
     resolve = res
   })
-  return {promise, resolve}
+  return { promise, resolve }
 }
 
 interface Operation {
@@ -187,7 +187,7 @@ export interface ShowHideMachine {
   readonly guarded: (
     emitRequest: () => boolean,
     refused: () => Promise<ShowHideResult>,
-    request: () => Promise<ShowHideResult>
+    request: () => Promise<ShowHideResult>,
   ) => Promise<ShowHideResult>
   /** Announces an initially shown component (`show`, then `shown`). Call once the element exists */
   readonly mount: () => void
@@ -197,8 +197,8 @@ export interface ShowHideMachine {
 
 export const createShowHideMachine = (host: ShowHideMachineHost): ShowHideMachine => {
   let snapshot: ShowHideSnapshot = host.initiallyShown
-    ? {state: 'showing', phase: 'transition', visible: true, active: true, instant: true}
-    : {state: 'hidden', phase: null, visible: false, active: false, instant: false}
+    ? { state: 'showing', phase: 'transition', visible: true, active: true, instant: true }
+    : { state: 'hidden', phase: null, visible: false, active: false, instant: false }
 
   /** The operation in progress. Set exactly while the state is `showing` or `hiding` */
   let operation: Operation | undefined
@@ -256,15 +256,15 @@ export const createShowHideMachine = (host: ShowHideMachineHost): ShowHideMachin
   const finish = (op: Operation) => {
     operation = undefined
     if (op.kind === 'show') {
-      set({state: 'shown', phase: null, visible: true, active: true, instant: false})
+      set({ state: 'shown', phase: null, visible: true, active: true, instant: false })
       op.deferred.resolve(true)
       host.emit('shown', {})
     } else {
-      set({state: 'hidden', phase: null, visible: false, active: false, instant: false})
+      set({ state: 'hidden', phase: null, visible: false, active: false, instant: false })
       const result = op.trigger ?? ''
       op.deferred.resolve(result)
       settleCycle(result)
-      host.emit('hidden', {trigger: op.trigger})
+      host.emit('hidden', { trigger: op.trigger })
     }
   }
 
@@ -293,7 +293,7 @@ export const createShowHideMachine = (host: ShowHideMachineHost): ShowHideMachin
   const commit = (
     kind: 'show' | 'hide',
     trigger: string | undefined,
-    instant: boolean
+    instant: boolean,
   ): Promise<ShowHideResult> => {
     endRequests()
     revision++
@@ -301,13 +301,13 @@ export const createShowHideMachine = (host: ShowHideMachineHost): ShowHideMachin
     delayTimer = undefined
     // A superseded operation never emits its `shown` / `hidden`
     operation?.deferred.resolve(false)
-    const op: Operation = {kind, trigger, instant, deferred: createDeferred()}
+    const op: Operation = { kind, trigger, instant, deferred: createDeferred() }
     operation = op
     unannounced = undefined
 
     const delay = instant ? 0 : host.getDelay(kind === 'show')
     if (delay > 0) {
-      set({...snapshot, state: kind === 'show' ? 'showing' : 'hiding', phase: 'delay', instant})
+      set({ ...snapshot, state: kind === 'show' ? 'showing' : 'hiding', phase: 'delay', instant })
       delayTimer = setTimeout(() => {
         void apply(op)
       }, delay)
@@ -338,11 +338,11 @@ export const createShowHideMachine = (host: ShowHideMachineHost): ShowHideMachin
     }
     const signal = requestSignal()
     const before = revision
-    const prevented = host.emit('show', {cancelable: true, signal})
+    const prevented = host.emit('show', { cancelable: true, signal })
     // A `show` listener made a request itself (for example `@show="hide()"`): that one wins
     if (revision !== before || disposed) return listenerResult()
     if (prevented || (beforeCommit !== undefined && !beforeCommit())) {
-      host.emit('show-prevented', {signal})
+      host.emit('show-prevented', { signal })
       host.onRefused()
       return Promise.resolve('show-prevented')
     }
@@ -357,7 +357,7 @@ export const createShowHideMachine = (host: ShowHideMachineHost): ShowHideMachin
       triggerEvent = trigger,
       instant = false,
       cancelable = true,
-    }: HideRequestOptions = {}
+    }: HideRequestOptions = {},
   ): Promise<ShowHideResult> => {
     if (disposed) return Promise.resolve(false)
     const cell = transition('hide')
@@ -372,13 +372,13 @@ export const createShowHideMachine = (host: ShowHideMachineHost): ShowHideMachin
     const before = revision
     let prevented = false
     if (trigger && triggerEvent && !noTriggerEmit) {
-      prevented = host.emit(triggerEvent, {cancelable, trigger, signal})
+      prevented = host.emit(triggerEvent, { cancelable, trigger, signal })
       if (revision !== before || disposed) return listenerResult()
     }
-    prevented = host.emit('hide', {cancelable, trigger, signal}) || prevented
+    prevented = host.emit('hide', { cancelable, trigger, signal }) || prevented
     if (revision !== before || disposed) return listenerResult()
     if (prevented && cancelable) {
-      host.emit('hide-prevented', {trigger, signal})
+      host.emit('hide-prevented', { trigger, signal })
       host.onRefused()
       return Promise.resolve('hide-prevented')
     }
@@ -396,7 +396,7 @@ export const createShowHideMachine = (host: ShowHideMachineHost): ShowHideMachin
   /** Ends the unannounced initial show as if it had been refused */
   const refuseInitialShow = (op: Operation) => {
     operation = unannounced = undefined
-    set({state: 'hidden', phase: null, visible: false, active: false, instant: false})
+    set({ state: 'hidden', phase: null, visible: false, active: false, instant: false })
     op.deferred.resolve('show-prevented')
     settleCycle('show-prevented')
     host.onCommit(false)
@@ -414,10 +414,10 @@ export const createShowHideMachine = (host: ShowHideMachineHost): ShowHideMachin
     // Already rendered as shown: announce it, then let the instant "transition" settle
     const signal = requestSignal()
     const before = revision
-    const prevented = host.emit('show', {cancelable: true, signal})
+    const prevented = host.emit('show', { cancelable: true, signal })
     if (revision !== before || disposed) return
     if (prevented) {
-      host.emit('show-prevented', {signal})
+      host.emit('show-prevented', { signal })
       if (op === operation) refuseInitialShow(op)
       return
     }
@@ -439,5 +439,5 @@ export const createShowHideMachine = (host: ShowHideMachineHost): ShowHideMachin
     settleCycle('dispose')
   }
 
-  return {snapshot: () => snapshot, targetVisible, show, hide, guarded, mount, dispose}
+  return { snapshot: () => snapshot, targetVisible, show, hide, guarded, mount, dispose }
 }

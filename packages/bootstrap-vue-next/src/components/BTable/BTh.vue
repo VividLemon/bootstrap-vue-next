@@ -10,10 +10,10 @@
 </template>
 
 <script setup lang="ts">
-import {resolvePartColor, toColorClasses} from '../../composables/useThemeClasses'
-import {useDefaults} from '../../composables/useDefaults'
-import {computed} from 'vue'
-import type {BThProps, BThSlots} from '../../types'
+import { resolvePartColor, toColorClasses } from '../../composables/useThemeClasses'
+import { useDefaults } from '../../composables/useDefaults'
+import { computed } from 'vue'
+import type { BThProps, BThSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BThProps>(), {
   colspan: undefined,
@@ -36,6 +36,6 @@ const computedClasses = computed(() => [
 ])
 
 const localScope = computed(() =>
-  props.scope ? props.scope : props.colspan ? 'colgroup' : props.rowspan ? 'rowgroup' : 'col'
+  props.scope ? props.scope : props.colspan ? 'colgroup' : props.rowspan ? 'rowgroup' : 'col',
 )
 </script>

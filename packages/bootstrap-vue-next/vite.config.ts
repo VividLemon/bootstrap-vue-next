@@ -1,12 +1,12 @@
-import {defineConfig, lazyPlugins} from 'vite-plus'
+import { defineConfig, lazyPlugins } from 'vite-plus'
 import vue from '@vitejs/plugin-vue'
 import dts from 'unplugin-dts/vite'
 import Components from 'unplugin-vue-components/vite'
 
-import {readdirSync} from 'node:fs'
-import {copyFile} from 'node:fs/promises'
-import {basename, dirname, extname, join, relative, resolve} from 'node:path'
-import {fileURLToPath} from 'node:url'
+import { readdirSync } from 'node:fs'
+import { copyFile } from 'node:fs/promises'
+import { basename, dirname, extname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -18,9 +18,9 @@ const readFilesInDirectory = (
   options: {
     minDepth?: number
     maxDepth?: number
-  } = {}
+  } = {},
 ): string[] => {
-  const {minDepth = 0, maxDepth = Infinity} = options
+  const { minDepth = 0, maxDepth = Infinity } = options
 
   // If current depth exceeds max depth, stop processing
   if (currentDepth > maxDepth) {
@@ -29,7 +29,7 @@ const readFilesInDirectory = (
 
   let result: string[] = []
 
-  const items = readdirSync(dir, {withFileTypes: true})
+  const items = readdirSync(dir, { withFileTypes: true })
 
   for (const item of items) {
     const itemPath = join(dir, item.name)
@@ -72,7 +72,7 @@ const processDirectory = (dirPath: string, baseDir: string): Record<string, stri
 
       return acc
     },
-    {} as Record<string, string>
+    {} as Record<string, string>,
   )
 
 const components = {
@@ -140,7 +140,7 @@ export default defineConfig({
         await Promise.all(
           readFilesInDirectory('./dist/')
             .filter((file) => file.endsWith('.d.ts'))
-            .map((file) => copyFile(file, file.replace('.d.ts', '.d.mts')))
+            .map((file) => copyFile(file, file.replace('.d.ts', '.d.mts'))),
         )
       },
     }),

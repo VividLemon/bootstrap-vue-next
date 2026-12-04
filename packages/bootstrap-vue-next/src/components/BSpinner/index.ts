@@ -1,1 +1,1 @@
-export {default as BSpinner} from './BSpinner.vue'
+export { default as BSpinner } from './BSpinner.vue'

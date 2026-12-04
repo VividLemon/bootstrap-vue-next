@@ -1,6 +1,6 @@
-import {titleCase} from './stringUtils'
-import {type TableFieldRaw} from '../types/TableTypes'
-import type {Breakpoint, BTableLiteProps, BTableSimpleProps, TableField} from '../types'
+import { titleCase } from './stringUtils'
+import { type TableFieldRaw } from '../types/TableTypes'
+import type { Breakpoint, BTableLiteProps, BTableSimpleProps, TableField } from '../types'
 
 export const getTableFieldHeadLabel = (field: Readonly<TableFieldRaw<unknown>>) =>
   typeof field === 'string'
@@ -11,7 +11,7 @@ export const getTableFieldHeadLabel = (field: Readonly<TableFieldRaw<unknown>>) 
 
 export const getWithGetter = <Obj extends object>(
   item: Obj,
-  key: string | ((item: Obj) => unknown)
+  key: string | ((item: Obj) => unknown),
 ): unknown => {
   if (typeof key === 'function') {
     return key(item)
@@ -28,7 +28,7 @@ export const formatItem = (item: unknown, field: TableField) => {
   const val = getByFieldKey(item, field)
 
   return typeof field.formatter === 'function'
-    ? field.formatter({value: val, key: field.key, item})
+    ? field.formatter({ value: val, key: field.key, item })
     : val
 }
 
@@ -50,7 +50,7 @@ export const bTableSimpleProps = Object.freeze(
     stripedColumns: 0,
     color: 0,
     tableAttrs: 0,
-  } satisfies Record<keyof BTableSimpleProps, 0>)
+  } satisfies Record<keyof BTableSimpleProps, 0>),
 ) as readonly (keyof BTableSimpleProps)[]
 
 export const bTableLiteProps = Object.freeze(
@@ -68,7 +68,7 @@ export const bTableLiteProps = Object.freeze(
     tfoot: 0,
     thead: 0,
     expandedItems: 0,
-  } satisfies Record<keyof Omit<BTableLiteProps<unknown>, keyof BTableSimpleProps>, 0>)
+  } satisfies Record<keyof Omit<BTableLiteProps<unknown>, keyof BTableSimpleProps>, 0>),
 ) as readonly (keyof Omit<BTableLiteProps<unknown>, keyof BTableSimpleProps>)[]
 
 /**
@@ -76,4 +76,4 @@ export const bTableLiteProps = Object.freeze(
  * Only rendered while the table is stacked.
  */
 export const getDataCellAttr = (stacked: boolean | Breakpoint | undefined, label: string) =>
-  stacked ? {'data-cell': label} : undefined
+  stacked ? { 'data-cell': label } : undefined

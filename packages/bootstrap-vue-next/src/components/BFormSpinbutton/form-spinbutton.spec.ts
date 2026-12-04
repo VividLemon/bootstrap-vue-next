@@ -1,6 +1,6 @@
-import {afterEach, describe, expect, it} from 'vite-plus/test'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {nextTick} from 'vue'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import BFormSpinbutton from './BFormSpinbutton.vue'
 
 describe('form-spinbutton', () => {
@@ -43,7 +43,7 @@ describe('form-spinbutton', () => {
     })
 
     it('has no tabindex on root when disabled', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {disabled: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { disabled: true } })
       expect(wrapper.attributes('tabindex')).toBeUndefined()
     })
   })
@@ -56,20 +56,20 @@ describe('form-spinbutton', () => {
     })
 
     it('uses custom id when prop id is set', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {id: 'my-spinbutton'}})
+      const wrapper = mount(BFormSpinbutton, { props: { id: 'my-spinbutton' } })
       const output = wrapper.find('output')
       expect(output.attributes('id')).toBe('my-spinbutton')
     })
 
     it('updates id when prop id changes', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {id: 'first'}})
+      const wrapper = mount(BFormSpinbutton, { props: { id: 'first' } })
       expect(wrapper.find('output').attributes('id')).toBe('first')
-      await wrapper.setProps({id: 'second'})
+      await wrapper.setProps({ id: 'second' })
       expect(wrapper.find('output').attributes('id')).toBe('second')
     })
 
     it('buttons have aria-controls matching output id', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {id: 'my-id'}})
+      const wrapper = mount(BFormSpinbutton, { props: { id: 'my-id' } })
       const buttons = wrapper.findAll('button')
       for (const btn of buttons) {
         expect(btn.attributes('aria-controls')).toBe('my-id')
@@ -79,99 +79,99 @@ describe('form-spinbutton', () => {
 
   describe('CSS classes', () => {
     it('has disabled class when disabled', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {disabled: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { disabled: true } })
       expect(wrapper.classes()).toContain('disabled')
     })
 
     it('does not have disabled class when not disabled', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {disabled: false}})
+      const wrapper = mount(BFormSpinbutton, { props: { disabled: false } })
       expect(wrapper.classes()).not.toContain('disabled')
     })
 
     it('has readonly class when readonly', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {readonly: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { readonly: true } })
       expect(wrapper.classes()).toContain('readonly')
     })
 
     it('does not have readonly class when not readonly', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {readonly: false}})
+      const wrapper = mount(BFormSpinbutton, { props: { readonly: false } })
       expect(wrapper.classes()).not.toContain('readonly')
     })
 
     it('has d-flex class when not inline and not vertical', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {inline: false, vertical: false}})
+      const wrapper = mount(BFormSpinbutton, { props: { inline: false, vertical: false } })
       expect(wrapper.classes()).toContain('d-flex')
     })
 
     it('does not have d-inline-flex class when not inline and not vertical', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {inline: false, vertical: false}})
+      const wrapper = mount(BFormSpinbutton, { props: { inline: false, vertical: false } })
       expect(wrapper.classes()).not.toContain('d-inline-flex')
     })
 
     it('has d-inline-flex class when inline', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {inline: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { inline: true } })
       expect(wrapper.classes()).toContain('d-inline-flex')
     })
 
     it('does not have d-flex class when inline', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {inline: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { inline: true } })
       expect(wrapper.classes()).not.toContain('d-flex')
     })
 
     it('has d-inline-flex class when vertical', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {vertical: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { vertical: true } })
       expect(wrapper.classes()).toContain('d-inline-flex')
     })
 
     it('has flex-column class when vertical', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {vertical: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { vertical: true } })
       expect(wrapper.classes()).toContain('flex-column')
     })
 
     it('does not have flex-column class when not vertical', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {vertical: false}})
+      const wrapper = mount(BFormSpinbutton, { props: { vertical: false } })
       expect(wrapper.classes()).not.toContain('flex-column')
     })
 
     it('has align-items-stretch class when not vertical', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {vertical: false}})
+      const wrapper = mount(BFormSpinbutton, { props: { vertical: false } })
       expect(wrapper.classes()).toContain('align-items-stretch')
     })
 
     it('does not have align-items-stretch class when vertical', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {vertical: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { vertical: true } })
       expect(wrapper.classes()).not.toContain('align-items-stretch')
     })
 
     it.each([
       {
         name: 'small',
-        props: {size: 'sm'},
+        props: { size: 'sm' },
         expectedClasses: ['form-control-sm'],
         hasSizeClass: true,
       },
       {
         name: 'large',
-        props: {size: 'lg'},
+        props: { size: 'lg' },
         expectedClasses: ['form-control-lg'],
         hasSizeClass: true,
       },
-      {name: 'unset', props: {}, expectedClasses: [], hasSizeClass: false},
+      { name: 'unset', props: {}, expectedClasses: [], hasSizeClass: false },
     ])(
       'applies the expected size class when size is $name',
-      ({props, expectedClasses, hasSizeClass}) => {
-        const wrapper = mount(BFormSpinbutton, {props})
+      ({ props, expectedClasses, hasSizeClass }) => {
+        const wrapper = mount(BFormSpinbutton, { props })
         expectedClasses.forEach((className) => expect(wrapper.classes()).toContain(className))
         expect(wrapper.classes().some((className) => className.startsWith('form-control-'))).toBe(
-          hasSizeClass
+          hasSizeClass,
         )
-      }
+      },
     )
 
     it('updates size class reactively', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {size: 'sm'}})
+      const wrapper = mount(BFormSpinbutton, { props: { size: 'sm' } })
       expect(wrapper.classes()).toContain('form-control-sm')
-      await wrapper.setProps({size: 'lg'})
+      await wrapper.setProps({ size: 'lg' })
       expect(wrapper.classes()).toContain('form-control-lg')
       expect(wrapper.classes()).not.toContain('form-control-sm')
     })
@@ -189,12 +189,12 @@ describe('form-spinbutton', () => {
     })
 
     it('has no tabindex on output when disabled', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {disabled: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { disabled: true } })
       expect(wrapper.find('output').attributes('tabindex')).toBeUndefined()
     })
 
     it('sets aria-label from ariaLabel prop', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {ariaLabel: 'My spinbutton'}})
+      const wrapper = mount(BFormSpinbutton, { props: { ariaLabel: 'My spinbutton' } })
       expect(wrapper.find('output').attributes('aria-label')).toBe('My spinbutton')
     })
 
@@ -204,72 +204,72 @@ describe('form-spinbutton', () => {
     })
 
     it('sets aria-valuemin to min prop', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {min: 5}})
+      const wrapper = mount(BFormSpinbutton, { props: { min: 5 } })
       expect(wrapper.find('output').attributes('aria-valuemin')).toBe('5')
     })
 
     it('sets aria-valuemax to max prop', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {min: 0, max: 50}})
+      const wrapper = mount(BFormSpinbutton, { props: { min: 0, max: 50 } })
       expect(wrapper.find('output').attributes('aria-valuemax')).toBe('50')
     })
 
     it('sets aria-valuenow to modelValue', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 42}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 42 } })
       expect(wrapper.find('output').attributes('aria-valuenow')).toBe('42')
     })
 
     it('does not set aria-valuenow when modelValue is null', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: null}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: null } })
       expect(wrapper.find('output').attributes('aria-valuenow')).toBeUndefined()
     })
 
     it('sets aria-valuetext to formatted value when modelValue is set', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5 } })
       expect(wrapper.find('output').attributes('aria-valuetext')).toBe('5')
     })
 
     it('does not set aria-valuetext when modelValue is null', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: null}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: null } })
       expect(wrapper.find('output').attributes('aria-valuetext')).toBeUndefined()
     })
 
     it('sets aria-required when required is true', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {required: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { required: true } })
       expect(wrapper.find('output').attributes('aria-required')).toBe('true')
     })
 
     it('does not set aria-required when required is false', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {required: false}})
+      const wrapper = mount(BFormSpinbutton, { props: { required: false } })
       expect(wrapper.find('output').attributes('aria-required')).toBeUndefined()
     })
 
     it('sets aria-invalid when state is false', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {state: false}})
+      const wrapper = mount(BFormSpinbutton, { props: { state: false } })
       expect(wrapper.find('output').attributes('aria-invalid')).toBe('true')
     })
 
     it('does not set aria-invalid when state is true', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {state: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { state: true } })
       expect(wrapper.find('output').attributes('aria-invalid')).toBeUndefined()
     })
 
     it('does not set aria-invalid when state is null', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {state: null}})
+      const wrapper = mount(BFormSpinbutton, { props: { state: null } })
       expect(wrapper.find('output').attributes('aria-invalid')).toBeUndefined()
     })
 
     it('sets aria-invalid when required and modelValue is null', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {required: true, modelValue: null}})
+      const wrapper = mount(BFormSpinbutton, { props: { required: true, modelValue: null } })
       expect(wrapper.find('output').attributes('aria-invalid')).toBe('true')
     })
 
     it('does not set aria-invalid when required and modelValue is set', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {required: true, modelValue: 5}})
+      const wrapper = mount(BFormSpinbutton, { props: { required: true, modelValue: 5 } })
       expect(wrapper.find('output').attributes('aria-invalid')).toBeUndefined()
     })
 
     it('does not set aria-invalid when required and modelValue is zero', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {required: true, modelValue: 0}})
+      const wrapper = mount(BFormSpinbutton, { props: { required: true, modelValue: 0 } })
       expect(wrapper.find('output').attributes('aria-invalid')).toBeUndefined()
     })
 
@@ -286,42 +286,42 @@ describe('form-spinbutton', () => {
 
   describe('displayed value', () => {
     it('displays formatted value when modelValue is set', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 42}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 42 } })
       expect(wrapper.find('bdi').text()).toBe('42')
     })
 
     it('displays placeholder when modelValue is null', () => {
       const wrapper = mount(BFormSpinbutton, {
-        props: {modelValue: null, placeholder: 'Pick a number'},
+        props: { modelValue: null, placeholder: 'Pick a number' },
       })
       expect(wrapper.find('bdi').text()).toBe('Pick a number')
     })
 
     it('displays empty string when modelValue is null and no placeholder', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: null}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: null } })
       expect(wrapper.find('bdi').text()).toBe('')
     })
 
     it('updates displayed value reactively', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 10}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 10 } })
       expect(wrapper.find('bdi').text()).toBe('10')
-      await wrapper.setProps({modelValue: 20})
+      await wrapper.setProps({ modelValue: 20 })
       expect(wrapper.find('bdi').text()).toBe('20')
     })
 
     it('uses custom formatterFn to format display', () => {
       const formatterFn = (value: number) => `$${value.toFixed(2)}`
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, formatterFn}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5, formatterFn } })
       expect(wrapper.find('bdi').text()).toBe('$5.00')
     })
 
     it('uses step precision for display formatting', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 1.5, step: 0.5}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 1.5, step: 0.5 } })
       expect(wrapper.find('bdi').text()).toBe('1.5')
     })
 
     it('formats value with locale', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 1000, locale: 'en-US'}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 1000, locale: 'en-US' } })
       // Intl.NumberFormat with useGrouping: false, notation: standard
       const expected = new Intl.NumberFormat('en-US', {
         style: 'decimal',
@@ -351,13 +351,13 @@ describe('form-spinbutton', () => {
     })
 
     it('uses custom labelDecrement prop', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {labels: {decrement: 'Less'}}})
+      const wrapper = mount(BFormSpinbutton, { props: { labels: { decrement: 'Less' } } })
       const buttons = wrapper.findAll('button')
       expect(buttons[0].attributes('aria-label')).toBe('Less')
     })
 
     it('uses custom labelIncrement prop', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {labels: {increment: 'More'}}})
+      const wrapper = mount(BFormSpinbutton, { props: { labels: { increment: 'More' } } })
       const buttons = wrapper.findAll('button')
       expect(buttons[1].attributes('aria-label')).toBe('More')
     })
@@ -375,7 +375,7 @@ describe('form-spinbutton', () => {
     })
 
     it('buttons are disabled when disabled prop is true', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {disabled: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { disabled: true } })
       const buttons = wrapper.findAll('button')
       for (const btn of buttons) {
         expect(btn.attributes('disabled')).toBeDefined()
@@ -383,7 +383,7 @@ describe('form-spinbutton', () => {
     })
 
     it('buttons are not disabled when disabled prop is false', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {disabled: false}})
+      const wrapper = mount(BFormSpinbutton, { props: { disabled: false } })
       const buttons = wrapper.findAll('button')
       for (const btn of buttons) {
         expect(btn.attributes('disabled')).toBeUndefined()
@@ -391,7 +391,7 @@ describe('form-spinbutton', () => {
     })
 
     it('buttons are disabled when readonly prop is true', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {readonly: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { readonly: true } })
       const buttons = wrapper.findAll('button')
       for (const btn of buttons) {
         expect(btn.attributes('disabled')).toBeDefined()
@@ -399,7 +399,7 @@ describe('form-spinbutton', () => {
     })
 
     it('buttons have aria-disabled="true" when disabled', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {disabled: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { disabled: true } })
       const buttons = wrapper.findAll('button')
       for (const btn of buttons) {
         expect(btn.attributes('aria-disabled')).toBe('true')
@@ -431,7 +431,7 @@ describe('form-spinbutton', () => {
     })
 
     it('increment button at top in vertical mode', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {vertical: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { vertical: true } })
       const buttons = wrapper.findAll('button')
       // In vertical mode: top=increment, bottom=decrement
       expect(buttons[0].attributes('aria-label')).toBe('Increment')
@@ -439,7 +439,7 @@ describe('form-spinbutton', () => {
     })
 
     it('decrement button at top in horizontal mode', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {vertical: false}})
+      const wrapper = mount(BFormSpinbutton, { props: { vertical: false } })
       const buttons = wrapper.findAll('button')
       // In horizontal mode: top=decrement, bottom=increment
       expect(buttons[0].attributes('aria-label')).toBe('Decrement')
@@ -449,61 +449,65 @@ describe('form-spinbutton', () => {
 
   describe('hidden input', () => {
     it('renders hidden input when name is set and not disabled', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {name: 'qty', modelValue: 5}})
+      const wrapper = mount(BFormSpinbutton, { props: { name: 'qty', modelValue: 5 } })
       const input = wrapper.find('input[type="hidden"]')
       expect(input.exists()).toBe(true)
     })
 
     it('does not render hidden input when name is not provided', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5 } })
       expect(wrapper.find('input[type="hidden"]').exists()).toBe(false)
     })
 
     it('does not render hidden input when disabled', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {name: 'qty', modelValue: 5, disabled: true}})
+      const wrapper = mount(BFormSpinbutton, {
+        props: { name: 'qty', modelValue: 5, disabled: true },
+      })
       expect(wrapper.find('input[type="hidden"]').exists()).toBe(false)
     })
 
     it('hidden input has correct name attribute', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {name: 'quantity', modelValue: 10}})
+      const wrapper = mount(BFormSpinbutton, { props: { name: 'quantity', modelValue: 10 } })
       expect(wrapper.find('input[type="hidden"]').attributes('name')).toBe('quantity')
     })
 
     it('hidden input has correct value attribute', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {name: 'qty', modelValue: 7}})
+      const wrapper = mount(BFormSpinbutton, { props: { name: 'qty', modelValue: 7 } })
       expect(wrapper.find('input[type="hidden"]').attributes('value')).toBe('7')
     })
 
     it('hidden input value is empty string when modelValue is null', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {name: 'qty', modelValue: null}})
+      const wrapper = mount(BFormSpinbutton, { props: { name: 'qty', modelValue: null } })
       expect(wrapper.find('input[type="hidden"]').attributes('value')).toBe('')
     })
 
     it('hidden input has form attribute when form prop is set', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {name: 'qty', form: 'my-form', modelValue: 5}})
+      const wrapper = mount(BFormSpinbutton, {
+        props: { name: 'qty', form: 'my-form', modelValue: 5 },
+      })
       const input = wrapper.find('input[type="hidden"]')
       expect(input.attributes('form')).toBe('my-form')
     })
 
     it('hidden input value uses step precision (decimal)', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {name: 'qty', modelValue: 1.5, step: 0.5}})
+      const wrapper = mount(BFormSpinbutton, { props: { name: 'qty', modelValue: 1.5, step: 0.5 } })
       expect(wrapper.find('input[type="hidden"]').attributes('value')).toBe('1.5')
     })
   })
 
   describe('ariaLabel and ariaControls', () => {
     it('sets title attribute from ariaLabel prop on root', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {ariaLabel: 'Volume'}})
+      const wrapper = mount(BFormSpinbutton, { props: { ariaLabel: 'Volume' } })
       expect(wrapper.attributes('title')).toBe('Volume')
     })
 
     it('sets aria-controls on the output from the ariaControls prop', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {ariaControls: 'my-target'}})
+      const wrapper = mount(BFormSpinbutton, { props: { ariaControls: 'my-target' } })
       expect(wrapper.find('output').attributes('aria-controls')).toBe('my-target')
     })
 
     it('buttons have aria-controls matching output id with ariaControls fallback', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {id: 'spin1'}})
+      const wrapper = mount(BFormSpinbutton, { props: { id: 'spin1' } })
       const buttons = wrapper.findAll('button')
       for (const btn of buttons) {
         expect(btn.attributes('aria-controls')).toBe('spin1')
@@ -513,7 +517,7 @@ describe('form-spinbutton', () => {
 
   describe('modelValue and v-model', () => {
     it('emits update:modelValue when increment button is mousedown', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, min: 1, max: 100}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5, min: 1, max: 100 } })
       const buttons = wrapper.findAll('button')
       // bottom button is increment in horizontal mode
       await buttons[1].trigger('mousedown')
@@ -522,7 +526,7 @@ describe('form-spinbutton', () => {
     })
 
     it('emits update:modelValue when decrement button is mousedown', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, min: 1, max: 100}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5, min: 1, max: 100 } })
       const buttons = wrapper.findAll('button')
       // top button is decrement in horizontal mode
       await buttons[0].trigger('mousedown')
@@ -531,7 +535,7 @@ describe('form-spinbutton', () => {
     })
 
     it('sets modelValue to min when incrementing from null', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: null, min: 1, max: 10}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: null, min: 1, max: 10 } })
       const buttons = wrapper.findAll('button')
       await buttons[1].trigger('mousedown')
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([1])
@@ -539,7 +543,7 @@ describe('form-spinbutton', () => {
 
     it('sets modelValue to min when decrementing from null without wrap', async () => {
       const wrapper = mount(BFormSpinbutton, {
-        props: {modelValue: null, min: 1, max: 10, wrap: false},
+        props: { modelValue: null, min: 1, max: 10, wrap: false },
       })
       const buttons = wrapper.findAll('button')
       await buttons[0].trigger('mousedown')
@@ -548,7 +552,7 @@ describe('form-spinbutton', () => {
 
     it('sets modelValue to max when decrementing from null with wrap', async () => {
       const wrapper = mount(BFormSpinbutton, {
-        props: {modelValue: null, min: 1, max: 10, wrap: true},
+        props: { modelValue: null, min: 1, max: 10, wrap: true },
       })
       const buttons = wrapper.findAll('button')
       await buttons[0].trigger('mousedown')
@@ -558,189 +562,201 @@ describe('form-spinbutton', () => {
 
   describe('min/max/step', () => {
     it('clamps value at max when incrementing to max without wrap', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 9, min: 1, max: 10, wrap: false}})
+      const wrapper = mount(BFormSpinbutton, {
+        props: { modelValue: 9, min: 1, max: 10, wrap: false },
+      })
       const buttons = wrapper.findAll('button')
       await buttons[1].trigger('mousedown')
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([10])
     })
 
     it('clamps value at min when decrementing to min without wrap', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 2, min: 1, max: 10, wrap: false}})
+      const wrapper = mount(BFormSpinbutton, {
+        props: { modelValue: 2, min: 1, max: 10, wrap: false },
+      })
       const buttons = wrapper.findAll('button')
       await buttons[0].trigger('mousedown')
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([1])
     })
 
     it('wraps value from max to min when wrap is true on increment', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 10, min: 1, max: 10, wrap: true}})
+      const wrapper = mount(BFormSpinbutton, {
+        props: { modelValue: 10, min: 1, max: 10, wrap: true },
+      })
       const buttons = wrapper.findAll('button')
       await buttons[1].trigger('mousedown')
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([1])
     })
 
     it('wraps value from min to max when wrap is true on decrement', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 1, min: 1, max: 10, wrap: true}})
+      const wrapper = mount(BFormSpinbutton, {
+        props: { modelValue: 1, min: 1, max: 10, wrap: true },
+      })
       const buttons = wrapper.findAll('button')
       await buttons[0].trigger('mousedown')
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([10])
     })
 
     it('uses step prop for incrementing', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, min: 0, max: 100, step: 5}})
+      const wrapper = mount(BFormSpinbutton, {
+        props: { modelValue: 5, min: 0, max: 100, step: 5 },
+      })
       const buttons = wrapper.findAll('button')
       await buttons[1].trigger('mousedown')
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([10])
     })
 
     it('uses step prop for decrementing', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 10, min: 0, max: 100, step: 5}})
+      const wrapper = mount(BFormSpinbutton, {
+        props: { modelValue: 10, min: 0, max: 100, step: 5 },
+      })
       const buttons = wrapper.findAll('button')
       await buttons[0].trigger('mousedown')
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([5])
     })
 
     it('sets aria-valuemin to computed min', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {min: 10, max: 50}})
+      const wrapper = mount(BFormSpinbutton, { props: { min: 10, max: 50 } })
       expect(wrapper.find('output').attributes('aria-valuemin')).toBe('10')
     })
 
     it('sets aria-valuemax to computed max', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {min: 0, max: 100, step: 1}})
+      const wrapper = mount(BFormSpinbutton, { props: { min: 0, max: 100, step: 1 } })
       expect(wrapper.find('output').attributes('aria-valuemax')).toBe('100')
     })
   })
 
   describe('keyboard events', () => {
     it('increments value on ArrowUp keydown', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, min: 1, max: 100}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5, min: 1, max: 100 } })
       await nextTick()
-      await wrapper.trigger('keydown', {key: 'ArrowUp', code: 'ArrowUp'})
+      await wrapper.trigger('keydown', { key: 'ArrowUp', code: 'ArrowUp' })
       expect(wrapper.emitted('update:modelValue')).toBeTruthy()
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([6])
     })
 
     it('decrements value on ArrowDown keydown', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, min: 1, max: 100}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5, min: 1, max: 100 } })
       await nextTick()
-      await wrapper.trigger('keydown', {key: 'ArrowDown', code: 'ArrowDown'})
+      await wrapper.trigger('keydown', { key: 'ArrowDown', code: 'ArrowDown' })
       expect(wrapper.emitted('update:modelValue')).toBeTruthy()
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([4])
     })
 
     it('sets value to min on Home keydown', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 50, min: 1, max: 100}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 50, min: 1, max: 100 } })
       await nextTick()
-      await wrapper.trigger('keydown', {key: 'Home', code: 'Home'})
+      await wrapper.trigger('keydown', { key: 'Home', code: 'Home' })
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([1])
     })
 
     it('sets value to max on End keydown', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 50, min: 1, max: 100}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 50, min: 1, max: 100 } })
       await nextTick()
-      await wrapper.trigger('keydown', {key: 'End', code: 'End'})
+      await wrapper.trigger('keydown', { key: 'End', code: 'End' })
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([100])
     })
 
     it('does not emit on ArrowUp when disabled', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, disabled: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5, disabled: true } })
       await nextTick()
-      await wrapper.trigger('keydown', {key: 'ArrowUp', code: 'ArrowUp'})
+      await wrapper.trigger('keydown', { key: 'ArrowUp', code: 'ArrowUp' })
       expect(wrapper.emitted('update:modelValue')).toBeFalsy()
     })
 
     it('does not emit on ArrowDown when disabled', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, disabled: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5, disabled: true } })
       await nextTick()
-      await wrapper.trigger('keydown', {key: 'ArrowDown', code: 'ArrowDown'})
+      await wrapper.trigger('keydown', { key: 'ArrowDown', code: 'ArrowDown' })
       expect(wrapper.emitted('update:modelValue')).toBeFalsy()
     })
 
     it('does not emit on ArrowUp when readonly', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, readonly: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5, readonly: true } })
       await nextTick()
-      await wrapper.trigger('keydown', {key: 'ArrowUp', code: 'ArrowUp'})
+      await wrapper.trigger('keydown', { key: 'ArrowUp', code: 'ArrowUp' })
       expect(wrapper.emitted('update:modelValue')).toBeFalsy()
     })
 
     it('does not emit on Home when disabled', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 50, disabled: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 50, disabled: true } })
       await nextTick()
-      await wrapper.trigger('keydown', {key: 'Home', code: 'Home'})
+      await wrapper.trigger('keydown', { key: 'Home', code: 'Home' })
       expect(wrapper.emitted('update:modelValue')).toBeFalsy()
     })
 
     it('does not emit when Alt key is held', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5 } })
       await nextTick()
-      await wrapper.trigger('keydown', {key: 'ArrowUp', code: 'ArrowUp', altKey: true})
+      await wrapper.trigger('keydown', { key: 'ArrowUp', code: 'ArrowUp', altKey: true })
       expect(wrapper.emitted('update:modelValue')).toBeFalsy()
     })
 
     it('does not emit when Ctrl key is held', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5 } })
       await nextTick()
-      await wrapper.trigger('keydown', {key: 'ArrowUp', code: 'ArrowUp', ctrlKey: true})
+      await wrapper.trigger('keydown', { key: 'ArrowUp', code: 'ArrowUp', ctrlKey: true })
       expect(wrapper.emitted('update:modelValue')).toBeFalsy()
     })
 
     it('does not emit when Meta key is held', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5 } })
       await nextTick()
-      await wrapper.trigger('keydown', {key: 'ArrowUp', code: 'ArrowUp', metaKey: true})
+      await wrapper.trigger('keydown', { key: 'ArrowUp', code: 'ArrowUp', metaKey: true })
       expect(wrapper.emitted('update:modelValue')).toBeFalsy()
     })
 
     it('emits change event on keyup', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5 } })
       await nextTick()
-      await wrapper.trigger('keydown', {key: 'ArrowUp', code: 'ArrowUp'})
-      await wrapper.trigger('keyup', {key: 'ArrowUp', code: 'ArrowUp'})
+      await wrapper.trigger('keydown', { key: 'ArrowUp', code: 'ArrowUp' })
+      await wrapper.trigger('keyup', { key: 'ArrowUp', code: 'ArrowUp' })
       expect(wrapper.emitted('change')).toBeTruthy()
     })
 
     it('does not emit change on keyup when disabled', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, disabled: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5, disabled: true } })
       await nextTick()
-      await wrapper.trigger('keyup', {key: 'ArrowUp', code: 'ArrowUp'})
+      await wrapper.trigger('keyup', { key: 'ArrowUp', code: 'ArrowUp' })
       expect(wrapper.emitted('change')).toBeFalsy()
     })
 
     it('does not emit change on keyup when readonly', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, readonly: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5, readonly: true } })
       await nextTick()
-      await wrapper.trigger('keyup', {key: 'ArrowUp', code: 'ArrowUp'})
+      await wrapper.trigger('keyup', { key: 'ArrowUp', code: 'ArrowUp' })
       expect(wrapper.emitted('change')).toBeFalsy()
     })
 
     it('increments by step multiplier on PageUp keydown', async () => {
       const wrapper = mount(BFormSpinbutton, {
-        props: {modelValue: 5, min: 1, max: 100, step: 1, repeat: {stepMultiplier: 4}},
+        props: { modelValue: 5, min: 1, max: 100, step: 1, repeat: { stepMultiplier: 4 } },
       })
       await nextTick()
-      await wrapper.trigger('keydown', {key: 'PageUp', code: 'PageUp'})
+      await wrapper.trigger('keydown', { key: 'PageUp', code: 'PageUp' })
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([9])
     })
 
     it('decrements by step multiplier on PageDown keydown', async () => {
       const wrapper = mount(BFormSpinbutton, {
-        props: {modelValue: 20, min: 1, max: 100, step: 1, repeat: {stepMultiplier: 4}},
+        props: { modelValue: 20, min: 1, max: 100, step: 1, repeat: { stepMultiplier: 4 } },
       })
       await nextTick()
-      await wrapper.trigger('keydown', {key: 'PageDown', code: 'PageDown'})
+      await wrapper.trigger('keydown', { key: 'PageDown', code: 'PageDown' })
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([17])
     })
   })
 
   describe('disabled prop', () => {
     it('does not increment value when disabled button is mousedown', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, disabled: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5, disabled: true } })
       const buttons = wrapper.findAll('button')
       await buttons[1].trigger('mousedown')
       expect(wrapper.emitted('update:modelValue')).toBeFalsy()
     })
 
     it('does not decrement value when disabled button is mousedown', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, disabled: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5, disabled: true } })
       const buttons = wrapper.findAll('button')
       await buttons[0].trigger('mousedown')
       expect(wrapper.emitted('update:modelValue')).toBeFalsy()
@@ -749,14 +765,14 @@ describe('form-spinbutton', () => {
 
   describe('readonly prop', () => {
     it('does not increment value when readonly and button is mousedown', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, readonly: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5, readonly: true } })
       const buttons = wrapper.findAll('button')
       await buttons[1].trigger('mousedown')
       expect(wrapper.emitted('update:modelValue')).toBeFalsy()
     })
 
     it('does not decrement value when readonly and button is mousedown', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5, readonly: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5, readonly: true } })
       const buttons = wrapper.findAll('button')
       await buttons[0].trigger('mousedown')
       expect(wrapper.emitted('update:modelValue')).toBeFalsy()
@@ -765,36 +781,36 @@ describe('form-spinbutton', () => {
 
   describe('vertical layout', () => {
     it('has flex-column class when vertical', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {vertical: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { vertical: true } })
       expect(wrapper.classes()).toContain('flex-column')
     })
 
     it('output has d-flex class when vertical', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {vertical: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { vertical: true } })
       expect(wrapper.find('output').classes()).toContain('d-flex')
     })
 
     it('output has align-items-center class when vertical', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {vertical: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { vertical: true } })
       expect(wrapper.find('output').classes()).toContain('align-items-center')
     })
 
     it('output has border-top and border-bottom classes when vertical', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {vertical: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { vertical: true } })
       const output = wrapper.find('output')
       expect(output.classes()).toContain('border-top')
       expect(output.classes()).toContain('border-bottom')
     })
 
     it('output has border-start and border-end classes when horizontal', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {vertical: false}})
+      const wrapper = mount(BFormSpinbutton, { props: { vertical: false } })
       const output = wrapper.find('output')
       expect(output.classes()).toContain('border-start')
       expect(output.classes()).toContain('border-end')
     })
 
     it('output has align-self-center class when horizontal', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {vertical: false}})
+      const wrapper = mount(BFormSpinbutton, { props: { vertical: false } })
       expect(wrapper.find('output').classes()).toContain('align-self-center')
     })
   })
@@ -840,17 +856,17 @@ describe('form-spinbutton', () => {
 
   describe('inline layout', () => {
     it('has d-inline-flex when inline', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {inline: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { inline: true } })
       expect(wrapper.classes()).toContain('d-inline-flex')
     })
 
     it('does not have d-flex when inline', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {inline: true}})
+      const wrapper = mount(BFormSpinbutton, { props: { inline: true } })
       expect(wrapper.classes()).not.toContain('d-flex')
     })
 
     it('has d-flex when not inline and not vertical', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {inline: false, vertical: false}})
+      const wrapper = mount(BFormSpinbutton, { props: { inline: false, vertical: false } })
       expect(wrapper.classes()).toContain('d-flex')
     })
   })
@@ -862,7 +878,7 @@ describe('form-spinbutton', () => {
     })
 
     it('sets lang attribute on root element', () => {
-      const wrapper = mount(BFormSpinbutton, {props: {locale: 'en-US'}})
+      const wrapper = mount(BFormSpinbutton, { props: { locale: 'en-US' } })
       // The computedLocale resolves via Intl.NumberFormat
       const lang = wrapper.attributes('lang')
       expect(lang).toBeDefined()
@@ -870,7 +886,7 @@ describe('form-spinbutton', () => {
 
     it('formats value according to locale', () => {
       const locale = 'de-DE'
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 1.5, step: 0.5, locale}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 1.5, step: 0.5, locale } })
       const expected = new Intl.NumberFormat(locale, {
         style: 'decimal',
         useGrouping: false,
@@ -900,7 +916,7 @@ describe('form-spinbutton', () => {
     })
 
     it('default step is 1', async () => {
-      const wrapper = mount(BFormSpinbutton, {props: {modelValue: 5}})
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5 } })
       const buttons = wrapper.findAll('button')
       await buttons[1].trigger('mousedown')
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([6])

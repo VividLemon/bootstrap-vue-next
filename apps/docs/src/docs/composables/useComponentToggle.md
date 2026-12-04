@@ -21,7 +21,7 @@ MyComponent.vue
 </template>
 
 <script setup lang="ts">
-const {hide} = useComponentToggle()
+const { hide } = useComponentToggle()
 </script>
 ```
 

@@ -1,4 +1,4 @@
-import type {Slot, VNode} from 'vue'
+import type { Slot, VNode } from 'vue'
 
 export const getSlotElements = (slot: Slot | undefined, filterBy: string): VNode[] =>
   (slot?.() ?? [])
@@ -10,4 +10,4 @@ export const getSlotElements = (slot: Slot | undefined, filterBy: string): VNode
       }
       return arr
     }, [])
-    .filter((child) => (child.type as {__name: string} | undefined)?.__name === filterBy)
+    .filter((child) => (child.type as { __name: string } | undefined)?.__name === filterBy)

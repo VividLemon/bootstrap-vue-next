@@ -1,6 +1,6 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
-import {type ComponentInternalInstance, readonly, ref} from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { type ComponentInternalInstance, readonly, ref } from 'vue'
 import BNavbarToggle from './BNavbarToggle.vue'
 import {
   type RegisterShowHideInstances,
@@ -10,7 +10,7 @@ import {
 
 const createMockShowHideInstance = (shown = false): RegisterShowHideMapValue => ({
   id: 'test-id',
-  component: {uid: 1} as ComponentInternalInstance,
+  component: { uid: 1 } as ComponentInternalInstance,
   value: readonly(ref(shown)),
   hide: vi.fn<() => Promise<boolean>>(async () => true),
   show: vi.fn<() => Promise<boolean>>(async () => true),
@@ -20,7 +20,7 @@ const createMockShowHideInstance = (shown = false): RegisterShowHideMapValue => 
 })
 
 const createRegistryHolder = (
-  instances: RegisterShowHideMapValue[]
+  instances: RegisterShowHideMapValue[],
 ): RegisterShowHideInstances => ({
   instances,
   getActive: () => instances[instances.length - 1],
@@ -48,7 +48,7 @@ describe('navbar-toggle', () => {
 
   it('renders default slot custom content', () => {
     const wrapper = mount(BNavbarToggle, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
@@ -65,17 +65,17 @@ describe('navbar-toggle', () => {
 
   it('has aria-label when aria-label prop', () => {
     const wrapper = mount(BNavbarToggle, {
-      props: {label: 'abc'},
+      props: { label: 'abc' },
     })
     expect(wrapper.attributes('aria-label')).toBe('abc')
   })
 
   it('aria-label is reactive', async () => {
     const wrapper = mount(BNavbarToggle, {
-      props: {label: 'Open menu'},
+      props: { label: 'Open menu' },
     })
     expect(wrapper.attributes('aria-label')).toBe('Open menu')
-    await wrapper.setProps({label: 'Close menu'})
+    await wrapper.setProps({ label: 'Close menu' })
     expect(wrapper.attributes('aria-label')).toBe('Close menu')
   })
 
@@ -86,14 +86,14 @@ describe('navbar-toggle', () => {
 
   it('disabled attribute is empty string when true', () => {
     const wrapper = mount(BNavbarToggle, {
-      props: {disabled: true},
+      props: { disabled: true },
     })
     expect(wrapper.attributes('disabled')).toBe('')
   })
 
   it('has disabled class when prop disabled', () => {
     const wrapper = mount(BNavbarToggle, {
-      props: {disabled: true},
+      props: { disabled: true },
     })
     expect(wrapper.classes()).toContain('disabled')
   })
@@ -106,15 +106,15 @@ describe('navbar-toggle', () => {
   it('disabled prop is reactive', async () => {
     const wrapper = mount(BNavbarToggle)
     expect(wrapper.classes()).not.toContain('disabled')
-    await wrapper.setProps({disabled: true})
+    await wrapper.setProps({ disabled: true })
     expect(wrapper.classes()).toContain('disabled')
-    await wrapper.setProps({disabled: false})
+    await wrapper.setProps({ disabled: false })
     expect(wrapper.classes()).not.toContain('disabled')
   })
 
   it('emits click when not disabled', async () => {
     const wrapper = mount(BNavbarToggle, {
-      props: {disabled: false},
+      props: { disabled: false },
     })
     await wrapper.trigger('click')
     expect(wrapper.emitted()).toHaveProperty('click')
@@ -122,7 +122,7 @@ describe('navbar-toggle', () => {
 
   it('does not emit click when not disabled', async () => {
     const wrapper = mount(BNavbarToggle, {
-      props: {disabled: true},
+      props: { disabled: true },
     })
     await wrapper.trigger('click')
     expect(wrapper.emitted()).not.toHaveProperty('click')
@@ -139,7 +139,7 @@ describe('navbar-toggle', () => {
 
   it('provides expanded slot prop as false when target has no showHideData', () => {
     const wrapper = mount(BNavbarToggle, {
-      props: {target: 'my-collapse'},
+      props: { target: 'my-collapse' },
       slots: {
         default: `<template #default="{ expanded }">{{ expanded }}</template>`,
       },
@@ -151,7 +151,7 @@ describe('navbar-toggle', () => {
     const values = ref(new Map<string, RegisterShowHideInstances>())
 
     const wrapper = mount(BNavbarToggle, {
-      props: {target: 'my-collapse'},
+      props: { target: 'my-collapse' },
       global: {
         provide: {
           [showHideRegistryKey as unknown as symbol]: {
@@ -172,7 +172,7 @@ describe('navbar-toggle', () => {
     const values = ref(new Map([['my-collapse', createRegistryHolder([instance])]]))
 
     const wrapper = mount(BNavbarToggle, {
-      props: {target: 'my-collapse'},
+      props: { target: 'my-collapse' },
       global: {
         provide: {
           [showHideRegistryKey as unknown as symbol]: {
@@ -193,7 +193,7 @@ describe('navbar-toggle', () => {
     const values = ref(new Map([['my-collapse', createRegistryHolder([instance])]]))
 
     const wrapper = mount(BNavbarToggle, {
-      props: {target: 'my-collapse'},
+      props: { target: 'my-collapse' },
       global: {
         provide: {
           [showHideRegistryKey as unknown as symbol]: {
@@ -214,7 +214,7 @@ describe('navbar-toggle', () => {
     const values = ref(new Map([['my-collapse', createRegistryHolder([instance])]]))
 
     const wrapper = mount(BNavbarToggle, {
-      props: {target: 'my-collapse'},
+      props: { target: 'my-collapse' },
       global: {
         provide: {
           [showHideRegistryKey as unknown as symbol]: {
@@ -233,7 +233,7 @@ describe('navbar-toggle', () => {
     const values = ref(new Map([['my-collapse', createRegistryHolder([instance])]]))
 
     const wrapper = mount(BNavbarToggle, {
-      props: {target: 'my-collapse', disabled: true},
+      props: { target: 'my-collapse', disabled: true },
       global: {
         provide: {
           [showHideRegistryKey as unknown as symbol]: {
@@ -254,11 +254,11 @@ describe('navbar-toggle', () => {
       new Map([
         ['collapse-1', createRegistryHolder([hiddenInstance])],
         ['collapse-2', createRegistryHolder([shownInstance])],
-      ])
+      ]),
     )
 
     const wrapper = mount(BNavbarToggle, {
-      props: {target: ['collapse-1', 'collapse-2']},
+      props: { target: ['collapse-1', 'collapse-2'] },
       global: {
         provide: {
           [showHideRegistryKey as unknown as symbol]: {
@@ -281,11 +281,11 @@ describe('navbar-toggle', () => {
       new Map([
         ['collapse-1', createRegistryHolder([instance1])],
         ['collapse-2', createRegistryHolder([instance2])],
-      ])
+      ]),
     )
 
     const wrapper = mount(BNavbarToggle, {
-      props: {target: ['collapse-1', 'collapse-2']},
+      props: { target: ['collapse-1', 'collapse-2'] },
       global: {
         provide: {
           [showHideRegistryKey as unknown as symbol]: {
@@ -308,11 +308,11 @@ describe('navbar-toggle', () => {
       new Map([
         ['collapse-1', createRegistryHolder([instance1])],
         ['collapse-2', createRegistryHolder([instance2])],
-      ])
+      ]),
     )
 
     const wrapper = mount(BNavbarToggle, {
-      props: {target: ['collapse-1', 'collapse-2']},
+      props: { target: ['collapse-1', 'collapse-2'] },
       global: {
         provide: {
           [showHideRegistryKey as unknown as symbol]: {

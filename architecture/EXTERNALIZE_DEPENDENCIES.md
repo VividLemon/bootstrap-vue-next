@@ -60,7 +60,7 @@ The saving grows with how much vueuse and Floating UI the app and the library bo
 1. **`vite.config.ts`**: derive `external` from `package.json` so the list can't drift:
 
    ```ts
-   import pkg from './package.json' with {type: 'json'}
+   import pkg from './package.json' with { type: 'json' }
 
    const runtimeDeps = [
      ...Object.keys(pkg.dependencies ?? {}),

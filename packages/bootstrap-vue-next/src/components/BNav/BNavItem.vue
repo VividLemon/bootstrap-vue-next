@@ -4,7 +4,7 @@
       class="nav-link"
       :tabindex="props.disabled ? -1 : undefined"
       :aria-disabled="props.disabled ? true : undefined"
-      v-bind="{...computedLinkProps, ...linkAttrs}"
+      v-bind="{ ...computedLinkProps, ...linkAttrs }"
       @click="emit('click', $event)"
     >
       <slot />
@@ -14,11 +14,11 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
+import { computed } from 'vue'
 import BLink from '../BLink/BLink.vue'
-import {pick} from '../../utils/object'
-import {useDefaults} from '../../composables/useDefaults'
-import type {BNavItemEmits, BNavItemProps, BNavItemSlots} from '../../types'
+import { pick } from '../../utils/object'
+import { useDefaults } from '../../composables/useDefaults'
+import type { BNavItemEmits, BNavItemProps, BNavItemSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BNavItemProps>(), {
   // Link props
@@ -69,6 +69,6 @@ const computedLinkProps = computed(() =>
     'to',
     'underline',
     'color',
-  ])
+  ]),
 )
 </script>

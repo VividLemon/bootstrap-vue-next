@@ -1,11 +1,11 @@
-import {defineNuxtModule, createResolver, addImports, addPlugin, hasNuxtModule} from '@nuxt/kit'
-import {composableNames, composablesWithExternalPath} from 'bootstrap-vue-next'
-import {useComponents} from './composables/useComponents'
-import type {ModuleDependencies} from '@nuxt/schema'
-import type {ModuleOptions} from './types/ModuleOptions'
-import type {ModuleOptions as NuxtColorModeConfigOptions} from '@nuxtjs/color-mode'
-import {parseActiveImports} from './utils/parseActiveImports'
-import {normalizeConfigurationValue} from './utils/normalizeConfigurationValue'
+import { defineNuxtModule, createResolver, addImports, addPlugin, hasNuxtModule } from '@nuxt/kit'
+import { composableNames, composablesWithExternalPath } from 'bootstrap-vue-next'
+import { useComponents } from './composables/useComponents'
+import type { ModuleDependencies } from '@nuxt/schema'
+import type { ModuleOptions } from './types/ModuleOptions'
+import type { ModuleOptions as NuxtColorModeConfigOptions } from '@nuxtjs/color-mode'
+import { parseActiveImports } from './utils/parseActiveImports'
+import { normalizeConfigurationValue } from './utils/normalizeConfigurationValue'
 
 const nuxtColorModeDefaults = {
   dataValue: 'bs-theme',
@@ -40,7 +40,7 @@ export default defineNuxtModule<ModuleOptions>({
     }
   },
   setup(options, nuxt) {
-    const {resolve} = createResolver(import.meta.url)
+    const { resolve } = createResolver(import.meta.url)
 
     nuxt.options.build.transpile.push(resolve('./runtime'))
     nuxt.hook('components:extend', (components) => {

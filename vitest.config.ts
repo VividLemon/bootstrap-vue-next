@@ -1,4 +1,4 @@
-import {defineConfig} from 'vite-plus'
+import { defineConfig } from 'vite-plus'
 
 export default defineConfig({
   test: {
@@ -6,7 +6,7 @@ export default defineConfig({
       'packages/*',
       // packages/mcp uses node:test through its own `test:unit:ci` script, not Vitest
       '!packages/mcp',
-      'apps/*'
-    ]
-  }
+      'apps/*',
+    ],
+  },
 })

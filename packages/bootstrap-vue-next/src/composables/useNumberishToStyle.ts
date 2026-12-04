@@ -1,6 +1,6 @@
-import {computed, type MaybeRefOrGetter, toValue} from 'vue'
-import type {Numberish} from '../types/CommonTypes'
-import {RX_NUMBER} from '../utils/constants'
+import { computed, type MaybeRefOrGetter, toValue } from 'vue'
+import type { Numberish } from '../types/CommonTypes'
+import { RX_NUMBER } from '../utils/constants'
 
 export const useNumberishToStyle = (
   el: MaybeRefOrGetter<Numberish | undefined>,
@@ -9,7 +9,7 @@ export const useNumberishToStyle = (
    *
    * @default 'px'
    */
-  unit: MaybeRefOrGetter<string> = 'px'
+  unit: MaybeRefOrGetter<string> = 'px',
 ) => {
   const style = computed(() => {
     const value = toValue(el)
@@ -20,5 +20,5 @@ export const useNumberishToStyle = (
       : (value as string | undefined)
   })
 
-  return {style}
+  return { style }
 }

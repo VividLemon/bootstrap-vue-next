@@ -2,7 +2,7 @@
   <div
     ref="wrapper"
     class="submenu"
-    :class="{show: isOpen}"
+    :class="{ show: isOpen }"
     @mousemove="trackPointer"
     @mouseleave="onLeave"
   >
@@ -12,7 +12,7 @@
       ref="trigger"
       type="button"
       class="menu-item"
-      :class="{disabled: props.disabled}"
+      :class="{ disabled: props.disabled }"
       :disabled="props.disabled"
       :role="menuData?.ariaMenu.value ? 'menuitem' : undefined"
       aria-haspopup="true"
@@ -30,7 +30,7 @@
       :role="menuData?.ariaMenu.value ? 'menu' : undefined"
       v-bind="props.menuAttrs"
       class="menu"
-      :class="{show: isOpen}"
+      :class="{ show: isOpen }"
       :style="menuStyles"
       :data-bs-placement="lastPlacement"
       @mouseenter="cancelHoverTimer"
@@ -61,14 +61,14 @@ import {
   useTemplateRef,
   watch,
 } from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import {useTextDirection} from '@vueuse/core'
-import {focusMenuItem, getMenuItems, isTextInput} from '../../composables/useMenuKeyboard'
-import {useMenuLevel} from '../../composables/useMenuLevel'
-import {resolveTriggerDelay, resolveTriggers} from '../../utils/triggers'
-import {menuInjectionKey, menuLevelInjectionKey, type MenuLevelSubmenu} from '../../utils/keys'
-import type {BSubmenuProps, BSubmenuSlots} from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import { useTextDirection } from '@vueuse/core'
+import { focusMenuItem, getMenuItems, isTextInput } from '../../composables/useMenuKeyboard'
+import { useMenuLevel } from '../../composables/useMenuLevel'
+import { resolveTriggerDelay, resolveTriggers } from '../../utils/triggers'
+import { menuInjectionKey, menuLevelInjectionKey, type MenuLevelSubmenu } from '../../utils/keys'
+import type { BSubmenuProps, BSubmenuSlots } from '../../types'
 
 // Fallthrough attrs go to the trigger, as on `BMenu`'s toggle
 defineOptions({
@@ -91,7 +91,7 @@ const menuId = computed(() => `${computedId.value}-menu`)
 
 const menuData = inject(menuInjectionKey, null)
 const parentLevel = inject(menuLevelInjectionKey, null)
-const {closeAll: closeNested, closeUnrelated} = useMenuLevel()
+const { closeAll: closeNested, closeUnrelated } = useMenuLevel()
 
 const wrapperElement = useTemplateRef<HTMLElement>('wrapper')
 const triggerElement = useTemplateRef<HTMLElement>('trigger')
@@ -99,20 +99,20 @@ const menuElement = useTemplateRef<HTMLElement>('menu')
 
 const isOpen = shallowRef(false)
 // The page's direction (`<html dir>`, as v6's `isRTL()`), kept current while mounted
-const textDirection = useTextDirection({observe: true})
+const textDirection = useTextDirection({ observe: true })
 const rtl = computed(() => textDirection.value === 'rtl')
 
 // Positioning (a port of v6 `_createSubmenuFloating`): `end-start` against the `.submenu`
 // wrapper, falling back to the other side and to the bottom-aligned placements
 const placement = computed<Placement>(() => (rtl.value ? 'left-start' : 'right-start'))
 const middleware = computed<Middleware[]>(() => [
-  offset({mainAxis: 0, crossAxis: -4}),
+  offset({ mainAxis: 0, crossAxis: -4 }),
   flip({
     fallbackPlacements: rtl.value
       ? ['right-start', 'left-end', 'right-end']
       : ['left-start', 'right-end', 'left-end'],
   }),
-  shift({padding: 8}),
+  shift({ padding: 8 }),
 ])
 const {
   floatingStyles,
@@ -127,7 +127,7 @@ const {
     transform: false,
     open: isOpen,
     whileElementsMounted: autoUpdate,
-  }
+  },
 )
 
 // v6 keeps the last position while the submenu fades out, so it does not snap back over the
@@ -136,11 +136,11 @@ const lastStyles = shallowRef<CSSProperties>()
 const lastPlacement = shallowRef<Placement>()
 watch([isPositioned, floatingStyles, floatingPlacement], ([positioned, styles, final]) => {
   if (!positioned) return
-  lastStyles.value = {...styles, margin: '0'}
+  lastStyles.value = { ...styles, margin: '0' }
   lastPlacement.value = final
 })
 const menuStyles = computed<CSSProperties | undefined>(() =>
-  isOpen.value && !isPositioned.value ? {...lastStyles.value, opacity: '0'} : lastStyles.value
+  isOpen.value && !isPositioned.value ? { ...lastStyles.value, opacity: '0' } : lastStyles.value,
 )
 
 // The pending hover open (show delay) or close (hide delay)
@@ -178,7 +178,7 @@ watch(
   () => props.disabled,
   (disabled) => {
     if (disabled) close()
-  }
+  },
 )
 
 // This submenu's own `triggers` / `delay` win over the menu's `submenuTriggers` / `submenuDelay`
@@ -187,24 +187,24 @@ const triggers = computed(() =>
   resolveTriggers(
     props.triggers !== undefined
       ? props.triggers
-      : (menuData?.submenuTriggers.value ?? ['click', 'hover'])
-  )
+      : (menuData?.submenuTriggers.value ?? ['click', 'hover']),
+  ),
 )
-const delay = computed(() => props.delay ?? menuData?.submenuDelay.value ?? {show: 0, hide: 100})
+const delay = computed(() => props.delay ?? menuData?.submenuDelay.value ?? { show: 0, hide: 100 })
 const hoverOpens = computed(() => triggers.value.hover)
 const clickOpens = computed(() => triggers.value.click)
 
 // Hover intent: the last pointer position inside the submenu, for the safe triangle
-let lastPointer: {x: number; y: number} | undefined
+let lastPointer: { x: number; y: number } | undefined
 const trackPointer = (event: MouseEvent) => {
   if (!hoverOpens.value) return
-  lastPointer = {x: event.clientX, y: event.clientY}
+  lastPointer = { x: event.clientX, y: event.clientY }
 }
 
 const triangleSign = (
-  p1: {x: number; y: number},
-  p2: {x: number; y: number},
-  p3: {x: number; y: number}
+  p1: { x: number; y: number },
+  p2: { x: number; y: number },
+  p3: { x: number; y: number },
 ) => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y)
 
 // v6 `_isMovingTowardSubmenu`: the pointer is inside the triangle between its last position and
@@ -214,9 +214,9 @@ const isMovingTowardMenu = (event: MouseEvent) => {
   if (!lastPointer || !menu) return false
   const rect = menu.getBoundingClientRect()
   const x = rtl.value ? rect.right : rect.left
-  const point = {x: event.clientX, y: event.clientY}
-  const top = {x, y: rect.top}
-  const bottom = {x, y: rect.bottom}
+  const point = { x: event.clientX, y: event.clientY }
+  const top = { x, y: rect.top }
+  const bottom = { x, y: rect.bottom }
   const d1 = triangleSign(point, lastPointer, top)
   const d2 = triangleSign(point, top, bottom)
   const d3 = triangleSign(point, bottom, lastPointer)

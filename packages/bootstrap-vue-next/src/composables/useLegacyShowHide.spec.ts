@@ -1,8 +1,8 @@
-import {mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
-import {defineComponent, ref, type EmitFn} from 'vue'
-import {BvTriggerableEvent} from '../utils'
-import {useLegacyShowHide} from './useLegacyShowHide'
+import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { defineComponent, ref, type EmitFn } from 'vue'
+import { BvTriggerableEvent } from '../utils'
+import { useLegacyShowHide } from './useLegacyShowHide'
 
 describe('useLegacyShowHide', () => {
   afterEach(() => {
@@ -19,13 +19,13 @@ describe('useLegacyShowHide', () => {
           state = useLegacyShowHide({
             modelValue: ref<boolean | number>(true),
             element: ref(null),
-            props: {noCloseOnBackdrop: true},
+            props: { noCloseOnBackdrop: true },
             emit: emit as EmitFn,
             id: ref('test'),
           })
           return () => null
         },
-      })
+      }),
     )
 
     const first = state.hide('ok')
@@ -60,13 +60,13 @@ describe('useLegacyShowHide', () => {
           state = useLegacyShowHide({
             modelValue: ref<boolean | number>(true),
             element: ref(null),
-            props: {noCloseOnBackdrop: true},
+            props: { noCloseOnBackdrop: true },
             emit: emit as EmitFn,
             id: ref('test'),
           })
           return () => null
         },
-      })
+      }),
     )
 
     expect(await state.hide('backdrop')).toBe('hide-prevented')
@@ -96,7 +96,7 @@ describe('useLegacyShowHide', () => {
           })
           return () => null
         },
-      })
+      }),
     )
 
     state.hide('ok')
@@ -109,7 +109,7 @@ describe('useLegacyShowHide', () => {
   const mountShowHide = (
     emit: (name: string, event: BvTriggerableEvent) => void,
     props: Record<string, unknown> = {},
-    modelValue = false
+    modelValue = false,
   ) => {
     let state!: ReturnType<typeof useLegacyShowHide>
     const wrapper = mount(
@@ -124,9 +124,9 @@ describe('useLegacyShowHide', () => {
           })
           return () => null
         },
-      })
+      }),
     )
-    return {state, wrapper}
+    return { state, wrapper }
   }
   const count = (emit: ReturnType<typeof vi.fn>, name: string) =>
     emit.mock.calls.filter(([n]) => n === name).length
@@ -134,7 +134,7 @@ describe('useLegacyShowHide', () => {
   it('does not reveal the component when hide() lands before the pending show frame', async () => {
     vi.useFakeTimers()
     const emit = vi.fn<(name: string, event: BvTriggerableEvent) => void>()
-    const {state, wrapper} = mountShowHide(emit)
+    const { state, wrapper } = mountShowHide(emit)
 
     // show() defers revealing to requestAnimationFrame; hide() lands before that frame
     const shown = state.show()
@@ -161,7 +161,7 @@ describe('useLegacyShowHide', () => {
   it('does not settle a show(true) promise when a hide is prevented', async () => {
     vi.useFakeTimers()
     const emit = vi.fn<(name: string, event: BvTriggerableEvent) => void>()
-    const {state, wrapper} = mountShowHide(emit, {noCloseOnBackdrop: true})
+    const { state, wrapper } = mountShowHide(emit, { noCloseOnBackdrop: true })
 
     const shown = state.show(true)
     await vi.runAllTimersAsync()
@@ -194,7 +194,7 @@ describe('useLegacyShowHide', () => {
         events.push(event)
         if (name === 'ok') event.preventDefault()
       })
-      const {state, wrapper} = mountShowHide(emit, {noCloseOnBackdrop: true}, true)
+      const { state, wrapper } = mountShowHide(emit, { noCloseOnBackdrop: true }, true)
 
       state.hide('ok')
       const ok = events.find((e) => e.eventType === 'ok') as BvTriggerableEvent
@@ -215,7 +215,7 @@ describe('useLegacyShowHide', () => {
       const emit = vi.fn<(name: string, event: BvTriggerableEvent) => void>((_, event) => {
         events.push(event)
       })
-      const {state, wrapper} = mountShowHide(emit, {}, true)
+      const { state, wrapper } = mountShowHide(emit, {}, true)
 
       state.hide('ok')
       expect(events.find((e) => e.eventType === 'hide')?.signal?.aborted).toBe(true)
@@ -228,10 +228,10 @@ describe('useLegacyShowHide', () => {
         events.push(event)
         if (name === 'ok') event.preventDefault()
       })
-      const {state, wrapper} = mountShowHide(emit, {}, true)
+      const { state, wrapper } = mountShowHide(emit, {}, true)
 
       state.hide('ok')
-      const {signal} = events.find((e) => e.eventType === 'ok') as BvTriggerableEvent
+      const { signal } = events.find((e) => e.eventType === 'ok') as BvTriggerableEvent
       expect(signal?.aborted).toBe(false)
       wrapper.unmount()
       expect(signal?.aborted).toBe(true)
@@ -245,7 +245,7 @@ describe('useLegacyShowHide', () => {
   it('finishes a hide that lands during a delayed show without leaving a backdrop', async () => {
     vi.useFakeTimers()
     const emit = vi.fn<(name: string, event: BvTriggerableEvent) => void>()
-    const {state, wrapper} = mountShowHide(emit, {delay: {show: 500, hide: 0}})
+    const { state, wrapper } = mountShowHide(emit, { delay: { show: 500, hide: 0 } })
 
     state.show()
     await vi.advanceTimersByTimeAsync(100) // frame has run, delay still pending
@@ -279,7 +279,7 @@ describe('useLegacyShowHide', () => {
   it('lets a running leave finish a hide that cancels a show started during it', async () => {
     vi.useFakeTimers()
     const emit = vi.fn<(name: string, event: BvTriggerableEvent) => void>()
-    const {state, wrapper} = mountShowHide(emit, {}, true)
+    const { state, wrapper } = mountShowHide(emit, {}, true)
 
     state.hide('ok')
     await vi.advanceTimersByTimeAsync(1) // hide timer ran: the leave transition is running

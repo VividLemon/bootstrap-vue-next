@@ -19,14 +19,14 @@
 </template>
 
 <script setup lang="ts">
-import {computed, provide, toRef, useTemplateRef} from 'vue'
-import {resolvePartColor} from '../../composables/useThemeClasses'
-import {radioGroupKey} from '../../utils/keys'
+import { computed, provide, toRef, useTemplateRef } from 'vue'
+import { resolvePartColor } from '../../composables/useThemeClasses'
+import { radioGroupKey } from '../../utils/keys'
 import BFormRadio from './BFormRadio.vue'
-import {useFormCheckGroupAttr, useFormCheckGroupClasses} from '../../composables/useFormCheck'
-import {useFocus} from '@vueuse/core'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
+import { useFormCheckGroupAttr, useFormCheckGroupClasses } from '../../composables/useFormCheck'
+import { useFocus } from '@vueuse/core'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
 import type {
   BFormRadioGroupExposes,
   BFormRadioGroupBaseProps,
@@ -68,7 +68,7 @@ const computedName = useId(() => props.name, 'radio')
 
 const element = useTemplateRef('element')
 
-const {focused} = useFocus(element, {
+const { focused } = useFocus(element, {
   initialValue: props.autofocus,
 })
 
@@ -88,13 +88,13 @@ const normalizedOptions = computed(() =>
       value: option,
       disabled: props.disabled,
     }
-  })
+  }),
 )
 
 provide(radioGroupKey, {
   modelValue: modelValue as import('vue').Ref<import('../../types/RadioTypes').RadioValue>,
   buttonVariant: toRef(() => props.buttonVariant),
-  buttonColor: computed(() => resolvePartColor(props.buttonColor, {theme: 'secondary'})),
+  buttonColor: computed(() => resolvePartColor(props.buttonColor, { theme: 'secondary' })),
   form: toRef(() => props.form),
   name: computedName,
   buttons: toRef(() => props.buttons),
@@ -113,8 +113,8 @@ const classesObject = computed(() => ({
   stacked: props.stacked,
   size: props.size,
 }))
-const {attrs: computedAttrs} = useFormCheckGroupAttr(classesObject)
-const {classes: computedClasses} = useFormCheckGroupClasses(classesObject)
+const { attrs: computedAttrs } = useFormCheckGroupAttr(classesObject)
+const { classes: computedClasses } = useFormCheckGroupClasses(classesObject)
 
 defineExpose({
   blur: () => {

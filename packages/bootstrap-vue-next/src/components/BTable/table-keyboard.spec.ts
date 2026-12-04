@@ -1,7 +1,7 @@
-import {mount} from '@vue/test-utils'
-import {describe, expect, it} from 'vite-plus/test'
+import { mount } from '@vue/test-utils'
+import { describe, expect, it } from 'vite-plus/test'
 import BTable from './BTable.vue'
-import {nextTick} from 'vue'
+import { nextTick } from 'vue'
 
 interface TestPerson {
   id: number
@@ -10,14 +10,14 @@ interface TestPerson {
 }
 
 const testItems: TestPerson[] = [
-  {id: 1, name: 'John Doe', age: 30},
-  {id: 2, name: 'Jane Smith', age: 25},
-  {id: 3, name: 'Bob Johnson', age: 35},
+  { id: 1, name: 'John Doe', age: 30 },
+  { id: 2, name: 'Jane Smith', age: 25 },
+  { id: 3, name: 'Bob Johnson', age: 35 },
 ]
 
 const testFields = [
-  {key: 'name', label: 'Name', sort: true},
-  {key: 'age', label: 'Age', sort: true},
+  { key: 'name', label: 'Name', sort: true },
+  { key: 'age', label: 'Age', sort: true },
 ]
 
 describe('BTable keyboard navigation', () => {
@@ -38,8 +38,8 @@ describe('BTable keyboard navigation', () => {
 
     it('should not add tabindex to non-sortable headers', () => {
       const nonSortableFields = [
-        {key: 'name', label: 'Name'},
-        {key: 'age', label: 'Age'},
+        { key: 'name', label: 'Name' },
+        { key: 'age', label: 'Age' },
       ]
 
       const wrapper = mount(BTable, {
@@ -65,7 +65,7 @@ describe('BTable keyboard navigation', () => {
       const nameHeader = wrapper.find('th[tabindex="0"]')
 
       // Simulate Enter key press
-      await nameHeader.trigger('keydown', {code: 'Enter'})
+      await nameHeader.trigger('keydown', { code: 'Enter' })
 
       // Check that sort was applied (aria-sort should change)
       await nextTick()
@@ -83,7 +83,7 @@ describe('BTable keyboard navigation', () => {
       const nameHeader = wrapper.find('th[tabindex="0"]')
 
       // Simulate NumpadEnter key press
-      await nameHeader.trigger('keydown', {code: 'NumpadEnter'})
+      await nameHeader.trigger('keydown', { code: 'NumpadEnter' })
 
       // Check that sort was applied (aria-sort should change)
       await nextTick()
@@ -101,7 +101,7 @@ describe('BTable keyboard navigation', () => {
       const nameHeader = wrapper.find('th[tabindex="0"]')
 
       // Simulate Space key press
-      await nameHeader.trigger('keydown', {code: 'Space'})
+      await nameHeader.trigger('keydown', { code: 'Space' })
 
       // Check that sort was applied
       await nextTick()
@@ -152,7 +152,7 @@ describe('BTable keyboard navigation', () => {
       const firstRow = wrapper.find('tbody tr[tabindex="0"]')
 
       // Simulate Enter key press
-      await firstRow.trigger('keydown', {code: 'Enter'})
+      await firstRow.trigger('keydown', { code: 'Enter' })
 
       // Check that row-clicked event was emitted
       expect(wrapper.emitted('row-clicked')).toBeTruthy()
@@ -175,7 +175,7 @@ describe('BTable keyboard navigation', () => {
       const firstRow = wrapper.find('tbody tr[tabindex="0"]')
 
       // Simulate NumpadEnter key press
-      await firstRow.trigger('keydown', {code: 'NumpadEnter'})
+      await firstRow.trigger('keydown', { code: 'NumpadEnter' })
 
       // Check that row-clicked event was emitted
       expect(wrapper.emitted('row-clicked')).toBeTruthy()
@@ -198,7 +198,7 @@ describe('BTable keyboard navigation', () => {
       const firstRow = wrapper.find('tbody tr[tabindex="0"]')
 
       // Simulate Space key press
-      await firstRow.trigger('keydown', {code: 'Space'})
+      await firstRow.trigger('keydown', { code: 'Space' })
 
       // Check that row-clicked event was emitted
       expect(wrapper.emitted('row-clicked')).toBeTruthy()
@@ -224,10 +224,10 @@ describe('BTable keyboard navigation', () => {
 
       // Verify that keydown events are being handled
       // (preventDefault would be called, but we can't easily test that in jsdom)
-      await firstRow.trigger('keydown', {code: 'ArrowDown'})
-      await firstRow.trigger('keydown', {code: 'ArrowUp'})
-      await firstRow.trigger('keydown', {code: 'Home'})
-      await firstRow.trigger('keydown', {code: 'End'})
+      await firstRow.trigger('keydown', { code: 'ArrowDown' })
+      await firstRow.trigger('keydown', { code: 'ArrowUp' })
+      await firstRow.trigger('keydown', { code: 'Home' })
+      await firstRow.trigger('keydown', { code: 'End' })
 
       // If no errors are thrown, the handlers are working
       expect(true).toBe(true)
@@ -238,18 +238,18 @@ describe('BTable keyboard navigation', () => {
     it('should work with selection mode', async () => {
       const wrapper = mount(BTable, {
         props: {
-          'items': testItems,
-          'fields': testFields,
-          'selectable': true,
-          'selectedItems': [],
-          'onUpdate:selectedItems': (value) => wrapper.setProps({selectedItems: value}),
+          items: testItems,
+          fields: testFields,
+          selectable: true,
+          selectedItems: [],
+          'onUpdate:selectedItems': (value) => wrapper.setProps({ selectedItems: value }),
         },
       })
 
       const firstRow = wrapper.find('tbody tr[tabindex="0"]')
 
       // Simulate Enter key press to select row
-      await firstRow.trigger('keydown', {code: 'Enter'})
+      await firstRow.trigger('keydown', { code: 'Enter' })
       await nextTick()
 
       // Row should be selected (have the selected class)
@@ -259,18 +259,18 @@ describe('BTable keyboard navigation', () => {
     it('should work with selection mode using NumpadEnter', async () => {
       const wrapper = mount(BTable, {
         props: {
-          'items': testItems,
-          'fields': testFields,
-          'selectable': true,
-          'selectedItems': [],
-          'onUpdate:selectedItems': (value) => wrapper.setProps({selectedItems: value}),
+          items: testItems,
+          fields: testFields,
+          selectable: true,
+          selectedItems: [],
+          'onUpdate:selectedItems': (value) => wrapper.setProps({ selectedItems: value }),
         },
       })
 
       const firstRow = wrapper.find('tbody tr[tabindex="0"]')
 
       // Simulate NumpadEnter key press to select row
-      await firstRow.trigger('keydown', {code: 'NumpadEnter'})
+      await firstRow.trigger('keydown', { code: 'NumpadEnter' })
       await nextTick()
 
       // Row should be selected (have the selected class)
@@ -288,7 +288,7 @@ describe('BTable keyboard navigation', () => {
       const nameHeader = wrapper.find('th[tabindex="0"]')
 
       // Sort using keyboard
-      await nameHeader.trigger('keydown', {code: 'Enter'})
+      await nameHeader.trigger('keydown', { code: 'Enter' })
       await nextTick()
 
       // Check that table data is sorted
@@ -310,7 +310,7 @@ describe('BTable keyboard navigation', () => {
       const nameHeader = wrapper.find('th[tabindex="0"]')
 
       // Sort using keyboard with NumpadEnter
-      await nameHeader.trigger('keydown', {code: 'NumpadEnter'})
+      await nameHeader.trigger('keydown', { code: 'NumpadEnter' })
       await nextTick()
 
       // Check that table data is sorted

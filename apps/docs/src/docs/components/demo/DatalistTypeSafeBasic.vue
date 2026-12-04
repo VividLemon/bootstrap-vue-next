@@ -11,9 +11,7 @@
       :options="users"
       :fields="{ value: 'id', text: 'name', disabled: 'inactive' }"
     />
-    <div class="mt-3">
-      Selected user ID: <strong>{{ selectedUserId }}</strong>
-    </div>
+    <div class="mt-3">Selected user ID: <strong>{{ selectedUserId }}</strong></div>
   </div>
 </template>
 

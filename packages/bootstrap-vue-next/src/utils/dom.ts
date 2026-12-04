@@ -5,7 +5,7 @@ export const getSafeWindow = () => (typeof window !== 'undefined' ? window : nul
 export const getActiveElement = (excludes: readonly HTMLElement[] = []): Element | null => {
   const doc = getSafeDocument()
   if (doc === null) return null
-  const {activeElement} = doc
+  const { activeElement } = doc
   return activeElement && !excludes?.some((el) => el === activeElement) ? activeElement : null
 }
 
@@ -41,7 +41,7 @@ export const getTransitionDelay = (element: Readonly<HTMLElement>) => {
 
 export const sortSlotElementsByPosition = (
   a: Readonly<Node> | null,
-  b: Readonly<Node> | null
+  b: Readonly<Node> | null,
 ): number => {
   if (typeof Node === 'undefined' || !Node || !a || !b) return 0
   const position = a.compareDocumentPosition(b)

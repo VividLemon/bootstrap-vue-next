@@ -1,5 +1,5 @@
-import {startCase} from '../../src/utils/stringUtils'
-import {describe, expect, it} from 'vite-plus/test'
+import { startCase } from '../../src/utils/stringUtils'
+import { describe, expect, it } from 'vite-plus/test'
 
 describe('startCase', () => {
   it('replaces first letter', () => {

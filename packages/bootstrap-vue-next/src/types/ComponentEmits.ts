@@ -1,21 +1,21 @@
-import {BvCarouselEvent, BvEvent, BvTriggerableEvent} from '../utils'
+import { BvCarouselEvent, BvEvent, BvTriggerableEvent } from '../utils'
 import type {
   BTableProviderContext,
   BTableSortBy,
   TableHeadClickedEventObject,
   TableRowEvent,
 } from './TableTypes'
-import type {AcceptableValue, DateValue, TimeValue} from 'reka-ui'
-import type {PasswordStrengthChange} from './PasswordStrength'
+import type { AcceptableValue, DateValue, TimeValue } from 'reka-ui'
+import type { PasswordStrengthChange } from './PasswordStrength'
 
 export interface showHideEmits {
-  'hide': [value: BvTriggerableEvent]
+  hide: [value: BvTriggerableEvent]
   'hide-prevented': [value: BvTriggerableEvent]
-  'hidden': [value: BvTriggerableEvent]
-  'show': [value: BvTriggerableEvent]
+  hidden: [value: BvTriggerableEvent]
+  show: [value: BvTriggerableEvent]
   'show-prevented': [value: BvTriggerableEvent]
-  'shown': [value: BvTriggerableEvent]
-  'toggle': [value: BvTriggerableEvent]
+  shown: [value: BvTriggerableEvent]
+  toggle: [value: BvTriggerableEvent]
   'toggle-prevented': [value: BvTriggerableEvent]
 }
 
@@ -44,24 +44,24 @@ export interface BOffcanvasEmits extends showHideEmits {
 }
 
 export interface BPopoverEmits extends showHideEmits {
-  'click': [value: BvTriggerableEvent]
-  'pointerleave': [value: BvTriggerableEvent]
-  'blur': [value: BvTriggerableEvent]
+  click: [value: BvTriggerableEvent]
+  pointerleave: [value: BvTriggerableEvent]
+  blur: [value: BvTriggerableEvent]
   'click-outside': [value: BvTriggerableEvent]
   'close-on-hide': [value: BvTriggerableEvent]
 }
 
 export interface BToastEmits extends showHideEmits {
-  'close': [value: BvTriggerableEvent]
+  close: [value: BvTriggerableEvent]
   'close-countdown': [value: number]
 }
 
 export interface BTableEmits<Item> extends BTableLiteEmits<Item> {
-  'filtered': [value: readonly Item[]]
+  filtered: [value: readonly Item[]]
   'row-selected': [value: unknown]
   'row-unselected': [value: unknown]
-  'sorted': [value: BTableSortBy]
-  'change': [value: readonly Item[]]
+  sorted: [value: BTableSortBy]
+  change: [value: readonly Item[]]
   'context-changed': [context: Omit<BTableProviderContext, 'signal'>]
 }
 
@@ -104,8 +104,8 @@ export type BCloseButtonEmits = {
 }
 
 export type BCarouselEmits = {
-  'slide': [value: BvCarouselEvent]
-  'slid': [value: BvCarouselEvent]
+  slide: [value: BvCarouselEvent]
+  slid: [value: BvCarouselEvent]
   'prev-click': [value: MouseEvent]
   'next-click': [value: MouseEvent]
 }

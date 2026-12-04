@@ -1,11 +1,11 @@
-import {mount} from '@vue/test-utils'
-import {describe, expect, it, vi} from 'vite-plus/test'
-import {defineComponent, h, inject, nextTick, ref} from 'vue'
+import { mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { defineComponent, h, inject, nextTick, ref } from 'vue'
 import BApp from '../components/BApp/BApp.vue'
 import BDialog from '../components/BDialog/BDialog.vue'
-import type {BvTriggerableEvent} from '../utils'
-import {dialogStackKey} from '../utils/keys'
-import {useComponentToggle} from './useComponentToggle'
+import type { BvTriggerableEvent } from '../utils'
+import { dialogStackKey } from '../utils/keys'
+import { useComponentToggle } from './useComponentToggle'
 
 const flush = async (frames = 3) => {
   for (let i = 0; i < frames; i++) {
@@ -28,22 +28,22 @@ const mountWithStack = async (dialogProps: Record<string, unknown>) => {
   const wrapper = mount(BApp, {
     attachTo: document.body,
     slots: {
-      default: () => [h(BDialog, {noTransition: true, ...dialogProps}, () => 'Body'), h(Probe)],
+      default: () => [h(BDialog, { noTransition: true, ...dialogProps }, () => 'Body'), h(Probe)],
     },
   })
   await flush()
-  return {wrapper, count: () => count()}
+  return { wrapper, count: () => count() }
 }
 
 describe('useDialogStack', () => {
   it('keeps a dialog shown on mount in the stack', async () => {
-    const {wrapper, count} = await mountWithStack({modelValue: true})
+    const { wrapper, count } = await mountWithStack({ modelValue: true })
     expect(count()).toBe(1)
     wrapper.unmount()
   })
 
   it('leaves out a dialog whose initial show is prevented', async () => {
-    const {wrapper, count} = await mountWithStack({
+    const { wrapper, count } = await mountWithStack({
       modelValue: true,
       onShow: (event: BvTriggerableEvent) => event.preventDefault(),
     })
@@ -53,7 +53,7 @@ describe('useDialogStack', () => {
 
   it('follows the dialog opening and closing', async () => {
     const open = ref(false)
-    const {wrapper, count} = await mountWithStack({
+    const { wrapper, count } = await mountWithStack({
       get modelValue() {
         return open.value
       },
@@ -84,7 +84,7 @@ describe('useDialogStack', () => {
       attachTo: document.body,
       slots: {
         default: () => [
-          show.value ? h(BDialog, {noTransition: true, modelValue: true}, () => 'Body') : null,
+          show.value ? h(BDialog, { noTransition: true, modelValue: true }, () => 'Body') : null,
           h(Probe),
         ],
       },
@@ -103,13 +103,13 @@ describe('useDialogSwap (a useComponentToggle trigger inside an open dialog)', (
   const NextButton = defineComponent({
     setup() {
       const toggle = useComponentToggle('second')
-      return () => h('button', {id: 'next', type: 'button', ...toggle.props.value}, 'Next')
+      return () => h('button', { id: 'next', type: 'button', ...toggle.props.value }, 'Next')
     },
   })
 
   const mountSwap = async (
     firstProps: Record<string, unknown> = {},
-    secondProps: Record<string, unknown> = {}
+    secondProps: Record<string, unknown> = {},
   ) => {
     const first = ref(true)
     const second = ref(false)
@@ -119,9 +119,9 @@ describe('useDialogSwap (a useComponentToggle trigger inside an open dialog)', (
           h(
             BDialog,
             {
-              'id': 'first',
-              'noTransition': true,
-              'modelValue': first.value,
+              id: 'first',
+              noTransition: true,
+              modelValue: first.value,
               'onUpdate:modelValue': (v: boolean) => {
                 first.value = v
               },
@@ -129,34 +129,34 @@ describe('useDialogSwap (a useComponentToggle trigger inside an open dialog)', (
             },
             {
               default: () => h(NextButton),
-            }
+            },
           ),
           h(
             BDialog,
             {
-              'id': 'second',
-              'noTransition': true,
-              'modelValue': second.value,
+              id: 'second',
+              noTransition: true,
+              modelValue: second.value,
               'onUpdate:modelValue': (v: boolean) => {
                 second.value = v
               },
               ...secondProps,
             },
-            () => 'Second'
+            () => 'Second',
           ),
         ]
       },
     })
-    const wrapper = mount(BApp, {attachTo: document.body, slots: {default: () => h(Root)}})
+    const wrapper = mount(BApp, { attachTo: document.body, slots: { default: () => h(Root) } })
     await flush()
-    return {wrapper, first, second}
+    return { wrapper, first, second }
   }
 
   const dialog = (id: string) => document.getElementById(id) as HTMLDialogElement
 
   it('opens the target and hides the dialog the trigger sits in', async () => {
     const onHide = vi.fn<(e: BvTriggerableEvent) => void>()
-    const {wrapper, first, second} = await mountSwap({onHide})
+    const { wrapper, first, second } = await mountSwap({ onHide })
     expect(dialog('first').open).toBe(true)
 
     document.getElementById('next')?.click()
@@ -171,7 +171,7 @@ describe('useDialogSwap (a useComponentToggle trigger inside an open dialog)', (
   })
 
   it('changes neither dialog when the current one prevents its hide', async () => {
-    const {wrapper, first, second} = await mountSwap({
+    const { wrapper, first, second } = await mountSwap({
       onHide: (e: BvTriggerableEvent) => e.preventDefault(),
     })
     document.getElementById('next')?.click()
@@ -186,9 +186,9 @@ describe('useDialogSwap (a useComponentToggle trigger inside an open dialog)', (
 
   it('changes neither dialog when the target prevents its show', async () => {
     const onHide = vi.fn<() => void>()
-    const {wrapper, first, second} = await mountSwap(
-      {onHide},
-      {onShow: (e: BvTriggerableEvent) => e.preventDefault()}
+    const { wrapper, first, second } = await mountSwap(
+      { onHide },
+      { onShow: (e: BvTriggerableEvent) => e.preventDefault() },
     )
     document.getElementById('next')?.click()
     await flush()
@@ -201,7 +201,7 @@ describe('useDialogSwap (a useComponentToggle trigger inside an open dialog)', (
   })
 
   it('marks the new dialog with dialog-swap-in until it is shown', async () => {
-    const {wrapper} = await mountSwap()
+    const { wrapper } = await mountSwap()
     document.getElementById('next')?.click()
     await nextTick()
     expect(dialog('second').classList.contains('dialog-swap-in')).toBe(true)

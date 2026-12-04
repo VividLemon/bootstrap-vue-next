@@ -1,8 +1,8 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BFormSelectOption from './BFormSelectOption.vue'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
-import {ref} from 'vue'
-import {formSelectKey} from '../../utils/keys'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { ref } from 'vue'
+import { formSelectKey } from '../../utils/keys'
 
 describe('form-select-option', () => {
   enableAutoUnmount(afterEach)
@@ -82,14 +82,14 @@ describe('form-select-option', () => {
 
   it('disabled is reactive', async () => {
     const wrapper = mount(BFormSelectOption, {
-      props: {value: 'foo', disabled: false},
+      props: { value: 'foo', disabled: false },
     })
     expect(wrapper.attributes('disabled')).toBeUndefined()
 
-    await wrapper.setProps({disabled: true})
+    await wrapper.setProps({ disabled: true })
     expect(wrapper.attributes('disabled')).toBeDefined()
 
-    await wrapper.setProps({disabled: false})
+    await wrapper.setProps({ disabled: false })
     expect(wrapper.attributes('disabled')).toBeUndefined()
   })
 
@@ -111,7 +111,7 @@ describe('form-select-option', () => {
     const wrapper = mount(BFormSelectOption, {
       props: {
         value: 'foo',
-        class: {'class-a': true, 'class-b': false},
+        class: { 'class-a': true, 'class-b': false },
       },
     })
 
@@ -127,7 +127,7 @@ describe('form-select-option', () => {
       props: {
         value: 'foo',
       },
-      attrs: {'data-test': 'test-value', 'data-id': '123'},
+      attrs: { 'data-test': 'test-value', 'data-id': '123' },
     })
 
     expect(wrapper.element.tagName).toBe('OPTION')
@@ -141,7 +141,7 @@ describe('form-select-option', () => {
         value: 'foo',
         class: 'custom-class',
       },
-      attrs: {'data-test': 'test-value'},
+      attrs: { 'data-test': 'test-value' },
     })
 
     expect(wrapper.element.tagName).toBe('OPTION')
@@ -153,21 +153,21 @@ describe('form-select-option', () => {
 
   it('handles number value', () => {
     const wrapper = mount(BFormSelectOption, {
-      props: {value: 42},
+      props: { value: 42 },
     })
     expect(wrapper.attributes('value')).toBe('42')
   })
 
   it('handles boolean value true', () => {
     const wrapper = mount(BFormSelectOption, {
-      props: {value: true},
+      props: { value: true },
     })
     expect(wrapper.attributes('value')).toBe('true')
   })
 
   it('handles boolean value false', () => {
     const wrapper = mount(BFormSelectOption, {
-      props: {value: false},
+      props: { value: false },
     })
     expect(wrapper.attributes('value')).toBe('false')
   })
@@ -183,10 +183,10 @@ describe('form-select-option', () => {
   it('has selected attribute when formSelectKey modelValue matches value', () => {
     const modelValue = ref('foo')
     const wrapper = mount(BFormSelectOption, {
-      props: {value: 'foo'},
+      props: { value: 'foo' },
       global: {
         provide: {
-          [formSelectKey as unknown as symbol]: {modelValue},
+          [formSelectKey as unknown as symbol]: { modelValue },
         },
       },
     })
@@ -196,10 +196,10 @@ describe('form-select-option', () => {
   it('does not have selected attribute when formSelectKey modelValue does not match', () => {
     const modelValue = ref('bar')
     const wrapper = mount(BFormSelectOption, {
-      props: {value: 'foo'},
+      props: { value: 'foo' },
       global: {
         provide: {
-          [formSelectKey as unknown as symbol]: {modelValue},
+          [formSelectKey as unknown as symbol]: { modelValue },
         },
       },
     })
@@ -208,7 +208,7 @@ describe('form-select-option', () => {
 
   it('does not have selected attribute when no formSelectKey is provided', () => {
     const wrapper = mount(BFormSelectOption, {
-      props: {value: 'foo'},
+      props: { value: 'foo' },
     })
     expect(wrapper.attributes('selected')).toBeUndefined()
   })
@@ -216,10 +216,10 @@ describe('form-select-option', () => {
   it('selected state works with numeric values', () => {
     const modelValue = ref(42)
     const wrapper = mount(BFormSelectOption, {
-      props: {value: 42},
+      props: { value: 42 },
       global: {
         provide: {
-          [formSelectKey as unknown as symbol]: {modelValue},
+          [formSelectKey as unknown as symbol]: { modelValue },
         },
       },
     })
@@ -229,10 +229,10 @@ describe('form-select-option', () => {
   it('selected state is false when types differ', () => {
     const modelValue = ref('42')
     const wrapper = mount(BFormSelectOption, {
-      props: {value: 42},
+      props: { value: 42 },
       global: {
         provide: {
-          [formSelectKey as unknown as symbol]: {modelValue},
+          [formSelectKey as unknown as symbol]: { modelValue },
         },
       },
     })

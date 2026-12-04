@@ -1,7 +1,7 @@
 <template>
   <DateRangeFieldRoot
     :id="computedId"
-    v-slot="{segments, isInvalid, modelValue: currentValue}"
+    v-slot="{ segments, isInvalid, modelValue: currentValue }"
     v-model="modelValue"
     v-model:placeholder="placeholderModel"
     :default-value="props.defaultValue"
@@ -23,7 +23,7 @@
     class="b-date-range-field form-control d-inline-flex align-items-center gap-0"
   >
     <slot :model-value="currentValue" :segments="segments" :is-invalid="isInvalid">
-      <template v-for="{part, value} in segments.start" :key="`start-${part}`">
+      <template v-for="{ part, value } in segments.start" :key="`start-${part}`">
         <DateRangeFieldInput
           v-if="part === 'literal'"
           type="start"
@@ -37,7 +37,7 @@
         </DateRangeFieldInput>
       </template>
       <span class="b-date-range-field-separator" aria-hidden="true"> – </span>
-      <template v-for="{part, value} in segments.end" :key="`end-${part}`">
+      <template v-for="{ part, value } in segments.end" :key="`end-${part}`">
         <DateRangeFieldInput
           v-if="part === 'literal'"
           type="end"
@@ -55,11 +55,11 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
-import {DateRangeFieldInput, DateRangeFieldRoot} from 'reka-ui'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import type {BDateRangeFieldProps, BDateRangeFieldSlots} from '../../types'
+import { computed } from 'vue'
+import { DateRangeFieldInput, DateRangeFieldRoot } from 'reka-ui'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import type { BDateRangeFieldProps, BDateRangeFieldSlots } from '../../types'
 
 const _props = withDefaults(
   defineProps<Omit<BDateRangeFieldProps, 'modelValue' | 'placeholder'>>(),
@@ -82,7 +82,7 @@ const _props = withDefaults(
     size: undefined,
     state: null,
     step: undefined,
-  }
+  },
 )
 const props = useDefaults(_props, 'BDateRangeField')
 defineSlots<BDateRangeFieldSlots>()
@@ -96,8 +96,8 @@ const placeholderModel = defineModel<BDateRangeFieldProps['placeholder']>('place
 const computedId = useId(() => props.id, 'date-range-field')
 
 const computedRootClasses = computed(() => ({
-  'disabled': props.disabled,
-  'readonly': props.readonly,
+  disabled: props.disabled,
+  readonly: props.readonly,
   'is-valid': props.state === true,
   'is-invalid': props.state === false,
   [`form-control-${props.size}`]: props.size !== undefined,

@@ -12,7 +12,7 @@
  *   instead of `offsetTop`, so sections inside positioned wrappers land correctly.
  * - The parent chain only looks at ancestors inside the target.
  */
-import {tryOnMounted, tryOnScopeDispose} from '@vueuse/core'
+import { tryOnMounted, tryOnScopeDispose } from '@vueuse/core'
 import {
   type ComponentPublicInstance,
   type MaybeRefOrGetter,
@@ -25,9 +25,9 @@ import {
   toValue,
   watch,
 } from 'vue'
-import type {ScrollspySection, UseScrollspyOptions} from '../../types/Scrollspy'
-import {getElement} from '../../utils/getElement'
-import {getSafeDocument, getSafeWindow} from '../../utils/dom'
+import type { ScrollspySection, UseScrollspyOptions } from '../../types/Scrollspy'
+import { getElement } from '../../utils/getElement'
+import { getSafeDocument, getSafeWindow } from '../../utils/dom'
 
 const SELECTOR_TARGET_LINKS = '[href]'
 const SELECTOR_NAV_LIST_GROUP = '.nav, .list-group'
@@ -77,7 +77,7 @@ export interface UseScrollspyReturn {
    * Then replaces the URL hash (no history entry) and focuses the section.
    * `smooth` defaults to the `smoothScroll` option; reduced motion always scrolls instantly
    */
-  scrollTo: (idOrEvent: string | Event, opts?: {smooth?: boolean}) => void
+  scrollTo: (idOrEvent: string | Event, opts?: { smooth?: boolean }) => void
   /**
    * Re-scans the target's links and rebuilds the observers
    */
@@ -111,7 +111,7 @@ const getLinkId = (link: Element): string => {
 
 const isDisabled = (element: Element): boolean => {
   if (element.classList.contains('disabled')) return true
-  const disableable = element as HTMLElement & {disabled?: boolean}
+  const disableable = element as HTMLElement & { disabled?: boolean }
   if (typeof disableable.disabled !== 'undefined') return disableable.disabled
   return element.hasAttribute('disabled') && element.getAttribute('disabled') !== 'false'
 }
@@ -135,7 +135,7 @@ const isVisible = (element: HTMLElement): boolean => {
 export const useScrollspy = (
   content: MaybeRefOrGetter<ElementSource>,
   target: MaybeRefOrGetter<ElementSource> = null,
-  options: MaybeRefOrGetter<UseScrollspyOptions> = {}
+  options: MaybeRefOrGetter<UseScrollspyOptions> = {},
 ): UseScrollspyReturn => {
   const current = ref<string | null>(null)
   const activeIds = shallowRef<readonly string[]>([])
@@ -170,7 +170,7 @@ export const useScrollspy = (
   // Every sentinel this instance created, so their insertion and removal never trigger a refresh
   const sentinels = new WeakSet<Node>()
   let sentinelObserver: IntersectionObserver | null = null
-  let pendingNavigation: {hash: string; section: HTMLElement} | null = null
+  let pendingNavigation: { hash: string; section: HTMLElement } | null = null
   let settleTimeout: ReturnType<typeof setTimeout> | undefined
   let settleTarget: HTMLElement | Document | null = null
   let resizeTimeout: ReturnType<typeof setTimeout> | undefined
@@ -267,15 +267,15 @@ export const useScrollspy = (
 
   // --- Detection ----------------------------------------------------------
 
-  const parseTopMargin = (): {value: number; unit: '%' | 'px'} => {
+  const parseTopMargin = (): { value: number; unit: '%' | 'px' } => {
     const value = String(config.topMargin)
-    return {value: Number.parseFloat(value) || 0, unit: value.endsWith('%') ? '%' : 'px'}
+    return { value: Number.parseFloat(value) || 0, unit: value.endsWith('%') ? '%' : 'px' }
   }
 
   // Collapse the observer root to a strip from the top down to the activation line, so a section
   // is "intersecting" exactly while it crosses that line
   const getDerivedRootMargin = (): string => {
-    const {value, unit} = parseTopMargin()
+    const { value, unit } = parseTopMargin()
     let percent = value
     if (unit === 'px') {
       const win = getSafeWindow()
@@ -353,7 +353,10 @@ export const useScrollspy = (
     contentEl.append(el)
     sentinel = el
 
-    sentinelObserver = new win.IntersectionObserver(onSentinel, {root: rootElement, threshold: [0]})
+    sentinelObserver = new win.IntersectionObserver(onSentinel, {
+      root: rootElement,
+      threshold: [0],
+    })
     sentinelObserver.observe(el)
   }
 
@@ -391,7 +394,7 @@ export const useScrollspy = (
     const win = getSafeWindow()
     if (win?.history?.replaceState) win.history.replaceState(win.history.state, '', hash)
     if (!section.hasAttribute('tabindex')) section.setAttribute('tabindex', '-1')
-    section.focus({preventScroll: true})
+    section.focus({ preventScroll: true })
   }
 
   const onSettleScroll = () => {
@@ -412,7 +415,7 @@ export const useScrollspy = (
   function onSettle() {
     disarmSettle()
     if (!pendingNavigation) return
-    const {hash, section} = pendingNavigation
+    const { hash, section } = pendingNavigation
     settleNavigation(hash, section)
   }
 
@@ -438,15 +441,15 @@ export const useScrollspy = (
 
     // Already in place, instant, or reduced motion: no `scrollend` to wait for, settle at once
     if (!smooth || reduceMotion || Math.abs(currentTop - top) <= 2) {
-      scroller.scrollTo({top, behavior: 'auto'})
+      scroller.scrollTo({ top, behavior: 'auto' })
       settleNavigation(hash, section)
       return
     }
 
     // Defer the hash and focus updates until the scroll settles
-    pendingNavigation = {hash, section}
+    pendingNavigation = { hash, section }
     armSettle()
-    scroller.scrollTo({top, behavior: 'smooth'})
+    scroller.scrollTo({ top, behavior: 'smooth' })
   }
 
   const resolveSection = (id: string): HTMLElement | null => {
@@ -474,7 +477,9 @@ export const useScrollspy = (
 
   const onTargetClick = (event: Event) => {
     const link = (event.target as Element | null)?.closest?.(SELECTOR_TARGET_LINKS) as
-      HTMLElement | null | undefined
+      | HTMLElement
+      | null
+      | undefined
     const section = link ? sectionByLink.get(link) : undefined
     if (!link || !section || !resolvedContent.value) return
     event.preventDefault()
@@ -552,7 +557,7 @@ export const useScrollspy = (
     const win = getSafeWindow()
     if (!config.watchChanges || !win || typeof win.MutationObserver === 'undefined') return
     const observed = [resolvedContent.value, resolvedTarget.value].filter(
-      (el): el is HTMLElement => !!el
+      (el): el is HTMLElement => !!el,
     )
     if (observed.length === 0) return
     mutationObserver = new win.MutationObserver((records) => {
@@ -565,7 +570,7 @@ export const useScrollspy = (
         subtree: true,
         attributes: true,
         attributeFilter: ['href', 'id'],
-      })
+      }),
     )
   }
 
@@ -643,17 +648,17 @@ export const useScrollspy = (
           setUpMutationObserver()
         }
       },
-      {flush: 'post'}
+      { flush: 'post' },
     ),
     watch(
-      () => ({...toValue(options)}),
+      () => ({ ...toValue(options) }),
       () => {
         if (!mounted || disposed) return
         refresh()
         setUpMutationObserver()
       },
-      {flush: 'post', deep: true}
-    )
+      { flush: 'post', deep: true },
+    ),
   )
 
   tryOnScopeDispose(dispose)

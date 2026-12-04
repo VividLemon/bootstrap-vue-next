@@ -1,6 +1,6 @@
 import process from 'node:process'
 
-import {Server} from '#mcp-sdk/server'
+import { Server } from '#mcp-sdk/server'
 import {
   CallToolRequestSchema,
   ListResourcesRequestSchema,
@@ -8,9 +8,13 @@ import {
   ReadResourceRequestSchema,
 } from '#mcp-sdk/types'
 
-import packageJson from '../package.json' with {type: 'json'}
-import {DEFAULT_DOCS_BASE_URL, DOCS_BASE_URL_ENV_VAR, DocsSource} from './docs-source.js'
-import {MigrationKnowledgeBase, type MigrationCategory, type MigrationMatch} from './migration-knowledge-base.js'
+import packageJson from '../package.json' with { type: 'json' }
+import { DEFAULT_DOCS_BASE_URL, DOCS_BASE_URL_ENV_VAR, DocsSource } from './docs-source.js'
+import {
+  MigrationKnowledgeBase,
+  type MigrationCategory,
+  type MigrationMatch,
+} from './migration-knowledge-base.js'
 
 const SERVER_INFO = {
   name: packageJson.name,
@@ -36,7 +40,8 @@ const toolDefinitions = [
       idempotentHint: true,
       readOnlyHint: true,
     },
-    description: 'Fetch the migration knowledge-base overview plus the primary cross-cutting migration overview entry.',
+    description:
+      'Fetch the migration knowledge-base overview plus the primary cross-cutting migration overview entry.',
     inputSchema: {
       properties: {},
       type: 'object',
@@ -48,7 +53,8 @@ const toolDefinitions = [
       idempotentHint: true,
       readOnlyHint: true,
     },
-    description: 'Fetch a migration entry by id or alias such as "bmodal", "v-b-tooltip", or "migration guide".',
+    description:
+      'Fetch a migration entry by id or alias such as "bmodal", "v-b-tooltip", or "migration guide".',
     inputSchema: {
       properties: {
         id: {
@@ -66,7 +72,8 @@ const toolDefinitions = [
       idempotentHint: true,
       readOnlyHint: true,
     },
-    description: 'Search migration entries by component, directive, prop, keyword, or migration term.',
+    description:
+      'Search migration entries by component, directive, prop, keyword, or migration term.',
     inputSchema: {
       properties: {
         category: {
@@ -185,14 +192,24 @@ const getPositiveNumberArgument = (arguments_: ToolArguments, key: string): numb
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined
 }
 
-const getCategoryArgument = (arguments_: ToolArguments, key: string): MigrationCategory | undefined => {
+const getCategoryArgument = (
+  arguments_: ToolArguments,
+  key: string,
+): MigrationCategory | undefined => {
   const value = arguments_?.[key]
-  return value === 'patterns' || value === 'props' || value === 'components' || value === 'directives'
+  return value === 'patterns' ||
+    value === 'props' ||
+    value === 'components' ||
+    value === 'directives'
     ? value
     : undefined
 }
 
-const toTextResult = (text: string, structuredContent?: Record<string, unknown>, isError?: boolean) => ({
+const toTextResult = (
+  text: string,
+  structuredContent?: Record<string, unknown>,
+  isError?: boolean,
+) => ({
   content: [
     {
       text,
@@ -216,7 +233,9 @@ const formatMigrationMatch = (match: MigrationMatch): string => {
   return `- ${match.entry.title} (\`${match.entry.metadata.id}\`, ${match.entry.metadata.category}, ${classification})${relatedSuffix}${matchedTermsSuffix}`
 }
 
-const formatMigrationOverview = async (knowledgeBase: MigrationKnowledgeBase): Promise<string | undefined> => {
+const formatMigrationOverview = async (
+  knowledgeBase: MigrationKnowledgeBase,
+): Promise<string | undefined> => {
   const overview = await knowledgeBase.loadOverview()
   if (overview === undefined) {
     return
@@ -230,7 +249,9 @@ const formatMigrationOverview = async (knowledgeBase: MigrationKnowledgeBase): P
     overview.summary,
     '',
     `Canonical page: ${overview.url}`,
-    primaryEntry ? `Primary cross-cutting entry: ${primaryEntry.title} (\`${primaryEntry.metadata.id}\`)` : undefined,
+    primaryEntry
+      ? `Primary cross-cutting entry: ${primaryEntry.title} (\`${primaryEntry.metadata.id}\`)`
+      : undefined,
     '',
     overview.content,
   ]
@@ -240,8 +261,8 @@ const formatMigrationOverview = async (knowledgeBase: MigrationKnowledgeBase): P
 
 const formatMigrationEntry = async (
   knowledgeBase: MigrationKnowledgeBase,
-  idOrAlias: string
-): Promise<{entryId?: string; text: string}> => {
+  idOrAlias: string,
+): Promise<{ entryId?: string; text: string }> => {
   const entry = await knowledgeBase.getEntry(idOrAlias)
   if (entry === undefined) {
     return {
@@ -321,7 +342,7 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
   })
 
   server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
-    const {uri} = request.params
+    const { uri } = request.params
 
     if (uri === SITE_INDEX_RESOURCE_URI) {
       const siteIndex = await docsSource.loadSiteIndex()
@@ -355,7 +376,9 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
         contents: [
           {
             mimeType: 'text/markdown',
-            text: overviewText ?? 'Unable to load the migration overview from the configured docs base URL.',
+            text:
+              overviewText ??
+              'Unable to load the migration overview from the configured docs base URL.',
             uri,
           },
         ],
@@ -364,7 +387,7 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
 
     if (uri.startsWith(MIGRATION_ENTRY_RESOURCE_URI_PREFIX)) {
       const entryId = uri.slice(MIGRATION_ENTRY_RESOURCE_URI_PREFIX.length)
-      const {text} = await formatMigrationEntry(migrationKnowledgeBase, entryId)
+      const { text } = await formatMigrationEntry(migrationKnowledgeBase, entryId)
 
       return {
         contents: [
@@ -389,7 +412,7 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
   })
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
-    const {arguments: arguments_, name} = request.params
+    const { arguments: arguments_, name } = request.params
 
     switch (name) {
       case 'fetch_migration_overview': {
@@ -402,7 +425,7 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
             {
               docsBaseUrl: migrationKnowledgeBase.docsBaseUrl,
             },
-            true
+            true,
           )
         }
 
@@ -445,7 +468,7 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
         })
 
         if (matches.length === 0) {
-          return toTextResult(`No migration entries matched "${query}".`, {query})
+          return toTextResult(`No migration entries matched "${query}".`, { query })
         }
 
         return toTextResult(
@@ -458,13 +481,13 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
                 fromRelated: false,
                 matchedTerms: [query],
                 score: 0,
-              })
+              }),
             ),
           ].join('\n'),
           {
             matches,
             query,
-          }
+          },
         )
       }
 
@@ -480,19 +503,27 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
         }
 
         return toTextResult(
-          [`Related migration entries for "${id}":`, '', ...relatedEntries.map((entry) =>
-            `- ${entry.title} (\`${entry.metadata.id}\`, ${entry.metadata.category})`
-          )].join('\n'),
+          [
+            `Related migration entries for "${id}":`,
+            '',
+            ...relatedEntries.map(
+              (entry) => `- ${entry.title} (\`${entry.metadata.id}\`, ${entry.metadata.category})`,
+            ),
+          ].join('\n'),
           {
             entries: relatedEntries,
-          }
+          },
         )
       }
 
       case 'identify_migration_entries': {
         const terms = getStringArrayArgument(arguments_, 'terms')
         if (terms === undefined || terms.length === 0) {
-          return toTextResult('The "terms" argument must be a non-empty string array.', undefined, true)
+          return toTextResult(
+            'The "terms" argument must be a non-empty string array.',
+            undefined,
+            true,
+          )
         }
 
         const matches = await migrationKnowledgeBase.identifyEntries(terms, {
@@ -503,19 +534,20 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
             ? `No migration entries matched: ${terms.join(', ')}`
             : ['Identified migration entries:', '', ...matches.map(formatMigrationMatch)].join('\n')
 
-        return toTextResult(
-          identifyText,
-          {
-            matches,
-            terms,
-          }
-        )
+        return toTextResult(identifyText, {
+          matches,
+          terms,
+        })
       }
 
       case 'generate_upgrade_checklist': {
         const terms = getStringArrayArgument(arguments_, 'terms')
         if (terms === undefined || terms.length === 0) {
-          return toTextResult('The "terms" argument must be a non-empty string array.', undefined, true)
+          return toTextResult(
+            'The "terms" argument must be a non-empty string array.',
+            undefined,
+            true,
+          )
         }
 
         const checklist = await migrationKnowledgeBase.generateUpgradeChecklist(terms, {
@@ -536,7 +568,7 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
               ? checklist.safeRewriteCandidates.map(formatMigrationMatch)
               : ['- None identified']),
           ].join('\n'),
-          {checklist}
+          { checklist },
         )
       }
 
@@ -547,4 +579,3 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
 
   return server
 }
-

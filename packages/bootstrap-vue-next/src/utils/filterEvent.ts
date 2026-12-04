@@ -1,4 +1,4 @@
-import {getSafeDocument} from './dom'
+import { getSafeDocument } from './dom'
 
 const TABLE_TAG_NAMES = ['TD', 'TH', 'TR']
 

@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BFormRow from './BFormRow.vue'
 
 describe('form-row', () => {
@@ -12,7 +12,7 @@ describe('form-row', () => {
 
   it('tag is prop tag', () => {
     const wrapper = mount(BFormRow, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     expect(wrapper.element.tagName).toBe('SPAN')
   })
@@ -34,7 +34,7 @@ describe('form-row', () => {
 
   it('renders default slot', () => {
     const wrapper = mount(BFormRow, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toContain('foobar')
   })

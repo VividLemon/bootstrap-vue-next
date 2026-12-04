@@ -109,18 +109,18 @@
 </template>
 
 <script setup lang="ts" generic="Item">
-import {resolvePartColor, toColorClasses} from '../../composables/useThemeClasses'
-import {useToNumber} from '@vueuse/core'
-import {computed, mergeProps, readonly, toRef, watch} from 'vue'
+import { resolvePartColor, toColorClasses } from '../../composables/useThemeClasses'
+import { useToNumber } from '@vueuse/core'
+import { computed, mergeProps, readonly, toRef, watch } from 'vue'
 import BTableLite from './BTableLite.vue'
 import BTd from './BTd.vue'
 import BTr from './BTr.vue'
-import type {BTableEmits, BTableLiteEmits, BTableProps, BTableSlots, CamelCase} from '../../types'
-import {type TableField, type TableFieldRaw, type TableRowType} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
-import {pick} from '../../utils/object'
-import {bTableLiteProps, bTableSimpleProps, getTableFieldHeadLabel} from '../../utils/tableUtils'
-import {useId} from '../../composables/useId'
+import type { BTableEmits, BTableLiteEmits, BTableProps, BTableSlots, CamelCase } from '../../types'
+import { type TableField, type TableFieldRaw, type TableRowType } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { pick } from '../../utils/object'
+import { bTableLiteProps, bTableSimpleProps, getTableFieldHeadLabel } from '../../utils/tableUtils'
+import { useId } from '../../composables/useId'
 import {
   useTableKeyboardNavigationInjector,
   useTableMapper,
@@ -128,8 +128,8 @@ import {
   useTableSelectedItems,
   useTableSort,
 } from '../../composables/useTableHelpers'
-import {useItemExpansion} from '../../composables/useTableLiteHelpers'
-import {isFieldMustSort} from '../../types/TableTypes'
+import { useItemExpansion } from '../../composables/useTableLiteHelpers'
+import { isFieldMustSort } from '../../types/TableTypes'
 
 const _props = withDefaults(
   defineProps<
@@ -196,18 +196,18 @@ const _props = withDefaults(
     small: undefined,
     stickyHeader: undefined,
     // End BTableSimple props
-  }
+  },
 )
 const props = useDefaults(_props, 'BTable')
-const selectionColor = computed(() => resolvePartColor(props.selectionColor, {theme: 'primary'}))
+const selectionColor = computed(() => resolvePartColor(props.selectionColor, { theme: 'primary' }))
 const emit = defineEmits<BTableEmits<Item>>()
 const slots = defineSlots<BTableSlots<Item>>()
 
 const dynamicCellSlots = computed(
-  () => Object.keys(slots).filter((key) => key.startsWith('cell(')) as 'cell()'[]
+  () => Object.keys(slots).filter((key) => key.startsWith('cell(')) as 'cell()'[],
 )
 const dynamicFootSlots = computed(
-  () => Object.keys(slots).filter((key) => key.startsWith('foot(')) as 'foot()'[]
+  () => Object.keys(slots).filter((key) => key.startsWith('foot(')) as 'foot()'[],
 )
 
 const sortByModel = defineModel<BTableProps<Item>['sortBy']>('sortBy', {
@@ -220,13 +220,13 @@ const selectedItemsModel = defineModel<Exclude<BTableProps<Item>['selectedItems'
   'selectedItems',
   {
     default: () => [],
-  }
+  },
 )
 const expandedItems = defineModel<Exclude<BTableProps<Item>['expandedItems'], undefined>>(
   'expandedItems',
   {
     default: () => [],
-  }
+  },
 )
 const itemsModel = defineModel<Exclude<BTableProps<Item>['items'], undefined>>('items', {
   default: () => [],
@@ -235,15 +235,15 @@ const currentPage = defineModel<Exclude<BTableProps<Item>['currentPage'], undefi
   'currentPage',
   {
     default: 1,
-  }
+  },
 )
 
 const computedId = useId(() => props.id)
-const perPageNumber = useToNumber(() => props.perPage, {method: 'parseInt'})
-const debounceNumber = useToNumber(() => props.debounce ?? 0, {nanToZero: true})
+const perPageNumber = useToNumber(() => props.perPage, { method: 'parseInt' })
+const debounceNumber = useToNumber(() => props.debounce ?? 0, { nanToZero: true })
 const debounceMaxWaitNumber = useToNumber(() => props.debounceMaxWait ?? Number.NaN)
 
-const currentPageNumber = useToNumber(currentPage, {method: 'parseInt'})
+const currentPageNumber = useToNumber(currentPage, { method: 'parseInt' })
 const writableCurrentPageNumber = computed({
   get: () => currentPageNumber.value,
   set: (v) => {
@@ -372,7 +372,7 @@ const getFieldColumnAttrs = (field: TableField<Item>) =>
     },
     (typeof props.fieldColumnAttrs === 'function'
       ? props.fieldColumnAttrs(field)
-      : props.fieldColumnAttrs) ?? {}
+      : props.fieldColumnAttrs) ?? {},
   )
 // TODO the row should technically have aria-selected
 const getRowAttrs = (item: Item | null, type: TableRowType) => {
@@ -380,7 +380,7 @@ const getRowAttrs = (item: Item | null, type: TableRowType) => {
   return mergeProps(
     {
       class: [
-        {selected: isSelected},
+        { selected: isSelected },
         isSelected
           ? [
               toColorClasses('theme', selectionColor.value.theme),
@@ -390,18 +390,18 @@ const getRowAttrs = (item: Item | null, type: TableRowType) => {
           : null,
       ],
     },
-    callTbodyTrAttrs(item, type)
+    callTbodyTrAttrs(item, type),
   )
 }
 
 const boundBTableLiteEmits = {
-  onHeadClicked: ({key, field, event, isFooter = false}) => {
-    emit('head-clicked', {key, field, event, isFooter})
+  onHeadClicked: ({ key, field, event, isFooter = false }) => {
+    emit('head-clicked', { key, field, event, isFooter })
     if (!isFooter || !props.noFooterSorting) {
       sortController.handleFieldSorting(field)
     }
   },
-  onRowClicked: ({item, index, event}) => {
+  onRowClicked: ({ item, index, event }) => {
     if (!props.noSelectOnClick) {
       selectedItemsController.handleRowSelection({
         item,
@@ -411,7 +411,7 @@ const boundBTableLiteEmits = {
         metaClicked: event.metaKey,
       })
     }
-    emit('row-clicked', {item, index, event})
+    emit('row-clicked', { item, index, event })
   },
   onRowDblclicked: (...args) => emit('row-dblclicked', ...args),
   onRowContextmenu: (...args) => emit('row-contextmenu', ...args),
@@ -426,12 +426,12 @@ const boundBTableLiteEmits = {
 const computedLiteProps = computed(() => ({
   ...pick(props, [...bTableLiteProps, ...bTableSimpleProps]),
   tableAttrs: mergeProps(
-    {'aria-busy': busyModel.value, 'class': tableClasses.value},
-    props.tableAttrs ?? {}
+    { 'aria-busy': busyModel.value, class: tableClasses.value },
+    props.tableAttrs ?? {},
   ),
   items: computedDisplayItems.value,
   fields: computedFields.value as TableFieldRaw<Item>[],
-  tbody: {...props.tbody, trAttrs: getRowAttrs},
+  tbody: { ...props.tbody, trAttrs: getRowAttrs },
   fieldColumnAttrs: getFieldColumnAttrs,
   id: computedId.value,
   ...boundBTableLiteEmits,
@@ -456,7 +456,7 @@ const emptySlotScope = computed(() => ({
 // Determine if we should show the empty-filtered slot
 // Show empty-filtered only if filter is defined AND not an empty string
 const showEmptyFiltered = computed(
-  () => isFilterableTable.value && props.filter !== undefined && props.filter !== ''
+  () => isFilterableTable.value && props.filter !== undefined && props.filter !== '',
 )
 
 // Compute sr-only sort label for each field based on current sort state
@@ -480,9 +480,9 @@ const getSortLabel = (field: TableField<Item>): string => {
 watch(
   [() => props.filter, sortByModel, writableCurrentPageNumber, perPageNumber],
   ([filter, sortBy, currentPage, perPage]) => {
-    emit('context-changed', {filter, sortBy, currentPage, perPage})
+    emit('context-changed', { filter, sortBy, currentPage, perPage })
   },
-  {deep: true}
+  { deep: true },
 )
 
 defineExpose({

@@ -15,7 +15,7 @@ match:
   - BFormRow
   - v-model
   - bootstrap-vue-next
-  - "update:model-value"
+  - 'update:model-value'
   - BFormDatalist
   - BFormRadioGroup
   - BFormSelect

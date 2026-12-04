@@ -35,7 +35,7 @@
           v-for="(tick, index) in resolvedTicks"
           :key="index"
           class="form-range-tick"
-          :style="{gridColumnStart: String(index + 2)}"
+          :style="{ gridColumnStart: String(index + 2) }"
         >
           <span v-if="tick.label" class="form-range-tick-label">{{ tick.label }}</span>
         </span>
@@ -53,15 +53,15 @@
 </template>
 
 <script setup lang="ts">
-import {useGroupMerged} from '../../composables/useGroup'
-import {computed, useTemplateRef} from 'vue'
-import {useToNumber} from '@vueuse/core'
-import type {BFormRangeEmits, BFormRangeProps} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import {useAriaInvalid} from '../../composables/useAriaInvalid'
-import {useStateClass} from '../../composables/useStateClass'
-import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
+import { useGroupMerged } from '../../composables/useGroup'
+import { computed, useTemplateRef } from 'vue'
+import { useToNumber } from '@vueuse/core'
+import type { BFormRangeEmits, BFormRangeProps } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import { useAriaInvalid } from '../../composables/useAriaInvalid'
+import { useStateClass } from '../../composables/useStateClass'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
 
 defineOptions({
   inheritAttrs: false,
@@ -98,9 +98,9 @@ const computedId = useId(() => props.id, 'range')
 const listId = computed(() => `${computedId.value}__ticks`)
 
 const computedState = computed(() => props.state ?? null)
-const {disabled: isDisabled} = useGroupMerged(props)
-const {ariaInvalid: computedAriaInvalid} = useAriaInvalid(() => props.ariaInvalid, computedState)
-const {stateClass} = useStateClass(computedState)
+const { disabled: isDisabled } = useGroupMerged(props)
+const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(() => props.ariaInvalid, computedState)
+const { stateClass } = useStateClass(computedState)
 
 const minNumber = useToNumber(() => props.min ?? 0)
 const maxNumber = useToNumber(() => props.max ?? 100)
@@ -124,10 +124,10 @@ const resolvedTicks = computed(() =>
       const value = typeof tick === 'number' ? tick : tick.value
       const label =
         typeof tick === 'number' || tick.label === undefined ? format(value) : tick.label
-      return {value, label}
+      return { value, label }
     })
     .filter((tick) => !Number.isNaN(tick.value))
-    .sort((a, b) => a.value - b.value)
+    .sort((a, b) => a.value - b.value),
 )
 
 // Columns are the gaps between 0, each tick and 1, so every tick lands on a grid line
@@ -147,10 +147,10 @@ const ticksStyle = computed(() => {
 })
 
 const computedColor = computed(() => resolvePartColor(props.color, {}))
-const {classes: colorClasses} = useThemeClasses(() => ({theme: computedColor.value.theme}))
+const { classes: colorClasses } = useThemeClasses(() => ({ theme: computedColor.value.theme }))
 
 const wrapperClasses = computed(() => ['form-range', colorClasses.value])
-const wrapperStyle = computed(() => ({'--bs-range-fill': `${fill.value}`}))
+const wrapperStyle = computed(() => ({ '--bs-range-fill': `${fill.value}` }))
 const inputClasses = computed(() => ['form-range-input', stateClass.value])
 
 const readValue = (evt: Readonly<Event>) =>

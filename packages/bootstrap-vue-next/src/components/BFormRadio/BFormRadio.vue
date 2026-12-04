@@ -24,20 +24,20 @@
 </template>
 
 <script setup lang="ts">
-import {useGroupMerged} from '../../composables/useGroup'
-import {useFocus} from '@vueuse/core'
-import {computed, inject, useTemplateRef} from 'vue'
-import {resolvePartColor} from '../../composables/useThemeClasses'
+import { useGroupMerged } from '../../composables/useGroup'
+import { useFocus } from '@vueuse/core'
+import { computed, inject, useTemplateRef } from 'vue'
+import { resolvePartColor } from '../../composables/useThemeClasses'
 import {
   useFormCheckClasses,
   useFormCheckInputClasses,
   useFormCheckLabelClasses,
 } from '../../composables/useFormCheck'
-import {useHasSlot} from '../../composables/useHasSlot'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import {radioGroupKey} from '../../utils/keys'
-import type {BFormRadioProps, BFormRadioSlots, RadioValue} from '../../types'
+import { useHasSlot } from '../../composables/useHasSlot'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import { radioGroupKey } from '../../utils/keys'
+import type { BFormRadioProps, BFormRadioSlots, RadioValue } from '../../types'
 
 defineOptions({
   inheritAttrs: false,
@@ -61,7 +61,7 @@ const _props = withDefaults(defineProps<Omit<BFormRadioProps, 'modelValue'>>(), 
   value: true,
 })
 const props = useDefaults(_props, 'BFormRadio')
-const {disabled: isDisabled} = useGroupMerged(props)
+const { disabled: isDisabled } = useGroupMerged(props)
 const slots = defineSlots<BFormRadioSlots>()
 
 const modelValue = defineModel<BFormRadioProps['modelValue']>({
@@ -74,7 +74,7 @@ const parentData = inject(radioGroupKey, null)
 
 const input = useTemplateRef('input')
 
-const {focused} = useFocus(input, {
+const { focused } = useFocus(input, {
   initialValue: props.autofocus,
 })
 
@@ -86,7 +86,7 @@ const propDefaults = {
   button: false,
   size: undefined,
   buttonVariant: 'solid' as const,
-  buttonColor: {theme: 'secondary' as const},
+  buttonColor: { theme: 'secondary' as const },
   state: null,
 }
 
@@ -100,7 +100,7 @@ const resolvedProps = computed(() => ({
     props.buttonVariant ?? parentData?.buttonVariant.value ?? propDefaults.buttonVariant,
   buttonColor: resolvePartColor(
     props.buttonColor,
-    parentData?.buttonColor.value ?? propDefaults.buttonColor
+    parentData?.buttonColor.value ?? propDefaults.buttonColor,
   ),
 }))
 
@@ -121,7 +121,7 @@ const localValue = computed({
 })
 
 const computedRequired = computed(
-  () => !!(props.name ?? parentData?.name.value) && (props.required || parentData?.required.value)
+  () => !!(props.name ?? parentData?.name.value) && (props.required || parentData?.required.value),
 )
 
 const classesObject = computed(() => ({
@@ -129,12 +129,12 @@ const classesObject = computed(() => ({
   type: 'radio' as const,
   hasDefaultSlot: hasDefaultSlot.value,
 }))
-const {classes: wrapperClasses} = useFormCheckClasses(classesObject)
-const {classes: labelClasses} = useFormCheckLabelClasses(classesObject)
+const { classes: wrapperClasses } = useFormCheckClasses(classesObject)
+const { classes: labelClasses } = useFormCheckLabelClasses(classesObject)
 const computedWrapperClasses = computed(() =>
-  resolvedProps.value.button ? labelClasses.value : wrapperClasses.value
+  resolvedProps.value.button ? labelClasses.value : wrapperClasses.value,
 )
-const {classes: inputClasses} = useFormCheckInputClasses(classesObject)
+const { classes: inputClasses } = useFormCheckInputClasses(classesObject)
 
 defineExpose({
   blur: () => {

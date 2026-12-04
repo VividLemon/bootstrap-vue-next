@@ -66,7 +66,7 @@
 
     <span
       v-if="props.showValue || props.showValueMax"
-      :style="{fontSize: computedSize}"
+      :style="{ fontSize: computedSize }"
       class="rating-value-text"
     >
       {{ displayValueText }}
@@ -75,13 +75,13 @@
 </template>
 
 <script setup lang="ts">
-import {useGroupMerged} from '../../composables/useGroup'
-import {getThemeColor, resolvePartColor, toColorClasses} from '../../composables/useThemeClasses'
-import {computed, ref} from 'vue'
-import {useTextDirection, useToNumber} from '@vueuse/core'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import type {BFormRatingProps, BFormRatingSlots, Size} from '../../types'
+import { useGroupMerged } from '../../composables/useGroup'
+import { getThemeColor, resolvePartColor, toColorClasses } from '../../composables/useThemeClasses'
+import { computed, ref } from 'vue'
+import { useTextDirection, useToNumber } from '@vueuse/core'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import type { BFormRatingProps, BFormRatingSlots, Size } from '../../types'
 
 const lengthDefault = 5
 const _props = withDefaults(defineProps<Omit<BFormRatingProps, 'modelValue'>>(), {
@@ -104,16 +104,16 @@ const _props = withDefaults(defineProps<Omit<BFormRatingProps, 'modelValue'>>(),
   color: undefined,
 })
 const props = useDefaults(_props, 'BFormRating')
-const {disabled: isDisabled} = useGroupMerged(props)
+const { disabled: isDisabled } = useGroupMerged(props)
 const computedColor = computed(() => resolvePartColor(props.color, {}))
 defineSlots<BFormRatingSlots>()
 
-const modelValue = defineModel<Exclude<BFormRatingProps['modelValue'], undefined>>({default: 0})
+const modelValue = defineModel<Exclude<BFormRatingProps['modelValue'], undefined>>({ default: 0 })
 
 const computedId = useId(() => props.id, 'form-rating')
 
 // The page's direction (`<html dir>`), for the arrow keys when the locale doesn't say
-const textDirection = useTextDirection({observe: true})
+const textDirection = useTextDirection({ observe: true })
 
 const computedLocale = computed(() => {
   const loc = props.locale || undefined
@@ -124,8 +124,8 @@ const computedLocale = computed(() => {
 // The locale's own direction, when the runtime knows it (`Intl.Locale#textInfo`)
 const localeDirection = computed<'ltr' | 'rtl' | undefined>(() => {
   try {
-    const {textInfo} = new Intl.Locale(computedLocale.value) as Intl.Locale & {
-      textInfo?: {direction: 'ltr' | 'rtl'}
+    const { textInfo } = new Intl.Locale(computedLocale.value) as Intl.Locale & {
+      textInfo?: { direction: 'ltr' | 'rtl' }
     }
     return textInfo?.direction
   } catch {
@@ -133,7 +133,7 @@ const localeDirection = computed<'ltr' | 'rtl' | undefined>(() => {
   }
 })
 const computedRtl = computed(() =>
-  localeDirection.value ? localeDirection.value === 'rtl' : textDirection.value === 'rtl'
+  localeDirection.value ? localeDirection.value === 'rtl' : textDirection.value === 'rtl',
 )
 
 const computedClasses = computed(() => [
@@ -172,10 +172,10 @@ const getIcon = (index: number): string => {
 const hoverValue = ref<number | null>(null)
 
 const displayValue = computed(() =>
-  hoverValue.value !== null ? hoverValue.value : modelValue.value
+  hoverValue.value !== null ? hoverValue.value : modelValue.value,
 )
 
-const lengthNumber = useToNumber(() => props.length, {nanToZero: true, method: 'parseInt'})
+const lengthNumber = useToNumber(() => props.length, { nanToZero: true, method: 'parseInt' })
 const computedLength = computed(() => (lengthNumber.value > 0 ? lengthNumber.value : lengthDefault))
 
 const computedSize = computed(() => {
@@ -218,9 +218,9 @@ const roundedValue = computed(() => {
 })
 
 const iconColors = computed(() =>
-  Array.from({length: computedLength.value}, () => {
+  Array.from({ length: computedLength.value }, () => {
     if (isDisabled.value) {
-      return {class: 'is-disabled', style: {}}
+      return { class: 'is-disabled', style: {} }
     }
     const colorClasses = {
       ...toColorClasses('fg', getThemeColor(computedColor.value.theme)),
@@ -228,10 +228,10 @@ const iconColors = computed(() =>
       ...toColorClasses('fg', computedColor.value.fg),
     }
     if (computedColor.value.theme || computedColor.value.bg || computedColor.value.fg) {
-      return {class: colorClasses, style: {}}
+      return { class: colorClasses, style: {} }
     }
-    return {class: '', style: {}}
-  })
+    return { class: '', style: {} }
+  }),
 )
 
 //add keyboard support

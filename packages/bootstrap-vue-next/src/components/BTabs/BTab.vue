@@ -14,13 +14,22 @@
 </template>
 
 <script setup lang="ts">
-import {computed, inject, mergeProps, onUnmounted, ref, useAttrs, useTemplateRef, watch} from 'vue'
-import {useId} from '../../composables/useId'
-import {useDefaults} from '../../composables/useDefaults'
-import type {TabType} from '../../types/Tab'
-import type {BTabProps} from '../../types/ComponentProps'
-import {tabsInjectionKey} from '../../utils/keys'
-import type {BTabSlots} from '../../types/ComponentSlots'
+import {
+  computed,
+  inject,
+  mergeProps,
+  onUnmounted,
+  ref,
+  useAttrs,
+  useTemplateRef,
+  watch,
+} from 'vue'
+import { useId } from '../../composables/useId'
+import { useDefaults } from '../../composables/useDefaults'
+import type { TabType } from '../../types/Tab'
+import type { BTabProps } from '../../types/ComponentProps'
+import { tabsInjectionKey } from '../../utils/keys'
+import type { BTabSlots } from '../../types/ComponentSlots'
 
 defineOptions({
   inheritAttrs: false,
@@ -58,7 +67,7 @@ const el = useTemplateRef('el')
 
 const processedAttrs = computed(() => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const {onClick: _, ...tabAttrs} = attrs
+  const { onClick: _, ...tabAttrs } = attrs
   return tabAttrs
 })
 
@@ -79,8 +88,8 @@ function updateTab() {
           titleLinkAttrs: props.titleLinkAttrs,
           onClick: attrs.onClick,
           el,
-        }) as TabType
-    )
+        }) as TabType,
+    ),
   )
   if (newId !== localId.value) {
     localId.value = newId
@@ -108,7 +117,7 @@ const showSlot = computed(
   () =>
     computedActive.value ||
     !computedLazy.value ||
-    (computedLazy.value && !props.unmountLazy && lazyRenderCompleted.value)
+    (computedLazy.value && !props.unmountLazy && lazyRenderCompleted.value),
 )
 
 watch(showSlot, (shown) => {
@@ -138,7 +147,7 @@ watch(activeModel, (active) => {
 
 // v6 fades a pane in from `.active` alone (CSS `@starting-style`); `.tab-pane-instant` opts out
 const computedClasses = computed(() => ({
-  'active': isActive.value,
+  active: isActive.value,
   'card-body': parentData?.card.value && props.noBody === false,
   'tab-pane-instant': parentData?.noTransition.value,
 }))
@@ -149,8 +158,8 @@ const computedAttrs = computed(() =>
   mergeProps(
     parentData?.tabAttrs.value ?? {},
     (isActive.value ? parentData?.activeTabAttrs.value : parentData?.inactiveTabAttrs.value) ?? {},
-    processedAttrs.value
-  )
+    processedAttrs.value,
+  ),
 )
 
 defineExpose({

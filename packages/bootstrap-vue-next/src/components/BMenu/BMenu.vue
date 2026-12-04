@@ -36,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import {useBreakpoints, useEventListener} from '@vueuse/core'
+import { useBreakpoints, useEventListener } from '@vueuse/core'
 import {
   autoUpdate,
   flip,
@@ -63,19 +63,19 @@ import {
 } from 'vue'
 import BButton from '../BButton/BButton.vue'
 import ConditionalTeleport from '../ConditionalTeleport.vue'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import {resolvePartColor} from '../../composables/useThemeClasses'
-import {useCssTransition} from '../../composables/useCssTransition'
-import {useShowHide} from '../../composables/useShowHide'
-import {useMenuKeyboard} from '../../composables/useMenuKeyboard'
-import {useMenuLevel} from '../../composables/useMenuLevel'
-import {menuInjectionKey} from '../../utils/keys'
-import {getSafeDocument} from '../../utils/dom'
-import {noop} from '../../utils/functions'
-import {getElement} from '../../utils/getElement'
-import {getMenuFallbackPlacements, isBoundary, isRootBoundary} from '../../utils/floatingUi'
-import {breakpointWidths, responsiveKeys} from '../../utils/responsive'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import { resolvePartColor } from '../../composables/useThemeClasses'
+import { useCssTransition } from '../../composables/useCssTransition'
+import { useShowHide } from '../../composables/useShowHide'
+import { useMenuKeyboard } from '../../composables/useMenuKeyboard'
+import { useMenuLevel } from '../../composables/useMenuLevel'
+import { menuInjectionKey } from '../../utils/keys'
+import { getSafeDocument } from '../../utils/dom'
+import { noop } from '../../utils/functions'
+import { getElement } from '../../utils/getElement'
+import { getMenuFallbackPlacements, isBoundary, isRootBoundary } from '../../utils/floatingUi'
+import { breakpointWidths, responsiveKeys } from '../../utils/responsive'
 import type {
   BMenuActivatorSlotsData,
   BMenuEmits,
@@ -113,7 +113,7 @@ const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
   show: false,
   size: undefined,
   strategy: 'absolute',
-  submenuDelay: () => ({show: 0, hide: 100}),
+  submenuDelay: () => ({ show: 0, hide: 100 }),
   submenuTriggers: () => ['click', 'hover'],
   teleportTo: undefined,
   text: undefined,
@@ -126,12 +126,12 @@ const props = useDefaults(_props, 'BMenu')
 const emit = defineEmits<BMenuEmits>()
 defineSlots<BMenuSlots>()
 
-const modelValue = defineModel<Exclude<BMenuProps['modelValue'], undefined>>({default: false})
+const modelValue = defineModel<Exclude<BMenuProps['modelValue'], undefined>>({ default: false })
 
 const computedId = useId(() => props.id, 'menu')
 const menuId = computed(() => `${computedId.value}-menu`)
 
-const computedColor = computed(() => resolvePartColor(props.color, {theme: 'secondary'}))
+const computedColor = computed(() => resolvePartColor(props.color, { theme: 'secondary' }))
 
 const menuElement = useTemplateRef<HTMLElement>('menu')
 const toggleElement = shallowRef<HTMLElement | null>(null)
@@ -140,9 +140,9 @@ const setToggle = (el: Element | ComponentPublicInstance | null) => {
   toggleElement.value = node instanceof HTMLElement ? node : null
 }
 
-const {run} = useCssTransition(menuElement)
-const {visible, isActive, instant, contentShowing, show, hide, toggle} = useShowHide(
-  {modelValue, props, emit: emit as EmitFn, element: menuElement, id: computedId},
+const { run } = useCssTransition(menuElement)
+const { visible, isActive, instant, contentShowing, show, hide, toggle } = useShowHide(
+  { modelValue, props, emit: emit as EmitFn, element: menuElement, id: computedId },
   {
     transition: () => run(),
     // A disabled menu can't be opened by `show()`, `v-model` or an injected `show`, and closes
@@ -150,7 +150,7 @@ const {visible, isActive, instant, contentShowing, show, hide, toggle} = useShow
     disabled: () => props.disabled,
     // The triggers (`'esc'`, `'click-outside'`, ...) are reported on `hide` / `hidden` only
     triggerEvent: () => undefined,
-  }
+  },
 )
 
 // Positioning (a port of v6 `menu.ts` on Floating UI): `offset`, `flip` with v6's fallback map and
@@ -192,7 +192,7 @@ const floatingMiddleware = computed<readonly Middleware[]>(() => {
   }
   const middleware: Middleware[] = [
     offsetMiddleware(
-      typeof props.offset === 'string' ? Number.parseFloat(props.offset) || 0 : props.offset
+      typeof props.offset === 'string' ? Number.parseFloat(props.offset) || 0 : props.offset,
     ),
   ]
   if (!props.noFlip) {
@@ -203,7 +203,7 @@ const floatingMiddleware = computed<readonly Middleware[]>(() => {
         // When no placement fits, keep the initial one. Overflow below can be scrolled to;
         // overflow above the scroll origin can never be reached
         fallbackStrategy: 'initialPlacement',
-      })
+      }),
     )
   }
   if (!props.noShift) middleware.push(shift(overflow))
@@ -226,10 +226,10 @@ const {
     strategy: () => props.strategy,
     transform: false,
     open: positioning,
-  }
+  },
 )
 const floatingStyles = computed(() =>
-  isPositioned.value ? {...positionStyles.value, margin: '0'} : undefined
+  isPositioned.value ? { ...positionStyles.value, margin: '0' } : undefined,
 )
 const finalPlacement = computed(() => (isPositioned.value ? floatingPlacement.value : undefined))
 
@@ -248,9 +248,9 @@ const reset = () => {
 }
 onBeforeUnmount(reset)
 
-const {closeAll: closeSubmenus, closeUnrelated} = useMenuLevel()
+const { closeAll: closeSubmenus, closeUnrelated } = useMenuLevel()
 
-const {onKeydown} = useMenuKeyboard({
+const { onKeydown } = useMenuKeyboard({
   toggle: toggleElement,
   menu: menuElement,
   visible,
@@ -262,11 +262,11 @@ const {onKeydown} = useMenuKeyboard({
 // `role: 'menu'` (or `'menubar'`) in `menuAttrs` opts into ARIA menu semantics: the toggle gets
 // `aria-haspopup`, the items take menu item roles and the submenus `role="menu"`
 const isAriaMenu = computed(
-  () => props.menuAttrs?.role === 'menu' || props.menuAttrs?.role === 'menubar'
+  () => props.menuAttrs?.role === 'menu' || props.menuAttrs?.role === 'menubar',
 )
 
 const menuClasses = computed(() => ({
-  'show': visible.value,
+  show: visible.value,
   'transition-none': props.noTransition || instant.value,
   'menu-translucent': props.translucent,
   'menu-scrollable': props.scrollable,
@@ -277,14 +277,14 @@ const onToggleClick = () => {
 }
 
 const toggleProps = computed<BMenuToggleProps>(() => ({
-  'ref': setToggle,
-  'id': computedId.value,
-  'class': {show: visible.value},
+  ref: setToggle,
+  id: computedId.value,
+  class: { show: visible.value },
   'aria-expanded': visible.value ? 'true' : 'false',
   'aria-controls': menuId.value,
-  ...(isAriaMenu.value ? {'aria-haspopup': 'menu' as const} : {}),
-  'onClick': onToggleClick,
-  'onKeydown': onKeydown,
+  ...(isAriaMenu.value ? { 'aria-haspopup': 'menu' as const } : {}),
+  onClick: onToggleClick,
+  onKeydown: onKeydown,
 }))
 
 const sharedSlots = computed<ShowHideSlotsData>(() => ({
@@ -318,7 +318,7 @@ const removeTouchWorkaround = () => {
 
 const onShowStarted = () => {
   start()
-  toggleElement.value?.focus({focusVisible: false} as FocusOptions)
+  toggleElement.value?.focus({ focusVisible: false } as FocusOptions)
   addTouchWorkaround()
 }
 
@@ -332,7 +332,7 @@ watch(
       closeSubmenus()
     }
   },
-  {flush: 'post'}
+  { flush: 'post' },
 )
 // v6 keeps positioning during the exit transition and clears `data-bs-placement` after `hidden`
 watch(isActive, (value) => {

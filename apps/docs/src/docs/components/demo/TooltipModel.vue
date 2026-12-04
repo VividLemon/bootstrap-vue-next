@@ -5,16 +5,9 @@
     </div>
 
     <div class="p-2">
-      <BTooltip
-        v-model="model"
-        placement="right"
-      >
+      <BTooltip v-model="model" placement="right">
         <template #activator="{ props }">
-          <BButton v-bind="props"
-            class="mx-2"
-            @click="model = !model"
-            >Toggle Tooltip</BButton
-          >
+          <BButton v-bind="props" class="mx-2" @click="model = !model">Toggle Tooltip</BButton>
         </template>
         Hello <strong>World!</strong>
       </BTooltip>
@@ -23,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const model = ref(false)
 </script>

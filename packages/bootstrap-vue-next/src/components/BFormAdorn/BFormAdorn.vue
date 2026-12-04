@@ -25,10 +25,10 @@
 </template>
 
 <script setup lang="ts">
-import {computed, provide} from 'vue'
-import type {BFormAdornProps, BFormAdornSlots} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
-import {formAdornKey} from '../../utils/keys'
+import { computed, provide } from 'vue'
+import type { BFormAdornProps, BFormAdornSlots } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { formAdornKey } from '../../utils/keys'
 
 const _props = withDefaults(defineProps<BFormAdornProps>(), {
   endText: undefined,

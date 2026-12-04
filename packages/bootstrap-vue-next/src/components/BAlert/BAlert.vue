@@ -69,20 +69,20 @@
 </template>
 
 <script setup lang="ts">
-import {computed, type EmitFn, useTemplateRef, watch, watchEffect} from 'vue'
-import {useBLinkHelper} from '../../composables/useBLinkHelper'
-import type {BAlertEmits, BAlertProps, BAlertSlots, ShowHideSlotsData} from '../../types'
+import { computed, type EmitFn, useTemplateRef, watch, watchEffect } from 'vue'
+import { useBLinkHelper } from '../../composables/useBLinkHelper'
+import type { BAlertEmits, BAlertProps, BAlertSlots, ShowHideSlotsData } from '../../types'
 import BCloseButton from '../BButton/BCloseButton.vue'
 import BLink from '../BLink/BLink.vue'
 import BProgress from '../BProgress/BProgress.vue'
-import {useCountdown} from '../../composables/useCountdown'
-import {useDefaults} from '../../composables/useDefaults'
-import {useCountdownHover} from '../../composables/useCountdownHover'
-import {useId} from '../../composables/useId'
-import {useShowHide} from '../../composables/useShowHide'
-import {useCssTransition} from '../../composables/useCssTransition'
+import { useCountdown } from '../../composables/useCountdown'
+import { useDefaults } from '../../composables/useDefaults'
+import { useCountdownHover } from '../../composables/useCountdownHover'
+import { useId } from '../../composables/useId'
+import { useShowHide } from '../../composables/useShowHide'
+import { useCssTransition } from '../../composables/useCssTransition'
 import BButton from '../BButton/BButton.vue'
-import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
 
 const _props = withDefaults(defineProps<Omit<BAlertProps, 'modelValue'>>(), {
   alertAttrs: undefined,
@@ -128,38 +128,38 @@ const _props = withDefaults(defineProps<Omit<BAlertProps, 'modelValue'>>(), {
 const props = useDefaults(_props, 'BAlert')
 
 const progressOptions = computed(() =>
-  props.progress === false ? undefined : props.progress === true ? {} : props.progress
+  props.progress === false ? undefined : props.progress === true ? {} : props.progress,
 )
-const computedColor = computed(() => resolvePartColor(props.color, {theme: 'info'}))
+const computedColor = computed(() => resolvePartColor(props.color, { theme: 'info' }))
 const computedCloseColor = computed(() =>
-  resolvePartColor(props.close?.color, {theme: 'secondary'})
+  resolvePartColor(props.close?.color, { theme: 'secondary' }),
 )
 // Only an unset variant falls back to 'solid'; `null` clears it
 const closeVariant = computed(() =>
-  props.close?.variant === undefined ? 'solid' : props.close.variant
+  props.close?.variant === undefined ? 'solid' : props.close.variant,
 )
 const emit = defineEmits<BAlertEmits>()
 const slots = defineSlots<BAlertSlots>()
 
 const element = useTemplateRef<HTMLElement | null>('element')
 
-const modelValue = defineModel<Exclude<BAlertProps['modelValue'], undefined>>({default: false})
-const {computedLink, computedLinkProps} = useBLinkHelper(props)
+const modelValue = defineModel<Exclude<BAlertProps['modelValue'], undefined>>({ default: false })
+const { computedLink, computedLinkProps } = useBLinkHelper(props)
 
 const computedId = useId(() => props.id, 'alert')
 
 // Bootstrap v6 alerts only animate their exit: `.hiding` fades the alert out, then it is
 // removed from the DOM. `.alert-instant` removes it at once.
-const {run} = useCssTransition(element)
+const { run } = useCssTransition(element)
 
 // `isActive`: mounted from the start of a show until `hidden`, so the `.hiding` exit transition can run
-const {visible, isActive, instant, contentShowing, show, hide, toggle} = useShowHide(
-  {modelValue, props, emit: emit as EmitFn, element, id: computedId},
-  {transition: () => run()}
+const { visible, isActive, instant, contentShowing, show, hide, toggle } = useShowHide(
+  { modelValue, props, emit: emit as EmitFn, element, id: computedId },
+  { transition: () => run() },
 )
 
 const countdownLength = computed(() =>
-  typeof modelValue.value === 'boolean' ? 0 : modelValue.value
+  typeof modelValue.value === 'boolean' ? 0 : modelValue.value,
 )
 
 const {
@@ -180,7 +180,7 @@ useCountdownHover(
     noResumeOnHoverLeave: () => props.noResumeOnHoverLeave || typeof modelValue.value !== 'number',
     modelValueIgnoresHover: () => typeof modelValue.value === 'boolean',
   },
-  {pause, resume}
+  { pause, resume },
 )
 
 watchEffect(() => {
@@ -188,17 +188,17 @@ watchEffect(() => {
 })
 
 const computedTag = computed(() => (computedLink.value ? BLink : 'div'))
-const computedBodyAttrs = computed(() => ({...props.bodyAttrs, ...computedLinkProps.value}))
+const computedBodyAttrs = computed(() => ({ ...props.bodyAttrs, ...computedLinkProps.value }))
 
-const {classes: colorClasses} = useThemeClasses(
+const { classes: colorClasses } = useThemeClasses(
   computed(() => ({
     theme: computedColor.value.theme,
     bg: computedColor.value.bg,
     fg: computedColor.value.fg,
-  }))
+  })),
 )
 const showProgress = computed(
-  () => typeof modelValue.value === 'number' && progressOptions.value !== undefined
+  () => typeof modelValue.value === 'number' && progressOptions.value !== undefined,
 )
 
 const computedClasses = computed(() => [
@@ -206,7 +206,7 @@ const computedClasses = computed(() => [
   {
     // the countdown bar wraps onto its own full-width line below the content
     'flex-wrap': showProgress.value,
-    'hiding': !visible.value,
+    hiding: !visible.value,
     'alert-instant': props.noTransition || instant.value,
   },
 ])

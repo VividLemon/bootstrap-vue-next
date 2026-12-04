@@ -9,8 +9,8 @@ import {
   useId,
   watch,
 } from 'vue'
-import {useScrollLock, createSharedComposable} from '@vueuse/core'
-import {getSafeDocument, getSafeWindow} from '../utils/dom'
+import { useScrollLock, createSharedComposable } from '@vueuse/core'
+import { getSafeDocument, getSafeWindow } from '../utils/dom'
 
 // BOffcanvas only, until the Drawer replaces it (G1 step 3); Dialog locks scroll with `dialog-open`
 const useSharedScrollLock = createSharedComposable(useScrollLock)
@@ -20,7 +20,7 @@ const lockRegistry = new Map()
 
 export const useSafeScrollLock = (
   isOpen: MaybeRefOrGetter<boolean>,
-  bodyScroll: MaybeRefOrGetter<boolean>
+  bodyScroll: MaybeRefOrGetter<boolean>,
 ) => {
   const resolvedIsOpen = readonly(toRef(isOpen))
   const id = useId()
@@ -32,7 +32,7 @@ export const useSafeScrollLock = (
 
   const isLocked = useSharedScrollLock(
     getSafeDocument()?.body ?? null,
-    resolvedIsOpen.value && inverseBodyScrollingValue.value
+    resolvedIsOpen.value && inverseBodyScrollingValue.value,
   )
   onMounted(() => {
     if (getSafeDocument() === null) return
@@ -65,7 +65,7 @@ export const useSafeScrollLock = (
           doc.body.style.paddingRight = prevousRightPadding
         }
       },
-      {immediate: true}
+      { immediate: true },
     )
   })
   onUnmounted(() => {

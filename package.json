@@ -1,19 +1,6 @@
 {
   "name": "bootstrap-vue-next-monorepo",
   "private": true,
-  "type": "module",
-  "workspaces": {
-    "packages": [
-      "packages/*",
-      "apps/*"
-    ],
-    "catalog": {
-      "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
-      "vitest": "5.1.0",
-      "vite-plus": "1.7.0",
-      "@vitest/coverage-v8": "5.1.0"
-    }
-  },
   "contributors": [
     {
       "name": "aceofwings",
@@ -40,6 +27,19 @@
       "url": "https://github.com/xvaara"
     }
   ],
+  "workspaces": {
+    "packages": [
+      "packages/*",
+      "apps/*"
+    ],
+    "catalog": {
+      "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
+      "vitest": "5.1.0",
+      "vite-plus": "1.7.0",
+      "@vitest/coverage-v8": "5.1.0"
+    }
+  },
+  "type": "module",
   "scripts": {
     "prepare": "vp config --no-agent && vp run -r build",
     "dev": "vp run -r --parallel dev",
@@ -70,17 +70,17 @@
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
+  "overrides": {
+    "vite": "catalog:",
+    "vite@*": "catalog:",
+    "vitest": "catalog:",
+    "vitest@*": "catalog:"
+  },
   "engines": {
     "bun": ">=1.4.0",
     "node": ">=24.0.0"
   },
   "packageManager": "bun@1.4.5",
-  "overrides": {
-    "vite": "catalog:",
-    "vitest": "catalog:",
-    "vite@*": "catalog:",
-    "vitest@*": "catalog:"
-  },
   "trustedDependencies": [
     "@parcel/watcher",
     "esbuild",

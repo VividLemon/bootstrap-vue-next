@@ -1,10 +1,10 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, beforeEach, describe, expect, it} from 'vite-plus/test'
-import {defineComponent, h, nextTick, Transition} from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test'
+import { defineComponent, h, nextTick, Transition } from 'vue'
 import BCollapse from './BCollapse.vue'
-import type {BvTriggerableEvent} from '../../utils'
-import {useComponentToggle} from '../../composables/useComponentToggle'
-import {createBootstrap} from '../../plugins'
+import type { BvTriggerableEvent } from '../../utils'
+import { useComponentToggle } from '../../composables/useComponentToggle'
+import { createBootstrap } from '../../plugins'
 
 /** Let Vue patch and a few animation frames pass */
 const flush = async (frames = 3) => {
@@ -21,8 +21,8 @@ const flush = async (frames = 3) => {
  * the test calls `finishAll()`. Superseded transitions are "cancelled" like a browser does.
  */
 const installFakeAnimations = () => {
-  const running: {el: Element; resolve: () => void; reject: (e: unknown) => void}[] = []
-  const proto = HTMLElement.prototype as unknown as {getAnimations?: () => Animation[]}
+  const running: { el: Element; resolve: () => void; reject: (e: unknown) => void }[] = []
+  const proto = HTMLElement.prototype as unknown as { getAnimations?: () => Animation[] }
   const original = proto.getAnimations
   proto.getAnimations = function (this: HTMLElement) {
     if (!this.classList.contains('collapse') || this.classList.contains('transition-none')) {
@@ -39,8 +39,10 @@ const installFakeAnimations = () => {
       reject = rej
     })
     finished.catch(() => {})
-    running.push({el: this, resolve, reject})
-    return [{finished, effect: {getComputedTiming: () => ({endTime: 350})}} as unknown as Animation]
+    running.push({ el: this, resolve, reject })
+    return [
+      { finished, effect: { getComputedTiming: () => ({ endTime: 350 }) } } as unknown as Animation,
+    ]
   }
   return {
     get count() {
@@ -69,7 +71,7 @@ describe('collapse', () => {
   })
 
   it('does not use a Vue Transition', () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: true}})
+    const wrapper = mount(BCollapse, { props: { modelValue: true } })
     expect(wrapper.findComponent(Transition).exists()).toBe(false)
   })
 
@@ -79,7 +81,7 @@ describe('collapse', () => {
   })
 
   it('is tag when prop tag', () => {
-    const wrapper = mount(BCollapse, {props: {tag: 'span'}})
+    const wrapper = mount(BCollapse, { props: { tag: 'span' } })
     expect(getCollapse(wrapper).element.tagName).toBe('SPAN')
   })
 
@@ -90,79 +92,83 @@ describe('collapse', () => {
   })
 
   it('has id as prop id', () => {
-    const wrapper = mount(BCollapse, {props: {id: 'foobar'}})
+    const wrapper = mount(BCollapse, { props: { id: 'foobar' } })
     expect(getCollapse(wrapper).attributes('id')).toBe('foobar')
   })
 
   // --- isNav prop ---
   it('has attribute is-nav when prop is nav', async () => {
-    const wrapper = mount(BCollapse, {props: {isNav: true}})
+    const wrapper = mount(BCollapse, { props: { isNav: true } })
     expect(getCollapse(wrapper).attributes('is-nav')).toBe('true')
-    await wrapper.setProps({isNav: false})
+    await wrapper.setProps({ isNav: false })
     expect(getCollapse(wrapper).attributes('is-nav')).toBe('false')
   })
 
   it.each([
-    {props: {isNav: true, modelValue: true}, className: 'navbar-collapse', expected: true},
-    {props: {isNav: false, modelValue: true}, className: 'navbar-collapse', expected: false},
-    {props: {horizontal: true, modelValue: true}, className: 'collapse-horizontal', expected: true},
+    { props: { isNav: true, modelValue: true }, className: 'navbar-collapse', expected: true },
+    { props: { isNav: false, modelValue: true }, className: 'navbar-collapse', expected: false },
     {
-      props: {horizontal: true, modelValue: false},
+      props: { horizontal: true, modelValue: true },
       className: 'collapse-horizontal',
       expected: true,
     },
     {
-      props: {horizontal: false, modelValue: true},
+      props: { horizontal: true, modelValue: false },
+      className: 'collapse-horizontal',
+      expected: true,
+    },
+    {
+      props: { horizontal: false, modelValue: true },
       className: 'collapse-horizontal',
       expected: false,
     },
-    {props: {modelValue: true}, className: 'show', expected: true},
-    {props: {modelValue: false}, className: 'show', expected: false},
-    {props: {visible: true}, className: 'show', expected: true},
-  ])('$className class with $props is $expected', ({props, className, expected}) => {
-    const wrapper = mount(BCollapse, {props})
+    { props: { modelValue: true }, className: 'show', expected: true },
+    { props: { modelValue: false }, className: 'show', expected: false },
+    { props: { visible: true }, className: 'show', expected: true },
+  ])('$className class with $props is $expected', ({ props, className, expected }) => {
+    const wrapper = mount(BCollapse, { props })
     expect(getCollapse(wrapper).classes().includes(className)).toBe(expected)
   })
 
   it('has only collapse class when modelValue false and no extra props', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: false}})
+    const wrapper = mount(BCollapse, { props: { modelValue: false } })
     await flush()
     expect(getCollapse(wrapper).classes()).toEqual(['collapse'])
   })
 
   // --- Native v6 mechanism: CSS owns the motion ---
   it('never sets inline size styles or the v5 collapsing class', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: false}})
+    const wrapper = mount(BCollapse, { props: { modelValue: false } })
     const $el = getCollapse(wrapper)
     expect($el.attributes('style')).toBeUndefined()
-    await wrapper.setProps({modelValue: true})
+    await wrapper.setProps({ modelValue: true })
     expect($el.classes()).not.toContain('collapsing')
     await flush()
     expect($el.attributes('style')).toBeUndefined()
     expect($el.classes()).not.toContain('collapsing')
-    await wrapper.setProps({modelValue: false})
+    await wrapper.setProps({ modelValue: false })
     await flush()
     expect($el.attributes('style')).toBeUndefined()
     expect($el.classes()).not.toContain('collapsing')
   })
 
   it('keeps the element mounted while hidden', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: true}})
+    const wrapper = mount(BCollapse, { props: { modelValue: true } })
     await flush()
-    await wrapper.setProps({modelValue: false})
+    await wrapper.setProps({ modelValue: false })
     await flush()
     expect(wrapper.find('.collapse').exists()).toBe(true)
   })
 
   it('adds the show class as soon as a show starts', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: false}})
+    const wrapper = mount(BCollapse, { props: { modelValue: false } })
     wrapper.vm.show()
     await nextTick()
     expect(getCollapse(wrapper).classes()).toContain('show')
   })
 
   it('removes the show class as soon as a hide starts', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: true}})
+    const wrapper = mount(BCollapse, { props: { modelValue: true } })
     await flush()
     wrapper.vm.hide()
     await nextTick()
@@ -171,18 +177,18 @@ describe('collapse', () => {
 
   // --- noTransition ---
   it('has class transition-none when noTransition', async () => {
-    const wrapper = mount(BCollapse, {props: {noTransition: true}})
+    const wrapper = mount(BCollapse, { props: { noTransition: true } })
     await flush()
     expect(getCollapse(wrapper).classes()).toContain('transition-none')
   })
 
   it('zeroes the collapse duration token inline when noTransition (v6 alpha.1 layer workaround)', async () => {
-    const wrapper = mount(BCollapse, {props: {noTransition: true}})
+    const wrapper = mount(BCollapse, { props: { noTransition: true } })
     await flush()
     expect(getCollapse(wrapper).attributes('style')).toContain(
-      '--bs-transition-collapse-duration: 0s'
+      '--bs-transition-collapse-duration: 0s',
     )
-    await wrapper.setProps({noTransition: false})
+    await wrapper.setProps({ noTransition: false })
     expect(getCollapse(wrapper).attributes('style')).toBeFalsy()
   })
 
@@ -193,7 +199,7 @@ describe('collapse', () => {
   })
 
   it('renders an initially shown collapse with transition-none until mounted, then removes it', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: true}})
+    const wrapper = mount(BCollapse, { props: { modelValue: true } })
     expect(getCollapse(wrapper).classes()).toContain('transition-none')
     await flush()
     expect(getCollapse(wrapper).classes()).not.toContain('transition-none')
@@ -210,7 +216,7 @@ describe('collapse', () => {
     })
 
     it('emits shown only after the CSS transition finished', async () => {
-      const wrapper = mount(BCollapse, {props: {modelValue: false}})
+      const wrapper = mount(BCollapse, { props: { modelValue: false } })
       await flush()
       wrapper.vm.show()
       await flush()
@@ -223,7 +229,7 @@ describe('collapse', () => {
     })
 
     it('emits hidden only after the CSS transition finished', async () => {
-      const wrapper = mount(BCollapse, {props: {modelValue: true}})
+      const wrapper = mount(BCollapse, { props: { modelValue: true } })
       await flush()
       wrapper.vm.hide()
       await flush()
@@ -235,7 +241,7 @@ describe('collapse', () => {
     })
 
     it('with noTransition emits shown on the next frame without waiting', async () => {
-      const wrapper = mount(BCollapse, {props: {modelValue: false, noTransition: true}})
+      const wrapper = mount(BCollapse, { props: { modelValue: false, noTransition: true } })
       await flush()
       wrapper.vm.show()
       await flush()
@@ -244,7 +250,7 @@ describe('collapse', () => {
     })
 
     it('rapid toggling never emits a stale shown and ends in the last state', async () => {
-      const wrapper = mount(BCollapse, {props: {modelValue: false}})
+      const wrapper = mount(BCollapse, { props: { modelValue: false } })
       await flush()
       wrapper.vm.show()
       await flush()
@@ -265,7 +271,7 @@ describe('collapse', () => {
     })
 
     it('rapid toggling within one frame still settles in the last state', async () => {
-      const wrapper = mount(BCollapse, {props: {modelValue: false}})
+      const wrapper = mount(BCollapse, { props: { modelValue: false } })
       await flush()
       wrapper.vm.toggle()
       wrapper.vm.toggle()
@@ -279,7 +285,7 @@ describe('collapse', () => {
     })
 
     it('resolves show() with true after shown and a superseded call with false', async () => {
-      const wrapper = mount(BCollapse, {props: {modelValue: false}})
+      const wrapper = mount(BCollapse, { props: { modelValue: false } })
       await flush()
       const first = wrapper.vm.show()
       await flush()
@@ -296,8 +302,8 @@ describe('collapse', () => {
 
     it('lazy + unmountLazy unmounts content only after hidden', async () => {
       const wrapper = mount(BCollapse, {
-        props: {modelValue: true, lazy: true, unmountLazy: true},
-        slots: {default: 'lazy-content'},
+        props: { modelValue: true, lazy: true, unmountLazy: true },
+        slots: { default: 'lazy-content' },
       })
       await flush()
       expect(wrapper.text()).toContain('lazy-content')
@@ -313,14 +319,14 @@ describe('collapse', () => {
 
   // --- modelValue / v-model ---
   it('emits update:modelValue when toggled', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: false}})
+    const wrapper = mount(BCollapse, { props: { modelValue: false } })
     wrapper.vm.toggle()
     await flush()
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([true])
   })
 
   it('emits update:modelValue with false when hiding', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: true}})
+    const wrapper = mount(BCollapse, { props: { modelValue: true } })
     await flush()
     wrapper.vm.toggle()
     await flush()
@@ -328,14 +334,14 @@ describe('collapse', () => {
   })
 
   it('shows and hides when modelValue changes', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: false}})
+    const wrapper = mount(BCollapse, { props: { modelValue: false } })
     await flush()
-    await wrapper.setProps({modelValue: true})
+    await wrapper.setProps({ modelValue: true })
     await flush()
     expect(getCollapse(wrapper).classes()).toContain('show')
     expect(wrapper.emitted('show')).toHaveLength(1)
     expect(wrapper.emitted('shown')).toHaveLength(1)
-    await wrapper.setProps({modelValue: false})
+    await wrapper.setProps({ modelValue: false })
     await flush()
     expect(getCollapse(wrapper).classes()).not.toContain('show')
     expect(wrapper.emitted('hide')).toHaveLength(1)
@@ -345,25 +351,25 @@ describe('collapse', () => {
   })
 
   it.each([
-    {method: 'show', modelValue: false, expected: true},
-    {method: 'hide', modelValue: true, expected: false},
-    {method: 'toggle', modelValue: false, expected: true},
-    {method: 'toggle', modelValue: true, expected: false},
+    { method: 'show', modelValue: false, expected: true },
+    { method: 'hide', modelValue: true, expected: false },
+    { method: 'toggle', modelValue: false, expected: true },
+    { method: 'toggle', modelValue: true, expected: false },
   ] as const)(
     '$method with modelValue $modelValue emits update:modelValue $expected',
-    async ({method, modelValue, expected}) => {
-      const wrapper = mount(BCollapse, {props: {modelValue}})
+    async ({ method, modelValue, expected }) => {
+      const wrapper = mount(BCollapse, { props: { modelValue } })
       await flush()
       wrapper.vm[method]()
       await flush()
       expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([expected])
       expect(getCollapse(wrapper).classes().includes('show')).toBe(expected)
-    }
+    },
   )
 
   // --- Events ---
   it('emits show and shown for an initially shown collapse', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: true}})
+    const wrapper = mount(BCollapse, { props: { modelValue: true } })
     await flush()
     expect(wrapper.emitted('show')).toHaveLength(1)
     expect(wrapper.emitted('shown')).toHaveLength(1)
@@ -377,14 +383,14 @@ describe('collapse', () => {
   })
 
   it('emits toggle event when toggling', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: false}})
+    const wrapper = mount(BCollapse, { props: { modelValue: false } })
     wrapper.vm.toggle()
     await nextTick()
     expect(wrapper.emitted('toggle')).toHaveLength(1)
   })
 
   it('emits shown and hidden with a BvTriggerableEvent', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: false, id: 'evt'}})
+    const wrapper = mount(BCollapse, { props: { modelValue: false, id: 'evt' } })
     await flush()
     wrapper.vm.show()
     await flush()
@@ -397,8 +403,8 @@ describe('collapse', () => {
   it('show can be prevented', async () => {
     const wrapper = mount(BCollapse, {
       props: {
-        'modelValue': false,
-        'onShow': (e: BvTriggerableEvent) => e.preventDefault(),
+        modelValue: false,
+        onShow: (e: BvTriggerableEvent) => e.preventDefault(),
         'onUpdate:modelValue': () => {},
       },
     })
@@ -413,10 +419,10 @@ describe('collapse', () => {
 
   it('a prevented show from v-model reverts modelValue', async () => {
     const wrapper = mount(BCollapse, {
-      props: {modelValue: false, onShow: (e: BvTriggerableEvent) => e.preventDefault()},
+      props: { modelValue: false, onShow: (e: BvTriggerableEvent) => e.preventDefault() },
     })
     await flush()
-    await wrapper.setProps({modelValue: true})
+    await wrapper.setProps({ modelValue: true })
     await flush()
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([false])
     expect(getCollapse(wrapper).classes()).not.toContain('show')
@@ -424,7 +430,7 @@ describe('collapse', () => {
 
   it('an initially shown collapse whose show is prevented ends hidden', async () => {
     const wrapper = mount(BCollapse, {
-      props: {modelValue: true, onShow: (e: BvTriggerableEvent) => e.preventDefault()},
+      props: { modelValue: true, onShow: (e: BvTriggerableEvent) => e.preventDefault() },
     })
     await flush()
     expect(wrapper.emitted('show-prevented')).toHaveLength(1)
@@ -434,7 +440,7 @@ describe('collapse', () => {
 
   it('hide can be prevented', async () => {
     const wrapper = mount(BCollapse, {
-      props: {modelValue: true, onHide: (e: BvTriggerableEvent) => e.preventDefault()},
+      props: { modelValue: true, onHide: (e: BvTriggerableEvent) => e.preventDefault() },
     })
     await flush()
     const result = await wrapper.vm.hide()
@@ -447,10 +453,10 @@ describe('collapse', () => {
 
   it('a prevented hide from v-model reverts modelValue', async () => {
     const wrapper = mount(BCollapse, {
-      props: {modelValue: true, onHide: (e: BvTriggerableEvent) => e.preventDefault()},
+      props: { modelValue: true, onHide: (e: BvTriggerableEvent) => e.preventDefault() },
     })
     await flush()
-    await wrapper.setProps({modelValue: false})
+    await wrapper.setProps({ modelValue: false })
     await flush()
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([true])
     expect(getCollapse(wrapper).classes()).toContain('show')
@@ -458,7 +464,7 @@ describe('collapse', () => {
 
   it('toggle can be prevented', async () => {
     const wrapper = mount(BCollapse, {
-      props: {modelValue: false, onToggle: (e: BvTriggerableEvent) => e.preventDefault()},
+      props: { modelValue: false, onToggle: (e: BvTriggerableEvent) => e.preventDefault() },
     })
     await flush()
     const result = await wrapper.vm.toggle()
@@ -468,7 +474,7 @@ describe('collapse', () => {
   })
 
   it('show() resolves true when already shown', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: true}})
+    const wrapper = mount(BCollapse, { props: { modelValue: true } })
     await flush()
     await expect(wrapper.vm.show()).resolves.toBe(true)
   })
@@ -484,10 +490,10 @@ describe('collapse', () => {
     const App = defineComponent({
       setup() {
         toggle = useComponentToggle('toggle-collapse')
-        return () => h(BCollapse, {id: 'toggle-collapse', modelValue: true})
+        return () => h(BCollapse, { id: 'toggle-collapse', modelValue: true })
       },
     })
-    const wrapper = mount(App, {global: {plugins: [createBootstrap()]}})
+    const wrapper = mount(App, { global: { plugins: [createBootstrap()] } })
     await flush()
     await expect(toggle.hide('foo')).resolves.toBe('foo')
     const $collapse = wrapper.findComponent(BCollapse)
@@ -500,10 +506,10 @@ describe('collapse', () => {
     const App = defineComponent({
       setup() {
         toggle = useComponentToggle('resolve-collapse')
-        return () => h(BCollapse, {id: 'resolve-collapse'})
+        return () => h(BCollapse, { id: 'resolve-collapse' })
       },
     })
-    mount(App, {global: {plugins: [createBootstrap()]}})
+    mount(App, { global: { plugins: [createBootstrap()] } })
     await flush()
     let resolved: boolean | string | undefined
     toggle.show(true).then((value) => (resolved = value))
@@ -516,15 +522,15 @@ describe('collapse', () => {
 
   // --- visible / show / initialAnimation props ---
   it('visible prop changes show and hide without transition', async () => {
-    const wrapper = mount(BCollapse, {props: {visible: false}})
+    const wrapper = mount(BCollapse, { props: { visible: false } })
     await flush()
-    await wrapper.setProps({visible: true})
+    await wrapper.setProps({ visible: true })
     expect(getCollapse(wrapper).classes()).toContain('show')
     expect(getCollapse(wrapper).classes()).toContain('transition-none')
     await flush()
     expect(getCollapse(wrapper).classes()).not.toContain('transition-none')
     expect(wrapper.emitted('shown')).toHaveLength(1)
-    await wrapper.setProps({visible: false})
+    await wrapper.setProps({ visible: false })
     expect(getCollapse(wrapper).classes()).not.toContain('show')
     expect(getCollapse(wrapper).classes()).toContain('transition-none')
     await flush()
@@ -532,7 +538,7 @@ describe('collapse', () => {
   })
 
   it('show prop shows on mount with a transition', async () => {
-    const wrapper = mount(BCollapse, {props: {show: true}})
+    const wrapper = mount(BCollapse, { props: { show: true } })
     expect(getCollapse(wrapper).classes()).not.toContain('show')
     await flush()
     expect(getCollapse(wrapper).classes()).toContain('show')
@@ -541,7 +547,7 @@ describe('collapse', () => {
   })
 
   it('initialAnimation shows on mount with a transition', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: true, initialAnimation: true}})
+    const wrapper = mount(BCollapse, { props: { modelValue: true, initialAnimation: true } })
     expect(getCollapse(wrapper).classes()).not.toContain('show')
     await flush()
     expect(getCollapse(wrapper).classes()).toContain('show')
@@ -551,7 +557,7 @@ describe('collapse', () => {
 
   // --- Slot rendering ---
   it('renders default slot', () => {
-    const wrapper = mount(BCollapse, {slots: {default: 'foobar'}, props: {modelValue: true}})
+    const wrapper = mount(BCollapse, { slots: { default: 'foobar' }, props: { modelValue: true } })
     expect(getCollapse(wrapper).text()).toBe('foobar')
   })
 
@@ -562,7 +568,7 @@ describe('collapse', () => {
         header: '<div>header</div>',
         footer: '<div>footer</div>',
       },
-      props: {modelValue: true},
+      props: { modelValue: true },
     })
     const els = wrapper.findAll('*')
     expect(els[0].text()).toBe('header')
@@ -572,7 +578,7 @@ describe('collapse', () => {
 
   it('renders header and footer slots while hidden', () => {
     const wrapper = mount(BCollapse, {
-      slots: {header: '<div>header</div>', footer: '<div>footer</div>'},
+      slots: { header: '<div>header</div>', footer: '<div>footer</div>' },
     })
     expect(wrapper.text()).toContain('header')
     expect(wrapper.text()).toContain('footer')
@@ -580,16 +586,16 @@ describe('collapse', () => {
 
   it('renders content when not lazy even if hidden', () => {
     const wrapper = mount(BCollapse, {
-      props: {lazy: false, modelValue: false},
-      slots: {default: 'not-lazy-content'},
+      props: { lazy: false, modelValue: false },
+      slots: { default: 'not-lazy-content' },
     })
     expect(wrapper.text()).toContain('not-lazy-content')
   })
 
   it('does not render lazy content until shown, then keeps it', async () => {
     const wrapper = mount(BCollapse, {
-      props: {modelValue: false, lazy: true},
-      slots: {default: 'lazy-content'},
+      props: { modelValue: false, lazy: true },
+      slots: { default: 'lazy-content' },
     })
     expect(wrapper.text()).not.toContain('lazy-content')
     wrapper.vm.show()
@@ -604,8 +610,8 @@ describe('collapse', () => {
 
   it('unmounts lazy content after hidden when unmountLazy', async () => {
     const wrapper = mount(BCollapse, {
-      props: {modelValue: true, lazy: true, unmountLazy: true},
-      slots: {default: 'lazy-content'},
+      props: { modelValue: true, lazy: true, unmountLazy: true },
+      slots: { default: 'lazy-content' },
     })
     await flush()
     expect(wrapper.text()).toContain('lazy-content')
@@ -618,12 +624,12 @@ describe('collapse', () => {
   // --- Slot props ---
   it('slots receive id, visible, active and functions', async () => {
     const wrapper = mount(BCollapse, {
-      props: {id: 'test-id', modelValue: true},
+      props: { id: 'test-id', modelValue: true },
       slots: {
-        header: ({id, visible, active, toggle, show, hide}) =>
+        header: ({ id, visible, active, toggle, show, hide }) =>
           h('span', `${id},${visible},${active},${typeof toggle},${typeof show},${typeof hide}`),
-        footer: ({id, visible}) => h('span', `footer:${id},${visible}`),
-        default: ({id, visible}) => `default:${id},${visible}`,
+        footer: ({ id, visible }) => h('span', `footer:${id},${visible}`),
+        default: ({ id, visible }) => `default:${id},${visible}`,
       },
     })
     expect(wrapper.text()).toContain('test-id,true,true,function,function,function')
@@ -633,8 +639,8 @@ describe('collapse', () => {
 
   it('slot visible is false when hidden', () => {
     const wrapper = mount(BCollapse, {
-      props: {modelValue: false},
-      slots: {header: ({visible}) => `visible:${visible}`},
+      props: { modelValue: false },
+      slots: { header: ({ visible }) => `visible:${visible}` },
     })
     expect(wrapper.text()).toContain('visible:false')
   })
@@ -643,8 +649,8 @@ describe('collapse', () => {
     const animations = installFakeAnimations()
     try {
       const wrapper = mount(BCollapse, {
-        props: {modelValue: true},
-        slots: {header: ({visible, active}) => `state:${visible},${active}`},
+        props: { modelValue: true },
+        slots: { header: ({ visible, active }) => `state:${visible},${active}` },
       })
       await flush()
       wrapper.vm.hide()
@@ -666,41 +672,42 @@ describe('collapse', () => {
   })
 
   it('exposes visible', async () => {
-    const wrapper = mount(BCollapse, {props: {modelValue: true}})
+    const wrapper = mount(BCollapse, { props: { modelValue: true } })
     expect(wrapper.vm.visible).toBe(true)
-    await wrapper.setProps({modelValue: false})
+    await wrapper.setProps({ modelValue: false })
     expect(wrapper.vm.visible).toBe(false)
   })
 
   it('exposes isNav', () => {
-    expect(mount(BCollapse, {props: {isNav: true}}).vm.isNav).toBe(true)
+    expect(mount(BCollapse, { props: { isNav: true } }).vm.isNav).toBe(true)
     expect(mount(BCollapse).vm.isNav).toBe(false)
   })
 
   // --- inheritAttrs: false ---
   it('passes extra attrs to the collapse element', () => {
-    const wrapper = mount(BCollapse, {attrs: {'data-testid': 'my-collapse'}})
+    const wrapper = mount(BCollapse, { attrs: { 'data-testid': 'my-collapse' } })
     expect(getCollapse(wrapper).attributes('data-testid')).toBe('my-collapse')
   })
 
   it('has all expected classes when isNav and horizontal and modelValue true', async () => {
-    const wrapper = mount(BCollapse, {props: {isNav: true, horizontal: true, modelValue: true}})
+    const wrapper = mount(BCollapse, { props: { isNav: true, horizontal: true, modelValue: true } })
     await flush()
     expect(getCollapse(wrapper).classes()).toEqual(
-      expect.arrayContaining(['collapse', 'show', 'navbar-collapse', 'collapse-horizontal'])
+      expect.arrayContaining(['collapse', 'show', 'navbar-collapse', 'collapse-horizontal']),
     )
   })
 
   it('slot scope show / toggle take no arguments and return the lifecycle promise', async () => {
-    let scope: {show: (...args: unknown[]) => unknown; toggle: (...args: unknown[]) => unknown} = {
-      show: () => undefined,
-      toggle: () => undefined,
-    }
+    let scope: { show: (...args: unknown[]) => unknown; toggle: (...args: unknown[]) => unknown } =
+      {
+        show: () => undefined,
+        toggle: () => undefined,
+      }
     const wrapper = mount(BCollapse, {
       slots: {
         header: (s: typeof scope) => {
           scope = s
-          return h('button', {onClick: s.toggle}, 'toggle')
+          return h('button', { onClick: s.toggle }, 'toggle')
         },
       },
     })

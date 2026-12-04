@@ -8,9 +8,7 @@
   <div class="mt-3">
     <div>Previous-click count: {{ prevCount }}</div>
     <div>Next-click count: {{ nextCount }}</div>
-    <div>
-      Last event: <code>{{ lastEvent || '—' }}</code>
-    </div>
+    <div>Last event: <code>{{ lastEvent || '—' }}</code></div>
   </div>
 </template>
 

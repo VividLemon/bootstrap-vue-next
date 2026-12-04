@@ -1,1 +1,1 @@
-export {default as BFormRating} from './BFormRating.vue'
+export { default as BFormRating } from './BFormRating.vue'

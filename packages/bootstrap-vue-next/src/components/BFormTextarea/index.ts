@@ -1,1 +1,1 @@
-export {default as BFormTextarea} from './BFormTextarea.vue'
+export { default as BFormTextarea } from './BFormTextarea.vue'

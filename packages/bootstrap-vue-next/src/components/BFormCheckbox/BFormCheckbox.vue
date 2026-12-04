@@ -35,22 +35,22 @@
 </template>
 
 <script setup lang="ts">
-import {useGroupMerged} from '../../composables/useGroup'
-import {useFocus} from '@vueuse/core'
-import {computed, inject, useAttrs, useTemplateRef} from 'vue'
-import {resolvePartColor} from '../../composables/useThemeClasses'
+import { useGroupMerged } from '../../composables/useGroup'
+import { useFocus } from '@vueuse/core'
+import { computed, inject, useAttrs, useTemplateRef } from 'vue'
+import { resolvePartColor } from '../../composables/useThemeClasses'
 import {
   useFormCheckClasses,
   useFormCheckInputClasses,
   useFormCheckLabelClasses,
   useFormCheckSwitchClasses,
 } from '../../composables/useFormCheck'
-import {checkboxGroupKey} from '../../utils/keys'
+import { checkboxGroupKey } from '../../utils/keys'
 import ConditionalWrapper from '../ConditionalWrapper.vue'
-import {useHasSlot} from '../../composables/useHasSlot'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import type {BFormCheckboxProps, BFormCheckboxSlots, CheckboxValue} from '../../types'
+import { useHasSlot } from '../../composables/useHasSlot'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import type { BFormCheckboxProps, BFormCheckboxSlots, CheckboxValue } from '../../types'
 
 defineOptions({
   inheritAttrs: false,
@@ -78,10 +78,10 @@ const _props = withDefaults(
     switch: undefined,
     uncheckedValue: undefined,
     value: true,
-  }
+  },
 )
 const props = useDefaults(_props, 'BFormCheckbox')
-const {disabled: isDisabled} = useGroupMerged(props)
+const { disabled: isDisabled } = useGroupMerged(props)
 const slots = defineSlots<BFormCheckboxSlots>()
 const attrs = useAttrs()
 
@@ -92,13 +92,13 @@ const indeterminate = defineModel<Exclude<BFormCheckboxProps['indeterminate'], u
   'indeterminate',
   {
     default: false,
-  }
+  },
 )
 
 const processedAttrs = computed(() => {
-  const {class: wrapperClass, ...restAttrs} = attrs
+  const { class: wrapperClass, ...restAttrs } = attrs
   // Fallthrough attrs (except class) and `inputAttrs` go to the input; `class` merges
-  return {wrapperClass, inputAttrs: {...restAttrs, ...props.inputAttrs}}
+  return { wrapperClass, inputAttrs: { ...restAttrs, ...props.inputAttrs } }
 })
 
 const computedId = useId(() => props.id, 'form-check')
@@ -107,7 +107,7 @@ const parentData = inject(checkboxGroupKey, null)
 
 const input = useTemplateRef('input')
 
-const {focused} = useFocus(input, {
+const { focused } = useFocus(input, {
   initialValue: props.autofocus,
 })
 
@@ -120,7 +120,7 @@ const propDefaults = {
   switch: false,
   size: undefined,
   buttonVariant: 'solid' as const,
-  buttonColor: {theme: 'secondary' as const},
+  buttonColor: { theme: 'secondary' as const },
   state: null,
 }
 
@@ -135,7 +135,7 @@ const resolvedProps = computed(() => ({
     props.buttonVariant ?? parentData?.buttonVariant.value ?? propDefaults.buttonVariant,
   buttonColor: resolvePartColor(
     props.buttonColor,
-    parentData?.buttonColor.value ?? propDefaults.buttonColor
+    parentData?.buttonColor.value ?? propDefaults.buttonColor,
   ),
 }))
 
@@ -162,12 +162,12 @@ const localValue = computed({
 })
 
 const computedRequired = computed(
-  () => !!(props.name ?? parentData?.name.value) && (props.required || parentData?.required.value)
+  () => !!(props.name ?? parentData?.name.value) && (props.required || parentData?.required.value),
 )
 
 // A switch renders its input inside `<div class="switch">`; button mode takes precedence
 const isSwitch = computed(
-  () => resolvedProps.value.switch && !resolvedProps.value.button && !resolvedProps.value.plain
+  () => resolvedProps.value.switch && !resolvedProps.value.button && !resolvedProps.value.plain,
 )
 
 const classesObject = computed(() => ({
@@ -175,14 +175,14 @@ const classesObject = computed(() => ({
   type: 'check' as const,
   hasDefaultSlot: hasDefaultSlot.value,
 }))
-const {classes: wrapperClasses} = useFormCheckClasses(classesObject)
-const {classes: labelClasses} = useFormCheckLabelClasses(classesObject)
+const { classes: wrapperClasses } = useFormCheckClasses(classesObject)
+const { classes: labelClasses } = useFormCheckLabelClasses(classesObject)
 const computedWrapperClasses = computed(() => [
   resolvedProps.value.button ? labelClasses.value : wrapperClasses.value,
   processedAttrs.value.wrapperClass,
 ])
-const {classes: inputClasses} = useFormCheckInputClasses(classesObject)
-const {classes: switchClasses} = useFormCheckSwitchClasses(classesObject)
+const { classes: inputClasses } = useFormCheckInputClasses(classesObject)
+const { classes: switchClasses } = useFormCheckSwitchClasses(classesObject)
 
 defineExpose({
   blur: () => {

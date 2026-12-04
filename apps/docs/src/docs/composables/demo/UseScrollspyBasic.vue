@@ -27,9 +27,7 @@
       </div>
     </BCol>
   </BRow>
-  <p class="mt-2">
-    Current: <strong>{{ current ?? 'none' }}</strong>
-  </p>
+  <p class="mt-2">Current: <strong>{{ current ?? 'none' }}</strong></p>
 </template>
 
 <script setup lang="ts">

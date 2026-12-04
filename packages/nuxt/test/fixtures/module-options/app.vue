@@ -24,7 +24,7 @@ const isConfiguredDialogVisible = ref(false)
 const toastStatus = computed(() =>
   toast._isOrchestratorInstalled.value && typeof toast.create === 'function'
     ? 'toast-ready'
-    : 'toast-missing'
+    : 'toast-missing',
 )
 
 const showToast = () => {

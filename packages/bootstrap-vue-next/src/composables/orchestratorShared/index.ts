@@ -19,9 +19,9 @@ import type {
   OrchestratorShowOptions,
   PromiseWithController,
 } from '../../types'
-import type {ShowHideState} from '../showHideMachine'
-import {BvTriggerableEvent} from '../../utils'
-import {orchestratorRegistryKey, type OrchestratorStoreObject} from '../../utils/keys'
+import type { ShowHideState } from '../showHideMachine'
+import { BvTriggerableEvent } from '../../utils'
+import { orchestratorRegistryKey, type OrchestratorStoreObject } from '../../utils/keys'
 
 /* oxlint-disable-next-line no-explicit-any */
 /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
@@ -82,7 +82,7 @@ export const buildController = <
   id: ControllerKey,
   /** The store's reactive map for this kind of item. The registry never replaces it */
   items: TItems,
-  {createOptions = {}, toResult}: BuildControllerOptions<TResult> = {}
+  { createOptions = {}, toResult }: BuildControllerOptions<TResult> = {},
 ): PromiseWithController<TComponent, ValueInMapRecord<TItems>, TResult> => {
   type Item = ValueInMapRecord<TItems>
   const findItem = (): Item | undefined => items.get(id) as Item | undefined
@@ -102,7 +102,7 @@ export const buildController = <
    * Set while this controller's own show request runs (its listeners are called synchronously),
    * to the cycle it shows. Lets the `show` and `show-prevented` events be attributed to it
    */
-  let ownShowRequest: {cycle: Cycle | undefined} | undefined
+  let ownShowRequest: { cycle: Cycle | undefined } | undefined
   /** The `hide` event of the last hide request, for the cycle that settles when it commits */
   let lastHideEvent: BvTriggerableEvent | undefined
   let destroyed = false
@@ -152,7 +152,7 @@ export const buildController = <
   /** Sends a show request to the mounted component, attributing its outcome to `forCycle` */
   const requestShow = (target: OrchestratedShowHide, forCycle: Cycle | undefined) => {
     restoreCountdown(target)
-    const request = {cycle: forCycle}
+    const request = { cycle: forCycle }
     const previous = ownShowRequest
     ownShowRequest = request
     let result: Promise<boolean | string>
@@ -183,8 +183,8 @@ export const buildController = <
           settle(
             request.cycle,
             request.cycle?.signal?.aborted
-              ? new BvTriggerableEvent('hidden', {trigger: 'abort'})
-              : event
+              ? new BvTriggerableEvent('hidden', { trigger: 'abort' })
+              : event,
           )
           break
         }
@@ -213,7 +213,7 @@ export const buildController = <
       showHide = undefined
       mounted = false
       // The machine settles its own requests silently when it is disposed; so does this cycle
-      settle(cycle, new BvTriggerableEvent('hidden', {trigger: 'dispose'}))
+      settle(cycle, new BvTriggerableEvent('hidden', { trigger: 'dispose' }))
     },
   }
 
@@ -245,15 +245,15 @@ export const buildController = <
     showPending = false
     // A `modelValue` from the item's props would still show it when it mounts
     const item = findItem()
-    if (item?.value.props.modelValue) controller.set({modelValue: false} as never)
-    settle(cycle, new BvTriggerableEvent('hidden', {trigger: trigger ?? null}))
+    if (item?.value.props.modelValue) controller.set({ modelValue: false } as never)
+    settle(cycle, new BvTriggerableEvent('hidden', { trigger: trigger ?? null }))
   }
 
   const toResultWithDispose = (event: BvTriggerableEvent) => {
-    const dispose = {[Symbol.asyncDispose]: controller.destroy}
+    const dispose = { [Symbol.asyncDispose]: controller.destroy }
     // A plain result is copied; an event keeps its prototype (getters such as `defaultPrevented`)
     return toResult
-      ? Object.assign({...toResult(event, instance.value)}, dispose)
+      ? Object.assign({ ...toResult(event, instance.value) }, dispose)
       : Object.assign(Object.create(event), dispose)
   }
 
@@ -270,9 +270,9 @@ export const buildController = <
     get state() {
       return state()
     },
-    async show({signal, resolveOnHide}: OrchestratorShowOptions = {}) {
+    async show({ signal, resolveOnHide }: OrchestratorShowOptions = {}) {
       if (signal?.aborted && !isShowing()) {
-        return toResultWithDispose(new BvTriggerableEvent('hidden', {trigger: 'abort'}))
+        return toResultWithDispose(new BvTriggerableEvent('hidden', { trigger: 'abort' }))
       }
       // Joining the open cycle overrides its settings too
       const current = (cycle ??= newCycle())
@@ -283,7 +283,7 @@ export const buildController = <
         if (ownShowRequest?.cycle === current) return
         hide('abort')
       }
-      signal?.addEventListener('abort', abort, {once: true})
+      signal?.addEventListener('abort', abort, { once: true })
       try {
         if (signal?.aborted) {
           hide('abort')

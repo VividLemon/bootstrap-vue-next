@@ -1,7 +1,7 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BListGroup from './BListGroup.vue'
 import BListGroupItem from './BListGroupItem.vue'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 
 describe('list-group', () => {
   enableAutoUnmount(afterEach)
@@ -14,14 +14,14 @@ describe('list-group', () => {
 
     it('renders default slot content', () => {
       const wrapper = mount(BListGroup, {
-        slots: {default: 'list content'},
+        slots: { default: 'list content' },
       })
       expect(wrapper.text()).toBe('list content')
     })
 
     it('renders HTML content in default slot', () => {
       const wrapper = mount(BListGroup, {
-        slots: {default: '<span class="item">item</span>'},
+        slots: { default: '<span class="item">item</span>' },
       })
       expect(wrapper.find('span.item').exists()).toBe(true)
       expect(wrapper.find('span.item').text()).toBe('item')
@@ -36,33 +36,33 @@ describe('list-group', () => {
 
     it('renders custom tag from prop', () => {
       const wrapper = mount(BListGroup, {
-        props: {tag: 'ul'},
+        props: { tag: 'ul' },
       })
       expect(wrapper.element.tagName).toBe('UL')
     })
 
     it('tag prop is reactive', async () => {
       const wrapper = mount(BListGroup, {
-        props: {tag: 'ul'},
+        props: { tag: 'ul' },
       })
       expect(wrapper.element.tagName).toBe('UL')
-      await wrapper.setProps({tag: 'div'})
+      await wrapper.setProps({ tag: 'div' })
       expect(wrapper.element.tagName).toBe('DIV')
     })
 
     it('renders as ol when numbered is true regardless of tag prop', () => {
       const wrapper = mount(BListGroup, {
-        props: {tag: 'div', numbered: true},
+        props: { tag: 'div', numbered: true },
       })
       expect(wrapper.element.tagName).toBe('OL')
     })
 
     it('retains list-group class when tag changes', async () => {
       const wrapper = mount(BListGroup, {
-        props: {tag: 'ul'},
+        props: { tag: 'ul' },
       })
       expect(wrapper.classes()).toContain('list-group')
-      await wrapper.setProps({tag: 'section'})
+      await wrapper.setProps({ tag: 'section' })
       expect(wrapper.classes()).toContain('list-group')
     })
   })
@@ -75,17 +75,17 @@ describe('list-group', () => {
 
     it('has class list-group-flush when flush is true', () => {
       const wrapper = mount(BListGroup, {
-        props: {flush: true},
+        props: { flush: true },
       })
       expect(wrapper.classes()).toContain('list-group-flush')
     })
 
     it('flush prop is reactive', async () => {
       const wrapper = mount(BListGroup, {
-        props: {flush: true},
+        props: { flush: true },
       })
       expect(wrapper.classes()).toContain('list-group-flush')
-      await wrapper.setProps({flush: false})
+      await wrapper.setProps({ flush: false })
       expect(wrapper.classes()).not.toContain('list-group-flush')
     })
   })
@@ -98,14 +98,14 @@ describe('list-group', () => {
 
     it('has class list-group-horizontal when horizontal is true', () => {
       const wrapper = mount(BListGroup, {
-        props: {horizontal: true},
+        props: { horizontal: true },
       })
       expect(wrapper.classes()).toContain('list-group-horizontal')
     })
 
     it('has class sm:list-group-horizontal when horizontal is sm', () => {
       const wrapper = mount(BListGroup, {
-        props: {horizontal: 'sm'},
+        props: { horizontal: 'sm' },
       })
       expect(wrapper.classes()).toContain('sm:list-group-horizontal')
       expect(wrapper.classes()).not.toContain('list-group-horizontal')
@@ -113,7 +113,7 @@ describe('list-group', () => {
 
     it('has class md:list-group-horizontal when horizontal is md', () => {
       const wrapper = mount(BListGroup, {
-        props: {horizontal: 'md'},
+        props: { horizontal: 'md' },
       })
       expect(wrapper.classes()).toContain('md:list-group-horizontal')
       expect(wrapper.classes()).not.toContain('list-group-horizontal')
@@ -121,31 +121,31 @@ describe('list-group', () => {
 
     it('has class lg:list-group-horizontal when horizontal is lg', () => {
       const wrapper = mount(BListGroup, {
-        props: {horizontal: 'lg'},
+        props: { horizontal: 'lg' },
       })
       expect(wrapper.classes()).toContain('lg:list-group-horizontal')
     })
 
     it('has class xl:list-group-horizontal when horizontal is xl', () => {
       const wrapper = mount(BListGroup, {
-        props: {horizontal: 'xl'},
+        props: { horizontal: 'xl' },
       })
       expect(wrapper.classes()).toContain('xl:list-group-horizontal')
     })
 
     it('has class 2xl:list-group-horizontal when horizontal is 2xl', () => {
       const wrapper = mount(BListGroup, {
-        props: {horizontal: '2xl'},
+        props: { horizontal: '2xl' },
       })
       expect(wrapper.classes()).toContain('2xl:list-group-horizontal')
     })
 
     it('horizontal prop is reactive', async () => {
       const wrapper = mount(BListGroup, {
-        props: {horizontal: true},
+        props: { horizontal: true },
       })
       expect(wrapper.classes()).toContain('list-group-horizontal')
-      await wrapper.setProps({horizontal: 'md'})
+      await wrapper.setProps({ horizontal: 'md' })
       expect(wrapper.classes()).toContain('md:list-group-horizontal')
       expect(wrapper.classes()).not.toContain('list-group-horizontal')
     })
@@ -159,24 +159,24 @@ describe('list-group', () => {
 
     it('has class list-group-numbered when numbered is true', () => {
       const wrapper = mount(BListGroup, {
-        props: {numbered: true},
+        props: { numbered: true },
       })
       expect(wrapper.classes()).toContain('list-group-numbered')
     })
 
     it('numbered prop is reactive', async () => {
       const wrapper = mount(BListGroup, {
-        props: {numbered: true},
+        props: { numbered: true },
       })
       expect(wrapper.classes()).toContain('list-group-numbered')
-      await wrapper.setProps({numbered: false})
+      await wrapper.setProps({ numbered: false })
       expect(wrapper.classes()).not.toContain('list-group-numbered')
     })
 
     it('changes tag to ol when numbered is true', async () => {
       const wrapper = mount(BListGroup)
       expect(wrapper.element.tagName).toBe('DIV')
-      await wrapper.setProps({numbered: true})
+      await wrapper.setProps({ numbered: true })
       expect(wrapper.element.tagName).toBe('OL')
     })
   })
@@ -184,7 +184,7 @@ describe('list-group', () => {
   describe('combined props', () => {
     it('flush disables horizontal when both are set', () => {
       const wrapper = mount(BListGroup, {
-        props: {horizontal: true, flush: true},
+        props: { horizontal: true, flush: true },
       })
       expect(wrapper.classes()).toContain('list-group-flush')
       expect(wrapper.classes()).not.toContain('list-group-horizontal')
@@ -192,7 +192,7 @@ describe('list-group', () => {
 
     it('flush disables horizontal breakpoint when both are set', () => {
       const wrapper = mount(BListGroup, {
-        props: {horizontal: 'lg', flush: true},
+        props: { horizontal: 'lg', flush: true },
       })
       expect(wrapper.classes()).toContain('list-group-flush')
       expect(wrapper.classes()).not.toContain('lg:list-group-horizontal')
@@ -201,7 +201,7 @@ describe('list-group', () => {
 
     it('numbered and flush can coexist', () => {
       const wrapper = mount(BListGroup, {
-        props: {numbered: true, flush: true},
+        props: { numbered: true, flush: true },
       })
       expect(wrapper.classes()).toContain('list-group-numbered')
       expect(wrapper.classes()).toContain('list-group-flush')
@@ -212,8 +212,8 @@ describe('list-group', () => {
   describe('injection', () => {
     it('provides numbered value to child BListGroupItem', () => {
       const wrapper = mount(BListGroup, {
-        props: {numbered: true},
-        slots: {default: BListGroupItem},
+        props: { numbered: true },
+        slots: { default: BListGroupItem },
       })
       const $item = wrapper.findComponent(BListGroupItem)
       expect($item.element.tagName).toBe('LI')
@@ -221,8 +221,8 @@ describe('list-group', () => {
 
     it('child BListGroupItem renders as div when numbered is false', () => {
       const wrapper = mount(BListGroup, {
-        props: {numbered: false},
-        slots: {default: BListGroupItem},
+        props: { numbered: false },
+        slots: { default: BListGroupItem },
       })
       const $item = wrapper.findComponent(BListGroupItem)
       expect($item.element.tagName).toBe('DIV')

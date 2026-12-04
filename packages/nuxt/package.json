@@ -1,20 +1,38 @@
 {
   "name": "@bootstrap-vue-next/nuxt",
-  "description": "Nuxt Module for BootstrapVueNext",
   "version": "1.0.0",
+  "description": "Nuxt Module for BootstrapVueNext",
+  "keywords": [
+    "bootstrap",
+    "bootstrap-vue-next",
+    "nuxt",
+    "typescript",
+    "vue",
+    "vue3"
+  ],
+  "homepage": "https://github.com/bootstrap-vue-next/bootstrap-vue-next",
+  "bugs": {
+    "url": "https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues"
+  },
   "license": "MIT",
   "author": {
     "name": "Issayah",
     "url": "https://github.com/VividLemon"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bootstrap-vue-next/bootstrap-vue-next.git",
+    "directory": "packages/nuxt"
+  },
+  "funding": {
+    "type": "opencollective",
+    "url": "https://opencollective.com/bootstrap-vue-next"
+  },
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "main": "./dist/module.mjs",
-  "exports": {
-    ".": {
-      "types": "./dist/types.d.mts",
-      "import": "./dist/module.mjs"
-    }
-  },
   "typesVersions": {
     "*": {
       ".": [
@@ -22,9 +40,12 @@
       ]
     }
   },
-  "files": [
-    "dist"
-  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types.d.mts",
+      "import": "./dist/module.mjs"
+    }
+  },
   "scripts": {
     "prepack": "nuxt-module-build build",
     "dev": "bun run dev:prepare && nuxt dev playground --port 3030",
@@ -40,9 +61,6 @@
     "test:ci": "run-s test:lint:ci test:e2e",
     "test:watch": "vp test watch",
     "test:types": "vue-tsc --noEmit && cd playground && vue-tsc --noEmit"
-  },
-  "peerDependencies": {
-    "bootstrap-vue-next": "workspace:^"
   },
   "dependencies": {
     "@nuxt/kit": "^4.6.4"
@@ -62,30 +80,12 @@
     "publint": "^0.3.25",
     "typescript": "^6.0.3",
     "vite": "catalog:",
+    "vite-plus": "catalog:",
     "vitest": "catalog:",
     "vue": "3.5.45",
-    "vue-tsc": "^3.3.14",
-    "vite-plus": "catalog:"
+    "vue-tsc": "^3.3.14"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/bootstrap-vue-next/bootstrap-vue-next.git",
-    "directory": "packages/nuxt"
-  },
-  "bugs": {
-    "url": "https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues"
-  },
-  "funding": {
-    "type": "opencollective",
-    "url": "https://opencollective.com/bootstrap-vue-next"
-  },
-  "homepage": "https://github.com/bootstrap-vue-next/bootstrap-vue-next",
-  "keywords": [
-    "vue3",
-    "vue",
-    "nuxt",
-    "bootstrap",
-    "typescript",
-    "bootstrap-vue-next"
-  ]
+  "peerDependencies": {
+    "bootstrap-vue-next": "workspace:^"
+  }
 }

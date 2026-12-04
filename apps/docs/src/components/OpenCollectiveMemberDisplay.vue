@@ -70,9 +70,9 @@
 </template>
 
 <script setup lang="ts">
-import {type CollectiveMembersResponse, type CollectivePartialResponse} from '../types'
+import { type CollectiveMembersResponse, type CollectivePartialResponse } from '../types'
 // @ts-expect-error - Vitepress isn't correctly mocking the type in this case
-import {data} from '../data/opencollective.data'
+import { data } from '../data/opencollective.data'
 
 const OpenCollectiveData = data as CollectivePartialResponse
 
@@ -92,7 +92,7 @@ const groupedCollectiveMembers: RoleGroups = {
  */
 const adminProfiles = new Set(groupedCollectiveMembers.ADMIN.map((adm) => adm.profile))
 const removedDuplicatedContributors = groupedCollectiveMembers.CONTRIBUTOR.filter(
-  (el) => !adminProfiles.has(el.profile)
+  (el) => !adminProfiles.has(el.profile),
 )
 
 const now = new Date()
@@ -131,7 +131,7 @@ type BackerGroups = Partial<Record<TierNames, CollectiveMembersResponse[]>>
 
 const groupedActiveFinancialBackers: BackerGroups = Object.groupBy(
   activeFinancialBackers,
-  (el) => el.tier
+  (el) => el.tier,
 )
 
 /**
@@ -140,6 +140,6 @@ const groupedActiveFinancialBackers: BackerGroups = Object.groupBy(
 const sortTiers = tierNames.filter((el) =>
   Object.keys(groupedActiveFinancialBackers)
     .map((v) => v.toLowerCase())
-    .includes(el.toLowerCase())
+    .includes(el.toLowerCase()),
 ) as (keyof BackerGroups)[]
 </script>

@@ -1,4 +1,4 @@
-import {computed, inject, type MaybeRef, onScopeDispose, type Ref, ref} from 'vue'
+import { computed, inject, type MaybeRef, onScopeDispose, type Ref, ref } from 'vue'
 import {
   dialogInjectionKey,
   dialogStackKey,
@@ -14,10 +14,10 @@ import type {
   DialogOrchestratorCreateParamBase,
   DialogResult,
 } from '../../types'
-import type {BvTriggerableEvent} from '../../utils'
-import {buildController, getOrchestratorControllerId} from '../orchestratorShared'
-import {warn} from '../../utils/console'
-import {BDialog, BDialogActions} from '../../components'
+import type { BvTriggerableEvent } from '../../utils'
+import { buildController, getOrchestratorControllerId } from '../orchestratorShared'
+import { warn } from '../../utils/console'
+import { BDialog, BDialogActions } from '../../components'
 
 /** A controller for a dialog made with `useDialog().create()` */
 export type DialogController = ComponentController<
@@ -53,7 +53,7 @@ const toDialogResult = (event: BvTriggerableEvent, instance: unknown): DialogRes
   return {
     trigger,
     ok: trigger === 'ok' ? true : trigger === 'cancel' ? false : null,
-    ...(value !== undefined ? {value} : {}),
+    ...(value !== undefined ? { value } : {}),
   }
 }
 
@@ -66,9 +66,9 @@ export const useDialog = () => {
   const orchestratorRegistry = inject(orchestratorRegistryKey, null)
   if (!orchestratorRegistry)
     throw Error(
-      'useDialog() must be called within setup(), and BApp, useRegistry or plugin must be installed/provided.'
+      'useDialog() must be called within setup(), and BApp, useRegistry or plugin must be installed/provided.',
     )
-  const {store, _isOrchestratorInstalled} = orchestratorRegistry
+  const { store, _isOrchestratorInstalled } = orchestratorRegistry
   const dialogStack = inject(dialogStackKey, null)
   // The nearest dialog around the component that called useDialog(), for current()
   const parentDialog = inject(dialogInjectionKey, null)
@@ -92,7 +92,7 @@ export const useDialog = () => {
       DialogOrchestratorCreateParamBase<ComponentProps>,
   >(
     obj: MaybeRef<T> = {} as T,
-    options: Readonly<DialogOrchestratorCreateOptions> = {}
+    options: Readonly<DialogOrchestratorCreateOptions> = {},
   ): DialogController {
     // The store is reactive, so a dialog created before any BOrchestrator mounts renders once one
     // does (a router guard can run before the first render), so only warn, and only once: an SSR
@@ -101,27 +101,27 @@ export const useDialog = () => {
       hasWarnedPreMount = true
       warn(
         'useDialog',
-        'A dialog was created before any BOrchestrator mounted. It will render once one does. Make sure BApp, or a BOrchestrator, is mounted.'
+        'A dialog was created before any BOrchestrator mounted. It will render once one does. Make sure BApp, or a BOrchestrator, is mounted.',
       )
     }
 
-    const {component = BDialog, slots = {}, ...createOptions} = options
+    const { component = BDialog, slots = {}, ...createOptions } = options
     // A BDialog without a footer slot gets BDialogActions. A slot set to `undefined` is left out
     // (`footer: undefined` opts out of the default)
     const withFooter =
-      component === BDialog && !('footer' in slots) ? {...slots, footer: BDialogActions} : slots
+      component === BDialog && !('footer' in slots) ? { ...slots, footer: BDialogActions } : slots
     const itemSlots = Object.fromEntries(
-      Object.entries(withFooter).filter(([, slot]) => slot !== undefined)
+      Object.entries(withFooter).filter(([, slot]) => slot !== undefined),
     )
     const resolvedProps = ref(obj)
     const dialogItems = store.value.dialog
-    const {htmlAttributeId, storeId} = getOrchestratorControllerId(resolvedProps.value.id)
+    const { htmlAttributeId, storeId } = getOrchestratorControllerId(resolvedProps.value.id)
 
-    const {controller, fns} = buildController<
+    const { controller, fns } = buildController<
       typeof BDialog,
       OrchestratorStoreObject['dialog'],
       DialogResult
-    >(storeId, dialogItems, {createOptions, toResult: toDialogResult})
+    >(storeId, dialogItems, { createOptions, toResult: toDialogResult })
 
     const value = computed<DialogOrchestratorArrayValue>({
       get: () => {

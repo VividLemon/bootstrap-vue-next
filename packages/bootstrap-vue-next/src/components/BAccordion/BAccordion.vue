@@ -5,14 +5,14 @@
 </template>
 
 <script setup lang="ts" generic="Free extends boolean = false">
-import {computed, provide, type StyleValue, toRef, watch} from 'vue'
-import {accordionInjectionKey} from '../../utils/keys'
-import {useId} from '../../composables/useId'
-import {useDefaults} from '../../composables/useDefaults'
-import {useThemeClasses} from '../../composables/useThemeClasses'
-import type {AccordionModelValue, BAccordionProps, BAccordionSlots} from '../../types'
-import {isReadOnlyArray} from '../../utils/object'
-import {accordionNoTransitionStyle} from './accordionNoTransitionStyle'
+import { computed, provide, type StyleValue, toRef, watch } from 'vue'
+import { accordionInjectionKey } from '../../utils/keys'
+import { useId } from '../../composables/useId'
+import { useDefaults } from '../../composables/useDefaults'
+import { useThemeClasses } from '../../composables/useThemeClasses'
+import type { AccordionModelValue, BAccordionProps, BAccordionSlots } from '../../types'
+import { isReadOnlyArray } from '../../utils/object'
+import { accordionNoTransitionStyle } from './accordionNoTransitionStyle'
 
 const _props = withDefaults(defineProps<Omit<BAccordionProps<Free>, 'modelValue'>>(), {
   color: undefined,
@@ -38,7 +38,7 @@ const computedId = useId(() => props.id, 'accordion')
 // Items sharing a `name` are exclusive natively ("one open"); `free` omits it ("always open")
 const computedName = computed(() => (props.free ? undefined : (props.name ?? computedId.value)))
 
-const {classes: colorClasses} = useThemeClasses(() => ({theme: props.color?.theme}))
+const { classes: colorClasses } = useThemeClasses(() => ({ theme: props.color?.theme }))
 
 const computedClasses = computed(() => [
   colorClasses.value,
@@ -50,7 +50,7 @@ const computedClasses = computed(() => [
 ])
 
 const computedStyle = computed<StyleValue>(() =>
-  props.noTransition ? accordionNoTransitionStyle : undefined
+  props.noTransition ? accordionNoTransitionStyle : undefined,
 )
 
 // The open ids. Without `free` at most one item is open, so an array model opens only its first id
@@ -72,7 +72,7 @@ watch(
     if (value === undefined) return
     if (free !== isReadOnlyArray(value)) setOpenIds(openIds.value)
   },
-  {immediate: true}
+  { immediate: true },
 )
 
 provide(accordionInjectionKey, {
@@ -87,7 +87,7 @@ provide(accordionInjectionKey, {
           ? props.free
             ? [...openIds.value, id.value]
             : [id.value]
-          : openIds.value.filter((item) => item !== id.value)
+          : openIds.value.filter((item) => item !== id.value),
       )
     },
   }),

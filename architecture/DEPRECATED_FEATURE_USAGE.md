@@ -30,7 +30,7 @@ Additional context about this specific deprecation (e.g., issue links, parity fe
 
 ```vue
 <script setup>
-import {DeprecationReason} from '../types/deprecation'
+import { DeprecationReason } from '../types/deprecation'
 </script>
 
 <template>
@@ -82,7 +82,7 @@ import {DeprecationReason} from '../types/deprecation'
 
 ```vue
 <script setup>
-import {DeprecationReason} from '../types/deprecation'
+import { DeprecationReason } from '../types/deprecation'
 </script>
 
 <template>

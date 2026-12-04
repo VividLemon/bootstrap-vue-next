@@ -141,13 +141,13 @@ The machine also takes a hide that already happened and cannot be refused (`hide
 
 ```ts
 const element = useTemplateRef<HTMLElement>('_element')
-const {run} = useCssTransition(element)
-const {visible, isActive, instant, contentShowing, show, hide, toggle} = useShowHide(
-  {modelValue, props, emit: emit as EmitFn, element, id: computedId},
-  {transition: () => run()}
+const { run } = useCssTransition(element)
+const { visible, isActive, instant, contentShowing, show, hide, toggle } = useShowHide(
+  { modelValue, props, emit: emit as EmitFn, element, id: computedId },
+  { transition: () => run() },
 )
 const classes = computed(() => ({
-  'show': visible.value,
+  show: visible.value,
   'toast-instant': props.noTransition || instant.value,
 }))
 ```
@@ -227,7 +227,7 @@ a bound element unmounts (the ref gets null) or the composable's scope stops
 ### `useShowHideRegistration`
 
 ```ts
-useShowHideRegistration({id, isExpanded, value, show, hide, toggle, triggerToggle})
+useShowHideRegistration({ id, isExpanded, value, show, hide, toggle, triggerToggle })
 // → {registerTrigger, unregisterTrigger}
 ```
 

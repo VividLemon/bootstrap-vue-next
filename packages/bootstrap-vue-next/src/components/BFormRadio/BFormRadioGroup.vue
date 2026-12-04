@@ -23,18 +23,21 @@
   lang="ts"
   generic="
     Options extends readonly (object | string | number | boolean)[] = readonly (
-      object | string | number | boolean
+      | object
+      | string
+      | number
+      | boolean
     )[]
   "
 >
-import {resolveOptionFields} from '../../composables/useFormSelect'
+import { resolveOptionFields } from '../../composables/useFormSelect'
 import type {
   BFormRadioGroupExposes,
   BFormRadioGroupProps,
   OptionsValues,
   RadioOption,
 } from '../../types'
-import {computed, useTemplateRef} from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import BFormRadioGroupBase from './BFormRadioGroupBase.vue'
 
 /**
@@ -92,13 +95,15 @@ const normalizedOptions = computed(
             disabled:
               props.disabled ||
               (((el as Record<string, unknown>)[optionFields.value.disabledField] as
-                boolean | undefined) ??
+                | boolean
+                | undefined) ??
                 false),
             text:
               ((el as Record<string, unknown>)[optionFields.value.textField] as
-                string | undefined) ?? '',
-          }
-    ) as RadioOption[]
+                | string
+                | undefined) ?? '',
+          },
+    ) as RadioOption[],
 )
 
 // Forward all non-option-related props to base component

@@ -12,8 +12,8 @@ export type {
   Placement,
   VerticalAlign,
 } from './Alignment'
-export type {Animation} from './Animation'
-export type {AriaInvalid} from './AriaInvalid'
+export type { Animation } from './Animation'
+export type { AriaInvalid } from './AriaInvalid'
 export type {
   BTableInitialSortDirection,
   TableHeadClickedEventObject,
@@ -61,13 +61,13 @@ export type {
   ThemeValue,
   ThemeColors,
 } from './ColorTypes'
-export type {BaseSize, ButtonSize, Size} from './Size'
-export type {BootstrapVueOptions, showHide} from './BootstrapVueOptions'
+export type { BaseSize, ButtonSize, Size } from './Size'
+export type { BootstrapVueOptions, showHide } from './BootstrapVueOptions'
 export type * from './ComponentEmits'
-export type {BreadcrumbItem, BreadcrumbItemRaw} from './BreadcrumbTypes'
+export type { BreadcrumbItem, BreadcrumbItemRaw } from './BreadcrumbTypes'
 export type * from './BreakpointProps'
-export type {ButtonType} from './ButtonType'
-export type {CheckboxOption, CheckboxOptionRaw, CheckboxValue} from './CheckboxTypes'
+export type { ButtonType } from './ButtonType'
+export type { CheckboxOption, CheckboxOptionRaw, CheckboxValue } from './CheckboxTypes'
 export type {
   ComplexSelectOption,
   ComplexSelectOptionRaw,
@@ -75,7 +75,7 @@ export type {
   SelectOption,
   SelectOptionRaw,
 } from './SelectTypes'
-export type {InputType} from './InputType'
+export type { InputType } from './InputType'
 export type {
   PasswordStrength,
   PasswordStrengthChange,
@@ -83,28 +83,33 @@ export type {
   PasswordStrengthThresholds,
   PasswordStrengthWeights,
 } from './PasswordStrength'
-export type {FormRangeTick} from './FormRangeTypes'
-export type {ScrollspySection, UseScrollspyOptions} from './Scrollspy'
-export type {ComponentToggleTriggerProps} from './ComponentToggle'
-export type {LinkTarget} from './LinkTarget'
-export type {LinkOpacity, LinkUnderline, UnderlineOffset, UnderlineOpacity} from './LinkDecorators'
-export type {HoverState} from './HoverState'
-export type {LiteralUnion} from './LiteralUnion'
-export type {PaginationPage} from './PaginationPage'
-export type {PlaceholderAnimation, PlaceholderSize} from './PlaceholderTypes'
-export type {DialogSize, DialogSlide} from './DialogTypes'
-export type {MenuAutoClose, MenuOffset} from './MenuTypes'
-export type {ResolvedTriggers, Trigger, TriggerDelay, Triggers} from './Triggers'
-export type {PopoverPlacement} from './PopoverPlacement'
-export type {Position} from './Position'
-export type {RadioOption, RadioOptionRaw, RadioValue} from './RadioTypes'
-export type {RadiusElement, RadiusElementExtendables, RadiusSides} from './RadiusElement'
-export type {SpinnerType} from './SpinnerType'
-export type {AccordionSize} from './AccordionTypes'
-export type {AvatarImgProps, AvatarSize, AvatarStatus, AvatarVariant} from './AvatarTypes'
-export type {BadgeVariant} from './BadgeTypes'
-export type {TabType} from './Tab'
-export type {TransitionMode} from './TransitionMode'
+export type { FormRangeTick } from './FormRangeTypes'
+export type { ScrollspySection, UseScrollspyOptions } from './Scrollspy'
+export type { ComponentToggleTriggerProps } from './ComponentToggle'
+export type { LinkTarget } from './LinkTarget'
+export type {
+  LinkOpacity,
+  LinkUnderline,
+  UnderlineOffset,
+  UnderlineOpacity,
+} from './LinkDecorators'
+export type { HoverState } from './HoverState'
+export type { LiteralUnion } from './LiteralUnion'
+export type { PaginationPage } from './PaginationPage'
+export type { PlaceholderAnimation, PlaceholderSize } from './PlaceholderTypes'
+export type { DialogSize, DialogSlide } from './DialogTypes'
+export type { MenuAutoClose, MenuOffset } from './MenuTypes'
+export type { ResolvedTriggers, Trigger, TriggerDelay, Triggers } from './Triggers'
+export type { PopoverPlacement } from './PopoverPlacement'
+export type { Position } from './Position'
+export type { RadioOption, RadioOptionRaw, RadioValue } from './RadioTypes'
+export type { RadiusElement, RadiusElementExtendables, RadiusSides } from './RadiusElement'
+export type { SpinnerType } from './SpinnerType'
+export type { AccordionSize } from './AccordionTypes'
+export type { AvatarImgProps, AvatarSize, AvatarStatus, AvatarVariant } from './AvatarTypes'
+export type { BadgeVariant } from './BadgeTypes'
+export type { TabType } from './Tab'
+export type { TransitionMode } from './TransitionMode'
 export type * from './ComponentExposes'
 export type * from './ComponentProps'
 export type * from './ComponentSlots'
@@ -126,8 +131,8 @@ export {
   type ComponentType,
   type ComposableType,
 } from './BootstrapVueOptions'
-export type {FormValidate, ValidationState} from './CommonTypes'
-export type {MaybePromise} from './MaybePromise'
+export type { FormValidate, ValidationState } from './CommonTypes'
+export type { MaybePromise } from './MaybePromise'
 export type {
   ExtractItemValue,
   GroupedOptionFields,

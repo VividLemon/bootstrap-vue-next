@@ -8,8 +8,8 @@
 
       <!-- A custom formatted column -->
       <template #cell(name)="data">
-        <b class="fg-info">{{ data.item.name.last.toUpperCase() }}</b
-        >, <b>{{ data.item.name.first }}</b>
+        <b class="fg-info">{{ data.item.name.last.toUpperCase() }}</b>,
+        <b>{{ data.item.name.first }}</b>
       </template>
 
       <!-- A virtual composite column -->

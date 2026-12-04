@@ -1,7 +1,7 @@
 <template>
   <TimeFieldRoot
     :id="computedId"
-    v-slot="{segments, isInvalid, modelValue: currentValue}"
+    v-slot="{ segments, isInvalid, modelValue: currentValue }"
     v-model="modelValue"
     v-model:placeholder="placeholderModel"
     :default-value="props.defaultValue"
@@ -23,7 +23,7 @@
     class="b-time-field form-control d-inline-flex align-items-center gap-0"
   >
     <slot :model-value="currentValue" :segments="segments" :is-invalid="isInvalid">
-      <template v-for="{part, value} in segments" :key="part">
+      <template v-for="{ part, value } in segments" :key="part">
         <TimeFieldInput v-if="part === 'literal'" :part="part" class="b-time-field-literal">
           {{ value }}
         </TimeFieldInput>
@@ -36,11 +36,11 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
-import {TimeFieldInput, TimeFieldRoot} from 'reka-ui'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import type {BTimeFieldProps, BTimeFieldSlots} from '../../types'
+import { computed } from 'vue'
+import { TimeFieldInput, TimeFieldRoot } from 'reka-ui'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import type { BTimeFieldProps, BTimeFieldSlots } from '../../types'
 
 const _props = withDefaults(defineProps<Omit<BTimeFieldProps, 'modelValue' | 'placeholder'>>(), {
   defaultPlaceholder: undefined,
@@ -74,8 +74,8 @@ const placeholderModel = defineModel<BTimeFieldProps['placeholder']>('placeholde
 const computedId = useId(() => props.id, 'time-field')
 
 const computedRootClasses = computed(() => ({
-  'disabled': props.disabled,
-  'readonly': props.readonly,
+  disabled: props.disabled,
+  readonly: props.readonly,
   'is-valid': props.state === true,
   'is-invalid': props.state === false,
   [`form-control-${props.size}`]: props.size !== undefined,

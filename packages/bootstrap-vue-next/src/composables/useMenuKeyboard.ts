@@ -1,5 +1,5 @@
-import {nextTick, type Ref} from 'vue'
-import {getSafeWindow} from '../utils/dom'
+import { nextTick, type Ref } from 'vue'
+import { getSafeWindow } from '../utils/dom'
 
 const SELECTOR_ITEMS = '.menu-item:not(.disabled):not(:disabled)'
 
@@ -13,8 +13,8 @@ export const getMenuItems = (menu: Element): HTMLElement[] => {
   const win = getSafeWindow()
   return Array.from(
     menu.querySelectorAll<HTMLElement>(
-      `:scope > ${SELECTOR_ITEMS}, :scope > .submenu > ${SELECTOR_ITEMS}`
-    )
+      `:scope > ${SELECTOR_ITEMS}, :scope > .submenu > ${SELECTOR_ITEMS}`,
+    ),
   ).filter((el) => {
     const style = win?.getComputedStyle(el)
     return style?.display !== 'none' && style?.visibility !== 'hidden'
@@ -29,9 +29,9 @@ const getNextItem = (
   list: readonly HTMLElement[],
   active: HTMLElement,
   next: boolean,
-  cycle: boolean
+  cycle: boolean,
 ): HTMLElement | undefined => {
-  const {length} = list
+  const { length } = list
   let index = list.indexOf(active)
   if (index === -1) return !next && cycle ? list[length - 1] : list[0]
   index += next ? 1 : -1
@@ -146,5 +146,5 @@ export const useMenuKeyboard = ({
     }
   }
 
-  return {onKeydown}
+  return { onKeydown }
 }

@@ -1,4 +1,4 @@
-import type {TeleportProps} from 'vue'
+import type { TeleportProps } from 'vue'
 
 export type Numberish = string | number
 

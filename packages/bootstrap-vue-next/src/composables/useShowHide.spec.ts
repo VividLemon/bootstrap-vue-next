@@ -1,7 +1,7 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
-import {customRef, defineComponent, type EmitFn, h, nextTick, ref, type Ref, watch} from 'vue'
-import {useShowHide, type UseShowHideProps, type UseShowHideReturn} from './useShowHide'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { customRef, defineComponent, type EmitFn, h, nextTick, ref, type Ref, watch } from 'vue'
+import { useShowHide, type UseShowHideProps, type UseShowHideReturn } from './useShowHide'
 import {
   createShowHideMachine,
   type ShowHideEventInit,
@@ -10,7 +10,7 @@ import {
   type ShowHideState,
   showHideTransitions,
 } from './showHideMachine'
-import type {BvTriggerableEvent} from '../utils'
+import type { BvTriggerableEvent } from '../utils'
 
 const flush = async () => {
   for (let i = 0; i < 3; i++) {
@@ -38,18 +38,18 @@ const mountHost = (
     /** called synchronously for every emitted event, like a listener on the component */
     onEmit?: (name: string, api: UseShowHideReturn, event: BvTriggerableEvent) => void
     disabled?: Ref<boolean>
-  } = {}
+  } = {},
 ) => {
   let api!: UseShowHideReturn
   const emitted: [string, unknown][] = []
   const Host = defineComponent({
     props: {
-      visible: {type: Boolean, default: false},
-      show: {type: Boolean, default: false},
-      initialAnimation: {type: Boolean, default: false},
-      lazy: {type: Boolean, default: false},
-      unmountLazy: {type: Boolean, default: false},
-      delay: {type: [Number, Object], default: undefined},
+      visible: { type: Boolean, default: false },
+      show: { type: Boolean, default: false },
+      initialAnimation: { type: Boolean, default: false },
+      lazy: { type: Boolean, default: false },
+      unmountLazy: { type: Boolean, default: false },
+      delay: { type: [Number, Object], default: undefined },
     },
     setup(p) {
       const element = ref<HTMLElement | null>(null)
@@ -66,16 +66,16 @@ const mountHost = (
           element,
           id: ref('host'),
         },
-        {...(transition ? {transition} : {}), ...(disabled ? {disabled} : {})}
+        { ...(transition ? { transition } : {}), ...(disabled ? { disabled } : {}) },
       )
-      return () => h('div', {ref: element, class: {show: api.visible.value}})
+      return () => h('div', { ref: element, class: { show: api.visible.value } })
     },
   })
-  const wrapper = mount(Host, {props})
+  const wrapper = mount(Host, { props })
   const names = () => emitted.map(([name]) => name)
   const event = (name: string) =>
     emitted.find(([n]) => n === name)?.[1] as BvTriggerableEvent | undefined
-  return {wrapper, api: () => api, names, event, modelValue}
+  return { wrapper, api: () => api, names, event, modelValue }
 }
 
 describe('useShowHide', () => {
@@ -87,9 +87,9 @@ describe('useShowHide', () => {
   it('emits show, flips state and model, then shown after the transition', async () => {
     let finish!: (v: boolean) => void
     const transition = vi.fn<(visible: boolean) => Promise<boolean>>(
-      () => new Promise<boolean>((resolve) => (finish = resolve))
+      () => new Promise<boolean>((resolve) => (finish = resolve)),
     )
-    const {api, names, modelValue} = mountHost({}, {transition})
+    const { api, names, modelValue } = mountHost({}, { transition })
     await flush()
     api().show()
     expect(names()).toEqual(['show'])
@@ -103,14 +103,14 @@ describe('useShowHide', () => {
   })
 
   it('does not emit shown when the transition reports it was superseded', async () => {
-    const {api, names} = mountHost({}, {transition: () => Promise.resolve(false)})
+    const { api, names } = mountHost({}, { transition: () => Promise.resolve(false) })
     await flush()
     await Promise.race([api().show(), flush()])
     expect(names()).toEqual(['show'])
   })
 
   it('emits the trigger event before hide, and passes the trigger to hidden', async () => {
-    const {api, names, event} = mountHost({}, {modelValue: ref(true)})
+    const { api, names, event } = mountHost({}, { modelValue: ref(true) })
     await flush()
     const result = await api().hide('close')
     expect(result).toBe('close')
@@ -119,7 +119,7 @@ describe('useShowHide', () => {
   })
 
   it('does not emit the trigger event when noTriggerEmit', async () => {
-    const {api, names} = mountHost({}, {modelValue: ref(true)})
+    const { api, names } = mountHost({}, { modelValue: ref(true) })
     await flush()
     await api().hide('close', true)
     expect(names()).not.toContain('close')
@@ -127,7 +127,7 @@ describe('useShowHide', () => {
 
   it('a prevented trigger event prevents the hide', async () => {
     const modelValue = ref<boolean | number>(true)
-    const {api, names} = mountHost({}, {modelValue, prevent: ['close']})
+    const { api, names } = mountHost({}, { modelValue, prevent: ['close'] })
     await flush()
     await expect(api().hide('close')).resolves.toBe('hide-prevented')
     expect(names()).toContain('hide-prevented')
@@ -138,7 +138,7 @@ describe('useShowHide', () => {
 
   it('a prevented hide from v-model reverts the model', async () => {
     const modelValue = ref<boolean | number>(true)
-    const {api} = mountHost({}, {modelValue, prevent: ['hide']})
+    const { api } = mountHost({}, { modelValue, prevent: ['hide'] })
     await flush()
     modelValue.value = false
     await flush()
@@ -149,15 +149,15 @@ describe('useShowHide', () => {
   it.each(['esc', 'backdrop'])(
     'treats hide(%s) like any other trigger (the component decides whether to ask)',
     async (trigger) => {
-      const {api, names} = mountHost({}, {modelValue: ref(true)})
+      const { api, names } = mountHost({}, { modelValue: ref(true) })
       await flush()
       await expect(api().hide(trigger)).resolves.toBe(trigger)
       expect(names()).toEqual(['show', 'shown', trigger, 'hide', 'hidden'])
-    }
+    },
   )
 
   it('ignores a non-string trigger (event objects from click handlers)', async () => {
-    const {api, event} = mountHost({}, {modelValue: ref(true)})
+    const { api, event } = mountHost({}, { modelValue: ref(true) })
     await flush()
     await api().hide(new MouseEvent('click') as unknown as string)
     expect(event('hide')?.trigger).toBeFalsy()
@@ -166,7 +166,7 @@ describe('useShowHide', () => {
 
   it('sets a numeric modelValue to 0 on hide', async () => {
     const modelValue = ref<boolean | number>(5000)
-    const {api} = mountHost({}, {modelValue})
+    const { api } = mountHost({}, { modelValue })
     await flush()
     expect(api().visible.value).toBe(true)
     await api().hide()
@@ -175,7 +175,7 @@ describe('useShowHide', () => {
 
   it('does not re-show when a numeric modelValue counts down', async () => {
     const modelValue = ref<boolean | number>(5000)
-    const {names} = mountHost({}, {modelValue})
+    const { names } = mountHost({}, { modelValue })
     await flush()
     modelValue.value = 4000
     await flush()
@@ -184,7 +184,7 @@ describe('useShowHide', () => {
 
   it('waits for delay before flipping the state', async () => {
     vi.useFakeTimers()
-    const {api, names} = mountHost({delay: {show: 100, hide: 50}})
+    const { api, names } = mountHost({ delay: { show: 100, hide: 50 } })
     await nextTick()
     api().show()
     expect(names()).toEqual(['show'])
@@ -201,7 +201,7 @@ describe('useShowHide', () => {
 
   it('a hide during the show delay cancels the pending show', async () => {
     vi.useFakeTimers()
-    const {api, names} = mountHost({delay: 100})
+    const { api, names } = mountHost({ delay: 100 })
     await nextTick()
     const showPromise = api().show()
     api().hide()
@@ -214,9 +214,9 @@ describe('useShowHide', () => {
 
   it('returns the pending promise for a repeated show', async () => {
     let finish!: (v: boolean) => void
-    const {api} = mountHost(
+    const { api } = mountHost(
       {},
-      {transition: () => new Promise<boolean>((resolve) => (finish = resolve))}
+      { transition: () => new Promise<boolean>((resolve) => (finish = resolve)) },
     )
     await flush()
     const a = api().show()
@@ -227,14 +227,14 @@ describe('useShowHide', () => {
   })
 
   it('toggle hides with trigger toggle-function', async () => {
-    const {api, event} = mountHost({}, {modelValue: ref(true)})
+    const { api, event } = mountHost({}, { modelValue: ref(true) })
     await flush()
     await api().toggle()
     expect(event('hidden')?.trigger).toBe('toggle-function')
   })
 
   it('registered triggers get aria-expanded that follows the state', async () => {
-    const {api, names} = mountHost()
+    const { api, names } = mountHost()
     await flush()
     const button = document.createElement('button')
     api().registerTrigger('click', button)
@@ -253,7 +253,7 @@ describe('useShowHide', () => {
   })
 
   it('unregisterTrigger with clean=false keeps aria-expanded', async () => {
-    const {api} = mountHost()
+    const { api } = mountHost()
     await flush()
     const button = document.createElement('button')
     api().registerTrigger('click', button)
@@ -262,7 +262,10 @@ describe('useShowHide', () => {
   })
 
   it('resolves a pending change with false on unmount and emits nothing more', async () => {
-    const {api, names, wrapper} = mountHost({}, {transition: () => new Promise<boolean>(() => {})})
+    const { api, names, wrapper } = mountHost(
+      {},
+      { transition: () => new Promise<boolean>(() => {}) },
+    )
     await flush()
     const promise = api().show()
     wrapper.unmount()
@@ -271,14 +274,14 @@ describe('useShowHide', () => {
   })
 
   it('contentShowing honours lazy and unmountLazy', async () => {
-    const lazy = mountHost({lazy: true})
+    const lazy = mountHost({ lazy: true })
     await flush()
     expect(lazy.api().contentShowing.value).toBe(false)
     await lazy.api().show()
     await lazy.api().hide()
     expect(lazy.api().contentShowing.value).toBe(true)
 
-    const unmount = mountHost({lazy: true, unmountLazy: true})
+    const unmount = mountHost({ lazy: true, unmountLazy: true })
     await flush()
     await unmount.api().show()
     expect(unmount.api().contentShowing.value).toBe(true)
@@ -287,14 +290,14 @@ describe('useShowHide', () => {
   })
   it('a show() started from a hidden listener does not mix up the promises', async () => {
     let showPromise: Promise<boolean | string> | undefined
-    const {api, names} = mountHost(
+    const { api, names } = mountHost(
       {},
       {
         modelValue: ref(true),
         onEmit: (name, a) => {
           if (name === 'hidden' && !showPromise) showPromise = a.show()
         },
-      }
+      },
     )
     await flush()
     await expect(api().hide('x')).resolves.toBe('x')
@@ -306,13 +309,13 @@ describe('useShowHide', () => {
 
   it('a hide() started from a shown listener does not mix up the promises', async () => {
     let hidePromise: Promise<boolean | string> | undefined
-    const {api} = mountHost(
+    const { api } = mountHost(
       {},
       {
         onEmit: (name, a) => {
           if (name === 'shown' && !hidePromise) hidePromise = a.hide('auto')
         },
-      }
+      },
     )
     await flush()
     await expect(api().show()).resolves.toBe(true)
@@ -330,7 +333,7 @@ describe('useShowHide', () => {
       return id === generation
     }
     const modelValue = ref<boolean | number>(false)
-    const {api, names} = mountHost({}, {modelValue, transition})
+    const { api, names } = mountHost({}, { modelValue, transition })
     await flush()
     let hidePromise: Promise<boolean | string> | undefined
     // defineModel emits update:modelValue synchronously
@@ -339,7 +342,7 @@ describe('useShowHide', () => {
       (value) => {
         if (value && !hidePromise) hidePromise = api().hide('sync')
       },
-      {flush: 'sync'}
+      { flush: 'sync' },
     )
     const showPromise = api().show()
     await expect(showPromise).resolves.toBe(false)
@@ -352,7 +355,7 @@ describe('useShowHide', () => {
 
   it('a delayed hide in the same tick as a show is not cancelled by the model update', async () => {
     vi.useFakeTimers()
-    const {api, names} = mountHost({delay: {show: 0, hide: 100}})
+    const { api, names } = mountHost({ delay: { show: 0, hide: 100 } })
     await nextTick()
     api().show()
     const hidePromise = api().hide()
@@ -364,7 +367,7 @@ describe('useShowHide', () => {
 
   it('still follows the model after its own model update was skipped', async () => {
     const modelValue = ref<boolean | number>(false)
-    const {api} = mountHost({}, {modelValue})
+    const { api } = mountHost({}, { modelValue })
     await flush()
     await api().show()
     expect(modelValue.value).toBe(true)
@@ -390,7 +393,7 @@ describe('useShowHide', () => {
         set: () => {},
       }
     })
-    const {api} = mountHost({}, {modelValue})
+    const { api } = mountHost({}, { modelValue })
     await flush()
     await api().show()
     await api().hide()
@@ -405,12 +408,12 @@ describe('useShowHide', () => {
 
   it('a superseded visible-prop change does not make the next change instant', async () => {
     vi.useFakeTimers()
-    const {api, wrapper} = mountHost(
-      {delay: 300},
-      {transition: () => new Promise<boolean>(() => {})}
+    const { api, wrapper } = mountHost(
+      { delay: 300 },
+      { transition: () => new Promise<boolean>(() => {}) },
     )
     await nextTick()
-    await wrapper.setProps({visible: true})
+    await wrapper.setProps({ visible: true })
     expect(api().instant.value).toBe(true)
     expect(api().visible.value).toBe(true)
     api().hide()
@@ -422,7 +425,7 @@ describe('useShowHide', () => {
   })
 
   it('show(true) resolves with the trigger once hidden', async () => {
-    const {api, names} = mountHost()
+    const { api, names } = mountHost()
     await flush()
     let resolved: boolean | string | undefined
     api()
@@ -438,9 +441,9 @@ describe('useShowHide', () => {
 
   it('show(true) still resolves on hidden when the hide starts before shown', async () => {
     let finish!: (v: boolean) => void
-    const {api} = mountHost(
+    const { api } = mountHost(
       {},
-      {transition: () => new Promise<boolean>((resolve) => (finish = resolve))}
+      { transition: () => new Promise<boolean>((resolve) => (finish = resolve)) },
     )
     await flush()
     const showPromise = api().show(true)
@@ -453,7 +456,7 @@ describe('useShowHide', () => {
   it('a plain show() does not change what a pending show(true) waits for', async () => {
     let finish!: (v: boolean) => void
     const transition = () => new Promise<boolean>((resolve) => (finish = resolve))
-    const {api} = mountHost({}, {transition})
+    const { api } = mountHost({}, { transition })
     await flush()
     const onHide = vi.fn<(v: boolean | string) => void>()
     void api().show(true).then(onHide)
@@ -473,7 +476,7 @@ describe('useShowHide', () => {
   it('a show(true) does not change what a pending plain show() waits for', async () => {
     let finish!: (v: boolean) => void
     const transition = () => new Promise<boolean>((resolve) => (finish = resolve))
-    const {api} = mountHost({}, {transition})
+    const { api } = mountHost({}, { transition })
     await flush()
     const plain = api().show()
     const onHide = vi.fn<(v: boolean | string) => void>()
@@ -487,7 +490,7 @@ describe('useShowHide', () => {
 
   it('settles every waiter of a pending show on unmount', async () => {
     const transition = () => new Promise<boolean>(() => {})
-    const {api, wrapper} = mountHost({}, {transition})
+    const { api, wrapper } = mountHost({}, { transition })
     await flush()
     const plain = api().show()
     const onHide = api().show(true)
@@ -497,7 +500,7 @@ describe('useShowHide', () => {
   })
 
   it("show(true) resolves 'dispose' on unmount", async () => {
-    const {api, wrapper} = mountHost()
+    const { api, wrapper } = mountHost()
     await flush()
     const promise = api().show(true)
     await flush()
@@ -506,14 +509,14 @@ describe('useShowHide', () => {
   })
 
   it('treats an event object passed to show as no resolveOnHide', async () => {
-    const {api} = mountHost()
+    const { api } = mountHost()
     await flush()
     await expect(api().show(new Event('click') as unknown as boolean)).resolves.toBe(true)
   })
 
   describe('request signals', () => {
     it('gives show and hide requests a signal that aborts when the component commits', async () => {
-      const {api, event} = mountHost()
+      const { api, event } = mountHost()
       await flush()
       await api().show()
       const showSignal = event('show')?.signal
@@ -526,7 +529,7 @@ describe('useShowHide', () => {
     })
 
     it('keeps a prevented request signal running until the next commit', async () => {
-      const {api, event} = mountHost({}, {prevent: ['show']})
+      const { api, event } = mountHost({}, { prevent: ['show'] })
       await flush()
       await expect(api().show()).resolves.toBe('show-prevented')
       const signal = event('show')?.signal
@@ -535,7 +538,7 @@ describe('useShowHide', () => {
     })
 
     it('aborts a pending request signal when the component unmounts', async () => {
-      const {api, event, wrapper} = mountHost({}, {prevent: ['show']})
+      const { api, event, wrapper } = mountHost({}, { prevent: ['show'] })
       await flush()
       await api().show()
       const signal = event('show')?.signal
@@ -548,14 +551,14 @@ describe('useShowHide', () => {
     it('lets a trigger listener that hides the component win, emitting hide once', async () => {
       const modelValue = ref<boolean | number>(true)
       let listenerHide: Promise<boolean | string> | undefined
-      const {api, names} = mountHost(
+      const { api, names } = mountHost(
         {},
         {
           modelValue,
           onEmit: (name, a) => {
             if (name === 'close') listenerHide = a.hide()
           },
-        }
+        },
       )
       await flush()
       const outer = api().hide('close')
@@ -572,7 +575,7 @@ describe('useShowHide', () => {
    */
   const mountControlled = (
     props: UseShowHideProps = {},
-    options: Omit<NonNullable<Parameters<typeof mountHost>[1]>, 'transition'> = {}
+    options: Omit<NonNullable<Parameters<typeof mountHost>[1]>, 'transition'> = {},
   ) => {
     let generation = 0
     let waiting: (() => void)[] = []
@@ -582,7 +585,7 @@ describe('useShowHide', () => {
         waiting.push(() => resolve(id === generation))
       })
     }
-    const host = mountHost(props, {...options, transition})
+    const host = mountHost(props, { ...options, transition })
     /** Ends every running transition, including the ones listeners start meanwhile */
     const settle = async () => {
       await flush()
@@ -593,7 +596,7 @@ describe('useShowHide', () => {
         await flush()
       }
     }
-    return {...host, settle}
+    return { ...host, settle }
   }
 
   /**
@@ -602,8 +605,8 @@ describe('useShowHide', () => {
    */
   const reach = async (
     host: ReturnType<typeof mountControlled>,
-    state: ShowHideState
-  ): Promise<{inFlight: Promise<boolean | string> | undefined}> => {
+    state: ShowHideState,
+  ): Promise<{ inFlight: Promise<boolean | string> | undefined }> => {
     await flush()
     let inFlight: Promise<boolean | string> | undefined
     if (state !== 'hidden') inFlight = host.api().show()
@@ -612,14 +615,14 @@ describe('useShowHide', () => {
       inFlight = state === 'hiding' ? host.api().hide('first') : undefined
     }
     expect(host.api().state.value).toBe(state)
-    return {inFlight}
+    return { inFlight }
   }
 
   describe('state', () => {
     it('goes hidden → showing → shown → hiding → hidden', async () => {
       const host = mountControlled()
       await flush()
-      const {state, visible, isActive} = host.api()
+      const { state, visible, isActive } = host.api()
       expect([state.value, visible.value, isActive.value]).toEqual(['hidden', false, false])
       void host.api().show()
       expect([state.value, visible.value, isActive.value]).toEqual(['showing', true, true])
@@ -633,7 +636,7 @@ describe('useShowHide', () => {
 
     it('is showing / hiding during the delay, while visible has not flipped yet', async () => {
       vi.useFakeTimers()
-      const {api} = mountHost({delay: 100})
+      const { api } = mountHost({ delay: 100 })
       await nextTick()
       void api().show()
       expect([api().state.value, api().visible.value, api().isActive.value]).toEqual([
@@ -650,7 +653,7 @@ describe('useShowHide', () => {
     })
 
     it('an initially shown component is showing (instant) until shown fired', async () => {
-      const {api, names} = mountHost({}, {modelValue: ref(true)})
+      const { api, names } = mountHost({}, { modelValue: ref(true) })
       expect([api().state.value, api().visible.value, api().instant.value]).toEqual([
         'showing',
         true,
@@ -664,7 +667,10 @@ describe('useShowHide', () => {
 
     it('is final when shown / hidden listeners run, and unchanged when request listeners run', async () => {
       const seen: [string, ShowHideState][] = []
-      const host = mountControlled({}, {onEmit: (name, a) => void seen.push([name, a.state.value])})
+      const host = mountControlled(
+        {},
+        { onEmit: (name, a) => void seen.push([name, a.state.value]) },
+      )
       await flush()
       void host.api().show()
       await host.settle()
@@ -685,7 +691,7 @@ describe('useShowHide', () => {
       expect(host.api().visible.value).toBe(false)
       void host.api().show()
       expect([host.api().state.value, host.api().visible.value, host.api().isActive.value]).toEqual(
-        ['showing', true, true]
+        ['showing', true, true],
       )
       await host.settle()
       expect(host.names()).not.toContain('hidden')
@@ -766,9 +772,9 @@ describe('useShowHide', () => {
       const expected = (Object.keys(showHideTransitions) as ShowHideState[]).flatMap((state) =>
         (Object.keys(showHideTransitions[state]) as ShowHideRequest[]).flatMap((request) =>
           (showHideTransitions[state][request].action === 'start' ? listeners : ['none']).map(
-            (listener) => `${state} ${request} ${listener}`
-          )
-        )
+            (listener) => `${state} ${request} ${listener}`,
+          ),
+        ),
       )
       expect(rows.map((row) => `${row.state} ${row.request} ${row.listener}`)).toEqual(expected)
     })
@@ -790,9 +796,9 @@ describe('useShowHide', () => {
             if (row.listener === 'nested hide') nested = a.hide('inner')
             if (row.listener === 'throws') throw new Error('listener')
           },
-        }
+        },
       )
-      const {inFlight} = await reach(host, row.state)
+      const { inFlight } = await reach(host, row.state)
       const from = host.names().length
       armed = true
       if (row.listener === 'prevents') prevent.push(requestEvent)
@@ -813,7 +819,7 @@ describe('useShowHide', () => {
       expect(host.names().slice(from)).toEqual(row.events)
       expect(host.api().state.value).toBe(row.final)
       // Every promise there is has settled by now; a row leaves out the ones that do not exist
-      expect({result: await result, inFlight: await inFlight, nested: await nested}).toEqual({
+      expect({ result: await result, inFlight: await inFlight, nested: await nested }).toEqual({
         result: row.result,
         inFlight: row.inFlight,
         nested: row.nested,
@@ -836,7 +842,7 @@ describe('useShowHide', () => {
     })
 
     it('requests after unmount resolve false without events', async () => {
-      const {api, names, wrapper} = mountHost({}, {modelValue: ref(true)})
+      const { api, names, wrapper } = mountHost({}, { modelValue: ref(true) })
       await flush()
       wrapper.unmount()
       const from = names().length
@@ -848,7 +854,7 @@ describe('useShowHide', () => {
 
     it('cancels a delayed change', async () => {
       vi.useFakeTimers()
-      const {api, names, wrapper} = mountHost({delay: 100})
+      const { api, names, wrapper } = mountHost({ delay: 100 })
       await nextTick()
       const promise = api().show()
       wrapper.unmount()
@@ -861,7 +867,7 @@ describe('useShowHide', () => {
 
   describe('disabled', () => {
     it("resolves show() with 'show-prevented' and emits nothing", async () => {
-      const {api, names} = mountHost({}, {disabled: ref(true)})
+      const { api, names } = mountHost({}, { disabled: ref(true) })
       await flush()
       await expect(api().show()).resolves.toBe('show-prevented')
       expect(names()).toEqual([])
@@ -870,7 +876,7 @@ describe('useShowHide', () => {
 
     it('writes the model back when v-model asks for a show', async () => {
       const modelValue = ref<boolean | number>(false)
-      const {api, names} = mountHost({}, {modelValue, disabled: ref(true)})
+      const { api, names } = mountHost({}, { modelValue, disabled: ref(true) })
       await flush()
       modelValue.value = true
       await flush()
@@ -881,7 +887,7 @@ describe('useShowHide', () => {
 
     it("hides with trigger 'disabled' when turned on while shown", async () => {
       const disabled = ref(false)
-      const {api, names, event} = mountHost({}, {modelValue: ref(true), disabled})
+      const { api, names, event } = mountHost({}, { modelValue: ref(true), disabled })
       await flush()
       disabled.value = true
       await flush()
@@ -892,7 +898,7 @@ describe('useShowHide', () => {
 
     it('shows again once enabled', async () => {
       const disabled = ref(true)
-      const {api} = mountHost({}, {disabled})
+      const { api } = mountHost({}, { disabled })
       await flush()
       disabled.value = false
       await expect(api().show()).resolves.toBe(true)
@@ -902,14 +908,14 @@ describe('useShowHide', () => {
   describe('toggle', () => {
     it('yields to a request made by a toggle listener', async () => {
       let listenerHide: Promise<boolean | string> | undefined
-      const {api, names} = mountHost(
+      const { api, names } = mountHost(
         {},
         {
           modelValue: ref(true),
           onEmit: (name, a) => {
             if (name === 'toggle') listenerHide = a.hide('inner')
           },
-        }
+        },
       )
       await flush()
       const outer = api().toggle()
@@ -920,11 +926,11 @@ describe('useShowHide', () => {
     })
 
     it.each([
-      {state: 'hidden', final: 'shown'},
-      {state: 'showing', final: 'hidden'},
-      {state: 'shown', final: 'hidden'},
-      {state: 'hiding', final: 'shown'},
-    ] as const)('from $state ends $final', async ({state, final}) => {
+      { state: 'hidden', final: 'shown' },
+      { state: 'showing', final: 'hidden' },
+      { state: 'shown', final: 'hidden' },
+      { state: 'hiding', final: 'shown' },
+    ] as const)('from $state ends $final', async ({ state, final }) => {
       const host = mountControlled()
       await reach(host, state)
       void host.api().toggle()
@@ -935,7 +941,7 @@ describe('useShowHide', () => {
 
   describe('cycles (show(true))', () => {
     it('joins the open cycle when already shown', async () => {
-      const {api} = mountHost({}, {modelValue: ref(true)})
+      const { api } = mountHost({}, { modelValue: ref(true) })
       await flush()
       const onHide = vi.fn<(v: boolean | string) => void>()
       void api().show(true).then(onHide)
@@ -966,7 +972,10 @@ describe('useShowHide', () => {
   describe('catalog', () => {
     it('#1 hide() twice during the hide delay emits once and keeps the first trigger', async () => {
       vi.useFakeTimers()
-      const {api, names, event} = mountHost({delay: {show: 0, hide: 100}}, {modelValue: ref(true)})
+      const { api, names, event } = mountHost(
+        { delay: { show: 0, hide: 100 } },
+        { modelValue: ref(true) },
+      )
       await vi.runAllTimersAsync()
       const first = api().hide('ok')
       const second = api().hide('cancel')
@@ -979,7 +988,7 @@ describe('useShowHide', () => {
 
     it('#4 show() during a hide delay, then hide(): only the last call counts', async () => {
       vi.useFakeTimers()
-      const {api, names, event} = mountHost({delay: 100}, {modelValue: ref(true)})
+      const { api, names, event } = mountHost({ delay: 100 }, { modelValue: ref(true) })
       await vi.runAllTimersAsync()
       const first = api().hide('first')
       const show = api().show()
@@ -995,7 +1004,7 @@ describe('useShowHide', () => {
     it('#6 a hide listener that hides wins: one hidden, both calls get its trigger', async () => {
       let inner: Promise<boolean | string> | undefined
       let acted = false
-      const {api, names, event} = mountHost(
+      const { api, names, event } = mountHost(
         {},
         {
           modelValue: ref(true),
@@ -1004,7 +1013,7 @@ describe('useShowHide', () => {
             acted = true
             inner = a.hide('inner')
           },
-        }
+        },
       )
       await flush()
       const outer = api().hide('outer')
@@ -1016,7 +1025,7 @@ describe('useShowHide', () => {
 
     it('#8 a prevented hide does not settle a waiting show(true)', async () => {
       const prevent = ['hide']
-      const {api} = mountHost({}, {prevent})
+      const { api } = mountHost({}, { prevent })
       await flush()
       const onHide = vi.fn<(v: boolean | string) => void>()
       void api().show(true).then(onHide)
@@ -1032,7 +1041,7 @@ describe('useShowHide', () => {
 
     it('#9 a prevented hide does not cancel a pending delayed show', async () => {
       vi.useFakeTimers()
-      const {api, names} = mountHost({delay: 100}, {prevent: ['hide']})
+      const { api, names } = mountHost({ delay: 100 }, { prevent: ['hide'] })
       await nextTick()
       const show = api().show()
       await expect(api().hide()).resolves.toBe('hide-prevented')
@@ -1044,7 +1053,7 @@ describe('useShowHide', () => {
 
     it('#10 a hide after a prevented hide is a new request', async () => {
       const prevent = ['hide']
-      const {api} = mountHost({}, {modelValue: ref(true), prevent})
+      const { api } = mountHost({}, { modelValue: ref(true), prevent })
       await flush()
       await expect(api().hide('ok')).resolves.toBe('hide-prevented')
       prevent.length = 0
@@ -1054,7 +1063,7 @@ describe('useShowHide', () => {
     it('#11 a hide listener that prevents and then hides: the nested hide counts', async () => {
       let inner: Promise<boolean | string> | undefined
       let acted = false
-      const {api, names, event} = mountHost(
+      const { api, names, event } = mountHost(
         {},
         {
           modelValue: ref(true),
@@ -1064,7 +1073,7 @@ describe('useShowHide', () => {
             e.preventDefault()
             inner = a.hide('cancel')
           },
-        }
+        },
       )
       await flush()
       const outer = api().hide('ok')
@@ -1084,7 +1093,7 @@ describe('useShowHide', () => {
             if (name === 'ok') inner = a.hide('inner')
             if (name === 'hidden' && !reopened) reopened = a.show()
           },
-        }
+        },
       )
       await reach(host, 'showing')
       const from = host.names().length
@@ -1105,7 +1114,7 @@ describe('useShowHide', () => {
       return seed / 4294967296
     }
 
-    it.each(Array.from({length: 40}, (_, seed) => seed))('seed %i', async (seed) => {
+    it.each(Array.from({ length: 40 }, (_, seed) => seed))('seed %i', async (seed) => {
       const next = random(seed + 1)
       const violations: string[] = []
       let prevented = 0
@@ -1130,12 +1139,12 @@ describe('useShowHide', () => {
               void a.show()
             }
           },
-        }
+        },
       )
       await flush()
       const results: Promise<boolean | string>[] = []
       const consistent = () => {
-        const {state, visible, isActive} = host.api()
+        const { state, visible, isActive } = host.api()
         const expected = {
           hidden: [false, false],
           showing: [true, true],
@@ -1179,7 +1188,7 @@ describe('useShowHide', () => {
               'toggle-function',
               'modelValue',
             ].includes(result) ||
-            /^t\d+$/.test(result)
+            /^t\d+$/.test(result),
         ).toBe(true)
       }
       const count = (name: string) => host.names().filter((n) => n === name).length
@@ -1210,11 +1219,11 @@ describe('createShowHideMachine', () => {
       onRefused: () => {},
       ...overrides,
     })
-    return {machine, events, prevent, names: () => events.map(([name]) => name)}
+    return { machine, events, prevent, names: () => events.map(([name]) => name) }
   }
 
   it('needs no component, DOM or timers to run a whole cycle', async () => {
-    const {machine, names} = createHost()
+    const { machine, names } = createHost()
     await expect(machine.show()).resolves.toBe(true)
     expect(machine.snapshot().state).toBe('shown')
     await expect(machine.hide('close')).resolves.toBe('close')
@@ -1229,11 +1238,11 @@ describe('createShowHideMachine', () => {
   })
 
   it('a hide that already happened cannot be refused', async () => {
-    const {machine, events, prevent} = createHost()
+    const { machine, events, prevent } = createHost()
     await machine.show()
     prevent.add('hide')
-    await expect(machine.hide('native', {cancelable: false, noTriggerEmit: true})).resolves.toBe(
-      'native'
+    await expect(machine.hide('native', { cancelable: false, noTriggerEmit: true })).resolves.toBe(
+      'native',
     )
     const hide = events.find(([name]) => name === 'hide')
     expect(hide?.[1].cancelable).toBe(false)
@@ -1242,7 +1251,7 @@ describe('createShowHideMachine', () => {
   })
 
   it('an initially shown component hidden before mount never announces its show', async () => {
-    const {machine, names} = createHost({initiallyShown: true})
+    const { machine, names } = createHost({ initiallyShown: true })
     expect(machine.snapshot().state).toBe('showing')
     const joined = machine.show()
     const hidden = machine.hide('early')
@@ -1254,10 +1263,10 @@ describe('createShowHideMachine', () => {
 
   it('a refused initial show ends hidden and tells its callers', async () => {
     const onCommit = vi.fn<(visible: boolean) => void>()
-    const {machine, names, prevent} = createHost({initiallyShown: true, onCommit})
+    const { machine, names, prevent } = createHost({ initiallyShown: true, onCommit })
     prevent.add('show')
     const joined = machine.show()
-    const cycle = machine.show({resolveOnHide: true})
+    const cycle = machine.show({ resolveOnHide: true })
     machine.mount()
     await expect(joined).resolves.toBe('show-prevented')
     await expect(cycle).resolves.toBe('show-prevented')
@@ -1268,11 +1277,15 @@ describe('createShowHideMachine', () => {
 
   it('reports the delay as a phase', () => {
     vi.useFakeTimers()
-    const {machine} = createHost({getDelay: () => 50})
+    const { machine } = createHost({ getDelay: () => 50 })
     void machine.show()
-    expect(machine.snapshot()).toMatchObject({state: 'showing', phase: 'delay', visible: false})
+    expect(machine.snapshot()).toMatchObject({ state: 'showing', phase: 'delay', visible: false })
     vi.advanceTimersByTime(50)
-    expect(machine.snapshot()).toMatchObject({state: 'showing', phase: 'transition', visible: true})
+    expect(machine.snapshot()).toMatchObject({
+      state: 'showing',
+      phase: 'transition',
+      visible: true,
+    })
     machine.dispose()
     vi.useRealTimers()
   })

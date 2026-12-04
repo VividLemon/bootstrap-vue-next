@@ -2,7 +2,7 @@
   <BContainer fluid>
     <BRow>
       <BCol>
-        <BAlert :model-value="true" :color="{theme: 'primary'}"
+        <BAlert :model-value="true" :color="{ theme: 'primary' }"
           >A simple primary alert—check it out!</BAlert
         >
       </BCol>
@@ -10,7 +10,7 @@
 
     <BRow>
       <BCol>
-        <BAlert :model-value="true" :color="{theme: 'warning'}" show dismissible>
+        <BAlert :model-value="true" :color="{ theme: 'warning' }" show dismissible>
           <strong>Holy guacamole!</strong> You should check in on some of those fields below.
         </BAlert>
       </BCol>

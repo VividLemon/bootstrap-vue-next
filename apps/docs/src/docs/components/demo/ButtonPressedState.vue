@@ -6,9 +6,7 @@
   </div>
   <h5 class="mt-3">Toggleable Button</h5>
   <BButton v-model:pressed="buttonToggle" :color="{ theme: 'primary' }">Toggle Me</BButton>
-  <p>
-    Pressed State: <strong>{{ buttonToggle }}</strong>
-  </p>
+  <p>Pressed State: <strong>{{ buttonToggle }}</strong></p>
   <h5>In a button group</h5>
   <BButtonGroup size="sm">
     <BButton
@@ -20,9 +18,7 @@
       {{ btn.caption }}
     </BButton>
   </BButtonGroup>
-  <p>
-    Pressed States: <strong>{{ btnStates }}</strong>
-  </p>
+  <p>Pressed States: <strong>{{ btnStates }}</strong></p>
 </template>
 
 <script setup lang="ts">
