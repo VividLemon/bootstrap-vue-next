@@ -44,14 +44,14 @@
         </BNavbarNav>
         <BNavbarNav class="ms-auto">
           <div class="d-flex align-items-center gap-2">
-            <VPNavBarSearch :class="{dark: colorMode === 'dark'}" />
+            <VPNavBarSearch :class="{ dark: colorMode === 'dark' }" />
             <div class="d-flex gap-2 flex-wrap socials">
               <BNav class="d-flex">
                 <BNavItem
                   v-for="link in headerExternalLinks"
                   :key="link.url"
                   :href="link.url"
-                  :link-attrs="{'aria-label': link.label}"
+                  :link-attrs="{ 'aria-label': link.label }"
                   target="_blank"
                   rel="noopener"
                   link-classes="py-1 px-0"
@@ -60,24 +60,22 @@
                 </BNavItem>
                 <div class="border border-secondary ms-2 me-3" />
                 <ClientOnly>
-                  <BNavItemDropdown toggle-class="px-0">
-                    <!-- TODO there is no way to adjust these options, say if you wanted to remove the padding -->
+                  <BNavItemDropdown
+                    placement="bottom-end"
+                    class="px-0"
+                    :aria-label="`Toggle theme (${colorMode})`"
+                  >
                     <template #button-content>
-                      <component
-                        :is="currentIcon"
-                        height="1.1em"
-                        :aria-label="`Toggle theme (${colorMode})`"
-                        class="d-inline-block"
-                      />
+                      <component :is="currentIcon" height="1.1em" class="d-inline-block" />
                     </template>
-                    <BDropdownItem
+                    <BMenuItem
                       v-for="el in options"
                       :key="el"
                       :active="colorMode === el"
                       @click="set(el)"
                     >
                       <component :is="map[el]" /> {{ el }}
-                    </BDropdownItem>
+                    </BMenuItem>
                   </BNavItemDropdown>
                 </ClientOnly>
               </BNav>
@@ -186,8 +184,8 @@
 </template>
 
 <script setup lang="ts">
-import {useBootstrapColorMode} from 'bootstrap-vue-next/composables/useBootstrapColorMode'
-import {useScrollspy} from 'bootstrap-vue-next/composables/useScrollspy'
+import { useBootstrapColorMode } from 'bootstrap-vue-next/composables/useBootstrapColorMode'
+import { useScrollspy } from 'bootstrap-vue-next/composables/useScrollspy'
 import {
   type ComponentPublicInstance,
   computed,
@@ -208,17 +206,17 @@ import ChevronRight from '~icons/bi/chevron-right'
 import ChevronLeft from '~icons/bi/chevron-left'
 import CircleHalf from '~icons/bi/circle-half'
 import List from '~icons/bi/list'
-import {useData, useRoute, withBase} from 'vitepress'
-import {VPNavBarSearch} from 'vitepress/theme'
-import {appInfoKey} from './keys'
-import {useMediaQuery, useMutationObserver} from '@vueuse/core'
+import { useData, useRoute, withBase } from 'vitepress'
+import { VPNavBarSearch } from 'vitepress/theme'
+import { appInfoKey } from './keys'
+import { useMediaQuery, useMutationObserver } from '@vueuse/core'
 import PageContents from '../../src/components/PageContents.vue'
 import MigrationNav from '../../src/components/MigrationNav.vue'
-import {type ContentsItem, type HeaderItem} from '../../src/types'
+import { type ContentsItem, type HeaderItem } from '../../src/types'
 import TableOfContentsNav from '../../src/components/TableOfContentsNav.vue'
 
 // https://vitepress.dev/reference/runtime-api#usedata
-const {page} = useData()
+const { page } = useData()
 const route = useRoute()
 
 const content = useTemplateRef<ComponentPublicInstance<HTMLElement>>('content')
@@ -258,11 +256,11 @@ const updateHeadings = () => {
 onMounted(updateHeadings)
 watch(
   () => route.path,
-  () => nextTick(updateHeadings)
+  () => nextTick(updateHeadings),
 )
-useMutationObserver(contentEl, updateHeadings, {childList: true})
+useMutationObserver(contentEl, updateHeadings, { childList: true })
 
-const {current: activeId} = useScrollspy(content, target)
+const { current: activeId } = useScrollspy(content, target)
 
 const globalData = inject(appInfoKey, {
   discordUrl: '',
@@ -275,7 +273,7 @@ const globalData = inject(appInfoKey, {
   githubDocsDirectory: '',
 })
 
-const isLargeScreen = useMediaQuery('(min-width: 1024px)', {ssrWidth: 1024})
+const isLargeScreen = useMediaQuery('(min-width: 1024px)', { ssrWidth: 1024 })
 const sidebar = ref(false)
 const onThisPage = ref(false)
 
@@ -328,7 +326,7 @@ const headerExternalLinks = [
   },
 ]
 
-const {store: colorMode} = useBootstrapColorMode({
+const { store: colorMode } = useBootstrapColorMode({
   persist: true,
 })
 
@@ -338,7 +336,7 @@ onMounted(() => {
     (newValue) => {
       document.documentElement.classList.toggle('dark', newValue === 'dark')
     },
-    {immediate: true}
+    { immediate: true },
   )
 })
 
@@ -362,8 +360,8 @@ const headers = computed(() =>
     const isHeading = /^H[1-6]$/.test(rawTag)
     const tag = isHeading ? rawTag : 'DIV'
     const level = tag.startsWith('H') ? Number.parseInt(tag.replace('H', '')) : 3
-    return {id: el.id, el, text: el.textContent, tag, level}
-  })
+    return { id: el.id, el, text: el.textContent, tag, level }
+  }),
 )
 
 const contents = computed(() => {
@@ -371,7 +369,7 @@ const contents = computed(() => {
   const stack: ContentsItem[] = []
 
   headers.value.forEach((header) => {
-    const item = {...header, children: [] as ContentsItem[]} as ContentsItem
+    const item = { ...header, children: [] as ContentsItem[] } as ContentsItem
 
     while (stack.length > 0 && (stack[stack.length - 1]?.level ?? 0) >= item.level) {
       stack.pop()
@@ -399,10 +397,10 @@ const isMigrationPage = computed(() => page.value.relativePath.startsWith('docs/
 const isMigrationEntry = computed(
   () =>
     page.value.relativePath.startsWith('docs/migration-data/') &&
-    page.value.relativePath !== 'docs/migration-data/index.md'
+    page.value.relativePath !== 'docs/migration-data/index.md',
 )
 const sidebarNavigationComponent = computed(() =>
-  isMigrationPage.value ? MigrationNav : TableOfContentsNav
+  isMigrationPage.value ? MigrationNav : TableOfContentsNav,
 )
 
 watch(
@@ -411,7 +409,7 @@ watch(
     if (isLargeScreen.value === false) {
       sidebar.value = false
     }
-  }
+  },
 )
 </script>
 

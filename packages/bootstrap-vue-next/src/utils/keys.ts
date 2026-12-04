@@ -180,14 +180,15 @@ export interface RegisterShowHideValue {
 export const showHideRegistryKey: InjectionKey<RegisterShowHideValue> =
   createBvnRegistryInjectionKey('showHide')
 
-export const dropdownInjectionKey: InjectionKey<{
-  id?: Readonly<Ref<string>>
-  readonly hide?: () => void
-  readonly show?: () => void
-  readonly toggle?: () => void
-  visible?: Readonly<Ref<boolean>>
-  isNav?: Readonly<Ref<boolean>>
-}> = createBvnInjectionKey('dropdown')
+export const menuInjectionKey: InjectionKey<{
+  id: Readonly<Ref<string>>
+  readonly show: () => Promise<boolean | string>
+  readonly hide: (trigger?: string) => Promise<boolean | string>
+  readonly toggle: () => Promise<boolean | string>
+  visible: Readonly<Ref<boolean>>
+  /** An item was clicked: the menu hides with trigger `'item'` when `autoClose` allows it */
+  readonly itemClick: (event: Event) => void
+}> = createBvnInjectionKey('menu')
 
 export const navbarInjectionKey: InjectionKey<{
   tag?: Readonly<Ref<string>>

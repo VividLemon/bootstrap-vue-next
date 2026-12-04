@@ -1,5 +1,21 @@
 # Bootstrap v6 Menus (G2): Menu, Combobox, Nav overflow
 
+**Status 2026-11-25: step 1 (Menu core) implemented, PR open (#212).** `BMenu`, `BMenuItem`, `BMenuHeader`, `BMenuText`, `BMenuDivider` replace the `BDropdown*` family; steps 2–6 are open. What step 1 decided where this plan was silent, or did differently:
+
+- **Split mode removed (2026-12-03).** Bootstrap (v4, v5 and v6) has no split feature: a split button is markup, a `.btn-group` holding a button and a menu toggle with `.menu-toggle-split`. The `split*` props, `split-click`, `toggleText` and the `#split-toggle` slot were bootstrap-vue's `BDropdown` API, and they made `BMenu` mirror `BButton`'s API and render its own `.btn-group` (which then took no attrs). `BMenu` is now only an activator plus a floating menu: a split button is `BButtonGroup` > `BButton` + `BMenu` whose `#activator` renders the `.menu-toggle-split` toggle. Inside a group `BMenu` already renders the toggle and `.menu` as direct children, so the `ConditionalWrapper` and the group injection in `BMenu` went too.
+- **Toggle content slot keeps `button-content` (2026-12-03).** The 1.x name stays instead of `toggle`, which BAutocomplete already uses for a slot that replaces its toggle (BMenu's replacing slot is `activator`); the default toggle is a button in both BMenu and BNavItemDropdown.
+- **`toggleAttrs` removed (2026-12-03).** With split mode gone the toggle is the only place fallthrough attrs can go, so `toggleAttrs` duplicated them. `BMenu` and `BNavItemDropdown` bind `$attrs` on the toggle directly.
+- **Positioning on `useFloating` (2026-12-03).** `BMenu` positions with `@floating-ui/vue`'s `useFloating` directly (no `useMenuPosition` composable), and its positioning props keep Floating UI's types, as upstream `BDropdown` / `BPopover` do: `placement: Placement` (physical only, no logical `start` / `end`), `offset: OffsetOptions | string` (default `2`), `boundary: Boundary | RootBoundary` + `boundaryPadding`, `floatingMiddleware`, `noFlip`, `noShift`, and `reference` as an id / selector / element / component. This supersedes the v6-style `[skidding, distance]` offset, `floatingConfig`, logical placements and `reference: 'toggle' | 'parent'` in the API sections below. Kept from v6: the flip fallback order, `fallbackStrategy: 'initialPlacement'`, `transform: false`, `data-bs-placement`, `display: 'static'`, `responsivePlacement`.
+- **Fallthrough attrs and `id`** go to the toggle (the element with `aria-expanded` / `aria-controls`).
+- **`#activator="{ props }"`** (Slot props rule) replaces the toggle; `props` holds `ref`, `id`, `class` (`show`), `aria-expanded`, `aria-controls`, `onClick`, `onKeydown`.
+- **Toggle click** hides with trigger `'toggle'` (as listed under Emits) and shows through `show()`, so it does not emit the cancelable `toggle` event; the exposed `toggle()` still does. The trigger is reported on `hide` / `hidden` only (no separate trigger event).
+- **Keyboard:** Home / End only act inside the menu (v6 alpha.2 guard; alpha.1 throws on the toggle). Hidden items are detected with `getComputedStyle` (`display` / `visibility`) instead of v6 `isVisible`'s `getClientRects`.
+- **`BMenuItem`:** `text` prop added; the `.menu-item-check` mark renders whenever `selected` is a boolean (unset = never selectable); the `icon` slot renders the user's element as-is (give it `.menu-item-icon`).
+- **`BNavItemDropdown`** keeps its name until step 3, but renders on `BMenu`: `li.nav-item` (+ `.show`) > `button.nav-link` (through the `#activator` slot) + `.menu`, with `BMenuProps`.
+- **`useScrollspy`** marks the element whose `aria-controls` is the link's `.menu` (G6 may rework it with the scrollspy rewrite, #195).
+- **SSR:** Vue renders the unset style binding as `style=""` on the menu; harmless.
+- Not done in step 1: submenus (`submenuTrigger`, `submenuDelay`, `registerSubmenu`, ← / →), the `b-floating-size` cleanup and the `@floating-ui/core` check (step 6).
+
 ## Summary
 
 - **Menu** (`menu.ts`) replaces v5 Dropdown. It is a generic floating panel (`.menu`, `.menu-item`, `.menu-header`, `.menu-text`, `hr.menu-divider`, `.submenu`) positioned with Floating UI. It does **not** use the Popover API or the top layer, and it adds **no ARIA menu roles** and **no typeahead**. `BDropdown` and its eight subcomponents are redesigned to it. Most of the current props go: `noCaret`, `noFlip`, `noShift`, `noSize`, `boundaryPadding`, `role`, `isNav`, `icon`, `*Class`. Two things are new: submenus and the v6 keyboard model.
@@ -73,7 +89,7 @@ Markup: the toggle and the `.menu` are siblings. The JS finds the menu next to o
 | ---------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `modelValue` (v-model)                                     | keep             | Visibility. `useShowHide`                                                                                                                                                    |
 | `id`                                                       | keep             | Toggle id; the menu gets `${id}-menu`                                                                                                                                        |
-| `text`                                                     | keep             | Toggle text (with a `toggle` slot)                                                                                                                                           |
+| `text`                                                     | keep             | Toggle text (with a `button-content` slot)                                                                                                                                   |
 | `disabled`                                                 | keep             | v6 skips disabled toggles                                                                                                                                                    |
 | `placement`                                                | replace          | v6 placements, including logical `start` / `end` sides, plus the responsive object (see API). Default `'bottom-start'` (unchanged)                                           |
 | `offset`                                                   | replace          | v6 `[skidding, distance]` tuple or a function `({placement, reference, floating}) => [x, y]`; default `[0, 2]` (was `0`). Drop string / number / axis-object forms           |
@@ -89,28 +105,28 @@ Markup: the toggle and the `.menu` are siblings. The JS finds the menu next to o
 | `noTransition`                                             | keep             | Adds the **`transition-none`** utility to `.menu` (no `menu-instant` in v6). Layered, so it wins; no inline workaround needed, unlike `BCollapse`                            |
 | `noCaret`                                                  | remove           | v6 toggles have no caret. Remove the `.dropdown-toggle-no-caret` rules from `styles.scss` (Q4)                                                                               |
 | `split`                                                    | keep             | v6 split-button pattern                                                                                                                                                      |
-| `splitHref`, `splitTo`, `splitButtonType`, `splitDisabled` | keep             | Behavior of the main split button                                                                                                                                            |
-| `splitVariant`, `splitColor`                               | keep             | Style of the main split button (`splitColor` landed in part one)                                                                                                             |
-| `splitClass`                                               | replace          | `splitAttrs`                                                                                                                                                                 |
-| `toggleClass`                                              | replace          | merged into `toggleAttrs` (already exists)                                                                                                                                   |
+| `splitHref`, `splitTo`, `splitButtonType`, `splitDisabled` | remove           | Removed with split mode (status note above)                                                                                                                                  |
+| `splitVariant`, `splitColor`                               | remove           | Removed with split mode                                                                                                                                                      |
+| `splitClass`                                               | remove           | Removed with split mode                                                                                                                                                      |
+| `toggleClass`                                              | replace          | plain `class` (falls through to the toggle); `toggleAttrs` was removed too                                                                                                   |
 | `menuClass`                                                | replace          | `menuAttrs`                                                                                                                                                                  |
 | `wrapperClass`                                             | replace          | `wrapperAttrs` (Q3 decides whether a wrapper exists by default)                                                                                                              |
 | `noWrapper`                                                | replace          | Settled by Q3                                                                                                                                                                |
-| `toggleText`                                               | keep             | Visually hidden label of the split toggle. Default `'Toggle menu'` (v6 wording)                                                                                              |
-| `ariaLabel`                                                | remove           | Use `toggleAttrs: {'aria-label': …}`                                                                                                                                         |
+| `toggleText`                                               | remove           | Removed with split mode: the composed toggle carries its own label                                                                                                           |
+| `ariaLabel`                                                | remove           | Use a plain `aria-label` attr (falls through to the toggle)                                                                                                                  |
 | `variant`, `color`, `size`                                 | keep             | Toggle `BButton` style (`btn-solid theme-secondary` by default, matching v6 examples; `color` is the `{ theme, bg, fg }` object)                                             |
-| `icon`                                                     | remove           | Link-variant `icon-link` styling is unrelated to menus; put icons in the `toggle` slot                                                                                       |
+| `icon`                                                     | remove           | Link-variant `icon-link` styling is unrelated to menus; put icons in the `button-content` slot                                                                               |
 | `isNav`                                                    | remove           | Replaced by `BNavItemMenu` (below), which renders `li.nav-item` + `button.nav-link`                                                                                          |
 | `role`                                                     | remove           | v6 sets no menu roles. Use `menuAttrs: {role: 'menu'}` (Q5)                                                                                                                  |
 | _new_ `reference`                                          | add (v6)         | `'toggle' \| 'parent' \| HTMLElement \| VirtualElement`                                                                                                                      |
 | _new_ `display`                                            | add (v6)         | `'dynamic' \| 'static'`; static skips Floating UI (menus inside navbars or drawers)                                                                                          |
 | _new_ `submenuTrigger`, `submenuDelay`                     | add (v6)         | Defaults `'both'`, `100`                                                                                                                                                     |
 | _new_ `translucent`, `scrollable`                          | add (v6 classes) | `.menu-translucent`, `.menu-scrollable`                                                                                                                                      |
-| _new_ `splitAttrs`, `menuAttrs`, `wrapperAttrs`            | add              | Part attrs rule                                                                                                                                                              |
+| _new_ `menuAttrs`, `wrapperAttrs`                          | add              | Part attrs rule                                                                                                                                                              |
 
-Slots: `button-content` → `toggle` (renamed: it is the toggle's content in both modes, including the main button in split mode; see Q1), `toggle-text` → kept as `split-toggle` (content of the split toggle; default: v6 chevron SVG plus the visually hidden `toggleText`), `default` keeps its slot props (`id`, `show`, `hide`, `toggle`, `visible`, `active`; drop `click`).
+Slots: `button-content` → `toggle` (renamed; see Q1), `toggle-text` → removed with split mode, `default` keeps its slot props (`id`, `show`, `hide`, `toggle`, `visible`, `active`; drop `click`).
 
-Emits: `show` / `shown` / `hide` / `hidden` / `*-prevented` / `toggle` from `useShowHide` (keep), `update:modelValue` (keep), `split-click` (keep). `hide` / `hidden` carry the trigger (`'click-outside'`, `'click-inside'`, `'esc'`, `'tab'`, `'toggle'`, `'item'`) in `BvTriggerableEvent.trigger`. That replaces v6's `clickEvent`.
+Emits: `show` / `shown` / `hide` / `hidden` / `*-prevented` / `toggle` from `useShowHide` (keep), `update:modelValue` (keep), `split-click` (removed with split mode). `hide` / `hidden` carry the trigger (`'click-outside'`, `'click-inside'`, `'esc'`, `'tab'`, `'toggle'`, `'item'`) in `BvTriggerableEvent.trigger`. That replaces v6's `clickEvent`.
 
 Exposed: `show`, `hide`, `toggle` (keep); add `update()` (v6: recompute the position).
 
@@ -126,7 +142,7 @@ Exposed: `show`, `hide`, `toggle` (keep); add `update()` (v6: recompute the posi
 | `BDropdownGroup`      | — (headers + dividers)                      | **Remove.** v6 groups are a `.menu-header` followed by items. A `role="group"` wrapper breaks the `.menu` flex gap and v6's `:scope > .menu-item` navigation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `BDropdownForm`       | `<form>` inside `.menu`                     | **Remove.** Put a `BForm` (with `validate`, #165) in the menu. Auto-close already exempts forms                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `BNavItemDropdown`    | `li.nav-item` > `button.nav-link` + `.menu` | **Redesign as `BNavItemMenu`** (Q1): the `li` is the v6 wrapper and gets `.show` (needed by `.nav-tabs .nav-item.show .nav-link`). Same props as the menu except `split*`, `variant`, `size`, the button colors and `wrapperAttrs` (the `li` takes fallthrough `class`)                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| _new_                 | `.submenu`                                  | **Add `BSubmenu`**: `div.submenu` > `button.menu-item` (`text` prop / `toggle` slot) + nested `.menu` (default slot). Registers with the parent menu for hover, click and keyboard handling. No v-model in the first pass                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| _new_                 | `.submenu`                                  | **Add `BSubmenu`**: `div.submenu` > `button.menu-item` (`text` prop / `button-content` slot) + nested `.menu` (default slot). Registers with the parent menu for hover, click and keyboard handling. No v-model in the first pass                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 ### Proposed API
 
@@ -158,20 +174,8 @@ interface BMenuProps extends ShowHideProps {
   submenuDelay?: number
   translucent?: boolean
   scrollable?: boolean
-  split?: boolean
-  // The split-button family stays flat: `split` is the on-switch and is commonly used alone
-  // (prop-family rule in BOOTSTRAP_V6_MIGRATION.md)
-  splitHref?: string
-  splitTo?: RouteLocationRaw
-  splitButtonType?: ButtonType
-  splitDisabled?: boolean
-  splitVariant?: ButtonVariant | null
-  splitColor?: ColorExtendables
-  toggleText?: string
   variant?: ButtonVariant | null
   size?: Size
-  toggleAttrs?: AttrsValue
-  splitAttrs?: AttrsValue
   menuAttrs?: AttrsValue
   wrapperAttrs?: AttrsValue
 }
@@ -204,7 +208,7 @@ interface BMenuProps extends ShowHideProps {
   </div>
 </div>
 
-<!-- split -->
+<!-- split button: composed by the user (BButtonGroup > BButton + BMenu with #activator) -->
 <div class="btn-group">
   <button class="btn-solid theme-secondary" type="button">Split</button>
   <button
@@ -213,7 +217,7 @@ interface BMenuProps extends ShowHideProps {
     aria-expanded="false"
     aria-controls="m2-menu"
   >
-    <svg aria-hidden="true">…chevron…</svg><span class="visually-hidden">Toggle menu</span>
+    <svg aria-hidden="true">…chevron…</svg><span class="visually-hidden">More options</span>
   </button>
   <div class="menu">…</div>
 </div>
@@ -242,7 +246,7 @@ interface BMenuProps extends ShowHideProps {
 
 ### Composables
 
-None public. Internals: a `useMenuKeyboard` and a `useMenuPosition` (Floating UI config + responsive placement) inside `src/composables/`, not exported. `useCombobox` (below) and Nav overflow reuse them.
+None public. Internals: a `useMenuKeyboard` inside `src/composables/`, not exported; positioning uses `useFloating` in `BMenu` (status note above). `useCombobox` (below) and Nav overflow reuse them.
 
 ### Implementation notes
 
@@ -421,7 +425,7 @@ The server renders `div.nav-overflow` **without** `.nav-overflow-initialized`. v
 | ----------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | G3 Navbar                     | G2 → G3   | Navbar uses `BNavItemMenu`, `display: 'static'` for menus inside an expanded `[class*="drawer"]`, and `BNav overflow`. The naming (Q1) and wrapper (Q3) answers apply to the navbar menus                                                                                                                                                                                                                                                         |
 | G1 Overlays (Dialog / Drawer) | G1 ↔ G2   | Native `<dialog>` is in the top layer. A menu teleported to `body` from inside a dialog or drawer renders **behind** it. Default must stay in place (v6 `container: false`); docs must warn. v6 `dialog-base._hideChildComponents` hides tooltips and popovers but not menus: closing a dialog should close open `BMenu`s inside it (`useShowHide` unmount handles it if the dialog content unmounts; otherwise G1 should call into the registry) |
-| G4 Form inputs                | G2 ↔ G4   | `BCombobox` sits in Field (`.form-field`, `BFormGroup` label `for`). Datepicker in v6 positions with `--z-menu` and Floating UI: it could reuse `useMenuPosition`. reka-ui stays for `BCombobox` and `BDatepicker` (2026-11-20)                                                                                                                                                                                                                   |
+| G4 Form inputs                | G2 ↔ G4   | `BCombobox` sits in Field (`.form-field`, `BFormGroup` label `for`). Datepicker in v6 positions with `--z-menu` and Floating UI: it could follow `BMenu`'s `useFloating` setup. reka-ui stays for `BCombobox` and `BDatepicker` (2026-11-20)                                                                                                                                                                                                      |
 | G6 Scrollspy                  | G2 → G6   | `useScrollspy` marks `.dropdown-toggle` active inside `.dropdown`; it must look for the menu wrapper's toggle (`[aria-controls]` of a `.menu`) instead                                                                                                                                                                                                                                                                                            |
 | `BTableLite` (`filterEvent`)  | G2        | `.dropdown-menu` → `.menu`                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `BPopover` (part one)         | G2        | Keeps its own Floating UI config; the shared parts are only the `floatingConfig` naming. Consider aligning `BPopover.floatingMiddleware` → `floatingConfig` in a later pass for consistency (not required by rule 1)                                                                                                                                                                                                                              |
@@ -462,7 +466,7 @@ Context: v6 needs no wrapper (Floating UI positions the menu); a wrapper is only
 **Q4 (Low) — Caret on the toggle.**
 Context: v6 menu toggles have no caret; split toggles show a chevron SVG. Today a v5 `::after` caret is shown unless `noCaret`.
 
-- A. No caret (v6); remove `noCaret` and the `.dropdown-toggle-no-caret` CSS; users add an icon in the `toggle` slot. Pros: v6 parity, less CSS. Cons: a visible change for every dropdown.
+- A. No caret (v6); remove `noCaret` and the `.dropdown-toggle-no-caret` CSS; users add an icon in the `button-content` slot. Pros: v6 parity, less CSS. Cons: a visible change for every dropdown.
 - B. Keep a `caret` boolean that renders a chevron SVG after the text. Pros: a common need. Cons: a library-only additive with styling to maintain.
 - Recommendation: **A**.
 
@@ -531,7 +535,7 @@ Answered by the maintainer on 2026-11-03. Where an answer differs from the propo
 - **Q10 — B. Separate `BNavOverflow` wrapper component around a `BNav`** (mirrors v6's `.nav-overflow` wrapper; `BNav` itself stays simple). Item registration and measuring still work as proposed, but the wrapper owns them; rework the "Proposed API (feature on `BNav`)" section into a `BNavOverflow` API at implementation.
 - **Q2 — B.** `placement: MenuPlacement` (string) plus optional `responsivePlacement?: Responsive<MenuPlacement>` that overrides per breakpoint.
 - **Q3 — B. Fragment root.** `BMenu` / `BCombobox` render the toggle and the `.menu` with no wrapper (exact v6 markup, including inside `.btn-group` / `.input-group`); `inheritAttrs: false`, fallthrough attrs go to the toggle; `wrapperAttrs` and `noWrapper` are removed. Split mode: decide at implementation whether `.btn-group` is rendered by the component or left to the user, and note that there is no stable `$el`.
-- **Q4 — A. No caret**, as v6; remove `noCaret` and the `.dropdown-toggle-no-caret` CSS; users add an icon in the `toggle` slot.
+- **Q4 — A. No caret**, as v6; remove `noCaret` and the `.dropdown-toggle-no-caret` CSS; users add an icon in the `button-content` slot.
 - **Q5 — A. Follow v6:** no menu roles by default; `aria-expanded` + `aria-controls` (disclosure pattern); users opt in through `menuAttrs: {role: 'menu'}` and their own item roles. The `role` prop is removed.
 - **Q9 — A.** `BCombobox` accepts `BFormSelect`-style `{label, options}` groups and renders a `.menu-header` per group.
 - **Q11 — A.** No nav overflow in `BTabs` in the first pass; revisit after `BNavOverflow` lands.

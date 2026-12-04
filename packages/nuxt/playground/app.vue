@@ -88,11 +88,11 @@
       </BRow>
       <BRow>
         <BCol>
-          dropdown
-          <BDropdown>
-            <BDropdownItem to="/"> Home </BDropdownItem>
-            <BDropdownItem to="/about"> About </BDropdownItem>
-          </BDropdown>
+          menu
+          <BMenu text="Menu">
+            <BMenuItem to="/"> Home </BMenuItem>
+            <BMenuItem to="/about"> About </BMenuItem>
+          </BMenu>
         </BCol>
       </BRow>
       <BRow class="mt-3 border">

@@ -479,12 +479,6 @@ const commonProps = () =>
       description:
         'Color object for selected table rows: `theme`, `bg`, `fg` keys render `theme-*`, `bg-*`, `fg-*` classes. See [Prefixed color objects](/docs/reference/color-variants#prefixed-color-objects)',
     },
-    splitColor: {
-      type: 'ColorExtendables',
-      default: undefined,
-      description:
-        'Color object for the split dropdown button: `theme`, `bg`, `fg` keys render `theme-*`, `bg-*`, `fg-*` classes. Each key falls back to the root `theme`, `bg` or `fg` prop. See [Prefixed color objects](/docs/reference/color-variants#prefixed-color-objects)',
-    },
     tagColor: {
       type: 'ColorExtendables',
       default: undefined,

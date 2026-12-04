@@ -1,11 +1,9 @@
 <template>
-  <li class="nav-item dropdown">
-    <BDropdown
-      ref="dropdown"
+  <li class="nav-item" :class="{show: !!modelValue}">
+    <BMenu
+      ref="menu"
       v-bind="props"
       v-model="modelValue"
-      :color="computedColor"
-      is-nav
       @show="emit('show', $event)"
       @shown="emit('shown', $event)"
       @hide="emit('hide', $event)"
@@ -14,94 +12,79 @@
       @show-prevented="emit('show-prevented', $event)"
       @toggle-prevented="emit('toggle-prevented', $event)"
       @toggle="emit('toggle', $event)"
-      @split-click="emit('split-click', $event)"
     >
-      <template #button-content>
-        <slot name="button-content" />
+      <template #activator="{props: toggleProps}">
+        <button
+          type="button"
+          class="nav-link"
+          v-bind="mergeProps($attrs, toggleProps)"
+          :disabled="props.disabled"
+        >
+          <slot name="button-content">{{ props.text }}</slot>
+        </button>
       </template>
-      <template #toggle-text>
-        <slot name="toggle-text" />
+      <template #default="scope">
+        <slot v-bind="scope" />
       </template>
-      <template #default>
-        <slot :hide="hide" :show="show" />
-      </template>
-    </BDropdown>
+    </BMenu>
   </li>
 </template>
 
 <script setup lang="ts">
-import {computed, useTemplateRef} from 'vue'
-import BDropdown from '../BDropdown/BDropdown.vue'
+import {mergeProps, useTemplateRef} from 'vue'
+import BMenu from '../BMenu/BMenu.vue'
 import {useDefaults} from '../../composables/useDefaults'
-import {resolvePartColor} from '../../composables/useThemeClasses'
-import type {BDropdownEmits, BDropdownProps, BNavItemDropdownSlots} from '../../types'
+import type {BMenuEmits, BMenuProps, BNavItemDropdownSlots} from '../../types'
 
-const _props = withDefaults(defineProps<Omit<BDropdownProps, 'modelValue'>>(), {
-  ariaLabel: undefined,
+// Interim: renders the v6 nav menu markup (`li.nav-item` > `button.nav-link` + `.menu`) on top of
+// BMenu until `BNavItemMenu` replaces this component (G2 step 3)
+// Fallthrough attrs go to the toggle, not the `li`
+defineOptions({
+  inheritAttrs: false,
+})
+
+const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
   autoClose: true,
-  block: false,
   boundary: 'clippingAncestors',
   boundaryPadding: undefined,
-  teleportTo: undefined,
-  teleportDisabled: false,
+  color: undefined,
   disabled: false,
+  display: 'dynamic',
   floatingMiddleware: undefined,
-  icon: false,
   id: undefined,
   initialAnimation: false,
-  isNav: true,
   lazy: false,
-  menuClass: undefined,
-  noCaret: false,
+  menuAttrs: undefined,
+  noTransition: false,
   noFlip: false,
   noShift: false,
-  noSize: false,
-  offset: 0,
-  role: 'menu',
+  offset: 2,
+  placement: 'bottom-start',
+  reference: undefined,
+  responsivePlacement: undefined,
+  scrollable: false,
+  show: false,
   size: undefined,
-  split: false,
-  splitButtonType: 'button',
-  splitClass: undefined,
-  splitColor: undefined,
-  splitDisabled: undefined,
-  splitHref: undefined,
-  splitTo: undefined,
-  splitVariant: undefined,
-  placement: undefined,
-  noWrapper: undefined,
-  wrapperClass: undefined,
   strategy: 'absolute',
+  teleportTo: undefined,
   text: undefined,
-  toggleAttrs: undefined,
-  toggleClass: undefined,
-  toggleText: 'Toggle dropdown',
-  variant: 'link',
-  color: undefined,
+  translucent: false,
+  unmountLazy: false,
+  variant: 'solid',
+  visible: false,
 })
 const props = useDefaults(_props, 'BNavItemDropdown')
-// A nav dropdown toggle is unthemed unless a theme is set: the `null` clears BDropdown's own
-// `secondary` default, so the toggle keeps the colors of the nav around it
-const computedColor = computed(() => resolvePartColor(props.color, {theme: null}))
-const emit = defineEmits<BDropdownEmits>()
+const emit = defineEmits<BMenuEmits>()
 defineSlots<BNavItemDropdownSlots>()
 
-const modelValue = defineModel<Exclude<BDropdownProps['modelValue'], undefined>>({default: false})
+const modelValue = defineModel<Exclude<BMenuProps['modelValue'], undefined>>({default: false})
 
-const dropdown = useTemplateRef('dropdown')
-
-const hide = () => {
-  dropdown.value?.hide()
-}
-const show = () => {
-  dropdown.value?.show()
-}
-const toggle = () => {
-  dropdown.value?.toggle()
-}
+const menu = useTemplateRef('menu')
 
 defineExpose({
-  hide,
-  show,
-  toggle,
+  hide: (trigger?: string) => menu.value?.hide(trigger),
+  show: () => menu.value?.show(),
+  toggle: () => menu.value?.toggle(),
+  update: () => menu.value?.update(),
 })
 </script>

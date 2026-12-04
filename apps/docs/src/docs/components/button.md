@@ -73,7 +73,7 @@ Most components share the same color model: one `color` object prop (and one `<p
 - `bg` renders `.bg-<value>`. Values are a theme (`primary`), a subtle or muted theme (`subtle-primary`, `muted-primary`), or a neutral layer (`body`, `1`, `2`, `3`, `4`, `fg`, `white`, `black`, `transparent`).
 - `fg` renders `.fg-<value>`. Values are a theme (`danger`), an emphasis or contrast theme (`emphasis-danger`, `contrast-danger`), or a neutral layer (`body`, `1`, `2`, `3`, `4`, `bg`, `white`, `black`, `reset`).
 - `border` (on components and parts with a border) renders `.border-<value>`. Values are a theme (`primary`), a subtle theme (`subtle-primary`), or `bg`, `body`, `muted`, `subtle`, `emphasized`, `white`, `black`.
-- Props that style a nested button (`ok-variant`/`ok-color`, `button-variant`/`button-color`, `split-variant`/`split-color`, ...) come in the same style + color pairs as `BButton`.
+- Props that style a nested button (`ok-variant`/`ok-color`, `button-variant`/`button-color`, ...) come in the same style + color pairs as `BButton`.
 
 See [Color Themes](/docs/reference/color-variants) for the full list of values.
 
