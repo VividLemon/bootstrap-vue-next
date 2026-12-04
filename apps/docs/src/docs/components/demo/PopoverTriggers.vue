@@ -41,7 +41,7 @@
     </BPopover>
 
     <!-- Manual control -->
-    <BPopover v-model="manualShow" :triggers="[]">
+    <BPopover v-model="manualShow" :triggers="null">
       <template #activator="{ props }">
         <BButton v-bind="props" :color="{ theme: 'danger' }" @click="manualShow = !manualShow">
           Manual ({{ manualShow ? 'hide' : 'show' }})

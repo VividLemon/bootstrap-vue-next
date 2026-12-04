@@ -66,9 +66,7 @@ Set the page's direction and language on `<html>` yourself (`<html dir="rtl" lan
 changes: `BSubmenu` opens to the left and swaps <kbd>Left</kbd> / <kbd>Right</kbd>, and
 `BFormRating` swaps its arrow keys when its locale doesn't set a direction. It never writes `dir` or
 `lang`. To format `BFormRating` and `BFormSpinbutton` values in one locale everywhere, give them a
-`locale` default:
-
-<<< FRAGMENT ./demo/AppRTL.vue
+`locale` default (see [Setting Component Defaults](#setting-component-defaults)).
 
 ## Migration from Plugins
 

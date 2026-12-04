@@ -87,14 +87,14 @@ By default, popovers are triggered by `pointerenter` (hover) and `focus` events 
 - **Hover only**: `<BPopover triggers="hover">`
 - **Focus only**: `<BPopover triggers="focus">`
 - **Several**: `<BPopover :triggers="['click', 'hover', 'focus']">`
-- **Manual control**: `<BPopover :triggers="[]">` turns off every automatic trigger, and the automatic closing too (click outside, <kbd>Esc</kbd>, `close-on-hide`)
+- **Manual control**: `<BPopover :triggers="null">` (or `[]`) turns off every automatic trigger, and the automatic closing too (click outside, <kbd>Esc</kbd>, `close-on-hide`)
 
 `BMenu`'s `submenu-triggers` and `BSubmenu`'s `triggers` take the same shape.
 
 <<< DEMO ./demo/PopoverTriggers.vue
 
 To take finer control of popover visibility, you can use the [useComponentToggle](/docs/composables/useComponentToggle) or
-[usePopover](/docs/composables/usePopover). Alternatively, you can set `:triggers="[]"`
+[usePopover](/docs/composables/usePopover). Alternatively, you can set `:triggers="null"`
 and use the [`v-model`](#programmatic-control-via-v-model) or
 [exposed functions](#exposed-functions) to control visibility.
 
@@ -169,7 +169,7 @@ props can be used to control what's considered clipping.
 
 ## Disabled State
 
-You can programmatically disable a popover using `v-model` combined with an empty `triggers` list. While disabled, the popover does not respond to trigger events, but can still be controlled programmatically.
+You can programmatically disable a popover using `v-model` combined with `triggers` set to `null`. While disabled, the popover does not respond to trigger events, but can still be controlled programmatically.
 
 <<< DEMO ./demo/PopoverDisabled.vue
 
@@ -212,7 +212,7 @@ this will make them impossible to trigger for keyboard users.
 
 ### Dismissing with the keyboard
 
-Pressing <kbd>Esc</kbd> hides an open popover (trigger `'esc'` on the `hide` and `hidden` events), wherever focus is. The key press is consumed, so a popover inside a dialog closes first and the next <kbd>Esc</kbd> closes the dialog. Popovers with an empty `triggers` list or `no-auto-close` are left open.
+Pressing <kbd>Esc</kbd> hides an open popover (trigger `'esc'` on the `hide` and `hidden` events), wherever focus is. The key press is consumed, so a popover inside a dialog closes first and the next <kbd>Esc</kbd> closes the dialog. Popovers with `triggers` set to `null` (or `[]`) or `no-auto-close` are left open.
 
 ### Transitions
 

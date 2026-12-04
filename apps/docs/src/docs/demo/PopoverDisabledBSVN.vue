@@ -1,3 +1,3 @@
 <!-- #region template -->
-<BPopover :triggers="isDisabled ? [] : undefined" v-model="isVisible" />
+<BPopover :triggers="isDisabled ? null : undefined" v-model="isVisible" />
 <!-- #endregion template -->

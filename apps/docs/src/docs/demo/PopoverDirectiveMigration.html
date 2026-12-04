@@ -46,12 +46,12 @@
 <!-- #endregion click-bsvn -->
 
 <!-- #region manual-bsvn -->
-<!-- BootstrapVueNext: an empty `triggers` list plus `v-model` replaces `bv::show::popover` -->
+<!-- BootstrapVueNext: `triggers` set to `null` plus `v-model` replaces `bv::show::popover` -->
 <BPopover
   v-model="isShown"
   title="Title"
   body="Content"
-  :triggers="[]"
+  :triggers="null"
 >
   <template #activator="{ props }">
     <BButton v-bind="props">Manual</BButton>

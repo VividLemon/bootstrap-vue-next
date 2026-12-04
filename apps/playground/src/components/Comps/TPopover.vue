@@ -20,7 +20,7 @@
           :placement="popoverPlacement"
           :model-value="true"
           realtime
-          :triggers="[]"
+          :triggers="null"
         >
           <template #activator="{props}">
             <button v-bind="props">sync position</button>
@@ -145,7 +145,7 @@
         >
         <BPopover
           :activator="popoverManualButtonRef"
-          :triggers="[]"
+          :triggers="null"
           :model-value="manualClickPopoverExample"
           placement="right"
         >
@@ -172,7 +172,7 @@
     </BRow>
     <BRow class="my-5 position-relative">
       <BCol>
-        <BPopover v-model="value" strategy="absolute" no-transition no-auto-close :triggers="[]">
+        <BPopover v-model="value" strategy="absolute" no-transition no-auto-close :triggers="null">
           <template #title>
             <h3>Popover title</h3>
           </template>

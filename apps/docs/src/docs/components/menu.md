@@ -65,7 +65,7 @@ Put a [`BForm`](/docs/components/form) in the menu. Clicks on form controls, and
 
 <<< DEMO ./demo/MenuSubmenu.vue#template{vue-html}
 
-By default a submenu opens when its trigger is hovered or clicked. Set `submenu-triggers` on the `BMenu` to `'hover'` or `'click'` to allow only one of them, or to `[]` to open submenus only from the keyboard. It takes the same shape as [`BPopover`'s `triggers`](/docs/components/popover#triggers). A hovered submenu closes `submenu-delay` milliseconds after the pointer leaves it (`{show: 0, hide: 100}` by default; a number sets both delays), and stays open while the pointer moves diagonally toward it. A single `BSubmenu` can override both with its own `triggers` and `delay`.
+By default a submenu opens when its trigger is hovered or clicked. Set `submenu-triggers` on the `BMenu` to `'hover'` or `'click'` to allow only one of them, or to `null` (or `[]`) to open submenus only from the keyboard. It takes the same shape as [`BPopover`'s `triggers`](/docs/components/popover#triggers). A hovered submenu closes `submenu-delay` milliseconds after the pointer leaves it (`{show: 0, hide: 100}` by default; a number sets both delays), and stays open while the pointer moves diagonally toward it. A single `BSubmenu` can override both with its own `triggers` and `delay`.
 
 <<< DEMO ./demo/MenuSubmenuTrigger.vue#template{vue-html}
 

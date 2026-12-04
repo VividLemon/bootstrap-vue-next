@@ -162,7 +162,8 @@ export default {
         triggers: {
           type: "Triggers<'click' | 'hover'>",
           default: undefined,
-          description: "Overrides the menu's `submenu-triggers` for this submenu",
+          description:
+            "Overrides the menu's `submenu-triggers` for this submenu. `null` turns its triggers off; leave it unset to use the menu's",
         },
       } satisfies PropRecord<keyof BSubmenuProps>,
       emits: {},

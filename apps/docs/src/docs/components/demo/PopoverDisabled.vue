@@ -2,7 +2,7 @@
   <div class="d-flex flex-column gap-3 align-items-start">
     <BPopover
       v-model:show="showPopover"
-      :triggers="isDisabled ? [] : undefined"
+      :triggers="isDisabled ? null : undefined"
       title="Controlled Popover"
     >
       <template #activator="{ props }">

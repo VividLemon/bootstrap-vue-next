@@ -95,7 +95,7 @@ The default placement has changed from `right` to `top`.
 | `triggers="focus"`       | `triggers="focus"`                       |
 | `triggers="hover focus"` | `:triggers="['hover', 'focus']"`         |
 | `triggers="click blur"`  | `triggers="click"` (blur is automatic)   |
-| `triggers="manual"`      | `:triggers="[]"`                         |
+| `triggers="manual"`      | `:triggers="null"`                       |
 
 ### Container → Teleport
 
@@ -140,7 +140,7 @@ The `.sync` modifier on the `show` prop has been replaced with `v-model`:
 
 ### Disabled State
 
-The `disabled` prop and programmatic disabling features have been deprecated. Use an empty `triggers` list (`:triggers="[]"`) combined with `v-model` for full control:
+The `disabled` prop and programmatic disabling features have been deprecated. Use `:triggers="null"` combined with `v-model` for full control:
 
 <<< FRAGMENT ../../demo/PopoverDisabledBSV.vue#template{vue-html}
 

@@ -94,7 +94,7 @@ export const menuProps = {
     type: "Triggers<'click' | 'hover'>",
     default: "['click', 'hover']",
     description:
-      "What opens the submenus (`BSubmenu`): `'click'`, `'hover'`, or both as a list. An empty list (`[]`) opens them only from the keyboard or `show()`. Each `BSubmenu` can override it with `triggers`. Same shape as `BPopover`'s `triggers`",
+      "What opens the submenus (`BSubmenu`): `'click'`, `'hover'`, or both as a list. `null` (or `[]`) opens them only from the keyboard or `show()`. Each `BSubmenu` can override it with `triggers`. Same shape as `BPopover`'s `triggers`",
   },
   teleportTo: {
     type: 'string | HTMLElement',

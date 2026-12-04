@@ -134,7 +134,7 @@ const sharedProps = {
     type: 'Triggers',
     default: "['hover', 'focus']",
     description:
-      "What opens the {component}: `'click'`, `'hover'`, `'focus'`, or a list of them. An empty list (`[]`) opens it only programmatically and turns off its automatic closing (click outside, <kbd>Esc</kbd>, `close-on-hide`). See [Triggers](#triggers)",
+      "What opens the {component}: `'click'`, `'hover'`, `'focus'`, or a list of them. `null` (or `[]`) opens it only programmatically and turns off its automatic closing (click outside, <kbd>Esc</kbd>, `close-on-hide`). See [Triggers](#triggers)",
   },
   closeOnHide: {
     type: 'boolean',
