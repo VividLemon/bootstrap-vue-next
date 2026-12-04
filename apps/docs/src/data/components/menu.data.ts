@@ -6,11 +6,14 @@ import type {
   BMenuItemSlots,
   BMenuTextProps,
   BMenuTextSlots,
+  BSubmenuProps,
+  BSubmenuSlots,
 } from 'bootstrap-vue-next'
 import {
   type ComponentReference,
   defaultPropSectionSymbol,
   type EmitRecord,
+  type ExposedRecord,
   type PropRecord,
   type SlotRecord,
 } from '../../types'
@@ -44,7 +47,7 @@ export default {
             type: 'boolean',
             default: undefined,
             description:
-              '`true` marks the item selected (`.selected`). Any boolean renders the check mark (`.menu-item-check`), which is only visible while selected, and the state for assistive technology: `aria-pressed` on button items, `aria-checked` with a `menuitemcheckbox` / `menuitemradio` role, `aria-current` on link items. Leave it unset for items that are never selectable',
+              '`true` marks the item selected (`.selected`). Any boolean renders the check mark (`.menu-item-check`), which is only visible while selected, and the state for assistive technology: `aria-pressed` on button items, `aria-checked` with a `menuitemcheckbox` / `menuitemradio` role (selectable items in a menu with `menu-attrs` role `menu` get `menuitemcheckbox`), `aria-current` on link items. Leave it unset for items that are never selectable',
           },
           text: {
             type: 'string',
@@ -127,6 +130,50 @@ export default {
       props: {},
       emits: {},
       slots: {},
+    },
+    BSubmenu: {
+      props: {
+        disabled: {
+          type: 'boolean',
+          default: false,
+          description: 'Disables the trigger, so the submenu cannot be opened',
+        },
+        id: {
+          type: 'string',
+          default: undefined,
+          description: 'ID of the trigger. The nested menu gets `${id}-menu`',
+        },
+        menuAttrs: {
+          type: 'Readonly<AttrsValue>',
+          default: undefined,
+          description:
+            "Attributes for the nested `.menu` element (`class` and `style` merge with the component's own)",
+        },
+        text: {
+          type: 'string',
+          default: undefined,
+          description: 'Content of the trigger. The `button-content` slot takes precedence',
+        },
+      } satisfies PropRecord<keyof BSubmenuProps>,
+      emits: {},
+      slots: {
+        'button-content': {
+          description: 'Content of the trigger. Replaces `text`',
+        },
+        default: {
+          description: 'Content of the nested menu',
+        },
+      } satisfies SlotRecord<keyof BSubmenuSlots>,
+      exposed: {
+        show: {
+          type: '() => void',
+          description: 'Opens the submenu and closes its open siblings',
+        },
+        hide: {
+          type: '() => void',
+          description: 'Closes the submenu and the submenus nested in it',
+        },
+      } satisfies ExposedRecord,
     },
   }),
 }

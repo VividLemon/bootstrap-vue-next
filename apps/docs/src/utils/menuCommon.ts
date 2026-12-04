@@ -38,7 +38,7 @@ export const menuProps = {
     type: 'Readonly<AttrsValue>',
     default: undefined,
     description:
-      "Attributes for the `.menu` element (`class` and `style` merge with the component's own). Use `{role: 'menu'}` to opt into ARIA menu semantics",
+      "Attributes for the `.menu` element (`class` and `style` merge with the component's own). `{role: 'menu'}` opts into ARIA menu semantics: the toggle gets `aria-haspopup`, the items menu item roles and the submenus `role=\"menu\"`",
   },
   noFlip: {
     type: 'boolean',
@@ -83,6 +83,17 @@ export const menuProps = {
     default: 'absolute',
     description:
       "Floating UI positioning strategy. `'fixed'` escapes `overflow: hidden` ancestors without teleporting",
+  },
+  submenuDelay: {
+    type: 'number',
+    default: 100,
+    description: 'Milliseconds a submenu stays open after the pointer leaves it',
+  },
+  submenuTrigger: {
+    type: "'click' | 'hover' | 'both'",
+    default: 'both',
+    description:
+      'What opens the submenus (`BSubmenu`): hovering their trigger, clicking it, or both',
   },
   teleportTo: {
     type: 'string | HTMLElement',
@@ -138,7 +149,7 @@ export const menuSlots = {
       props: {
         type: 'BMenuToggleProps',
         description:
-          'Bind with `v-bind="props"` on the opener: `ref`, `id`, `class` (`show`), `aria-expanded`, `aria-controls`, `onClick` and `onKeydown`',
+          'Bind with `v-bind="props"` on the opener: `ref`, `id`, `class` (`show`), `aria-expanded`, `aria-controls`, `aria-haspopup` (with `menu-attrs` role `menu`), `onClick` and `onKeydown`',
       },
     },
   },

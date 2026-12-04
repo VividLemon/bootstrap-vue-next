@@ -45,6 +45,36 @@
     </BRow>
     <BRow>
       <BCol>
+        <h4 class="m-2">Submenus</h4>
+        <div class="d-flex flex-wrap gap-2 m-2">
+          <BMenu
+            v-for="trigger in ['both', 'hover', 'click'] as const"
+            :key="trigger"
+            :text="trigger"
+            :submenu-trigger="trigger"
+          >
+            <BMenuItem href="#">Action</BMenuItem>
+            <BSubmenu text="Submenu">
+              <BMenuItem href="#">Nested action</BMenuItem>
+              <BSubmenu text="Deeper">
+                <BMenuItem href="#">Deep action</BMenuItem>
+              </BSubmenu>
+            </BSubmenu>
+            <BSubmenu text="Disabled" disabled>
+              <BMenuItem href="#">Unreachable</BMenuItem>
+            </BSubmenu>
+          </BMenu>
+          <BMenu text="ARIA menu" :menu-attrs="{role: 'menu'}">
+            <BMenuItem>Action</BMenuItem>
+            <BSubmenu text="Submenu">
+              <BMenuItem :selected="true">Selected</BMenuItem>
+            </BSubmenu>
+          </BMenu>
+        </div>
+      </BCol>
+    </BRow>
+    <BRow>
+      <BCol>
         <h4 class="m-2">Placement</h4>
         <div class="d-flex flex-wrap gap-2 m-2">
           <BMenu

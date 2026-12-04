@@ -59,6 +59,16 @@ Put a [`BForm`](/docs/components/form) in the menu. Clicks on form controls, and
 
 <<< DEMO ./demo/MenuForm.vue#template{vue-html}
 
+## Submenus
+
+`BSubmenu` nests a menu inside a menu: a trigger item (the `text` prop or the `button-content` slot) and a nested `.menu` with its default slot. Submenus nest to any depth, open to the end side of their trigger (and flip when there is no room) and close together with the menu. Opening a submenu closes the open submenus next to it, and clicking an item inside one closes the whole menu like any other item.
+
+<<< DEMO ./demo/MenuSubmenu.vue#template{vue-html}
+
+By default a submenu opens when its trigger is hovered or clicked. Set `submenu-trigger` on the `BMenu` to `'hover'` or `'click'` to allow only one of them. A hovered submenu closes `submenu-delay` milliseconds (100 by default) after the pointer leaves it, and stays open while the pointer moves diagonally toward it.
+
+<<< DEMO ./demo/MenuSubmenuTrigger.vue#template{vue-html}
+
 ## Placement
 
 `placement` takes a [Floating UI placement](https://floating-ui.com/docs/computePosition#placement): `top`, `bottom`, `left` or `right`, optionally with `-start` or `-end` (for example `bottom-end` or `right-start`). The default is `bottom-start`.
@@ -168,9 +178,11 @@ With `lazy`, the menu's content is not rendered until the menu first opens; add 
 
 Menus follow Bootstrap's approach: they are generic disclosure panels, not ARIA menus. The toggle gets `aria-expanded` and `aria-controls` (pointing at the menu's id, `${id}-menu`), and no `menu` / `menuitem` roles are added, because menus often hold content (forms, text) that an ARIA menu cannot contain. Mark the current item with `active` (`aria-current="true"`).
 
-If a menu holds only actions and you want ARIA menu semantics, add the roles yourself:
+If a menu holds only actions and you want ARIA menu semantics, set `role: 'menu'` in `menu-attrs`. The toggle then gets `aria-haspopup="menu"`, every `BMenuItem` becomes a `menuitem` (a `menuitemcheckbox` with `aria-checked` when it is selectable), and submenu triggers and nested menus get `menuitem` and `menu`. A `role` attribute on an item wins, for example `role="menuitemradio"` for a single choice. An ARIA menu may only hold items, dividers and groups, so leave headers, text and forms out of it:
 
 <<< DEMO ./demo/MenuAriaMenu.vue#template{vue-html}
+
+Submenu triggers always get `aria-haspopup` and `aria-expanded`, and `aria-controls` pointing at their nested menu.
 
 For registering other elements as triggers (with [`useComponentToggle`](/docs/composables/useComponentToggle)), see [ARIA Trigger Registration for Component Visibility](/docs/reference/accessibility#aria-trigger-registration-for-component-visibility).
 
@@ -180,11 +192,13 @@ For registering other elements as triggers (with [`useComponentToggle`](/docs/co
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | <kbd>Down</kbd> / <kbd>Up</kbd>       | On the toggle: open the menu and focus the first / last item. In the menu: next / previous item (no wrap) |
 | <kbd>Home</kbd> / <kbd>End</kbd>      | First / last item                                                                                         |
-| <kbd>Esc</kbd>                        | Close the menu and focus the toggle                                                                       |
+| <kbd>Right</kbd>                      | On a submenu trigger: open the submenu and focus its first item (<kbd>Left</kbd> in right-to-left pages)  |
+| <kbd>Left</kbd>                       | In a submenu: close it and focus its trigger (<kbd>Right</kbd> in right-to-left pages)                    |
+| <kbd>Esc</kbd>                        | Close the innermost open submenu, or the menu, and focus its trigger or toggle                            |
 | <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> | Move through the menu's controls in order; leaving the menu closes it                                     |
-| <kbd>Enter</kbd> / <kbd>Space</kbd>   | Activate the focused item                                                                                 |
+| <kbd>Enter</kbd> / <kbd>Space</kbd>   | Activate the focused item, or open the focused submenu and focus its first item                           |
 
-Arrow keys keep their native behavior in inputs and text areas. Disabled and hidden items are skipped.
+Arrow keys keep their native behavior in inputs and text areas. Disabled and hidden items are skipped, and the arrow keys move through one menu level at a time: moving away from an open submenu's trigger closes it.
 
 ## See also
 

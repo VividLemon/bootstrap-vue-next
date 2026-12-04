@@ -11,6 +11,12 @@
       </BMenuItem>
       <BMenuDivider />
       <BMenuText>Text</BMenuText>
+      <BSubmenu
+        id="ssr-submenu"
+        text="More"
+      >
+        <BMenuItem>Nested</BMenuItem>
+      </BSubmenu>
     </BMenu>
     <BMenu
       id="ssr-menu-open"

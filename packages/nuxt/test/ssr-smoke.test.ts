@@ -39,5 +39,10 @@ describe('ssr-smoke', async () => {
       'aria-expanded="true"',
     )
     expect(html).toMatch(/<div id="ssr-menu-open-menu" class="menu show[ "]/)
+    // A submenu renders closed, with its trigger announcing it
+    expect(html).toMatch(
+      /<div class="submenu"><button[^>]*id="ssr-submenu"[^>]*aria-haspopup="true" aria-expanded="false" aria-controls="ssr-submenu-menu"/,
+    )
+    expect(html).toMatch(/<div id="ssr-submenu-menu" class="menu"(?: style="")?>/)
   })
 })
