@@ -14,6 +14,7 @@ import type {ButtonVariant, ColorExtendables} from '../types/ColorTypes'
 import type {CheckboxValue} from '../types/CheckboxTypes'
 import type {RadioValue} from '../types/RadioTypes'
 import type {BreadcrumbItemRaw} from '../types/BreadcrumbTypes'
+import type {MenuSubmenuTrigger} from '../types/MenuTypes'
 import type {
   DialogOrchestratorArrayValue,
   OrchestratorItemLink,
@@ -188,7 +189,27 @@ export const menuInjectionKey: InjectionKey<{
   visible: Readonly<Ref<boolean>>
   /** An item was clicked: the menu hides with trigger `'item'` when `autoClose` allows it */
   readonly itemClick: (event: Event) => void
+  /** The menu opted into ARIA menu semantics (`menuAttrs: {role: 'menu'}`): items take menu item roles */
+  ariaMenu: Readonly<Ref<boolean>>
+  submenuTrigger: Readonly<Ref<MenuSubmenuTrigger>>
+  submenuDelay: Readonly<Ref<number>>
 }> = createBvnInjectionKey('menu')
+
+/**
+ * One level of a menu (the menu itself, or a submenu): the submenus directly in it register here,
+ * so opening one closes its siblings and closing a level closes everything nested in it
+ */
+export const menuLevelInjectionKey: InjectionKey<{
+  readonly register: (submenu: MenuLevelSubmenu) => () => void
+  /** Closes the open submenus of this level, except `keep` */
+  readonly closeOthers: (keep?: MenuLevelSubmenu) => void
+}> = createBvnInjectionKey('menuLevel')
+
+export interface MenuLevelSubmenu {
+  /** The `.submenu` wrapper */
+  element: Readonly<Ref<HTMLElement | null>>
+  readonly close: () => void
+}
 
 export const navbarInjectionKey: InjectionKey<{
   tag?: Readonly<Ref<string>>

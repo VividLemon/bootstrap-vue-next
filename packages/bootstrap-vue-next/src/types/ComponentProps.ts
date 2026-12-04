@@ -64,7 +64,7 @@ import type {AvatarSize, AvatarStatus, AvatarVariant} from './AvatarTypes'
 import type {BadgeVariant} from './BadgeTypes'
 import type {PlaceholderAnimation, PlaceholderSize} from './PlaceholderTypes'
 import type {DialogSize, DialogSlide} from './DialogTypes'
-import type {MenuAutoClose, MenuOffset} from './MenuTypes'
+import type {MenuAutoClose, MenuOffset, MenuSubmenuTrigger} from './MenuTypes'
 import type {ButtonType} from './ButtonType'
 import type {LinkOpacity, LinkUnderline} from './LinkDecorators'
 import type {GroupedOptionFields, OptionFields} from './OptionsTypes'
@@ -280,6 +280,16 @@ export interface BMenuItemProps extends Omit<BLinkProps, 'color'> {
    */
   selected?: boolean
   /** The item's content when the default slot is not used */
+  text?: string
+}
+
+export interface BSubmenuProps {
+  disabled?: boolean
+  /** ID of the trigger. The nested menu gets `${id}-menu` */
+  id?: string
+  /** Attributes for the nested `.menu` element */
+  menuAttrs?: Readonly<AttrsValue>
+  /** Content of the trigger when the `button-content` slot is not used */
   text?: string
 }
 
@@ -1481,6 +1491,10 @@ export interface BMenuProps extends ShowHideProps {
   scrollable?: boolean
   size?: Size
   strategy?: Strategy
+  /** Milliseconds a submenu stays open after the pointer leaves it */
+  submenuDelay?: number
+  /** What opens the submenus: hovering their trigger, clicking it, or both */
+  submenuTrigger?: MenuSubmenuTrigger
   teleportTo?: string | HTMLElement
   text?: string
   translucent?: boolean

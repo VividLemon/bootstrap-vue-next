@@ -87,6 +87,7 @@ export const componentsWithExternalPath = {
   BMenuHeader: '/components/BMenu',
   BMenuItem: '/components/BMenu',
   BMenuText: '/components/BMenu',
+  BSubmenu: '/components/BMenu',
   BNav: '/components/BNav',
   BNavForm: '/components/BNav',
   BNavItem: '/components/BNav',
@@ -202,6 +203,7 @@ type UnmappedComponentProps<BFormSelectOption = any, BTableLite = any, BTable = 
   BMenuHeader: ComponentProps.BMenuHeaderProps
   BMenuItem: ComponentProps.BMenuItemProps
   BMenuText: ComponentProps.BMenuTextProps
+  BSubmenu: ComponentProps.BSubmenuProps
   BFormFloatingLabel: ComponentProps.BFormFloatingLabelProps
   BFormRow: ComponentProps.BFormRowProps
   BFormText: ComponentProps.BFormTextProps

@@ -7,6 +7,7 @@
       ...(computedLink ? computedLinkProps : {type: 'button', disabled: props.disabled || null}),
       ...selectedAttrs,
     }"
+    :role="itemRole"
     :aria-disabled="props.disabled ? 'true' : null"
     :aria-current="props.active || (computedLink && props.selected) ? 'true' : null"
     @click="clicked"
@@ -105,22 +106,29 @@ const computedClasses = computed(() => [
   },
 ])
 
-// `.selected` and the check mark are visual only. Selectable items also expose the state to
-// assistive technology: `aria-checked` for checkbox / radio menu item roles, `aria-pressed` for
-// button items, and `aria-current` (above) for link items. Attributes passed by the caller win
-const attrs = useAttrs()
-const selectedAttrs = computed(() => {
-  if (props.selected === undefined) return {}
-  const state = props.selected ? 'true' : 'false'
-  if (attrs.role === 'menuitemcheckbox' || attrs.role === 'menuitemradio') {
-    return {'aria-checked': state}
-  }
-  return computedLink.value ? {} : {'aria-pressed': state}
-})
-
 const collapseData = inject(collapseInjectionKey, null)
 const menuData = inject(menuInjectionKey, null)
 const navbarData = inject(navbarInjectionKey, null)
+
+// In a menu that opted into ARIA menu semantics (`menuAttrs: {role: 'menu'}`), items are
+// `menuitem`s, or `menuitemcheckbox`es when they are selectable. A `role` attribute wins
+const attrs = useAttrs()
+const itemRole = computed(() => {
+  if (!menuData?.ariaMenu.value) return undefined
+  return props.selected === undefined ? 'menuitem' : 'menuitemcheckbox'
+})
+
+// `.selected` and the check mark are visual only. Selectable items also expose the state to
+// assistive technology: `aria-checked` for checkbox / radio menu item roles, `aria-pressed` for
+// button items, and `aria-current` (above) for link items. Attributes passed by the caller win
+const selectedAttrs = computed(() => {
+  if (props.selected === undefined) return {}
+  const state = props.selected ? 'true' : 'false'
+  const role = attrs.role ?? itemRole.value
+  if (role === 'menuitemcheckbox' || role === 'menuitemradio') return {'aria-checked': state}
+  if (role === 'menuitem' || computedLink.value) return {}
+  return {'aria-pressed': state}
+})
 
 const clicked = (e: MouseEvent): void => {
   if (props.disabled) {

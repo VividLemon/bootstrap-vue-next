@@ -49,6 +49,8 @@ export type BMenuToggleProps = {
   'class': {show: boolean}
   'aria-expanded': 'true' | 'false'
   'aria-controls': string
+  /** `'menu'` when the menu opts into ARIA menu semantics with `menuAttrs: {role: 'menu'}` */
+  'aria-haspopup'?: 'menu'
   'onClick': (event: MouseEvent) => void
   'onKeydown': (event: KeyboardEvent) => void
 }
@@ -61,6 +63,12 @@ export interface BMenuActivatorSlotsData extends ShowHideSlotsData {
 }
 export type BMenuHeaderSlots = {
   default?: (props: Record<string, never>) => any
+}
+export type BSubmenuSlots = {
+  /** Content of the trigger. Default: `text` */
+  'button-content'?: (props: Record<string, never>) => any
+  /** Content of the nested menu */
+  'default'?: (props: Record<string, never>) => any
 }
 export type BMenuTextSlots = {
   default?: (props: Record<string, never>) => any

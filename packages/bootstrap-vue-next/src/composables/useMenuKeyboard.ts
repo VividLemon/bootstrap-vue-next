@@ -1,5 +1,5 @@
 import {nextTick, type Ref} from 'vue'
-import {getSafeWindow} from '../utils/dom'
+import {getSafeDocument, getSafeWindow} from '../utils/dom'
 
 const SELECTOR_ITEMS = '.menu-item:not(.disabled):not(:disabled)'
 
@@ -25,7 +25,7 @@ export const getMenuItems = (menu: Element): HTMLElement[] => {
  * Bootstrap v6 `getNextActiveElement`: the next / previous item without wrapping, except that
  * entering the list from outside (`cycle`) goes to the first or the last item
  */
-const getNext = (
+const getNextItem = (
   list: readonly HTMLElement[],
   active: HTMLElement,
   next: boolean,
@@ -39,12 +39,49 @@ const getNext = (
   return list[Math.max(0, Math.min(index, length - 1))]
 }
 
+/**
+ * Moves focus between the items of one menu level for ↑ / ↓ (Bootstrap v6 `_selectMenuItem`) and
+ * Home / End. Returns the focused item
+ *
+ * @internal
+ */
+export const focusMenuItem = (menu: Element, event: KeyboardEvent): HTMLElement | undefined => {
+  const items = getMenuItems(menu)
+  if (!items.length) return undefined
+  const target = event.target as HTMLElement
+  const item =
+    event.key === 'Home'
+      ? items[0]
+      : event.key === 'End'
+        ? items.at(-1)
+        : getNextItem(items, target, event.key === 'ArrowDown', !items.includes(target))
+  item?.focus()
+  return item
+}
+
+/**
+ * Arrow keys are left alone in inputs, textareas and contenteditable hosts
+ *
+ * @internal
+ */
+export const isTextInput = (target: HTMLElement): boolean =>
+  /input|textarea/i.test(target.tagName) || target.isContentEditable
+
+/**
+ * Whether the document is right-to-left (Bootstrap v6 `isRTL`)
+ *
+ * @internal
+ */
+export const isDocumentRtl = (): boolean => getSafeDocument()?.documentElement.dir === 'rtl'
+
 export interface UseMenuKeyboardOptions {
   toggle: Readonly<Ref<HTMLElement | null>>
   menu: Readonly<Ref<HTMLElement | null>>
   visible: Readonly<Ref<boolean>>
   show: () => Promise<boolean | string>
   hide: (trigger?: string) => Promise<boolean | string>
+  /** Called with the item that got focus, to close the submenus focus left behind */
+  focused?: (item: HTMLElement) => void
 }
 
 /**
@@ -57,25 +94,28 @@ export interface UseMenuKeyboardOptions {
  * - Escape closes the menu and returns focus to the toggle, also with `autoClose: false`
  * - Arrow keys are left alone in inputs, textareas and contenteditable hosts
  *
- * Submenu keys (← / → and Enter / Space on a submenu trigger) are not handled yet.
+ * Keys inside a submenu, and the keys that open one, are handled by `BSubmenu`, which stops them
+ * here.
  *
  * @internal
  */
-export const useMenuKeyboard = ({toggle, menu, visible, show, hide}: UseMenuKeyboardOptions) => {
-  const selectItem = (event: KeyboardEvent) => {
-    const menuEl = menu.value
-    if (!menuEl) return
-    const target = event.target as HTMLElement
-    const currentMenu = target.closest('.menu') ?? menuEl
-    const items = getMenuItems(currentMenu)
-    if (!items.length) return
-    getNext(items, target, event.key === 'ArrowDown', !items.includes(target))?.focus()
+export const useMenuKeyboard = ({
+  toggle,
+  menu,
+  visible,
+  show,
+  hide,
+  focused,
+}: UseMenuKeyboardOptions) => {
+  const selectItem = (menuEl: Element, event: KeyboardEvent) => {
+    const item = focusMenuItem(menuEl, event)
+    if (item) focused?.(item)
   }
 
   const onKeydown = async (event: KeyboardEvent) => {
     const target = event.target as HTMLElement | null
     if (!target) return
-    const isInput = /input|textarea/i.test(target.tagName) || target.isContentEditable
+    const isInput = isTextInput(target)
     const isEscape = event.key === 'Escape'
     const isUpOrDown = event.key === 'ArrowUp' || event.key === 'ArrowDown'
     const isHomeOrEnd = event.key === 'Home' || event.key === 'End'
@@ -83,12 +123,11 @@ export const useMenuKeyboard = ({toggle, menu, visible, show, hide}: UseMenuKeyb
     if (isInput && !isEscape) return
 
     if (isHomeOrEnd) {
-      const currentMenu = target.closest('.menu')
-      if (!currentMenu || !menu.value?.contains(currentMenu)) return
+      const menuEl = menu.value
+      if (!menuEl?.contains(target)) return
       event.preventDefault()
       event.stopPropagation()
-      const items = getMenuItems(currentMenu)
-      ;(event.key === 'Home' ? items[0] : items.at(-1))?.focus()
+      selectItem(menuEl, event)
       return
     }
 
@@ -102,7 +141,7 @@ export const useMenuKeyboard = ({toggle, menu, visible, show, hide}: UseMenuKeyb
         await nextTick()
         if (!visible.value) return
       }
-      selectItem(event)
+      if (menu.value) selectItem(menu.value, event)
       return
     }
 

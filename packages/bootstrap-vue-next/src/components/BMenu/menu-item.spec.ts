@@ -17,6 +17,9 @@ const provideMenu = () => {
         toggle: () => Promise.resolve(true),
         visible: ref(true),
         itemClick,
+        ariaMenu: ref(false),
+        submenuTrigger: ref('both'),
+        submenuDelay: ref(100),
       },
     },
   }

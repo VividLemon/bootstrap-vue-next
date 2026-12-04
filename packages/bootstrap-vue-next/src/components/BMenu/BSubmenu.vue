@@ -1,0 +1,277 @@
+<template>
+  <div
+    ref="wrapper"
+    class="submenu"
+    :class="{show: isOpen}"
+    @mousemove="trackPointer"
+    @mouseleave="onLeave"
+  >
+    <button
+      v-bind="$attrs"
+      :id="computedId"
+      ref="trigger"
+      type="button"
+      class="menu-item"
+      :class="{disabled: props.disabled}"
+      :disabled="props.disabled"
+      :role="menuData?.ariaMenu.value ? 'menuitem' : undefined"
+      aria-haspopup="true"
+      :aria-expanded="isOpen ? 'true' : 'false'"
+      :aria-controls="menuId"
+      @mouseenter="onTriggerEnter"
+      @click="onTriggerClick"
+      @keydown="onTriggerKeydown"
+    >
+      <slot name="button-content">{{ props.text }}</slot>
+    </button>
+    <div
+      :id="menuId"
+      ref="menu"
+      :role="menuData?.ariaMenu.value ? 'menu' : undefined"
+      v-bind="props.menuAttrs"
+      class="menu"
+      :class="{show: isOpen}"
+      :style="menuStyles"
+      :data-bs-placement="lastPlacement"
+      @mouseenter="cancelClose"
+      @keydown="onMenuKeydown"
+    >
+      <slot />
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import {
+  autoUpdate,
+  flip,
+  type Middleware,
+  offset,
+  type Placement,
+  shift,
+  useFloating,
+} from '@floating-ui/vue'
+import {
+  computed,
+  type CSSProperties,
+  inject,
+  nextTick,
+  onBeforeUnmount,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from 'vue'
+import {useDefaults} from '../../composables/useDefaults'
+import {useId} from '../../composables/useId'
+import {
+  focusMenuItem,
+  getMenuItems,
+  isDocumentRtl,
+  isTextInput,
+} from '../../composables/useMenuKeyboard'
+import {useMenuLevel} from '../../composables/useMenuLevel'
+import {menuInjectionKey, menuLevelInjectionKey, type MenuLevelSubmenu} from '../../utils/keys'
+import type {BSubmenuProps, BSubmenuSlots} from '../../types'
+
+// Fallthrough attrs go to the trigger, as on `BMenu`'s toggle
+defineOptions({
+  inheritAttrs: false,
+})
+
+const _props = withDefaults(defineProps<BSubmenuProps>(), {
+  disabled: false,
+  id: undefined,
+  menuAttrs: undefined,
+  text: undefined,
+})
+const props = useDefaults(_props, 'BSubmenu')
+defineSlots<BSubmenuSlots>()
+
+const computedId = useId(() => props.id, 'submenu')
+const menuId = computed(() => `${computedId.value}-menu`)
+
+const menuData = inject(menuInjectionKey, null)
+const parentLevel = inject(menuLevelInjectionKey, null)
+const {closeAll: closeNested, closeUnrelated} = useMenuLevel()
+
+const wrapperElement = useTemplateRef<HTMLElement>('wrapper')
+const triggerElement = useTemplateRef<HTMLElement>('trigger')
+const menuElement = useTemplateRef<HTMLElement>('menu')
+
+const isOpen = shallowRef(false)
+const rtl = shallowRef(false)
+
+// Positioning (a port of v6 `_createSubmenuFloating`): `end-start` against the `.submenu`
+// wrapper, falling back to the other side and to the bottom-aligned placements
+const placement = computed<Placement>(() => (rtl.value ? 'left-start' : 'right-start'))
+const middleware = computed<Middleware[]>(() => [
+  offset({mainAxis: 0, crossAxis: -4}),
+  flip({
+    fallbackPlacements: rtl.value
+      ? ['right-start', 'left-end', 'right-end']
+      : ['left-start', 'right-end', 'left-end'],
+  }),
+  shift({padding: 8}),
+])
+const {
+  floatingStyles,
+  placement: floatingPlacement,
+  isPositioned,
+} = useFloating(
+  computed(() => (isOpen.value ? wrapperElement.value : null)),
+  menuElement,
+  {
+    placement,
+    middleware,
+    transform: false,
+    open: isOpen,
+    whileElementsMounted: autoUpdate,
+  }
+)
+
+// v6 keeps the last position while the submenu fades out, so it does not snap back over the
+// parent menu, and keeps it transparent on the next open until it is positioned again
+const lastStyles = shallowRef<CSSProperties>()
+const lastPlacement = shallowRef<Placement>()
+watch([isPositioned, floatingStyles, floatingPlacement], ([positioned, styles, final]) => {
+  if (!positioned) return
+  lastStyles.value = {...styles, margin: '0'}
+  lastPlacement.value = final
+})
+const menuStyles = computed<CSSProperties | undefined>(() =>
+  isOpen.value && !isPositioned.value ? {...lastStyles.value, opacity: '0'} : lastStyles.value
+)
+
+let closeTimeout: ReturnType<typeof setTimeout> | undefined
+const cancelClose = () => {
+  clearTimeout(closeTimeout)
+  closeTimeout = undefined
+}
+
+const handle: MenuLevelSubmenu = {
+  element: wrapperElement,
+  close: () => {
+    cancelClose()
+    if (!isOpen.value) return
+    closeNested()
+    isOpen.value = false
+  },
+}
+const close = handle.close
+
+const open = () => {
+  if (props.disabled) return
+  parentLevel?.closeOthers(handle)
+  if (isOpen.value) return
+  rtl.value = isDocumentRtl()
+  isOpen.value = true
+}
+
+const unregister = parentLevel?.register(handle)
+onBeforeUnmount(() => {
+  cancelClose()
+  unregister?.()
+})
+watch(
+  () => props.disabled,
+  (disabled) => {
+    if (disabled) close()
+  }
+)
+
+const hoverOpens = computed(() => menuData?.submenuTrigger.value !== 'click')
+const clickOpens = computed(() => menuData?.submenuTrigger.value !== 'hover')
+
+// Hover intent: the last pointer position inside the submenu, for the safe triangle
+let lastPointer: {x: number; y: number} | undefined
+const trackPointer = (event: MouseEvent) => {
+  if (!hoverOpens.value) return
+  lastPointer = {x: event.clientX, y: event.clientY}
+}
+
+const triangleSign = (
+  p1: {x: number; y: number},
+  p2: {x: number; y: number},
+  p3: {x: number; y: number}
+) => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y)
+
+// v6 `_isMovingTowardSubmenu`: the pointer is inside the triangle between its last position and
+// the near edge of the submenu
+const isMovingTowardMenu = (event: MouseEvent) => {
+  const menu = menuElement.value
+  if (!lastPointer || !menu) return false
+  const rect = menu.getBoundingClientRect()
+  const x = rtl.value ? rect.right : rect.left
+  const point = {x: event.clientX, y: event.clientY}
+  const top = {x, y: rect.top}
+  const bottom = {x, y: rect.bottom}
+  const d1 = triangleSign(point, lastPointer, top)
+  const d2 = triangleSign(point, top, bottom)
+  const d3 = triangleSign(point, bottom, lastPointer)
+  const hasNegative = d1 < 0 || d2 < 0 || d3 < 0
+  const hasPositive = d1 > 0 || d2 > 0 || d3 > 0
+  return !(hasNegative && hasPositive)
+}
+
+const onTriggerEnter = () => {
+  if (!hoverOpens.value) return
+  cancelClose()
+  open()
+}
+
+const onLeave = (event: MouseEvent) => {
+  if (!hoverOpens.value || !isOpen.value || isMovingTowardMenu(event)) return
+  cancelClose()
+  closeTimeout = setTimeout(close, menuData?.submenuDelay.value ?? 100)
+}
+
+// The click does not reach the menu's auto-close
+const onTriggerClick = (event: MouseEvent) => {
+  if (!clickOpens.value) return
+  event.preventDefault()
+  event.stopPropagation()
+  if (isOpen.value) close()
+  else open()
+}
+
+const focusTrigger = () => {
+  triggerElement.value?.focus()
+}
+
+// Enter, Space and → (← in RTL) open the submenu and focus its first item
+const onTriggerKeydown = async (event: KeyboardEvent) => {
+  const enterKey = isDocumentRtl() ? 'ArrowLeft' : 'ArrowRight'
+  if (event.key !== 'Enter' && event.key !== ' ' && event.key !== enterKey) return
+  event.preventDefault()
+  event.stopPropagation()
+  open()
+  await nextTick()
+  if (!isOpen.value || !menuElement.value) return
+  getMenuItems(menuElement.value)[0]?.focus()
+}
+
+// Keys inside the submenu stay here: ↑ / ↓ / Home / End move along its items, and ← (→ in RTL)
+// or Escape close it and return focus to its trigger
+const onMenuKeydown = (event: KeyboardEvent) => {
+  const target = event.target as HTMLElement
+  const exitKey = isDocumentRtl() ? 'ArrowRight' : 'ArrowLeft'
+  const isMove = ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)
+  if (!isMove && event.key !== exitKey && event.key !== 'Escape') return
+  if (isTextInput(target) && event.key !== 'Escape') return
+  event.preventDefault()
+  event.stopPropagation()
+  if (isMove) {
+    const menu = menuElement.value
+    const item = menu && focusMenuItem(menu, event)
+    if (item) closeUnrelated(item)
+    return
+  }
+  close()
+  focusTrigger()
+}
+
+defineExpose({
+  hide: close,
+  show: open,
+})
+</script>
