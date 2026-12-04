@@ -87,6 +87,7 @@ export const componentsWithExternalPath = {
   BMenuHeader: '/components/BMenu',
   BMenuItem: '/components/BMenu',
   BMenuText: '/components/BMenu',
+  BSubmenu: '/components/BMenu',
   BNav: '/components/BNav',
   BNavForm: '/components/BNav',
   BNavItem: '/components/BNav',
@@ -163,21 +164,6 @@ export interface BootstrapVueOptions {
    */
   registries?: boolean
   /**
-   * @default false
-   */
-  rtl?:
-    | boolean
-    | {
-        /**
-         * @default false
-         */
-        rtlInitial: boolean
-        /**
-         * @default undefined
-         */
-        localeInitial: string | undefined
-      }
-  /**
    * @default true
    */
   components?: Partial<
@@ -202,6 +188,7 @@ type UnmappedComponentProps<BFormSelectOption = any, BTableLite = any, BTable = 
   BMenuHeader: ComponentProps.BMenuHeaderProps
   BMenuItem: ComponentProps.BMenuItemProps
   BMenuText: ComponentProps.BMenuTextProps
+  BSubmenu: ComponentProps.BSubmenuProps
   BFormFloatingLabel: ComponentProps.BFormFloatingLabelProps
   BFormRow: ComponentProps.BFormRowProps
   BFormText: ComponentProps.BFormTextProps

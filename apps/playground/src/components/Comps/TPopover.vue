@@ -20,7 +20,7 @@
           :placement="popoverPlacement"
           :model-value="true"
           realtime
-          manual
+          :triggers="null"
         >
           <template #activator="{props}">
             <button v-bind="props">sync position</button>
@@ -54,7 +54,7 @@
     </BRow>
     <BRow class="my-5 justify-content-between">
       <BCol>
-        <BPopover click :model-value="true" placement="right">
+        <BPopover triggers="click" :model-value="true" placement="right">
           <template #title> Click </template>
           <template #activator="{props}">
             <BButton v-bind="props">click</BButton>
@@ -63,7 +63,7 @@
         </BPopover>
       </BCol>
       <BCol>
-        <BTooltip click>
+        <BTooltip triggers="click">
           <template #activator="{props, visible}">
             <BButton v-bind="props" :color="{theme: visible ? 'primary' : 'secondary'}">
               click tooltip component
@@ -73,7 +73,7 @@
         </BTooltip>
       </BCol>
       <BCol>
-        <BPopover click :placement="popoverPlacement">
+        <BPopover triggers="click" :placement="popoverPlacement">
           <template #title> Click </template>
           <template #activator="{props}">
             <BButton v-bind="props">click longlist</BButton>
@@ -100,7 +100,7 @@
       </BCol>
       <BCol>
         <BPopover
-          click
+          triggers="click"
           placement="top"
           title="Popover title"
           body="And here's some amazing content. It's very engaging. Right?"
@@ -145,7 +145,7 @@
         >
         <BPopover
           :activator="popoverManualButtonRef"
-          manual
+          :triggers="null"
           :model-value="manualClickPopoverExample"
           placement="right"
         >
@@ -163,7 +163,7 @@
       </BCol>
     </BRow>
     <BRow class="my-5 position-relative">
-      <BPopover :click="true" :close-on-hide="true" :delay="{show: 0, hide: 0}">
+      <BPopover triggers="click" :close-on-hide="true" :delay="{show: 0, hide: 0}">
         <template #title>Scroll me out of view</template>
         <template #activator="{props}">
           <BButton v-bind="props">Click me. Popover closes when clipped</BButton>
@@ -172,7 +172,7 @@
     </BRow>
     <BRow class="my-5 position-relative">
       <BCol>
-        <BPopover v-model="value" strategy="absolute" no-transition no-auto-close manual>
+        <BPopover v-model="value" strategy="absolute" no-transition no-auto-close :triggers="null">
           <template #title>
             <h3>Popover title</h3>
           </template>
@@ -210,7 +210,7 @@
         </BPopover>
       </BCol>
       <BCol>
-        <BPopover realtime :model-value="true" click placement="bottom">
+        <BPopover realtime :model-value="true" triggers="click" placement="bottom">
           <template #title> Title </template>
           <template #activator="{props}">
             <span v-bind="props" class="border rounded m-3 p-2"
@@ -223,7 +223,7 @@
     </BRow>
     <BRow>
       <BCol>
-        <BPopover click placement="bottom" teleport-to="body">
+        <BPopover triggers="click" placement="bottom" teleport-to="body">
           <template #title> Title </template>
           <template #activator="{props}">
             <span v-bind="props" class="border rounded m-3 p-2">move to body.</span>

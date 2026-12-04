@@ -34,6 +34,30 @@ describe('form-rating', () => {
       expect(wrapper.attributes('dir')).toBe('ltr')
     })
 
+    it('takes dir from an RTL locale', () => {
+      const wrapper = mount(BFormRating, {props: {locale: 'ar-EG'}})
+      expect(wrapper.attributes('dir')).toBe('rtl')
+    })
+
+    it('reverses ArrowRight / ArrowLeft for an RTL locale', async () => {
+      const wrapper = mount(BFormRating, {props: {modelValue: 3, locale: 'ar-EG'}})
+      await wrapper.trigger('keydown', {key: 'ArrowRight'})
+      expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([2])
+    })
+
+    it('leaves <html dir> alone', () => {
+      document.documentElement.setAttribute('dir', 'rtl')
+      document.documentElement.setAttribute('lang', 'ar')
+      try {
+        mount(BFormRating)
+        expect(document.documentElement.getAttribute('dir')).toBe('rtl')
+        expect(document.documentElement.getAttribute('lang')).toBe('ar')
+      } finally {
+        document.documentElement.removeAttribute('dir')
+        document.documentElement.removeAttribute('lang')
+      }
+    })
+
     it('sets form attribute when form prop is provided', () => {
       const wrapper = mount(BFormRating, {props: {form: 'my-form'}})
       expect(wrapper.attributes('form')).toBe('my-form')

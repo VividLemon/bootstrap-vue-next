@@ -2,14 +2,16 @@
   <div class="d-flex flex-column gap-3 align-items-start">
     <BPopover
       v-model="showPopover"
-      click
+      triggers="click"
       title="Interactive Content"
       @show="onShow"
       @shown="onShown"
       @hidden="onHidden"
     >
       <template #activator="{ props }">
-        <BButton v-bind="props" ref="targetButton" :color="{ theme: 'primary' }"> Interactive Popover </BButton>
+        <BButton v-bind="props" ref="targetButton" :color="{ theme: 'primary' }">
+          Interactive Popover
+        </BButton>
       </template>
 
       <template #title>

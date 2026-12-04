@@ -92,6 +92,7 @@ import type {
 } from '../../types'
 import {isBoundary, isRootBoundary, resolveBootstrapPlacement} from '../../utils/floatingUi'
 import {getElement} from '../../utils/getElement'
+import {resolveTriggers} from '../../utils/triggers'
 import {warn} from '../../utils/console'
 import ConditionalTeleport from '../ConditionalTeleport.vue'
 import {useCssTransition} from '../../composables/useCssTransition'
@@ -106,10 +107,7 @@ const _props = withDefaults(defineProps<Omit<BPopoverProps, 'modelValue'>>(), {
   boundary: 'clippingAncestors',
   boundaryPadding: undefined,
   bodyAttrs: undefined,
-  click: undefined,
   closeOnHide: false,
-  focus: undefined,
-  hover: undefined,
   teleportTo: undefined,
   teleportDisabled: false,
   body: undefined,
@@ -120,7 +118,6 @@ const _props = withDefaults(defineProps<Omit<BPopoverProps, 'modelValue'>>(), {
   initialAnimation: false,
   inline: false,
   lazy: false,
-  manual: false,
   noAutoClose: false,
   noTransition: false,
   noFlip: false,
@@ -139,6 +136,7 @@ const _props = withDefaults(defineProps<Omit<BPopoverProps, 'modelValue'>>(), {
   titleAttrs: undefined,
   show: false,
   tooltip: false,
+  triggers: () => ['hover', 'focus'],
   visible: false,
 })
 const props = useDefaults(_props, 'BPopover')
@@ -151,6 +149,13 @@ const modelValue = defineModel<Exclude<BPopoverProps['modelValue'], undefined>>(
 })
 
 const computedId = useId(() => props.id, 'popover')
+
+const computedTriggers = computed(() => resolveTriggers(props.triggers))
+// No trigger: it opens and closes only programmatically, so nothing closes it automatically either
+const isManual = computed(
+  () =>
+    !computedTriggers.value.click && !computedTriggers.value.hover && !computedTriggers.value.focus
+)
 
 const hidden = ref(false)
 
@@ -317,7 +322,7 @@ const throttleHide = useThrottleFn((trigger?: string) => hide(trigger), 500)
 watch(middlewareData, (newValue) => {
   if (!props.noHide) {
     if (newValue.hide?.referenceHidden && !hidden.value && visible.value) {
-      if (props.closeOnHide && !props.noAutoClose && !props.manual) {
+      if (props.closeOnHide && !props.noAutoClose && !isManual.value) {
         void throttleHide('close-on-hide')
       } else {
         hidden.value = true
@@ -418,26 +423,6 @@ const localShow = () => {
   void show()
 }
 
-// Compute final trigger configuration
-const computedTriggers = computed(() => {
-  // Manual mode disables all automatic triggers
-  if (props.manual) {
-    return {hover: false, focus: false, click: false}
-  }
-
-  // If explicit boolean props are set, use them
-  if (props.hover !== undefined || props.focus !== undefined || props.click !== undefined) {
-    return {
-      hover: props.hover ?? false,
-      focus: props.focus ?? false,
-      click: props.click ?? false,
-    }
-  }
-
-  // If no explicit props, use default behavior: hover + focus
-  return {hover: true, focus: true, click: false}
-})
-
 // Listeners for the `activator` prop's element. The slot's element gets the same handlers
 // declaratively through `props` (see `activatorProps`)
 let boundElement: HTMLElement | null = null
@@ -459,7 +444,7 @@ const bind = () => {
     }
   }
   const el = propActivatorElement.value
-  if (!props.activator || !el || props.manual) return
+  if (!props.activator || !el || isManual.value) return
 
   const triggers = computedTriggers.value
   if (triggers.click) {
@@ -490,28 +475,18 @@ const unbind = () => {
 onClickOutside(
   floatingElement,
   () => {
-    if (isShowing() && computedTriggers.value.click && !props.noAutoClose && !props.manual)
+    if (isShowing() && computedTriggers.value.click && !props.noAutoClose && !isManual.value)
       void hide('click-outside')
   },
   {ignore: [triggerElement]}
 )
 
-watch(
-  [
-    () => props.click,
-    () => props.hover,
-    () => props.focus,
-    () => props.manual,
-    () => props.activator,
-    () => props.reference,
-  ],
-  () => {
-    unbind()
-    if (!props.activator) propActivatorElement.value = null
-    if (!props.reference) propReferenceElement.value = null
-    bind()
-  }
-)
+watch([computedTriggers, () => props.activator, () => props.reference], () => {
+  unbind()
+  if (!props.activator) propActivatorElement.value = null
+  if (!props.reference) propReferenceElement.value = null
+  bind()
+})
 
 const sharedSlots = computed<ShowHideSlotsData>(() => ({
   toggle: () => toggle(),
@@ -548,7 +523,7 @@ useEventListener(
   () => getSafeDocument(),
   'keydown',
   (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || !isShowing() || props.manual || props.noAutoClose) return
+    if (event.key !== 'Escape' || !isShowing() || isManual.value || props.noAutoClose) return
     event.preventDefault()
     event.stopPropagation()
     void hide('esc', true)

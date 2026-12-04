@@ -17,6 +17,9 @@ const provideMenu = () => {
         toggle: () => Promise.resolve(true),
         visible: ref(true),
         itemClick,
+        ariaMenu: ref(false),
+        submenuTriggers: ref(['click', 'hover']),
+        submenuDelay: ref({show: 0, hide: 100}),
       },
     },
   }

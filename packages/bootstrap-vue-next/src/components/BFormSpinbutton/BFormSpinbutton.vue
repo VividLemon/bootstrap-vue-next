@@ -35,7 +35,6 @@
       key="output"
       class="flex-grow-1"
       :class="computedSpinClasses"
-      :dir="(isRtl ?? false) ? 'rtl' : 'ltr'"
       :tabindex="isDisabled ? undefined : '0'"
       role="spinbutton"
       aria-live="off"
@@ -84,7 +83,6 @@ import {
 import {onKeyStroke, useFocus, useToNumber} from '@vueuse/core'
 import {useDefaults} from '../../composables/useDefaults'
 import {useId} from '../../composables/useId'
-import {useRtl} from '../../composables/useRtl'
 import type {
   BFormSpinbuttonEmits,
   BFormSpinbuttonProps,
@@ -242,10 +240,8 @@ const valueAsFixed = computed(() =>
   modelValue.value === null ? '' : modelValue.value.toFixed(computedPrecision.value)
 )
 
-const {isRtl, locale: globalLocale} = useRtl()
-
 const computedLocale = computed(() => {
-  const loc = (props.locale ?? globalLocale?.value) || 'locale'
+  const loc = props.locale || 'locale'
   const locales = [loc]
   const nf = new Intl.NumberFormat(locales)
   return nf.resolvedOptions().locale

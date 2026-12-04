@@ -1,5 +1,5 @@
-import type {BAppProps} from 'bootstrap-vue-next'
-import type {ComponentReference, PropRecord} from '../../types'
+import type { BAppProps } from 'bootstrap-vue-next'
+import type { ComponentReference, PropRecord } from '../../types'
 
 export default {
   load: (): ComponentReference => ({
@@ -32,12 +32,6 @@ export default {
           default: null,
           description:
             'Specifies the element to which the toasts, modals and popovers should be teleported. This is useful if you want to move them to a different part of the DOM.',
-        },
-        rtl: {
-          type: 'boolean | { rtlInitial?: boolean; localeInitial?: string }',
-          default: false,
-          description:
-            'If `true`, enables RTL. If an object, you can set initial RTL state and locale. If `false`, disables RTL.',
         },
       } satisfies PropRecord<keyof BAppProps>,
       emits: {},

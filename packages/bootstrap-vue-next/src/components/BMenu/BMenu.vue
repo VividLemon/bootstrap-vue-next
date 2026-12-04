@@ -11,6 +11,7 @@
       :class="toggleProps.class"
       :aria-expanded="toggleProps['aria-expanded']"
       :aria-controls="toggleProps['aria-controls']"
+      :aria-haspopup="toggleProps['aria-haspopup']"
       @click="toggleProps.onClick"
       @keydown="toggleProps.onKeydown"
     >
@@ -55,6 +56,7 @@ import {
   provide,
   readonly,
   shallowRef,
+  toRef,
   toValue,
   useTemplateRef,
   watch,
@@ -67,6 +69,7 @@ import {resolvePartColor} from '../../composables/useThemeClasses'
 import {useCssTransition} from '../../composables/useCssTransition'
 import {useShowHide} from '../../composables/useShowHide'
 import {useMenuKeyboard} from '../../composables/useMenuKeyboard'
+import {useMenuLevel} from '../../composables/useMenuLevel'
 import {menuInjectionKey} from '../../utils/keys'
 import {getSafeDocument} from '../../utils/dom'
 import {noop} from '../../utils/functions'
@@ -110,6 +113,8 @@ const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
   show: false,
   size: undefined,
   strategy: 'absolute',
+  submenuDelay: () => ({show: 0, hide: 100}),
+  submenuTriggers: () => ['click', 'hover'],
   teleportTo: undefined,
   text: undefined,
   translucent: false,
@@ -243,13 +248,22 @@ const reset = () => {
 }
 onBeforeUnmount(reset)
 
+const {closeAll: closeSubmenus, closeUnrelated} = useMenuLevel()
+
 const {onKeydown} = useMenuKeyboard({
   toggle: toggleElement,
   menu: menuElement,
   visible,
   show,
   hide,
+  focused: closeUnrelated,
 })
+
+// `role: 'menu'` (or `'menubar'`) in `menuAttrs` opts into ARIA menu semantics: the toggle gets
+// `aria-haspopup`, the items take menu item roles and the submenus `role="menu"`
+const isAriaMenu = computed(
+  () => props.menuAttrs?.role === 'menu' || props.menuAttrs?.role === 'menubar'
+)
 
 const menuClasses = computed(() => ({
   'show': visible.value,
@@ -268,6 +282,7 @@ const toggleProps = computed<BMenuToggleProps>(() => ({
   'class': {show: visible.value},
   'aria-expanded': visible.value ? 'true' : 'false',
   'aria-controls': menuId.value,
+  ...(isAriaMenu.value ? {'aria-haspopup': 'menu' as const} : {}),
   'onClick': onToggleClick,
   'onKeydown': onKeydown,
 }))
@@ -314,6 +329,7 @@ watch(
       onShowStarted()
     } else {
       removeTouchWorkaround()
+      closeSubmenus()
     }
   },
   {flush: 'post'}
@@ -383,6 +399,9 @@ provide(menuInjectionKey, {
   toggle,
   visible: readonly(visible),
   itemClick,
+  ariaMenu: isAriaMenu,
+  submenuTriggers: toRef(() => props.submenuTriggers),
+  submenuDelay: toRef(() => props.submenuDelay),
 })
 
 defineExpose({

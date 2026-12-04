@@ -21,14 +21,13 @@ const props = withDefaults(defineProps<BAppProps>(), {
   defaults: undefined,
   mergeDefaults: false,
   noOrchestrator: false,
-  rtl: false,
 })
 
 useProvideDefaults(
   computed(() => props.defaults),
   props.mergeDefaults
 )
-useRegistry(props.rtl)
+useRegistry()
 if (!props.noOrchestrator) {
   useOrchestratorRegistry()
 }

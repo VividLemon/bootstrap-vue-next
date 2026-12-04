@@ -13,7 +13,7 @@
             <BButton v-bind="props">Tooltip on left</BButton>
           </template>
         </BTooltip>
-        <BTooltip placement="right" click title="Tooltip on right">
+        <BTooltip placement="right" triggers="click" title="Tooltip on right">
           <template #activator="{props}">
             <BButton v-bind="props">Tooltip on right</BButton>
           </template>

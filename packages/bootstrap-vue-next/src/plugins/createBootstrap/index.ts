@@ -7,7 +7,6 @@ import type {
 
 import '../../styles/styles.scss'
 
-import {rtlPlugin} from '../rtl'
 import {registryPlugin} from '../registry'
 import {orchestratorPlugin} from '../orchestrator'
 import {defaultsKey} from '../../utils/keys'
@@ -17,9 +16,6 @@ export const createBootstrap = (pluginData: Readonly<BootstrapVueOptions> = {}):
   install(app) {
     if ((pluginData.registries ?? true) === true) {
       app.use(registryPlugin, pluginData)
-    }
-    if ((pluginData.rtl ?? true) === true || typeof pluginData.rtl === 'object') {
-      app.use(rtlPlugin, pluginData)
     }
     if ((pluginData.orchestrator ?? true) === true) {
       app.use(orchestratorPlugin)

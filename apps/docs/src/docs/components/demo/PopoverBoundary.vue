@@ -2,7 +2,7 @@
   <div ref="container" class="overflow-auto border" style="height: 200px; width: 100%">
     <div style="height: 400px; padding: 100px">
       <BPopover
-        hover
+        triggers="hover"
         boundary="clippingAncestors"
         :boundary-padding="10"
         title="Constrained Popover"

@@ -36,9 +36,6 @@ import type {BPopoverProps, BTooltipEmits, BTooltipProps, BTooltipSlots} from '.
 import {useDefaults} from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<Omit<BTooltipProps, 'modelValue'>>(), {
-  click: undefined,
-  focus: undefined,
-  hover: undefined,
   teleportDisabled: undefined,
   teleportTo: undefined,
   bodyAttrs: undefined,
@@ -50,7 +47,6 @@ const _props = withDefaults(defineProps<Omit<BTooltipProps, 'modelValue'>>(), {
   inline: undefined,
   interactive: undefined,
   lazy: undefined,
-  manual: undefined,
   noAutoClose: undefined,
   noTransition: undefined,
   noFlip: undefined,
@@ -67,6 +63,7 @@ const _props = withDefaults(defineProps<Omit<BTooltipProps, 'modelValue'>>(), {
   unmountLazy: undefined,
   title: undefined,
   titleAttrs: undefined,
+  triggers: undefined,
   visible: undefined,
 })
 const props = useDefaults(_props, 'BTooltip')

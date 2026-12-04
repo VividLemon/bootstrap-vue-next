@@ -12,7 +12,6 @@ description: 'The `BApp` component is the new recommended way to configure boots
 - **Automatic orchestrator integration** - Built-in Dialog, Toast, and Popover orchestrators
 - **Plugin compatibility** - Works alongside existing plugins for backward compatibility (see the [Backward Compatibility](#backward-compatibility) section for details)
 - **Type safety** - Full TypeScript support with proper type inference
-- **RTL support** - Built-in right-to-left language support
 - **Flexible teleporting** - Control where orchestrators are rendered in the DOM
 
 ## Basic Usage
@@ -59,11 +58,15 @@ Control how toasts are added to the list:
 
 <<< FRAGMENT ./demo/AppToastConfig.vue#template{vue-html}
 
-## RTL Support
+## Right-to-left pages
 
-`BApp` provides built-in right-to-left language support:
-
-<<< FRAGMENT ./demo/AppRTL.vue
+Set the page's direction and language on `<html>` yourself (`<html dir="rtl" lang="ar">`, or
+`useHead({htmlAttrs: {dir: 'rtl', lang: 'ar'}})` in Nuxt). BootstrapVueNext only reads `<html dir>`
+(through VueUse's [`useTextDirection`](https://vueuse.org/core/useTextDirection/)) and follows it when it
+changes: `BSubmenu` opens to the left and swaps <kbd>Left</kbd> / <kbd>Right</kbd>, and
+`BFormRating` swaps its arrow keys when its locale doesn't set a direction. It never writes `dir` or
+`lang`. To format `BFormRating` and `BFormSpinbutton` values in one locale everywhere, give them a
+`locale` default (see [Setting Component Defaults](#setting-component-defaults)).
 
 ## Migration from Plugins
 
@@ -175,7 +178,7 @@ export default defineConfig({
 </HighlightCard>
 
 ::: tip
-The `createBootstrap()` plugin registers the orchestrator, registry, and RTL services — the same services `BApp` provides. This is sufficient for mounting and rendering components that call `useToast()` and similar composables. You do not need to wrap your component in `BApp` during tests.
+The `createBootstrap()` plugin registers the orchestrator and registry services — the same services `BApp` provides. This is sufficient for mounting and rendering components that call `useToast()` and similar composables. You do not need to wrap your component in `BApp` during tests.
 :::
 
 ::: info Mocking Composables
@@ -209,7 +212,6 @@ The `BApp` component automatically provides several internal services:
 - **Show/Hide Registry** - Global registry for show/hide components
 - **Dialog stack** - The mounted and open dialogs, for `useDialog()` and the `useComponentToggle` swap
 - **Breadcrumb Service** - Global breadcrumb item management
-- **RTL Service** - Right-to-left text direction support
 
 ## Notes
 

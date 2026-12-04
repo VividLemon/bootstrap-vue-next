@@ -143,9 +143,9 @@ describe('popover', () => {
     wrapper.unmount()
   })
 
-  it('respects click prop for backward compatibility', async () => {
+  it('opens only on click with triggers click', async () => {
     const wrapper = mount(BPopover, {
-      props: {click: true, body: 'test'},
+      props: {triggers: 'click', body: 'test'},
       slots: {activator: activatorButton},
       attachTo: document.body,
     })
@@ -156,7 +156,7 @@ describe('popover', () => {
     await button.trigger('click')
     expect(wrapper.emitted('show')).toBeTruthy()
 
-    // Hover should not trigger (since click=true overrides defaults)
+    // Hover should not trigger (click replaces the default triggers)
     const showEvents = wrapper.emitted('show')?.length || 0
     await button.trigger('pointerenter')
     expect((wrapper.emitted('show')?.length || 0) - showEvents).toBe(0)
@@ -164,9 +164,9 @@ describe('popover', () => {
     wrapper.unmount()
   })
 
-  it('respects hover=false to disable hover trigger', async () => {
+  it('opens only on focus with triggers [focus]', async () => {
     const wrapper = mount(BPopover, {
-      props: {hover: false, focus: true, body: 'test'},
+      props: {triggers: ['focus'], body: 'test'},
       slots: {activator: activatorButton},
       attachTo: document.body,
     })
@@ -184,9 +184,9 @@ describe('popover', () => {
     wrapper.unmount()
   })
 
-  it('respects focus=false to disable focus trigger', async () => {
+  it('opens only on hover with triggers [hover]', async () => {
     const wrapper = mount(BPopover, {
-      props: {focus: false, hover: true, body: 'test'},
+      props: {triggers: ['hover'], body: 'test'},
       slots: {activator: activatorButton},
       attachTo: document.body,
     })
@@ -204,9 +204,9 @@ describe('popover', () => {
     wrapper.unmount()
   })
 
-  it('allows combining click with hover/focus', async () => {
+  it('allows combining click with hover and focus', async () => {
     const wrapper = mount(BPopover, {
-      props: {click: true, hover: true, focus: true, body: 'test'},
+      props: {triggers: ['click', 'hover', 'focus'], body: 'test'},
       slots: {activator: activatorButton},
       attachTo: document.body,
     })
@@ -225,9 +225,27 @@ describe('popover', () => {
     wrapper.unmount()
   })
 
-  it('respects manual prop to disable all automatic triggers', async () => {
+  it('disables every automatic trigger with an empty triggers list', async () => {
     const wrapper = mount(BPopover, {
-      props: {manual: true, body: 'test'},
+      props: {triggers: [], body: 'test'},
+      slots: {activator: activatorButton},
+      attachTo: document.body,
+    })
+
+    const button = wrapper.find('button')
+
+    // No triggers should work
+    await button.trigger('click')
+    await button.trigger('pointerenter')
+    await button.trigger('focus')
+
+    expect(wrapper.emitted('show')).toBeFalsy()
+
+    wrapper.unmount()
+  })
+  it('disables every automatic trigger with triggers null', async () => {
+    const wrapper = mount(BPopover, {
+      props: {triggers: null, body: 'test'},
       slots: {activator: activatorButton},
       attachTo: document.body,
     })
@@ -432,7 +450,7 @@ describe('popover', () => {
     it('slot props carry only the listeners of the active triggers', () => {
       let captured: Record<string, unknown> = {}
       const wrapper = mount(BPopover, {
-        props: {click: true},
+        props: {triggers: 'click'},
         slots: {
           activator: (scope: {props: Record<string, unknown>}) => {
             captured = scope.props
@@ -463,7 +481,7 @@ describe('popover', () => {
 
     it('resolves a component rendered in the activator slot to its root element', async () => {
       const wrapper = mount(BPopover, {
-        props: {id: 'pop-btn', delay: 0, noHide: true, click: true},
+        props: {id: 'pop-btn', delay: 0, noHide: true, triggers: 'click'},
         slots: {
           activator: (scope: {props: Record<string, unknown>}) =>
             h(BButton, scope.props, () => 'Go'),
@@ -483,7 +501,7 @@ describe('popover', () => {
       button.id = 'outside-activator'
       document.body.appendChild(button)
       const wrapper = mount(BPopover, {
-        props: {activator: 'outside-activator', click: true},
+        props: {activator: 'outside-activator', triggers: 'click'},
         attachTo: document.body,
       })
       button.click()
@@ -701,8 +719,12 @@ describe('popover', () => {
       expect(wrapper.emitted('hide')).toBeUndefined()
     })
 
-    it.each(['manual', 'noAutoClose'])('Escape does not hide with %s', async (prop) => {
-      const wrapper = mountWithActivator({modelValue: true, [prop]: true})
+    it.each([
+      ['triggers null', {triggers: null}],
+      ['an empty triggers list', {triggers: []}],
+      ['noAutoClose', {noAutoClose: true}],
+    ])('Escape does not hide with %s', async (_, props) => {
+      const wrapper = mountWithActivator({modelValue: true, ...props})
       await flush()
       const event = new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true})
       document.body.dispatchEvent(event)

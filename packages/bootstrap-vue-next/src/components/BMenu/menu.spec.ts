@@ -72,6 +72,32 @@ describe('menu', () => {
       expect(wrapper.findAll('[role="menuitem"]')).toHaveLength(0)
     })
 
+    it('makes the items menuitems with menuAttrs role menu', () => {
+      const wrapper = mountMenu(
+        {menuAttrs: {role: 'menu'}},
+        {
+          default: () => [
+            h(BMenuItem, null, () => 'Plain'),
+            h(BMenuItem, {href: '/x'}, () => 'Link'),
+            h(BMenuItem, {selected: true}, () => 'Selectable'),
+            h(BMenuItem, {selected: false, role: 'menuitemradio'}, () => 'Radio'),
+            h(BMenuItem, {role: 'presentation'}, () => 'Own role'),
+          ],
+        }
+      )
+      expect(wrapper.get('#m').attributes('aria-haspopup')).toBe('menu')
+      const [plain, link, selectable, radio, own] = wrapper.findAll('.menu-item')
+      expect(plain.attributes('role')).toBe('menuitem')
+      expect(plain.attributes('aria-pressed')).toBeUndefined()
+      expect(link.attributes('role')).toBe('menuitem')
+      expect(selectable.attributes('role')).toBe('menuitemcheckbox')
+      expect(selectable.attributes('aria-checked')).toBe('true')
+      expect(selectable.attributes('aria-pressed')).toBeUndefined()
+      expect(radio.attributes('role')).toBe('menuitemradio')
+      expect(radio.attributes('aria-checked')).toBe('false')
+      expect(own.attributes('role')).toBe('presentation')
+    })
+
     it('renders no caret class', () => {
       const wrapper = mountMenu()
       expect(

@@ -8,7 +8,6 @@ import {
   defaultsKey,
   dialogStackKey,
   orchestratorRegistryKey,
-  rtlRegistryKey,
   showHideRegistryKey,
 } from '../../utils/keys'
 import type {BvnComponentProps} from '../../types/BootstrapVueOptions'
@@ -21,7 +20,6 @@ const createInjectionCapture = () => {
     name: 'InjectionCapture',
     setup() {
       captured.defaults = inject(defaultsKey, null)
-      captured.rtl = inject(rtlRegistryKey, null)
       captured.dialogStack = inject(dialogStackKey, null)
       captured.showHide = inject(showHideRegistryKey, null)
       captured.breadcrumb = inject(breadcrumbRegistryKey, null)
@@ -340,69 +338,6 @@ describe('BApp', () => {
       expect(breadcrumb).toHaveProperty('items')
       expect(breadcrumb).toHaveProperty('reset')
       expect(typeof breadcrumb!.reset).toBe('function')
-    })
-
-    it('provides rtlRegistryKey to children', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
-
-      mount(BApp, {
-        slots: {default: () => h(ChildComponent)},
-      })
-
-      const rtl = captured.rtl as {isRtl: Ref<boolean>; locale: Ref<string | undefined>} | null
-      expect(rtl).not.toBeNull()
-      expect(rtl).toHaveProperty('isRtl')
-      expect(rtl).toHaveProperty('locale')
-    })
-
-    it('sets rtl to false by default', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
-
-      mount(BApp, {
-        slots: {default: () => h(ChildComponent)},
-      })
-
-      const rtl = captured.rtl as {isRtl: Ref<boolean>; locale: Ref<string | undefined>}
-      expect(rtl.isRtl.value).toBe(false)
-      expect(rtl.locale.value).toBeUndefined()
-    })
-
-    it('does not enable rtl when boolean true is passed (requires object with rtlInitial)', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
-
-      mount(BApp, {
-        props: {rtl: true},
-        slots: {default: () => h(ChildComponent)},
-      })
-
-      const rtl = captured.rtl as {isRtl: Ref<boolean>; locale: Ref<string | undefined>}
-      // boolean true still defaults to rtlInitial: false (since useRegistry doesn't enable rtl for boolean true)
-      expect(rtl.isRtl.value).toBe(false)
-    })
-
-    it('configures rtl with object containing rtlInitial', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
-
-      mount(BApp, {
-        props: {rtl: {rtlInitial: true}},
-        slots: {default: () => h(ChildComponent)},
-      })
-
-      const rtl = captured.rtl as {isRtl: Ref<boolean>; locale: Ref<string | undefined>}
-      expect(rtl.isRtl.value).toBe(true)
-    })
-
-    it('configures rtl with object containing localeInitial', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
-
-      mount(BApp, {
-        props: {rtl: {rtlInitial: true, localeInitial: 'ar'}},
-        slots: {default: () => h(ChildComponent)},
-      })
-
-      const rtl = captured.rtl as {isRtl: Ref<boolean>; locale: Ref<string | undefined>}
-      expect(rtl.isRtl.value).toBe(true)
-      expect(rtl.locale.value).toBe('ar')
     })
 
     it('dialog stack starts empty', () => {

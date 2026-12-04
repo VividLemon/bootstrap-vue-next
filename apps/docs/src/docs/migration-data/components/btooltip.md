@@ -67,7 +67,7 @@ for details.
 
 The `disabled` prop and
 [Programmatically Disabling](https://bootstrap-vue.org/docs/components/tooltip#programmatically-disabling-tooltip) have
-been deprecated along with the `disabled` and `enabled` events. Use `manual=true` to disable BootstrapVueNext’s automatic
+been deprecated along with the `disabled` and `enabled` events. Use `:triggers="null"` to disable BootstrapVueNext’s automatic
 trigger handling. If your application shows the tooltip programmatically, disable those automatic triggers as well.
 If you believe full parity with the BootstrapVue feature is useful, please open an issue or propose a pull request.
 

@@ -182,7 +182,8 @@ Keyboard navigation is employed to select the rating value, and mimics the keybo
 - <kbd>Left</kbd> or <kbd>Down</kbd> will decrement the rating value by `1`
 - <kbd>Right</kbd> or <kbd>Up</kbd> will increment the rating value by `1`
 - When the [`locale`](#internationalization) resolves to a right-to-left language, the
-  <kbd>Left</kbd> and <kbd>Right</kbd> behaviour is reversed.
+  <kbd>Left</kbd> and <kbd>Right</kbd> behaviour is reversed. When the browser can't tell the
+  locale's direction, the page's `<html dir>` decides.
 
 ## Internationalization
 

@@ -66,6 +66,8 @@ const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
   show: false,
   size: undefined,
   strategy: 'absolute',
+  submenuDelay: () => ({show: 0, hide: 100}),
+  submenuTriggers: () => ['click', 'hover'],
   teleportTo: undefined,
   text: undefined,
   translucent: false,

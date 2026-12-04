@@ -9,7 +9,7 @@
     </BPopover>
 
     <!-- Click only -->
-    <BPopover click>
+    <BPopover triggers="click">
       <template #activator="{ props }">
         <BButton v-bind="props" :color="{ theme: 'primary' }">Click Only</BButton>
       </template>
@@ -17,7 +17,7 @@
     </BPopover>
 
     <!-- Hover only -->
-    <BPopover hover>
+    <BPopover triggers="hover">
       <template #activator="{ props }">
         <BButton v-bind="props" :color="{ theme: 'success' }">Hover Only</BButton>
       </template>
@@ -25,7 +25,7 @@
     </BPopover>
 
     <!-- Focus only -->
-    <BPopover focus>
+    <BPopover triggers="focus">
       <template #activator="{ props }">
         <BButton v-bind="props" :color="{ theme: 'info' }">Focus Only</BButton>
       </template>
@@ -33,7 +33,7 @@
     </BPopover>
 
     <!-- Multiple triggers -->
-    <BPopover click hover focus>
+    <BPopover :triggers="['click', 'hover', 'focus']">
       <template #activator="{ props }">
         <BButton v-bind="props" :color="{ theme: 'warning' }">All Triggers</BButton>
       </template>
@@ -41,7 +41,7 @@
     </BPopover>
 
     <!-- Manual control -->
-    <BPopover v-model="manualShow" manual>
+    <BPopover v-model="manualShow" :triggers="null">
       <template #activator="{ props }">
         <BButton v-bind="props" :color="{ theme: 'danger' }" @click="manualShow = !manualShow">
           Manual ({{ manualShow ? 'hide' : 'show' }})

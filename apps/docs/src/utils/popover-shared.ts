@@ -38,14 +38,8 @@ const sharedProps = {
     default: undefined,
     description: 'Text to place in the body of the {component}',
   },
-  click: {
-    type: 'boolean',
-    default: false,
-    description:
-      'show/hide the {component} on click of the target element (default is hover/focus)',
-  },
   delay: {
-    type: 'number | { show: number; hide: number }',
+    type: 'TriggerDelay',
     default: '() => {show: 100, hide: 300})',
     description:
       'Value for the show and hide delay. Applies to both show and hide when specified as a number or string. Use object form to set show and hide delays individually',
@@ -55,32 +49,17 @@ const sharedProps = {
     default: undefined,
     description: 'Directly set the floating-ui middleware behavior. See above for details.',
   },
-  focus: {
-    type: 'boolean',
-    default: undefined,
-    description: 'Enable/disable focus trigger. See [Triggers](#triggers) for details.',
-  },
   hideMargin: {
     type: 'number',
     default: 0,
     description:
       'The margin to apply when hiding the {component} on pointer leave (how far the pointer can move off the target before hiding the {component})',
   },
-  hover: {
-    type: 'boolean',
-    default: undefined,
-    description: 'Enable/disable hover trigger. See [Triggers](#triggers) for details.',
-  },
   inline: {
     type: 'boolean',
     default: false,
     description:
       'Improves positioning for inline reference elements that span over multiple lines (from floating-ui).',
-  },
-  manual: {
-    type: 'boolean',
-    default: false,
-    description: 'Disables all triggers. Use programmatic API to show/hide the {component}',
   },
   noAutoClose: {
     type: 'boolean',
@@ -150,6 +129,12 @@ const sharedProps = {
     type: 'boolean',
     default: false,
     description: 'The {component} is rendered as a tooltip (used internally by BTooltip)',
+  },
+  triggers: {
+    type: 'Triggers',
+    default: "['hover', 'focus']",
+    description:
+      "What opens the {component}: `'click'`, `'hover'`, `'focus'`, or a list of them. `null` (or `[]`) opens it only programmatically and turns off its automatic closing (click outside, <kbd>Esc</kbd>, `close-on-hide`). See [Triggers](#triggers)",
   },
   closeOnHide: {
     type: 'boolean',

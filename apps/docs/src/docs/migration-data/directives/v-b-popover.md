@@ -59,8 +59,8 @@ Each modifier and each key of the directive's value object becomes a `<BPopover>
 | --------------------------------------- | ---------------------------------------------- |
 | value string or `content` key           | `body` prop (or the default slot)              |
 | `title` attribute or `title` key        | `title` prop (or the `title` slot)             |
-| `.hover`, `.focus`, `.click`            | `hover`, `focus`, `click`                      |
-| `.manual`                               | `manual`, with `v-model` for the visibility    |
+| `.hover`, `.focus`, `.click`            | `triggers`: `'hover'`, `'focus'`, `'click'`, or a list |
+| `.manual`                               | `:triggers="null"`, with `v-model` for the visibility |
 | `.top`, `.topright`, `.bottomleft`, ... | `placement` (`top`, `top-end`, `bottom-start`) |
 | `.html`                                 | the default and `title` slots                  |
 | `delay`                                 | `delay` (a number or `{show, hide}`)           |
