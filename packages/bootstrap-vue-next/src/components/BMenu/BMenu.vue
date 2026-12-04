@@ -14,7 +14,7 @@
       @click="toggleProps.onClick"
       @keydown="toggleProps.onKeydown"
     >
-      <slot name="toggle">{{ props.text }}</slot>
+      <slot name="button-content">{{ props.text }}</slot>
     </BButton>
   </slot>
   <ConditionalTeleport :to="props.teleportTo" :disabled="!props.teleportTo">

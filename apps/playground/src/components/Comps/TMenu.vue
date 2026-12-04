@@ -121,7 +121,7 @@
               class="menu-toggle-split"
               aria-label="More link actions"
             >
-              <template #toggle>⌄</template>
+              <template #button-content>⌄</template>
               <BMenuItem href="#">Action</BMenuItem>
             </BMenu>
           </BButtonGroup>
@@ -138,7 +138,7 @@
           <BMenuItem href="#">Action</BMenuItem>
         </BMenu>
         <BMenu text="Toggle slot" class="m-2" variant="link">
-          <template #toggle>
+          <template #button-content>
             <img src="../../assets/logo.png" style="height: 1em" alt="Menu" />
           </template>
           <BMenuItem href="#">Action</BMenuItem>

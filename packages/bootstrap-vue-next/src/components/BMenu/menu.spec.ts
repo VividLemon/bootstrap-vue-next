@@ -82,8 +82,8 @@ describe('menu', () => {
       ).toBe(false)
     })
 
-    it('uses the toggle slot for the toggle content', () => {
-      const wrapper = mountMenu({}, {toggle: () => 'Custom'})
+    it('uses the button-content slot for the toggle content', () => {
+      const wrapper = mountMenu({}, {'button-content': () => 'Custom'})
       expect(wrapper.get('#m').text()).toBe('Custom')
     })
 

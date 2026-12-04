@@ -95,8 +95,8 @@ Attributes and classes on `BNavItemDropdown` go to the toggle, which renders HTM
 <<< FRAGMENT ./demo/NavDropdown.html#template
 
 Use [`BMenuItem`, `BMenuHeader`, `BMenuText` and `BMenuDivider`](/docs/components/menu) inside it.
-The default slot is scoped with `id`, `visible`, `show()`, `hide()` and `toggle()`, and the `toggle`
-slot replaces the toggle's text.
+The default slot is scoped with `id`, `visible`, `show()`, `hide()` and `toggle()`, and the
+`button-content` slot replaces the toggle's text.
 
 ::: info
 `BNavItemDropdown` is an interim component: it will be replaced by `BNavItemMenu`.

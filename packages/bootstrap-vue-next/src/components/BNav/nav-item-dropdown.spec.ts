@@ -39,7 +39,7 @@ describe('nav-item-dropdown', () => {
   })
 
   it('renders the toggle slot', () => {
-    const wrapper = mount(BNavItemDropdown, {slots: {toggle: 'Custom'}})
+    const wrapper = mount(BNavItemDropdown, {slots: {'button-content': 'Custom'}})
     expect(wrapper.get('button').text()).toBe('Custom')
   })
 

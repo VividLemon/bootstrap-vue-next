@@ -1,7 +1,7 @@
 <template>
   <!-- #region template -->
   <BMenu>
-    <template #toggle>
+    <template #button-content>
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width="16"

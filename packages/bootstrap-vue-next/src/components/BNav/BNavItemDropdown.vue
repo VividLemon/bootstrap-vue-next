@@ -20,7 +20,7 @@
           v-bind="mergeProps($attrs, toggleProps)"
           :disabled="props.disabled"
         >
-          <slot name="toggle">{{ props.text }}</slot>
+          <slot name="button-content">{{ props.text }}</slot>
         </button>
       </template>
       <template #default="scope">

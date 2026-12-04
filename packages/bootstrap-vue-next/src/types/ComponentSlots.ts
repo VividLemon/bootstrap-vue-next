@@ -284,10 +284,10 @@ export type BCarouselSlideSlots = {
 
 export type BMenuSlots = {
   /** Replaces the toggle with your own element: bind `props` to it */
-  activator?: (props: BMenuActivatorSlotsData) => any
-  default?: (props: ShowHideSlotsData) => any
+  'activator'?: (props: BMenuActivatorSlotsData) => any
   /** Content of the toggle. Default: `text` */
-  toggle?: (props: Record<string, never>) => any
+  'button-content'?: (props: Record<string, never>) => any
+  'default'?: (props: ShowHideSlotsData) => any
 }
 
 export type BMenuItemSlots = {
@@ -583,8 +583,8 @@ export type BNavItemSlots = {
 }
 
 export type BNavItemDropdownSlots = {
-  default?: (props: ShowHideSlotsData) => any
-  toggle?: (props: Record<string, never>) => any
+  'button-content'?: (props: Record<string, never>) => any
+  'default'?: (props: ShowHideSlotsData) => any
 }
 
 export type BNavbarToggleSlots = {

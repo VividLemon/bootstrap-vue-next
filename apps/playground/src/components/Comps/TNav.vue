@@ -36,7 +36,7 @@
           <BNavItem active>Active</BNavItem>
           <BNavItem>Link</BNavItem>
           <BNavItemDropdown text="Custom Button Icon">
-            <template #toggle>
+            <template #button-content>
               <img src="../../assets/logo.png" style="height: 1em" />
             </template>
             <BMenuItem href="#">Action</BMenuItem>

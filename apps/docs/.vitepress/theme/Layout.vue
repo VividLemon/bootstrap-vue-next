@@ -65,7 +65,7 @@
                     class="px-0"
                     :aria-label="`Toggle theme (${colorMode})`"
                   >
-                    <template #toggle>
+                    <template #button-content>
                       <component :is="currentIcon" height="1.1em" class="d-inline-block" />
                     </template>
                     <BMenuItem

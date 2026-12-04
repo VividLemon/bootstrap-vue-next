@@ -181,7 +181,7 @@ export default {
       emits: menuEmits,
       slots: {
         default: menuSlots.default,
-        toggle: {
+        'button-content': {
           description: 'Content of the `.nav-link` toggle. Replaces `text`',
         },
       },

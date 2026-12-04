@@ -32,8 +32,8 @@
           </BNavItemDropdown>
 
           <BNavItemDropdown placement="bottom-end">
-            <!-- Using the 'toggle' slot -->
-            <template #toggle>
+            <!-- Using the 'button-content' slot -->
+            <template #button-content>
               <em>User</em>
             </template>
             <BMenuItem href="#">Profile</BMenuItem>

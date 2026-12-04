@@ -142,7 +142,7 @@ export const menuSlots = {
       },
     },
   },
-  toggle: {
+  'button-content': {
     description: 'Content of the toggle. Replaces `text`',
   },
 } as const satisfies SlotRecord

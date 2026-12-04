@@ -7,11 +7,11 @@ description: 'Menus are toggleable overlays for lists of links, actions and free
 
 <<< DEMO ./demo/MenuOverview.vue#template{vue-html}
 
-The component has no wrapper element: it renders the toggle and the `.menu` as siblings, exactly like Bootstrap's markup. Attributes that are not props (`class`, `style`, `aria-*`, listeners) go to the toggle, and `menu-attrs` targets the menu. There is no caret on the toggle; add an icon in the `toggle` slot if you want one.
+The component has no wrapper element: it renders the toggle and the `.menu` as siblings, exactly like Bootstrap's markup. Attributes that are not props (`class`, `style`, `aria-*`, listeners) go to the toggle, and `menu-attrs` targets the menu. There is no caret on the toggle; add an icon in the `button-content` slot if you want one.
 
 ## Toggle content
 
-Use the `text` prop for plain text, or the `toggle` slot for icons and markup.
+Use the `text` prop for plain text, or the `button-content` slot for icons and markup.
 
 <<< DEMO ./demo/MenuToggleContent.vue#template{vue-html}
 
