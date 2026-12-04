@@ -1,10 +1,8 @@
 <template>
-  <!-- eslint-disable prettier/prettier -->
   <BTableLite v-bind="computedLiteProps" v-model:expanded-items="expandedItems">
     <template v-if="slots['table-colgroup']" #table-colgroup="scope">
       <slot name="table-colgroup" v-bind="scope" />
     </template>
-    <!-- eslint-enable prettier/prettier -->
     <template v-if="slots['thead-top']" #thead-top="scope">
       <slot
         name="thead-top"

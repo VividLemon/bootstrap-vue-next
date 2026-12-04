@@ -80,6 +80,10 @@ jobs:
       - name: Install Dependencies
         run: vp install --frozen-lockfile --ignore-scripts
 
+      - name: Check Format and Oxlint
+        # Oxfmt and Oxlint over the whole workspace, from the root vite.config.ts
+        run: vp check
+
       - name: Test Lint
         run: vp run test:lint:ci
 

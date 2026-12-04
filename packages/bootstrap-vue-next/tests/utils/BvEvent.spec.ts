@@ -89,14 +89,4 @@ describe('utils/BvEvent class', () => {
     expect(defaults.target).toBeNull()
   })
 
-  // Does not support custom properties. TS only
-  // it('supports custom properties', async () => {
-  //   const event = new BvEvent('foobar', {
-  //     custom: 123,
-  //   })
-  //   expect(event).toBeInstanceOf(BvEvent)
-  //   expect(event.eventType).toBe('foobar')
-  //   expect(event.cancelable).toBe(true)
-  //   expect(event.custom).toBe(123)
-  // })
 })

@@ -41,11 +41,13 @@
     }
   ],
   "scripts": {
-    "prepare": "husky && vp run -r build",
+    "prepare": "vp config --no-agent && vp run -r build",
     "dev": "vp run -r --parallel dev",
     "build": "vp run -r --cache build",
     "build-only": "vp run -r --cache build-only",
     "lint": "vp run -r lint",
+    "fmt": "vp fmt",
+    "check": "vp check",
     "type-check": "vp run -r --cache type-check",
     "test:lint": "vp run -r test:lint",
     "test:unit": "vp run -r test:unit",
@@ -57,8 +59,14 @@
   },
   "devDependencies": {
     "@types/node": "^24.13.4",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.6.1",
+    "@vitest/eslint-plugin": "^1.6.28",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-oxlint": "^1.94.0",
+    "eslint-plugin-vue": "^10.12.1",
+    "globals": "^17.9.0",
+    "jiti": "^2.7.0",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },

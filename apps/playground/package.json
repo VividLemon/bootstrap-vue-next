@@ -12,7 +12,9 @@
     "lint": "run-s lint:*",
     "lint:oxlint": "vp lint . --fix",
     "lint:eslint": "eslint . --fix --cache",
-    "format": "vp fmt src/"
+    "format": "vp fmt",
+    "test:lint": "eslint src",
+    "test:lint:ci": "bun run test:lint"
   },
   "dependencies": {
     "@vueuse/core": "~15.0.0",
@@ -25,13 +27,7 @@
     "@tsconfig/node24": "^24.0.6",
     "@types/node": "^24.13.4",
     "@vitejs/plugin-vue": "^6.0.11",
-    "@vue/eslint-config-typescript": "^14.9.0",
     "@vue/tsconfig": "^0.9.1",
-    "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-oxlint": "^1.94.0",
-    "eslint-plugin-vue": "^10.12.1",
-    "jiti": "^2.7.0",
     "npm-run-all2": "^9.0.4",
     "typescript": "^6.0.3",
     "vite": "catalog:",

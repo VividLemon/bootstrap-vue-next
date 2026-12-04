@@ -467,7 +467,8 @@ export class MigrationKnowledgeBase {
     }
 
     if (options.includeRelated === true) {
-      for (const match of [...matches.values()]) {
+      // A snapshot: the loop adds related entries to `matches`, and those must not be expanded again
+      for (const match of Array.from(matches.values())) {
         for (const relatedId of match.entry.metadata.related) {
           const relatedEntry = context.entriesById.get(relatedId)
           if (relatedEntry === undefined) {

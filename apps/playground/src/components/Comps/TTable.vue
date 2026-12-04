@@ -455,7 +455,6 @@ const totalRows = ref(itemsTyped.length)
 const currentPage = ref(1)
 const perPage = ref(5)
 const sortBy = ref<BTableSortBy[]>([])
-const sortDirection = ref('asc')
 const filter = ref('')
 const filterOn = ref([])
 const infoModal = reactive({

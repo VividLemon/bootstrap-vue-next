@@ -115,7 +115,7 @@ For type safety verification in Vue/Nuxt contexts, run workspace/package type ch
 ## 7) Package Manager and Tooling Constraints
 
 - Use Bun as the package manager only (the `packageManager` field pins its version). Tools still run on Node: never set Bun's `[run] bun = true` or use `bunx --bun`.
-- Tasks run through Vite+ (`vp run`); lint and format settings live in the root `vite.config.ts`.
+- Tasks run through Vite+ (`vp run`). Oxfmt and Oxlint settings live in the root `vite.config.ts`, ESLint in the root `eslint.config.ts`; packages have no lint or format configs of their own. Format with `vp fmt` / `vp check --fix`, never Prettier.
 - Follow workspace filters (`--filter`) for targeted tasks.
 - Avoid docs production build assumptions when network-dependent tasks are known to fail.
 

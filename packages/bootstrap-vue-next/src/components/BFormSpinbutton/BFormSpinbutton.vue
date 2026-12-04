@@ -9,7 +9,6 @@
     :title="props.ariaLabel"
     @click="focused = true"
   >
-    <!-- eslint-disable-next-line prettier/prettier -->
     <!-- prettier-ignore -->
     <slot :name="(buttons.top.slot.name as 'increment' | 'decrement')" :has-focus="focused">
       <button
@@ -53,7 +52,6 @@
         {{ (modelValue !== null ? computedFormatter(modelValue) : props.placeholder) || '' }}
       </bdi>
     </output>
-    <!-- eslint-disable-next-line prettier/prettier -->
     <!-- prettier-ignore -->
     <slot :name="(buttons.bottom.slot.name as 'increment' | 'decrement')" :has-focus="focused">
       <button

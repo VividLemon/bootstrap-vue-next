@@ -72,7 +72,7 @@
     "type-check": "vue-tsc --noEmit -p tsconfig.app.json",
     "build": "run-p type-check \"build-only {@}\" --",
     "publint": "publint",
-    "format": "vp fmt src/",
+    "format": "vp fmt",
     "lint": "run-s lint:*",
     "lint:eslint": "eslint . --fix --cache",
     "lint:oxlint": "vp lint . --fix",
@@ -114,21 +114,13 @@
     "@types/node": "^24.13.4",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vitest/coverage-v8": "catalog:",
-    "@vitest/eslint-plugin": "^1.6.28",
-    "@vue/eslint-config-typescript": "^14.9.0",
     "@vue/runtime-core": "3.5.45",
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "@vueuse/shared": "^15.0.0",
     "bootstrap": "^6.0.0-alpha.1",
-    "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-oxlint": "^1.94.0",
-    "eslint-plugin-vue": "^10.12.1",
     "happy-dom": "^21.0.4",
-    "jiti": "^2.7.0",
     "npm-run-all2": "^9.0.4",
-    "prettier": "^3.10.1",
     "publint": "^0.3.25",
     "sass-embedded": "^1.108.2",
     "typescript": "^6.0.3",
@@ -209,10 +201,5 @@
     "timepicker",
     "toast",
     "tooltip"
-  ],
-  "lint-staged": {
-    "*.{js,ts,vue}": "eslint --cache --fix",
-    "!(CHANGELOG)*.md": "prettier --write --ignore-unknown",
-    "!(*md)": "prettier --write --ignore-unknown"
-  }
+  ]
 }

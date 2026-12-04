@@ -19,7 +19,6 @@
           @click="keyboardController.headerClicked(field, $event)"
           @keydown="keyboardController.handleHeaderKeydown(field, $event)"
         >
-          <!-- eslint-disable prettier/prettier -->
           <slot
             :name="slots[`head(${field.key})`] ? (`head(${field.key})` as 'head()') : 'head()'"
             :label="field.label"
@@ -27,7 +26,6 @@
             :field
             :is-foot="false"
           >
-            <!-- eslint-enable prettier/prettier -->
             {{ getTableFieldHeadLabel(field) }}
           </slot>
         </BTh>
@@ -168,7 +166,6 @@
         >
           <div class="d-inline-flex flex-nowrap align-items-center gap-1">
             <div>
-              <!-- eslint-disable prettier/prettier -->
               <!-- @vue-expect-error - typescript is generating 2322 errors for all properties after name, which is wrong -->
               <slot
                 :name="calculatedFooterSlot(field.key)"
@@ -177,7 +174,6 @@
                 :field="field"
                 :is-foot="true"
               >
-                <!-- eslint-enable prettier/prettier -->
                 {{ getTableFieldHeadLabel(field) }}
               </slot>
             </div>

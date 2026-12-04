@@ -57,6 +57,18 @@ You can also make use of the `./apps/playground` directory. The `./apps/playgrou
 
 You can also use `bun run --filter bootstrap-vue-next dev` to only open the main host.
 
+### Formatting and linting
+
+One set of rules covers the whole repository. Formatting ([Oxfmt](https://oxc.rs/docs/guide/usage/formatter.html)) and [Oxlint](https://oxc.rs/docs/guide/usage/linter.html) are configured in the root `vite.config.ts`, and ESLint in the root `eslint.config.ts`. Packages don't have their own configs. There is no Prettier.
+
+```bash
+bun run check        # format check + Oxlint (CI runs this)
+bunx vp check --fix  # format and apply lint fixes
+bun run test:lint    # ESLint and Oxlint in every package
+```
+
+`bun install` installs a pre-commit hook (Vite+ `vp staged`) that runs ESLint and `vp check --fix` on the staged files.
+
 ## Improving the documentation
 
 Improving the documentation is a great way to contribute to this project, especially if you're not quite ready to dive into the code.

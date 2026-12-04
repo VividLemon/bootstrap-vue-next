@@ -45,13 +45,8 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@types/node": "^24.13.3",
-    "eslint": "^10.8.1",
-    "eslint-config-prettier": "^10.1.8",
-    "globals": "^17.9.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.67.0",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
