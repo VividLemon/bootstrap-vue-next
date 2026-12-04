@@ -51,7 +51,7 @@ npm i bootstrap bootstrap-vue-next
 Bootstrap-vue-next **requires** one of the following setup methods for the library to function properly. The new **BApp component approach** is recommended for new projects, while the **plugin approach** is still supported for backward compatibility. Both approaches work for application mounting and unit testing.
 
 ::: info Required Step
-You **must** use either the `BApp` component or the `createBootstrap` plugin. Without one of these, the library's internal services (orchestrators, registries, RTL support, etc.) will not be available and components that depend on them will not work correctly.
+You **must** use either the `BApp` component or the `createBootstrap` plugin. Without one of these, the library's internal services (orchestrators, registries, etc.) will not be available and components that depend on them will not work correctly.
 :::
 
 ### BApp Component (Recommended)
