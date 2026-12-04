@@ -60,7 +60,7 @@ Migration notes for BDropdown from BootstrapVue to BootstrapVueNext.
 
 BootstrapVueNext uses [floating-ui](https://floating-ui.com/) to implemented dropdowns. This affects values and behaviors
 for properties such as `boundary` as well as the alignment and placement properties. For fine control, use `floating-middleware`
-in place of `popper-opts`. Check out [our documentation](/docs/components/dropdown) and [theirs](https://floating-ui.com/) for details.
+in place of `popper-opts`. Check out [our documentation](/docs/components/menu) and [theirs](https://floating-ui.com/) for details.
 
 BootstrapVueNext replaces `dropup`, `dropleft`, `dropright`, and `right` props with a single `placement` prop.
 Valid values for `placement` are: `top`, `top-start`, `top-end`, `bottom`, `bottom-start` (default), `bottom-end`, `left`, `left-start`, `left-end`, `right`, `right-start`, `right-end`.

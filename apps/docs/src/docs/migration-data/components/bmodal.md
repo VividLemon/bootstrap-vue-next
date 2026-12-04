@@ -91,7 +91,7 @@ Migration notes for BModal from BootstrapVue to BootstrapVueNext.
 
 **Alternative approaches:**
 
-Please see [useModal](/docs/composables/useModal) and [useComponentToggle](/docs/composables/useComponentToggle) for alternative methods of
+Please see [useModal](/docs/composables/useDialog) and [useComponentToggle](/docs/composables/useComponentToggle) for alternative methods of
 accessing modals globally.
 
 </DeprecatedFeature>
@@ -167,7 +167,7 @@ See the [v-html](/docs/migration-data/patterns/v-html-props) section for informa
 
 ### Modal Slot changes
 
-[BootstrapVue](https://bootstrap-vue.github.io/bootstrap-vue/docs/components/modal#custom-rendering-with-slots) provides different slots to configure some pieces of the modal component. These slots are slightly different in [BootstrapVueNext](/docs/components/modal#comp-reference-bmodal-slots):
+[BootstrapVue](https://bootstrap-vue.github.io/bootstrap-vue/docs/components/modal#custom-rendering-with-slots) provides different slots to configure some pieces of the modal component. These slots are slightly different in [BootstrapVueNext](/docs/components/dialog#comp-reference-bdialog-slots):
 
 | BootstrapVue       | BootstrapVueNext |
 | ------------------ | ---------------- |
@@ -211,10 +211,10 @@ BootstrapVueNext has completely rewritten modal stacking:
 ### Replacement for Modal Message boxes
 
 [BootstrapVue](https://bootstrap-vue.github.io/bootstrap-vue/docs/components/modal#modal-message-boxes) provided two methods on the `this.$bvModal` object called `msgBoxOk` and `msgBoxConfirm`.
-In keeping with the Vue3 first philosophy, BootstrapVueNext provides a composable called [`useModal`](/docs/composables/useModal) that
+In keeping with the Vue3 first philosophy, BootstrapVueNext provides a composable called [`useModal`](/docs/composables/useDialog) that
 fills the same use cases (and more).
 
-Please read the [`useModal`](/docs/composables/useModal) documentation and then return here for examples of replacements
+Please read the [`useModal`](/docs/composables/useDialog) documentation and then return here for examples of replacements
 for `msgBoxOk` and `msgBoxConfirm`.
 
 Example using `useModal.create` to replace `msgBoxOk`:
@@ -228,7 +228,7 @@ Note: If you use `<BApp>`, the modal orchestrator is included by default.
 <<< DEMO ../../demo/ModalConfirm.vue
 
 The `create` method accepts all properties defined on
-[BModal](/docs/components/modal#component-reference).
+[BModal](/docs/components/dialog#component-reference).
 
 See [Show and Hide](/docs/migration-data/patterns/show-hide) shared properties.
 
