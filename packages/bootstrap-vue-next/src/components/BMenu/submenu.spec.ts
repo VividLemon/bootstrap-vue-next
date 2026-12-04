@@ -325,6 +325,17 @@ describe('submenu', () => {
       expect(wrapper.get('#a-menu').attributes('data-bs-placement')).toBe('left-start')
     })
 
+    it('follows a dir change on <html> after mount', async () => {
+      const wrapper = mountMenu()
+      await flush()
+      document.documentElement.setAttribute('dir', 'rtl')
+      await flush()
+      await wrapper.get('#a').trigger('keydown', {key: 'ArrowLeft'})
+      await flush()
+      expect(isOpen(wrapper, 'a')).toBe(true)
+      expect(wrapper.get('#a-menu').attributes('data-bs-placement')).toBe('left-start')
+    })
+
     it('moves within the submenu, skipping disabled items, and Home / End', async () => {
       const wrapper = mountMenu()
       await flush()

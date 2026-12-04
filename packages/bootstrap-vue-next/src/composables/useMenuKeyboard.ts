@@ -1,5 +1,5 @@
 import {nextTick, type Ref} from 'vue'
-import {getSafeDocument, getSafeWindow} from '../utils/dom'
+import {getSafeWindow} from '../utils/dom'
 
 const SELECTOR_ITEMS = '.menu-item:not(.disabled):not(:disabled)'
 
@@ -66,13 +66,6 @@ export const focusMenuItem = (menu: Element, event: KeyboardEvent): HTMLElement 
  */
 export const isTextInput = (target: HTMLElement): boolean =>
   /input|textarea/i.test(target.tagName) || target.isContentEditable
-
-/**
- * Whether the document is right-to-left (Bootstrap v6 `isRTL`)
- *
- * @internal
- */
-export const isDocumentRtl = (): boolean => getSafeDocument()?.documentElement.dir === 'rtl'
 
 export interface UseMenuKeyboardOptions {
   toggle: Readonly<Ref<HTMLElement | null>>

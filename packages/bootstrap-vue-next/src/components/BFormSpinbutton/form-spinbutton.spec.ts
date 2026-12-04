@@ -856,6 +856,11 @@ describe('form-spinbutton', () => {
   })
 
   describe('locale', () => {
+    it('inherits the direction instead of forcing dir on the output', () => {
+      const wrapper = mount(BFormSpinbutton)
+      expect(wrapper.get('output').attributes('dir')).toBeUndefined()
+    })
+
     it('sets lang attribute on root element', () => {
       const wrapper = mount(BFormSpinbutton, {props: {locale: 'en-US'}})
       // The computedLocale resolves via Intl.NumberFormat

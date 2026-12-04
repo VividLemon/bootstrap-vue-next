@@ -63,12 +63,8 @@ import {
 } from 'vue'
 import {useDefaults} from '../../composables/useDefaults'
 import {useId} from '../../composables/useId'
-import {
-  focusMenuItem,
-  getMenuItems,
-  isDocumentRtl,
-  isTextInput,
-} from '../../composables/useMenuKeyboard'
+import {useTextDirection} from '@vueuse/core'
+import {focusMenuItem, getMenuItems, isTextInput} from '../../composables/useMenuKeyboard'
 import {useMenuLevel} from '../../composables/useMenuLevel'
 import {resolveTriggerDelay, resolveTriggers} from '../../utils/triggers'
 import {menuInjectionKey, menuLevelInjectionKey, type MenuLevelSubmenu} from '../../utils/keys'
@@ -102,7 +98,9 @@ const triggerElement = useTemplateRef<HTMLElement>('trigger')
 const menuElement = useTemplateRef<HTMLElement>('menu')
 
 const isOpen = shallowRef(false)
-const rtl = shallowRef(false)
+// The page's direction (`<html dir>`, as v6's `isRTL()`), kept current while mounted
+const textDirection = useTextDirection({observe: true})
+const rtl = computed(() => textDirection.value === 'rtl')
 
 // Positioning (a port of v6 `_createSubmenuFloating`): `end-start` against the `.submenu`
 // wrapper, falling back to the other side and to the bottom-aligned placements
@@ -168,7 +166,6 @@ const open = () => {
   if (props.disabled) return
   parentLevel?.closeOthers(handle)
   if (isOpen.value) return
-  rtl.value = isDocumentRtl()
   isOpen.value = true
 }
 
@@ -258,7 +255,7 @@ const focusTrigger = () => {
 
 // Enter, Space and → (← in RTL) open the submenu and focus its first item
 const onTriggerKeydown = async (event: KeyboardEvent) => {
-  const enterKey = isDocumentRtl() ? 'ArrowLeft' : 'ArrowRight'
+  const enterKey = rtl.value ? 'ArrowLeft' : 'ArrowRight'
   if (event.key !== 'Enter' && event.key !== ' ' && event.key !== enterKey) return
   event.preventDefault()
   event.stopPropagation()
@@ -272,7 +269,7 @@ const onTriggerKeydown = async (event: KeyboardEvent) => {
 // or Escape close it and return focus to its trigger
 const onMenuKeydown = (event: KeyboardEvent) => {
   const target = event.target as HTMLElement
-  const exitKey = isDocumentRtl() ? 'ArrowRight' : 'ArrowLeft'
+  const exitKey = rtl.value ? 'ArrowRight' : 'ArrowLeft'
   const isMove = ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)
   if (!isMove && event.key !== exitKey && event.key !== 'Escape') return
   if (isTextInput(target) && event.key !== 'Escape') return

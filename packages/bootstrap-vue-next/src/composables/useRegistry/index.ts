@@ -6,14 +6,12 @@ import {
   type RegisterShowHideFnInput,
   type RegisterShowHideInstances,
   type RegisterShowHideMapValue,
-  rtlRegistryKey,
   showHideRegistryKey,
 } from '../../utils/keys'
 import {_newDialogStack} from '../useDialogStack'
-import type {BAppProps} from '../../types/ComponentProps'
 import type {BreadcrumbItemRaw} from '../../types/BreadcrumbTypes'
 
-export const useRegistry = (rtl: BAppProps['rtl'] = false) => {
+export const useRegistry = () => {
   const showHideStorage = inject(showHideRegistryKey, null)
   if (!showHideStorage) {
     const {register, values} = _newShowHideRegistry()
@@ -35,22 +33,6 @@ export const useRegistry = (rtl: BAppProps['rtl'] = false) => {
     }
 
     provide(breadcrumbRegistryKey, {items, reset})
-  }
-
-  const rtlRegistry = inject(rtlRegistryKey, null)
-  if (!rtlRegistry) {
-    const rtlDefault = false
-    const localeDefault = undefined
-
-    const rtlInitial = typeof rtl === 'boolean' ? rtlDefault : (rtl?.rtlInitial ?? rtlDefault)
-
-    const localeInitial =
-      typeof rtl === 'boolean' ? localeDefault : (rtl?.localeInitial ?? localeDefault)
-
-    const isRtl = ref(rtlInitial)
-    const locale = ref(localeInitial)
-
-    provide(rtlRegistryKey, {isRtl, locale})
   }
 }
 

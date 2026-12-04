@@ -115,18 +115,6 @@ export interface BAppProps {
   teleportTo?: TeleportProps['to']
   noOrchestrator?: boolean
   appendToast?: boolean
-  rtl?:
-    | boolean
-    | {
-        /**
-         * @default false
-         */
-        rtlInitial?: boolean
-        /**
-         * @default undefined
-         */
-        localeInitial?: string
-      }
 }
 
 export interface BAspectProps {

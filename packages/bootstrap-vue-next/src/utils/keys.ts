@@ -217,11 +217,6 @@ export const navbarInjectionKey: InjectionKey<{
   noAutoClose?: Readonly<Ref<boolean>>
 }> = createBvnInjectionKey('navbar')
 
-export const rtlRegistryKey: InjectionKey<{
-  isRtl: Ref<boolean>
-  locale: Ref<string | undefined>
-}> = createBvnRegistryInjectionKey('rtl')
-
 export const breadcrumbGlobalIndexKey = `${genericBvnPrefix}global_breadcrumb`
 export const breadcrumbRegistryKey: InjectionKey<{
   items: Ref<Record<string, BreadcrumbItemRaw[]>>

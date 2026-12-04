@@ -164,21 +164,6 @@ export interface BootstrapVueOptions {
    */
   registries?: boolean
   /**
-   * @default false
-   */
-  rtl?:
-    | boolean
-    | {
-        /**
-         * @default false
-         */
-        rtlInitial: boolean
-        /**
-         * @default undefined
-         */
-        localeInitial: string | undefined
-      }
-  /**
    * @default true
    */
   components?: Partial<

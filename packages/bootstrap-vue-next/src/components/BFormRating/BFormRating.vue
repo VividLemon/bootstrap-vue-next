@@ -2,7 +2,7 @@
   <output
     :id="computedId"
     :class="computedClasses"
-    :dir="computedRtl ? 'rtl' : 'ltr'"
+    :dir="localeDirection"
     :form="props.form ? props.form : undefined"
     role="slider"
     :aria-valuemin="0"
@@ -78,10 +78,9 @@
 import {useGroupMerged} from '../../composables/useGroup'
 import {getThemeColor, resolvePartColor, toColorClasses} from '../../composables/useThemeClasses'
 import {computed, ref} from 'vue'
-import {useToNumber} from '@vueuse/core'
+import {useTextDirection, useToNumber} from '@vueuse/core'
 import {useDefaults} from '../../composables/useDefaults'
 import {useId} from '../../composables/useId'
-import {useRtl} from '../../composables/useRtl'
 import type {BFormRatingProps, BFormRatingSlots, Size} from '../../types'
 
 const lengthDefault = 5
@@ -113,27 +112,29 @@ const modelValue = defineModel<Exclude<BFormRatingProps['modelValue'], undefined
 
 const computedId = useId(() => props.id, 'form-rating')
 
-const {isRtl, locale: globalLocale} = useRtl()
+// The page's direction (`<html dir>`), for the arrow keys when the locale doesn't say
+const textDirection = useTextDirection({observe: true})
 
 const computedLocale = computed(() => {
-  const loc = (props.locale ?? globalLocale?.value) || undefined
+  const loc = props.locale || undefined
   const nf = new Intl.NumberFormat(loc)
   return nf.resolvedOptions().locale
 })
 
-const computedRtl = computed(() => {
-  const locale = computedLocale.value
+// The locale's own direction, when the runtime knows it (`Intl.Locale#textInfo`)
+const localeDirection = computed<'ltr' | 'rtl' | undefined>(() => {
   try {
-    const localeObj = new Intl.Locale(locale)
-    const {textInfo} = localeObj as Intl.Locale & {textInfo?: {direction: string}}
-    if (textInfo) {
-      return textInfo.direction === 'rtl'
+    const {textInfo} = new Intl.Locale(computedLocale.value) as Intl.Locale & {
+      textInfo?: {direction: 'ltr' | 'rtl'}
     }
+    return textInfo?.direction
   } catch {
-    // Fallback
+    return undefined
   }
-  return isRtl?.value ?? false
 })
+const computedRtl = computed(() =>
+  localeDirection.value ? localeDirection.value === 'rtl' : textDirection.value === 'rtl'
+)
 
 const computedClasses = computed(() => [
   'form-control',
