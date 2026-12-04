@@ -77,7 +77,7 @@ Each modifier and each key of the directive's value object becomes a `<BPopover>
 BootstrapVue opened a manual popover with `this.$root.$emit('bv::show::popover', id)`. Bind
 `v-model` instead:
 
-<<< DEMO ../../demo/PopoverDirectiveManualBSV.vue
+<<< FRAGMENT ../../demo/PopoverDirectiveManualBSV.vue{vue}
 
 <<< FRAGMENT ../../demo/PopoverDirectiveMigration.html#manual-bsvn{vue-html}
 
