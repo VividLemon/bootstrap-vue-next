@@ -133,6 +133,11 @@ export default {
     },
     BSubmenu: {
       props: {
+        delay: {
+          type: 'TriggerDelay',
+          default: undefined,
+          description: "Overrides the menu's `submenu-delay` for this submenu",
+        },
         disabled: {
           type: 'boolean',
           default: false,
@@ -153,6 +158,11 @@ export default {
           type: 'string',
           default: undefined,
           description: 'Content of the trigger. The `button-content` slot takes precedence',
+        },
+        triggers: {
+          type: "Triggers<'click' | 'hover'>",
+          default: undefined,
+          description: "Overrides the menu's `submenu-triggers` for this submenu",
         },
       } satisfies PropRecord<keyof BSubmenuProps>,
       emits: {},

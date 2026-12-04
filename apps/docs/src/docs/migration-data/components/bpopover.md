@@ -86,16 +86,16 @@ The default placement has changed from `right` to `top`.
 
 ### Triggers
 
-Triggers work differently in BootstrapVueNext. Instead of space-separated string values, use individual boolean props:
+`triggers` takes one trigger or an array of them instead of a space-separated string. The default is `['hover', 'focus']`:
 
 | BootstrapVue             | BootstrapVueNext                         |
 | ------------------------ | ---------------------------------------- |
-| `triggers="click"`       | `click` (prop, default is hover + focus) |
-| `triggers="hover"`       | `hover` (prop)                           |
-| `triggers="focus"`       | `focus` (prop)                           |
-| `triggers="hover focus"` | `hover focus` (both props)               |
-| `triggers="click blur"`  | `click` (blur is automatic with click)   |
-| `triggers="manual"`      | `manual` (prop)                          |
+| `triggers="click"`       | `triggers="click"`                       |
+| `triggers="hover"`       | `triggers="hover"`                       |
+| `triggers="focus"`       | `triggers="focus"`                       |
+| `triggers="hover focus"` | `:triggers="['hover', 'focus']"`         |
+| `triggers="click blur"`  | `triggers="click"` (blur is automatic)   |
+| `triggers="manual"`      | `:triggers="[]"`                         |
 
 ### Container → Teleport
 
@@ -140,7 +140,7 @@ The `.sync` modifier on the `show` prop has been replaced with `v-model`:
 
 ### Disabled State
 
-The `disabled` prop and programmatic disabling features have been deprecated. Use `manual=true` combined with `v-model` for full control:
+The `disabled` prop and programmatic disabling features have been deprecated. Use an empty `triggers` list (`:triggers="[]"`) combined with `v-model` for full control:
 
 <<< FRAGMENT ../../demo/PopoverDisabledBSV.vue#template{vue-html}
 

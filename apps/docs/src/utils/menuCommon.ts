@@ -85,15 +85,16 @@ export const menuProps = {
       "Floating UI positioning strategy. `'fixed'` escapes `overflow: hidden` ancestors without teleporting",
   },
   submenuDelay: {
-    type: 'number',
-    default: 100,
-    description: 'Milliseconds a submenu stays open after the pointer leaves it',
-  },
-  submenuTrigger: {
-    type: "'click' | 'hover' | 'both'",
-    default: 'both',
+    type: 'TriggerDelay',
+    default: '{show: 0, hide: 100}',
     description:
-      'What opens the submenus (`BSubmenu`): hovering their trigger, clicking it, or both',
+      'Milliseconds before a hovered submenu (`BSubmenu`) opens, and before it closes once the pointer leaves it. A number sets both. Each `BSubmenu` can override it with `delay`',
+  },
+  submenuTriggers: {
+    type: "Triggers<'click' | 'hover'>",
+    default: "['click', 'hover']",
+    description:
+      "What opens the submenus (`BSubmenu`): `'click'`, `'hover'`, or both as a list. An empty list (`[]`) opens them only from the keyboard or `show()`. Each `BSubmenu` can override it with `triggers`. Same shape as `BPopover`'s `triggers`",
   },
   teleportTo: {
     type: 'string | HTMLElement',

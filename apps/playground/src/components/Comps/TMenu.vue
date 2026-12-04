@@ -48,10 +48,10 @@
         <h4 class="m-2">Submenus</h4>
         <div class="d-flex flex-wrap gap-2 m-2">
           <BMenu
-            v-for="trigger in ['both', 'hover', 'click'] as const"
-            :key="trigger"
-            :text="trigger"
-            :submenu-trigger="trigger"
+            v-for="triggers in [['click', 'hover'], 'hover', 'click'] as const"
+            :key="String(triggers)"
+            :text="String(triggers)"
+            :submenu-triggers="triggers"
           >
             <BMenuItem href="#">Action</BMenuItem>
             <BSubmenu text="Submenu">

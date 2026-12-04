@@ -1,7 +1,7 @@
 <template>
   <!-- #region template -->
   <div class="d-flex gap-2">
-    <BPopover hover :delay="{ show: 500, hide: 100 }" title="Delayed Popover">
+    <BPopover triggers="hover" :delay="{ show: 500, hide: 100 }" title="Delayed Popover">
       <template #activator="{ props }">
         <BButton v-bind="props" :color="{ theme: 'primary' }">Hover with delay</BButton>
       </template>

@@ -6,12 +6,16 @@
         <BMenuItem>Action</BMenuItem>
       </BSubmenu>
     </BMenu>
-    <BMenu text="Click only" submenu-trigger="click">
+    <BMenu text="Click only" submenu-triggers="click">
       <BSubmenu text="Submenu">
         <BMenuItem>Action</BMenuItem>
       </BSubmenu>
     </BMenu>
-    <BMenu text="Hover, slow close" submenu-trigger="hover" :submenu-delay="500">
+    <BMenu
+      text="Hover, slow close"
+      submenu-triggers="hover"
+      :submenu-delay="{ show: 0, hide: 500 }"
+    >
       <BSubmenu text="Submenu">
         <BMenuItem>Action</BMenuItem>
       </BSubmenu>

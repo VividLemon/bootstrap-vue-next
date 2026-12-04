@@ -1,20 +1,16 @@
 <template>
   <div class="d-flex gap-2">
-    <BTooltip
-      :click="true"
-      :close-on-hide="true"
-      :delay="{show: 0, hide: 0}"
-    >
+    <BTooltip triggers="click" :close-on-hide="true" :delay="{ show: 0, hide: 0 }">
       <template #activator="{ props }">
         <BButton v-bind="props">Click me. Tooltip closes when clipped</BButton>
       </template>
       Scroll me out of view
     </BTooltip>
     <BTooltip
-      :click="true"
+      triggers="click"
       :close-on-hide="true"
-      :delay="{show: 0, hide: 0}"
-      :boundary-padding="{top: navHeight}"
+      :delay="{ show: 0, hide: 0 }"
+      :boundary-padding="{ top: navHeight }"
     >
       <template #title>Scroll me out of view</template>
       <template #activator="{ props }">
@@ -25,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, ref} from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 const navRef = ref<Element | null>(null)
 onMounted(() => {

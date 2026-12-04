@@ -57,8 +57,8 @@ Each modifier and each key of the directive's value object becomes a `<BTooltip>
 | `v-b-tooltip`                                  | `<BTooltip>`                                |
 | ---------------------------------------------- | ------------------------------------------- |
 | value string, `title` attribute or `title` key | `title` prop (or the default slot)          |
-| `.hover`, `.focus`, `.click`                   | `hover`, `focus`, `click`                   |
-| `.manual`                                      | `manual`, with `v-model` for the visibility |
+| `.hover`, `.focus`, `.click`                   | `triggers`: `'hover'`, `'focus'`, `'click'`, or a list |
+| `.manual`                                      | `:triggers=\"[]\"`, with `v-model` for the visibility |
 | `.top`, `.bottom`, `.left`, `.right`           | `placement` (any Floating UI placement)     |
 | `.html`                                        | the default slot                            |
 | `delay`                                        | `delay` (a number or `{show, hide}`)        |

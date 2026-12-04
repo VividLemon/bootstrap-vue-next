@@ -1,6 +1,10 @@
 <template>
   <div class="d-flex flex-column gap-3 align-items-start">
-    <BPopover v-model:show="showPopover" :manual="isDisabled" title="Controlled Popover">
+    <BPopover
+      v-model:show="showPopover"
+      :triggers="isDisabled ? [] : undefined"
+      title="Controlled Popover"
+    >
       <template #activator="{ props }">
         <BButton v-bind="props" :color="{ theme: 'primary' }"
           >{{ isDisabled ? 'Disabled' : 'Enabled' }} Popover</BButton
