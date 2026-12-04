@@ -14,7 +14,6 @@ import {
   type ComponentReference,
   defaultPropSectionSymbol,
   type EmitRecord,
-  type ExposedRecord,
   type PropRecord,
   type SlotRecord,
   StyleKind,
