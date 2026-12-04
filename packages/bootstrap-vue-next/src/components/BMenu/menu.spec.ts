@@ -114,12 +114,10 @@ describe('menu', () => {
       expect(wrapper.get('.menu').classes()).not.toContain('from-attrs')
     })
 
-    it('merges toggleAttrs into the toggle', () => {
-      const wrapper = mountMenu({toggleAttrs: {'class': 'custom-toggle', 'aria-label': 'Open'}})
-      const toggle = wrapper.get('#m')
-      expect(toggle.classes()).toContain('custom-toggle')
-      expect(toggle.classes()).toContain('btn-solid')
-      expect(toggle.attributes('aria-label')).toBe('Open')
+    it('keeps its own id over a fallthrough id', () => {
+      const wrapper = mount(BMenu, {props: {id: 'm'}, attrs: {id: 'other'}})
+      expect(wrapper.find('#m').exists()).toBe(true)
+      expect(wrapper.find('#other').exists()).toBe(false)
     })
 
     it('merges menuAttrs into the menu', () => {

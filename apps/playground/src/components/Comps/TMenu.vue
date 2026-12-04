@@ -118,7 +118,8 @@
             <BMenu
               variant="outline"
               :color="{ theme: 'primary' }"
-              :toggle-attrs="{ class: 'menu-toggle-split', 'aria-label': 'More link actions' }"
+              class="menu-toggle-split"
+              aria-label="More link actions"
             >
               <template #toggle>⌄</template>
               <BMenuItem href="#">Action</BMenuItem>

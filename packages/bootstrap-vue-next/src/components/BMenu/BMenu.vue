@@ -1,7 +1,8 @@
 <template>
   <slot name="activator" v-bind="activatorSlotData">
     <BButton
-      v-bind="toggleAttrs"
+      v-bind="$attrs"
+      :id="computedId"
       :ref="toggleProps.ref"
       :variant="props.variant"
       :color="computedColor"
@@ -47,15 +48,14 @@ import {
 import {
   type ComponentPublicInstance,
   computed,
+  type ComputedRef,
   type EmitFn,
-  mergeProps,
   onBeforeUnmount,
   onMounted,
   provide,
   readonly,
   shallowRef,
   toValue,
-  useAttrs,
   useTemplateRef,
   watch,
 } from 'vue'
@@ -69,6 +69,7 @@ import {useShowHide} from '../../composables/useShowHide'
 import {useMenuKeyboard} from '../../composables/useMenuKeyboard'
 import {menuInjectionKey} from '../../utils/keys'
 import {getSafeDocument} from '../../utils/dom'
+import {noop} from '../../utils/functions'
 import {getElement} from '../../utils/getElement'
 import {getMenuFallbackPlacements, isBoundary, isRootBoundary} from '../../utils/floatingUi'
 import {breakpointWidths, responsiveKeys} from '../../utils/responsive'
@@ -81,6 +82,7 @@ import type {
   ShowHideSlotsData,
 } from '../../types'
 
+// Fallthrough attrs go to the toggle (the template root is a fragment)
 defineOptions({
   inheritAttrs: false,
 })
@@ -110,7 +112,6 @@ const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
   strategy: 'absolute',
   teleportTo: undefined,
   text: undefined,
-  toggleAttrs: undefined,
   translucent: false,
   unmountLazy: false,
   variant: 'solid',
@@ -119,7 +120,6 @@ const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
 const props = useDefaults(_props, 'BMenu')
 const emit = defineEmits<BMenuEmits>()
 defineSlots<BMenuSlots>()
-const attrs = useAttrs()
 
 const modelValue = defineModel<Exclude<BMenuProps['modelValue'], undefined>>({default: false})
 
@@ -178,8 +178,8 @@ const referenceElement = computed<HTMLElement | null>(() => {
 
 const boundary = computed(() => (isBoundary(props.boundary) ? props.boundary : undefined))
 const rootBoundary = computed(() => (isRootBoundary(props.boundary) ? props.boundary : undefined))
-const floatingMiddleware = computed<Middleware[]>(() => {
-  if (props.floatingMiddleware !== undefined) return [...props.floatingMiddleware]
+const floatingMiddleware = computed<readonly Middleware[]>(() => {
+  if (props.floatingMiddleware !== undefined) return props.floatingMiddleware
   const overflow = {
     boundary: boundary.value,
     rootBoundary: rootBoundary.value,
@@ -187,9 +187,7 @@ const floatingMiddleware = computed<Middleware[]>(() => {
   }
   const middleware: Middleware[] = [
     offsetMiddleware(
-      typeof props.offset === 'object'
-        ? {...props.offset}
-        : Number.parseFloat(String(props.offset)) || 0
+      typeof props.offset === 'string' ? Number.parseFloat(props.offset) || 0 : props.offset
     ),
   ]
   if (!props.noFlip) {
@@ -218,7 +216,8 @@ const {
   menuElement,
   {
     placement: computedPlacement,
-    middleware: floatingMiddleware,
+    // Floating UI types `middleware` as mutable but only reads it
+    middleware: floatingMiddleware as ComputedRef<Middleware[]>,
     strategy: () => props.strategy,
     transform: false,
     open: positioning,
@@ -273,11 +272,6 @@ const toggleProps = computed<BMenuToggleProps>(() => ({
   'onKeydown': onKeydown,
 }))
 
-// Fallthrough attrs go to the toggle (fragment root), together with `toggleAttrs`
-const toggleAttrs = computed(() =>
-  mergeProps(attrs, props.toggleAttrs ?? {}, {id: computedId.value})
-)
-
 const sharedSlots = computed<ShowHideSlotsData>(() => ({
   id: computedId.value,
   show: () => show(),
@@ -294,7 +288,6 @@ const activatorSlotData = computed<BMenuActivatorSlotsData>(() => ({
 
 // Touch devices: iOS only delegates clicks to the document (for auto-close) on elements with a
 // mouse listener, so v6 adds no-op `mouseover` listeners to the body's children while open
-const noop = () => {}
 let touchTargets: Element[] = []
 const addTouchWorkaround = () => {
   const doc = getSafeDocument()

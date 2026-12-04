@@ -51,19 +51,17 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import {
-  defaultAiProviders,
-  useCopyOrDownloadAsMarkdownButtons,
-} from 'vitepress-plugin-llms/vitepress-components'
+import { useCopyOrDownloadAsMarkdownButtons } from 'vitepress-plugin-llms/vitepress-components'
 
-const supportedAiProviderNames = new Set(['ChatGPT', 'Claude'])
-
-const aiProviders = defaultAiProviders.filter(({ name }) => supportedAiProviderNames.has(name))
-
-const { copied, copyAsMarkdown, downloadMarkdown, markdownPageURL, openInAI, viewAsMarkdown } =
-  useCopyOrDownloadAsMarkdownButtons({
-    aiProviders,
-  })
+const {
+  aiProviders,
+  copied,
+  copyAsMarkdown,
+  downloadMarkdown,
+  markdownPageURL,
+  openInAI,
+  viewAsMarkdown,
+} = useCopyOrDownloadAsMarkdownButtons()
 
 const isMounted = ref(false)
 

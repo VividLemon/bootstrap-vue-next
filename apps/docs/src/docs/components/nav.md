@@ -90,8 +90,7 @@ methods. The `li` gets `.show` while the menu is open.
 
 <<< DEMO ./demo/NavDropdown.vue#template{vue-html}
 
-Add your own attributes or classes to the toggle with `toggle-attrs` (or as plain attributes),
-which renders HTML similar to:
+Attributes and classes on `BNavItemDropdown` go to the toggle, which renders HTML similar to:
 
 <<< FRAGMENT ./demo/NavDropdown.html#template
 

@@ -1,9 +1,9 @@
+import type {OffsetOptions} from '@floating-ui/vue'
+
 /**
- * `offset` of `BMenu`: the distance from the reference in px (a number or numeric string), or
- * Floating UI's axes object
+ * `offset` of `BMenu`: Floating UI's `offset` options, or the distance in px as a numeric string
  */
-export type MenuOffset =
-  number | string | Readonly<{mainAxis?: number; crossAxis?: number; alignmentAxis?: number | null}>
+export type MenuOffset = OffsetOptions | string
 
 /**
  * Which clicks close an open menu (Bootstrap v6 `autoClose`). Escape always closes it

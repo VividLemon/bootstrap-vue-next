@@ -13,7 +13,7 @@
           <BNavItemDropdown
             id="my-nav-menu"
             text="Menu"
-            :toggle-attrs="{class: 'nav-link-custom'}"
+            class="nav-link-custom"
             placement="bottom-end"
             @shown="consoleLog('shown')"
           >

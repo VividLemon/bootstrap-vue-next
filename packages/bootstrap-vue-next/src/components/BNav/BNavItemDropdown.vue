@@ -17,7 +17,7 @@
         <button
           type="button"
           class="nav-link"
-          v-bind="mergeProps(attrs, props.toggleAttrs ?? {}, toggleProps)"
+          v-bind="mergeProps($attrs, toggleProps)"
           :disabled="props.disabled"
         >
           <slot name="toggle">{{ props.text }}</slot>
@@ -31,13 +31,14 @@
 </template>
 
 <script setup lang="ts">
-import {mergeProps, useAttrs, useTemplateRef} from 'vue'
+import {mergeProps, useTemplateRef} from 'vue'
 import BMenu from '../BMenu/BMenu.vue'
 import {useDefaults} from '../../composables/useDefaults'
 import type {BMenuEmits, BMenuProps, BNavItemDropdownSlots} from '../../types'
 
 // Interim: renders the v6 nav menu markup (`li.nav-item` > `button.nav-link` + `.menu`) on top of
 // BMenu until `BNavItemMenu` replaces this component (G2 step 3)
+// Fallthrough attrs go to the toggle, not the `li`
 defineOptions({
   inheritAttrs: false,
 })
@@ -67,7 +68,6 @@ const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
   strategy: 'absolute',
   teleportTo: undefined,
   text: undefined,
-  toggleAttrs: undefined,
   translucent: false,
   unmountLazy: false,
   variant: 'solid',
@@ -76,7 +76,6 @@ const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
 const props = useDefaults(_props, 'BNavItemDropdown')
 const emit = defineEmits<BMenuEmits>()
 defineSlots<BNavItemDropdownSlots>()
-const attrs = useAttrs()
 
 const modelValue = defineModel<Exclude<BMenuProps['modelValue'], undefined>>({default: false})
 

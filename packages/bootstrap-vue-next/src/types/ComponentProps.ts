@@ -1483,7 +1483,6 @@ export interface BMenuProps extends ShowHideProps {
   strategy?: Strategy
   teleportTo?: string | HTMLElement
   text?: string
-  toggleAttrs?: Readonly<AttrsValue>
   translucent?: boolean
   variant?: ButtonVariant | null
 }

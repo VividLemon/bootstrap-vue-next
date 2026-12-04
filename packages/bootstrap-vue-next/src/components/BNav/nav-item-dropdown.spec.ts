@@ -29,15 +29,13 @@ describe('nav-item-dropdown', () => {
     expect(toggle.element.nextElementSibling?.classList.contains('menu')).toBe(true)
   })
 
-  it('puts fallthrough attrs and toggleAttrs on the toggle', () => {
-    const wrapper = mount(BNavItemDropdown, {
-      props: {toggleAttrs: {class: 'from-toggle-attrs'}},
-      attrs: {class: 'from-attrs'},
-    })
+  it('puts fallthrough attrs on the toggle', () => {
+    const wrapper = mount(BNavItemDropdown, {attrs: {'class': 'from-attrs', 'aria-label': 'Open'}})
     const toggle = wrapper.get('button')
     expect(toggle.classes()).toContain('nav-link')
-    expect(toggle.classes()).toContain('from-toggle-attrs')
     expect(toggle.classes()).toContain('from-attrs')
+    expect(toggle.attributes('aria-label')).toBe('Open')
+    expect(wrapper.get('li').classes()).not.toContain('from-attrs')
   })
 
   it('renders the toggle slot', () => {

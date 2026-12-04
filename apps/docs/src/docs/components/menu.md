@@ -7,7 +7,7 @@ description: 'Menus are toggleable overlays for lists of links, actions and free
 
 <<< DEMO ./demo/MenuOverview.vue#template{vue-html}
 
-The component has no wrapper element: it renders the toggle and the `.menu` as siblings, exactly like Bootstrap's markup. Attributes that are not props (`class`, `style`, `aria-*`, listeners) go to the toggle, and `toggle-attrs` / `menu-attrs` target each part. There is no caret on the toggle; add an icon in the `toggle` slot if you want one.
+The component has no wrapper element: it renders the toggle and the `.menu` as siblings, exactly like Bootstrap's markup. Attributes that are not props (`class`, `style`, `aria-*`, listeners) go to the toggle, and `menu-attrs` targets the menu. There is no caret on the toggle; add an icon in the `toggle` slot if you want one.
 
 ## Toggle content
 
@@ -134,7 +134,7 @@ Moving focus out of the menu with <kbd>Tab</kbd> also closes it (except with `fa
 
 ## Styling the toggle
 
-The toggle is a [`BButton`](/docs/components/button): `variant` (default `solid`), `color` (default `{ theme: 'secondary' }`) and `size` style it, and `toggle-attrs` adds attributes.
+The toggle is a [`BButton`](/docs/components/button): `variant` (default `solid`), `color` (default `{ theme: 'secondary' }`) and `size` style it, and attributes that are not props go to it.
 
 <<< DEMO ./demo/MenuColorVariants.vue#template{vue-html}
 
@@ -176,13 +176,13 @@ For registering other elements as triggers (with [`useComponentToggle`](/docs/co
 
 ### Keyboard navigation
 
-| Key                                  | Action                                                                                                      |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| <kbd>Down</kbd> / <kbd>Up</kbd>      | On the toggle: open the menu and focus the first / last item. In the menu: next / previous item (no wrap)   |
-| <kbd>Home</kbd> / <kbd>End</kbd>     | First / last item                                                                                           |
-| <kbd>Esc</kbd>                       | Close the menu and focus the toggle                                                                         |
-| <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> | Move through the menu's controls in order; leaving the menu closes it                                      |
-| <kbd>Enter</kbd> / <kbd>Space</kbd>  | Activate the focused item                                                                                   |
+| Key                                   | Action                                                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| <kbd>Down</kbd> / <kbd>Up</kbd>       | On the toggle: open the menu and focus the first / last item. In the menu: next / previous item (no wrap) |
+| <kbd>Home</kbd> / <kbd>End</kbd>      | First / last item                                                                                         |
+| <kbd>Esc</kbd>                        | Close the menu and focus the toggle                                                                       |
+| <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> | Move through the menu's controls in order; leaving the menu closes it                                     |
+| <kbd>Enter</kbd> / <kbd>Space</kbd>   | Activate the focused item                                                                                 |
 
 Arrow keys keep their native behavior in inputs and text areas. Disabled and hidden items are skipped.
 

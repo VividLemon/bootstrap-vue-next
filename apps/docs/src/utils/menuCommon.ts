@@ -51,10 +51,10 @@ export const menuProps = {
     description: 'Turns off shifting the menu to stay inside the boundary',
   },
   offset: {
-    type: 'number | string | { mainAxis?: number; crossAxis?: number; alignmentAxis?: number | null }',
+    type: 'OffsetOptions | string',
     default: 2,
     description:
-      "Distance of the menu from its reference in px, or Floating UI's offset axes object",
+      "Floating UI's `offset` options (px, an axes object or a function), or the distance in px as a numeric string",
   },
   placement: {
     type: 'Placement',
@@ -94,11 +94,6 @@ export const menuProps = {
     type: 'string',
     default: undefined,
     description: 'Content of the toggle',
-  },
-  toggleAttrs: {
-    type: 'Readonly<AttrsValue>',
-    default: undefined,
-    description: 'Attributes for the toggle. Fallthrough attributes go there too',
   },
   translucent: {
     type: 'boolean',
