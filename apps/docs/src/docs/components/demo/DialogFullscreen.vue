@@ -4,25 +4,17 @@
     <BButton v-bind="dialogFullscreenMdToggle">Fullscreen below md</BButton>
   </div>
 
-  <BDialog
-    id="dialog-fullscreen"
-    fullscreen
-    title="Fullscreen dialog"
-  >
+  <BDialog id="dialog-fullscreen" fullscreen title="Fullscreen dialog">
     This dialog always covers the viewport.
   </BDialog>
-  <BDialog
-    id="dialog-fullscreen-md"
-    fullscreen="md"
-    title="Fullscreen below md"
-  >
+  <BDialog id="dialog-fullscreen-md" fullscreen="md" title="Fullscreen below md">
     This dialog covers the viewport on screens narrower than the <code>md</code> breakpoint.
   </BDialog>
 </template>
 
 <script setup lang="ts">
-import {useComponentToggle} from 'bootstrap-vue-next/composables/useComponentToggle'
+import { useComponentToggle } from 'bootstrap-vue-next/composables/useComponentToggle'
 
-const {props: dialogFullscreenToggle} = useComponentToggle('dialog-fullscreen')
-const {props: dialogFullscreenMdToggle} = useComponentToggle('dialog-fullscreen-md')
+const { props: dialogFullscreenToggle } = useComponentToggle('dialog-fullscreen')
+const { props: dialogFullscreenMdToggle } = useComponentToggle('dialog-fullscreen-md')
 </script>

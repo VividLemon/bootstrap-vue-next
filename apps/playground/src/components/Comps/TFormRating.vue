@@ -38,7 +38,12 @@
     <p>valColor: {{ valColor }}</p>
 
     <h2>9. custom color + value/max</h2>
-    <BFormRating v-model="valColorMax" style="color: #ff66cc" :show-value="true" :show-value-max="true" />
+    <BFormRating
+      v-model="valColorMax"
+      style="color: #ff66cc"
+      :show-value="true"
+      :show-value-max="true"
+    />
     <p>valColorMax: {{ valColorMax }}</p>
 
     <h2>10. sizes (sm / default / lg)</h2>
@@ -65,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const valDefault = ref(2)
 const valShow = ref(3)

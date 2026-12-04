@@ -1,10 +1,6 @@
 <template>
   <div>
-    <BFormFile
-      v-model="file1"
-      browse-text="Choose File"
-      placeholder="No files selected"
-    />
+    <BFormFile v-model="file1" browse-text="Choose File" placeholder="No files selected" />
     <div class="mt-3">
       Selected: <strong>{{ file1?.name || 'None' }}</strong>
     </div>
@@ -24,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const file1 = ref<File | null>(null)
 const file2 = ref<File | null>(null)

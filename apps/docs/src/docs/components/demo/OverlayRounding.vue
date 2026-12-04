@@ -4,11 +4,7 @@
   <BRow class="text-center mt-3">
     <BCol :cols="{ md: 6 }">
       <p>With rounding</p>
-      <BOverlay
-        :show="showRoundedEx"
-        class="d-inline-block"
-        rounded="circle"
-      >
+      <BOverlay :show="showRoundedEx" class="d-inline-block" rounded="circle">
         <BImg
           thumbnail
           rounded="circle"
@@ -21,10 +17,7 @@
 
     <BCol :cols="{ md: 6 }">
       <p>Without rounding</p>
-      <BOverlay
-        :show="showRoundedEx"
-        class="d-inline-block"
-      >
+      <BOverlay :show="showRoundedEx" class="d-inline-block">
         <BImg
           thumbnail
           rounded="circle"
@@ -38,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const showRoundedEx = ref(false)
 </script>

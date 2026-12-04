@@ -15,8 +15,8 @@
 </template>
 
 <script setup lang="ts">
-import {useComponentToggle} from 'bootstrap-vue-next/composables/useComponentToggle'
+import { useComponentToggle } from 'bootstrap-vue-next/composables/useComponentToggle'
 
-const {props: arrayToggle} = useComponentToggle(['collapse-a', 'collapse-b'])
-const {props: stringToggle} = useComponentToggle('collapse-a collapse-b')
+const { props: arrayToggle } = useComponentToggle(['collapse-a', 'collapse-b'])
+const { props: stringToggle } = useComponentToggle('collapse-a collapse-b')
 </script>

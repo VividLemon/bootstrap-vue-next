@@ -69,14 +69,14 @@ Image placement is accomplished by the single `img-placement` prop, which takes 
 
 ## Bootstrap 5 → 6 (v1 → v100)
 
-| Before (Bootstrap 5) | After (Bootstrap 6) |
-| --- | --- |
-| `BCard` with `img-placement="start"` rendered `.flex-row` | Renders `.card-row`; the image gets `.card-img-start` |
-| `BCard` with `img-placement="end"` rendered `.flex-row-reverse` | Renders `.card-row`; the image gets `.card-img-end` |
-| `BCardSubtitle` rendered `.card-subtitle.mb-2` | Renders `.card-subtitle` only; Bootstrap 6 handles the spacing |
-| `BCardGroup deck` / `columns` (`.card-deck`, `.card-columns`) | Removed. Use `BCardGroup` inside a `.contains-inline` parent, or `BRow`/`BCol` for grids |
-| `.card-link` | Removed from Bootstrap 6. Use a plain link with flex/gap utilities |
-| `BPlaceholderCard` forwarded `img-placement` to `BCardImg` as a stray attribute | Now passes `placement`, so the image class matches the card |
+| Before (Bootstrap 5)                                                            | After (Bootstrap 6)                                                                      |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `BCard` with `img-placement="start"` rendered `.flex-row`                       | Renders `.card-row`; the image gets `.card-img-start`                                    |
+| `BCard` with `img-placement="end"` rendered `.flex-row-reverse`                 | Renders `.card-row`; the image gets `.card-img-end`                                      |
+| `BCardSubtitle` rendered `.card-subtitle.mb-2`                                  | Renders `.card-subtitle` only; Bootstrap 6 handles the spacing                           |
+| `BCardGroup deck` / `columns` (`.card-deck`, `.card-columns`)                   | Removed. Use `BCardGroup` inside a `.contains-inline` parent, or `BRow`/`BCol` for grids |
+| `.card-link`                                                                    | Removed from Bootstrap 6. Use a plain link with flex/gap utilities                       |
+| `BPlaceholderCard` forwarded `img-placement` to `BCardImg` as a stray attribute | Now passes `placement`, so the image class matches the card                              |
 
 The `.card-deck` and `.card-columns` styles previously shipped by BootstrapVueNext have been removed.
 `BCardFooter` now correctly uses `BCardFooterProps` (an alias of the header props, so there is no type change).

@@ -14,7 +14,7 @@
         <BFormRadio value="first">Toggle this custom radio from slot first</BFormRadio>
       </template>
 
-      <BFormRadio :value="{fourth: 4}">This is the 4th radio</BFormRadio>
+      <BFormRadio :value="{ fourth: 4 }">This is the 4th radio</BFormRadio>
       <BFormRadio value="fifth">This is the 5th radio</BFormRadio>
     </BFormRadioGroup>
   </div>
@@ -25,11 +25,11 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const options = [
-  {text: 'Or toggle this other custom radio', value: 'second'},
-  {text: 'Third radio', value: 'third'},
+  { text: 'Or toggle this other custom radio', value: 'second' },
+  { text: 'Third radio', value: 'third' },
 ]
 
 const selected = ref('first')

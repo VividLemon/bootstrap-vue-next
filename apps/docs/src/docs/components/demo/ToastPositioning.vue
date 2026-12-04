@@ -1,19 +1,10 @@
 <template>
-  <template
-    v-for="(pos, index) in values"
-    :key="index"
-  >
-    <BButton
-      class="m-2"
-      @click="values[index] = !values[index]"
-    >
+  <template v-for="(pos, index) in values" :key="index">
+    <BButton class="m-2" @click="values[index] = !values[index]">
       {{ locations[index] }}
     </BButton>
     <Teleport to="body">
-      <div
-        :class="locations[index]"
-        class="toast-container position-fixed p-3"
-      >
+      <div :class="locations[index]" class="toast-container position-fixed p-3">
         <BToast v-model="values[index]">
           <template #title> Title </template>
           {{ locations[index] }}
@@ -24,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const locations = [
   'top-0 start-0',
@@ -38,5 +29,5 @@ const locations = [
   'bottom-0 end-0',
 ]
 
-const values = ref(Array.from({length: locations.length}, () => false))
+const values = ref(Array.from({ length: locations.length }, () => false))
 </script>

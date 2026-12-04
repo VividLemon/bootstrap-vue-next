@@ -16,7 +16,7 @@ components:
   - BTableSimple
 match:
   - html
-  - "*-html"
+  - '*-html'
   - v-html
   - slot replacement
   - HTML Injection
@@ -61,28 +61,28 @@ took priority over the `[*-]html` props and we've filled in the gaps where there
 We believe the developer experience in these cases is as good or better than when using props.
 Most importantly any use your code makes of `v-html` will be explicit. That means Vue ESLint rules can warn on the exact XSS-sensitive sites, and teams can audit all HTML injection points in one standardized way instead of relying on scattered `html` props. See the [Vue Documentation](https://vuejs.org/guide/best-practices/security.html#html-injection) for their take on the `HTML Injection` attack that use of `v-html` exposes.
 
-| Component                      | Prop                  | Replacement Slot |
-| ------------------------------ | --------------------- | ---------------- |
-| `BBreadcrumbItem`              | `html`                | `default`        |
-| `BCard`                        | `footer-html`         | `footer`         |
-| `BCard`                        | `header-html`         | `header`         |
-| `BCardFooter`                  | `html`                | `default`        |
-| `BCardHeader`                  | `html`                | `default`        |
-| `BCarouselSlide`               | `caption-html`        | `caption`        |
-| `BCarouselSlide`               | `text-html`           | `default`        |
-| `BDropdown`                    | `html`                | `default`        |
-| `BInputGroup`                  | `append-html`         | `append`         |
-| `BInputGroup`                  | `prepend-html`        | `prepend`        |
-| `BModal`                       | `cancel-title-html`   | `cancel`         |
-| `BModal`                       | `ok-title`            | `ok`             |
-| `BModal`                       | `title-html`          | `title`          |
-| `BNavItemDropdown`             | `html`                | `default`        |
+| Component                           | Prop                  | Replacement Slot |
+| ----------------------------------- | --------------------- | ---------------- |
+| `BBreadcrumbItem`                   | `html`                | `default`        |
+| `BCard`                             | `footer-html`         | `footer`         |
+| `BCard`                             | `header-html`         | `header`         |
+| `BCardFooter`                       | `html`                | `default`        |
+| `BCardHeader`                       | `html`                | `default`        |
+| `BCarouselSlide`                    | `caption-html`        | `caption`        |
+| `BCarouselSlide`                    | `text-html`           | `default`        |
+| `BDropdown`                         | `html`                | `default`        |
+| `BInputGroup`                       | `append-html`         | `append`         |
+| `BInputGroup`                       | `prepend-html`        | `prepend`        |
+| `BModal`                            | `cancel-title-html`   | `cancel`         |
+| `BModal`                            | `ok-title`            | `ok`             |
+| `BModal`                            | `title-html`          | `title`          |
+| `BNavItemDropdown`                  | `html`                | `default`        |
 | `BPopover` [\*](#popover-html-note) | `html`                | `default`        |
-| `BProgressBar`                 | `label-html`          | `default`        |
-| `BTable`                       | `empty-filtered-html` | `empty-filtered` |
-| `BTable`                       | `empty-html`          | `empty`          |
-| `BTable`                       | `caption-html`        | `table-caption`  |
-| `BTableSimple`                 | `caption-html`        | `table-caption`  |
+| `BProgressBar`                      | `label-html`          | `default`        |
+| `BTable`                            | `empty-filtered-html` | `empty-filtered` |
+| `BTable`                            | `empty-html`          | `empty`          |
+| `BTable`                            | `caption-html`        | `table-caption`  |
+| `BTableSimple`                      | `caption-html`        | `table-caption`  |
 
 <a id="popover-html-note"></a>
 Note: BootstrapVue `b-popover` didn't have an `html` attribute, but alpha versions of BootstrapVueNext did.

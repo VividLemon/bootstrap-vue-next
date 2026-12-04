@@ -1,10 +1,6 @@
 <template>
   <div class="d-flex gap-2">
-    <BPopover
-      :click="true"
-      :close-on-hide="true"
-      :delay="{show: 0, hide: 0}"
-    >
+    <BPopover :click="true" :close-on-hide="true" :delay="{ show: 0, hide: 0 }">
       <template #activator="{ props }">
         <BButton v-bind="props">Click me. Popover closes when clipped</BButton>
       </template>
@@ -13,8 +9,8 @@
     <BPopover
       :click="true"
       :close-on-hide="true"
-      :delay="{show: 0, hide: 0}"
-      :boundary-padding="{top: navHeight}"
+      :delay="{ show: 0, hide: 0 }"
+      :boundary-padding="{ top: navHeight }"
     >
       <template #title>Scroll me out of view</template>
       <template #activator="{ props }">
@@ -25,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, ref} from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 const navRef = ref<Element>()
 onMounted(() => {

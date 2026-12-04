@@ -1,12 +1,12 @@
-import {h} from 'vue'
-import {createRouter, createWebHistory} from 'vue-router'
+import { h } from 'vue'
+import { createRouter, createWebHistory } from 'vue-router'
 import HomePage from '../Views/HomePage.vue'
-import {BLink} from 'bootstrap-vue-next/components/BLink'
+import { BLink } from 'bootstrap-vue-next/components/BLink'
 
 export default createRouter({
   history: createWebHistory(),
   routes: [
-    {path: '/', name: 'index', component: HomePage},
+    { path: '/', name: 'index', component: HomePage },
     {
       path: '/about/:id?',
       name: 'about',
@@ -15,7 +15,7 @@ export default createRouter({
         render() {
           return [
             h('h1', {}, 'About page'),
-            h(BLink, {to: {name: 'index'}, theme: 'danger'}, 'Go to home'),
+            h(BLink, { to: { name: 'index' }, theme: 'danger' }, 'Go to home'),
           ]
         },
       },

@@ -4,14 +4,14 @@ import type {
   BFormGroupProps,
   BFormGroupSlots,
 } from 'bootstrap-vue-next'
-import {type ComponentReference, type PropRecord, type SlotRecord, StyleKind} from '../../types'
-import {pick} from '../../utils/objectUtils'
-import {buildCommonProps} from '../../utils/commonProps'
+import { type ComponentReference, type PropRecord, type SlotRecord, StyleKind } from '../../types'
+import { pick } from '../../utils/objectUtils'
+import { buildCommonProps } from '../../utils/commonProps'
 
 export default {
   load: (): ComponentReference => ({
     BFormField: {
-      styleSpec: {kind: StyleKind.OverrideClass, value: '.form-field'},
+      styleSpec: { kind: StyleKind.OverrideClass, value: '.form-field' },
       props: {
         ...pick(
           buildCommonProps({
@@ -23,7 +23,7 @@ export default {
               description: 'Renders the feedback as a static tooltip',
             },
           }),
-          ['state', 'tooltip']
+          ['state', 'tooltip'],
         ),
         description: {
           type: 'string',
@@ -68,7 +68,7 @@ export default {
         },
       } satisfies PropRecord<keyof BFormFieldProps>,
       slots: {
-        'default': {
+        default: {
           description: 'The control. Bind `props` on it: `<BFormInput v-bind="props" />`',
           scope: {
             props: {
@@ -83,13 +83,13 @@ export default {
             },
           },
         },
-        'description': {
+        description: {
           description: 'Help text. Overrides the `description` prop',
         },
         'invalid-feedback': {
           description: 'Invalid feedback. Overrides the `invalid-feedback` prop',
         },
-        'label': {
+        label: {
           description: 'Label content. Overrides the `label` prop',
         },
         'valid-feedback': {
@@ -98,7 +98,7 @@ export default {
       } satisfies SlotRecord<keyof BFormFieldSlots>,
     },
     BFormGroup: {
-      styleSpec: {kind: StyleKind.OverrideClass, value: '.form-group'},
+      styleSpec: { kind: StyleKind.OverrideClass, value: '.form-group' },
       props: {
         description: {
           type: 'string',

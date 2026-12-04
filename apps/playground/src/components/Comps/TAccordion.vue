@@ -6,10 +6,10 @@
           <BFormSelect
             v-model="openId"
             :options="[
-              {text: 'none', value: undefined},
-              {text: 'id1', value: 'id1'},
-              {text: 'id2', value: 'id2'},
-              {text: 'id3', value: 'id3'},
+              { text: 'none', value: undefined },
+              { text: 'id1', value: 'id1' },
+              { text: 'id2', value: 'id2' },
+              { text: 'id3', value: 'id3' },
             ]"
           />
         </p>
@@ -32,7 +32,7 @@
         </BAccordion>
       </BCol>
       <BCol>
-        <BAccordion v-model="freeIds" :free="isFree" size="sm" gap :color="{theme: 'primary'}">
+        <BAccordion v-model="freeIds" :free="isFree" size="sm" gap :color="{ theme: 'primary' }">
           <BAccordionItem id="free1" title="Free accordion Item #1">
             Don't close other items when this one is opened.
           </BAccordionItem>
@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const openId = ref<string | undefined>('id1')
 const freeIds = ref<string | readonly string[] | undefined>(['free1'])

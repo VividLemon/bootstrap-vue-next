@@ -3,11 +3,11 @@
     <BRow>
       <BCol>
         <BCollapse id="collapse-1" class="mt-2">
-          <template #header="{visible, toggle, id}">
+          <template #header="{ visible, toggle, id }">
             <h4>Custom Header</h4>
             <p>Visible: {{ visible }}</p>
             <BButton
-              :color="{theme: 'primary'}"
+              :color="{ theme: 'primary' }"
               :aria-expanded="visible"
               :aria-controls="id"
               @click="toggle"
@@ -26,9 +26,9 @@
         </BCollapse>
 
         <BCollapse id="collapse-2" visible class="mt-2">
-          <template #header="{visible, toggle}">
+          <template #header="{ visible, toggle }">
             <h4>Start open</h4>
-            <BButton :color="{theme: visible ? 'secondary' : 'primary'}" @click="toggle"
+            <BButton :color="{ theme: visible ? 'secondary' : 'primary' }" @click="toggle"
               >Toggle</BButton
             >
           </template>
@@ -37,9 +37,9 @@
           </BCard>
         </BCollapse>
         <BCollapse id="collapse-2" toggle class="mt-2">
-          <template #header="{toggle}">
+          <template #header="{ toggle }">
             <h4>Toggled open on load</h4>
-            <BButton :color="{theme: 'primary'}" @click="toggle">Toggle</BButton>
+            <BButton :color="{ theme: 'primary' }" @click="toggle">Toggle</BButton>
           </template>
           <BCard>
             <p class="card-text">Openned with animation using toggle prop</p>
@@ -47,8 +47,8 @@
         </BCollapse>
         <div style="min-height: 120px">
           <BCollapse id="collapse-2" horizontal class="mt-2">
-            <template #header="{toggle}">
-              <BButton :color="{theme: 'primary'}" @click="toggle">Toggle horizontal</BButton>
+            <template #header="{ toggle }">
+              <BButton :color="{ theme: 'primary' }" @click="toggle">Toggle horizontal</BButton>
             </template>
             <BCard style="width: 300px">
               <p class="card-text">Collapse contents Here</p>
@@ -104,8 +104,8 @@
 <script setup lang="ts">
 // You can use this file as a development spot to test your changes
 // Please do not commit this file
-import {ref, useTemplateRef} from 'vue'
-import {useComponentToggle} from 'bootstrap-vue-next/composables/useComponentToggle'
+import { ref, useTemplateRef } from 'vue'
+import { useComponentToggle } from 'bootstrap-vue-next/composables/useComponentToggle'
 const collapseState = ref(true)
 const accordionOpen = ref<readonly string[] | undefined>(['iddddd'])
 const collapseRef = useTemplateRef('collapseRef')

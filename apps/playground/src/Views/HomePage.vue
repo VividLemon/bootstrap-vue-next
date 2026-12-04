@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, ref} from 'vue'
+import { computed, ref } from 'vue'
 import TAccordion from '../components/Comps/TAccordion.vue'
 import TAlert from '../components/Comps/TAlert.vue'
 import TAvatar from '../components/Comps/TAvatar.vue'
@@ -94,52 +94,52 @@ import TTabs from '../components/Comps/TTabs.vue'
 import TToast from '../components/Comps/TToast.vue'
 import TStepper from '../components/Comps/TStepper.vue'
 import TTooltip from '../components/Comps/TTooltip.vue'
-import {useLocalStorage} from '@vueuse/core'
+import { useLocalStorage } from '@vueuse/core'
 
-const comps: {name: string; is: unknown; disabled?: true}[] = [
-  {name: 'Accordion', is: TAccordion},
-  {name: 'Alert', is: TAlert},
-  {name: 'Avatar', is: TAvatar},
-  {name: 'TBadge', is: TBadge},
-  {name: 'BLink', is: TBLink},
-  {name: 'Breadcrumb', is: TBreadcrumb},
-  {name: 'Button', is: TButton},
-  {name: 'Card', is: TCard},
-  {name: 'Carousel', is: TCarousel},
-  {name: 'Collapse', is: TCollapse},
-  {name: 'Form', is: TForm},
-  {name: 'FormCheckbox', is: TFormCheckbox},
-  {name: 'FormCheckboxGroup', is: TFormCheckboxGroup},
-  {name: 'FormFile', is: TFormFile},
-  {name: 'FormFloatingLabel', is: TFormFloatingLabel},
-  {name: 'FormGroup', is: TFormField},
-  {name: 'FormInput', is: TFormInput},
-  {name: 'FocusTest', is: TFocusTest},
-  {name: 'FormRadio', is: TFormRadio},
-  {name: 'FormRadioGroup', is: TFormRadioGroup},
-  {name: 'FormRating', is: TFormRating},
-  {name: 'FormSelect', is: TFormSelect},
-  {name: 'FormChips', is: TFormChips},
-  {name: 'FormTextarea', is: TFormTextarea},
-  {name: 'Img', is: TImg},
-  {name: 'InputGroup', is: TInputGroup},
-  {name: 'ListGroup', is: TListGroup},
-  {name: 'Layout', is: TLayout},
-  {name: 'Menu', is: TMenu},
-  {name: 'Modal', is: TModal},
-  {name: 'Nav', is: TNav},
-  {name: 'Navbar', is: TNavbar},
-  {name: 'Offcanvas', is: TOffcanvas},
-  {name: 'Overlay', is: TOverlay},
-  {name: 'Pagination', is: TPagination},
-  {name: 'Popover', is: TPopover},
-  {name: 'Scrollspy', is: TScrollspy},
-  {name: 'Stepper', is: TStepper},
-  {name: 'Table', is: TTable},
-  {name: 'TableSimple', is: TTableSimple},
-  {name: 'Tabs', is: TTabs},
-  {name: 'Toast', is: TToast},
-  {name: 'Tooltip', is: TTooltip},
+const comps: { name: string; is: unknown; disabled?: true }[] = [
+  { name: 'Accordion', is: TAccordion },
+  { name: 'Alert', is: TAlert },
+  { name: 'Avatar', is: TAvatar },
+  { name: 'TBadge', is: TBadge },
+  { name: 'BLink', is: TBLink },
+  { name: 'Breadcrumb', is: TBreadcrumb },
+  { name: 'Button', is: TButton },
+  { name: 'Card', is: TCard },
+  { name: 'Carousel', is: TCarousel },
+  { name: 'Collapse', is: TCollapse },
+  { name: 'Form', is: TForm },
+  { name: 'FormCheckbox', is: TFormCheckbox },
+  { name: 'FormCheckboxGroup', is: TFormCheckboxGroup },
+  { name: 'FormFile', is: TFormFile },
+  { name: 'FormFloatingLabel', is: TFormFloatingLabel },
+  { name: 'FormGroup', is: TFormField },
+  { name: 'FormInput', is: TFormInput },
+  { name: 'FocusTest', is: TFocusTest },
+  { name: 'FormRadio', is: TFormRadio },
+  { name: 'FormRadioGroup', is: TFormRadioGroup },
+  { name: 'FormRating', is: TFormRating },
+  { name: 'FormSelect', is: TFormSelect },
+  { name: 'FormChips', is: TFormChips },
+  { name: 'FormTextarea', is: TFormTextarea },
+  { name: 'Img', is: TImg },
+  { name: 'InputGroup', is: TInputGroup },
+  { name: 'ListGroup', is: TListGroup },
+  { name: 'Layout', is: TLayout },
+  { name: 'Menu', is: TMenu },
+  { name: 'Modal', is: TModal },
+  { name: 'Nav', is: TNav },
+  { name: 'Navbar', is: TNavbar },
+  { name: 'Offcanvas', is: TOffcanvas },
+  { name: 'Overlay', is: TOverlay },
+  { name: 'Pagination', is: TPagination },
+  { name: 'Popover', is: TPopover },
+  { name: 'Scrollspy', is: TScrollspy },
+  { name: 'Stepper', is: TStepper },
+  { name: 'Table', is: TTable },
+  { name: 'TableSimple', is: TTableSimple },
+  { name: 'Tabs', is: TTabs },
+  { name: 'Toast', is: TToast },
+  { name: 'Tooltip', is: TTooltip },
 ]
 
 const searchQuery = ref('')
@@ -152,9 +152,9 @@ const filteredSearch = computed(() =>
         searchQuery.value
           .toLowerCase()
           .split(' ')
-          .every((v) => item.name.toLowerCase().includes(v))
+          .every((v) => item.name.toLowerCase().includes(v)),
       )
-    : comps
+    : comps,
 )
 
 const filteredActive = computed(() => comps.filter((el) => active.value.includes(el.name)))
@@ -165,11 +165,9 @@ const switchActive = (name: string): void => {
   const value = comp.name
   const index = active.value.findIndex((el) => el === value)
 
-  if(index !== -1) {
-
-  active.value.splice(index, 1)
-  }
-  else active.value.push(value)
+  if (index !== -1) {
+    active.value.splice(index, 1)
+  } else active.value.push(value)
 }
 
 const clearActiveList = () => {

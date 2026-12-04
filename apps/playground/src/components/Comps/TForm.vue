@@ -68,7 +68,7 @@
           <BFormDatalist
             id="list-custom"
             :options="customFieldOptions"
-            :fields="{value: 'code', text: 'label', disabled: 'unavailable'}"
+            :fields="{ value: 'code', text: 'label', disabled: 'unavailable' }"
           />
           <small class="text-body-secondary">Options: {{ customFieldOptions }}</small>
         </div>
@@ -91,31 +91,31 @@
 </template>
 
 <script setup lang="ts">
-import {BFormDatalist} from 'bootstrap-vue-next/components/BForm'
-import {BFormInput} from 'bootstrap-vue-next/components/BFormInput'
+import { BFormDatalist } from 'bootstrap-vue-next/components/BForm'
+import { BFormInput } from 'bootstrap-vue-next/components/BFormInput'
 
 // String primitives
 const stringOptions = ['Apple', 'Banana', 'Grape', 'Kiwi', 'Orange']
 
 // Object options with standard value/text fields
 const objectOptions = [
-  {value: 'us', text: 'United States'},
-  {value: 'ca', text: 'Canada'},
-  {value: 'uk', text: 'United Kingdom'},
+  { value: 'us', text: 'United States' },
+  { value: 'ca', text: 'Canada' },
+  { value: 'uk', text: 'United Kingdom' },
 ]
 
 // Object options with custom field names
 const customFieldOptions = [
-  {code: 'fr', label: 'France', unavailable: false},
-  {code: 'de', label: 'Germany', unavailable: false},
-  {code: 'jp', label: 'Japan', unavailable: true},
+  { code: 'fr', label: 'France', unavailable: false },
+  { code: 'de', label: 'Germany', unavailable: false },
+  { code: 'jp', label: 'Japan', unavailable: true },
 ]
 
 // Mixed primitives and objects
 const mixedOptions = [
   'Other',
-  {value: 'red', text: 'Red'},
-  {value: 'green', text: 'Green'},
-  {value: 'blue', text: 'Blue'},
+  { value: 'red', text: 'Red' },
+  { value: 'green', text: 'Green' },
+  { value: 'blue', text: 'Blue' },
 ]
 </script>

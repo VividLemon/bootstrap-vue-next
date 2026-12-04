@@ -22,8 +22,8 @@
           <BFormRadio value="first">Toggle this custom radio</BFormRadio>
           <BFormRadio value="second">Or toggle this other custom radio</BFormRadio>
           <BFormRadio value="third" disabled>This one is Disabled</BFormRadio>
-          <BFormRadio :value="{fourth: 4}">This is the 4th radio</BFormRadio>
-          <BFormRadio :value="{fifth: 5}">This is the 5th radio</BFormRadio>
+          <BFormRadio :value="{ fourth: 4 }">This is the 4th radio</BFormRadio>
+          <BFormRadio :value="{ fifth: 5 }">This is the 5th radio</BFormRadio>
         </BFormRadioGroup>
       </BCol>
     </BRow>
@@ -44,7 +44,7 @@
           v-model="radios.ex2.selected"
           :options="radios.ex2.options"
           class="mb-3"
-          :fields="{value: 'item', text: 'name', disabled: 'notEnabled'}"
+          :fields="{ value: 'item', text: 'name', disabled: 'notEnabled' }"
         />
       </BCol>
     </BRow>
@@ -183,8 +183,8 @@
         <BFormRadioGroup v-model="mixedUnionRadio as any">
           <BFormRadio value="first">First (string)</BFormRadio>
           <BFormRadio value="second">Second (string)</BFormRadio>
-          <BFormRadio :value="{fourth: 4}">Fourth (object)</BFormRadio>
-          <BFormRadio :value="{fifth: 5}">Fifth (object)</BFormRadio>
+          <BFormRadio :value="{ fourth: 4 }">Fourth (object)</BFormRadio>
+          <BFormRadio :value="{ fifth: 5 }">Fifth (object)</BFormRadio>
         </BFormRadioGroup>
       </BCol>
       <BCol>
@@ -195,43 +195,43 @@
 </template>
 
 <script setup lang="ts">
-import {reactive, ref} from 'vue'
+import { reactive, ref } from 'vue'
 
 // Mixed type for ex1 radio values (strings and objects)
 // When using mixed object/primitive types, TypeScript needs help with inference
 // The workaround is to use explicit types and 'as any' on v-model for child radios
-type Ex1RadioValue = string | {fourth: number} | {fifth: number}
+type Ex1RadioValue = string | { fourth: number } | { fifth: number }
 
 const radios = reactive({
   ex1: {
     selected: 'first' as Ex1RadioValue,
     options: [
-      {text: 'Toggle this custom radio', value: 'first'},
-      {text: 'Or toggle this other custom radio', value: 'second'},
-      {text: 'This one is Disabled', value: 'third', disabled: true},
-      {text: 'This is the 4th radio', value: {fourth: 4}},
-      {text: 'This is the 5th radio', value: {fifth: 5}},
+      { text: 'Toggle this custom radio', value: 'first' },
+      { text: 'Or toggle this other custom radio', value: 'second' },
+      { text: 'This one is Disabled', value: 'third', disabled: true },
+      { text: 'This is the 4th radio', value: { fourth: 4 } },
+      { text: 'This is the 5th radio', value: { fifth: 5 } },
     ],
   },
   ex2: {
-    selected: {e: 1},
+    selected: { e: 1 },
     options: [
-      {item: 'A', name: 'Option A'},
-      {item: 'B', name: 'Option B'},
-      {item: 'D', name: 'Option C', notEnabled: true},
-      {item: {d: 1}, name: 'Option D'},
-      {item: {e: 1}, name: 'Option E'},
+      { item: 'A', name: 'Option A' },
+      { item: 'B', name: 'Option B' },
+      { item: 'D', name: 'Option C', notEnabled: true },
+      { item: { d: 1 }, name: 'Option D' },
+      { item: { e: 1 }, name: 'Option E' },
     ],
   },
   ex3: {
-    selected: {e: 1},
+    selected: { e: 1 },
     options: [
-      {text: 'Radio 1', value: 'radio1'},
-      {text: 'Radio 3', value: 'radio2'},
-      {text: 'Radio 3 (disabled)', value: 'radio3', disabled: true},
-      {text: 'Radio 4', value: 'radio4'},
-      {value: {d: 1}, text: 'Option D'},
-      {value: {e: 1}, text: 'Option E'},
+      { text: 'Radio 1', value: 'radio1' },
+      { text: 'Radio 3', value: 'radio2' },
+      { text: 'Radio 3 (disabled)', value: 'radio3', disabled: true },
+      { text: 'Radio 4', value: 'radio4' },
+      { value: { d: 1 }, text: 'Option D' },
+      { value: { e: 1 }, text: 'Option E' },
     ],
   },
   radioPrimitives: false,
@@ -245,6 +245,6 @@ const simpleBooleanRadio = ref(true)
 // Mixed type example using union - demonstrates runtime support for mixed types
 // When using object types mixed with primitives, use 'as any' on v-model
 // The type on the ref is preserved for your code, just TypeScript inference needs help
-type MixedRadioValue = string | {fourth: number} | {fifth: number}
+type MixedRadioValue = string | { fourth: number } | { fifth: number }
 const mixedUnionRadio = ref<MixedRadioValue>('first')
 </script>

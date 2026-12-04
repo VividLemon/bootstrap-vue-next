@@ -9,7 +9,9 @@
       @hidden="onHidden"
     >
       <template #activator="{ props }">
-        <BButton v-bind="props" ref="targetButton" :color="{ theme: 'primary' }"> Interactive Popover </BButton>
+        <BButton v-bind="props" ref="targetButton" :color="{ theme: 'primary' }">
+          Interactive Popover
+        </BButton>
       </template>
 
       <template #title>

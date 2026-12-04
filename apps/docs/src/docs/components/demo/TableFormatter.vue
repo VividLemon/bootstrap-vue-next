@@ -1,9 +1,6 @@
 <template>
   <div>
-    <BTable
-      :fields="fields"
-      :items="items"
-    >
+    <BTable :fields="fields" :items="items">
       <template #cell(name)="data">
         <!-- `data.value` is the value after formatted by the Formatter -->
         <a :href="`#${(data.value as any as string).replace(/[^a-z]+/i, '-').toLowerCase()}`">{{
@@ -15,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import type {TableFieldFormatter, TableFieldRaw} from 'bootstrap-vue-next'
+import type { TableFieldFormatter, TableFieldRaw } from 'bootstrap-vue-next'
 
 interface Name {
   first: string
@@ -28,7 +25,7 @@ interface Person {
   age: number
 }
 
-const fullName: TableFieldFormatter<Person> = ({item}) => `${item.name.first} ${item.name.last}`
+const fullName: TableFieldFormatter<Person> = ({ item }) => `${item.name.first} ${item.name.last}`
 
 const fields: TableFieldRaw<Person>[] = [
   {
@@ -43,21 +40,21 @@ const fields: TableFieldRaw<Person>[] = [
   {
     // A regular column with custom formatter
     key: 'sex',
-    formatter: ({value}) =>
+    formatter: ({ value }) =>
       typeof value === 'string' ? value.charAt(0).toUpperCase() : `${value}`,
   },
   {
     // A virtual column with custom formatter
     key: 'birthYear',
     label: 'Calculated Birth Year',
-    formatter: ({item}) => (new Date().getFullYear() - item.age).toString(),
+    formatter: ({ item }) => (new Date().getFullYear() - item.age).toString(),
   },
 ]
 
 const items = [
-  {name: {first: 'John', last: 'Doe'}, sex: 'Male', age: 42},
-  {name: {first: 'Jane', last: 'Doe'}, sex: 'Female', age: 36},
-  {name: {first: 'Rubin', last: 'Kincade'}, sex: 'male', age: 73},
-  {name: {first: 'Shirley', last: 'Partridge'}, sex: 'female', age: 62},
+  { name: { first: 'John', last: 'Doe' }, sex: 'Male', age: 42 },
+  { name: { first: 'Jane', last: 'Doe' }, sex: 'Female', age: 36 },
+  { name: { first: 'Rubin', last: 'Kincade' }, sex: 'male', age: 73 },
+  { name: { first: 'Shirley', last: 'Partridge' }, sex: 'female', age: 62 },
 ]
 </script>

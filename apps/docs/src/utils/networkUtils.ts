@@ -23,7 +23,9 @@ export async function fetchJsonWithFallback<T>(
   try {
     const response = await fetch(url)
     if (!response.ok) {
-      console.error(`[${context}] Failed to fetch ${url}: ${response.status} ${response.statusText}`)
+      console.error(
+        `[${context}] Failed to fetch ${url}: ${response.status} ${response.statusText}`,
+      )
       return fallback
     }
     return (await response.json()) as T

@@ -1,5 +1,5 @@
-import type {BAppProps} from 'bootstrap-vue-next'
-import type {ComponentReference, PropRecord} from '../../types'
+import type { BAppProps } from 'bootstrap-vue-next'
+import type { ComponentReference, PropRecord } from '../../types'
 
 export default {
   load: (): ComponentReference => ({

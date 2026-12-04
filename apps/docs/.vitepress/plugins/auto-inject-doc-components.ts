@@ -1,6 +1,6 @@
-import type {MarkdownRenderer} from 'vitepress'
-import {parse} from 'yaml'
-import {kebabToTitleCase} from '../../src/utils/dataLoaderUtils'
+import type { MarkdownRenderer } from 'vitepress'
+import { parse } from 'yaml'
+import { kebabToTitleCase } from '../../src/utils/dataLoaderUtils'
 
 /**
  * Convert kebab-case filename to Title Case.
@@ -52,8 +52,8 @@ export function autoInjectDocComponents(md: MarkdownRenderer) {
     env: {
       relativePath?: string
       path?: string
-      frontmatter?: {description?: string; title?: string}
-    }
+      frontmatter?: { description?: string; title?: string }
+    },
   ): string | undefined {
     // Check if this is a documentation file that should get auto-injection
     const rawPath = env?.relativePath || env?.path || ''
@@ -96,7 +96,7 @@ export function autoInjectDocComponents(md: MarkdownRenderer) {
     }
 
     // Parse frontmatter to check for description
-    let frontmatter: {description?: string; title?: string} | undefined = undefined
+    let frontmatter: { description?: string; title?: string } | undefined = undefined
     try {
       if (frontmatterMatch[1] !== undefined) {
         frontmatter = parse(frontmatterMatch[1])
@@ -164,7 +164,7 @@ export function autoInjectDocComponents(md: MarkdownRenderer) {
           const dataImport = `import {data} from '../../data/components/${dataFilename}.data'\n`
           afterFrontmatter = afterFrontmatter.replace(
             scriptSetupPattern,
-            `<script setup lang="ts">\n${dataImport}`
+            `<script setup lang="ts">\n${dataImport}`,
           )
         }
       }

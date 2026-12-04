@@ -41,10 +41,10 @@ Migration notes for BCardGroup from BootstrapVue to BootstrapVueNext.
 
 ## Bootstrap 5 → 6 (v1 → v100)
 
-| Before | After |
-| --- | --- |
-| `<BCardGroup deck>` | `<div class="contains-inline"><BCardGroup>…</BCardGroup></div>` |
-| `<BCardGroup columns>` | Grid with `BRow` / `BCol`, or `.row.row-cols-*` |
+| Before                         | After                                                                                                    |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `<BCardGroup deck>`            | `<div class="contains-inline"><BCardGroup>…</BCardGroup></div>`                                          |
+| `<BCardGroup columns>`         | Grid with `BRow` / `BCol`, or `.row.row-cols-*`                                                          |
 | `BCardGroup` as a bare element | Needs a parent with `.contains-inline`; card groups now use a container query and stay stacked otherwise |
 
 ## Migration Notes

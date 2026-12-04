@@ -72,13 +72,13 @@ See the [BApp component documentation](/docs/components/app) for complete config
 </template>
 
 <script setup lang="ts">
-import {BApp} from 'bootstrap-vue-next'
+import { BApp } from 'bootstrap-vue-next'
 </script>
 ```
 
 ```typescript
 // main.ts
-import {createApp} from 'vue'
+import { createApp } from 'vue'
 import App from './App.vue'
 
 // Add the necessary CSS
@@ -105,8 +105,8 @@ The traditional plugin-based setup is still supported:
 
 ```typescript
 // main.js/ts
-import {createApp} from 'vue'
-import {createBootstrap} from 'bootstrap-vue-next/plugins/createBootstrap'
+import { createApp } from 'vue'
+import { createBootstrap } from 'bootstrap-vue-next/plugins/createBootstrap'
 
 // Add the necessary CSS
 import 'bootstrap/dist/css/bootstrap.css'
@@ -162,10 +162,10 @@ The following is an example of a basic `vite.config.js/ts`. All you need to do i
 
 ```ts
 // vite.config.js/ts
-import {defineConfig} from 'vite'
+import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import Components from 'unplugin-vue-components/vite'
-import {BootstrapVueNextResolver} from 'bootstrap-vue-next/resolvers'
+import { BootstrapVueNextResolver } from 'bootstrap-vue-next/resolvers'
 
 export default defineConfig({
   plugins: [
@@ -184,8 +184,8 @@ export default defineConfig({
 With the `BootstrapVueNextResolver` we also have an option for aliasing components like so:
 
 ```ts
-import {Components} from 'unplugin-vue-components'
-import {BootstrapVueNextResolver} from 'bootstrap-vue-next/resolvers'
+import { Components } from 'unplugin-vue-components'
+import { BootstrapVueNextResolver } from 'bootstrap-vue-next/resolvers'
 
 Components({
   resolvers: [
@@ -330,7 +330,7 @@ import the component (not just the type) and use the full path to improve tree-s
 
 ```vue
 <script setup lang="ts">
-import {BTab} from 'bootstrap-vue-next/components/BTabs'
+import { BTab } from 'bootstrap-vue-next/components/BTabs'
 </script>
 ```
 

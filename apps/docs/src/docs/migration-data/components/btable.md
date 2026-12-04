@@ -22,7 +22,7 @@ match:
   - selected-variant
   - selection-variant
   - sort-changed
-  - "update:sort-by"
+  - 'update:sort-by'
   - sort-direction
   - initial-sort-direction
   - sort-compare

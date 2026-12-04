@@ -1,10 +1,10 @@
-import {computed, inject} from 'vue'
-import {appInfoKey} from '../../.vitepress/theme/keys'
-import {useData} from 'vitepress'
+import { computed, inject } from 'vue'
+import { appInfoKey } from '../../.vitepress/theme/keys'
+import { useData } from 'vitepress'
 
 export const useThisPageOnGithub = () => {
   const repoUrl = inject(appInfoKey)
-  const {page} = useData()
+  const { page } = useData()
   return computed(() => `${repoUrl?.githubDocsDirectory}/${page.value.relativePath}`)
 }
 

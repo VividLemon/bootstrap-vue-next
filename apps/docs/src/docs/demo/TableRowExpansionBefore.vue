@@ -19,8 +19,8 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck -- BSV example demonstrating deprecated patterns
 const items = [
-  {name: 'Item 1', fullDetails: 'Full details for Item 1'},
-  {name: 'Item 2', fullDetails: 'Full details for Item 2'},
+  { name: 'Item 1', fullDetails: 'Full details for Item 1' },
+  { name: 'Item 2', fullDetails: 'Full details for Item 2' },
 ]
 // Expansion was controlled via _showDetails property on items
 </script>

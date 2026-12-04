@@ -1,8 +1,5 @@
 <template>
-  <BFormFloatingLabel
-    label="type something"
-    label-for="textarea-floatinglabel"
-  >
+  <BFormFloatingLabel label="type something" label-for="textarea-floatinglabel">
     <BFormTextarea
       id="textarea-floatinglabel"
       v-model="textFloatingLabel"
@@ -15,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const textFloatingLabel = ref()
 </script>

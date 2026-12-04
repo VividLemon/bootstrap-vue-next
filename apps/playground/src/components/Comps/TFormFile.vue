@@ -80,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const files1 = ref<File[] | null>(null)
 const files2 = ref<File[] | null>(null)

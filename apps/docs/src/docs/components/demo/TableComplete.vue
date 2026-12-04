@@ -2,40 +2,16 @@
   <BContainer class="py-5">
     <!-- User Interface controls -->
     <BRow>
-      <BCol
-        :cols="{lg: 6}"
-        class="my-1"
-      >
-        <BFormGroup
-          label="Sort"
-          class="mb-0"
-        >
-          <BButton
-            size="sm"
-            @click="onAddSort"
-            >Add Sort...</BButton
-          >
-          <BInputGroup
-            v-for="sort in sortBy"
-            :key="sort.key"
-            size="sm"
-          >
-            <BFormSelect
-              id="sort-by-select"
-              v-model="sort.key"
-              :options="sortOptions"
-              class="w-75"
-            >
+      <BCol :cols="{ lg: 6 }" class="my-1">
+        <BFormGroup label="Sort" class="mb-0">
+          <BButton size="sm" @click="onAddSort">Add Sort...</BButton>
+          <BInputGroup v-for="sort in sortBy" :key="sort.key" size="sm">
+            <BFormSelect id="sort-by-select" v-model="sort.key" :options="sortOptions" class="w-75">
               <template #first>
                 <option value="">-- none --</option>
               </template>
             </BFormSelect>
-            <BFormSelect
-              v-model="sort.order"
-              :disabled="!sortBy"
-              size="sm"
-              class="w-25"
-            >
+            <BFormSelect v-model="sort.order" :disabled="!sortBy" size="sm" class="w-25">
               <option value="asc">Asc</option>
               <option value="desc">Desc</option>
             </BFormSelect>
@@ -43,15 +19,8 @@
         </BFormGroup>
       </BCol>
 
-      <BCol
-        :cols="{sm: 5, md: 6}"
-        class="my-1"
-      >
-        <BFormField
-          label="Initial Direction"
-          label-for="initial-sort-direction"
-          class="mb-0"
-        >
+      <BCol :cols="{ sm: 5, md: 6 }" class="my-1">
+        <BFormField label="Initial Direction" label-for="initial-sort-direction" class="mb-0">
           <BFormSelect
             id="initial-sort-direction"
             v-model="initialSortDirection"
@@ -60,43 +29,21 @@
           />
         </BFormField>
       </BCol>
-      <BCol
-        :cols="{lg: 6}"
-        class="my-1"
-      >
+      <BCol :cols="{ lg: 6 }" class="my-1">
         <BFormGroup
           label="Filter On"
           description="Leave all unchecked to filter on all data"
           class="mb-0"
         >
           <div class="d-flex gap-2">
-            <BFormCheckbox
-              v-model="filterOn"
-              value="name"
-              >Name</BFormCheckbox
-            >
-            <BFormCheckbox
-              v-model="filterOn"
-              value="age"
-              >Age</BFormCheckbox
-            >
-            <BFormCheckbox
-              v-model="filterOn"
-              value="isActive"
-              >Active</BFormCheckbox
-            >
+            <BFormCheckbox v-model="filterOn" value="name">Name</BFormCheckbox>
+            <BFormCheckbox v-model="filterOn" value="age">Age</BFormCheckbox>
+            <BFormCheckbox v-model="filterOn" value="isActive">Active</BFormCheckbox>
           </div>
         </BFormGroup>
       </BCol>
-      <BCol
-        :cols="{lg: 6}"
-        class="my-1"
-      >
-        <BFormField
-          label="Filter"
-          label-for="filter-input"
-          class="mb-0"
-        >
+      <BCol :cols="{ lg: 6 }" class="my-1">
+        <BFormField label="Filter" label-for="filter-input" class="mb-0">
           <BInputGroup size="sm">
             <BFormInput
               id="filter-input"
@@ -105,20 +52,13 @@
               placeholder="Type to Search"
             />
             <BInputGroupText>
-              <BButton
-                :disabled="!filter"
-                @click="filter = ''"
-                >Clear</BButton
-              >
+              <BButton :disabled="!filter" @click="filter = ''">Clear</BButton>
             </BInputGroupText>
           </BInputGroup>
         </BFormField>
       </BCol>
 
-      <BCol
-        :cols="{sm: 7, md: 6}"
-        class="my-1"
-      >
+      <BCol :cols="{ sm: 7, md: 6 }" class="my-1">
         <BPagination
           v-model="currentPage"
           :total-rows="totalRows"
@@ -128,21 +68,9 @@
           class="my-0"
         />
       </BCol>
-      <BCol
-        :cols="{sm: 5, md: 6}"
-        class="my-1"
-      >
-        <BFormField
-          label="Per page"
-          label-for="per-page-select"
-          class="mb-0"
-        >
-          <BFormSelect
-            id="per-page-select"
-            v-model="perPage"
-            :options="pageOptions"
-            size="sm"
-          />
+      <BCol :cols="{ sm: 5, md: 6 }" class="my-1">
+        <BFormField label="Per page" label-for="per-page-select" class="mb-0">
+          <BFormSelect id="per-page-select" v-model="perPage" :options="pageOptions" size="sm" />
         </BFormField>
       </BCol>
     </BRow>
@@ -167,35 +95,16 @@
         {{ (row.value as PersonName).last }}
       </template>
       <template #cell(actions)="row">
-        <BButton
-          size="sm"
-          class="me-1"
-          @click="info(row.item, row.index)"
-        >
-          Info modal
-        </BButton>
-        <BButton
-          size="sm"
-          @click="row.toggleExpansion"
-        >
+        <BButton size="sm" class="me-1" @click="info(row.item, row.index)"> Info modal </BButton>
+        <BButton size="sm" @click="row.toggleExpansion">
           {{ row.expansionShowing ? 'Hide' : 'Show' }} Details
         </BButton>
       </template>
       <template #row-expansion="row">
         <BCard>
           <ul>
-            <li
-              v-for="(value, key) in row.item"
-              :key="key"
-            >
-              {{ key }}: {{ value }}
-            </li>
-            <BButton
-              size="sm"
-              @click="row.toggleExpansion"
-            >
-              Toggle Details
-            </BButton>
+            <li v-for="(value, key) in row.item" :key="key">{{ key }}: {{ value }}</li>
+            <BButton size="sm" @click="row.toggleExpansion"> Toggle Details </BButton>
           </ul>
         </BCard>
       </template>
@@ -228,7 +137,7 @@
 </template>
 
 <script setup lang="ts">
-import {BTable} from 'bootstrap-vue-next/components/BTable'
+import { BTable } from 'bootstrap-vue-next/components/BTable'
 import type {
   BTableInitialSortDirection,
   BTableSortBy,
@@ -236,8 +145,8 @@ import type {
   TableItem,
   ThemeColor,
 } from 'bootstrap-vue-next'
-import {computed, reactive, ref, useTemplateRef} from 'vue'
-import {type ComponentExposed} from 'vue-component-type-helpers'
+import { computed, reactive, ref, useTemplateRef } from 'vue'
+import { type ComponentExposed } from 'vue-component-type-helpers'
 
 interface PersonName {
   first: string
@@ -254,28 +163,28 @@ const table = useTemplateRef<ComponentExposed<typeof BTable<Person>>>('complete-
 const displayItems = computed(() => (table.value?.displayItems ?? []) as TableItem<Person>[])
 
 const items: TableItem<Person>[] = [
-  {isActive: true, age: 40, name: {first: 'Dickerson', last: 'Macdonald'}},
-  {isActive: false, age: 21, name: {first: 'Larsen', last: 'Shaw'}},
+  { isActive: true, age: 40, name: { first: 'Dickerson', last: 'Macdonald' } },
+  { isActive: false, age: 21, name: { first: 'Larsen', last: 'Shaw' } },
   {
     isActive: false,
     age: 9,
-    name: {first: 'Mini', last: 'Navarro'},
-    _rowColor: {theme: 'success' as ThemeColor},
+    name: { first: 'Mini', last: 'Navarro' },
+    _rowColor: { theme: 'success' as ThemeColor },
   },
-  {isActive: false, age: 89, name: {first: 'Geneva', last: 'Wilson'}},
-  {isActive: true, age: 38, name: {first: 'Jami', last: 'Carney'}},
-  {isActive: false, age: 27, name: {first: 'Essie', last: 'Dunlap'}},
-  {isActive: true, age: 40, name: {first: 'Thor', last: 'Macdonald'}},
+  { isActive: false, age: 89, name: { first: 'Geneva', last: 'Wilson' } },
+  { isActive: true, age: 38, name: { first: 'Jami', last: 'Carney' } },
+  { isActive: false, age: 27, name: { first: 'Essie', last: 'Dunlap' } },
+  { isActive: true, age: 40, name: { first: 'Thor', last: 'Macdonald' } },
   {
     isActive: true,
     age: 87,
-    name: {first: 'Larsen', last: 'Shaw'},
-    _cellColors: {age: {theme: 'danger'}, isActive: {theme: 'warning'}},
+    name: { first: 'Larsen', last: 'Shaw' },
+    _cellColors: { age: { theme: 'danger' }, isActive: { theme: 'warning' } },
   },
-  {isActive: false, age: 26, name: {first: 'Mitzi', last: 'Navarro'}},
-  {isActive: false, age: 22, name: {first: 'Genevieve', last: 'Wilson'}},
-  {isActive: true, age: 38, name: {first: 'John', last: 'Carney'}},
-  {isActive: false, age: 29, name: {first: 'Dick', last: 'Dunlap'}},
+  { isActive: false, age: 26, name: { first: 'Mitzi', last: 'Navarro' } },
+  { isActive: false, age: 22, name: { first: 'Genevieve', last: 'Wilson' } },
+  { isActive: true, age: 38, name: { first: 'John', last: 'Carney' } },
+  { isActive: false, age: 29, name: { first: 'Dick', last: 'Dunlap' } },
 ]
 
 const fields: Exclude<TableFieldRaw<Person>, string>[] = [
@@ -287,33 +196,33 @@ const fields: Exclude<TableFieldRaw<Person>, string>[] = [
   {
     key: 'sortableName',
     label: 'Person sortable name',
-    sort: {byFormatted: true},
-    formatter: ({item}) =>
+    sort: { byFormatted: true },
+    formatter: ({ item }) =>
       item ? `${item.name.last}, ${item.name.first}` : 'Something went wrong',
     filterByFormatted: true,
   },
-  {key: 'age', label: 'Person age', sort: true, class: 'text-center'},
+  { key: 'age', label: 'Person age', sort: true, class: 'text-center' },
   {
     key: 'isActive',
     label: 'Is Active',
-    formatter: ({value}) => (value ? 'Yes' : 'No'),
-    sort: {byFormatted: true},
+    formatter: ({ value }) => (value ? 'Yes' : 'No'),
+    sort: { byFormatted: true },
     filterByFormatted: true,
   },
-  {key: 'actions', label: 'Actions'},
+  { key: 'actions', label: 'Actions' },
 ]
 
 const pageOptions = [
-  {value: 5, text: '5'},
-  {value: 10, text: '10'},
-  {value: 15, text: '15'},
-  {value: 100, text: 'Show a lot'},
+  { value: 5, text: '5' },
+  { value: 10, text: '10' },
+  { value: 15, text: '15' },
+  { value: 100, text: 'Show a lot' },
 ]
 
 const sortDirectionOptions = [
-  {value: 'asc', text: 'Ascending'},
-  {value: 'desc', text: 'Descending'},
-  {value: 'last', text: 'Last clicked column'},
+  { value: 'asc', text: 'Ascending' },
+  { value: 'desc', text: 'Descending' },
+  { value: 'last', text: 'Last clicked column' },
 ]
 
 const totalRows = ref(items.length)
@@ -332,7 +241,7 @@ const infoModal = reactive({
 
 // Create an options list from our fields
 const sortOptions = computed(() =>
-  fields.filter((f) => f.sort).map((f) => ({text: f.label, value: f.key}))
+  fields.filter((f) => f.sort).map((f) => ({ text: f.label, value: f.key })),
 )
 
 function info(item: TableItem<Person>, index: number) {
@@ -353,6 +262,6 @@ function onFiltered(filteredItems: readonly TableItem<Person>[]) {
 }
 
 function onAddSort() {
-  sortBy.value.push({key: '', order: 'asc'})
+  sortBy.value.push({ key: '', order: 'asc' })
 }
 </script>

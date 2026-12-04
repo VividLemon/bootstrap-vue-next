@@ -15,8 +15,8 @@ match:
   - Bootstrap5
   - BAccordion
   - $root
-  - "bv::collapse::state"
-  - "bv::toggle::collapse"
+  - 'bv::collapse::state'
+  - 'bv::toggle::collapse'
   - <BCollapse>
 tags:
   - migration

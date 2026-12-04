@@ -20,7 +20,7 @@ match:
   - title-class
   - .sync
   - v-model
-  - "{show: 100, hide: 300}"
+  - '{show: 100, hide: 300}'
   - fallback-placement
   - target
 tags:

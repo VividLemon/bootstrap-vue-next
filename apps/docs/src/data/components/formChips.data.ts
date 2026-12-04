@@ -157,7 +157,7 @@ export default {
         selection: {
           type: 'object',
           description:
-            'The chip selection, shaped like `BTable`\'s `selection`. Chips are addressed by index, so duplicate values stay distinct',
+            "The chip selection, shaped like `BTable`'s `selection`. Chips are addressed by index, so duplicate values stay distinct",
           properties: {
             add: { type: '(index: number) => void', description: 'Selects a chip' },
             remove: { type: '(index: number) => void', description: 'Deselects a chip' },
@@ -224,7 +224,10 @@ export default {
           description:
             'Leading image. Bind `props` on it (`<img v-bind="props" src="...">`) for the `.chip-img` class',
           scope: {
-            props: { type: '{class: string}', description: 'Bind with `v-bind="props"` on the image' },
+            props: {
+              type: '{class: string}',
+              description: 'Bind with `v-bind="props"` on the image',
+            },
           },
         },
       } satisfies SlotRecord<keyof BChipSlots>,

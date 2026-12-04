@@ -12,9 +12,9 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
-import {withBase} from 'vitepress'
-import {useMarkdownRenderer} from '../composables/useMarkdownRenderer'
+import { computed } from 'vue'
+import { withBase } from 'vitepress'
+import { useMarkdownRenderer } from '../composables/useMarkdownRenderer'
 
 const props = defineProps<{
   name: string

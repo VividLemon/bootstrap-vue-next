@@ -21,7 +21,7 @@
             v-for="(label, i) in labels"
             :key="label"
             button
-            :color="i === 1 ? {theme: 'success'} : undefined"
+            :color="i === 1 ? { theme: 'success' } : undefined"
             @click="step = i"
           >
             {{ label }}
@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const labels = ['Create account', 'Confirm email', 'Profile', 'Finish']
 const step = ref(1)

@@ -7,7 +7,7 @@
         v-model="model"
         name="color-group"
         button-variant="outline"
-        :button-color="{theme: 'secondary'}"
+        :button-color="{ theme: 'secondary' }"
         :options="options"
         buttons
       >
@@ -18,7 +18,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const myColors = ['Black', 'Red', 'Green', 'Blue', 'Purple']
 

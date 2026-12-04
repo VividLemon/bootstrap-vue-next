@@ -1,10 +1,5 @@
 <template>
-  <button
-    ref="btn"
-    v-b-popover.manual="popoverConfig"
-  >
-    Manual
-  </button>
+  <button ref="btn" v-b-popover.manual="popoverConfig">Manual</button>
 </template>
 <script lang="ts">
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
