@@ -35,8 +35,6 @@ export type { ShowHideState }
  * Registered triggers get a listener for their event and an `aria-expanded` attribute that
  * follows `isExpanded`. `aria-controls` is owned by what registers the trigger (`useComponentToggle().props`).
  *
- * Shared by `useShowHide` and the deprecated `useLegacyShowHide`.
- *
  * @internal
  */
 export const useShowHideRegistration = ({

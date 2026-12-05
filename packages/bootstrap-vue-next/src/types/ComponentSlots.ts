@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { AvatarImgProps } from './AvatarTypes'
-import type { Placement } from './Alignment'
+import type { DrawerPlacement } from './DrawerTypes'
 import type { CarouselControlsSlotProps } from './CarouselTypes'
 import type { ValidationState } from './CommonTypes'
 import type { LiteralUnion } from './LiteralUnion'
@@ -101,17 +101,20 @@ export interface BDialogActionsSlots {
   ok?: (props: Record<string, never>) => any
 }
 
-export interface BOffcanvasSlotsData extends ShowHideSlotsData {
-  placement: Placement
+export interface BDrawerSlotsData extends Omit<ShowHideSlotsData, 'hide'> {
+  /** Hides with trigger `'close'` */
+  close: () => void
+  /** Hides with the given trigger. Resolves like `ShowHideSlotsData['hide']` */
+  hide: (trigger?: string) => Promise<boolean | string>
+  placement: DrawerPlacement
 }
 
-export interface BOffcanvasSlots {
-  backdrop?: (props: BOffcanvasSlotsData) => any
-  default?: (props: BOffcanvasSlotsData) => any
-  footer?: (props: BOffcanvasSlotsData) => any
-  header?: (props: BOffcanvasSlotsData) => any
-  'header-close'?: (props: BOffcanvasSlotsData) => any
-  title?: (props: BOffcanvasSlotsData) => any
+export interface BDrawerSlots {
+  default?: (props: BDrawerSlotsData) => any
+  footer?: (props: BDrawerSlotsData) => any
+  header?: (props: BDrawerSlotsData) => any
+  'header-close'?: (props: BDrawerSlotsData) => any
+  title?: (props: BDrawerSlotsData) => any
 }
 
 /**

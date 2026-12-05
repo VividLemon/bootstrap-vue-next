@@ -17,7 +17,7 @@ import { getActiveShowHide } from '../../utils/registryAccess'
 import type { ComponentToggleTriggerProps } from '../../types/ComponentToggle'
 
 /**
- * Shows, hides or toggles a show/hide component (BCollapse, BDialog, BOffcanvas, ...), and turns
+ * Shows, hides or toggles a show/hide component (BCollapse, BDialog, BDrawer, ...), and turns
  * any element into its trigger through `props`.
  *
  * @param id The target's id, several ids (`props` then toggles them all), or nothing for the
