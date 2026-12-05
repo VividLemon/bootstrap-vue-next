@@ -587,7 +587,8 @@ export type BNavItemSlots = {
   after?: (props: Record<string, never>) => any
 }
 
-export type BNavItemDropdownSlots = {
+export type BNavItemMenuSlots = {
+  /** Content of the toggle `button.nav-link`. Default: `text` */
   'button-content'?: (props: Record<string, never>) => any
   default?: (props: ShowHideSlotsData) => any
 }

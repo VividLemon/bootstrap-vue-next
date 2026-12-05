@@ -1,8 +1,8 @@
 <template>
-  <li class="nav-item" :class="{ show: !!modelValue }">
+  <li class="nav-item" :class="{ show: modelValue }">
     <BMenu
       ref="menu"
-      v-bind="props"
+      v-bind="menuProps"
       v-model="modelValue"
       @show="emit('show', $event)"
       @shown="emit('shown', $event)"
@@ -16,8 +16,8 @@
       <template #activator="{ props: toggleProps }">
         <button
           type="button"
+          v-bind="mergeProps(props.toggleAttrs ?? {}, toggleProps)"
           class="nav-link"
-          v-bind="mergeProps($attrs, toggleProps)"
           :disabled="props.disabled"
         >
           <slot name="button-content">{{ props.text }}</slot>
@@ -31,23 +31,19 @@
 </template>
 
 <script setup lang="ts">
-import { mergeProps, useTemplateRef } from 'vue'
+import { computed, mergeProps, useTemplateRef } from 'vue'
 import BMenu from '../BMenu/BMenu.vue'
 import { useDefaults } from '../../composables/useDefaults'
-import type { BMenuEmits, BMenuProps, BNavItemDropdownSlots } from '../../types'
+import { omit } from '../../utils/object'
+import type { BMenuEmits, BNavItemMenuProps, BNavItemMenuSlots } from '../../types'
 
-// Interim: renders the v6 nav menu markup (`li.nav-item` > `button.nav-link` + `.menu`) on top of
-// BMenu until `BNavItemMenu` replaces this component (G2 step 3)
-// Fallthrough attrs go to the toggle, not the `li`
-defineOptions({
-  inheritAttrs: false,
-})
-
-const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
+// v6 nav menu markup: `li.nav-item` (the menu wrapper, `.show` while open, which
+// `.nav-tabs .nav-item.show .nav-link` styles) > `button.nav-link` + `.menu`, on top of `BMenu`.
+// Fallthrough attrs go to the `li` (the root); `toggleAttrs` and `menuAttrs` target the parts
+const _props = withDefaults(defineProps<Omit<BNavItemMenuProps, 'modelValue'>>(), {
   autoClose: true,
   boundary: 'clippingAncestors',
   boundaryPadding: undefined,
-  color: undefined,
   disabled: false,
   display: 'dynamic',
   floatingMiddleware: undefined,
@@ -64,22 +60,25 @@ const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
   responsivePlacement: undefined,
   scrollable: false,
   show: false,
-  size: undefined,
   strategy: 'absolute',
   submenuDelay: () => ({ show: 0, hide: 100 }),
   submenuTriggers: () => ['click', 'hover'],
   teleportTo: undefined,
   text: undefined,
+  toggleAttrs: undefined,
   translucent: false,
   unmountLazy: false,
-  variant: 'solid',
   visible: false,
 })
-const props = useDefaults(_props, 'BNavItemDropdown')
+const props = useDefaults(_props, 'BNavItemMenu')
 const emit = defineEmits<BMenuEmits>()
-defineSlots<BNavItemDropdownSlots>()
+defineSlots<BNavItemMenuSlots>()
 
-const modelValue = defineModel<Exclude<BMenuProps['modelValue'], undefined>>({ default: false })
+const modelValue = defineModel<Exclude<BNavItemMenuProps['modelValue'], undefined>>({
+  default: false,
+})
+
+const menuProps = computed(() => omit(props, ['toggleAttrs']))
 
 const menu = useTemplateRef('menu')
 
@@ -87,6 +86,7 @@ defineExpose({
   hide: (trigger?: string) => menu.value?.hide(trigger),
   show: () => menu.value?.show(),
   toggle: () => menu.value?.toggle(),
+  /** Recomputes the menu's position */
   update: () => menu.value?.update(),
 })
 </script>

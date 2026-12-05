@@ -18,21 +18,21 @@
             <BButton size="sm" class="my-2 my-sm-0" type="submit">Search</BButton>
           </BNavForm>
 
-          <BNavItemDropdown text="Lang" placement="bottom-end">
+          <BNavItemMenu text="Lang" placement="bottom-end">
             <BMenuItem href="#">EN</BMenuItem>
             <BMenuItem href="#">ES</BMenuItem>
             <BMenuItem href="#">RU</BMenuItem>
             <BMenuItem href="#">FA</BMenuItem>
-          </BNavItemDropdown>
+          </BNavItemMenu>
 
-          <BNavItemDropdown placement="bottom-end">
+          <BNavItemMenu placement="bottom-end">
             <!-- Using the 'button-content' slot -->
             <template #button-content>
               <em>User</em>
             </template>
             <BMenuItem href="#">Profile</BMenuItem>
             <BMenuItem href="#">Sign Out</BMenuItem>
-          </BNavItemDropdown>
+          </BNavItemMenu>
         </BNavbarNav>
       </BCollapse>
     </BNavbar>

@@ -60,10 +60,9 @@
                 </BNavItem>
                 <div class="border border-secondary ms-2 me-3" />
                 <ClientOnly>
-                  <BNavItemDropdown
+                  <BNavItemMenu
                     placement="bottom-end"
-                    class="px-0"
-                    :aria-label="`Toggle theme (${colorMode})`"
+                    :toggle-attrs="{ class: 'px-0', 'aria-label': `Toggle theme (${colorMode})` }"
                   >
                     <template #button-content>
                       <component :is="currentIcon" height="1.1em" class="d-inline-block" />
@@ -76,7 +75,7 @@
                     >
                       <component :is="map[el]" /> {{ el }}
                     </BMenuItem>
-                  </BNavItemDropdown>
+                  </BNavItemMenu>
                 </ClientOnly>
               </BNav>
             </div>
