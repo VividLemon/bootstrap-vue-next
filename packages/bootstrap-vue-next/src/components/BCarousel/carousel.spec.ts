@@ -298,6 +298,42 @@ describe('carousel', () => {
       expect(wrapper.emitted('update:modelValue')).toEqual([[1]])
     })
 
+    // twbs/bootstrap#43561: the tick re-armed its timer even after a `slide` listener paused
+    it('stays paused when a slide listener pauses', async () => {
+      const wrapper = mount(BCarousel, {
+        props: {
+          autoplay: true,
+          interval: 1000,
+          onSlide: () => (wrapper.vm as unknown as { pause: () => void }).pause(),
+        },
+        slots: { default: () => slides() },
+      })
+      await nextTick()
+      vi.advanceTimersByTime(1000)
+      await nextTick()
+      expect(wrapper.emitted('slide')).toHaveLength(1)
+      expect(vi.getTimerCount()).toBe(0)
+      vi.advanceTimersByTime(5000)
+      await nextTick()
+      expect(wrapper.emitted('slide')).toHaveLength(1)
+      expect(wrapper.classes()).not.toContain('carousel-playing')
+    })
+
+    it('keeps one timer when a slide listener restarts cycling', async () => {
+      const wrapper = mount(BCarousel, {
+        props: {
+          autoplay: true,
+          interval: 1000,
+          onSlide: () => (wrapper.vm as unknown as { cycle: () => void }).cycle(),
+        },
+        slots: { default: () => slides() },
+      })
+      await nextTick()
+      vi.advanceTimersByTime(1000)
+      await nextTick()
+      expect(vi.getTimerCount()).toBe(1)
+    })
+
     it('pauses on hover and resumes on leave', async () => {
       const wrapper = mount(BCarousel, {
         props: { autoplay: true, interval: 1000 },

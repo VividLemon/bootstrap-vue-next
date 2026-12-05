@@ -397,16 +397,20 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   const scheduleAutoplay = (index = activeIndex.value) => {
     const wait = itemInterval(index)
     currentInterval.value = wait
-    timer = setTimeout(() => {
+    const current = setTimeout(() => {
       // Capture where the advance lands before navigating; the active index updates asynchronously
       const upcoming = normalizeIndex(nextIndex(), getItems().length)
       nextWhenVisible()
+      // A `slide` listener may have called `pause()` or `cycle()`; respect that instead of
+      // re-arming (twbs/bootstrap#43561)
+      if (timer !== current) return
       if (upcoming === null) {
         pause()
         return
       }
       scheduleAutoplay(upcoming)
     }, wait)
+    timer = current
   }
 
   const pause = () => {
