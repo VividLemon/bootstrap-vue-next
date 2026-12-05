@@ -8,12 +8,12 @@
         <BNavItem href="#navbar-overview" active aria-current="page">Home</BNavItem>
         <BNavItem href="#navbar-overview">Link</BNavItem>
         <BNavItem href="#navbar-overview" disabled>Disabled</BNavItem>
-        <BNavItemDropdown text="Lang">
+        <BNavItemMenu text="Lang">
           <BMenuItem>EN</BMenuItem>
           <BMenuItem>ES</BMenuItem>
           <BMenuItem>RU</BMenuItem>
           <BMenuItem>FA</BMenuItem>
-        </BNavItemDropdown>
+        </BNavItemMenu>
       </BNavbarNav>
       <BForm class="hstack gap-2 mb-2" role="search">
         <BFormInput placeholder="Search" aria-label="Search" />

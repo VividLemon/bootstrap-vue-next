@@ -29,6 +29,7 @@ export interface BAutocompleteEmits {
 }
 
 export type BMenuEmits = showHideEmits
+export type BNavItemMenuEmits = BMenuEmits
 export interface BDialogEmits extends showHideEmits {
   /** Escape or another close request, before `hide`. Cancelable */
   cancel: [value: BvTriggerableEvent]

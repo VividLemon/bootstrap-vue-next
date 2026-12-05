@@ -804,6 +804,12 @@ export interface BNavItemProps extends BLinkProps {
   linkAttrs?: Readonly<AttrsValue>
 }
 
+/** A nav item that opens a menu. The toggle is a `button.nav-link`, so `BMenu`'s button styling props don't apply */
+export interface BNavItemMenuProps extends Omit<BMenuProps, 'color' | 'size' | 'variant'> {
+  /** Attributes for the toggle `button.nav-link`. Fallthrough attributes go to the `li.nav-item` */
+  toggleAttrs?: Readonly<AttrsValue>
+}
+
 export interface BNavTextProps {
   text?: string
 }

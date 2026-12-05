@@ -1,6 +1,6 @@
 # Bootstrap v6 Menus (G2): Menu, Combobox, Nav overflow
 
-**Status 2026-12-03: step 1 (Menu core) merged (#212); step 2 (Submenus) implemented, PR open.** `BMenu`, `BMenuItem`, `BMenuHeader`, `BMenuText`, `BMenuDivider` replace the `BDropdown*` family, and `BSubmenu` adds nested menus; steps 3–6 are open. What step 1 decided where this plan was silent, or did differently:
+**Status 2026-12-05: step 1 (Menu core) merged (#212); step 2 (Submenus) merged (#222); step 3 (`BNavItemMenu`) implemented, PR open.** `BMenu`, `BMenuItem`, `BMenuHeader`, `BMenuText`, `BMenuDivider` replace the `BDropdown*` family, and `BSubmenu` adds nested menus; steps 3–6 are open. What step 1 decided where this plan was silent, or did differently:
 
 - **Split mode removed (2026-12-03).** Bootstrap (v4, v5 and v6) has no split feature: a split button is markup, a `.btn-group` holding a button and a menu toggle with `.menu-toggle-split`. The `split*` props, `split-click`, `toggleText` and the `#split-toggle` slot were bootstrap-vue's `BDropdown` API, and they made `BMenu` mirror `BButton`'s API and render its own `.btn-group` (which then took no attrs). `BMenu` is now only an activator plus a floating menu: a split button is `BButtonGroup` > `BButton` + `BMenu` whose `#activator` renders the `.menu-toggle-split` toggle. Inside a group `BMenu` already renders the toggle and `.menu` as direct children, so the `ConditionalWrapper` and the group injection in `BMenu` went too.
 - **Toggle content slot keeps `button-content` (2026-12-03).** The 1.x name stays instead of `toggle`, which BAutocomplete already uses for a slot that replaces its toggle (BMenu's replacing slot is `activator`); the default toggle is a button in both BMenu and BNavItemDropdown.
@@ -26,6 +26,14 @@ Step 2 (Submenus) decided:
 - **Positioning:** `useFloating` against the wrapper with `whileElementsMounted: autoUpdate`, `end-start` and v6's fallbacks, `offset({mainAxis: 0, crossAxis: -4})`, `shift({padding: 8})`. The last position is kept while closed and the submenu is transparent until positioned (v6's opacity gate).
 - **Fallthrough attrs** go to the trigger, as on `BMenu`'s toggle; `menuAttrs` targets the nested menu. No v-model and no events; `show()` / `hide()` are exposed.
 - **ARIA menu opt-in (Q5 follow-up, 2026-12-03):** `menuAttrs: {role: 'menu'}` (or `'menubar'`) on `BMenu` gives items menu item roles through injection (`menuitem`, or `menuitemcheckbox` with `aria-checked` when `selected` is set), submenu triggers `menuitem`, nested menus `menu` and the toggle `aria-haspopup="menu"`. Roles stay off by default; an explicit `role` wins.
+
+Step 3 (`BNavItemMenu`) decided:
+
+- **`BNavItemMenu` replaces `BNavItemDropdown`** (no alias): `li.nav-item` (+ `.show`) > `button.nav-link` (`BMenu`'s `#activator`) + `.menu`. Props are `BNavItemMenuProps` = `BMenuProps` without `variant`, `color` and `size` (the toggle is a `.nav-link`), plus `toggleAttrs`; emits, slots (`button-content`, scoped `default`) and exposed `show` / `hide` / `toggle` / `update` are `BMenu`'s. `BSubmenu` works inside it through `BMenu`'s injection, and `submenuTriggers` / `submenuDelay` pass through.
+- **Fallthrough attrs go to the `li`** (the root, as on `BNavItem` and in 1.x, and as the disposition above says), not to the toggle as #212's interim did; `toggleAttrs` targets the `button.nav-link` and `menuAttrs` the menu. `id` stays on the toggle (the menu is `${id}-menu`).
+- **No `activator` slot and no `keep` prop yet:** `keep` comes with `BNavOverflow` (step 5), which will also need `BNavItemMenu` to register with it.
+- **Fix in `BSubmenu`:** `submenuTriggers: null` on the menu fell back to the default triggers (`??`); it now opens submenus only from the keyboard, as documented.
+- **For G3 Navbar (PR C):** `BNavItemMenu` passes `display` through, so a navbar can set `display: 'static'` for menus inside an expanded drawer (v6 has no CSS or JS that does it automatically). The touch workaround already skips toggles inside `.navbar-nav`. If the navbar should switch `display` by itself, it needs an injection from `BNavbar` / `BNavbarNav` that `BNavItemMenu` reads; nothing provides one yet.
 
 ## Summary
 
