@@ -81,6 +81,7 @@ import { computed, ref } from 'vue'
 import { useTextDirection, useToNumber } from '@vueuse/core'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
+import { getLocaleDirection } from '../../utils/localeDirection'
 import type { BFormRatingProps, BFormRatingSlots, Size } from '../../types'
 
 const lengthDefault = 5
@@ -121,17 +122,8 @@ const computedLocale = computed(() => {
   return nf.resolvedOptions().locale
 })
 
-// The locale's own direction, when the runtime knows it (`Intl.Locale#textInfo`)
-const localeDirection = computed<'ltr' | 'rtl' | undefined>(() => {
-  try {
-    const { textInfo } = new Intl.Locale(computedLocale.value) as Intl.Locale & {
-      textInfo?: { direction: 'ltr' | 'rtl' }
-    }
-    return textInfo?.direction
-  } catch {
-    return undefined
-  }
-})
+// The locale's own direction, when the runtime knows it (`Intl.Locale#getTextInfo()` / `#textInfo`)
+const localeDirection = computed(() => getLocaleDirection(computedLocale.value))
 const computedRtl = computed(() =>
   localeDirection.value ? localeDirection.value === 'rtl' : textDirection.value === 'rtl',
 )
