@@ -6,7 +6,6 @@
     ref="element"
     class="collapse"
     :class="computedClasses"
-    :is-nav="props.isNav"
     v-bind="$attrs"
   >
     <slot v-if="contentShowing" v-bind="sharedSlots" />
@@ -15,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, type EmitFn, provide, toRef, useTemplateRef } from 'vue'
+import { computed, type EmitFn, provide, useTemplateRef } from 'vue'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import { collapseInjectionKey } from '../../utils/keys'
@@ -31,7 +30,6 @@ const _props = withDefaults(defineProps<Omit<BCollapseProps, 'modelValue'>>(), {
   horizontal: false,
   id: undefined,
   initialAnimation: false,
-  isNav: false,
   lazy: false,
   noTransition: false,
   unmountLazy: false,
@@ -64,7 +62,6 @@ const isInstant = computed(() => props.noTransition || instant.value)
 
 const computedClasses = computed(() => ({
   show: visible.value,
-  'navbar-collapse': props.isNav,
   'collapse-horizontal': props.horizontal,
   // v6 alpha.2 `.collapse-instant`: no transition (the computed duration is 0)
   'collapse-instant': isInstant.value,
@@ -81,7 +78,6 @@ const sharedSlots = computed<ShowHideSlotsData>(() => ({
 
 defineExpose({
   hide,
-  isNav: props.isNav,
   show,
   toggle,
   visible,
@@ -93,6 +89,5 @@ provide(collapseInjectionKey, {
   show,
   toggle,
   visible,
-  isNav: toRef(() => props.isNav),
 })
 </script>

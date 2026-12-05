@@ -17,12 +17,11 @@ import type { BNavbarProps, BNavbarSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BNavbarProps>(), {
   container: 'fluid',
+  expand: true,
   fixed: undefined,
-  noAutoClose: false,
-  print: false,
   sticky: undefined,
   tag: 'nav',
-  toggleable: false,
+  translucent: false,
   color: undefined,
 })
 const props = useDefaults(_props, 'BNavbar')
@@ -43,16 +42,17 @@ const { classes: colorClasses } = useThemeClasses(
 const computedClasses = computed(() => [
   colorClasses.value,
   {
-    'd-print': props.print,
     [`sticky-${props.sticky}`]: props.sticky !== undefined,
     [`fixed-${props.fixed}`]: props.fixed !== undefined,
-    'navbar-expand': props.toggleable === false,
-    [`navbar-expand-${props.toggleable}`]: typeof props.toggleable === 'string',
+    // `expand` is a container query on the navbar's own width (`container-type: inline-size`),
+    // not a viewport media query. `false` renders no class: always collapsed
+    'navbar-expand': props.expand === true,
+    [`${props.expand}:navbar-expand`]: typeof props.expand === 'string',
+    'navbar-translucent': props.translucent,
   },
 ])
 
 provide(navbarInjectionKey, {
   tag: toRef(() => props.tag),
-  noAutoClose: toRef(() => props.noAutoClose),
 })
 </script>

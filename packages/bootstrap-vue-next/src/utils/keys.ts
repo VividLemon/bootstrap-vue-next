@@ -143,7 +143,6 @@ export const collapseInjectionKey: InjectionKey<{
   readonly show?: () => void
   readonly toggle?: () => void
   visible?: Readonly<Ref<boolean>>
-  isNav?: Readonly<Ref<boolean>>
 }> = createBvnInjectionKey('collapse')
 
 // Show/Hide components
@@ -221,7 +220,6 @@ export interface MenuLevelSubmenu {
 
 export const navbarInjectionKey: InjectionKey<{
   tag?: Readonly<Ref<string>>
-  noAutoClose?: Readonly<Ref<boolean>>
 }> = createBvnInjectionKey('navbar')
 
 export const breadcrumbGlobalIndexKey = `${genericBvnPrefix}global_breadcrumb`
