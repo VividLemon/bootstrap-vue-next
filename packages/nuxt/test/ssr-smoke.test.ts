@@ -12,9 +12,9 @@ describe('ssr-smoke', async () => {
     expect(html).toContain('modal-page')
   })
 
-  it('BOffcanvas renders without SSR error', async () => {
-    const html = await $fetch('/offcanvas')
-    expect(html).toContain('offcanvas-page')
+  it('BDrawer renders without SSR error', async () => {
+    const html = await $fetch('/drawer')
+    expect(html).toContain('drawer-page')
   })
 
   it('BOrchestrator renders without SSR error', async () => {

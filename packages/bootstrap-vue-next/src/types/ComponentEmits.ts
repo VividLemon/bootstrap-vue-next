@@ -37,12 +37,7 @@ export interface BDialogEmits extends showHideEmits {
   ok: [value: BvTriggerableEvent]
 }
 
-export interface BOffcanvasEmits extends showHideEmits {
-  close: [value: BvTriggerableEvent]
-  esc: [value: BvTriggerableEvent]
-  backdrop: [value: BvTriggerableEvent]
-  breakpoint: [value: BvTriggerableEvent, opened: boolean]
-}
+export type BDrawerEmits = showHideEmits
 
 export interface BPopoverEmits extends showHideEmits {
   click: [value: BvTriggerableEvent]
