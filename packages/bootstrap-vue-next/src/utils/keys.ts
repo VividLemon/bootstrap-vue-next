@@ -37,9 +37,11 @@ const createBvnRegistryInjectionKey = (name: string) =>
 
 // BCarousel
 export const carouselInjectionKey: InjectionKey<{
-  background: Readonly<Ref<string | undefined>>
-  width: Readonly<Ref<string | undefined>>
-  height: Readonly<Ref<string | undefined>>
+  activeIndex: Readonly<Ref<number>>
+  // Each slide registers its template ref, which is also its identity (the element is null in setup)
+  register: (el: Readonly<Ref<HTMLElement | null>>) => void
+  unregister: (el: Readonly<Ref<HTMLElement | null>>) => void
+  indexOf: (el: Readonly<Ref<HTMLElement | null>>) => number
 }> = createBvnInjectionKey('carousel')
 
 // BTabs
