@@ -34,32 +34,32 @@ describe('navbar', () => {
     expect(wrapper.classes()).toContain('navbar-expand')
   })
 
-  it('has class navbar-expand on prop toggleable changes', async () => {
-    const wrapper = mount(BNavbar, {
-      props: {
-        toggleable: 'sm',
-      },
-    })
-    expect(wrapper.classes()).toContain('navbar-expand-sm')
-    await wrapper.setProps({ toggleable: false })
-    expect(wrapper.classes()).toContain('navbar-expand')
-    await wrapper.setProps({ toggleable: undefined })
-    expect(wrapper.classes()).toContain('navbar-expand')
-    await wrapper.setProps({ toggleable: true })
+  it('maps expand to v6 navbar-expand classes', async () => {
+    const wrapper = mount(BNavbar, { props: { expand: 'sm' } })
+    expect(wrapper.classes()).toContain('sm:navbar-expand')
     expect(wrapper.classes()).not.toContain('navbar-expand')
+    await wrapper.setProps({ expand: true })
+    expect(wrapper.classes()).toContain('navbar-expand')
+    await wrapper.setProps({ expand: undefined })
+    expect(wrapper.classes()).toContain('navbar-expand')
+    await wrapper.setProps({ expand: false })
+    expect(wrapper.classes().some((c) => c.includes('navbar-expand'))).toBe(false)
   })
 
-  it('has navbar-expand-{breakpoint} class for each breakpoint', async () => {
-    const wrapper = mount(BNavbar, { props: { toggleable: 'sm' } })
-    expect(wrapper.classes()).toContain('navbar-expand-sm')
-    await wrapper.setProps({ toggleable: 'md' })
-    expect(wrapper.classes()).toContain('navbar-expand-md')
-    await wrapper.setProps({ toggleable: 'lg' })
-    expect(wrapper.classes()).toContain('navbar-expand-lg')
-    await wrapper.setProps({ toggleable: 'xl' })
-    expect(wrapper.classes()).toContain('navbar-expand-xl')
-    await wrapper.setProps({ toggleable: '2xl' })
-    expect(wrapper.classes()).toContain('navbar-expand-2xl')
+  it.each(['sm', 'md', 'lg', 'xl', '2xl'] as const)(
+    'renders %s:navbar-expand for expand="%s" and no v5 class',
+    (bp) => {
+      const wrapper = mount(BNavbar, { props: { expand: bp } })
+      expect(wrapper.classes()).toContain(`${bp}:navbar-expand`)
+      expect(wrapper.classes()).not.toContain(`navbar-expand-${bp}`)
+    },
+  )
+
+  it('has class navbar-translucent when translucent', async () => {
+    const wrapper = mount(BNavbar)
+    expect(wrapper.classes()).not.toContain('navbar-translucent')
+    await wrapper.setProps({ translucent: true })
+    expect(wrapper.classes()).toContain('navbar-translucent')
   })
 
   it('contains role navigation when is not tag nav', () => {
@@ -78,12 +78,8 @@ describe('navbar', () => {
     expect(wrapper.attributes('role')).toBeUndefined()
   })
 
-  it('contains class d-print when prop print', async () => {
-    const wrapper = mount(BNavbar, {
-      props: { print: true },
-    })
-    expect(wrapper.classes()).toContain('d-print')
-    await wrapper.setProps({ print: false })
+  it('renders no d-print class (print prop removed)', () => {
+    const wrapper = mount(BNavbar)
     expect(wrapper.classes()).not.toContain('d-print')
   })
 
@@ -185,13 +181,12 @@ describe('navbar', () => {
   })
 
   it('provides navbarInjectionKey to children', () => {
-    const captured: { tag?: unknown; noAutoClose?: unknown } = {}
+    const captured: { tag?: unknown } = {}
 
     const ChildComponent = defineComponent({
       setup() {
         const navbar = inject(navbarInjectionKey, null)
         captured.tag = navbar?.tag?.value
-        captured.noAutoClose = navbar?.noAutoClose?.value
         return () => h('span')
       },
     })
@@ -201,7 +196,6 @@ describe('navbar', () => {
     })
 
     expect(captured.tag).toBe('nav')
-    expect(captured.noAutoClose).toBe(false)
   })
 
   it('provides updated tag value via navbarInjectionKey', () => {
@@ -221,24 +215,5 @@ describe('navbar', () => {
     })
 
     expect(captured.tag).toBe('div')
-  })
-
-  it('provides noAutoClose true via navbarInjectionKey when prop is set', () => {
-    const captured: { noAutoClose?: unknown } = {}
-
-    const ChildComponent = defineComponent({
-      setup() {
-        const navbar = inject(navbarInjectionKey, null)
-        captured.noAutoClose = navbar?.noAutoClose?.value
-        return () => h('span')
-      },
-    })
-
-    mount(BNavbar, {
-      props: { noAutoClose: true },
-      slots: { default: () => h(ChildComponent) },
-    })
-
-    expect(captured.noAutoClose).toBe(true)
   })
 })

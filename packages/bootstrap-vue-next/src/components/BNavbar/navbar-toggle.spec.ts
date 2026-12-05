@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { type ComponentInternalInstance, readonly, ref } from 'vue'
+import { type ComponentInternalInstance, nextTick, readonly, ref } from 'vue'
 import BNavbarToggle from './BNavbarToggle.vue'
 import {
   type RegisterShowHideInstances,
@@ -91,25 +91,54 @@ describe('navbar-toggle', () => {
     expect(wrapper.attributes('disabled')).toBe('')
   })
 
-  it('has disabled class when prop disabled', () => {
-    const wrapper = mount(BNavbarToggle, {
-      props: { disabled: true },
-    })
-    expect(wrapper.classes()).toContain('disabled')
-  })
-
-  it('does not have disabled class by default', () => {
-    const wrapper = mount(BNavbarToggle)
+  it('does not render a disabled class (v6 styles :disabled)', async () => {
+    const wrapper = mount(BNavbarToggle, { props: { disabled: true } })
     expect(wrapper.classes()).not.toContain('disabled')
-  })
-
-  it('disabled prop is reactive', async () => {
-    const wrapper = mount(BNavbarToggle)
-    expect(wrapper.classes()).not.toContain('disabled')
-    await wrapper.setProps({ disabled: true })
-    expect(wrapper.classes()).toContain('disabled')
     await wrapper.setProps({ disabled: false })
-    expect(wrapper.classes()).not.toContain('disabled')
+    expect(wrapper.attributes('disabled')).toBeUndefined()
+  })
+
+  it('renders the v6 btn-icon base class', () => {
+    const wrapper = mount(BNavbarToggle)
+    expect(wrapper.classes()).toEqual(['btn-icon', 'navbar-toggler'])
+  })
+
+  it('hides the default icon from assistive technology', () => {
+    const wrapper = mount(BNavbarToggle)
+    expect(wrapper.get('.navbar-toggler-icon').attributes('aria-hidden')).toBe('true')
+  })
+
+  it('has no aria-controls / aria-expanded without a target', () => {
+    const wrapper = mount(BNavbarToggle)
+    expect(wrapper.attributes('aria-controls')).toBeUndefined()
+    expect(wrapper.attributes('aria-expanded')).toBeUndefined()
+  })
+
+  it('renders aria-controls and aria-expanded="false" for a target not yet registered', () => {
+    const wrapper = mount(BNavbarToggle, { props: { target: 'nav-drawer' } })
+    expect(wrapper.attributes('aria-controls')).toBe('nav-drawer')
+    expect(wrapper.attributes('aria-expanded')).toBe('false')
+  })
+
+  it('binds aria-expanded to the target state in the registry', async () => {
+    const shown = ref(false)
+    const instance = { ...createMockShowHideInstance(), value: readonly(shown) }
+    const values = ref(new Map([['nav-drawer', createRegistryHolder([instance])]]))
+    const wrapper = mount(BNavbarToggle, {
+      props: { target: 'nav-drawer' },
+      global: {
+        provide: {
+          [showHideRegistryKey as unknown as symbol]: {
+            register: vi.fn<() => void>(),
+            values,
+          },
+        },
+      },
+    })
+    expect(wrapper.attributes('aria-expanded')).toBe('false')
+    shown.value = true
+    await nextTick()
+    expect(wrapper.attributes('aria-expanded')).toBe('true')
   })
 
   it('emits click when not disabled', async () => {
@@ -245,85 +274,5 @@ describe('navbar-toggle', () => {
     })
     await wrapper.trigger('click')
     expect(instance.toggle).not.toHaveBeenCalled()
-  })
-
-  it('provides expanded as true when any target in array is shown', () => {
-    const hiddenInstance = createMockShowHideInstance(false)
-    const shownInstance = createMockShowHideInstance(true)
-    const values = ref(
-      new Map([
-        ['collapse-1', createRegistryHolder([hiddenInstance])],
-        ['collapse-2', createRegistryHolder([shownInstance])],
-      ]),
-    )
-
-    const wrapper = mount(BNavbarToggle, {
-      props: { target: ['collapse-1', 'collapse-2'] },
-      global: {
-        provide: {
-          [showHideRegistryKey as unknown as symbol]: {
-            register: vi.fn<() => void>(),
-            values,
-          },
-        },
-      },
-      slots: {
-        default: `<template #default="{ expanded }">{{ expanded }}</template>`,
-      },
-    })
-    expect(wrapper.text()).toBe('true')
-  })
-
-  it('provides expanded as false when all targets in array are hidden', () => {
-    const instance1 = createMockShowHideInstance(false)
-    const instance2 = createMockShowHideInstance(false)
-    const values = ref(
-      new Map([
-        ['collapse-1', createRegistryHolder([instance1])],
-        ['collapse-2', createRegistryHolder([instance2])],
-      ]),
-    )
-
-    const wrapper = mount(BNavbarToggle, {
-      props: { target: ['collapse-1', 'collapse-2'] },
-      global: {
-        provide: {
-          [showHideRegistryKey as unknown as symbol]: {
-            register: vi.fn<() => void>(),
-            values,
-          },
-        },
-      },
-      slots: {
-        default: `<template #default="{ expanded }">{{ expanded }}</template>`,
-      },
-    })
-    expect(wrapper.text()).toBe('false')
-  })
-
-  it('calls toggle on all targets in array when clicked', async () => {
-    const instance1 = createMockShowHideInstance(false)
-    const instance2 = createMockShowHideInstance(false)
-    const values = ref(
-      new Map([
-        ['collapse-1', createRegistryHolder([instance1])],
-        ['collapse-2', createRegistryHolder([instance2])],
-      ]),
-    )
-
-    const wrapper = mount(BNavbarToggle, {
-      props: { target: ['collapse-1', 'collapse-2'] },
-      global: {
-        provide: {
-          [showHideRegistryKey as unknown as symbol]: {
-            register: vi.fn<() => void>(),
-            values,
-          },
-        },
-      },
-    })
-    await wrapper.trigger('click')
-    expect(instance1.toggle).toHaveBeenCalledOnce()
-    expect(instance2.toggle).toHaveBeenCalledOnce()
   })
 })
