@@ -6,7 +6,7 @@
       theme="primary"
       bg="primary"
       sticky="top"
-      toggleable="lg"
+      :expand="false"
       :container="isLargeScreen ? true : 'fluid'"
     >
       <BNavbarBrand :to="withBase('/')" class="p-0 me-0 me-lg-2">
@@ -31,7 +31,7 @@
         </svg>
       </BNavbarBrand>
       <BNavbarToggle target="nav-collapse" />
-      <BCollapse id="nav-collapse" is-nav>
+      <BCollapse id="nav-collapse" class="w-100">
         <BNavbarNav>
           <BNavItem
             v-for="link in headerLinks"

@@ -1,15 +1,15 @@
 <template>
   <!-- #region template -->
-  <BNavbar data-bs-theme="dark" :toggleable="true" :color="{ theme: 'primary' }">
+  <BNavbar data-bs-theme="dark" :expand="false" :color="{ bg: 'primary' }">
     <BNavbarBrand href="#navbar-offcanvas">NavBar</BNavbarBrand>
     <BNavbarToggle target="nav-offcanvas" />
-    <BOffcanvas id="nav-offcanvas" title="Offcanvas" placement="end" is-nav>
+    <BOffcanvas id="nav-offcanvas" title="Offcanvas" placement="end" teleport-disabled>
       <BNavbarNav>
         <BNavItem href="#navbar-offcanvas">Link</BNavItem>
         <BNavItem href="#navbar-offcanvas" disabled>Disabled</BNavItem>
       </BNavbarNav>
       <!-- Right aligned nav items -->
-      <BNavbarNav class="ms-auto mb-2 mb-lg-0">
+      <BNavbarNav class="ms-auto mb-2">
         <BNavItemDropdown text="Lang" placement="bottom-end">
           <BMenuItem>EN</BMenuItem>
           <BMenuItem>ES</BMenuItem>
