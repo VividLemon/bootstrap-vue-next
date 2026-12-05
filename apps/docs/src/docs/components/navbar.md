@@ -1,32 +1,36 @@
 ---
 title: Navbar
-description: 'The component `BNavbar` is a wrapper that positions branding, navigation, and other elements into a concise header. It is easily extensible and thanks to the `BCollapse` component, it can easily integrate responsive behaviors.'
+description: 'The component `BNavbar` is a wrapper that positions branding, navigation, and other elements into a concise header. Its `expand` prop switches the layout between a row and a collapsed toggle based on the navbar\'s own width.'
 ---
 
 <<< DEMO ./demo/NavbarOverview.vue#template{vue-html}
 
 ## Color schemes
 
-`BNavbar` is themed with Bootstrap v6's `.theme-*` classes. Set the `theme` prop to one of the theme colors (`primary`, `accent`, `secondary`, `success`, `info`, `warning`, `danger`, `inverse`) to color the navbar, or use the `bg` prop for finer control (for example `bg="subtle-primary"`). See [Color Themes](/docs/reference/color-variants).
+Color the navbar background with the `color` prop's `bg` key (for example `:color="{ bg: 'primary' }"`, `:color="{ bg: '1' }"`, or `:color="{ bg: 'subtle-primary' }"`). The `theme` key does **not** color the background: it sets `.theme-*`, which tints the brand, active links and links in navbar text. See [Color Themes](/docs/reference/color-variants).
 
-If the `color` prop's `theme` or `bg` key is set, it may be necessary to control the text color so that it contrasts with the background
-irrespective of the theme. This can be done by setting the `data-bs-theme` attribute, or with the
-[`useBootstrapColorMode`](/docs/composables/useBootstrapColorMode) composable.
-
-The example below sets `data-bs-theme="dark"` on the navbar.
+On dark backgrounds, set `data-bs-theme="dark"` on the navbar so the link, brand and toggler colors switch to their light variants (it is a plain attribute, so it is in the server-rendered HTML). The [`useBootstrapColorMode`](/docs/composables/useBootstrapColorMode) composable can set it reactively.
 
 <<< DEMO ./demo/NavbarColorMode.vue#template{vue-html}
 
-`BNavbar` will conform to the current color theme if the `color` prop is not set.
+`BNavbar` conforms to the current color mode if the `color` prop is not set.
+
+### Translucent
+
+Set `translucent` to render `.navbar-translucent`: the background becomes 80% opaque with a backdrop blur, for navbars that sit over content (usually together with `fixed` or `sticky`).
+
+```vue-html
+<BNavbar sticky="top" translucent :color="{ bg: '1' }">…</BNavbar>
+```
 
 ## Placement
 
 Control the placement of the navbar by setting one of two props:
 
-| prop     | type                                    | default     | description                                                                                                                              |
-| -------- | --------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `fixed`  | `Extract<Placement, 'top' \| 'bottom'>` | `undefined` | Set to `top` for fixed to the top of the viewport, or `bottom` for fixed to the `bottom` of the viewport.                                |
-| `sticky` | `Extract<Placement, 'top' \| 'bottom'>` | `undefined` | Set to `true` to make the navbar stick to the top of the viewport (or parent container that has `position: relative` set) when scrolled. |
+| prop     | type                                    | default     | description                                                                                                                        |
+| -------- | --------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `fixed`  | `Extract<Placement, 'top' \| 'bottom'>` | `undefined` | Set to `top` for fixed to the top of the viewport, or `bottom` for fixed to the `bottom` of the viewport.                          |
+| `sticky` | `Extract<Placement, 'top' \| 'bottom'>` | `undefined` | Set to `top` or `bottom` to make the navbar stick to the top or bottom of the viewport (or of its scrolling parent) when scrolled. |
 
 Notes:
 
@@ -38,8 +42,7 @@ Notes:
 Navbars come with built-in support for a handful of sub-components. Choose from the following as needed:
 
 - `BNavbarBrand` for your company, product, or project name.
-- `BNavbarToggle` for use with the `<BCollapse is-nav>` component.
-- `<BCollapse is-nav>` for grouping and hiding navbar contents by a parent breakpoint.
+- `BNavbarToggle` to open and close the navbar's collapsible content.
 - `BNavbarNav` for a full-height and lightweight navigation (including support for menus). The following sub-components inside `BNavbarNav` are supported:
   - `BNavItem` for link (and router-link) action items
   - `BNavItemDropdown` for nav menus
@@ -62,7 +65,7 @@ Adding images to the `BNavbarBrand` will likely always require custom styles or 
 
 ### `BNavbarNav`
 
-Navbar navigation links build on the `BNavbarNav` parent component and requires the use of `<BCollapse is-nav>` and `<-toggle>` toggler for proper responsive styling. Navigation in navbars will also grow to occupy as much horizontal space as possible to keep your navbar contents securely aligned.
+Navbar navigation links build on the `BNavbarNav` parent component. It is a column while the navbar is collapsed and a row once the navbar is expanded (see [Expanding](#expanding)).
 
 `BNavbarNav` supports the following child components:
 
@@ -81,7 +84,7 @@ Handle click events by specifying a handler for the `@click` event on `BNavItem`
 
 ### `BNavText`
 
-Navbars may contain bits of text with the help of `BNavText`. This component adjusts vertical alignment and horizontal spacing for strings of text.
+Navbars may contain bits of text with the help of `BNavText`. This component adjusts vertical alignment and horizontal spacing for strings of text. It renders an `<li>`, so place it inside `BNavbarNav`; outside a nav, use a plain `<span class="navbar-text">`.
 
 <<< DEMO ./demo/NavbarText.vue#template{vue-html}
 
@@ -93,7 +96,7 @@ Navbars may contain bits of text with the help of `BNavText`. This component adj
 
 ### `BNavForm`
 
-Use `BNavForm` to place inline form controls into your navbar. See [`BNavForm`](./nav#nav-inline-forms) docs for details.
+Use `BNavForm` inside `BNavbarNav` to place inline form controls into your navbar (it renders an `<li>`). See [`BNavForm`](./nav#nav-inline-forms) docs for details. Outside a nav, use a plain `BForm` (for example `<BForm class="hstack gap-2" role="search">`).
 
 <<< DEMO ./demo/NavbarForm.vue#template{vue-html}
 
@@ -101,66 +104,55 @@ Input Groups work as well:
 
 <<< DEMO ./demo/NavbarInlineGroup.vue#template{vue-html}
 
-## `BNavbarToggle` and `<BCollapse is-nav>`
+## Expanding
 
-Navbars are not responsive by default, but you can easily modify them to change that. Responsive behavior depends on our `BCollapse` component.
+The `expand` prop controls when the navbar lays its content out in a row:
 
-Wrap `BNavbarNav` components in a `<BCollapse is-nav>` (remember to set the is-nav prop!) to specify content that will collapse based on a particular breakpoint. Assign a document unique id value on the `BCollapse`.
+| `expand`         | Class                | Layout                                                    |
+| ---------------- | -------------------- | --------------------------------------------------------- |
+| `true` (default) | `navbar-expand`      | Always expanded: `BNavbarNav` is a row, toggles hidden    |
+| `'sm'` … `'2xl'` | `{bp}:navbar-expand` | Expanded once the navbar is at least that breakpoint wide |
+| `false`          | —                    | Always collapsed: `BNavbarNav` is a column                |
 
-Use the `BNavbarToggle` component to control the collapse component, and set the target prop of `BNavbarToggle` to the id of `BCollapse`.
+Breakpoints are **container queries on the navbar's own width**, not media queries on the viewport: `.navbar` sets `container-type: inline-size`. `expand="md"` expands when the navbar itself is at least 768px wide, so a navbar inside a narrow sidebar stays collapsed even on a wide screen. Both navbars below use `expand="md"`; the second one is 400px wide and stays collapsed:
 
-Set the toggleable prop on `BNavbar` to the desired breakpoint you would like content to automatically expand at. Possible toggleable values are sm, md, lg and xl. Setting toggleable to true (or an empty string) will set the navbar to be always collapsed, while setting it to false (the default) will disable collapsing (always expanded).
+<<< DEMO ./demo/NavbarExpand.vue#template{vue-html}
+
+Notes:
+
+- Because of `container-type: inline-size`, the navbar's width cannot come from its content. Don't place it in a shrink-to-fit parent (an `inline-flex` box, a float, or an absolutely positioned box without a width); it would collapse to zero width. `fixed` and `sticky` navbars are fine.
+- Bootstrap 6.0.0-alpha.1 applies the expanded row layout only to a `.container` or `.container-fluid` child. With a breakpoint `container` (for example `container="md"`, which renders `md:container`), the inner container keeps wrapping when expanded.
+
+## `BNavbarToggle`
+
+`BNavbarToggle` renders Bootstrap's `.btn-icon.navbar-toggler` button with the `.navbar-toggler-icon` hamburger. Set `target` to the id of the show/hide component it opens and closes. The toggle renders `aria-controls` with that id and `aria-expanded` with its state (also in server-rendered HTML), and hides itself once the navbar is expanded.
+
+Place the content that the toggle shows and hides after it, inside the navbar, and set `:expand="false"` so the toggle is always shown:
+
+<<< DEMO ./demo/NavbarOverview.vue#template{vue-html}
 
 `BNavbarToggle` components are left-aligned by default, but should they follow a sibling element like `BNavbarBrand`, they'll automatically be aligned to the far right. Reversing your markup will reverse the placement of the toggler.
 
-See the first example on this page for reference, and also refer to `BCollapse` for details on the collapse component.
-
-Besides being used to control a collapse, the `BNavbarToggle` can also be used to toggle visibility of the `BSidebar` component. Just specify the ID of the `BSidebar` via the target prop.
+`target` also accepts any other show/hide component id (`BCollapse`, `BOffcanvas`, `BModal`, …), including one outside the navbar. Clicking a link does not close the target; to close it on navigation, call its `hide()` (for example from `router.afterEach`, or with [`useComponentToggle`](/docs/composables/useComponentToggle)).
 
 ### Custom navbar toggle
 
-`BNavbarToggle` renders the default Bootstrap v5 hamburger (which is a background SVG image). You can supply your own content (such as an icon) via the optionally scoped default slot. The default slot scope contains the property expanded, which will be true when the collapse is expanded, or false when the collapse is collapsed.
-
-Note that the expanded scope property only works when supplying the target prop as a string, and not an array.
+You can supply your own toggle content (such as an icon) via the scoped default slot. The slot scope contains `expanded`, which is `true` while the `target` is shown.
 
 <<< DEMO ./demo/NavbarToggle.vue
 
 ### Offcanvas
 
-Transform your expanding and collapsing navbar into an offcanvas drawer with the [`BOffoffcanvas`](./offcanvas) component.
-
-In the example below, to create an offcanvas navbar that is always collapsed across all breakpoints, set `toggleable='true'`.
+The toggle can also open an offcanvas drawer placed inside the navbar. Keep it inside the navbar with `teleport-disabled`.
 
 <<< DEMO ./demo/NavbarOffcanvas.vue
-
-### Scrolling
-
-Add `.navbar-nav-scroll` to the `Navbar` (or other navbar sub-component) to enable vertical scrolling within the toggleable
-contents of a collapsed navbar. By default, scrolling kicks in at 75vh (or 75% of the viewport height), see the
-[bootstrap documentation](https://getbootstrap.com/docs/5.3/components/navbar/#scrolling) for details on overriding.
-
-<<< DEMO ./demo/NavbarScroll.vue
-
-### Auto close behavior
-
-By default, the collapsible component is closed when clicking inside or outside the dropdown menu. You can use the `auto-close` property to change this behavior of the collapsible component.
-
-The `auto-close`property has 4 options.
-
-- `true` : the collapsible component will be closed by clicking outside or inside the collapsible component
-- `false` : the collapsible component will be closed by clicking the toggle button and manually calling the hide method. (Also will not be closed by pressing <kbd>esc</kbd> key)
-- `inside` : the collapsible component will be closed (only) by clicking inside the collapsible component menu
-- `outside` : the collapsible component will be closed (only) by clicking outside the dropdown menu
-
-## Printing
-
-Navbars are hidden by default when printing. Force them to be printed by setting the print prop.
 
 ## See also
 
 - `BCollapse` component
-- `BSidebar` component
+- `BOffcanvas` component
 - `useComponentToggle` composable
+- [Container queries](/docs/reference/container-queries)
 - `BNav` documentation for additional components and sub-component aliases
   Refer to the Router support reference page for router-link specific props.
 

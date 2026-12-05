@@ -45,12 +45,6 @@ export default {
           default: false, // TODO item not in string format
           description: 'When set, collapses horizontally instead of vertically',
         },
-        isNav: {
-          type: 'boolean',
-          default: false, // TODO item not in string format
-          description:
-            'When set, signifies that the collapse is part of a navbar, enabling certain features for navbar support',
-        },
       } satisfies PropRecord<keyof BCollapseProps>,
       emits: {
         ...showHideEmits,

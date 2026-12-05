@@ -8,7 +8,6 @@
     <BCard>I am controlled by exposed functions!</BCard>
   </BCollapse>
   <pre class="mt-2">
-    isNav = {{ myCollapse?.isNav }}
     visible = {{ myCollapse?.visible }}
   </pre>
 </template>

@@ -1,21 +1,18 @@
 <template>
-  <div>
-    <BNavbar toggleable="lg" :color="{ theme: 'info' }">
+  <div class="vstack gap-3">
+    <!-- Always collapsed: the toggle opens a collapse -->
+    <BNavbar :expand="false" :color="{ bg: 'subtle-info' }">
       <BNavbarBrand href="#">NavBar</BNavbarBrand>
 
       <BNavbarToggle target="nav-collapse" />
 
-      <BCollapse id="nav-collapse" is-nav>
+      <BCollapse id="nav-collapse" class="w-100">
         <BNavbarNav>
-          <BNavItem href="#">Link</BNavItem>
+          <BNavItem href="#" active aria-current="page">Link</BNavItem>
           <BNavItem href="#" disabled>Disabled</BNavItem>
-        </BNavbarNav>
-
-        <!-- Right aligned nav items -->
-        <BNavbarNav class="ms-auto">
-          <BNavForm>
-            <BFormInput size="sm" class="me-sm-2" placeholder="Search" />
-            <BButton size="sm" class="my-2 my-sm-0" type="submit">Search</BButton>
+          <BNavForm role="search" :form-attrs="{ class: 'hstack gap-2' }">
+            <BFormInput size="sm" placeholder="Search" aria-label="Search" />
+            <BButton size="sm" type="submit">Search</BButton>
           </BNavForm>
 
           <BNavItemDropdown text="Lang" placement="bottom-end">
@@ -35,6 +32,28 @@
           </BNavItemDropdown>
         </BNavbarNav>
       </BCollapse>
+    </BNavbar>
+
+    <!-- `expand` is a container query on the navbar's own width -->
+    <BNavbar
+      v-for="width in ['100%', '700px', '400px']"
+      :key="width"
+      expand="md"
+      :color="{ bg: '1' }"
+      :style="{ maxWidth: width }"
+    >
+      <BNavbarBrand href="#">md, {{ width }}</BNavbarBrand>
+      <BNavbarNav>
+        <BNavItem href="#" active aria-current="page">Home</BNavItem>
+        <BNavItem href="#">Features</BNavItem>
+      </BNavbarNav>
+    </BNavbar>
+
+    <BNavbar translucent data-bs-theme="dark" :color="{ bg: 'primary' }">
+      <BNavbarBrand href="#">Translucent</BNavbarBrand>
+      <BNavbarNav>
+        <BNavText>Navbar text</BNavText>
+      </BNavbarNav>
     </BNavbar>
   </div>
 </template>
