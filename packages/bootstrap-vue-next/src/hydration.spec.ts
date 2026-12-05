@@ -60,7 +60,7 @@ const renders: Partial<Record<ComponentType, Render>> = {
   BSubmenu: inside(Components.BMenu),
   BNavForm: inside(Components.BNav),
   BNavItem: inside(Components.BNav),
-  BNavItemDropdown: inside(Components.BNav),
+  BNavItemMenu: inside(Components.BNav),
   BNavText: inside(Components.BNav),
   BNavbarBrand: inside(Components.BNavbar),
   BNavbarNav: inside(Components.BNavbar),

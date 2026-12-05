@@ -10,18 +10,22 @@
         <BNav pills>
           <BNavItem active>Active</BNavItem>
           <BNavItem>Link</BNavItem>
-          <BNavItemDropdown
+          <BNavItemMenu
             id="my-nav-menu"
             text="Menu"
-            class="nav-link-custom"
+            :toggle-attrs="{ class: 'nav-link-custom' }"
             placement="bottom-end"
             @shown="consoleLog('shown')"
           >
             <BMenuItem>One</BMenuItem>
             <BMenuItem>Two</BMenuItem>
+            <BSubmenu text="More">
+              <BMenuItem>Nested one</BMenuItem>
+              <BMenuItem>Nested two</BMenuItem>
+            </BSubmenu>
             <BMenuDivider />
             <BMenuItem>Three</BMenuItem>
-          </BNavItemDropdown>
+          </BNavItemMenu>
         </BNav>
       </BCol>
     </BRow>
@@ -35,12 +39,12 @@
         <BNav pills>
           <BNavItem active>Active</BNavItem>
           <BNavItem>Link</BNavItem>
-          <BNavItemDropdown text="Custom Button Icon">
+          <BNavItemMenu text="Custom Button Icon">
             <template #button-content>
               <img src="../../assets/logo.png" style="height: 1em" />
             </template>
             <BMenuItem href="#">Action</BMenuItem>
-          </BNavItemDropdown>
+          </BNavItemMenu>
         </BNav>
       </BCol>
     </BRow>

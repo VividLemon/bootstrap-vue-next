@@ -17,7 +17,7 @@ nav.
 `<BNav>` supports the following child components:
 
 - `<BNavItem>` for actionable links (or router-links)
-- `<BNavItemDropdown>` for menus
+- `<BNavItemMenu>` for menus
 - `<BNavText>` for plain text content
 - `<BNavForm>` for inline forms
 
@@ -83,24 +83,28 @@ also stretches each item to the full width of the nav:
 
 ## Menus
 
-Use `<BNavItemDropdown>` to place a [menu](/docs/components/menu) in your nav. It renders an
+Use `<BNavItemMenu>` to place a [menu](/docs/components/menu) in your nav. It renders an
 `li.nav-item` with a `button.nav-link` toggle and the `.menu`, and takes the
-[`BMenu`](/docs/components/menu) props (`placement`, `auto-close`, `lazy`, ...), slots and exposed
-methods. The `li` gets `.show` while the menu is open.
+[`BMenu`](/docs/components/menu) props (`placement`, `auto-close`, `lazy`, `submenu-triggers`, ...),
+except the toggle's button styling (`variant`, `color`, `size`), plus its emits, slots and exposed
+methods. The `li`, the toggle and the menu get `.show` while the menu is open.
 
-<<< DEMO ./demo/NavDropdown.vue#template{vue-html}
+<<< DEMO ./demo/NavMenu.vue#template{vue-html}
 
-Attributes and classes on `BNavItemDropdown` go to the toggle, which renders HTML similar to:
+Attributes and classes on `BNavItemMenu` go to the `li.nav-item`; use `toggle-attrs` for the
+toggle and `menu-attrs` for the menu. The demo above renders HTML similar to:
 
-<<< FRAGMENT ./demo/NavDropdown.html#template
+<<< FRAGMENT ./demo/NavMenu.html#template
 
-Use [`BMenuItem`, `BMenuHeader`, `BMenuText` and `BMenuDivider`](/docs/components/menu) inside it.
-The default slot is scoped with `id`, `visible`, `show()`, `hide()` and `toggle()`, and the
-`button-content` slot replaces the toggle's text.
+Use [`BMenuItem`, `BMenuHeader`, `BMenuText`, `BMenuDivider` and `BSubmenu`](/docs/components/menu)
+inside it. The default slot is scoped with `id`, `visible`, `show()`, `hide()` and `toggle()`, and
+the `button-content` slot replaces the toggle's text. The keyboard works as in `BMenu`: <kbd>↓</kbd>
+or <kbd>↑</kbd> on the toggle opens the menu and focuses its first or last item, and
+<kbd>Esc</kbd> closes it and returns focus to the toggle.
 
-::: info
-`BNavItemDropdown` is an interim component: it will be replaced by `BNavItemMenu`.
-:::
+With `tabs`, the toggle of an open menu takes the active tab styling:
+
+<<< DEMO ./demo/NavMenuTabs.vue#template{vue-html}
 
 ## Nav text content
 

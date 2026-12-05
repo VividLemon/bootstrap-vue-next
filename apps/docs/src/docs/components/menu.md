@@ -202,7 +202,7 @@ Arrow keys keep their native behavior in inputs and text areas. Disabled and hid
 
 ## See also
 
-- [`BNavItemDropdown`](/docs/components/nav#menus) for menus inside `BNav` and `BNavbar`
+- [`BNavItemMenu`](/docs/components/nav#menus) for menus inside `BNav` and `BNavbar`
 - [Router Link Support](/docs/reference/router-links) for the router props of `BMenuItem`
 
 ## Internationalization

@@ -28,7 +28,7 @@ const mappedComponents: ComponentMap = {
     'BCollapse',
     'BDialog',
     'BMenu',
-    'BNavItemDropdown',
+    'BNavItemMenu',
     'BOffcanvas',
     'BPopover',
     'BToast',

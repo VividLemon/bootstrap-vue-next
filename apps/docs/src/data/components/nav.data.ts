@@ -3,6 +3,8 @@ import type {
   BNavFormProps,
   BNavFormSlots,
   BNavItemEmits,
+  BNavItemMenuProps,
+  BNavItemMenuSlots,
   BNavItemProps,
   BNavItemSlots,
   BNavProps,
@@ -20,7 +22,7 @@ import {
 } from '../../types'
 import { linkProps, linkTo } from '../../utils/linkProps'
 import { buildCommonProps } from '../../utils/commonProps'
-import { pick } from '../../utils/objectUtils'
+import { omit, pick } from '../../utils/objectUtils'
 import { menuEmits, menuExposed, menuProps, menuSlots } from '../../utils/menuCommon'
 
 export default {
@@ -167,23 +169,29 @@ export default {
         },
       } satisfies SlotRecord<keyof BNavItemSlots>,
     },
-    BNavItemDropdown: {
+    BNavItemMenu: {
       styleSpec: { kind: StyleKind.OverrideClass, value: '.nav-item' },
       props: {
-        ...menuProps,
+        ...omit(menuProps, ['color', 'size', 'variant']),
         text: {
           type: 'string',
           default: undefined,
           description: 'Content of the `.nav-link` toggle',
         },
-      },
+        toggleAttrs: {
+          type: 'Readonly<AttrsValue>',
+          default: undefined,
+          description:
+            "Attributes for the toggle `button.nav-link` (`class` and `style` merge with the component's own). Fallthrough attributes go to the `li.nav-item`",
+        },
+      } satisfies PropRecord<keyof BNavItemMenuProps>,
       emits: menuEmits,
       slots: {
         default: menuSlots.default,
         'button-content': {
           description: 'Content of the `.nav-link` toggle. Replaces `text`',
         },
-      },
+      } satisfies SlotRecord<keyof BNavItemMenuSlots>,
       exposed: menuExposed,
     },
     BNavText: {
