@@ -200,10 +200,6 @@ watch(
   () => props.autoplay,
   (value) => engine.setPlaying(value),
 )
-watch(
-  () => [slideCount.value, props.fade] as const,
-  () => nextTick(() => engine.refresh()),
-)
 
 const computedClasses = computed(() => ({
   'carousel-fade': props.fade,
@@ -244,6 +240,19 @@ const sortItems = () => {
   if (sorted.some((item, i) => item !== items.value[i])) items.value = sorted
 }
 onUpdated(sortItems)
+
+// Re-observe once the slides or the layout mode changed and the new DOM is rendered. `items` also
+// changes when keyed slides are swapped for the same number of new ones
+watch(
+  () => [items.value, slideCount.value, props.fade] as const,
+  (_, [, , wasFade]) =>
+    nextTick(() => {
+      // Fade stacks the slides; out of it, the track starts at slide 0. Scroll to the active
+      // slide first, or the observer would see slide 0 and overwrite the model
+      if (wasFade && !props.fade) engine.syncScroll()
+      engine.refresh()
+    }),
+)
 
 provide(carouselInjectionKey, {
   activeIndex: readonly(activeIndex),

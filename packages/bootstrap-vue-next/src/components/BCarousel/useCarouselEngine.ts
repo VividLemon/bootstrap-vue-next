@@ -16,6 +16,7 @@ import {
   ref,
   type Ref,
   toValue,
+  watch,
 } from 'vue'
 import { getSafeDocument, getSafeWindow } from '../../utils/dom'
 import type { CarouselEnds } from '../../types/CarouselTypes'
@@ -217,9 +218,12 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     opposite: HTMLElement | null,
     disabled: boolean,
   ) => {
-    // Move focus off a control that is about to be disabled
+    // Move focus off a control that is about to be disabled. Vue has not re-rendered yet, so the
+    // opposite control may still be disabled; focusing it would do nothing, so use the viewport
     if (disabled && control && control === getSafeDocument()?.activeElement) {
-      ;(opposite ?? viewport.value)?.focus({ preventScroll: true })
+      const target =
+        opposite && !(opposite as HTMLButtonElement).disabled ? opposite : viewport.value
+      target?.focus({ preventScroll: true })
     }
   }
 
@@ -501,6 +505,9 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
       setSnap('')
     }
   }
+
+  // `ends` decides which controls can be disabled; no re-render is needed to recompute them
+  watch(() => toValue(options.ends), updateEndControls)
 
   onMounted(() => {
     syncScroll()

@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import BCarousel from './BCarousel.vue'
 import BCarouselSlide from './BCarouselSlide.vue'
@@ -489,6 +489,87 @@ describe('carousel', () => {
       vm.next()
       await nextTick()
       expect(activeSlide(wrapper)).toBe(2)
+    })
+  })
+
+  describe('prop and slide changes', () => {
+    it('switching ends updates the disabled controls right away', async () => {
+      const wrapper = mount(BCarousel, {
+        props: { controls: true, ends: 'stop' },
+        slots: { default: () => slides() },
+      })
+      await nextTick()
+      const prev = () => wrapper.findAll('button.btn-icon')[0]
+      expect(prev()?.attributes('disabled')).toBeDefined()
+      await wrapper.setProps({ ends: 'wrap' })
+      await nextTick()
+      expect(prev()?.attributes('disabled')).toBeUndefined()
+      await wrapper.setProps({ ends: 'stop' })
+      await nextTick()
+      expect(prev()?.attributes('disabled')).toBeDefined()
+    })
+
+    it('moves focus to the viewport when the opposite control is still disabled', async () => {
+      const wrapper = mount(BCarousel, {
+        props: { controls: true, ends: 'stop', fade: true },
+        slots: { default: () => slides(2) },
+        attachTo: document.body,
+      })
+      await nextTick()
+      const next = wrapper.findAll('button.btn-icon')[1]!
+      ;(next.element as HTMLElement).focus()
+      await next.trigger('click')
+      await nextTick()
+      expect(document.activeElement).toBe(wrapper.get('.carousel-inner').element)
+    })
+
+    it('leaving fade scrolls to the active slide before observing', async () => {
+      const wrapper = mount(BCarousel, {
+        props: { fade: true, modelValue: 2 },
+        slots: { default: () => slides() },
+      })
+      const viewport = wrapper.get('.carousel-inner').element as HTMLElement
+      const items = Array.from(viewport.querySelectorAll<HTMLElement>(':scope > .carousel-item'))
+      viewport.getBoundingClientRect = () => ({ left: 0, right: 100, width: 100 }) as DOMRect
+      items.forEach((item, i) => {
+        item.getBoundingClientRect = () =>
+          ({ left: i * 100, right: (i + 1) * 100, width: 100 }) as DOMRect
+      })
+      const scrollBy = vi.fn<(options: ScrollToOptions) => void>()
+      viewport.scrollBy = scrollBy as HTMLElement['scrollBy']
+      await wrapper.setProps({ fade: false })
+      await nextTick()
+      expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: 200 }))
+    })
+
+    it('observes replacement slides even when the count stays the same', async () => {
+      const observed = new Set<Element>()
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          observe = (el: Element) => observed.add(el)
+          disconnect = () => observed.clear()
+        },
+      )
+      const prefix = ref('a')
+      const wrapper = mount(
+        defineComponent(
+          () => () =>
+            h(BCarousel, null, {
+              default: () =>
+                [0, 1, 2].map((i) =>
+                  h(BCarouselSlide, { key: `${prefix.value}${i}`, id: `${prefix.value}${i}` }),
+                ),
+            }),
+        ),
+      )
+      await nextTick()
+      prefix.value = 'b'
+      await nextTick()
+      await nextTick()
+      const ids = [...observed].map((el) => el.id).sort()
+      expect(ids).toEqual(['b0', 'b1', 'b2'])
+      expect(wrapper.findAll('.carousel-item')).toHaveLength(3)
     })
   })
 
