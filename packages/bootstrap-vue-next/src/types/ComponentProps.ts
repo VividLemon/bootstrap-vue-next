@@ -803,12 +803,11 @@ export interface BNavTextProps {
 export interface BNavbarProps {
   color?: ColorExtendables | null
   container?: boolean | 'fluid' | Breakpoint
+  expand?: boolean | Breakpoint
   fixed?: Extract<Placement, 'top' | 'bottom'>
-  noAutoClose?: boolean
-  print?: boolean
   sticky?: Extract<Placement, 'top' | 'bottom'>
   tag?: string
-  toggleable?: boolean | Breakpoint
+  translucent?: boolean
 }
 
 export interface BNavbarBrandProps extends BLinkProps {
@@ -826,7 +825,7 @@ export interface BNavbarNavProps {
 export interface BNavbarToggleProps {
   disabled?: boolean
   label?: string
-  target?: string | readonly string[]
+  target?: string
 }
 
 /** The default spinner of an overlay: its color, size and type */
@@ -1048,7 +1047,6 @@ export interface BTabsProps {
 export interface BCollapseProps extends ShowHideProps {
   horizontal?: boolean
   id?: string
-  isNav?: boolean
   modelValue?: boolean
   tag?: string
 }

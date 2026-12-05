@@ -35,14 +35,14 @@ ancestor (`BContainer`, `BCol`, a plain `div`, …).
 
 ## Affected components
 
-| Responsive class                     | Query container                                                | Component                                                                        |
-| ------------------------------------ | -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `{bp}:g-col-*`, `{bp}:g-start-*`     | The parent `.grid`                                             | `BGridItem` (inside `BGrid`)                                                     |
-| `{bp}:table-stacked`                 | The `.table-responsive` wrapper (always rendered when stacked) | `BTable`, `BTableLite`, `BTableSimple` `stacked`                                 |
-| `{bp}:list-group-horizontal`         | None: wrap it in `.contains-inline`                            | `BListGroup` `horizontal`                                                        |
-| `.card-group` row layout (from `sm`) | None: wrap it in `.contains-inline`                            | `BCardGroup`                                                                     |
-| `{bp}:navbar-expand`                 | The nearest query-container **ancestor** of the navbar         | `BNavbar` `toggleable` (until the navbar migration, it still renders v5 classes) |
-| `{bp}:hstack`, `{bp}:vstack`         | `.stack-container`                                             | None; use the classes directly                                                   |
+| Responsive class                     | Query container                                                | Component                                        |
+| ------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------ |
+| `{bp}:g-col-*`, `{bp}:g-start-*`     | The parent `.grid`                                             | `BGridItem` (inside `BGrid`)                     |
+| `{bp}:table-stacked`                 | The `.table-responsive` wrapper (always rendered when stacked) | `BTable`, `BTableLite`, `BTableSimple` `stacked` |
+| `{bp}:list-group-horizontal`         | None: wrap it in `.contains-inline`                            | `BListGroup` `horizontal`                        |
+| `.card-group` row layout (from `sm`) | None: wrap it in `.contains-inline`                            | `BCardGroup`                                     |
+| `{bp}:navbar-expand`                 | The `.navbar` itself (it sets `container-type: inline-size`)   | `BNavbar` `expand`                               |
+| `{bp}:hstack`, `{bp}:vstack`         | `.stack-container`                                             | None; use the classes directly                   |
 
 Props whose breakpoint values are container queries say so in their reference documentation.
 

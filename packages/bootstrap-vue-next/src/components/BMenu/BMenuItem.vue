@@ -45,7 +45,7 @@ import BLink from '../BLink/BLink.vue'
 import { useBLinkHelper } from '../../composables/useBLinkHelper'
 import { useDefaults } from '../../composables/useDefaults'
 import { useThemeClasses } from '../../composables/useThemeClasses'
-import { collapseInjectionKey, menuInjectionKey, navbarInjectionKey } from '../../utils/keys'
+import { menuInjectionKey } from '../../utils/keys'
 import type { BMenuItemEmits, BMenuItemProps, BMenuItemSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BMenuItemProps>(), {
@@ -106,9 +106,7 @@ const computedClasses = computed(() => [
   },
 ])
 
-const collapseData = inject(collapseInjectionKey, null)
 const menuData = inject(menuInjectionKey, null)
-const navbarData = inject(navbarInjectionKey, null)
 
 // In a menu that opted into ARIA menu semantics (`menuAttrs: {role: 'menu'}`), items are
 // `menuitem`s, or `menuitemcheckbox`es when they are selectable. A `role` attribute wins
@@ -136,9 +134,6 @@ const clicked = (e: MouseEvent): void => {
     return
   }
   emit('click', e)
-  if (navbarData !== null && navbarData?.noAutoClose?.value !== true) {
-    collapseData?.hide?.()
-  }
   menuData?.itemClick(e)
 }
 </script>

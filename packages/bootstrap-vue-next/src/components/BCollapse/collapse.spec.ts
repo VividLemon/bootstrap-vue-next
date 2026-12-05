@@ -96,17 +96,14 @@ describe('collapse', () => {
     expect(getCollapse(wrapper).attributes('id')).toBe('foobar')
   })
 
-  // --- isNav prop ---
-  it('has attribute is-nav when prop is nav', async () => {
-    const wrapper = mount(BCollapse, { props: { isNav: true } })
-    expect(getCollapse(wrapper).attributes('is-nav')).toBe('true')
-    await wrapper.setProps({ isNav: false })
-    expect(getCollapse(wrapper).attributes('is-nav')).toBe('false')
+  // --- isNav removed ---
+  it('renders no is-nav attribute or navbar-collapse class', () => {
+    const wrapper = mount(BCollapse, { props: { modelValue: true } })
+    expect(getCollapse(wrapper).attributes('is-nav')).toBeUndefined()
+    expect(getCollapse(wrapper).classes()).not.toContain('navbar-collapse')
   })
 
   it.each([
-    { props: { isNav: true, modelValue: true }, className: 'navbar-collapse', expected: true },
-    { props: { isNav: false, modelValue: true }, className: 'navbar-collapse', expected: false },
     {
       props: { horizontal: true, modelValue: true },
       className: 'collapse-horizontal',
@@ -678,22 +675,17 @@ describe('collapse', () => {
     expect(wrapper.vm.visible).toBe(false)
   })
 
-  it('exposes isNav', () => {
-    expect(mount(BCollapse, { props: { isNav: true } }).vm.isNav).toBe(true)
-    expect(mount(BCollapse).vm.isNav).toBe(false)
-  })
-
   // --- inheritAttrs: false ---
   it('passes extra attrs to the collapse element', () => {
     const wrapper = mount(BCollapse, { attrs: { 'data-testid': 'my-collapse' } })
     expect(getCollapse(wrapper).attributes('data-testid')).toBe('my-collapse')
   })
 
-  it('has all expected classes when isNav and horizontal and modelValue true', async () => {
-    const wrapper = mount(BCollapse, { props: { isNav: true, horizontal: true, modelValue: true } })
+  it('has all expected classes when horizontal and modelValue true', async () => {
+    const wrapper = mount(BCollapse, { props: { horizontal: true, modelValue: true } })
     await flush()
     expect(getCollapse(wrapper).classes()).toEqual(
-      expect.arrayContaining(['collapse', 'show', 'navbar-collapse', 'collapse-horizontal']),
+      expect.arrayContaining(['collapse', 'show', 'collapse-horizontal']),
     )
   })
 

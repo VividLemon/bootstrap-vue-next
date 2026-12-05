@@ -1,14 +1,15 @@
 <template>
   <button
-    class="navbar-toggler"
+    class="btn-icon navbar-toggler"
     type="button"
-    :class="computedClasses"
     :disabled="props.disabled"
     :aria-label="props.label"
+    :aria-controls="props.target || undefined"
+    :aria-expanded="props.target ? (expanded ? 'true' : 'false') : undefined"
     @click="onClick"
   >
-    <slot :expanded="collapseExpanded">
-      <span class="navbar-toggler-icon" />
+    <slot :expanded="expanded">
+      <span class="navbar-toggler-icon" aria-hidden="true" />
     </slot>
   </button>
 </template>
@@ -29,34 +30,18 @@ const props = useDefaults(_props, 'BNavbarToggle')
 const emit = defineEmits<BNavbarToggleEmits>()
 defineSlots<BNavbarToggleSlots>()
 
-const computedClasses = computed(() => ({
-  disabled: props.disabled,
-}))
-
 const showHideData = inject(showHideRegistryKey, null)
 
-const collapseExpanded = computed(() => {
-  if (!props.target || !showHideData) return false
-  if (typeof props.target === 'string') {
-    return getShowHideValue(showHideData.values, props.target)
-  }
-  return props.target.some((target) => getShowHideValue(showHideData.values, target))
-})
-const toggleExpand = () => {
-  if (!props.target || !showHideData) return
-  if (typeof props.target === 'string') {
-    getActiveShowHide(showHideData.values, props.target)?.toggle()
-    return
-  }
-  props.target.forEach((target) => {
-    getActiveShowHide(showHideData.values, target)?.toggle()
-  })
-}
+// Read from the registry in the template, so `aria-expanded` is in the SSR output ("false" until
+// the target registers)
+const expanded = computed(() =>
+  props.target && showHideData ? getShowHideValue(showHideData.values, props.target) : false,
+)
 
 const onClick = (e: Readonly<MouseEvent>): void => {
-  if (!props.disabled) {
-    emit('click', e)
-    toggleExpand()
-  }
+  if (props.disabled) return
+  emit('click', e)
+  if (!props.target || !showHideData) return
+  getActiveShowHide(showHideData.values, props.target)?.toggle()
 }
 </script>

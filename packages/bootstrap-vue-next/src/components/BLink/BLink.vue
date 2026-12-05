@@ -43,7 +43,6 @@ import {
   type Component,
   computed,
   getCurrentInstance,
-  inject,
   type UnwrapRef,
   useAttrs,
   useTemplateRef,
@@ -51,7 +50,6 @@ import {
 import type { RouteLocationRaw, Router, UseLinkReturn } from 'vue-router'
 import { useDefaults } from '../../composables/useDefaults'
 import { useLinkClasses } from '../../composables/useLinkClasses'
-import { collapseInjectionKey, navbarInjectionKey } from '../../utils/keys'
 import { toPascalCase } from '../../utils/stringUtils'
 import { warn } from '../../utils/console'
 import type { BLinkEmits, BLinkProps, BLinkSlots } from '../../types'
@@ -235,9 +233,6 @@ const nativeHref = computed(() => {
   return fallback
 })
 
-const collapseData = inject(collapseInjectionKey, null)
-const navbarData = inject(navbarInjectionKey, null)
-
 const { classes: linkValueClasses } = useLinkClasses(props)
 const anchorClasses = computed(() => [
   linkValueClasses.value,
@@ -314,13 +309,6 @@ const clicked = (e: MouseEvent, link?: unknown): void => {
     e.preventDefault()
     e.stopImmediatePropagation()
     return
-  }
-
-  if (
-    (collapseData?.isNav?.value === true && navbarData === null) ||
-    (navbarData !== null && navbarData.noAutoClose?.value !== true)
-  ) {
-    collapseData?.hide?.()
   }
 
   emit('click', e)
