@@ -9,10 +9,6 @@ export default defineNuxtPlugin((nuxtApp) => {
       ...opts,
       components: {
         ...opts?.components,
-        BOffcanvas: {
-          teleportTo: '#teleports',
-          ...opts?.components?.BOffcanvas,
-        },
         BOrchestrator: {
           teleportTo: '#teleports',
           ...opts?.components?.BOrchestrator,

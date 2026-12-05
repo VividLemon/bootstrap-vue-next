@@ -125,11 +125,11 @@ Note that the expanded scope property only works when supplying the target prop 
 
 <<< DEMO ./demo/NavbarToggle.vue
 
-### Offcanvas
+### Drawer
 
-Transform your expanding and collapsing navbar into an offcanvas drawer with the [`BOffoffcanvas`](./offcanvas) component.
+Transform your expanding and collapsing navbar into a drawer with the [`BDrawer`](./drawer) component.
 
-In the example below, to create an offcanvas navbar that is always collapsed across all breakpoints, set `toggleable='true'`.
+In the example below, to create a drawer navbar that is always collapsed across all breakpoints, set `toggleable='true'`.
 
 <<< DEMO ./demo/NavbarOffcanvas.vue
 

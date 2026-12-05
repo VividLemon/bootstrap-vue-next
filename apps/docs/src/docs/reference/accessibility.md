@@ -21,7 +21,7 @@ Because BootstrapVue's components are purposely designed to be fairly generic, a
 
 ## ARIA Trigger Registration for component visibility
 
-Several BootstrapVueNext components (`BCollapse`, `BOffcanvas`, `BDialog`, `BMenu`, `BAlert`, `BToast`, `BPopover`) support automatic ARIA attribute management for trigger elements that control their visibility. This system ensures proper accessibility by automatically updating the `aria-expanded` attribute on trigger elements as the component's visibility changes. There are no trigger state classes; style triggers with `[aria-expanded]` attribute selectors.
+Several BootstrapVueNext components (`BCollapse`, `BDrawer`, `BDialog`, `BMenu`, `BAlert`, `BToast`, `BPopover`) support automatic ARIA attribute management for trigger elements that control their visibility. This system ensures proper accessibility by automatically updating the `aria-expanded` attribute on trigger elements as the component's visibility changes. There are no trigger state classes; style triggers with `[aria-expanded]` attribute selectors.
 
 ### How Trigger Registration Works
 
@@ -96,7 +96,7 @@ The following components support the trigger registration system:
 - [`BCollapse`](/docs/components/collapse#accessibility)
 - [`BDialog`](/docs/components/dialog)
 - [`BMenu`](/docs/components/menu)
-- [`BOffcanvas`](/docs/components/offcanvas#accessibility)
+- [`BDrawer`](/docs/components/drawer#accessibility)
 - [`BPopover`](/docs/components/popover)
 - [`BToast`](/docs/components/toast)
 - [`BTooltip`](/docs/components/tooltip)

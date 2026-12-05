@@ -109,7 +109,7 @@ export default defineConfig({
     rollupOptions: {
       // Keep runtime dependencies out of the bundle so consumers' bundlers can dedupe them.
       // Everything matched here must be listed in "dependencies" (or be a required peer like vue).
-      external: ['vue', /^@vueuse\//, /^@floating-ui\//, 'focus-trap', 'reka-ui'],
+      external: ['vue', /^@vueuse\//, /^@floating-ui\//, 'reka-ui'],
       output: {
         assetFileNames: `bootstrap-vue-next.[ext]`, //without this, it generates build/styles.css
       },

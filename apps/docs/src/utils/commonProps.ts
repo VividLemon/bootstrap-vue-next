@@ -199,11 +199,6 @@ const commonProps = () =>
       default: undefined,
       description: 'Sets the value of the `name` attribute on the form control',
     },
-    noBackdrop: {
-      type: 'boolean',
-      default: false,
-      description: 'Disables rendering of the backdrop',
-    },
     noEllipsis: {
       type: 'boolean',
       default: false,
