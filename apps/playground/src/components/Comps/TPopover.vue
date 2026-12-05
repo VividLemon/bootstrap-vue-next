@@ -3,7 +3,7 @@
     <BRow class="my-5">
       <BCol>
         <BButton id="popover">hover me</BButton>
-        <BPopover activator="popover" :delay="{show: 400, hide: 5000}" placement="right">
+        <BPopover activator="popover" :delay="{ show: 400, hide: 5000 }" placement="right">
           <template #title>What?</template>
           Hello Word
         </BPopover>
@@ -22,13 +22,13 @@
           realtime
           :triggers="null"
         >
-          <template #activator="{props}">
+          <template #activator="{ props }">
             <button v-bind="props">sync position</button>
           </template>
         </BTooltip>
 
         <BPopover :body="textValue" placement="top" teleport-to="body" :model-value="true">
-          <template #activator="{props}">
+          <template #activator="{ props }">
             <button v-bind="props">popover</button>
           </template>
         </BPopover>
@@ -36,13 +36,13 @@
       <BCol style="width: 250px">
         Lorem ipsum dolor sit amet, consectetur adipiscing elit.
         <BTooltip title="tool tip not inline" :model-value="true">
-          <template #activator="{props}">
+          <template #activator="{ props }">
             <span v-bind="props" class="fg-warning"> this is without using inline. </span>
           </template>
         </BTooltip>
         Ut porta rhoncus elit et tincidunt gravida.
         <BTooltip title="tool tip inline" inline :model-value="true">
-          <template #activator="{props}">
+          <template #activator="{ props }">
             <span v-bind="props" class="fg-warning">
               Better inline tooltip location with inline.
             </span>
@@ -56,7 +56,7 @@
       <BCol>
         <BPopover triggers="click" :model-value="true" placement="right">
           <template #title> Click </template>
-          <template #activator="{props}">
+          <template #activator="{ props }">
             <BButton v-bind="props">click</BButton>
           </template>
           this should close on click outside
@@ -64,8 +64,8 @@
       </BCol>
       <BCol>
         <BTooltip triggers="click">
-          <template #activator="{props, visible}">
-            <BButton v-bind="props" :color="{theme: visible ? 'primary' : 'secondary'}">
+          <template #activator="{ props, visible }">
+            <BButton v-bind="props" :color="{ theme: visible ? 'primary' : 'secondary' }">
               click tooltip component
             </BButton>
           </template>
@@ -75,7 +75,7 @@
       <BCol>
         <BPopover triggers="click" :placement="popoverPlacement">
           <template #title> Click </template>
-          <template #activator="{props}">
+          <template #activator="{ props }">
             <BButton v-bind="props">click longlist</BButton>
           </template>
           <div v-for="i in 200" :key="i">foobar {{ i }}</div>
@@ -90,7 +90,7 @@
             <em>Title</em>
             - {{ popoverInput }}
           </template>
-          <template #activator="{props}">
+          <template #activator="{ props }">
             <BButton v-bind="props" id="popover-target-1">Hover Me</BButton>
           </template>
           <BButton @click="consoleLog('Button Click!')">456</BButton>I am popover
@@ -105,7 +105,7 @@
           title="Popover title"
           body="And here's some amazing content. It's very engaging. Right?"
         >
-          <template #activator="{props}">
+          <template #activator="{ props }">
             <button v-bind="props" type="button" class="btn btn-lg btn-solid theme-danger">
               Click to toggle popover
             </button>
@@ -114,7 +114,7 @@
       </BCol>
       <BCol>
         <BPopover placement="left" body="I'm another popover!">
-          <template #activator="{props}">
+          <template #activator="{ props }">
             <button v-bind="props" type="button" class="btn btn-lg btn-solid theme-success">
               Hover to toggle popover
             </button>
@@ -155,7 +155,7 @@
       <BCol>
         <BPopover placement="auto">
           <template #title> Auto placement </template>
-          <template #activator="{props}">
+          <template #activator="{ props }">
             <BButton v-bind="props" id="popover-target-1">Hover Me</BButton>
           </template>
           Pop over content
@@ -163,9 +163,9 @@
       </BCol>
     </BRow>
     <BRow class="my-5 position-relative">
-      <BPopover triggers="click" :close-on-hide="true" :delay="{show: 0, hide: 0}">
+      <BPopover triggers="click" :close-on-hide="true" :delay="{ show: 0, hide: 0 }">
         <template #title>Scroll me out of view</template>
-        <template #activator="{props}">
+        <template #activator="{ props }">
           <BButton v-bind="props">Click me. Popover closes when clipped</BButton>
         </template>
       </BPopover>
@@ -179,7 +179,7 @@
 
           <p>Position is calculated to parent relative element. (Try changing the textarea size)</p>
 
-          <template #activator="{props, toggle, visible}">
+          <template #activator="{ props, toggle, visible }">
             <BButton v-bind="props" @click="toggle">Click to toggle popover</BButton>
             <div>
               {{ visible ? 'Visible' : 'hidden' }}
@@ -201,7 +201,7 @@
             Popover
             <em>Title</em>
           </template>
-          <template #activator="{props}">
+          <template #activator="{ props }">
             <BButton v-bind="props">hover / focus</BButton>
           </template>
           <BButton @click="consoleLog('Button Click!')">456</BButton>I am popover
@@ -212,7 +212,7 @@
       <BCol>
         <BPopover realtime :model-value="true" triggers="click" placement="bottom">
           <template #title> Title </template>
-          <template #activator="{props}">
+          <template #activator="{ props }">
             <span v-bind="props" class="border rounded m-3 p-2"
               >sync position with RequestAnimationFrame</span
             >
@@ -225,7 +225,7 @@
       <BCol>
         <BPopover triggers="click" placement="bottom" teleport-to="body">
           <template #title> Title </template>
-          <template #activator="{props}">
+          <template #activator="{ props }">
             <span v-bind="props" class="border rounded m-3 p-2">move to body.</span>
           </template>
           in body. {{ textValue }}
@@ -236,7 +236,7 @@
           <div v-for="i in 20" :key="i" style="height: 100px">
             <BPopover v-bind="vari">
               jee
-              <template #activator="{props}">
+              <template #activator="{ props }">
                 <BButton v-bind="props">hover / focus</BButton>
               </template>
             </BPopover>
@@ -248,7 +248,7 @@
           <div v-for="i in 20" :key="i" style="height: 100px">
             <BPopover v-bind="vari" noninteractive>
               jee
-              <template #activator="{props}">
+              <template #activator="{ props }">
                 <BButton v-bind="props">hover / focus noninteractive</BButton>
               </template>
             </BPopover>
@@ -260,8 +260,8 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
-import type {PopoverPlacement} from 'bootstrap-vue-next'
+import { ref } from 'vue'
+import type { PopoverPlacement } from 'bootstrap-vue-next'
 
 const popoverInput = ref('foo')
 const popoverRef = ref(null)

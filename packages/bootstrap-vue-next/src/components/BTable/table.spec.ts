@@ -1,8 +1,8 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it, vi} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import BTable from './BTable.vue'
-import type {BTableProviderContext, BTableSortBy, TableField, TableItem} from '../../types'
-import {nextTick} from 'vue'
+import type { BTableProviderContext, BTableSortBy, TableField, TableItem } from '../../types'
+import { nextTick } from 'vue'
 
 interface SimplePerson {
   first_name: string
@@ -10,33 +10,33 @@ interface SimplePerson {
 }
 
 const simpleItems: TableItem<SimplePerson>[] = [
-  {age: 27, first_name: 'Havij'},
-  {age: 9, first_name: 'Cyndi'},
-  {age: 42, first_name: 'Robert'},
+  { age: 27, first_name: 'Havij' },
+  { age: 9, first_name: 'Cyndi' },
+  { age: 42, first_name: 'Robert' },
 ]
 
 const multiSort: TableItem<SimplePerson>[] = [
-  {age: 27, first_name: 'Havij'},
-  {age: 9, first_name: 'Cyndi'},
-  {age: 42, first_name: 'Robert'},
-  {age: 35, first_name: 'Robert'},
-  {age: 101, first_name: 'Cyndi'},
+  { age: 27, first_name: 'Havij' },
+  { age: 9, first_name: 'Cyndi' },
+  { age: 42, first_name: 'Robert' },
+  { age: 35, first_name: 'Robert' },
+  { age: 101, first_name: 'Cyndi' },
 ]
 
 const simpleFields: Exclude<TableField<SimplePerson>, string>[] = [
-  {key: 'first_name', label: 'First Name', sort: true},
-  {key: 'age', label: 'Age', sort: true},
+  { key: 'first_name', label: 'First Name', sort: true },
+  { key: 'age', label: 'Age', sort: true },
 ]
 
 const formattedFields: Exclude<TableField<SimplePerson>, string>[] = [
   {
     key: 'is_adult',
     label: 'Adult?',
-    sort: {byFormatted: true},
-    formatter: ({item}) => (item ? (item.age >= 18 ? 'Yes' : 'No') : 'Something went wrong'),
+    sort: { byFormatted: true },
+    formatter: ({ item }) => (item ? (item.age >= 18 ? 'Yes' : 'No') : 'Something went wrong'),
   },
-  {key: 'first_name', label: 'First Name', sort: true},
-  {key: 'age', label: 'Age', sort: true},
+  { key: 'first_name', label: 'First Name', sort: true },
+  { key: 'age', label: 'Age', sort: true },
 ]
 
 class Person {
@@ -44,18 +44,18 @@ class Person {
     public id: number,
     public firstName: string,
     public lastName: string,
-    public age: number
+    public age: number,
   ) {}
 }
 
 const nestableItemsTest = {
   items: [
-    {yoo1: 123, yoo2: 321},
-    {yoo1: 789, yoo2: 987},
+    { yoo1: 123, yoo2: 321 },
+    { yoo1: 789, yoo2: 987 },
   ] satisfies TableItem[],
   fields: [
-    {key: 'yoo1', label: 'YOO1'},
-    {key: 'yoo2', label: 'YOO2'},
+    { key: 'yoo1', label: 'YOO1' },
+    { key: 'yoo2', label: 'YOO2' },
   ] satisfies TableField[],
 }
 
@@ -65,21 +65,21 @@ describe('structure', () => {
   describe('tbody', () => {
     it('has table class by default', () => {
       const wrapper = mount(BTable, {
-        props: {items: simpleItems},
+        props: { items: simpleItems },
       })
       expect(wrapper.get('table').classes()).toContain('table')
     })
 
     it('has b-table class by default', () => {
       const wrapper = mount(BTable, {
-        props: {items: simpleItems},
+        props: { items: simpleItems },
       })
       expect(wrapper.get('table').classes()).toContain('b-table')
     })
 
     it('creates #columns === #fields', () => {
       const wrapper = mount(BTable, {
-        props: {items: simpleItems, fields: formattedFields},
+        props: { items: simpleItems, fields: formattedFields },
       })
       const heads = wrapper.get('table').findAll('th')
       expect(heads.length).toBe(3)
@@ -87,7 +87,7 @@ describe('structure', () => {
 
     it('uses label from fields', () => {
       const wrapper = mount(BTable, {
-        props: {items: simpleItems, fields: simpleFields},
+        props: { items: simpleItems, fields: simpleFields },
       })
       const heads = wrapper.get('table').findAll('th')
       // Field labels should be present in the header (may also contain sr-only sort labels)
@@ -97,7 +97,7 @@ describe('structure', () => {
 
     it('shows sortable columns when sortable === true', () => {
       const wrapper = mount(BTable, {
-        props: {items: simpleItems, fields: simpleFields},
+        props: { items: simpleItems, fields: simpleFields },
       })
       const heads = wrapper.get('table').findAll('th')
       expect(heads[0].classes()).toContain('b-table-sortable-column')
@@ -109,7 +109,7 @@ describe('structure', () => {
     it('foot()', () => {
       const wrapper = mount(BTable, {
         props: {
-          fields: [{key: 'name'}, {key: 'count'}],
+          fields: [{ key: 'name' }, { key: 'count' }],
           items: [
             {
               name: 'John Smith',
@@ -132,7 +132,7 @@ describe('structure', () => {
     it('head()', () => {
       const wrapper = mount(BTable, {
         props: {
-          fields: [{key: 'name'}, {key: 'count'}],
+          fields: [{ key: 'name' }, { key: 'count' }],
           items: [
             {
               name: 'John Smith',
@@ -155,7 +155,7 @@ describe('structure', () => {
     it('cell()', () => {
       const wrapper = mount(BTable, {
         props: {
-          fields: [{key: 'name'}, {key: 'count'}],
+          fields: [{ key: 'name' }, { key: 'count' }],
           items: [
             {
               name: 'John Smith',
@@ -181,7 +181,7 @@ describe('structure', () => {
 describe('single-sort', () => {
   it('does not show sortable columns when sortable undefined', () => {
     const wrapper = mount(BTable, {
-      props: {items: simpleItems},
+      props: { items: simpleItems },
     })
     const heads = wrapper.get('table').findAll('th')
     expect(heads[0].classes()).not.toContain('b-table-sortable-column')
@@ -190,7 +190,7 @@ describe('single-sort', () => {
 
   it('has aria-sort="none" by default', () => {
     const wrapper = mount(BTable, {
-      props: {items: simpleItems, fields: simpleFields},
+      props: { items: simpleItems, fields: simpleFields },
     })
     const heads = wrapper.get('table').findAll('th')
     expect(heads[0].attributes('aria-sort')).toBe('none')
@@ -198,7 +198,7 @@ describe('single-sort', () => {
 
   it('has aria-sort="ascending" on first click', async () => {
     const wrapper = mount(BTable, {
-      props: {items: simpleItems, fields: simpleFields},
+      props: { items: simpleItems, fields: simpleFields },
     })
     const [names] = wrapper.get('table').findAll('th')
     await names.trigger('click')
@@ -207,7 +207,7 @@ describe('single-sort', () => {
 
   it('has aria-sort="descending" on second click', async () => {
     const wrapper = mount(BTable, {
-      props: {items: simpleItems, fields: simpleFields},
+      props: { items: simpleItems, fields: simpleFields },
     })
     const [names] = wrapper.get('table').findAll('th')
     await names.trigger('click')
@@ -220,7 +220,7 @@ describe('single-sort', () => {
       props: {
         items: simpleItems,
         fields: simpleFields,
-        sortBy: [{order: 'asc', key: 'first_name'}],
+        sortBy: [{ order: 'asc', key: 'first_name' }],
       },
     })
     const text = wrapper
@@ -235,7 +235,7 @@ describe('single-sort', () => {
       props: {
         items: simpleItems,
         fields: simpleFields,
-        sortBy: [{order: 'desc', key: 'first_name'}],
+        sortBy: [{ order: 'desc', key: 'first_name' }],
       },
     })
     const text = wrapper
@@ -247,7 +247,7 @@ describe('single-sort', () => {
 
   it('sorts numbers ascending', () => {
     const wrapper = mount(BTable, {
-      props: {items: simpleItems, fields: simpleFields, sortBy: [{order: 'asc', key: 'age'}]},
+      props: { items: simpleItems, fields: simpleFields, sortBy: [{ order: 'asc', key: 'age' }] },
     })
     const text = wrapper
       .get('tbody')
@@ -261,7 +261,7 @@ describe('single-sort', () => {
       props: {
         items: simpleItems,
         fields: simpleFields,
-        sortBy: [{order: 'desc', key: 'age'}],
+        sortBy: [{ order: 'desc', key: 'age' }],
       },
     })
     const text = wrapper
@@ -276,7 +276,7 @@ describe('single-sort', () => {
       props: {
         items: simpleItems,
         fields: formattedFields,
-        sortBy: [{order: 'asc', key: 'is_adult'}],
+        sortBy: [{ order: 'asc', key: 'is_adult' }],
       },
     })
     const text = wrapper
@@ -291,7 +291,7 @@ describe('single-sort', () => {
       props: {
         items: simpleItems,
         fields: formattedFields,
-        sortBy: [{order: 'desc', key: 'is_adult'}],
+        sortBy: [{ order: 'desc', key: 'is_adult' }],
       },
     })
     const text = wrapper
@@ -306,16 +306,16 @@ describe('single-sort', () => {
       {
         key: 'first_name',
         label: 'First Name',
-        sort: {byFormatted: ({value}) => (value as string).slice(1)},
+        sort: { byFormatted: ({ value }) => (value as string).slice(1) },
       },
-      {key: 'age', label: 'Age', sort: true},
+      { key: 'age', label: 'Age', sort: true },
     ]
 
     const wrapper = mount(BTable, {
       props: {
         items: simpleItems,
         fields: customFormatterFields,
-        sortBy: [{order: 'asc', key: 'first_name'}],
+        sortBy: [{ order: 'asc', key: 'first_name' }],
       },
     })
     const text = wrapper
@@ -334,8 +334,8 @@ describe('multi-sort', () => {
         items: multiSort,
         fields: simpleFields,
         sortBy: [
-          {key: 'age', order: 'asc'},
-          {key: 'first_name', order: 'desc'},
+          { key: 'age', order: 'asc' },
+          { key: 'first_name', order: 'desc' },
         ],
       },
     })
@@ -351,8 +351,8 @@ describe('multi-sort', () => {
         items: multiSort,
         fields: simpleFields,
         sortBy: [
-          {key: 'first_name', order: 'desc'},
-          {key: 'age', order: 'asc'},
+          { key: 'first_name', order: 'desc' },
+          { key: 'age', order: 'asc' },
         ],
       },
     })
@@ -407,11 +407,11 @@ describe('object-persistence', () => {
 
       const wrapper = mount(BTable, {
         props: {
-          'selectMode': 'multi' as const,
-          'selectable': true,
+          selectMode: 'multi' as const,
+          selectable: true,
           items,
-          'selectedItems': [],
-          'onUpdate:selectedItems': (value) => wrapper.setProps({selectedItems: value}),
+          selectedItems: [],
+          'onUpdate:selectedItems': (value) => wrapper.setProps({ selectedItems: value }),
         },
       })
       const $trs = wrapper.findAll('tr')
@@ -430,11 +430,11 @@ describe('object-persistence', () => {
 
       const wrapper = mount(BTable, {
         props: {
-          'selectMode': 'single' as const,
-          'selectable': true,
+          selectMode: 'single' as const,
+          selectable: true,
           items,
-          'selectedItems': [],
-          'onUpdate:selectedItems': (value) => wrapper.setProps({selectedItems: value}),
+          selectedItems: [],
+          'onUpdate:selectedItems': (value) => wrapper.setProps({ selectedItems: value }),
         },
       })
       const $trs = wrapper.findAll('tr')
@@ -450,11 +450,11 @@ describe('object-persistence', () => {
       const items = [new Person(1, 'John', 'Doe', 30), new Person(2, 'Jane', 'Smith', 25)]
       const wrapper = mount(BTable, {
         props: {
-          'selectMode': 'multi' as const,
-          'selectable': true,
+          selectMode: 'multi' as const,
+          selectable: true,
           items,
-          'selectedItems': [],
-          'onUpdate:selectedItems': (value) => wrapper.setProps({selectedItems: value}),
+          selectedItems: [],
+          'onUpdate:selectedItems': (value) => wrapper.setProps({ selectedItems: value }),
         },
       })
       const $trs = wrapper.findAll('tr')
@@ -475,11 +475,11 @@ describe('object-persistence', () => {
 
         const wrapper = mount(BTable, {
           props: {
-            'selectMode': 'single' as const,
-            'selectable': true,
+            selectMode: 'single' as const,
+            selectable: true,
             items,
-            'selectedItems': [],
-            'onUpdate:selectedItems': (value) => wrapper.setProps({selectedItems: value}),
+            selectedItems: [],
+            'onUpdate:selectedItems': (value) => wrapper.setProps({ selectedItems: value }),
           },
         })
         const $trs = wrapper.findAll('tr')
@@ -500,17 +500,17 @@ describe('object-persistence', () => {
 
         const wrapper = mount(BTable, {
           props: {
-            'selectMode': 'range' as const,
-            'selectable': true,
+            selectMode: 'range' as const,
+            selectable: true,
             items,
-            'selectedItems': [],
-            'onUpdate:selectedItems': (value) => wrapper.setProps({selectedItems: value}),
+            selectedItems: [],
+            'onUpdate:selectedItems': (value) => wrapper.setProps({ selectedItems: value }),
           },
         })
         const $trs = wrapper.findAll('tr')
         await $trs[1].trigger('click')
         expect($trs[1].classes()).toContain('selected')
-        const event = new MouseEvent('click', {ctrlKey: true})
+        const event = new MouseEvent('click', { ctrlKey: true })
         $trs[3].element.dispatchEvent(event)
         await nextTick()
         expect($trs[1].classes()).toContain('selected')
@@ -526,17 +526,17 @@ describe('object-persistence', () => {
 
         const wrapper = mount(BTable, {
           props: {
-            'selectMode': 'range' as const,
-            'selectable': true,
+            selectMode: 'range' as const,
+            selectable: true,
             items,
-            'selectedItems': [],
-            'onUpdate:selectedItems': (value) => wrapper.setProps({selectedItems: value}),
+            selectedItems: [],
+            'onUpdate:selectedItems': (value) => wrapper.setProps({ selectedItems: value }),
           },
         })
         const $trs = wrapper.findAll('tr')
         await $trs[1].trigger('click')
         expect($trs[1].classes()).toContain('selected')
-        const event = new MouseEvent('click', {shiftKey: true})
+        const event = new MouseEvent('click', { shiftKey: true })
         $trs[3].element.dispatchEvent(event)
         await nextTick()
         expect($trs[1].classes()).toContain('selected')
@@ -546,22 +546,22 @@ describe('object-persistence', () => {
       it('shift click correct order', async () => {
         const wrapper = mount(BTable, {
           props: {
-            'selectMode': 'range' as const,
-            'selectable': true,
-            'items': [
-              {id: 1, text: 'C'},
-              {id: 2, text: 'A'},
-              {id: 3, text: 'B'},
-              {id: 4, text: 'D'},
+            selectMode: 'range' as const,
+            selectable: true,
+            items: [
+              { id: 1, text: 'C' },
+              { id: 2, text: 'A' },
+              { id: 3, text: 'B' },
+              { id: 4, text: 'D' },
             ],
-            'fields': [
-              {key: 'id', sort: true},
-              {key: 'text', sort: true},
+            fields: [
+              { key: 'id', sort: true },
+              { key: 'text', sort: true },
             ],
-            'selectedItems': [],
-            'onUpdate:selectedItems': (value) => wrapper.setProps({selectedItems: value}),
-            'sortBy': [{key: 'text', order: 'asc'}] as BTableSortBy[],
-            'primaryKey': 'id',
+            selectedItems: [],
+            'onUpdate:selectedItems': (value) => wrapper.setProps({ selectedItems: value }),
+            sortBy: [{ key: 'text', order: 'asc' }] as BTableSortBy[],
+            primaryKey: 'id',
           },
         })
         const [first, second, third, fourth] = wrapper.findAll('tr')
@@ -570,7 +570,7 @@ describe('object-persistence', () => {
         expect(second.classes()).not.toContain('selected')
         expect(third.classes()).not.toContain('selected')
         expect(fourth.classes()).toContain('selected')
-        const event = new MouseEvent('click', {shiftKey: true})
+        const event = new MouseEvent('click', { shiftKey: true })
         third.element.dispatchEvent(event)
         await nextTick()
         expect(first.classes()).not.toContain('selected')
@@ -581,17 +581,17 @@ describe('object-persistence', () => {
     })
 
     describe('range mode anchor', () => {
-      const rows = Array.from({length: 10}, (_, i) => ({id: i + 1}))
+      const rows = Array.from({ length: 10 }, (_, i) => ({ id: i + 1 }))
       const mountRange = (extra: Record<string, unknown> = {}) => {
         const wrapper = mount(BTable, {
           props: {
-            'selectMode': 'range' as const,
-            'selectable': true,
-            'items': rows,
-            'fields': ['id'],
-            'selectedItems': [],
+            selectMode: 'range' as const,
+            selectable: true,
+            items: rows,
+            fields: ['id'],
+            selectedItems: [],
             'onUpdate:selectedItems': (value: unknown[]) =>
-              wrapper.setProps({selectedItems: value}),
+              wrapper.setProps({ selectedItems: value }),
             ...extra,
           },
         })
@@ -601,7 +601,7 @@ describe('object-persistence', () => {
       const click = async (
         wrapper: ReturnType<typeof mountRange>,
         n: number,
-        mods: MouseEventInit = {}
+        mods: MouseEventInit = {},
       ) => {
         wrapper.findAll('tbody tr')[n - 1]?.element.dispatchEvent(new MouseEvent('click', mods))
         await nextTick()
@@ -615,65 +615,65 @@ describe('object-persistence', () => {
       it('extends a range from where it started', async () => {
         const w = mountRange()
         await click(w, 3)
-        await click(w, 6, {shiftKey: true})
+        await click(w, 6, { shiftKey: true })
         expect(selectedIds(w)).toEqual([3, 4, 5, 6])
-        await click(w, 8, {shiftKey: true})
+        await click(w, 8, { shiftKey: true })
         expect(selectedIds(w)).toEqual([3, 4, 5, 6, 7, 8])
-        await click(w, 1, {shiftKey: true})
+        await click(w, 1, { shiftKey: true })
         expect(selectedIds(w)).toEqual([1, 2, 3])
       })
 
       it('does not depend on the direction of the first range', async () => {
         const w = mountRange()
         await click(w, 6)
-        await click(w, 3, {shiftKey: true})
+        await click(w, 3, { shiftKey: true })
         expect(selectedIds(w)).toEqual([3, 4, 5, 6])
-        await click(w, 8, {shiftKey: true})
+        await click(w, 8, { shiftKey: true })
         expect(selectedIds(w)).toEqual([6, 7, 8])
       })
 
       it('anchors on a row added with Ctrl / Cmd', async () => {
         const w = mountRange()
         await click(w, 2)
-        await click(w, 7, {ctrlKey: true})
-        await click(w, 9, {shiftKey: true})
+        await click(w, 7, { ctrlKey: true })
+        await click(w, 9, { shiftKey: true })
         expect(selectedIds(w)).toEqual([7, 8, 9])
       })
 
       it('adds the range to the selection with Ctrl / Cmd + Shift', async () => {
         const w = mountRange()
         await click(w, 2)
-        await click(w, 7, {metaKey: true})
-        await click(w, 9, {ctrlKey: true, shiftKey: true})
+        await click(w, 7, { metaKey: true })
+        await click(w, 9, { ctrlKey: true, shiftKey: true })
         expect(selectedIds(w)).toEqual([2, 7, 8, 9])
       })
 
       it('selects only the clicked row on Shift with no anchor', async () => {
-        const w = mountRange({selectedItems: [rows[1], rows[2]]})
-        await click(w, 6, {shiftKey: true})
+        const w = mountRange({ selectedItems: [rows[1], rows[2]] })
+        await click(w, 6, { shiftKey: true })
         expect(selectedIds(w)).toEqual([6])
-        await click(w, 8, {shiftKey: true})
+        await click(w, 8, { shiftKey: true })
         expect(selectedIds(w)).toEqual([6, 7, 8])
       })
 
       it('drops the anchor when the selection empties', async () => {
         const w = mountRange()
         await click(w, 3)
-        await w.setProps({selectedItems: []})
-        await click(w, 6, {shiftKey: true})
+        await w.setProps({ selectedItems: [] })
+        await click(w, 6, { shiftKey: true })
         expect(selectedIds(w)).toEqual([6])
       })
 
       it('keeps the anchor by primary key across sorting', async () => {
         const w = mountRange({
           primaryKey: 'id',
-          fields: [{key: 'id', sortable: true}],
-          sortBy: [{key: 'id', order: 'asc'}] as BTableSortBy[],
+          fields: [{ key: 'id', sortable: true }],
+          sortBy: [{ key: 'id', order: 'asc' }] as BTableSortBy[],
         })
         await click(w, 3) // id 3
-        await w.setProps({sortBy: [{key: 'id', order: 'desc'}] as BTableSortBy[]})
+        await w.setProps({ sortBy: [{ key: 'id', order: 'desc' }] as BTableSortBy[] })
         // Descending: row 1 is id 10, so row 6 is id 5 and id 3 is row 8
-        await click(w, 6, {shiftKey: true})
+        await click(w, 6, { shiftKey: true })
         expect(selectedIds(w)).toEqual([6, 7, 8])
       })
     })
@@ -800,7 +800,7 @@ describe('object-persistence', () => {
       const wrapper = mount(BTable, {
         props: {
           fields: ['id', 'name'],
-          items: [{id: 1, name: 'Ringo'}],
+          items: [{ id: 1, name: 'Ringo' }],
           stacked: true,
         },
       })
@@ -812,8 +812,8 @@ describe('object-persistence', () => {
     it('does not add data-cell when not stacked', () => {
       const wrapper = mount(BTable, {
         props: {
-          fields: ['id', {key: 'name', label: 'Name'}],
-          items: [{id: 1, name: 'Ringo'}],
+          fields: ['id', { key: 'name', label: 'Name' }],
+          items: [{ id: 1, name: 'Ringo' }],
         },
       })
       expect(wrapper.findAll('[data-cell]').length).toBe(0)
@@ -823,10 +823,10 @@ describe('object-persistence', () => {
 
 describe('custom sort comparers', () => {
   const customSortItems: TableItem<SimplePerson>[] = [
-    {age: 27, first_name: 'Alice'},
-    {age: 9, first_name: 'Bob'},
-    {age: 42, first_name: 'Charlie'},
-    {age: 35, first_name: 'David'},
+    { age: 27, first_name: 'Alice' },
+    { age: 9, first_name: 'Bob' },
+    { age: 42, first_name: 'Charlie' },
+    { age: 35, first_name: 'David' },
   ]
 
   it('uses table-level sortCompare prop (reverse alphabetical override)', () => {
@@ -842,14 +842,14 @@ describe('custom sort comparers', () => {
           : ''
 
       // Just reverse the normal comparison
-      return bVal.localeCompare(aVal, undefined, {numeric: true})
+      return bVal.localeCompare(aVal, undefined, { numeric: true })
     }
 
     const wrapper = mount(BTable, {
       props: {
         items: customSortItems,
         fields: simpleFields,
-        sortBy: [{order: 'asc', key: 'first_name'}],
+        sortBy: [{ order: 'asc', key: 'first_name' }],
         sortCompare: reverseCompare,
       },
     })
@@ -882,16 +882,16 @@ describe('custom sort comparers', () => {
       {
         key: 'first_name',
         label: 'First Name',
-        sort: {compare: fieldLevelCompare},
+        sort: { compare: fieldLevelCompare },
       },
-      {key: 'age', label: 'Age', sort: true},
+      { key: 'age', label: 'Age', sort: true },
     ]
 
     const wrapper = mount(BTable, {
       props: {
         items: customSortItems,
         fields: fieldsWithCustomSort,
-        sortBy: [{order: 'asc', key: 'first_name'}],
+        sortBy: [{ order: 'asc', key: 'first_name' }],
         sortCompare: tableLevelCompare,
       },
     })
@@ -908,7 +908,7 @@ describe('custom sort comparers', () => {
       props: {
         items: customSortItems,
         fields: simpleFields,
-        sortBy: [{order: 'asc', key: 'first_name'}],
+        sortBy: [{ order: 'asc', key: 'first_name' }],
       },
     })
 
@@ -924,13 +924,13 @@ describe('custom sort comparers', () => {
 describe('sorting with accessor function', () => {
   interface PersonWithNested {
     id: number
-    name: {first: string; last: string}
+    name: { first: string; last: string }
   }
 
   const nestedItems: TableItem<PersonWithNested>[] = [
-    {id: 1, name: {first: 'Charlie', last: 'Brown'}},
-    {id: 2, name: {first: 'Alice', last: 'Smith'}},
-    {id: 3, name: {first: 'Bob', last: 'Jones'}},
+    { id: 1, name: { first: 'Charlie', last: 'Brown' } },
+    { id: 2, name: { first: 'Alice', last: 'Smith' } },
+    { id: 3, name: { first: 'Bob', last: 'Jones' } },
   ]
 
   it('sorts correctly when field uses an accessor function', () => {
@@ -941,14 +941,14 @@ describe('sorting with accessor function', () => {
         sort: true,
         accessor: (item: PersonWithNested) => item.name.first,
       },
-      {key: 'id', label: 'ID'},
+      { key: 'id', label: 'ID' },
     ]
 
     const wrapper = mount(BTable, {
       props: {
         items: nestedItems,
         fields,
-        sortBy: [{order: 'asc', key: 'full_name'}],
+        sortBy: [{ order: 'asc', key: 'full_name' }],
       },
     })
 
@@ -967,14 +967,14 @@ describe('sorting with accessor function', () => {
         sort: true,
         accessor: (item: PersonWithNested) => item.name.first,
       },
-      {key: 'id', label: 'ID'},
+      { key: 'id', label: 'ID' },
     ]
 
     const wrapper = mount(BTable, {
       props: {
         items: nestedItems,
         fields,
-        sortBy: [{order: 'desc', key: 'full_name'}],
+        sortBy: [{ order: 'desc', key: 'full_name' }],
       },
     })
 
@@ -993,9 +993,9 @@ describe('sorting with accessor function', () => {
     }
 
     const aliasItems: TableItem<PersonWithAlias>[] = [
-      {id: 1, first_name: 'Charlie', display_name: 'Charlie B'},
-      {id: 2, first_name: 'Alice', display_name: 'Alice S'},
-      {id: 3, first_name: 'Bob', display_name: 'Bob J'},
+      { id: 1, first_name: 'Charlie', display_name: 'Charlie B' },
+      { id: 2, first_name: 'Alice', display_name: 'Alice S' },
+      { id: 3, first_name: 'Bob', display_name: 'Bob J' },
     ]
 
     const fields: Exclude<TableField<PersonWithAlias>, string>[] = [
@@ -1005,14 +1005,14 @@ describe('sorting with accessor function', () => {
         sort: true,
         accessor: 'first_name',
       },
-      {key: 'id', label: 'ID'},
+      { key: 'id', label: 'ID' },
     ]
 
     const wrapper = mount(BTable, {
       props: {
         items: aliasItems,
         fields,
-        sortBy: [{order: 'asc', key: 'name'}],
+        sortBy: [{ order: 'asc', key: 'name' }],
       },
     })
 
@@ -1031,7 +1031,7 @@ describe('sorting with accessor function', () => {
         sort: true,
         accessor: (item: PersonWithNested) => item.name.first,
       },
-      {key: 'id', label: 'ID'},
+      { key: 'id', label: 'ID' },
     ]
 
     const wrapper = mount(BTable, {
@@ -1060,9 +1060,9 @@ describe('sorting with accessor function', () => {
     }
 
     const aliasItems: TableItem<PersonWithAlias>[] = [
-      {id: 1, first_name: 'Charlie', display_name: 'Charlie B'},
-      {id: 2, first_name: 'Alice', display_name: 'Alice S'},
-      {id: 3, first_name: 'Bob', display_name: 'Bob J'},
+      { id: 1, first_name: 'Charlie', display_name: 'Charlie B' },
+      { id: 2, first_name: 'Alice', display_name: 'Alice S' },
+      { id: 3, first_name: 'Bob', display_name: 'Bob J' },
     ]
 
     const fields: Exclude<TableField<PersonWithAlias>, string>[] = [
@@ -1072,7 +1072,7 @@ describe('sorting with accessor function', () => {
         sort: true,
         accessor: 'first_name',
       },
-      {key: 'id', label: 'ID'},
+      { key: 'id', label: 'ID' },
     ]
 
     const wrapper = mount(BTable, {
@@ -1113,9 +1113,9 @@ describe('combined sorting features', () => {
       {
         key: 'first_name',
         label: 'First Name',
-        sort: {compare: reverseCompare, initialDirection: 'desc'},
+        sort: { compare: reverseCompare, initialDirection: 'desc' },
       },
-      {key: 'age', label: 'Age', sort: true},
+      { key: 'age', label: 'Age', sort: true },
     ]
 
     const wrapper = mount(BTable, {
@@ -1150,11 +1150,11 @@ describe('combined sorting features', () => {
     }
 
     const fieldsWithMixedComparers: Exclude<TableField<SimplePerson>, string>[] = [
-      {key: 'first_name', label: 'First Name', sort: true}, // Uses default comparer
+      { key: 'first_name', label: 'First Name', sort: true }, // Uses default comparer
       {
         key: 'age',
         label: 'Age',
-        sort: {compare: ageCompare},
+        sort: { compare: ageCompare },
       },
     ]
 
@@ -1164,8 +1164,8 @@ describe('combined sorting features', () => {
         items: multiSort,
         fields: fieldsWithMixedComparers,
         sortBy: [
-          {key: 'first_name', order: 'asc'}, // Default comparer
-          {key: 'age', order: 'asc'}, // Custom comparer (reversed)
+          { key: 'first_name', order: 'asc' }, // Default comparer
+          { key: 'age', order: 'asc' }, // Custom comparer (reversed)
         ],
       },
     })
@@ -1204,12 +1204,12 @@ describe('initial sort direction', () => {
       {
         key: 'first_name',
         label: 'First Name',
-        sort: {initialDirection: 'desc'},
+        sort: { initialDirection: 'desc' },
       },
       {
         key: 'age',
         label: 'Age',
-        sort: {initialDirection: 'asc'},
+        sort: { initialDirection: 'asc' },
       },
     ]
 
@@ -1246,7 +1246,7 @@ describe('initial sort direction', () => {
         items: simpleItems,
         fields: simpleFields,
         initialSortDirection: 'last' as const,
-        sortBy: [{order: 'desc', key: 'age'}], // Start with age desc
+        sortBy: [{ order: 'desc', key: 'age' }], // Start with age desc
       },
     })
 
@@ -1266,16 +1266,16 @@ describe('initial sort direction', () => {
       {
         key: 'first_name',
         label: 'First Name',
-        sort: {initialDirection: 'last'},
+        sort: { initialDirection: 'last' },
       },
-      {key: 'age', label: 'Age', sort: true},
+      { key: 'age', label: 'Age', sort: true },
     ]
 
     const wrapper = mount(BTable, {
       props: {
         items: simpleItems,
         fields: fieldsWithLastSort,
-        sortBy: [{order: 'desc', key: 'age'}], // Start with age desc
+        sortBy: [{ order: 'desc', key: 'age' }], // Start with age desc
       },
     })
 
@@ -1368,9 +1368,9 @@ describe('initial sort direction', () => {
       props: {
         items: simpleItems,
         fields: [
-          {key: 'first_name', label: 'First Name', sort: true},
-          {key: 'age', label: 'Age'},
-          {key: 'last_name', label: 'Last Name', sort: true},
+          { key: 'first_name', label: 'First Name', sort: true },
+          { key: 'age', label: 'Age' },
+          { key: 'last_name', label: 'Last Name', sort: true },
         ],
         sortIconLeft: true,
       },
@@ -1422,12 +1422,12 @@ describe('initial sort direction', () => {
       props: {
         items: simpleItems,
         fields: [
-          {key: 'first_name', label: 'First Name', sort: {initialDirection: 'last'}},
-          {key: 'age', label: 'Age', sort: {initialDirection: 'last'}},
+          { key: 'first_name', label: 'First Name', sort: { initialDirection: 'last' } },
+          { key: 'age', label: 'Age', sort: { initialDirection: 'last' } },
         ],
         sortBy: [
-          {key: 'first_name', order: 'desc'},
-          {key: 'age', order: 'asc'},
+          { key: 'first_name', order: 'desc' },
+          { key: 'age', order: 'asc' },
         ],
         multisort: true,
       },
@@ -1459,8 +1459,8 @@ describe('initial sort direction', () => {
       props: {
         items: simpleItems,
         fields: [
-          {key: 'first_name', label: 'First Name', sort: true},
-          {key: 'age', label: 'Age', sort: true},
+          { key: 'first_name', label: 'First Name', sort: true },
+          { key: 'age', label: 'Age', sort: true },
         ],
         initialSortDirection: 'desc',
         mustSort: true,
@@ -1502,8 +1502,8 @@ describe('initial sort direction', () => {
       props: {
         items: simpleItems,
         fields: [
-          {key: 'first_name', label: 'First Name', sort: true},
-          {key: 'age', label: 'Age', sort: true},
+          { key: 'first_name', label: 'First Name', sort: true },
+          { key: 'age', label: 'Age', sort: true },
         ],
         initialSortDirection: 'desc',
         // mustSort is not set
@@ -1535,7 +1535,7 @@ describe('initial sort direction', () => {
     // The header should not have aria-sort attribute or should be 'none'
     expect(
       nameHeader.attributes('aria-sort') === undefined ||
-        nameHeader.attributes('aria-sort') === 'none'
+        nameHeader.attributes('aria-sort') === 'none',
     ).toBe(true)
     // The table should revert to original order (unsorted)
     text = wrapper
@@ -1570,9 +1570,9 @@ describe('provider debouncing', () => {
     const initialCalls = callCount
 
     // Rapidly change filter multiple times
-    await wrapper.setProps({filter: 'a'})
-    await wrapper.setProps({filter: 'ab'})
-    await wrapper.setProps({filter: 'abc'})
+    await wrapper.setProps({ filter: 'a' })
+    await wrapper.setProps({ filter: 'ab' })
+    await wrapper.setProps({ filter: 'abc' })
 
     // Wait for debounce delay (300ms) + buffer
     await new Promise((resolve) => setTimeout(resolve, 400))
@@ -1604,7 +1604,7 @@ describe('provider debouncing', () => {
     const initialCalls = callCount
 
     // Change filter - with debounce=0, this should be immediate
-    await wrapper.setProps({filter: 'a'})
+    await wrapper.setProps({ filter: 'a' })
     await nextTick()
 
     // Should be called immediately
@@ -1650,7 +1650,7 @@ describe('provider debouncing', () => {
             abortedCount++
             reject(new Error('AbortError'))
           })
-        })
+        }),
     )
 
     const wrapper = mount(BTable, {
@@ -1665,11 +1665,11 @@ describe('provider debouncing', () => {
     await new Promise((resolve) => setTimeout(resolve, 50))
 
     // Rapidly change filter - this should abort previous calls
-    await wrapper.setProps({filter: 'a'})
+    await wrapper.setProps({ filter: 'a' })
     await new Promise((resolve) => setTimeout(resolve, 10))
-    await wrapper.setProps({filter: 'ab'})
+    await wrapper.setProps({ filter: 'ab' })
     await new Promise((resolve) => setTimeout(resolve, 10))
-    await wrapper.setProps({filter: 'abc'})
+    await wrapper.setProps({ filter: 'abc' })
 
     // Wait for final debounced call to complete
     await new Promise((resolve) => setTimeout(resolve, 500))
@@ -1733,12 +1733,12 @@ describe('provider debouncing', () => {
     expect($table.classes()).not.toContain('b-table-busy') // Should not be busy after initial call
 
     // Trigger first provider call
-    await wrapper.setProps({filter: 'first'})
+    await wrapper.setProps({ filter: 'first' })
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect($table.classes()).toContain('b-table-busy') // Should be busy while first call is running
 
     // Trigger second provider call while first is still running
-    await wrapper.setProps({filter: 'second'})
+    await wrapper.setProps({ filter: 'second' })
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect($table.classes()).toContain('b-table-busy') // Should still be busy
 
@@ -1759,8 +1759,8 @@ describe('provider debouncing', () => {
 describe('v-model:items with provider', () => {
   it('updates v-model:items when provider returns data', async () => {
     const providerItems: TableItem<SimplePerson>[] = [
-      {age: 30, first_name: 'John'},
-      {age: 25, first_name: 'Jane'},
+      { age: 30, first_name: 'John' },
+      { age: 25, first_name: 'Jane' },
     ]
 
     const provider = vi.fn<() => Promise<typeof providerItems>>(async () => providerItems)
@@ -1768,8 +1768,9 @@ describe('v-model:items with provider', () => {
     const wrapper = mount(BTable, {
       props: {
         provider,
-        'fields': simpleFields,
-        'onUpdate:items': (val: unknown) => wrapper.setProps({items: val as typeof providerItems}),
+        fields: simpleFields,
+        'onUpdate:items': (val: unknown) =>
+          wrapper.setProps({ items: val as typeof providerItems }),
       },
     })
 
@@ -1781,8 +1782,8 @@ describe('v-model:items with provider', () => {
   })
 
   it('emits update:items when provider fetches new data on filter change', async () => {
-    const initialItems: TableItem<SimplePerson>[] = [{age: 30, first_name: 'John'}]
-    const filteredItems: TableItem<SimplePerson>[] = [{age: 25, first_name: 'Jane'}]
+    const initialItems: TableItem<SimplePerson>[] = [{ age: 30, first_name: 'John' }]
+    const filteredItems: TableItem<SimplePerson>[] = [{ age: 25, first_name: 'Jane' }]
 
     let callCount = 0
     const provider = vi.fn<() => Promise<TableItem<SimplePerson>[]>>(async () => {
@@ -1793,8 +1794,8 @@ describe('v-model:items with provider', () => {
     const wrapper = mount(BTable, {
       props: {
         provider,
-        'fields': simpleFields,
-        'onUpdate:items': (val: unknown) => wrapper.setProps({items: val as typeof initialItems}),
+        fields: simpleFields,
+        'onUpdate:items': (val: unknown) => wrapper.setProps({ items: val as typeof initialItems }),
       },
     })
 
@@ -1803,7 +1804,7 @@ describe('v-model:items with provider', () => {
     expect(wrapper.props('items')).toEqual(initialItems)
 
     // Trigger filter change to call provider again
-    await wrapper.setProps({filter: 'test'})
+    await wrapper.setProps({ filter: 'test' })
     await new Promise((resolve) => setTimeout(resolve, 50))
 
     // v-model:items should now have the filtered data
@@ -1825,18 +1826,18 @@ describe('v-model:items with provider', () => {
 
 describe('event emissions', () => {
   const items = [
-    {id: 1, first_name: 'John', age: 30},
-    {id: 2, first_name: 'Jane', age: 25},
-    {id: 3, first_name: 'Bob', age: 35},
+    { id: 1, first_name: 'John', age: 30 },
+    { id: 2, first_name: 'Jane', age: 25 },
+    { id: 3, first_name: 'Bob', age: 35 },
   ]
   const fields: Exclude<TableField<(typeof items)[0]>, string>[] = [
-    {key: 'first_name', label: 'Name', sort: true},
-    {key: 'age', label: 'Age', sort: true},
+    { key: 'first_name', label: 'Name', sort: true },
+    { key: 'age', label: 'Age', sort: true },
   ]
 
   it('emits sorted event when column header is clicked', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields},
+      props: { items, fields },
     })
     const headers = wrapper.findAll('thead th')
     await headers[0].trigger('click')
@@ -1851,10 +1852,10 @@ describe('event emissions', () => {
 
   it('emits filtered event when filter changes', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields, filter: ''},
+      props: { items, fields, filter: '' },
     })
 
-    await wrapper.setProps({filter: 'John'})
+    await wrapper.setProps({ filter: 'John' })
     await nextTick()
 
     expect(wrapper.emitted('filtered')).toBeTruthy()
@@ -1865,29 +1866,29 @@ describe('event emissions', () => {
 
   it('emits filtered event exactly once per filter change when toggling filter', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields, filter: 'John', filterable: ['first_name']},
+      props: { items, fields, filter: 'John', filterable: ['first_name'] },
     })
 
     // Clear the initial filtered emission from mount
     wrapper.emitted('filtered')?.splice(0)
 
     // Toggle filter off (set to empty string)
-    await wrapper.setProps({filter: ''})
+    await wrapper.setProps({ filter: '' })
     await nextTick()
     expect(wrapper.emitted('filtered')).toHaveLength(1)
 
     // Toggle filter on again
-    await wrapper.setProps({filter: 'John'})
+    await wrapper.setProps({ filter: 'John' })
     await nextTick()
     expect(wrapper.emitted('filtered')).toHaveLength(2)
 
     // Toggle filter off again
-    await wrapper.setProps({filter: ''})
+    await wrapper.setProps({ filter: '' })
     await nextTick()
     expect(wrapper.emitted('filtered')).toHaveLength(3)
 
     // Toggle filter on once more
-    await wrapper.setProps({filter: 'John'})
+    await wrapper.setProps({ filter: 'John' })
     await nextTick()
     expect(wrapper.emitted('filtered')).toHaveLength(4)
   })
@@ -1932,7 +1933,7 @@ describe('event emissions', () => {
 
   it('emits change event when sorted items change', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields},
+      props: { items, fields },
     })
 
     const headers = wrapper.findAll('thead th')
@@ -1946,7 +1947,7 @@ describe('event emissions', () => {
 
   it('emits row-clicked event inherited from BTableLite', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields},
+      props: { items, fields },
     })
 
     const rows = wrapper.findAll('tbody tr')
@@ -1964,7 +1965,7 @@ describe('event emissions', () => {
 
   it('emits row-dblclicked event inherited from BTableLite', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields},
+      props: { items, fields },
     })
 
     const rows = wrapper.findAll('tbody tr')
@@ -1982,7 +1983,7 @@ describe('event emissions', () => {
 
   it('emits head-clicked event inherited from BTableLite', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields},
+      props: { items, fields },
     })
 
     const headers = wrapper.findAll('thead th')
@@ -1992,7 +1993,7 @@ describe('event emissions', () => {
     const emittedEvent = wrapper.emitted('head-clicked')?.[0]?.[0]
     expect(emittedEvent).toEqual({
       key: 'age',
-      field: expect.objectContaining({key: 'age', label: 'Age', sort: true}),
+      field: expect.objectContaining({ key: 'age', label: 'Age', sort: true }),
       event: expect.any(Object),
       isFooter: false,
     })
@@ -2000,7 +2001,7 @@ describe('event emissions', () => {
 
   it('emits multiple events in correct order when interacting', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields},
+      props: { items, fields },
     })
 
     // Click header to sort
@@ -2023,7 +2024,7 @@ describe('BTable styling props', () => {
   it('applies fixed table layout when fixed prop is true', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         fixed: true,
       },
@@ -2034,7 +2035,7 @@ describe('BTable styling props', () => {
   it('does not apply fixed class when fixed prop is false or undefined', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         fixed: false,
       },
@@ -2045,7 +2046,7 @@ describe('BTable styling props', () => {
   it('disables border collapse when noBorderCollapse prop is true', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         noBorderCollapse: true,
       },
@@ -2056,7 +2057,7 @@ describe('BTable styling props', () => {
   it('does not apply no-border-collapse class when prop is false or undefined', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         noBorderCollapse: false,
       },
@@ -2069,7 +2070,7 @@ describe('BTable busy state', () => {
   it('shows items when busy and no table-busy slot specified', async () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         busy: true,
       },
@@ -2081,7 +2082,7 @@ describe('BTable busy state', () => {
   it('shows table-busy slot content instead of items when busy and slot provided', async () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         busy: true,
       },
@@ -2097,7 +2098,7 @@ describe('BTable busy state', () => {
   it('does not show table-busy slot when not busy', async () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         busy: false,
       },
@@ -2116,9 +2117,9 @@ describe('BTable busy state', () => {
       props: {
         filter: 'e',
         items: [
-          {name: 'fred', tag: 1},
-          {name: 'joe', tag: 1},
-          {name: 'eric', tag: 2},
+          { name: 'fred', tag: 1 },
+          { name: 'joe', tag: 1 },
+          { name: 'eric', tag: 2 },
         ],
         filterFunction: (item, str) => item.tag === tag && item.name.includes(str),
       },
@@ -2144,7 +2145,7 @@ describe('BTable busy state', () => {
           showEmpty: true,
         },
         slots: {
-          'empty': 'No items available',
+          empty: 'No items available',
           'empty-filtered': 'No filtered items',
         },
       })
@@ -2161,7 +2162,7 @@ describe('BTable busy state', () => {
           filter: '',
         },
         slots: {
-          'empty': 'No items available',
+          empty: 'No items available',
           'empty-filtered': 'No filtered items',
         },
       })
@@ -2178,7 +2179,7 @@ describe('BTable busy state', () => {
           filter: 'test',
         },
         slots: {
-          'empty': 'No items available',
+          empty: 'No items available',
           'empty-filtered': 'No filtered items',
         },
       })
@@ -2189,13 +2190,13 @@ describe('BTable busy state', () => {
     it('shows empty-filtered slot when filtering results in no items', async () => {
       const wrapper = mount(BTable, {
         props: {
-          items: [{name: 'fred'}, {name: 'joe'}],
+          items: [{ name: 'fred' }, { name: 'joe' }],
           fields: ['name'],
           showEmpty: true,
           filter: 'bob',
         },
         slots: {
-          'empty': 'No items available',
+          empty: 'No items available',
           'empty-filtered': 'No filtered items',
         },
       })
@@ -2212,12 +2213,12 @@ describe('BTable busy state', () => {
           filter: 'test',
         },
         slots: {
-          'empty': 'No items available',
+          empty: 'No items available',
           'empty-filtered': 'No filtered items',
         },
       })
       expect(wrapper.text()).toContain('No filtered items')
-      await wrapper.setProps({filter: ''})
+      await wrapper.setProps({ filter: '' })
       await nextTick()
       expect(wrapper.text()).toContain('No items available')
       expect(wrapper.text()).not.toContain('No filtered items')
@@ -2252,7 +2253,7 @@ describe('BTable busy state', () => {
           items: [],
           fields: ['name'],
           showEmpty: true,
-          empty: {text: 'Custom empty message'},
+          empty: { text: 'Custom empty message' },
         },
       })
       expect(wrapper.text()).toContain('Custom empty message')
@@ -2265,7 +2266,7 @@ describe('BTable busy state', () => {
           fields: ['name'],
           showEmpty: true,
           filter: 'search',
-          empty: {filteredText: 'Custom filtered message'},
+          empty: { filteredText: 'Custom filtered message' },
         },
       })
       expect(wrapper.text()).toContain('Custom filtered message')
@@ -2289,7 +2290,7 @@ describe('BTable busy state', () => {
           items: [],
           fields: ['name'],
           showEmpty: true,
-          empty: {text: 'Nothing here', filteredText: 'Nothing filtered'},
+          empty: { text: 'Nothing here', filteredText: 'Nothing filtered' },
         },
         slots: {
           empty: (scope: Record<string, unknown>) => {
@@ -2300,7 +2301,10 @@ describe('BTable busy state', () => {
       })
       expect(wrapper.text()).toContain('Empty')
       expect(receivedScope).toBeDefined()
-      expect(receivedScope?.empty).toEqual({text: 'Nothing here', filteredText: 'Nothing filtered'})
+      expect(receivedScope?.empty).toEqual({
+        text: 'Nothing here',
+        filteredText: 'Nothing filtered',
+      })
       expect(receivedScope?.fields).toBeDefined()
       expect(receivedScope?.items).toBeDefined()
     })
@@ -2308,11 +2312,11 @@ describe('BTable busy state', () => {
 })
 
 describe('pagination', () => {
-  const paginationItems = Array.from({length: 15}, (_, i) => ({
+  const paginationItems = Array.from({ length: 15 }, (_, i) => ({
     id: i + 1,
     name: `Item ${i + 1}`,
   }))
-  const paginationFields: TableField[] = [{key: 'id'}, {key: 'name'}]
+  const paginationFields: TableField[] = [{ key: 'id' }, { key: 'name' }]
 
   it('limits displayed items to perPage value', () => {
     const wrapper = mount(BTable, {
@@ -2378,7 +2382,7 @@ describe('pagination', () => {
     expect(wrapper.findAll('tbody tr')).toHaveLength(5)
     expect(wrapper.findAll('tbody tr')[0].text()).toContain('1')
 
-    await wrapper.setProps({currentPage: 2})
+    await wrapper.setProps({ currentPage: 2 })
     await nextTick()
     expect(wrapper.findAll('tbody tr')[0].text()).toContain('6')
   })
@@ -2411,12 +2415,12 @@ describe('pagination', () => {
 
 describe('filtering', () => {
   const filterItems = [
-    {name: 'Alice', age: 30, city: 'New York'},
-    {name: 'Bob', age: 25, city: 'London'},
-    {name: 'Charlie', age: 35, city: 'New York'},
-    {name: 'Diana', age: 28, city: 'Paris'},
+    { name: 'Alice', age: 30, city: 'New York' },
+    { name: 'Bob', age: 25, city: 'London' },
+    { name: 'Charlie', age: 35, city: 'New York' },
+    { name: 'Diana', age: 28, city: 'Paris' },
   ]
-  const filterFields: TableField[] = [{key: 'name'}, {key: 'age'}, {key: 'city'}]
+  const filterFields: TableField[] = [{ key: 'name' }, { key: 'age' }, { key: 'city' }]
 
   it('filters items by string filter across all fields', () => {
     const wrapper = mount(BTable, {
@@ -2458,7 +2462,7 @@ describe('filtering', () => {
   it('uses custom filterFunction', () => {
     const filterFn = vi.fn<(item: (typeof filterItems)[0], filter: string) => boolean>(
       (item: (typeof filterItems)[0], filter: string) =>
-        item.city.toLowerCase() === filter.toLowerCase()
+        item.city.toLowerCase() === filter.toLowerCase(),
     )
     const wrapper = mount(BTable, {
       props: {
@@ -2483,7 +2487,7 @@ describe('filtering', () => {
     })
     expect(wrapper.findAll('tbody tr')).toHaveLength(1)
 
-    await wrapper.setProps({filter: 'Bob'})
+    await wrapper.setProps({ filter: 'Bob' })
     await nextTick()
     expect(wrapper.findAll('tbody tr')).toHaveLength(1)
     expect(wrapper.findAll('tbody tr')[0].text()).toContain('Bob')
@@ -2499,7 +2503,7 @@ describe('filtering', () => {
     })
     expect(wrapper.findAll('tbody tr')).toHaveLength(1)
 
-    await wrapper.setProps({filter: ''})
+    await wrapper.setProps({ filter: '' })
     await nextTick()
     expect(wrapper.findAll('tbody tr')).toHaveLength(filterItems.length)
   })
@@ -2518,20 +2522,20 @@ describe('filtering', () => {
 
 describe('noSelectOnClick', () => {
   const selectItems = [
-    {id: 1, name: 'Alice'},
-    {id: 2, name: 'Bob'},
+    { id: 1, name: 'Alice' },
+    { id: 2, name: 'Bob' },
   ]
 
   it('does not select row on click when noSelectOnClick is true', async () => {
     const wrapper = mount(BTable, {
       props: {
-        'items': selectItems,
-        'selectable': true,
-        'selectMode': 'multi' as const,
-        'noSelectOnClick': true,
-        'selectedItems': [],
+        items: selectItems,
+        selectable: true,
+        selectMode: 'multi' as const,
+        noSelectOnClick: true,
+        selectedItems: [],
         'onUpdate:selectedItems': (value: unknown) =>
-          wrapper.setProps({selectedItems: value as typeof selectItems}),
+          wrapper.setProps({ selectedItems: value as typeof selectItems }),
       },
     })
     const rows = wrapper.findAll('tbody tr')
@@ -2555,12 +2559,12 @@ describe('noSelectOnClick', () => {
   it('applies user-select-none class when selectable and items are selected', async () => {
     const wrapper = mount(BTable, {
       props: {
-        'items': selectItems,
-        'selectable': true,
-        'selectMode': 'multi' as const,
-        'selectedItems': [],
+        items: selectItems,
+        selectable: true,
+        selectMode: 'multi' as const,
+        selectedItems: [],
         'onUpdate:selectedItems': (value: unknown) =>
-          wrapper.setProps({selectedItems: value as typeof selectItems}),
+          wrapper.setProps({ selectedItems: value as typeof selectItems }),
       },
     })
     const $table = wrapper.get('table')
@@ -2588,18 +2592,18 @@ describe('noSelectOnClick', () => {
 describe('selectionColor', () => {
   it('applies correct theme class to selected rows', async () => {
     const items = [
-      {id: 1, name: 'Alice'},
-      {id: 2, name: 'Bob'},
+      { id: 1, name: 'Alice' },
+      { id: 2, name: 'Bob' },
     ]
     const wrapper = mount(BTable, {
       props: {
         items,
-        'selectable': true,
-        'selectMode': 'multi' as const,
-        'selectionColor': {theme: 'success'},
-        'selectedItems': [],
+        selectable: true,
+        selectMode: 'multi' as const,
+        selectionColor: { theme: 'success' },
+        selectedItems: [],
         'onUpdate:selectedItems': (value: unknown) =>
-          wrapper.setProps({selectedItems: value as typeof items}),
+          wrapper.setProps({ selectedItems: value as typeof items }),
       },
     })
     const rows = wrapper.findAll('tbody tr')
@@ -2609,15 +2613,15 @@ describe('selectionColor', () => {
   })
 
   it('defaults to primary theme for selected rows', async () => {
-    const items = [{id: 1, name: 'Alice'}]
+    const items = [{ id: 1, name: 'Alice' }]
     const wrapper = mount(BTable, {
       props: {
         items,
-        'selectable': true,
-        'selectMode': 'multi' as const,
-        'selectedItems': [],
+        selectable: true,
+        selectMode: 'multi' as const,
+        selectedItems: [],
         'onUpdate:selectedItems': (value: unknown) =>
-          wrapper.setProps({selectedItems: value as typeof items}),
+          wrapper.setProps({ selectedItems: value as typeof items }),
       },
     })
     const rows = wrapper.findAll('tbody tr')
@@ -2628,20 +2632,20 @@ describe('selectionColor', () => {
 
 describe('exposed selection API', () => {
   const items = [
-    {id: 1, name: 'Alice'},
-    {id: 2, name: 'Bob'},
-    {id: 3, name: 'Charlie'},
+    { id: 1, name: 'Alice' },
+    { id: 2, name: 'Bob' },
+    { id: 3, name: 'Charlie' },
   ]
 
   it('exposes selection.add() and selection.remove()', async () => {
     const wrapper = mount(BTable, {
       props: {
         items,
-        'selectable': true,
-        'primaryKey': 'id',
-        'selectedItems': [],
+        selectable: true,
+        primaryKey: 'id',
+        selectedItems: [],
         'onUpdate:selectedItems': (value: unknown) =>
-          wrapper.setProps({selectedItems: value as typeof items}),
+          wrapper.setProps({ selectedItems: value as typeof items }),
       },
     })
     wrapper.vm.selection.add(items[0])
@@ -2657,11 +2661,11 @@ describe('exposed selection API', () => {
     const wrapper = mount(BTable, {
       props: {
         items,
-        'selectable': true,
-        'primaryKey': 'id',
-        'selectedItems': [],
+        selectable: true,
+        primaryKey: 'id',
+        selectedItems: [],
         'onUpdate:selectedItems': (value: unknown) =>
-          wrapper.setProps({selectedItems: value as typeof items}),
+          wrapper.setProps({ selectedItems: value as typeof items }),
       },
     })
     wrapper.vm.selection.setAll()
@@ -2681,11 +2685,11 @@ describe('exposed selection API', () => {
     const wrapper = mount(BTable, {
       props: {
         items,
-        'selectable': true,
-        'primaryKey': 'id',
-        'selectedItems': [],
+        selectable: true,
+        primaryKey: 'id',
+        selectedItems: [],
         'onUpdate:selectedItems': (value: unknown) =>
-          wrapper.setProps({selectedItems: value as typeof items}),
+          wrapper.setProps({ selectedItems: value as typeof items }),
       },
     })
     wrapper.vm.selection.set([items[1]])
@@ -2699,11 +2703,11 @@ describe('exposed selection API', () => {
     const wrapper = mount(BTable, {
       props: {
         items,
-        'selectable': true,
-        'primaryKey': 'id',
-        'selectedItems': [],
+        selectable: true,
+        primaryKey: 'id',
+        selectedItems: [],
         'onUpdate:selectedItems': (value: unknown) =>
-          wrapper.setProps({selectedItems: value as typeof items}),
+          wrapper.setProps({ selectedItems: value as typeof items }),
       },
     })
     expect(wrapper.vm.selection.isActivated.value).toBe(false)
@@ -2727,19 +2731,19 @@ describe('exposed selection API', () => {
 
 describe('exposed expansion API', () => {
   const items = [
-    {id: 1, name: 'Alice'},
-    {id: 2, name: 'Bob'},
-    {id: 3, name: 'Charlie'},
+    { id: 1, name: 'Alice' },
+    { id: 2, name: 'Bob' },
+    { id: 3, name: 'Charlie' },
   ]
 
   it('exposes expansion.toggle()', async () => {
     const wrapper = mount(BTable, {
       props: {
         items,
-        'primaryKey': 'id',
-        'expandedItems': [],
+        primaryKey: 'id',
+        expandedItems: [],
         'onUpdate:expandedItems': (value: unknown) =>
-          wrapper.setProps({expandedItems: value as typeof items}),
+          wrapper.setProps({ expandedItems: value as typeof items }),
       },
     })
     wrapper.vm.expansion.toggle(items[0])
@@ -2755,10 +2759,10 @@ describe('exposed expansion API', () => {
     const wrapper = mount(BTable, {
       props: {
         items,
-        'primaryKey': 'id',
-        'expandedItems': [],
+        primaryKey: 'id',
+        expandedItems: [],
         'onUpdate:expandedItems': (value: unknown) =>
-          wrapper.setProps({expandedItems: value as typeof items}),
+          wrapper.setProps({ expandedItems: value as typeof items }),
       },
     })
     wrapper.vm.expansion.add(items[0])
@@ -2774,10 +2778,10 @@ describe('exposed expansion API', () => {
     const wrapper = mount(BTable, {
       props: {
         items,
-        'primaryKey': 'id',
-        'expandedItems': [],
+        primaryKey: 'id',
+        expandedItems: [],
         'onUpdate:expandedItems': (value: unknown) =>
-          wrapper.setProps({expandedItems: value as typeof items}),
+          wrapper.setProps({ expandedItems: value as typeof items }),
       },
     })
     wrapper.vm.expansion.setAll()
@@ -2795,10 +2799,10 @@ describe('exposed expansion API', () => {
     const wrapper = mount(BTable, {
       props: {
         items,
-        'primaryKey': 'id',
-        'expandedItems': [],
+        primaryKey: 'id',
+        expandedItems: [],
         'onUpdate:expandedItems': (value: unknown) =>
-          wrapper.setProps({expandedItems: value as typeof items}),
+          wrapper.setProps({ expandedItems: value as typeof items }),
       },
     })
     expect(wrapper.vm.expansion.isActivated.value).toBe(false)
@@ -2820,7 +2824,7 @@ describe('exposed expansion API', () => {
 })
 
 describe('exposed items and displayItems', () => {
-  const items = Array.from({length: 10}, (_, i) => ({
+  const items = Array.from({ length: 10 }, (_, i) => ({
     id: i + 1,
     name: `Item ${i + 1}`,
   }))
@@ -2829,7 +2833,7 @@ describe('exposed items and displayItems', () => {
     const wrapper = mount(BTable, {
       props: {
         items,
-        fields: [{key: 'id'}, {key: 'name'}],
+        fields: [{ key: 'id' }, { key: 'name' }],
       },
     })
     expect(wrapper.vm.items).toHaveLength(10)
@@ -2839,7 +2843,7 @@ describe('exposed items and displayItems', () => {
     const wrapper = mount(BTable, {
       props: {
         items,
-        fields: [{key: 'id'}, {key: 'name'}],
+        fields: [{ key: 'id' }, { key: 'name' }],
         perPage: 3,
         currentPage: 1,
       },
@@ -2851,7 +2855,7 @@ describe('exposed items and displayItems', () => {
     const wrapper = mount(BTable, {
       props: {
         items,
-        fields: [{key: 'id'}, {key: 'name'}],
+        fields: [{ key: 'id' }, { key: 'name' }],
         filter: 'Item 1',
       },
     })
@@ -2863,7 +2867,7 @@ describe('exposed items and displayItems', () => {
     const wrapper = mount(BTable, {
       props: {
         items,
-        fields: [{key: 'id'}, {key: 'name'}],
+        fields: [{ key: 'id' }, { key: 'name' }],
         perPage: 2,
         currentPage: 1,
       },
@@ -2899,14 +2903,14 @@ describe('exposed refresh method', () => {
 
 describe('BTable additional event emissions', () => {
   const items = [
-    {id: 1, name: 'Alice'},
-    {id: 2, name: 'Bob'},
+    { id: 1, name: 'Alice' },
+    { id: 2, name: 'Bob' },
   ]
-  const fields: TableField[] = [{key: 'id'}, {key: 'name'}]
+  const fields: TableField[] = [{ key: 'id' }, { key: 'name' }]
 
   it('emits row-contextmenu event', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields},
+      props: { items, fields },
     })
     const rows = wrapper.findAll('tbody tr')
     await rows[0].trigger('contextmenu')
@@ -2922,7 +2926,7 @@ describe('BTable additional event emissions', () => {
 
   it('emits row-hovered event', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields},
+      props: { items, fields },
     })
     const rows = wrapper.findAll('tbody tr')
     await rows[0].trigger('mouseenter')
@@ -2938,7 +2942,7 @@ describe('BTable additional event emissions', () => {
 
   it('emits row-unhovered event', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields},
+      props: { items, fields },
     })
     const rows = wrapper.findAll('tbody tr')
     await rows[0].trigger('mouseleave')
@@ -2954,10 +2958,10 @@ describe('BTable additional event emissions', () => {
 
   it('emits row-middle-clicked event', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields},
+      props: { items, fields },
     })
     const rows = wrapper.findAll('tbody tr')
-    await rows[0].trigger('mousedown', {button: 1})
+    await rows[0].trigger('mousedown', { button: 1 })
     expect(wrapper.emitted('row-middle-clicked')).toBeTruthy()
     expect(wrapper.emitted('row-middle-clicked')?.[0]).toEqual([
       {
@@ -2971,31 +2975,31 @@ describe('BTable additional event emissions', () => {
 
 describe('tbodyTrAttrs', () => {
   it('calls the tbodyTrAttrs function with item and row type', () => {
-    const trAttrsFn = vi.fn<(item: {name: string} | null) => {class: string}>(
-      (item: {name: string} | null) => ({class: item ? 'has-item' : 'no-item'})
+    const trAttrsFn = vi.fn<(item: { name: string } | null) => { class: string }>(
+      (item: { name: string } | null) => ({ class: item ? 'has-item' : 'no-item' }),
     )
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
-        tbody: {trAttrs: trAttrsFn},
+        tbody: { trAttrs: trAttrsFn },
       },
     })
     expect(trAttrsFn).toHaveBeenCalled()
     const [rowCall] = trAttrsFn.mock.calls.filter((c) => c[0] !== null)
     expect(rowCall).toBeDefined()
-    expect(rowCall?.[0]).toEqual({name: 'test'})
+    expect(rowCall?.[0]).toEqual({ name: 'test' })
     expect(wrapper.get('tbody tr').classes()).toContain('has-item')
   })
 
   it('calls tbodyTrAttrs with null and "table-busy" for the busy row', () => {
-    const trAttrsFn = vi.fn<() => {class: string}>(() => ({class: 'custom-class'}))
+    const trAttrsFn = vi.fn<() => { class: string }>(() => ({ class: 'custom-class' }))
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         busy: true,
-        tbody: {trAttrs: trAttrsFn},
+        tbody: { trAttrs: trAttrsFn },
       },
       slots: {
         'table-busy': '<div>Loading...</div>',
@@ -3009,9 +3013,9 @@ describe('tbodyTrAttrs', () => {
   it('merges a static tbodyTrAttrs class into all rows', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'Alice'}, {name: 'Bob'}],
+        items: [{ name: 'Alice' }, { name: 'Bob' }],
         fields: ['name'],
-        tbody: {trAttrs: {'class': 'custom-row-class', 'data-foo': 'bar'}},
+        tbody: { trAttrs: { class: 'custom-row-class', 'data-foo': 'bar' } },
       },
     })
     const rows = wrapper.findAll('tbody tr')
@@ -3022,14 +3026,14 @@ describe('tbodyTrAttrs', () => {
   })
 
   it('merges the user class with the selection classes', async () => {
-    const items = [{name: 'Alice'}, {name: 'Bob'}]
+    const items = [{ name: 'Alice' }, { name: 'Bob' }]
     const wrapper = mount(BTable, {
       props: {
         items,
         fields: ['name'],
         selectable: true,
         selectedItems: [items[0]],
-        tbody: {trAttrs: (item: {name: string} | null) => ({class: `row-${item?.name}`})},
+        tbody: { trAttrs: (item: { name: string } | null) => ({ class: `row-${item?.name}` }) },
       },
     })
     const [first, second] = wrapper.findAll('tbody tr')
@@ -3045,11 +3049,11 @@ describe('BTable attrs merging', () => {
   it('merges tableAttrs with its own classes and aria-busy', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         busy: true,
         selectable: true,
-        tableAttrs: {'class': 'custom-table', 'data-foo': 'bar'},
+        tableAttrs: { class: 'custom-table', 'data-foo': 'bar' },
       },
     })
     const $table = wrapper.get('table')
@@ -3063,9 +3067,9 @@ describe('BTable attrs merging', () => {
   it('merges fieldColumnAttrs with the sortable column class', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
-        fields: [{key: 'name', sort: true}],
-        fieldColumnAttrs: (field: {key: string}) => ({class: `col-${field.key}`}),
+        items: [{ name: 'test' }],
+        fields: [{ key: 'name', sort: true }],
+        fieldColumnAttrs: (field: { key: string }) => ({ class: `col-${field.key}` }),
       },
     })
     const $th = wrapper.get('thead th')
@@ -3078,7 +3082,7 @@ describe('BTable selectable class', () => {
   it('applies b-table-selectable class when selectable is true', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         selectable: true,
       },
@@ -3089,7 +3093,7 @@ describe('BTable selectable class', () => {
   it('does not apply b-table-selectable class when selectable is false', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         selectable: false,
       },
@@ -3102,7 +3106,7 @@ describe('busy state aria-busy', () => {
   it('sets aria-busy to true when busy', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         busy: true,
       },
@@ -3113,7 +3117,7 @@ describe('busy state aria-busy', () => {
   it('does not set aria-busy when not busy', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         busy: false,
       },
@@ -3124,7 +3128,7 @@ describe('busy state aria-busy', () => {
   it('applies b-table-busy class when busy', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         busy: true,
       },
@@ -3135,7 +3139,7 @@ describe('busy state aria-busy', () => {
   it('does not apply b-table-busy class when not busy', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         busy: false,
       },
@@ -3146,7 +3150,7 @@ describe('busy state aria-busy', () => {
   it('shows busy slot with b-table-busy-slot class', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'test'}],
+        items: [{ name: 'test' }],
         fields: ['name'],
         busy: true,
       },
@@ -3165,7 +3169,7 @@ describe('noLocalSorting', () => {
         items: simpleItems,
         fields: simpleFields,
         noLocalSorting: true,
-        sortBy: [{key: 'first_name', order: 'asc' as const}],
+        sortBy: [{ key: 'first_name', order: 'asc' as const }],
       },
     })
 
@@ -3198,7 +3202,7 @@ describe('provider context', () => {
     const provider = vi.fn<
       (context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>
     >(async (context: Readonly<BTableProviderContext>) => {
-      receivedContext = {...context}
+      receivedContext = { ...context }
       return simpleItems
     })
 
@@ -3206,13 +3210,13 @@ describe('provider context', () => {
       props: {
         provider,
         fields: simpleFields,
-        sortBy: [{key: 'first_name', order: 'asc' as const}],
+        sortBy: [{ key: 'first_name', order: 'asc' as const }],
       },
     })
 
     await new Promise((resolve) => setTimeout(resolve, 50))
     expect(receivedContext).toBeDefined()
-    expect(receivedContext?.sortBy).toEqual([{key: 'first_name', order: 'asc'}])
+    expect(receivedContext?.sortBy).toEqual([{ key: 'first_name', order: 'asc' }])
   })
 
   it('sends filter in provider context', async () => {
@@ -3221,7 +3225,7 @@ describe('provider context', () => {
     const provider = vi.fn<
       (context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>
     >(async (context: Readonly<BTableProviderContext>) => {
-      receivedContext = {...context}
+      receivedContext = { ...context }
       return simpleItems
     })
 
@@ -3244,7 +3248,7 @@ describe('provider context', () => {
     const provider = vi.fn<
       (context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>
     >(async (context: Readonly<BTableProviderContext>) => {
-      receivedContext = {...context}
+      receivedContext = { ...context }
       return simpleItems
     })
 
@@ -3264,9 +3268,9 @@ describe('provider context', () => {
   })
 
   it('applies local sorting when noProviderSorting is true', async () => {
-    const provider = vi.fn<() => Promise<{first_name: string; age: number}[]>>(async () => [
-      {first_name: 'Zebra', age: 1},
-      {first_name: 'Apple', age: 2},
+    const provider = vi.fn<() => Promise<{ first_name: string; age: number }[]>>(async () => [
+      { first_name: 'Zebra', age: 1 },
+      { first_name: 'Apple', age: 2 },
     ])
 
     const wrapper = mount(BTable, {
@@ -3274,7 +3278,7 @@ describe('provider context', () => {
         provider,
         fields: simpleFields,
         noProviderSorting: true,
-        sortBy: [{key: 'first_name', order: 'asc' as const}],
+        sortBy: [{ key: 'first_name', order: 'asc' as const }],
       },
     })
 
@@ -3285,10 +3289,10 @@ describe('provider context', () => {
   })
 
   it('applies local filtering when noProviderFiltering is true', async () => {
-    const provider = vi.fn<() => Promise<{first_name: string; age: number}[]>>(async () => [
-      {first_name: 'Alice', age: 30},
-      {first_name: 'Bob', age: 25},
-      {first_name: 'Charlie', age: 35},
+    const provider = vi.fn<() => Promise<{ first_name: string; age: number }[]>>(async () => [
+      { first_name: 'Alice', age: 30 },
+      { first_name: 'Bob', age: 25 },
+      { first_name: 'Charlie', age: 35 },
     ])
 
     const wrapper = mount(BTable, {
@@ -3306,7 +3310,7 @@ describe('provider context', () => {
   })
 
   it('applies local pagination when noProviderPaging is true', async () => {
-    const manyItems = Array.from({length: 10}, (_, i) => ({
+    const manyItems = Array.from({ length: 10 }, (_, i) => ({
       first_name: `Person ${i + 1}`,
       age: 20 + i,
     }))
@@ -3341,17 +3345,17 @@ describe('mustSort prop', () => {
     // First click: asc
     await headers[0].trigger('click')
     let sortEvents = wrapper.emitted('sorted') as BTableSortBy[][]
-    expect(sortEvents[0][0]).toMatchObject({order: 'asc'})
+    expect(sortEvents[0][0]).toMatchObject({ order: 'asc' })
 
     // Second click: desc
     await headers[0].trigger('click')
     sortEvents = wrapper.emitted('sorted') as BTableSortBy[][]
-    expect(sortEvents[1][0]).toMatchObject({order: 'desc'})
+    expect(sortEvents[1][0]).toMatchObject({ order: 'desc' })
 
     // Third click: back to asc (not undefined)
     await headers[0].trigger('click')
     sortEvents = wrapper.emitted('sorted') as BTableSortBy[][]
-    expect(sortEvents[2][0]).toMatchObject({order: 'asc'})
+    expect(sortEvents[2][0]).toMatchObject({ order: 'asc' })
   })
 
   it('allows clearing sort when mustSort is false', async () => {
@@ -3372,14 +3376,14 @@ describe('mustSort prop', () => {
     await headers[0].trigger('click')
 
     const sortEvents = wrapper.emitted('sorted') as BTableSortBy[][]
-    expect(sortEvents[2][0]).toMatchObject({order: undefined})
+    expect(sortEvents[2][0]).toMatchObject({ order: undefined })
   })
 
   it('prevents clearing sort for a field with sort.must', async () => {
     const wrapper = mount(BTable, {
       props: {
         items: simpleItems,
-        fields: [{key: 'age', sort: {must: true}}],
+        fields: [{ key: 'age', sort: { must: true } }],
       },
     })
     const header = wrapper.get('thead th')
@@ -3388,14 +3392,14 @@ describe('mustSort prop', () => {
     await header.trigger('click')
 
     const sortEvents = wrapper.emitted('sorted') as BTableSortBy[][]
-    expect(sortEvents[2][0]).toMatchObject({order: 'asc'})
+    expect(sortEvents[2][0]).toMatchObject({ order: 'asc' })
   })
 
   it('lets a field with sort.must false clear sort when the table has mustSort', async () => {
     const wrapper = mount(BTable, {
       props: {
         items: simpleItems,
-        fields: [{key: 'age', sort: {must: false}}],
+        fields: [{ key: 'age', sort: { must: false } }],
         mustSort: true,
       },
     })
@@ -3405,7 +3409,7 @@ describe('mustSort prop', () => {
     await header.trigger('click')
 
     const sortEvents = wrapper.emitted('sorted') as BTableSortBy[][]
-    expect(sortEvents[2][0]).toMatchObject({order: undefined})
+    expect(sortEvents[2][0]).toMatchObject({ order: undefined })
   })
 })
 
@@ -3478,19 +3482,19 @@ describe('slot pass-through', () => {
 
 describe('sortNullLast', () => {
   const itemsWithNulls = [
-    {id: 1, name: 'Alice', score: 30},
-    {id: 2, name: null, score: null},
-    {id: 3, name: 'Bob', score: 10},
-    {id: 4, name: undefined, score: undefined},
-    {id: 5, name: 'Charlie', score: 20},
+    { id: 1, name: 'Alice', score: 30 },
+    { id: 2, name: null, score: null },
+    { id: 3, name: 'Bob', score: 10 },
+    { id: 4, name: undefined, score: undefined },
+    { id: 5, name: 'Charlie', score: 20 },
   ]
 
   it('sorts null/undefined values first by default (ascending)', async () => {
     const wrapper = mount(BTable, {
       props: {
         items: itemsWithNulls,
-        fields: [{key: 'name', sort: true}],
-        sortBy: [{key: 'name', order: 'asc'}],
+        fields: [{ key: 'name', sort: true }],
+        sortBy: [{ key: 'name', order: 'asc' }],
       },
     })
     const rows = wrapper.findAll('tbody tr')
@@ -3505,8 +3509,8 @@ describe('sortNullLast', () => {
     const wrapper = mount(BTable, {
       props: {
         items: itemsWithNulls,
-        fields: [{key: 'name', sort: true}],
-        sortBy: [{key: 'name', order: 'asc'}],
+        fields: [{ key: 'name', sort: true }],
+        sortBy: [{ key: 'name', order: 'asc' }],
         sortNullLast: true,
       },
     })
@@ -3524,8 +3528,8 @@ describe('sortNullLast', () => {
     const wrapper = mount(BTable, {
       props: {
         items: itemsWithNulls,
-        fields: [{key: 'name', sort: true}],
-        sortBy: [{key: 'name', order: 'desc'}],
+        fields: [{ key: 'name', sort: true }],
+        sortBy: [{ key: 'name', order: 'desc' }],
         sortNullLast: true,
       },
     })
@@ -3542,17 +3546,17 @@ describe('sortNullLast', () => {
 
 describe('noFooterSorting', () => {
   const items = [
-    {id: 1, name: 'Charlie'},
-    {id: 2, name: 'Alice'},
-    {id: 3, name: 'Bob'},
+    { id: 1, name: 'Charlie' },
+    { id: 2, name: 'Alice' },
+    { id: 3, name: 'Bob' },
   ]
   const fields: Exclude<TableField<(typeof items)[0]>, string>[] = [
-    {key: 'name', label: 'Name', sort: true},
+    { key: 'name', label: 'Name', sort: true },
   ]
 
   it('sorts when clicking the footer by default (footClone enabled)', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields, footClone: true},
+      props: { items, fields, footClone: true },
     })
     const footHeaders = wrapper.findAll('tfoot th')
     await footHeaders[0].trigger('click')
@@ -3563,7 +3567,7 @@ describe('noFooterSorting', () => {
 
   it('does not sort when clicking the footer when noFooterSorting is true', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields, footClone: true, noFooterSorting: true},
+      props: { items, fields, footClone: true, noFooterSorting: true },
     })
     const footHeaders = wrapper.findAll('tfoot th')
     await footHeaders[0].trigger('click')
@@ -3575,7 +3579,7 @@ describe('noFooterSorting', () => {
 
   it('still sorts when clicking the header when noFooterSorting is true', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields, footClone: true, noFooterSorting: true},
+      props: { items, fields, footClone: true, noFooterSorting: true },
     })
     const headHeaders = wrapper.findAll('thead th')
     await headHeaders[0].trigger('click')
@@ -3586,14 +3590,14 @@ describe('noFooterSorting', () => {
 })
 
 describe('label-sort props', () => {
-  const items = [{name: 'Alice'}, {name: 'Bob'}]
+  const items = [{ name: 'Alice' }, { name: 'Bob' }]
   const fields: Exclude<TableField<(typeof items)[0]>, string>[] = [
-    {key: 'name', label: 'Name', sort: true},
+    { key: 'name', label: 'Name', sort: true },
   ]
 
   it('shows default sort ascending label for unsorted sortable column', () => {
     const wrapper = mount(BTable, {
-      props: {items, fields},
+      props: { items, fields },
     })
     const th = wrapper.find('thead th')
     const srOnly = th.find('.visually-hidden')
@@ -3603,7 +3607,7 @@ describe('label-sort props', () => {
 
   it('shows custom label-sort-asc for unsorted sortable column', () => {
     const wrapper = mount(BTable, {
-      props: {items, fields, labels: {sortAsc: 'Sort A-Z'}},
+      props: { items, fields, labels: { sortAsc: 'Sort A-Z' } },
     })
     const srOnly = wrapper.find('thead th .visually-hidden')
     expect(srOnly.text()).toBe('Sort A-Z')
@@ -3611,7 +3615,7 @@ describe('label-sort props', () => {
 
   it('shows label-sort-desc after sorting ascending', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields, sortBy: [{key: 'name', order: 'asc'}]},
+      props: { items, fields, sortBy: [{ key: 'name', order: 'asc' }] },
     })
     const srOnly = wrapper.find('thead th .visually-hidden')
     expect(srOnly.text()).toBe('Click to sort descending')
@@ -3619,7 +3623,7 @@ describe('label-sort props', () => {
 
   it('shows label-sort-clear after sorting descending', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields, sortBy: [{key: 'name', order: 'desc'}]},
+      props: { items, fields, sortBy: [{ key: 'name', order: 'desc' }] },
     })
     const srOnly = wrapper.find('thead th .visually-hidden')
     expect(srOnly.text()).toBe('Click to clear sorting')
@@ -3627,7 +3631,12 @@ describe('label-sort props', () => {
 
   it('shows custom label-sort-desc', () => {
     const wrapper = mount(BTable, {
-      props: {items, fields, sortBy: [{key: 'name', order: 'asc'}], labels: {sortDesc: 'Sort Z-A'}},
+      props: {
+        items,
+        fields,
+        sortBy: [{ key: 'name', order: 'asc' }],
+        labels: { sortDesc: 'Sort Z-A' },
+      },
     })
     const srOnly = wrapper.find('thead th .visually-hidden')
     expect(srOnly.text()).toBe('Sort Z-A')
@@ -3638,8 +3647,8 @@ describe('label-sort props', () => {
       props: {
         items,
         fields,
-        sortBy: [{key: 'name', order: 'desc'}],
-        labels: {sortClear: 'Remove sort'},
+        sortBy: [{ key: 'name', order: 'desc' }],
+        labels: { sortClear: 'Remove sort' },
       },
     })
     const srOnly = wrapper.find('thead th .visually-hidden')
@@ -3648,10 +3657,10 @@ describe('label-sort props', () => {
 
   it('does not show sort label for non-sortable columns', () => {
     const fieldsNoSort: Exclude<TableField<(typeof items)[0]>, string>[] = [
-      {key: 'name', label: 'Name'},
+      { key: 'name', label: 'Name' },
     ]
     const wrapper = mount(BTable, {
-      props: {items, fields: fieldsNoSort},
+      props: { items, fields: fieldsNoSort },
     })
     const srOnly = wrapper.find('thead th .visually-hidden')
     expect(srOnly.exists()).toBe(false)
@@ -3659,48 +3668,48 @@ describe('label-sort props', () => {
 })
 
 describe('aria-multiselectable', () => {
-  const items = [{name: 'Alice'}, {name: 'Bob'}]
+  const items = [{ name: 'Alice' }, { name: 'Bob' }]
 
   it('does not set aria-multiselectable when selectable and selectMode is multi', () => {
     const wrapper = mount(BTable, {
-      props: {items, selectable: true, selectMode: 'multi'},
+      props: { items, selectable: true, selectMode: 'multi' },
     })
     expect(wrapper.find('table').attributes('aria-multiselectable')).toBeUndefined()
   })
 
   it('does not set aria-multiselectable when selectable and selectMode is range', () => {
     const wrapper = mount(BTable, {
-      props: {items, selectable: true, selectMode: 'range'},
+      props: { items, selectable: true, selectMode: 'range' },
     })
     expect(wrapper.find('table').attributes('aria-multiselectable')).toBeUndefined()
   })
 
   it('does not set aria-multiselectable when selectMode is single', () => {
     const wrapper = mount(BTable, {
-      props: {items, selectable: true, selectMode: 'single'},
+      props: { items, selectable: true, selectMode: 'single' },
     })
     expect(wrapper.find('table').attributes('aria-multiselectable')).toBeUndefined()
   })
 
   it('does not set aria-multiselectable when not selectable', () => {
     const wrapper = mount(BTable, {
-      props: {items, selectable: false},
+      props: { items, selectable: false },
     })
     expect(wrapper.find('table').attributes('aria-multiselectable')).toBeUndefined()
   })
 })
 
 describe('context-changed event', () => {
-  const items = [{name: 'Alice'}, {name: 'Bob'}]
+  const items = [{ name: 'Alice' }, { name: 'Bob' }]
   const fields: Exclude<TableField<(typeof items)[0]>, string>[] = [
-    {key: 'name', label: 'Name', sort: true},
+    { key: 'name', label: 'Name', sort: true },
   ]
 
   it('emits context-changed when filter changes', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields, filter: ''},
+      props: { items, fields, filter: '' },
     })
-    await wrapper.setProps({filter: 'Alice'})
+    await wrapper.setProps({ filter: 'Alice' })
     await nextTick()
     expect(wrapper.emitted('context-changed')).toBeTruthy()
     const ctx = wrapper.emitted('context-changed')?.[0]?.[0] as BTableProviderContext
@@ -3709,20 +3718,20 @@ describe('context-changed event', () => {
 
   it('emits context-changed when sortBy changes', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields, sortBy: []},
+      props: { items, fields, sortBy: [] },
     })
-    await wrapper.setProps({sortBy: [{key: 'name', order: 'asc' as const}]})
+    await wrapper.setProps({ sortBy: [{ key: 'name', order: 'asc' as const }] })
     await nextTick()
     expect(wrapper.emitted('context-changed')).toBeTruthy()
     const ctx = wrapper.emitted('context-changed')?.[0]?.[0] as BTableProviderContext
-    expect(ctx.sortBy).toEqual([{key: 'name', order: 'asc'}])
+    expect(ctx.sortBy).toEqual([{ key: 'name', order: 'asc' }])
   })
 
   it('emits context-changed when currentPage changes', async () => {
     const wrapper = mount(BTable, {
-      props: {items, fields, perPage: 1, currentPage: 1},
+      props: { items, fields, perPage: 1, currentPage: 1 },
     })
-    await wrapper.setProps({currentPage: 2})
+    await wrapper.setProps({ currentPage: 2 })
     await nextTick()
     expect(wrapper.emitted('context-changed')).toBeTruthy()
     const ctx = wrapper.emitted('context-changed')?.[0]?.[0] as BTableProviderContext
@@ -3732,9 +3741,9 @@ describe('context-changed event', () => {
 
 describe('filterByFormatted as function', () => {
   const items = [
-    {id: 1, score: 85},
-    {id: 2, score: 92},
-    {id: 3, score: 73},
+    { id: 1, score: 85 },
+    { id: 2, score: 92 },
+    { id: 3, score: 73 },
   ]
 
   it('filters using filterByFormatted as boolean (uses formatter)', async () => {
@@ -3743,14 +3752,14 @@ describe('filterByFormatted as function', () => {
         key: 'score',
         label: 'Grade',
         filterByFormatted: true,
-        formatter: ({value}) => {
+        formatter: ({ value }) => {
           const score = Number(value)
           return score >= 90 ? 'A' : score >= 80 ? 'B' : 'C'
         },
       },
     ]
     const wrapper = mount(BTable, {
-      props: {items, fields, filter: 'A'},
+      props: { items, fields, filter: 'A' },
     })
     await nextTick()
     const rows = wrapper.findAll('tbody tr')
@@ -3763,14 +3772,14 @@ describe('filterByFormatted as function', () => {
       {
         key: 'score',
         label: 'Score',
-        filterByFormatted: ({value}) => {
+        filterByFormatted: ({ value }) => {
           const score = Number(value)
           return score >= 90 ? 'Excellent' : 'Good'
         },
       },
     ]
     const wrapper = mount(BTable, {
-      props: {items, fields, filter: 'Excellent'},
+      props: { items, fields, filter: 'Excellent' },
     })
     await nextTick()
     const rows = wrapper.findAll('tbody tr')
@@ -3781,12 +3790,12 @@ describe('filterByFormatted as function', () => {
   it('keeps a function thAttrs and adds aria-sort to its result', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'A'}],
+        items: [{ name: 'A' }],
         fields: [
           {
             key: 'name',
             sort: true,
-            thAttrs: ({type}: {type: string}) => ({'data-th': type}),
+            thAttrs: ({ type }: { type: string }) => ({ 'data-th': type }),
           },
         ],
       },
@@ -3799,9 +3808,9 @@ describe('filterByFormatted as function', () => {
   it('merges a thAttrs class with the sort icon class', () => {
     const wrapper = mount(BTable, {
       props: {
-        items: [{name: 'A'}],
+        items: [{ name: 'A' }],
         sortIconLeft: true,
-        fields: [{key: 'name', sort: true, thAttrs: {class: 'from-field'}}],
+        fields: [{ key: 'name', sort: true, thAttrs: { class: 'from-field' } }],
       },
     })
     const th = wrapper.get('thead th')

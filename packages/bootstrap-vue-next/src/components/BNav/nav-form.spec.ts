@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BNavForm from './BNavForm.vue'
 import BForm from '../BForm/BForm.vue'
 
@@ -29,7 +29,7 @@ describe('nav-form', () => {
 
   it('bform renders default slot', () => {
     const wrapper = mount(BNavForm, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     const $bform = wrapper.getComponent(BForm)
     expect($bform.text()).toBe('foobar')
@@ -37,7 +37,7 @@ describe('nav-form', () => {
 
   it('bform to have prop floating when prop floating', () => {
     const wrapper = mount(BNavForm, {
-      props: {floating: true},
+      props: { floating: true },
     })
     const $bform = wrapper.findComponent(BForm)
     expect($bform.props('floating')).toBe(true)
@@ -45,7 +45,7 @@ describe('nav-form', () => {
 
   it('bform to have attribute role when prop role', () => {
     const wrapper = mount(BNavForm, {
-      props: {role: 'abc'},
+      props: { role: 'abc' },
     })
     const $bform = wrapper.findComponent(BForm)
     expect($bform.attributes('role')).toBe('abc')
@@ -53,7 +53,7 @@ describe('nav-form', () => {
 
   it('bform to have prop id when prop id', () => {
     const wrapper = mount(BNavForm, {
-      props: {id: 'abc'},
+      props: { id: 'abc' },
     })
     const $bform = wrapper.findComponent(BForm)
     expect($bform.props('id')).toBe('abc')
@@ -61,7 +61,7 @@ describe('nav-form', () => {
 
   it('bform to have prop novalidate when prop novalidate', () => {
     const wrapper = mount(BNavForm, {
-      props: {novalidate: true},
+      props: { novalidate: true },
     })
     const $bform = wrapper.findComponent(BForm)
     expect($bform.props('novalidate')).toBe(true)
@@ -69,7 +69,7 @@ describe('nav-form', () => {
 
   it('bform to have prop validate when prop validate', () => {
     const wrapper = mount(BNavForm, {
-      props: {validate: 'valid'},
+      props: { validate: 'valid' },
     })
     const $bform = wrapper.findComponent(BForm)
     expect($bform.props('validate')).toBe('valid')
@@ -78,7 +78,7 @@ describe('nav-form', () => {
 
   it('bform merges prop formAttrs', () => {
     const wrapper = mount(BNavForm, {
-      props: {formAttrs: {'class': 'custom-form-class', 'style': {color: 'red'}, 'data-x': 'y'}},
+      props: { formAttrs: { class: 'custom-form-class', style: { color: 'red' }, 'data-x': 'y' } },
     })
     const $bform = wrapper.findComponent(BForm)
     expect($bform.classes()).toContain('custom-form-class')
@@ -89,8 +89,8 @@ describe('nav-form', () => {
 
   it('bform receives both fallthrough attrs and prop formAttrs', () => {
     const wrapper = mount(BNavForm, {
-      attrs: {'class': 'li-class', 'data-a': 'a'},
-      props: {formAttrs: {'data-b': 'b'}},
+      attrs: { class: 'li-class', 'data-a': 'a' },
+      props: { formAttrs: { 'data-b': 'b' } },
     })
     const $bform = wrapper.findComponent(BForm)
     expect($bform.attributes('data-a')).toBe('a')
@@ -100,7 +100,7 @@ describe('nav-form', () => {
 
   it('keeps id and role from formAttrs when the matching props are unset', () => {
     const wrapper = mount(BNavForm, {
-      props: {formAttrs: {id: 'search-form', role: 'search'}},
+      props: { formAttrs: { id: 'search-form', role: 'search' } },
     })
     const $form = wrapper.get('form')
     expect($form.attributes('id')).toBe('search-form')
@@ -109,7 +109,7 @@ describe('nav-form', () => {
 
   it('lets formAttrs win over the matching id and role props', () => {
     const wrapper = mount(BNavForm, {
-      props: {id: 'prop-id', role: 'form', formAttrs: {id: 'attrs-id', role: 'search'}},
+      props: { id: 'prop-id', role: 'form', formAttrs: { id: 'attrs-id', role: 'search' } },
     })
     const $form = wrapper.get('form')
     expect($form.attributes('id')).toBe('attrs-id')
@@ -118,7 +118,7 @@ describe('nav-form', () => {
 
   it('uses the id and role props when formAttrs does not set them', () => {
     const wrapper = mount(BNavForm, {
-      props: {id: 'prop-id', role: 'search', formAttrs: {'data-x': 'y'}},
+      props: { id: 'prop-id', role: 'search', formAttrs: { 'data-x': 'y' } },
     })
     const $form = wrapper.get('form')
     expect($form.attributes('id')).toBe('prop-id')
@@ -134,7 +134,7 @@ describe('nav-form', () => {
 
   it('li receives attributes from wrapperAttrs prop', () => {
     const wrapper = mount(BNavForm, {
-      props: {wrapperAttrs: {'data-test': 'testvalue'}},
+      props: { wrapperAttrs: { 'data-test': 'testvalue' } },
     })
     const $li = wrapper.get('li')
     expect($li.attributes('data-test')).toBe('testvalue')
@@ -142,7 +142,7 @@ describe('nav-form', () => {
 
   it('li includes class from attrs', () => {
     const wrapper = mount(BNavForm, {
-      attrs: {class: 'custom-li-class'},
+      attrs: { class: 'custom-li-class' },
     })
     const $li = wrapper.get('li')
     expect($li.classes()).toContain('custom-li-class')
@@ -150,7 +150,7 @@ describe('nav-form', () => {
 
   it('non-class attrs are passed to BForm', () => {
     const wrapper = mount(BNavForm, {
-      attrs: {'data-custom': 'myvalue'},
+      attrs: { 'data-custom': 'myvalue' },
     })
     const $bform = wrapper.findComponent(BForm)
     expect($bform.attributes('data-custom')).toBe('myvalue')

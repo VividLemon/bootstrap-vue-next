@@ -1,25 +1,33 @@
 import assert from 'node:assert/strict'
-import {describe, it} from 'node:test'
+import { describe, it } from 'node:test'
 
-import {DEFAULT_DOCS_BASE_URL, DocsSource, extractMarkdownOutputPaths, normalizeDocsOutputPath} from '../src/docs-source.js'
-import {MigrationKnowledgeBase} from '../src/migration-knowledge-base.js'
+import {
+  DEFAULT_DOCS_BASE_URL,
+  DocsSource,
+  extractMarkdownOutputPaths,
+  normalizeDocsOutputPath,
+} from '../src/docs-source.js'
+import { MigrationKnowledgeBase } from '../src/migration-knowledge-base.js'
 
-const createResponse = (body: string, status: number = 200): Response => new Response(body, {status})
+const createResponse = (body: string, status: number = 200): Response =>
+  new Response(body, { status })
 
-const createFetch = (responses: Record<string, Response | Error>) => async (input: string | URL | Request) => {
-  const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
-  const response = responses[url]
+const createFetch =
+  (responses: Record<string, Response | Error>) => async (input: string | URL | Request) => {
+    const url =
+      typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+    const response = responses[url]
 
-  if (response instanceof Error) {
-    throw response
+    if (response instanceof Error) {
+      throw response
+    }
+
+    return response ?? createResponse('Not Found', 404)
   }
-
-  return response ?? createResponse('Not Found', 404)
-}
 
 describe('DocsSource', () => {
   it('uses the deployed docs URL by default', () => {
-    const docsSource = new DocsSource({fetch: createFetch({})})
+    const docsSource = new DocsSource({ fetch: createFetch({}) })
 
     assert.equal(docsSource.docsBaseUrl, DEFAULT_DOCS_BASE_URL)
   })
@@ -34,9 +42,9 @@ describe('DocsSource', () => {
     assert.equal(
       normalizeDocsOutputPath(
         'https://example.com/previews/bootstrap-vue-next/docs/migration-data/components/balert.md',
-        docsSource.docsBaseUrl
+        docsSource.docsBaseUrl,
       ),
-      'docs/migration-data/components/balert.md'
+      'docs/migration-data/components/balert.md',
     )
   })
 
@@ -55,10 +63,10 @@ describe('DocsSource', () => {
 
     const docsSource = new DocsSource({
       fetch: createFetch({
-        'https://bootstrap-vue-next.github.io/bootstrap-vue-next/llms.txt': createResponse(llmsIndex),
-        'https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/migration-data.md': createResponse(
-          '# Migration Knowledge Base'
-        ),
+        'https://bootstrap-vue-next.github.io/bootstrap-vue-next/llms.txt':
+          createResponse(llmsIndex),
+        'https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/migration-data.md':
+          createResponse('# Migration Knowledge Base'),
         'https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/migration-data/components/balert.md':
           createResponse(`---
 id: balert
@@ -96,7 +104,7 @@ related:
 
     assert.deepEqual(
       entries.map((entry) => entry.metadata.id),
-      ['show-hide', 'balert']
+      ['show-hide', 'balert'],
     )
   })
 
@@ -104,11 +112,10 @@ related:
     const docsSource = new DocsSource({
       fetch: createFetch({
         'https://bootstrap-vue-next.github.io/bootstrap-vue-next/llms.txt': createResponse(
-          '- [Overview](/bootstrap-vue-next/docs/migration-data/patterns/overview.md)'
+          '- [Overview](/bootstrap-vue-next/docs/migration-data/patterns/overview.md)',
         ),
-        'https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/migration-data.md': createResponse(
-          '# Migration Knowledge Base'
-        ),
+        'https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/migration-data.md':
+          createResponse('# Migration Knowledge Base'),
         'https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/migration-data/patterns/overview.md':
           createResponse(`---
 id: migration-overview
@@ -135,8 +142,13 @@ related:
   it('returns undefined when llms.txt, llms-full.txt, or page markdown cannot be loaded', async () => {
     const docsSource = new DocsSource({
       fetch: createFetch({
-        'https://bootstrap-vue-next.github.io/bootstrap-vue-next/llms.txt': createResponse('nope', 404),
-        'https://bootstrap-vue-next.github.io/bootstrap-vue-next/llms-full.txt': new Error('offline'),
+        'https://bootstrap-vue-next.github.io/bootstrap-vue-next/llms.txt': createResponse(
+          'nope',
+          404,
+        ),
+        'https://bootstrap-vue-next.github.io/bootstrap-vue-next/llms-full.txt': new Error(
+          'offline',
+        ),
         'https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/migration-data/components/balert.md':
           createResponse('missing', 500),
       }),
@@ -151,11 +163,10 @@ related:
     const docsSource = new DocsSource({
       fetch: createFetch({
         'https://bootstrap-vue-next.github.io/bootstrap-vue-next/llms.txt': createResponse(
-          '- [BModal](/bootstrap-vue-next/docs/migration-data/components/bmodal.md)'
+          '- [BModal](/bootstrap-vue-next/docs/migration-data/components/bmodal.md)',
         ),
-        'https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/migration-data.md': createResponse(
-          '# Migration Knowledge Base'
-        ),
+        'https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/migration-data.md':
+          createResponse('# Migration Knowledge Base'),
         'https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/migration-data/components/bmodal.md':
           createResponse(`---
 id: bmodal

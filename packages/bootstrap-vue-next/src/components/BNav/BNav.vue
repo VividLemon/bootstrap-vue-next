@@ -5,10 +5,10 @@
 </template>
 
 <script setup lang="ts">
-import {useAlignment} from '../../composables/useAlignment'
-import {useDefaults} from '../../composables/useDefaults'
-import {computed} from 'vue'
-import type {BNavProps, BNavSlots} from '../../types'
+import { useAlignment } from '../../composables/useAlignment'
+import { useDefaults } from '../../composables/useDefaults'
+import { computed } from 'vue'
+import type { BNavProps, BNavSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BNavProps>(), {
   align: undefined,
@@ -25,7 +25,7 @@ const _props = withDefaults(defineProps<BNavProps>(), {
 const props = useDefaults(_props, 'BNav')
 defineSlots<BNavSlots>()
 
-const {alignment} = useAlignment(() => props.align)
+const { alignment } = useAlignment(() => props.align)
 
 const computedClasses = computed(() => ({
   'nav-tabs': props.tabs,
@@ -36,7 +36,7 @@ const computedClasses = computed(() => ({
   'nav-fill': !props.vertical && props.fill,
   'nav-justified': !props.vertical && props.justified,
   [alignment.value]: !props.vertical && props.align !== undefined,
-  'small': props.small,
+  small: props.small,
   'nav-underline': props.underline,
 }))
 </script>

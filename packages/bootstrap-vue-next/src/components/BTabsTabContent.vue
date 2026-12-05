@@ -1,14 +1,14 @@
 <template>
   <div class="tab-content" v-bind="contentAttrs">
     <slot />
-    <div v-if="showEmpty" key="bv-empty-tab" class="tab-pane active" :class="{'card-body': card}">
+    <div v-if="showEmpty" key="bv-empty-tab" class="tab-pane active" :class="{ 'card-body': card }">
       <slot name="empty" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import type {AttrsValue} from '../types/AnyValuedAttributes'
+import type { AttrsValue } from '../types/AnyValuedAttributes'
 
 defineProps<{
   contentAttrs: Readonly<AttrsValue> | undefined

@@ -7,8 +7,8 @@
 </template>
 
 <script setup lang="ts">
-import type {BCardTitleProps, BCardTitleSlots} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
+import type { BCardTitleProps, BCardTitleSlots } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<BCardTitleProps>(), {
   tag: 'h4',

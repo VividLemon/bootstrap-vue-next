@@ -3,10 +3,10 @@
 </template>
 
 <script setup lang="ts">
-import {onMounted, provide} from 'vue'
-import {orchestratorItemKey} from '../../utils/keys'
-import type {OrchestratorItemLink} from '../../types/ComponentOrchestratorTypes'
-import {warn} from '../../utils/console'
+import { onMounted, provide } from 'vue'
+import { orchestratorItemKey } from '../../utils/keys'
+import type { OrchestratorItemLink } from '../../types/ComponentOrchestratorTypes'
+import { warn } from '../../utils/console'
 
 /**
  * Wraps one item `BOrchestrator` renders. It provides the item's link, through which the first
@@ -30,7 +30,7 @@ onMounted(() => {
   if (!props.link.connected()) {
     warn(
       'BOrchestrator',
-      'An orchestrated item rendered no show/hide component (such as BDialog, BToast or BPopover), so its controller cannot show or hide it.'
+      'An orchestrated item rendered no show/hide component (such as BDialog, BToast or BPopover), so its controller cannot show or hide it.',
     )
   }
 })

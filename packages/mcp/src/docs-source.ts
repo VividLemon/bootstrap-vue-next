@@ -25,7 +25,7 @@ const getBasePathname = (docsBaseUrl: string): string => {
 
 export const normalizeDocsOutputPath = (
   outputPathOrUrl: string,
-  docsBaseUrl: string = DEFAULT_DOCS_BASE_URL
+  docsBaseUrl: string = DEFAULT_DOCS_BASE_URL,
 ): string => {
   const rawPathname = (() => {
     try {
@@ -47,7 +47,7 @@ export const normalizeDocsOutputPath = (
 
 export const extractMarkdownOutputPaths = (
   llmsIndexContent: string,
-  docsBaseUrl: string = DEFAULT_DOCS_BASE_URL
+  docsBaseUrl: string = DEFAULT_DOCS_BASE_URL,
 ): string[] => {
   const outputPaths = new Set<string>()
 

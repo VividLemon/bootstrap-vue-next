@@ -1,5 +1,5 @@
-import {useElementHover} from '@vueuse/core'
-import {type MaybeRefOrGetter, type Ref, toValue, watch} from 'vue'
+import { useElementHover } from '@vueuse/core'
+import { type MaybeRefOrGetter, type Ref, toValue, watch } from 'vue'
 
 export const useCountdownHover = (
   element: Ref<HTMLElement | null>,
@@ -18,7 +18,7 @@ export const useCountdownHover = (
   actions: {
     pause: () => void
     resume: () => void
-  }
+  },
 ) => {
   const isHovering = useElementHover(element)
 

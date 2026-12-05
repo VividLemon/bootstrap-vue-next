@@ -8,7 +8,7 @@
           :height="!props.imgSrc ? props.imgHeight : undefined"
           :src="props.imgSrc"
           :placement="props.imgPlacement"
-          :style="{cursor: 'wait'}"
+          :style="{ cursor: 'wait' }"
         />
       </slot>
     </template>
@@ -48,14 +48,14 @@
 </template>
 
 <script setup lang="ts">
-import {getThemeColor, resolvePartColor} from '../../composables/useThemeClasses'
+import { getThemeColor, resolvePartColor } from '../../composables/useThemeClasses'
 import BCard from '../BCard/BCard.vue'
 import BCardImg from '../BCard/BCardImg.vue'
 import BPlaceholder from './BPlaceholder.vue'
 import BPlaceholderButton from './BPlaceholderButton.vue'
-import {computed} from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
-import type {BPlaceholderCardProps, BPlaceholderCardSlots} from '../../types'
+import { computed } from 'vue'
+import { useDefaults } from '../../composables/useDefaults'
+import type { BPlaceholderCardProps, BPlaceholderCardSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BPlaceholderCardProps>(), {
   animation: undefined,
@@ -100,6 +100,6 @@ const footerColorAttrs = computed(() =>
           fg: props.footerColor?.fg,
         },
       }
-    : {color: props.footerColor}
+    : { color: props.footerColor },
 )
 </script>

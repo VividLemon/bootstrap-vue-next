@@ -1,9 +1,6 @@
 <template>
   <div id="breadcrumb-page">
-    <span
-      v-for="item in breadcrumb.items.value"
-      :key="item.text"
-    >{{ item.text }}</span>
+    <span v-for="item in breadcrumb.items.value" :key="item.text">{{ item.text }}</span>
   </div>
 </template>
 

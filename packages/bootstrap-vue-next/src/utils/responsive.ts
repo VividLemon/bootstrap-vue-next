@@ -1,14 +1,14 @@
-import type {Breakpoint, Responsive, ResponsiveKey} from '../types/BreakpointProps'
+import type { Breakpoint, Responsive, ResponsiveKey } from '../types/BreakpointProps'
 
 /**
  * Bootstrap v6 breakpoint widths in px
  */
 export const breakpointWidths = {
-  'xs': 0,
-  'sm': 576,
-  'md': 768,
-  'lg': 1024,
-  'xl': 1280,
+  xs: 0,
+  sm: 576,
+  md: 768,
+  lg: 1024,
+  xl: 1280,
   '2xl': 1536,
 } as const satisfies Record<ResponsiveKey, number>
 
@@ -30,7 +30,7 @@ export const responsiveKeys: readonly ResponsiveKey[] = ['xs', ...breakpoints]
  */
 export const getResponsiveClasses = (
   value: Readonly<Responsive<unknown>> | null | undefined,
-  base: string
+  base: string,
 ): string[] => {
   if (value === null || value === undefined || typeof value !== 'object') return []
 

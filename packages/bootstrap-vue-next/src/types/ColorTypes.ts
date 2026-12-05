@@ -36,7 +36,9 @@ export type ThemeValue = ThemeColor | ThemeModifier
  * The tuple form prevents combining two theme colors, e.g. `['danger', 'subtle', 'border']`
  */
 export type ThemeProp =
-  ThemeValue | readonly [ThemeColor, ...ThemeModifier[]] | readonly ThemeModifier[]
+  | ThemeValue
+  | readonly [ThemeColor, ...ThemeModifier[]]
+  | readonly ThemeModifier[]
 
 /** A single value or a list of values, rendered as one class per value */
 export type MaybeArray<T> = T | readonly T[]
@@ -53,10 +55,18 @@ export type ColorOpacity = ColorOpacityNumber | `${ColorOpacityNumber}`
 
 /** `.bg-<theme>`, `.bg-subtle-<theme>`, `.bg-muted-<theme>` or a layer color */
 export type BgColor =
-  ThemeColor | `subtle-${ThemeColor}` | `muted-${ThemeColor}` | BgLayerColor | ColorOpacity
+  | ThemeColor
+  | `subtle-${ThemeColor}`
+  | `muted-${ThemeColor}`
+  | BgLayerColor
+  | ColorOpacity
 /** `.fg-<theme>`, `.fg-emphasis-<theme>`, `.fg-contrast-<theme>` or a layer color */
 export type FgColor =
-  ThemeColor | `emphasis-${ThemeColor}` | `contrast-${ThemeColor}` | FgLayerColor | ColorOpacity
+  | ThemeColor
+  | `emphasis-${ThemeColor}`
+  | `contrast-${ThemeColor}`
+  | FgLayerColor
+  | ColorOpacity
 /** `.border-<theme>`, `.border-subtle-<theme>` or a layer color */
 export type BorderColor = ThemeColor | `subtle-${ThemeColor}` | BorderLayerColor | ColorOpacity
 

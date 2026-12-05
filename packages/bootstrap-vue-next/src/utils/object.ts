@@ -13,7 +13,7 @@ export const omit = <
   const B extends ReadonlyArray<PropertyKey>,
 >(
   objToPluck: Readonly<A>,
-  keysToPluck: Readonly<B> | readonly (keyof A)[]
+  keysToPluck: Readonly<B> | readonly (keyof A)[],
 ): Omit<A, B[number]> => {
   const normalizeKey = (key: PropertyKey) => (typeof key === 'number' ? `${key}` : key)
   const keysToOmit = new Set(keysToPluck.map(normalizeKey))
@@ -23,7 +23,7 @@ export const omit = <
       if (!keysToOmit.has(normalizeKey(key))) result[key] = objToPluck[key as keyof A]
       return result
     },
-    {} as Record<PropertyKey, unknown>
+    {} as Record<PropertyKey, unknown>,
   ) as Omit<A, B[number]>
 }
 /**
@@ -35,14 +35,14 @@ export const pick = <
   const B extends ReadonlyArray<PropertyKey>,
 >(
   objToPluck: Readonly<A>,
-  keysToPluck: Readonly<B> | readonly (keyof A)[]
+  keysToPluck: Readonly<B> | readonly (keyof A)[],
 ): Pick<A, B[number]> =>
   [...keysToPluck].reduce(
     (memo, prop) => {
       memo[prop] = objToPluck[prop]
       return memo
     },
-    {} as Record<PropertyKey, unknown>
+    {} as Record<PropertyKey, unknown>,
   ) as Pick<A, B[number]>
 
 /**
@@ -62,7 +62,7 @@ export const get = <TDefault = unknown>(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   value: any,
   path: string,
-  defaultValue?: Readonly<TDefault>
+  defaultValue?: Readonly<TDefault>,
 ): TDefault => {
   const segments = path.split(/[.[\]]/g)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -105,7 +105,7 @@ export const set = <T extends object, K>(initial: T, path: string, value: K): T 
       return obj.bind({})
     }
 
-    const newObj = new ((obj as object).constructor as {new (): T})()
+    const newObj = new ((obj as object).constructor as { new (): T })()
 
     // Assign the props.
     Object.getOwnPropertyNames(obj).forEach((prop) => {

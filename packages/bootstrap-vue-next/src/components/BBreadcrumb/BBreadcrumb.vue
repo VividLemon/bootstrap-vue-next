@@ -17,12 +17,12 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
-import {useBreadcrumb} from '../../composables/useBreadcrumb'
-import {useDefaults} from '../../composables/useDefaults'
+import { computed } from 'vue'
+import { useBreadcrumb } from '../../composables/useBreadcrumb'
+import { useDefaults } from '../../composables/useDefaults'
 import BBreadcrumbDivider from './BBreadcrumbDivider.vue'
 import BBreadcrumbItem from './BBreadcrumbItem.vue'
-import type {BBreadcrumbProps, BBreadcrumbSlots, BreadcrumbItem} from '../../types'
+import type { BBreadcrumbProps, BBreadcrumbSlots, BreadcrumbItem } from '../../types'
 
 const _props = withDefaults(defineProps<BBreadcrumbProps>(), {
   items: undefined,
@@ -39,7 +39,7 @@ const breadcrumbItemObjects = computed<BreadcrumbItem[]>(() => {
   let activeDefined = false
   return localItems.map((item, idx) => {
     if (typeof item === 'string') {
-      item = {text: item}
+      item = { text: item }
       if (idx < localItems.length - 1) item.href = '#'
     }
     if (item.active) activeDefined = true

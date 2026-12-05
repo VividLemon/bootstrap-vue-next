@@ -19,19 +19,19 @@
 </template>
 
 <script setup lang="ts">
-import {computed, provide, toRef, useTemplateRef} from 'vue'
-import {resolvePartColor} from '../../composables/useThemeClasses'
+import { computed, provide, toRef, useTemplateRef } from 'vue'
+import { resolvePartColor } from '../../composables/useThemeClasses'
 import type {
   BFormCheckboxGroupExposes,
   BFormCheckboxGroupBaseProps,
   CheckboxValue,
 } from '../../types'
 import BFormCheckbox from './BFormCheckbox.vue'
-import {checkboxGroupKey} from '../../utils/keys'
-import {useFormCheckGroupAttr, useFormCheckGroupClasses} from '../../composables/useFormCheck'
-import {useFocus} from '@vueuse/core'
-import {useId} from '../../composables/useId'
-import {useDefaults} from '../../composables/useDefaults'
+import { checkboxGroupKey } from '../../utils/keys'
+import { useFormCheckGroupAttr, useFormCheckGroupClasses } from '../../composables/useFormCheck'
+import { useFocus } from '@vueuse/core'
+import { useId } from '../../composables/useId'
+import { useDefaults } from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<Omit<BFormCheckboxGroupBaseProps, 'modelValue'>>(), {
   ariaInvalid: undefined,
@@ -61,7 +61,7 @@ const computedId = useId(() => props.id, 'checkbox')
 const computedName = useId(() => props.name, 'checkbox')
 const element = useTemplateRef('element')
 
-const {focused} = useFocus(element, {
+const { focused } = useFocus(element, {
   initialValue: props.autofocus,
 })
 
@@ -72,7 +72,7 @@ provide(checkboxGroupKey, {
   >,
   switch: toRef(() => props.switches),
   buttonVariant: toRef(() => props.buttonVariant),
-  buttonColor: computed(() => resolvePartColor(props.buttonColor, {theme: 'secondary'})),
+  buttonColor: computed(() => resolvePartColor(props.buttonColor, { theme: 'secondary' })),
   form: toRef(() => props.form),
   name: computedName,
   state: toRef(() => props.state),
@@ -84,25 +84,26 @@ provide(checkboxGroupKey, {
 })
 
 // Normalize options to always be objects with text/value fields
-const normalizedOptions = computed<Array<{text: string; value: CheckboxValue; disabled: boolean}>>(
-  () =>
-    props.options.map((option) => {
-      if (typeof option === 'object' && option !== null) {
-        // Ensure text and disabled are defined, with group disabled taking precedence
-        return {
-          ...option,
-          text: option.text ?? String(option.value ?? ''),
-          value: option.value ?? null,
-          disabled: props.disabled ? true : (option.disabled ?? false),
-        }
-      }
-      // Primitive value - normalize to {text, value}, with group disabled taking precedence
+const normalizedOptions = computed<
+  Array<{ text: string; value: CheckboxValue; disabled: boolean }>
+>(() =>
+  props.options.map((option) => {
+    if (typeof option === 'object' && option !== null) {
+      // Ensure text and disabled are defined, with group disabled taking precedence
       return {
-        text: String(option),
-        value: option,
-        disabled: props.disabled,
+        ...option,
+        text: option.text ?? String(option.value ?? ''),
+        value: option.value ?? null,
+        disabled: props.disabled ? true : (option.disabled ?? false),
       }
-    })
+    }
+    // Primitive value - normalize to {text, value}, with group disabled taking precedence
+    return {
+      text: String(option),
+      value: option,
+      disabled: props.disabled,
+    }
+  }),
 )
 
 const classesObject = computed(() => ({
@@ -113,8 +114,8 @@ const classesObject = computed(() => ({
   stacked: props.stacked,
   size: props.size,
 }))
-const {attrs} = useFormCheckGroupAttr(classesObject)
-const {classes} = useFormCheckGroupClasses(classesObject)
+const { attrs } = useFormCheckGroupAttr(classesObject)
+const { classes } = useFormCheckGroupClasses(classesObject)
 
 defineExpose({
   blur: () => {

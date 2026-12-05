@@ -32,18 +32,18 @@
 </template>
 
 <script setup lang="ts">
-import {useGroupMerged} from '../../composables/useGroup'
-import type {BFormSelectExposes, BFormSelectBaseProps} from '../../types'
-import {computed, provide, readonly, useTemplateRef} from 'vue'
+import { useGroupMerged } from '../../composables/useGroup'
+import type { BFormSelectExposes, BFormSelectBaseProps } from '../../types'
+import { computed, provide, readonly, useTemplateRef } from 'vue'
 import BFormSelectOption from './BFormSelectOption.vue'
 import BFormSelectOptionGroup from './BFormSelectOptionGroup.vue'
-import {useAriaInvalid} from '../../composables/useAriaInvalid'
-import {useFocus, useToNumber} from '@vueuse/core'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import {useStateClass} from '../../composables/useStateClass'
-import {useFormSelect, resolveOptionFields} from '../../composables/useFormSelect'
-import {formSelectKey} from '../../utils/keys'
+import { useAriaInvalid } from '../../composables/useAriaInvalid'
+import { useFocus, useToNumber } from '@vueuse/core'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import { useStateClass } from '../../composables/useStateClass'
+import { useFormSelect, resolveOptionFields } from '../../composables/useFormSelect'
+import { formSelectKey } from '../../utils/keys'
 
 /**
  * Base component for BFormSelect - non-generic implementation using useDefaults.
@@ -74,15 +74,15 @@ const modelValue = defineModel<BFormSelectBaseProps['modelValue']>({
 
 const computedId = useId(() => props.id, 'input')
 
-const {disabled: isDisabled} = useGroupMerged(props)
+const { disabled: isDisabled } = useGroupMerged(props)
 
 const selectSizeNumber = useToNumber(() => props.selectSize)
 
-const {stateClass} = useStateClass(() => props.state)
+const { stateClass } = useStateClass(() => props.state)
 
 const input = useTemplateRef('input')
 
-const {focused} = useFocus(input, {
+const { focused } = useFocus(input, {
   initialValue: props.autofocus,
 })
 
@@ -95,15 +95,15 @@ const computedClasses = computed(() => [
 ])
 
 const computedSelectSize = computed(() =>
-  selectSizeNumber.value > 0 ? selectSizeNumber.value : undefined
+  selectSizeNumber.value > 0 ? selectSizeNumber.value : undefined,
 )
 
-const {ariaInvalid: computedAriaInvalid} = useAriaInvalid(
+const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(
   () => props.ariaInvalid,
-  () => props.state
+  () => props.state,
 )
 
-const {normalizedOptions, isComplex} = useFormSelect(() => props.options, optionFields)
+const { normalizedOptions, isComplex } = useFormSelect(() => props.options, optionFields)
 
 const normalizedOptsWrapper = computed(() => normalizedOptions.value)
 

@@ -1,12 +1,9 @@
 <template>
-  <BFormFile
-    v-model="files"
-    directory
-  />
+  <BFormFile v-model="files" directory />
 </template>
 
 <script setup lang="ts">
-import {ref, watch} from 'vue'
+import { ref, watch } from 'vue'
 
 const files = ref<File[]>([])
 

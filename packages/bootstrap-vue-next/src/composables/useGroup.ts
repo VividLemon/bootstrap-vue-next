@@ -1,5 +1,5 @@
-import {computed, inject, type MaybeRef, unref} from 'vue'
-import {formGroupKey} from '../utils/keys'
+import { computed, inject, type MaybeRef, unref } from 'vue'
+import { formGroupKey } from '../utils/keys'
 
 /**
  * The options of the closest `BFormGroup`, or `null` outside one.
@@ -14,7 +14,7 @@ export const useGroup = () => inject(formGroupKey, null)
  *
  * @internal
  */
-export const useGroupMerged = (value: MaybeRef<{disabled?: boolean | undefined}>) => {
+export const useGroupMerged = (value: MaybeRef<{ disabled?: boolean | undefined }>) => {
   const grouped = useGroup()
   const disabled = computed(() => unref(value).disabled || grouped?.disabled.value || false)
 

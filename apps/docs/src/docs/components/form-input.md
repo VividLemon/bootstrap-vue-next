@@ -42,7 +42,7 @@ If the `type` prop is set to an input type that is not supported (see above), a 
   the v-model will update with the current _displayed text_ of the input when the input is blurred
 - When using IME composition (i.e. Chinese, Japanese, etc.), the `v-model` will not update until the
   IME composition is completed
-  :::
+:::
 
 ## Control sizing
 

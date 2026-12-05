@@ -132,7 +132,7 @@ export const componentsWithExternalPath = {
   BTimeRangeField: '/components/BDateField',
 } as const satisfies Record<ComponentType, string>
 export const componentNames = Object.freeze(
-  Object.keys(componentsWithExternalPath) as ComponentType[]
+  Object.keys(componentsWithExternalPath) as ComponentType[],
 )
 
 export const composablesWithExternalPath = {
@@ -150,10 +150,10 @@ export const composablesWithExternalPath = {
   useOrchestratorRegistry: '/composables/orchestratorShared',
 } as const satisfies Record<ComposableType, string>
 export const composableNames = Object.freeze(
-  Object.keys(composablesWithExternalPath) as ComposableType[]
+  Object.keys(composablesWithExternalPath) as ComposableType[],
 )
 
-export type ConfigurationOption<T extends string> = Partial<Record<T, boolean>> & {all: boolean}
+export type ConfigurationOption<T extends string> = Partial<Record<T, boolean>> & { all: boolean }
 export interface BootstrapVueOptions {
   /**
    * @default true

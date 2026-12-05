@@ -5,7 +5,7 @@ import type {
   BAccordionProps,
   BAccordionSlots,
 } from 'bootstrap-vue-next'
-import type {ComponentReference, EmitRecord, PropRecord, SlotRecord} from '../../types'
+import type { ComponentReference, EmitRecord, PropRecord, SlotRecord } from '../../types'
 
 export default {
   load: (): ComponentReference => ({
@@ -138,7 +138,7 @@ export default {
             },
           },
         },
-        'toggle': {
+        toggle: {
           description:
             'The native `toggle` event of the `<details>`. Fired after the state changed and not cancelable',
           args: {

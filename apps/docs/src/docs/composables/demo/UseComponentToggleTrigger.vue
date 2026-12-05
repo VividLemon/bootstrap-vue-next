@@ -12,9 +12,9 @@
 </template>
 
 <script setup lang="ts">
-import {useComponentToggle} from 'bootstrap-vue-next/composables/useComponentToggle'
+import { useComponentToggle } from 'bootstrap-vue-next/composables/useComponentToggle'
 
-const {props: singleToggle} = useComponentToggle('toggle-trigger-a')
+const { props: singleToggle } = useComponentToggle('toggle-trigger-a')
 // An array of ids, or a space-separated string of them
-const {props: bothToggle} = useComponentToggle(['toggle-trigger-a', 'toggle-trigger-b'])
+const { props: bothToggle } = useComponentToggle(['toggle-trigger-a', 'toggle-trigger-b'])
 </script>

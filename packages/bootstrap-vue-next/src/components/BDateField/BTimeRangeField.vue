@@ -1,7 +1,7 @@
 <template>
   <TimeRangeFieldRoot
     :id="computedId"
-    v-slot="{segments, isInvalid, modelValue: currentValue}"
+    v-slot="{ segments, isInvalid, modelValue: currentValue }"
     v-model="modelValue"
     v-model:placeholder="placeholderModel"
     :default-value="props.defaultValue"
@@ -23,7 +23,7 @@
     class="b-time-range-field form-control d-inline-flex align-items-center gap-0"
   >
     <slot :model-value="currentValue" :segments="segments" :is-invalid="isInvalid">
-      <template v-for="{part, value} in segments.start" :key="`start-${part}`">
+      <template v-for="{ part, value } in segments.start" :key="`start-${part}`">
         <TimeRangeFieldInput
           v-if="part === 'literal'"
           type="start"
@@ -37,7 +37,7 @@
         </TimeRangeFieldInput>
       </template>
       <span class="b-time-range-field-separator" aria-hidden="true"> – </span>
-      <template v-for="{part, value} in segments.end" :key="`end-${part}`">
+      <template v-for="{ part, value } in segments.end" :key="`end-${part}`">
         <TimeRangeFieldInput
           v-if="part === 'literal'"
           type="end"
@@ -55,11 +55,11 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
-import {TimeRangeFieldInput, TimeRangeFieldRoot} from 'reka-ui'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import type {BTimeRangeFieldProps, BTimeRangeFieldSlots} from '../../types'
+import { computed } from 'vue'
+import { TimeRangeFieldInput, TimeRangeFieldRoot } from 'reka-ui'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import type { BTimeRangeFieldProps, BTimeRangeFieldSlots } from '../../types'
 
 const _props = withDefaults(
   defineProps<Omit<BTimeRangeFieldProps, 'modelValue' | 'placeholder'>>(),
@@ -83,7 +83,7 @@ const _props = withDefaults(
     state: null,
     step: undefined,
     stepSnapping: false,
-  }
+  },
 )
 const props = useDefaults(_props, 'BTimeRangeField')
 defineSlots<BTimeRangeFieldSlots>()
@@ -97,8 +97,8 @@ const placeholderModel = defineModel<BTimeRangeFieldProps['placeholder']>('place
 const computedId = useId(() => props.id, 'time-range-field')
 
 const computedRootClasses = computed(() => ({
-  'disabled': props.disabled,
-  'readonly': props.readonly,
+  disabled: props.disabled,
+  readonly: props.readonly,
   'is-valid': props.state === true,
   'is-invalid': props.state === false,
   [`form-control-${props.size}`]: props.size !== undefined,

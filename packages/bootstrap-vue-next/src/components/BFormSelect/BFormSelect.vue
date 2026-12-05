@@ -23,12 +23,15 @@
   lang="ts"
   generic="
     Options extends readonly (object | string | number | boolean)[] = readonly (
-      object | string | number | boolean
+      | object
+      | string
+      | number
+      | boolean
     )[]
   "
 >
-import {resolveOptionFields} from '../../composables/useFormSelect'
-import {computed, useTemplateRef} from 'vue'
+import { resolveOptionFields } from '../../composables/useFormSelect'
+import { computed, useTemplateRef } from 'vue'
 import BFormSelectBase from './BFormSelectBase.vue'
 import type {
   BFormSelectExposes,
@@ -90,7 +93,7 @@ const normalizeSimpleOption = (el: object): SelectOption =>
   }) as SelectOption
 
 const normalizePrimitive = (el: string | number | boolean): SelectOption =>
-  ({value: el, text: String(el), disabled: false}) as SelectOption
+  ({ value: el, text: String(el), disabled: false }) as SelectOption
 
 // Type-safe normalization of options (supports both simple and complex/grouped)
 const normalizedOptions = computed(() => {
@@ -100,7 +103,7 @@ const normalizedOptions = computed(() => {
       typeof el !== 'string' &&
       typeof el !== 'number' &&
       typeof el !== 'boolean' &&
-      (el as Record<string, unknown>)[optionFields.value.optionsField] !== undefined
+      (el as Record<string, unknown>)[optionFields.value.optionsField] !== undefined,
   )
 
   if (hasComplexOptions) {

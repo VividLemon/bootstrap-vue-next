@@ -1,6 +1,6 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
-import {h} from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { h } from 'vue'
 import BFormSelectOptionGroup from './BFormSelectOptionGroup.vue'
 
 describe('form-select-option-group', () => {
@@ -48,9 +48,9 @@ describe('form-select-option-group', () => {
       props: {
         label: 'foo',
         options: [
-          {text: 'one', value: 1},
-          {text: 'two', value: 2, disabled: true},
-          {text: 'three', value: 3},
+          { text: 'one', value: 1 },
+          { text: 'two', value: 2, disabled: true },
+          { text: 'three', value: 3 },
         ],
       },
     })
@@ -88,7 +88,7 @@ describe('form-select-option-group', () => {
 
   it('renders empty when options is empty array', () => {
     const wrapper = mount(BFormSelectOptionGroup, {
-      props: {label: 'Empty', options: []},
+      props: { label: 'Empty', options: [] },
     })
     expect(wrapper.findAll('option')).toHaveLength(0)
   })
@@ -99,10 +99,10 @@ describe('form-select-option-group', () => {
     const wrapper = mount(BFormSelectOptionGroup, {
       props: {
         label: 'Group',
-        fields: {value: 'id'},
+        fields: { value: 'id' },
         options: [
-          {id: 1, text: 'First'},
-          {id: 2, text: 'Second'},
+          { id: 1, text: 'First' },
+          { id: 2, text: 'Second' },
         ],
       },
     })
@@ -115,10 +115,10 @@ describe('form-select-option-group', () => {
     const wrapper = mount(BFormSelectOptionGroup, {
       props: {
         label: 'Group',
-        fields: {text: 'name'},
+        fields: { text: 'name' },
         options: [
-          {value: 'a', name: 'Alpha'},
-          {value: 'b', name: 'Beta'},
+          { value: 'a', name: 'Alpha' },
+          { value: 'b', name: 'Beta' },
         ],
       },
     })
@@ -131,10 +131,10 @@ describe('form-select-option-group', () => {
     const wrapper = mount(BFormSelectOptionGroup, {
       props: {
         label: 'Group',
-        fields: {disabled: 'inactive'},
+        fields: { disabled: 'inactive' },
         options: [
-          {value: 'a', text: 'A', inactive: true},
-          {value: 'b', text: 'B', inactive: false},
+          { value: 'a', text: 'A', inactive: true },
+          { value: 'b', text: 'B', inactive: false },
         ],
       },
     })
@@ -147,10 +147,10 @@ describe('form-select-option-group', () => {
     const wrapper = mount(BFormSelectOptionGroup, {
       props: {
         label: 'Custom',
-        fields: {value: 'id', text: 'label', disabled: 'locked'},
+        fields: { value: 'id', text: 'label', disabled: 'locked' },
         options: [
-          {id: 100, label: 'Item A', locked: false},
-          {id: 200, label: 'Item B', locked: true},
+          { id: 100, label: 'Item A', locked: false },
+          { id: 200, label: 'Item B', locked: true },
         ],
       },
     })
@@ -172,9 +172,9 @@ describe('form-select-option-group', () => {
       },
       slots: {
         default: [
-          h('option', {value: 1}, 'one'),
-          h('option', {value: 2}, 'two'),
-          h('option', {value: 3}, 'three'),
+          h('option', { value: 1 }, 'one'),
+          h('option', { value: 2 }, 'two'),
+          h('option', { value: 3 }, 'three'),
         ],
       },
     })
@@ -199,7 +199,7 @@ describe('form-select-option-group', () => {
         options: ['one', 'two'],
       },
       slots: {
-        first: h('option', {value: ''}, 'Pick one'),
+        first: h('option', { value: '' }, 'Pick one'),
       },
     })
     const $options = wrapper.findAll('option')
@@ -217,7 +217,7 @@ describe('form-select-option-group', () => {
         options: ['one'],
       },
       slots: {
-        default: h('option', {value: 'extra'}, 'Extra'),
+        default: h('option', { value: 'extra' }, 'Extra'),
       },
     })
     const $options = wrapper.findAll('option')
@@ -233,8 +233,8 @@ describe('form-select-option-group', () => {
         options: ['middle'],
       },
       slots: {
-        first: h('option', {value: 'first'}, 'First'),
-        default: h('option', {value: 'last'}, 'Last'),
+        first: h('option', { value: 'first' }, 'First'),
+        default: h('option', { value: 'last' }, 'Last'),
       },
     })
     const $options = wrapper.findAll('option')
@@ -249,7 +249,7 @@ describe('form-select-option-group', () => {
     mount(BFormSelectOptionGroup, {
       props: {
         label: 'Group',
-        options: [{value: 'x', text: 'Option X'}],
+        options: [{ value: 'x', text: 'Option X' }],
       },
       slots: {
         option: (props: Record<string, unknown>) => {
@@ -270,8 +270,8 @@ describe('form-select-option-group', () => {
       props: {
         label: 'foo',
         options: [
-          {'text': 'one', 'value': 1, 'data-option': 'opt1'},
-          {text: 'two', value: 2, class: 'custom-class'},
+          { text: 'one', value: 1, 'data-option': 'opt1' },
+          { text: 'two', value: 2, class: 'custom-class' },
         ],
       },
       attrs: {
@@ -307,18 +307,18 @@ describe('form-select-option-group', () => {
     })
     expect(wrapper.findAll('option')).toHaveLength(2)
 
-    await wrapper.setProps({options: ['x', 'y', 'z']})
+    await wrapper.setProps({ options: ['x', 'y', 'z'] })
     expect(wrapper.findAll('option')).toHaveLength(3)
     expect(wrapper.findAll('option')[0].text()).toBe('x')
   })
 
   it('label is reactive', async () => {
     const wrapper = mount(BFormSelectOptionGroup, {
-      props: {label: 'First Label'},
+      props: { label: 'First Label' },
     })
     expect(wrapper.attributes('label')).toBe('First Label')
 
-    await wrapper.setProps({label: 'Second Label'})
+    await wrapper.setProps({ label: 'Second Label' })
     expect(wrapper.attributes('label')).toBe('Second Label')
   })
 
@@ -326,7 +326,7 @@ describe('form-select-option-group', () => {
 
   it('renders without label when label is undefined', () => {
     const wrapper = mount(BFormSelectOptionGroup, {
-      props: {label: undefined},
+      props: { label: undefined },
     })
     expect(wrapper.element.tagName).toBe('OPTGROUP')
   })

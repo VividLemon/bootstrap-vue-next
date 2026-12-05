@@ -1,7 +1,7 @@
-import {afterEach, describe, expect, it} from 'vitest'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {renderToString} from 'vue/server-renderer'
-import {createSSRApp, h} from 'vue'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { renderToString } from 'vue/server-renderer'
+import { createSSRApp, h } from 'vue'
 import BFormRange from './BFormRange.vue'
 
 describe('form-range', () => {
@@ -27,27 +27,27 @@ describe('form-range', () => {
     })
 
     it('sets --bs-range-fill on the wrapper from the value', () => {
-      const wrapper = mount(BFormRange, {props: {modelValue: 25}})
+      const wrapper = mount(BFormRange, { props: { modelValue: 25 } })
       expect(wrapper.attributes('style')).toContain('--bs-range-fill: 0.25')
     })
 
     it('computes the fill against min and max and clamps it', async () => {
-      const wrapper = mount(BFormRange, {props: {modelValue: 15, min: 10, max: 20}})
+      const wrapper = mount(BFormRange, { props: { modelValue: 15, min: 10, max: 20 } })
       expect(wrapper.attributes('style')).toContain('--bs-range-fill: 0.5')
-      await wrapper.setProps({modelValue: 40})
+      await wrapper.setProps({ modelValue: 40 })
       expect(wrapper.attributes('style')).toContain('--bs-range-fill: 1')
     })
 
     it('renders the fill on the server', async () => {
-      const app = createSSRApp({render: () => h(BFormRange, {modelValue: 75})})
+      const app = createSSRApp({ render: () => h(BFormRange, { modelValue: 75 }) })
       const html = await renderToString(app)
       expect(html).toContain('--bs-range-fill:0.75')
     })
 
     it('puts attrs and class on the input and wrapperAttrs on the wrapper', () => {
       const wrapper = mount(BFormRange, {
-        props: {wrapperAttrs: {'class': 'outer', 'data-x': 'y'}},
-        attrs: {'class': 'inner', 'aria-label': 'Volume'},
+        props: { wrapperAttrs: { class: 'outer', 'data-x': 'y' } },
+        attrs: { class: 'inner', 'aria-label': 'Volume' },
       })
       expect(wrapper.classes()).toContain('outer')
       expect(wrapper.classes()).toContain('form-range')
@@ -60,7 +60,7 @@ describe('form-range', () => {
     })
 
     it('adds the theme class to the wrapper from color.theme', () => {
-      const wrapper = mount(BFormRange, {props: {color: {theme: 'success'}}})
+      const wrapper = mount(BFormRange, { props: { color: { theme: 'success' } } })
       expect(wrapper.classes()).toContain('theme-success')
     })
   })
@@ -72,10 +72,10 @@ describe('form-range', () => {
     })
 
     it('renders the v6 bubble markup with the value', () => {
-      const wrapper = mount(BFormRange, {props: {bubble: true, modelValue: 30}})
+      const wrapper = mount(BFormRange, { props: { bubble: true, modelValue: 30 } })
       const output = wrapper.find('output')
       expect(output.classes()).toEqual(
-        expect.arrayContaining(['form-range-bubble', 'tooltip', 'bs-tooltip-top', 'show'])
+        expect.arrayContaining(['form-range-bubble', 'tooltip', 'bs-tooltip-top', 'show']),
       )
       expect(output.attributes('aria-hidden')).toBe('true')
       expect(output.find('.tooltip-arrow').exists()).toBe(true)
@@ -84,7 +84,7 @@ describe('form-range', () => {
 
     it('formats the bubble and sets aria-valuetext with formatter', () => {
       const wrapper = mount(BFormRange, {
-        props: {bubble: true, modelValue: 30, formatter: (v: number) => `${v}%`},
+        props: { bubble: true, modelValue: 30, formatter: (v: number) => `${v}%` },
       })
       expect(wrapper.find('.tooltip-inner').text()).toBe('30%')
       expect(wrapper.find('input').attributes('aria-valuetext')).toBe('30%')
@@ -106,12 +106,12 @@ describe('form-range', () => {
 
     it('renders ticks, labels and a linked datalist', () => {
       const wrapper = mount(BFormRange, {
-        props: {id: 'r', ticks: [100, 0, {value: 50, label: 'Half'}, {value: 25, label: ''}]},
+        props: { id: 'r', ticks: [100, 0, { value: 50, label: 'Half' }, { value: 25, label: '' }] },
       })
       const ticks = wrapper.find('.form-range-ticks')
       expect(ticks.attributes('aria-hidden')).toBe('true')
       expect(ticks.attributes('style')).toContain(
-        'grid-template-columns: 0fr 0.25fr 0.25fr 0.5fr 0fr'
+        'grid-template-columns: 0fr 0.25fr 0.25fr 0.5fr 0fr',
       )
       const items = ticks.findAll('.form-range-tick')
       expect(items).toHaveLength(4)
@@ -131,7 +131,7 @@ describe('form-range', () => {
 
     it('formats tick labels with formatter', () => {
       const wrapper = mount(BFormRange, {
-        props: {ticks: [0, 100], formatter: (v: number) => `${v}%`},
+        props: { ticks: [0, 100], formatter: (v: number) => `${v}%` },
       })
       expect(wrapper.findAll('.form-range-tick-label').map((l) => l.text())).toEqual(['0%', '100%'])
     })
@@ -157,7 +157,7 @@ describe('form-range', () => {
 
   describe('state and form field', () => {
     it('puts the state class on the input and aria-invalid', () => {
-      const wrapper = mount(BFormRange, {props: {state: false}})
+      const wrapper = mount(BFormRange, { props: { state: false } })
       const input = wrapper.find('input')
       expect(input.classes()).toContain('is-invalid')
       expect(input.attributes('aria-invalid')).toBe('true')
@@ -165,7 +165,7 @@ describe('form-range', () => {
     })
 
     it('passes name, form and required to the input', () => {
-      const wrapper = mount(BFormRange, {props: {name: 'n', form: 'f', required: true}})
+      const wrapper = mount(BFormRange, { props: { name: 'n', form: 'f', required: true } })
       const input = wrapper.find('input')
       expect(input.attributes('name')).toBe('n')
       expect(input.attributes('form')).toBe('f')
@@ -175,7 +175,7 @@ describe('form-range', () => {
 
   describe('expose', () => {
     it('exposes element, focus and blur', () => {
-      const wrapper = mount(BFormRange, {attachTo: document.body})
+      const wrapper = mount(BFormRange, { attachTo: document.body })
       expect(wrapper.vm.element).toBeInstanceOf(HTMLInputElement)
       wrapper.vm.focus()
       expect(document.activeElement).toBe(wrapper.vm.element)

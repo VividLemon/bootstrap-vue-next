@@ -15,12 +15,12 @@
 </template>
 
 <script setup lang="ts">
-import type {BFormDatalistBaseProps} from '../../types'
-import {computed} from 'vue'
+import type { BFormDatalistBaseProps } from '../../types'
+import { computed } from 'vue'
 import BFormSelectOption from '../BFormSelect/BFormSelectOption.vue'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import {useFormSelect, resolveOptionFields} from '../../composables/useFormSelect'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import { useFormSelect, resolveOptionFields } from '../../composables/useFormSelect'
 
 /**
  * Base component for BFormDatalist - non-generic implementation using useDefaults.
@@ -38,10 +38,10 @@ const optionFields = computed(() => resolveOptionFields(props.fields))
 
 const computedId = useId(() => props.id, 'datalist')
 
-const {normalizedOptions, isComplex} = useFormSelect(() => props.options, optionFields)
+const { normalizedOptions, isComplex } = useFormSelect(() => props.options, optionFields)
 
 const normalizedOptsWrapper = computed(() =>
   // Datalist doesn't support complex options
-  normalizedOptions.value.filter((opt) => !isComplex(opt))
+  normalizedOptions.value.filter((opt) => !isComplex(opt)),
 )
 </script>

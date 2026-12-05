@@ -1,1 +1,1 @@
-export {default as BOverlay} from './BOverlay.vue'
+export { default as BOverlay } from './BOverlay.vue'

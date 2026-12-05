@@ -1,6 +1,6 @@
-import {parse as parseYaml} from 'yaml'
+import { parse as parseYaml } from 'yaml'
 
-import {DocsSource, extractMarkdownOutputPaths} from './docs-source.js'
+import { DocsSource, extractMarkdownOutputPaths } from './docs-source.js'
 
 export type MigrationCategory = 'patterns' | 'props' | 'components' | 'directives'
 
@@ -82,7 +82,11 @@ interface MigrationContext {
 const MIGRATION_OVERVIEW_OUTPUT_PATH = 'docs/migration-data.md'
 const MIGRATION_ENTRY_PREFIX = 'docs/migration-data/'
 const RESOURCE_URI_PREFIX = 'bootstrap-vue-next://migration/entry/'
-const migrationOverviewAliases = ['migration guide', 'migration knowledge base', 'migration data'] as const
+const migrationOverviewAliases = [
+  'migration guide',
+  'migration knowledge base',
+  'migration data',
+] as const
 const categoryRank: Record<MigrationCategory, number> = {
   patterns: 0,
   props: 1,
@@ -93,7 +97,8 @@ const selfClosingComponentFallbacks: Record<string, string> = {
   NotYetDocumented: 'Documentation status: this section is still in progress.',
 }
 
-const isString = (value: unknown): value is string => typeof value === 'string' && value.trim() !== ''
+const isString = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim() !== ''
 
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === 'string')
@@ -115,26 +120,26 @@ const normalizeLookupKey = (value: string): string =>
 
 const uniqueStrings = (values: Iterable<string>): string[] => [...new Set(values)]
 
-const parseMarkdownDocument = (content: string): {body: string; frontmatter?: unknown} => {
+const parseMarkdownDocument = (content: string): { body: string; frontmatter?: unknown } => {
   const normalizedContent = content.replaceAll('\r\n', '\n')
 
   if (!normalizedContent.startsWith('---\n')) {
-    return {body: normalizedContent.trim()}
+    return { body: normalizedContent.trim() }
   }
 
   const endOfFrontmatter = normalizedContent.indexOf('\n---\n', 4)
 
   if (endOfFrontmatter === -1) {
-    return {body: normalizedContent.trim()}
+    return { body: normalizedContent.trim() }
   }
 
   const rawFrontmatter = normalizedContent.slice(4, endOfFrontmatter)
   const body = normalizedContent.slice(endOfFrontmatter + 5).trim()
 
   try {
-    return {body, frontmatter: parseYaml(rawFrontmatter)}
+    return { body, frontmatter: parseYaml(rawFrontmatter) }
   } catch {
-    return {body}
+    return { body }
   }
 }
 
@@ -154,12 +159,16 @@ const normalizeMigrationMarkdown = (content: string): string =>
     .replaceAll('\r\n', '\n')
     .replace(
       /<BLink\s+[^>]*href=['"]([^'"]+)['"][^>]*>([\s\S]*?)<\/BLink>/g,
-      (_, href: string, text: string) => `${text.trim()} (${href})`
+      (_, href: string, text: string) => `${text.trim()} (${href})`,
     )
-    .replace(/<([A-Z][A-Za-z0-9-]*)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/g, (_, _tag: string, inner: string) =>
-      inner.trim()
+    .replace(
+      /<([A-Z][A-Za-z0-9-]*)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/g,
+      (_, _tag: string, inner: string) => inner.trim(),
     )
-    .replace(/<([A-Z][A-Za-z0-9-]*)(?:\s[^/>]*)?\s*\/>/g, (_, tag: string) => selfClosingComponentFallbacks[tag] ?? '')
+    .replace(
+      /<([A-Z][A-Za-z0-9-]*)(?:\s[^/>]*)?\s*\/>/g,
+      (_, tag: string) => selfClosingComponentFallbacks[tag] ?? '',
+    )
     .replace(/\n{3,}/g, '\n\n')
     .trim()
 
@@ -201,11 +210,13 @@ const parseMigrationMetadata = (frontmatter: unknown): MigrationMetadata | undef
 }
 
 const toOverviewDocument = (content: string, docsBaseUrl: string): MigrationOverviewDocument => {
-  const {body, frontmatter} = parseMarkdownDocument(content)
+  const { body, frontmatter } = parseMarkdownDocument(content)
   const normalizedBody = normalizeMigrationMarkdown(body)
   const fallbackTitle =
-    typeof frontmatter === 'object' && frontmatter !== null && isString((frontmatter as {title?: unknown}).title)
-      ? (frontmatter as {title: string}).title
+    typeof frontmatter === 'object' &&
+    frontmatter !== null &&
+    isString((frontmatter as { title?: unknown }).title)
+      ? (frontmatter as { title: string }).title
       : 'Migration Knowledge Base'
 
   return {
@@ -220,9 +231,9 @@ const toOverviewDocument = (content: string, docsBaseUrl: string): MigrationOver
 const toMigrationEntry = (
   outputPath: string,
   content: string,
-  docsBaseUrl: string
+  docsBaseUrl: string,
 ): MigrationEntry | undefined => {
-  const {body, frontmatter} = parseMarkdownDocument(content)
+  const { body, frontmatter } = parseMarkdownDocument(content)
   const metadata = parseMigrationMetadata(frontmatter)
 
   if (metadata === undefined) {
@@ -318,7 +329,7 @@ const scoreEntry = (entry: MigrationEntry, query: string): number => {
       ...entry.metadata.deprecated,
     ]
       .filter((value): value is string => typeof value === 'string')
-      .join(' ')
+      .join(' '),
   )
 
   let score = 0
@@ -392,13 +403,14 @@ export class MigrationKnowledgeBase {
       return
     }
 
-    const resolvedId = context.aliases.get(normalizedLookupKey) ?? normalizedLookupKey.replace(/\s+/g, '-')
+    const resolvedId =
+      context.aliases.get(normalizedLookupKey) ?? normalizedLookupKey.replace(/\s+/g, '-')
     return context.entriesById.get(resolvedId)
   }
 
   async searchEntries(
     query: string,
-    options: {category?: MigrationCategory; limit?: number} = {}
+    options: { category?: MigrationCategory; limit?: number } = {},
   ): Promise<MigrationEntry[]> {
     const normalizedQuery = normalizeLookupKey(query)
     if (normalizedQuery === '') {
@@ -409,9 +421,11 @@ export class MigrationKnowledgeBase {
     const limit = Math.max(1, options.limit ?? 8)
 
     return entries
-      .filter((entry) => options.category === undefined || entry.metadata.category === options.category)
-      .map((entry) => ({entry, score: scoreEntry(entry, normalizedQuery)}))
-      .filter(({score}) => score > 0)
+      .filter(
+        (entry) => options.category === undefined || entry.metadata.category === options.category,
+      )
+      .map((entry) => ({ entry, score: scoreEntry(entry, normalizedQuery) }))
+      .filter(({ score }) => score > 0)
       .sort((left, right) => {
         if (right.score !== left.score) {
           return right.score - left.score
@@ -420,7 +434,7 @@ export class MigrationKnowledgeBase {
         return compareEntries(left.entry, right.entry)
       })
       .slice(0, limit)
-      .map(({entry}) => entry)
+      .map(({ entry }) => entry)
   }
 
   async expandRelatedEntries(idOrAlias: string): Promise<MigrationEntry[]> {
@@ -439,9 +453,11 @@ export class MigrationKnowledgeBase {
 
   async identifyEntries(
     terms: string[],
-    options: {includeRelated?: boolean; limitPerTerm?: number} = {}
+    options: { includeRelated?: boolean; limitPerTerm?: number } = {},
   ): Promise<MigrationMatch[]> {
-    const cleanedTerms = uniqueStrings(terms.map((term) => term.trim()).filter((term) => term !== ''))
+    const cleanedTerms = uniqueStrings(
+      terms.map((term) => term.trim()).filter((term) => term !== ''),
+    )
     const context = await this.#loadContext()
     const matches = new Map<string, MigrationMatch>()
 
@@ -449,8 +465,8 @@ export class MigrationKnowledgeBase {
       const directEntry = await this.getEntry(term)
       const directMatches =
         directEntry === undefined
-          ? await this.searchEntries(term, {limit: options.limitPerTerm ?? 5})
-          : [directEntry, ...(await this.searchEntries(term, {limit: options.limitPerTerm ?? 5}))]
+          ? await this.searchEntries(term, { limit: options.limitPerTerm ?? 5 })
+          : [directEntry, ...(await this.searchEntries(term, { limit: options.limitPerTerm ?? 5 }))]
 
       for (const entry of directMatches) {
         const existingMatch = matches.get(entry.metadata.id)
@@ -467,7 +483,8 @@ export class MigrationKnowledgeBase {
     }
 
     if (options.includeRelated === true) {
-      for (const match of [...matches.values()]) {
+      // A snapshot: the loop adds related entries to `matches`, and those must not be expanded again
+      for (const match of Array.from(matches.values())) {
         for (const relatedId of match.entry.metadata.related) {
           const relatedEntry = context.entriesById.get(relatedId)
           if (relatedEntry === undefined) {
@@ -478,7 +495,10 @@ export class MigrationKnowledgeBase {
           matches.set(relatedId, {
             entry: relatedEntry,
             fromRelated: true,
-            matchedTerms: uniqueStrings([...(existingMatch?.matchedTerms ?? []), ...match.matchedTerms]),
+            matchedTerms: uniqueStrings([
+              ...(existingMatch?.matchedTerms ?? []),
+              ...match.matchedTerms,
+            ]),
             score: Math.max(existingMatch?.score ?? 0, Math.max(match.score - 25, 1)),
           })
         }
@@ -496,18 +516,20 @@ export class MigrationKnowledgeBase {
 
   async generateUpgradeChecklist(
     terms: string[],
-    options: {includeRelated?: boolean} = {}
+    options: { includeRelated?: boolean } = {},
   ): Promise<UpgradeChecklist> {
     const allMatches = await this.identifyEntries(terms, {
       includeRelated: options.includeRelated,
     })
-    const cleanedTerms = uniqueStrings(terms.map((term) => term.trim()).filter((term) => term !== ''))
+    const cleanedTerms = uniqueStrings(
+      terms.map((term) => term.trim()).filter((term) => term !== ''),
+    )
 
     return {
       all: allMatches,
       manualReviewRequired: allMatches.filter((match) => match.entry.metadata.manualReviewRequired),
       safeRewriteCandidates: allMatches.filter(
-        (match) => !match.entry.metadata.manualReviewRequired && match.entry.metadata.safeRewrite
+        (match) => !match.entry.metadata.manualReviewRequired && match.entry.metadata.safeRewrite,
       ),
       terms: cleanedTerms,
     }
@@ -525,7 +547,9 @@ export class MigrationKnowledgeBase {
     ])
 
     const discoveredOutputPaths = siteIndexContent
-      ? extractMarkdownOutputPaths(siteIndexContent, this.docsBaseUrl).filter(isMigrationEntryOutputPath)
+      ? extractMarkdownOutputPaths(siteIndexContent, this.docsBaseUrl).filter(
+          isMigrationEntryOutputPath,
+        )
       : []
 
     const uniqueOutputPaths = uniqueStrings(discoveredOutputPaths)
@@ -533,12 +557,12 @@ export class MigrationKnowledgeBase {
       uniqueOutputPaths.map(async (outputPath) => ({
         content: await this.#docsSource.loadPage(outputPath),
         outputPath,
-      }))
+      })),
     )
 
     const entries = entryResults
-      .map(({content, outputPath}) =>
-        content === undefined ? undefined : toMigrationEntry(outputPath, content, this.docsBaseUrl)
+      .map(({ content, outputPath }) =>
+        content === undefined ? undefined : toMigrationEntry(outputPath, content, this.docsBaseUrl),
       )
       .filter((entry): entry is MigrationEntry => entry !== undefined)
       .sort(compareEntries)
@@ -547,7 +571,10 @@ export class MigrationKnowledgeBase {
       aliases: buildAliasMap(entries),
       entries,
       entriesById: new Map(entries.map((entry) => [entry.metadata.id, entry] as const)),
-      overview: overviewContent === undefined ? undefined : toOverviewDocument(overviewContent, this.docsBaseUrl),
+      overview:
+        overviewContent === undefined
+          ? undefined
+          : toOverviewDocument(overviewContent, this.docsBaseUrl),
     }
   }
 }

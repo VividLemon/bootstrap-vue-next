@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BAspect from './BAspect.vue'
 
 describe('aspect', () => {
@@ -12,23 +12,23 @@ describe('aspect', () => {
 
   it('tag is tag prop', () => {
     const wrapper = mount(BAspect, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     expect(wrapper.element.tagName).toBe('SPAN')
   })
 
   it('tag is reactive', async () => {
     const wrapper = mount(BAspect, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     expect(wrapper.element.tagName).toBe('SPAN')
-    await wrapper.setProps({tag: 'div'})
+    await wrapper.setProps({ tag: 'div' })
     expect(wrapper.element.tagName).toBe('DIV')
   })
 
   it('should have expected structure when aspect is set to "4:3"', async () => {
     const wrapper = mount(BAspect, {
-      props: {aspect: '4:3'},
+      props: { aspect: '4:3' },
     })
 
     expect(wrapper.vm).toBeDefined()
@@ -54,7 +54,7 @@ describe('aspect', () => {
 
   it('should have expected structure when aspect is set to `16/9`', async () => {
     const wrapper = mount(BAspect, {
-      props: {aspect: 16 / 9},
+      props: { aspect: 16 / 9 },
     })
 
     expect(wrapper.vm).toBeDefined()
@@ -80,7 +80,7 @@ describe('aspect', () => {
 
   it('should have expected structure when aspect is set to `16x9`', async () => {
     const wrapper = mount(BAspect, {
-      props: {aspect: '16x9'},
+      props: { aspect: '16x9' },
     })
 
     expect(wrapper.vm).toBeDefined()
@@ -106,7 +106,7 @@ describe('aspect', () => {
 
   it('should have expected structure when aspect is set to `1.5`', async () => {
     const wrapper = mount(BAspect, {
-      props: {aspect: 1.5},
+      props: { aspect: 1.5 },
     })
 
     expect(wrapper.vm).toBeDefined()

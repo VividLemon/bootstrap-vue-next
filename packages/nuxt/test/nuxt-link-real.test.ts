@@ -114,7 +114,7 @@ describe('BLink with the real NuxtLink', async () => {
     // Each link is exactly one element
     expect(await page.locator('nav a').count()).toBe(12)
 
-    expect(messages.filter(text => /NuxtLink|Vue warn|Hydration/i.test(text))).toEqual([])
+    expect(messages.filter((text) => /NuxtLink|Vue warn|Hydration/i.test(text))).toEqual([])
     await page.close()
   })
 })

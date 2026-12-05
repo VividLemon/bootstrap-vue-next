@@ -7,10 +7,10 @@
 </template>
 
 <script setup lang="ts">
-import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
-import {computed} from 'vue'
-import type {BCardSubtitleProps, BCardSubtitleSlots} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
+import { computed } from 'vue'
+import type { BCardSubtitleProps, BCardSubtitleSlots } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<BCardSubtitleProps>(), {
   tag: 'h6',
@@ -18,8 +18,10 @@ const _props = withDefaults(defineProps<BCardSubtitleProps>(), {
   color: undefined,
 })
 const props = useDefaults(_props, 'BCardSubtitle')
-const computedColor = computed(() => resolvePartColor(props.color, {fg: '2'}))
+const computedColor = computed(() => resolvePartColor(props.color, { fg: '2' }))
 defineSlots<BCardSubtitleSlots>()
 
-const {classes: computedClasses} = useThemeClasses(computed(() => ({fg: computedColor.value.fg})))
+const { classes: computedClasses } = useThemeClasses(
+  computed(() => ({ fg: computedColor.value.fg })),
+)
 </script>

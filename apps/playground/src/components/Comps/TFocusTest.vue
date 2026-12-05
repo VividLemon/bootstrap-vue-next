@@ -37,14 +37,16 @@
         <BFormTextarea v-model.trim="value6" placeholder="Textarea with trim modifier" rows="3" />
         <p>Value: "{{ value6 }}" (length: {{ value6.length }})</p>
 
-        <BButton :color="{ theme: 'secondary' }" class="mt-3" @click="resetAll">Reset All Values</BButton>
+        <BButton :color="{ theme: 'secondary' }" class="mt-3" @click="resetAll"
+          >Reset All Values</BButton
+        >
       </BCol>
     </BRow>
   </BContainer>
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const value1 = ref('')
 const value2 = ref('')

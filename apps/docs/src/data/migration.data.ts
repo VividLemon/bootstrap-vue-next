@@ -1,4 +1,4 @@
-import {createContentLoader} from 'vitepress'
+import { createContentLoader } from 'vitepress'
 
 export interface MigrationDataItem {
   id: string
@@ -8,7 +8,7 @@ export interface MigrationDataItem {
 }
 
 declare const data: MigrationDataItem[]
-export {data}
+export { data }
 
 const categoryOrder: Record<MigrationDataItem['category'], number> = {
   patterns: 0,

@@ -1,5 +1,5 @@
-import {afterEach, describe, expect, it} from 'vitest'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BFormCheckboxGroupBase from './BFormCheckboxGroupBase.vue'
 import BFormCheckbox from './BFormCheckbox.vue'
 
@@ -34,7 +34,7 @@ describe('form-checkbox-group-base', () => {
 
     it('has attr id contains content from prop id', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {id: 'foobar'},
+        props: { id: 'foobar' },
       })
       expect(wrapper.attributes('id')).toBe('foobar')
     })
@@ -50,44 +50,44 @@ describe('form-checkbox-group-base', () => {
   describe('button group classes', () => {
     it('has class btn-group when prop buttons', async () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {buttons: true},
+        props: { buttons: true },
       })
       expect(wrapper.classes()).toContain('btn-group')
-      await wrapper.setProps({buttons: false})
+      await wrapper.setProps({ buttons: false })
       expect(wrapper.classes()).not.toContain('btn-group')
-      await wrapper.setProps({buttons: undefined})
+      await wrapper.setProps({ buttons: undefined })
       expect(wrapper.classes()).not.toContain('btn-group')
     })
 
     it('does not have class btn-group when prop buttons but also prop stacked is true', async () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {buttons: true, stacked: true},
+        props: { buttons: true, stacked: true },
       })
       expect(wrapper.classes()).not.toContain('btn-group')
-      await wrapper.setProps({stacked: false})
+      await wrapper.setProps({ stacked: false })
       expect(wrapper.classes()).toContain('btn-group')
     })
 
     it('has class btn-group-vertical when prop buttons and prop stacked', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {buttons: true, stacked: true},
+        props: { buttons: true, stacked: true },
       })
       expect(wrapper.classes()).toContain('btn-group-vertical')
     })
 
     it('does not have class btn-group-vertical when prop buttons and prop stacked is false', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {buttons: true, stacked: false},
+        props: { buttons: true, stacked: false },
       })
       expect(wrapper.classes()).not.toContain('btn-group-vertical')
     })
 
     it('has class btn-group-{type} when prop size', async () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {size: 'lg'},
+        props: { size: 'lg' },
       })
       expect(wrapper.classes()).toContain('btn-group-lg')
-      await wrapper.setProps({size: undefined})
+      await wrapper.setProps({ size: undefined })
       expect(wrapper.classes()).not.toContain('btn-group-lg')
     })
   })
@@ -95,45 +95,45 @@ describe('form-checkbox-group-base', () => {
   describe('aria attributes', () => {
     it('has attr aria-required when prop required', async () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {required: true},
+        props: { required: true },
       })
       expect(wrapper.attributes('aria-required')).toBe('true')
-      await wrapper.setProps({required: false})
+      await wrapper.setProps({ required: false })
       expect(wrapper.attributes('aria-required')).toBeUndefined()
-      await wrapper.setProps({required: undefined})
+      await wrapper.setProps({ required: undefined })
       expect(wrapper.attributes('aria-required')).toBeUndefined()
     })
 
     it('has attr aria-invalid when prop ariaInvalid', async () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {ariaInvalid: true},
+        props: { ariaInvalid: true },
       })
       expect(wrapper.attributes('aria-invalid')).toBe('true')
-      await wrapper.setProps({ariaInvalid: 'grammar'})
+      await wrapper.setProps({ ariaInvalid: 'grammar' })
       expect(wrapper.attributes('aria-invalid')).toBe('grammar')
-      await wrapper.setProps({ariaInvalid: 'spelling'})
+      await wrapper.setProps({ ariaInvalid: 'spelling' })
       expect(wrapper.attributes('aria-invalid')).toBe('spelling')
-      await wrapper.setProps({ariaInvalid: false})
+      await wrapper.setProps({ ariaInvalid: false })
       expect(wrapper.attributes('aria-invalid')).toBe('false')
     })
 
     it('has attr aria-invalid to be true when state is false and ariaInvalid is false', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {ariaInvalid: false, state: false},
+        props: { ariaInvalid: false, state: false },
       })
       expect(wrapper.attributes('aria-invalid')).toBe('true')
     })
 
     it('has attr aria-invalid to be true when state is false and ariaInvalid is undefined', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {ariaInvalid: undefined, state: false},
+        props: { ariaInvalid: undefined, state: false },
       })
       expect(wrapper.attributes('aria-invalid')).toBe('true')
     })
 
     it('has attr aria-invalid to be undefined when state is undefined and ariaInvalid is undefined', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {ariaInvalid: undefined, state: undefined},
+        props: { ariaInvalid: undefined, state: undefined },
       })
       expect(wrapper.attributes('aria-invalid')).toBeUndefined()
     })
@@ -152,9 +152,9 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           options: [
-            {text: 'Option A', value: 'a', disabled: false},
-            {text: 'Option B', value: 'b', disabled: false},
-            {text: 'Option C', value: 'c', disabled: false},
+            { text: 'Option A', value: 'a', disabled: false },
+            { text: 'Option B', value: 'b', disabled: false },
+            { text: 'Option C', value: 'c', disabled: false },
           ],
         },
       })
@@ -169,8 +169,8 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           options: [
-            {text: 'A', value: 'val-a', disabled: false},
-            {text: 'B', value: 'val-b', disabled: false},
+            { text: 'A', value: 'val-a', disabled: false },
+            { text: 'B', value: 'val-b', disabled: false },
           ],
         },
       })
@@ -183,8 +183,8 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: true},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: true },
           ],
         },
       })
@@ -198,7 +198,7 @@ describe('form-checkbox-group-base', () => {
     it('renders first slot before options', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
         slots: {
           first: '<span class="first-slot">First!</span>',
@@ -212,7 +212,7 @@ describe('form-checkbox-group-base', () => {
     it('renders default slot after options', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
         slots: {
           default: '<span class="default-slot">Default!</span>',
@@ -227,8 +227,8 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
         slots: {
@@ -247,8 +247,8 @@ describe('form-checkbox-group-base', () => {
         props: {
           modelValue: [],
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
         attachTo: document.body,
@@ -262,14 +262,14 @@ describe('form-checkbox-group-base', () => {
     it('supports selecting multiple values', async () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
-          'modelValue': [],
-          'options': [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
-            {text: 'C', value: 'c', disabled: false},
+          modelValue: [],
+          options: [
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
+            { text: 'C', value: 'c', disabled: false },
           ],
           'onUpdate:modelValue': (e: unknown) => {
-            wrapper.setProps({modelValue: e as string[]})
+            wrapper.setProps({ modelValue: e as string[] })
           },
         },
         attachTo: document.body,
@@ -286,9 +286,9 @@ describe('form-checkbox-group-base', () => {
         props: {
           modelValue: ['b'],
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
-            {text: 'C', value: 'c', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
+            { text: 'C', value: 'c', disabled: false },
           ],
         },
       })
@@ -301,13 +301,13 @@ describe('form-checkbox-group-base', () => {
     it('unchecking emits update:modelValue without the value', async () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
-          'modelValue': ['a', 'b'],
-          'options': [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+          modelValue: ['a', 'b'],
+          options: [
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
           'onUpdate:modelValue': (e: unknown) => {
-            wrapper.setProps({modelValue: e as string[]})
+            wrapper.setProps({ modelValue: e as string[] })
           },
         },
         attachTo: document.body,
@@ -324,8 +324,8 @@ describe('form-checkbox-group-base', () => {
         props: {
           disabled: true,
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
       })
@@ -339,8 +339,8 @@ describe('form-checkbox-group-base', () => {
         props: {
           disabled: false,
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
       })
@@ -355,11 +355,11 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           stacked: false,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       expect(wrapper.classes()).toEqual(
-        expect.arrayContaining(['d-flex', 'flex-wrap', 'column-gap-5'])
+        expect.arrayContaining(['d-flex', 'flex-wrap', 'column-gap-5']),
       )
       const checkbox = wrapper.findComponent(BFormCheckbox)
       expect(checkbox.classes()).toContain('form-field')
@@ -370,7 +370,7 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           stacked: true,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       expect(wrapper.classes()).not.toContain('d-flex')
@@ -380,7 +380,7 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           buttons: true,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       expect(wrapper.classes()).not.toContain('d-flex')
@@ -393,7 +393,7 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           switches: true,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const checkbox = wrapper.findComponent(BFormCheckbox)
@@ -404,7 +404,7 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           switches: false,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const checkbox = wrapper.findComponent(BFormCheckbox)
@@ -417,7 +417,7 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           buttons: true,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const checkbox = wrapper.findComponent(BFormCheckbox)
@@ -431,7 +431,7 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           buttons: false,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const checkbox = wrapper.findComponent(BFormCheckbox)
@@ -444,7 +444,7 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           plain: true,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const checkbox = wrapper.findComponent(BFormCheckbox)
@@ -457,7 +457,7 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           size: 'lg',
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const checkbox = wrapper.findComponent(BFormCheckbox)
@@ -468,7 +468,7 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           size: 'sm',
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const checkbox = wrapper.findComponent(BFormCheckbox)
@@ -481,7 +481,7 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           state: false,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const checkbox = wrapper.findComponent(BFormCheckbox)
@@ -493,7 +493,7 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           state: true,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const checkbox = wrapper.findComponent(BFormCheckbox)
@@ -507,8 +507,8 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           buttons: true,
-          buttonColor: {theme: 'primary'},
-          options: [{text: 'A', value: 'a', disabled: false}],
+          buttonColor: { theme: 'primary' },
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const checkbox = wrapper.findComponent(BFormCheckbox)
@@ -523,8 +523,8 @@ describe('form-checkbox-group-base', () => {
         props: {
           name: 'my-group',
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
       })
@@ -540,8 +540,8 @@ describe('form-checkbox-group-base', () => {
         props: {
           form: 'my-form',
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
       })
@@ -557,7 +557,7 @@ describe('form-checkbox-group-base', () => {
         props: {
           required: true,
           name: 'my-group',
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const input = wrapper.get('input[type="checkbox"]')
@@ -584,7 +584,7 @@ describe('form-checkbox-group-base', () => {
   describe('autofocus', () => {
     it('accepts autofocus prop true', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {autofocus: true},
+        props: { autofocus: true },
         attachTo: document.body,
       })
       expect(wrapper.props('autofocus')).toBe(true)
@@ -592,7 +592,7 @@ describe('form-checkbox-group-base', () => {
 
     it('accepts autofocus prop false', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {autofocus: false},
+        props: { autofocus: false },
         attachTo: document.body,
       })
       expect(wrapper.props('autofocus')).toBe(false)
@@ -603,7 +603,7 @@ describe('form-checkbox-group-base', () => {
     it('renders first slot before options and default slot after', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
-          options: [{text: 'Option', value: 'opt', disabled: false}],
+          options: [{ text: 'Option', value: 'opt', disabled: false }],
         },
         slots: {
           first: '<span class="first-marker">FIRST</span>',
@@ -632,7 +632,7 @@ describe('form-checkbox-group-base', () => {
     it('options with null value render with null', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
-          options: [{text: 'None', value: null, disabled: false}],
+          options: [{ text: 'None', value: null, disabled: false }],
         },
       })
       const checkbox = wrapper.findComponent(BFormCheckbox)
@@ -642,7 +642,7 @@ describe('form-checkbox-group-base', () => {
     it('options without text use String(value) as text', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
-          options: [{value: 42, disabled: false}],
+          options: [{ value: 42, disabled: false }],
         },
       })
       const checkbox = wrapper.findComponent(BFormCheckbox)
@@ -652,7 +652,7 @@ describe('form-checkbox-group-base', () => {
     it('options without value default to null', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
-          options: [{text: 'No Value', disabled: false}],
+          options: [{ text: 'No Value', disabled: false }],
         },
       })
       const checkbox = wrapper.findComponent(BFormCheckbox)
@@ -665,17 +665,17 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
       })
       expect(wrapper.findAllComponents(BFormCheckbox)).toHaveLength(2)
       await wrapper.setProps({
         options: [
-          {text: 'A', value: 'a', disabled: false},
-          {text: 'B', value: 'b', disabled: false},
-          {text: 'C', value: 'c', disabled: false},
+          { text: 'A', value: 'a', disabled: false },
+          { text: 'B', value: 'b', disabled: false },
+          { text: 'C', value: 'c', disabled: false },
         ],
       })
       expect(wrapper.findAllComponents(BFormCheckbox)).toHaveLength(3)
@@ -686,7 +686,7 @@ describe('form-checkbox-group-base', () => {
     it('generates a name when name prop is not provided', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const input = wrapper.get('input[type="checkbox"]')
@@ -704,7 +704,7 @@ describe('form-checkbox-group-base', () => {
 
     it('adds btn-group-sm class for size sm', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {size: 'sm'},
+        props: { size: 'sm' },
       })
       expect(wrapper.classes()).toContain('btn-group-sm')
     })
@@ -716,9 +716,9 @@ describe('form-checkbox-group-base', () => {
         props: {
           modelValue: ['a', 'c'],
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
-            {text: 'C', value: 'c', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
+            { text: 'C', value: 'c', disabled: false },
           ],
         },
       })
@@ -733,9 +733,9 @@ describe('form-checkbox-group-base', () => {
         props: {
           modelValue: ['a', 'b', 'c'],
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
-            {text: 'C', value: 'c', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
+            { text: 'C', value: 'c', disabled: false },
           ],
         },
       })
@@ -750,8 +750,8 @@ describe('form-checkbox-group-base', () => {
         props: {
           modelValue: [],
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
       })
@@ -766,7 +766,7 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           disabled: true,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const inputs = wrapper.findAll('input[type="checkbox"]')
@@ -777,7 +777,7 @@ describe('form-checkbox-group-base', () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
         props: {
           disabled: true,
-          options: [{text: 'Primitive', value: 'p', disabled: false}],
+          options: [{ text: 'Primitive', value: 'p', disabled: false }],
         },
       })
       const inputs = wrapper.findAll('input[type="checkbox"]')
@@ -788,20 +788,20 @@ describe('form-checkbox-group-base', () => {
   describe('validation classes reactivity', () => {
     it('button group class reacts to buttons prop change', async () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {buttons: false},
+        props: { buttons: false },
       })
       expect(wrapper.classes()).not.toContain('btn-group')
-      await wrapper.setProps({buttons: true})
+      await wrapper.setProps({ buttons: true })
       expect(wrapper.classes()).toContain('btn-group')
     })
 
     it('stacked class reacts to prop change', async () => {
       const wrapper = mount(BFormCheckboxGroupBase, {
-        props: {buttons: true, stacked: false},
+        props: { buttons: true, stacked: false },
       })
       expect(wrapper.classes()).toContain('btn-group')
       expect(wrapper.classes()).not.toContain('btn-group-vertical')
-      await wrapper.setProps({stacked: true})
+      await wrapper.setProps({ stacked: true })
       expect(wrapper.classes()).not.toContain('btn-group')
       expect(wrapper.classes()).toContain('btn-group-vertical')
     })

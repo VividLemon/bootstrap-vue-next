@@ -1,1 +1,1 @@
-export {default as BFormStrength} from './BFormStrength.vue'
+export { default as BFormStrength } from './BFormStrength.vue'

@@ -34,14 +34,14 @@
 </template>
 
 <script setup lang="ts">
-import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
-import {computed} from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
+import { computed } from 'vue'
+import { useDefaults } from '../../composables/useDefaults'
 import BSpinner from '../BSpinner/BSpinner.vue'
 import ConditionalWrapper from '../ConditionalWrapper.vue'
-import {useRadiusElementClasses} from '../../composables/useRadiusElementClasses'
-import {useFadeTransition} from '../../composables/useTransitions'
-import type {BOverlayEmits, BOverlayProps, BOverlaySlots} from '../../types'
+import { useRadiusElementClasses } from '../../composables/useRadiusElementClasses'
+import { useFadeTransition } from '../../composables/useTransitions'
+import type { BOverlayEmits, BOverlayProps, BOverlaySlots } from '../../types'
 
 const _props = withDefaults(defineProps<BOverlayProps>(), {
   bgCss: undefined,
@@ -64,19 +64,19 @@ const _props = withDefaults(defineProps<BOverlayProps>(), {
   color: undefined,
 })
 const props = useDefaults(_props, 'BOverlay')
-const computedColor = computed(() => resolvePartColor(props.color, {bg: 'body'}))
+const computedColor = computed(() => resolvePartColor(props.color, { bg: 'body' }))
 const emit = defineEmits<BOverlayEmits>()
 defineSlots<BOverlaySlots>()
 
-const positionStyles = {top: 0, left: 0, bottom: 0, right: 0} as const
+const positionStyles = { top: 0, left: 0, bottom: 0, right: 0 } as const
 
-const {transitionProps: fadeTransitions} = useFadeTransition(() => !props.noTransition)
+const { transitionProps: fadeTransitions } = useFadeTransition(() => !props.noTransition)
 
-const {classes: radiusElementClasses} = useRadiusElementClasses(
+const { classes: radiusElementClasses } = useRadiusElementClasses(
   computed(() => ({
     rounded: props.rounded,
     roundedSides: props.roundedSides,
-  }))
+  })),
 )
 
 const computedAriaBusy = computed(() => (props.show ? true : null))
@@ -97,10 +97,10 @@ const overlayClasses = computed(() => ({
   'position-fixed': props.noWrap && props.fixed,
 }))
 
-const {classes: colorClasses} = useThemeClasses(
+const { classes: colorClasses } = useThemeClasses(
   computed(() => ({
     bg: computedColor.value.bg !== null && !props.bgCss ? computedColor.value.bg : null,
-  }))
+  })),
 )
 const blurClasses = computed(() => [colorClasses.value, radiusElementClasses.value])
 
@@ -123,6 +123,6 @@ const spinWrapperStyles = computed(() =>
         top: '50%',
         left: '50%',
         transform: 'translateX(-50%) translateY(-50%)',
-      }
+      },
 )
 </script>

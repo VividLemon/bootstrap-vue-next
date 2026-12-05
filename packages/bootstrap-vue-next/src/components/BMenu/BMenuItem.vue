@@ -4,7 +4,7 @@
     class="menu-item"
     :class="computedClasses"
     v-bind="{
-      ...(computedLink ? computedLinkProps : {type: 'button', disabled: props.disabled || null}),
+      ...(computedLink ? computedLinkProps : { type: 'button', disabled: props.disabled || null }),
       ...selectedAttrs,
     }"
     :role="itemRole"
@@ -40,13 +40,13 @@
 </template>
 
 <script setup lang="ts">
-import {computed, inject, useAttrs} from 'vue'
+import { computed, inject, useAttrs } from 'vue'
 import BLink from '../BLink/BLink.vue'
-import {useBLinkHelper} from '../../composables/useBLinkHelper'
-import {useDefaults} from '../../composables/useDefaults'
-import {useThemeClasses} from '../../composables/useThemeClasses'
-import {collapseInjectionKey, menuInjectionKey, navbarInjectionKey} from '../../utils/keys'
-import type {BMenuItemEmits, BMenuItemProps, BMenuItemSlots} from '../../types'
+import { useBLinkHelper } from '../../composables/useBLinkHelper'
+import { useDefaults } from '../../composables/useDefaults'
+import { useThemeClasses } from '../../composables/useThemeClasses'
+import { collapseInjectionKey, menuInjectionKey, navbarInjectionKey } from '../../utils/keys'
+import type { BMenuItemEmits, BMenuItemProps, BMenuItemSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BMenuItemProps>(), {
   color: undefined,
@@ -75,7 +75,7 @@ const emit = defineEmits<BMenuItemEmits>()
 const slots = defineSlots<BMenuItemSlots>()
 
 // `color` is the item's `theme-*`, not a link color, so it is not passed on to BLink
-const {computedLink, computedLinkProps} = useBLinkHelper(props, [
+const { computedLink, computedLinkProps } = useBLinkHelper(props, [
   'active',
   'activeClass',
   'disabled',
@@ -96,7 +96,7 @@ const {computedLink, computedLinkProps} = useBLinkHelper(props, [
   'underline',
 ])
 
-const {classes: colorClasses} = useThemeClasses(() => ({theme: props.color?.theme}))
+const { classes: colorClasses } = useThemeClasses(() => ({ theme: props.color?.theme }))
 const computedClasses = computed(() => [
   colorClasses.value,
   {
@@ -125,9 +125,9 @@ const selectedAttrs = computed(() => {
   if (props.selected === undefined) return {}
   const state = props.selected ? 'true' : 'false'
   const role = attrs.role ?? itemRole.value
-  if (role === 'menuitemcheckbox' || role === 'menuitemradio') return {'aria-checked': state}
+  if (role === 'menuitemcheckbox' || role === 'menuitemradio') return { 'aria-checked': state }
   if (role === 'menuitem' || computedLink.value) return {}
-  return {'aria-pressed': state}
+  return { 'aria-pressed': state }
 })
 
 const clicked = (e: MouseEvent): void => {

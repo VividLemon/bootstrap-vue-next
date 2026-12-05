@@ -8,7 +8,9 @@
       </BRow>
       <BRow>
         <BCol>
-          <BLink :color="{ theme: 'danger' }" :underline="{ color: 'success' }" :to="home">Home</BLink>
+          <BLink :color="{ theme: 'danger' }" :underline="{ color: 'success' }" :to="home"
+            >Home</BLink
+          >
         </BCol>
       </BRow>
       <BRow>
@@ -25,12 +27,12 @@
       </BRow>
       <BRow>
         <BCol>
-          <BLink :color="{ theme: 'danger' }" href="https://www.google.com">Google</BLink>
+          <BLink :color="{ theme: 'danger' }" :href="googleUrl">Google</BLink>
         </BCol>
       </BRow>
       <BRow>
         <BCol>
-          <BLink :color="{ theme: 'info' }" href="https://www.google.com" target="_blank"
+          <BLink :color="{ theme: 'info' }" :href="googleUrl" target="_blank"
             >Google (new tab)</BLink
           >
         </BCol>
@@ -53,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import {BLink} from 'bootstrap-vue-next/components/BLink'
+import { BLink } from 'bootstrap-vue-next/components/BLink'
 
 // TODO: We're using `RouteLocationRaw` here which is an internal class of vue-router
 //  I believe we're using it incorrectly in that we're using path as a fallback
@@ -66,10 +68,14 @@ const home = {
   path: '/' /* path is used when vue-router is not present */,
 }
 
+// Kept out of the template: vue-tsc >=3.3.12 mis-types later bindings after an inline URL
+// in a template attribute (https://github.com/vuejs/language-tools/issues/6240)
+const googleUrl = 'https://www.google.com'
+
 const about = {
   name: 'about',
-  params: {id: '456'},
-  query: {param: 'someVal'},
+  params: { id: '456' },
+  query: { param: 'someVal' },
   path: '/about' /* path is used when vue-router is not present */,
 }
 </script>

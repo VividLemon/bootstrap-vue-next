@@ -1,5 +1,5 @@
-import {computed, type MaybeRefOrGetter, toValue} from 'vue'
-import type {AlignmentJustifyContent} from '../types/Alignment'
+import { computed, type MaybeRefOrGetter, toValue } from 'vue'
+import type { AlignmentJustifyContent } from '../types/Alignment'
 
 export const useAlignment = (align: MaybeRefOrGetter<AlignmentJustifyContent | undefined>) => {
   const alignment = computed(() => {
@@ -7,5 +7,5 @@ export const useAlignment = (align: MaybeRefOrGetter<AlignmentJustifyContent | u
     return !value ? '' : `justify-content-${value}`
   })
 
-  return {alignment}
+  return { alignment }
 }

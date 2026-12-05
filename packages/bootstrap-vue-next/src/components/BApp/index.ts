@@ -1,2 +1,2 @@
-export {default as BApp} from './BApp.vue'
-export {default as BOrchestrator} from './BOrchestrator.vue'
+export { default as BApp } from './BApp.vue'
+export { default as BOrchestrator } from './BOrchestrator.vue'

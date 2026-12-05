@@ -55,18 +55,18 @@ BootstrapVueNext has no `v-b-popover` directive. Use the `<BPopover>` component 
 
 Each modifier and each key of the directive's value object becomes a `<BPopover>` prop:
 
-| `v-b-popover`                           | `<BPopover>`                                   |
-| --------------------------------------- | ---------------------------------------------- |
-| value string or `content` key           | `body` prop (or the default slot)              |
-| `title` attribute or `title` key        | `title` prop (or the `title` slot)             |
+| `v-b-popover`                           | `<BPopover>`                                           |
+| --------------------------------------- | ------------------------------------------------------ |
+| value string or `content` key           | `body` prop (or the default slot)                      |
+| `title` attribute or `title` key        | `title` prop (or the `title` slot)                     |
 | `.hover`, `.focus`, `.click`            | `triggers`: `'hover'`, `'focus'`, `'click'`, or a list |
-| `.manual`                               | `:triggers="null"`, with `v-model` for the visibility |
-| `.top`, `.topright`, `.bottomleft`, ... | `placement` (`top`, `top-end`, `bottom-start`) |
-| `.html`                                 | the default and `title` slots                  |
-| `delay`                                 | `delay` (a number or `{show, hide}`)           |
-| `customClass`                           | `body-attrs` / `title-attrs` (or a `class`)    |
-| `variant`                               | Bootstrap v6 `.theme-*` classes                |
-| `boundary`, `container`                 | `boundary`, `teleport-to`                      |
+| `.manual`                               | `:triggers="null"`, with `v-model` for the visibility  |
+| `.top`, `.topright`, `.bottomleft`, ... | `placement` (`top`, `top-end`, `bottom-start`)         |
+| `.html`                                 | the default and `title` slots                          |
+| `delay`                                 | `delay` (a number or `{show, hide}`)                   |
+| `customClass`                           | `body-attrs` / `title-attrs` (or a `class`)            |
+| `variant`                               | Bootstrap v6 `.theme-*` classes                        |
+| `boundary`, `container`                 | `boundary`, `teleport-to`                              |
 
 <<< FRAGMENT ../../demo/PopoverDirectiveMigration.html#click-bsv{vue-html}
 
@@ -77,7 +77,7 @@ Each modifier and each key of the directive's value object becomes a `<BPopover>
 BootstrapVue opened a manual popover with `this.$root.$emit('bv::show::popover', id)`. Bind
 `v-model` instead:
 
-<<< DEMO ../../demo/PopoverDirectiveManualBSV.vue
+<<< FRAGMENT ../../demo/PopoverDirectiveManualBSV.vue{vue}
 
 <<< FRAGMENT ../../demo/PopoverDirectiveMigration.html#manual-bsvn{vue-html}
 

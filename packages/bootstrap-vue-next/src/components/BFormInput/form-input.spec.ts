@@ -1,6 +1,6 @@
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {nextTick} from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import BFormInput from './BFormInput.vue'
 
 describe('form-input', () => {
@@ -28,14 +28,14 @@ describe('form-input', () => {
     })
 
     it('uses custom id when prop id is set', () => {
-      const wrapper = mount(BFormInput, {props: {id: 'my-input'}})
+      const wrapper = mount(BFormInput, { props: { id: 'my-input' } })
       expect(wrapper.attributes('id')).toBe('my-input')
     })
 
     it('updates id when prop id changes', async () => {
-      const wrapper = mount(BFormInput, {props: {id: 'first'}})
+      const wrapper = mount(BFormInput, { props: { id: 'first' } })
       expect(wrapper.attributes('id')).toBe('first')
-      await wrapper.setProps({id: 'second'})
+      await wrapper.setProps({ id: 'second' })
       expect(wrapper.attributes('id')).toBe('second')
     })
   })
@@ -59,15 +59,15 @@ describe('form-input', () => {
 
     for (const type of types) {
       it(`renders type="${type}"`, () => {
-        const wrapper = mount(BFormInput, {props: {type}})
+        const wrapper = mount(BFormInput, { props: { type } })
         expect(wrapper.attributes('type')).toBe(type)
       })
     }
 
     it('updates type reactively', async () => {
-      const wrapper = mount(BFormInput, {props: {type: 'text'}})
+      const wrapper = mount(BFormInput, { props: { type: 'text' } })
       expect(wrapper.attributes('type')).toBe('text')
-      await wrapper.setProps({type: 'email'})
+      await wrapper.setProps({ type: 'email' })
       expect(wrapper.attributes('type')).toBe('email')
     })
   })
@@ -79,29 +79,29 @@ describe('form-input', () => {
     })
 
     it('has form-control-color class when type is color', () => {
-      const wrapper = mount(BFormInput, {props: {type: 'color'}})
+      const wrapper = mount(BFormInput, { props: { type: 'color' } })
       expect(wrapper.classes()).toContain('form-control-color')
       expect(wrapper.classes()).toContain('form-control')
     })
 
     it('has form-control-plaintext class when plaintext is true', () => {
-      const wrapper = mount(BFormInput, {props: {plaintext: true}})
+      const wrapper = mount(BFormInput, { props: { plaintext: true } })
       expect(wrapper.classes()).toContain('form-control-plaintext')
       expect(wrapper.classes()).not.toContain('form-control')
     })
 
     it('does not have form-control-plaintext when type is color even if plaintext is true', () => {
-      const wrapper = mount(BFormInput, {props: {plaintext: true, type: 'color'}})
+      const wrapper = mount(BFormInput, { props: { plaintext: true, type: 'color' } })
       expect(wrapper.classes()).not.toContain('form-control-plaintext')
     })
 
     it('has form-control-sm class when size is sm', () => {
-      const wrapper = mount(BFormInput, {props: {size: 'sm'}})
+      const wrapper = mount(BFormInput, { props: { size: 'sm' } })
       expect(wrapper.classes()).toContain('form-control-sm')
     })
 
     it('has form-control-lg class when size is lg', () => {
-      const wrapper = mount(BFormInput, {props: {size: 'lg'}})
+      const wrapper = mount(BFormInput, { props: { size: 'lg' } })
       expect(wrapper.classes()).toContain('form-control-lg')
     })
 
@@ -112,9 +112,9 @@ describe('form-input', () => {
     })
 
     it('updates size class reactively', async () => {
-      const wrapper = mount(BFormInput, {props: {size: 'sm'}})
+      const wrapper = mount(BFormInput, { props: { size: 'sm' } })
       expect(wrapper.classes()).toContain('form-control-sm')
-      await wrapper.setProps({size: 'lg'})
+      await wrapper.setProps({ size: 'lg' })
       expect(wrapper.classes()).toContain('form-control-lg')
       expect(wrapper.classes()).not.toContain('form-control-sm')
     })
@@ -122,17 +122,17 @@ describe('form-input', () => {
 
   describe('state and validation classes', () => {
     it('has is-valid class when state is true', () => {
-      const wrapper = mount(BFormInput, {props: {state: true}})
+      const wrapper = mount(BFormInput, { props: { state: true } })
       expect(wrapper.classes()).toContain('is-valid')
     })
 
     it('has is-invalid class when state is false', () => {
-      const wrapper = mount(BFormInput, {props: {state: false}})
+      const wrapper = mount(BFormInput, { props: { state: false } })
       expect(wrapper.classes()).toContain('is-invalid')
     })
 
     it('has no state class when state is null', () => {
-      const wrapper = mount(BFormInput, {props: {state: null}})
+      const wrapper = mount(BFormInput, { props: { state: null } })
       expect(wrapper.classes()).not.toContain('is-valid')
       expect(wrapper.classes()).not.toContain('is-invalid')
     })
@@ -144,12 +144,12 @@ describe('form-input', () => {
     })
 
     it('updates state class reactively', async () => {
-      const wrapper = mount(BFormInput, {props: {state: true}})
+      const wrapper = mount(BFormInput, { props: { state: true } })
       expect(wrapper.classes()).toContain('is-valid')
-      await wrapper.setProps({state: false})
+      await wrapper.setProps({ state: false })
       expect(wrapper.classes()).toContain('is-invalid')
       expect(wrapper.classes()).not.toContain('is-valid')
-      await wrapper.setProps({state: null})
+      await wrapper.setProps({ state: null })
       expect(wrapper.classes()).not.toContain('is-valid')
       expect(wrapper.classes()).not.toContain('is-invalid')
     })
@@ -157,7 +157,7 @@ describe('form-input', () => {
 
   describe('attributes', () => {
     it('sets name attribute when prop name is provided', () => {
-      const wrapper = mount(BFormInput, {props: {name: 'my-input'}})
+      const wrapper = mount(BFormInput, { props: { name: 'my-input' } })
       expect(wrapper.attributes('name')).toBe('my-input')
     })
 
@@ -167,7 +167,7 @@ describe('form-input', () => {
     })
 
     it('sets form attribute when prop form is provided', () => {
-      const wrapper = mount(BFormInput, {props: {form: 'my-form'}})
+      const wrapper = mount(BFormInput, { props: { form: 'my-form' } })
       expect(wrapper.attributes('form')).toBe('my-form')
     })
 
@@ -177,22 +177,22 @@ describe('form-input', () => {
     })
 
     it('sets placeholder attribute', () => {
-      const wrapper = mount(BFormInput, {props: {placeholder: 'Enter text'}})
+      const wrapper = mount(BFormInput, { props: { placeholder: 'Enter text' } })
       expect(wrapper.attributes('placeholder')).toBe('Enter text')
     })
 
     it('sets required attribute when prop required is true', () => {
-      const wrapper = mount(BFormInput, {props: {required: true}})
+      const wrapper = mount(BFormInput, { props: { required: true } })
       expect(wrapper.attributes('required')).toBeDefined()
     })
 
     it('does not set required attribute when prop required is false', () => {
-      const wrapper = mount(BFormInput, {props: {required: false}})
+      const wrapper = mount(BFormInput, { props: { required: false } })
       expect(wrapper.attributes('required')).toBeUndefined()
     })
 
     it('sets autocomplete attribute', () => {
-      const wrapper = mount(BFormInput, {props: {autocomplete: 'off'}})
+      const wrapper = mount(BFormInput, { props: { autocomplete: 'off' } })
       expect(wrapper.attributes('autocomplete')).toBe('off')
     })
 
@@ -202,111 +202,111 @@ describe('form-input', () => {
     })
 
     it('sets readonly attribute when prop readonly is true', () => {
-      const wrapper = mount(BFormInput, {props: {readonly: true}})
+      const wrapper = mount(BFormInput, { props: { readonly: true } })
       expect(wrapper.attributes('readonly')).toBeDefined()
     })
 
     it('does not set readonly when readonly is false', () => {
-      const wrapper = mount(BFormInput, {props: {readonly: false}})
+      const wrapper = mount(BFormInput, { props: { readonly: false } })
       expect(wrapper.attributes('readonly')).toBeUndefined()
     })
 
     it('sets readonly when plaintext is true', () => {
-      const wrapper = mount(BFormInput, {props: {plaintext: true}})
+      const wrapper = mount(BFormInput, { props: { plaintext: true } })
       expect(wrapper.attributes('readonly')).toBeDefined()
     })
 
     it('sets min attribute', () => {
-      const wrapper = mount(BFormInput, {props: {min: 0}})
+      const wrapper = mount(BFormInput, { props: { min: 0 } })
       expect(wrapper.attributes('min')).toBe('0')
     })
 
     it('sets max attribute', () => {
-      const wrapper = mount(BFormInput, {props: {max: 100}})
+      const wrapper = mount(BFormInput, { props: { max: 100 } })
       expect(wrapper.attributes('max')).toBe('100')
     })
 
     it('sets step attribute', () => {
-      const wrapper = mount(BFormInput, {props: {step: 5}})
+      const wrapper = mount(BFormInput, { props: { step: 5 } })
       expect(wrapper.attributes('step')).toBe('5')
     })
 
     it('sets list attribute', () => {
-      const wrapper = mount(BFormInput, {props: {list: 'datalist-id'}})
+      const wrapper = mount(BFormInput, { props: { list: 'datalist-id' } })
       expect(wrapper.attributes('list')).toBe('datalist-id')
     })
 
     it('does not set list attribute when type is password', () => {
-      const wrapper = mount(BFormInput, {props: {type: 'password', list: 'datalist-id'}})
+      const wrapper = mount(BFormInput, { props: { type: 'password', list: 'datalist-id' } })
       expect(wrapper.attributes('list')).toBeUndefined()
     })
 
     it('sets disabled attribute when prop disabled is true', () => {
-      const wrapper = mount(BFormInput, {props: {disabled: true}})
+      const wrapper = mount(BFormInput, { props: { disabled: true } })
       expect(wrapper.attributes('disabled')).toBeDefined()
     })
 
     it('does not set disabled when prop disabled is false', () => {
-      const wrapper = mount(BFormInput, {props: {disabled: false}})
+      const wrapper = mount(BFormInput, { props: { disabled: false } })
       expect(wrapper.attributes('disabled')).toBeUndefined()
     })
 
     it('updates disabled reactively', async () => {
-      const wrapper = mount(BFormInput, {props: {disabled: false}})
+      const wrapper = mount(BFormInput, { props: { disabled: false } })
       expect(wrapper.attributes('disabled')).toBeUndefined()
-      await wrapper.setProps({disabled: true})
+      await wrapper.setProps({ disabled: true })
       expect(wrapper.attributes('disabled')).toBeDefined()
     })
   })
 
   describe('aria attributes', () => {
     it('sets aria-required when prop required is true', () => {
-      const wrapper = mount(BFormInput, {props: {required: true}})
+      const wrapper = mount(BFormInput, { props: { required: true } })
       expect(wrapper.attributes('aria-required')).toBe('true')
     })
 
     it('does not set aria-required when prop required is false', () => {
-      const wrapper = mount(BFormInput, {props: {required: false}})
+      const wrapper = mount(BFormInput, { props: { required: false } })
       expect(wrapper.attributes('aria-required')).toBeUndefined()
     })
 
     it('sets aria-invalid to true when ariaInvalid is true', () => {
-      const wrapper = mount(BFormInput, {props: {ariaInvalid: true}})
+      const wrapper = mount(BFormInput, { props: { ariaInvalid: true } })
       expect(wrapper.attributes('aria-invalid')).toBe('true')
     })
 
     it('sets aria-invalid to grammar when ariaInvalid is grammar', () => {
-      const wrapper = mount(BFormInput, {props: {ariaInvalid: 'grammar'}})
+      const wrapper = mount(BFormInput, { props: { ariaInvalid: 'grammar' } })
       expect(wrapper.attributes('aria-invalid')).toBe('grammar')
     })
 
     it('sets aria-invalid to spelling when ariaInvalid is spelling', () => {
-      const wrapper = mount(BFormInput, {props: {ariaInvalid: 'spelling'}})
+      const wrapper = mount(BFormInput, { props: { ariaInvalid: 'spelling' } })
       expect(wrapper.attributes('aria-invalid')).toBe('spelling')
     })
 
     it('sets aria-invalid to true when state is false', () => {
-      const wrapper = mount(BFormInput, {props: {state: false}})
+      const wrapper = mount(BFormInput, { props: { state: false } })
       expect(wrapper.attributes('aria-invalid')).toBe('true')
     })
 
     it('does not set aria-invalid when state is true', () => {
-      const wrapper = mount(BFormInput, {props: {state: true}})
+      const wrapper = mount(BFormInput, { props: { state: true } })
       expect(wrapper.attributes('aria-invalid')).toBeUndefined()
     })
 
     it('does not set aria-invalid when state is null', () => {
-      const wrapper = mount(BFormInput, {props: {state: null}})
+      const wrapper = mount(BFormInput, { props: { state: null } })
       expect(wrapper.attributes('aria-invalid')).toBeUndefined()
     })
 
     it('ariaInvalid prop takes precedence over state', () => {
-      const wrapper = mount(BFormInput, {props: {ariaInvalid: 'grammar', state: false}})
+      const wrapper = mount(BFormInput, { props: { ariaInvalid: 'grammar', state: false } })
       expect(wrapper.attributes('aria-invalid')).toBe('grammar')
     })
 
     it('sets aria-invalid to false when ariaInvalid is false', () => {
-      const wrapper = mount(BFormInput, {props: {ariaInvalid: false}})
+      const wrapper = mount(BFormInput, { props: { ariaInvalid: false } })
       expect(wrapper.attributes('aria-invalid')).toBe('false')
     })
   })
@@ -318,19 +318,19 @@ describe('form-input', () => {
     })
 
     it('sets initial value from modelValue prop', () => {
-      const wrapper = mount(BFormInput, {props: {modelValue: 'hello'}})
+      const wrapper = mount(BFormInput, { props: { modelValue: 'hello' } })
       expect(wrapper.element.value).toBe('hello')
     })
 
     it('updates value attribute when modelValue changes', async () => {
-      const wrapper = mount(BFormInput, {props: {modelValue: 'hello'}})
+      const wrapper = mount(BFormInput, { props: { modelValue: 'hello' } })
       expect(wrapper.element.value).toBe('hello')
-      await wrapper.setProps({modelValue: 'world'})
+      await wrapper.setProps({ modelValue: 'world' })
       expect(wrapper.element.value).toBe('world')
     })
 
     it('emits update:modelValue on input event', async () => {
-      const wrapper = mount(BFormInput, {props: {modelValue: ''}})
+      const wrapper = mount(BFormInput, { props: { modelValue: '' } })
       const input = wrapper.element
       input.value = 'test'
       await wrapper.trigger('input')
@@ -338,7 +338,7 @@ describe('form-input', () => {
     })
 
     it('emits update:modelValue on change event', async () => {
-      const wrapper = mount(BFormInput, {props: {modelValue: ''}})
+      const wrapper = mount(BFormInput, { props: { modelValue: '' } })
       const input = wrapper.element
       input.value = 'test'
       await wrapper.trigger('change')
@@ -346,14 +346,14 @@ describe('form-input', () => {
     })
 
     it('accepts numeric modelValue', () => {
-      const wrapper = mount(BFormInput, {props: {modelValue: 42}})
+      const wrapper = mount(BFormInput, { props: { modelValue: 42 } })
       expect(wrapper.element.value).toBe('42')
     })
   })
 
   describe('events', () => {
     it('emits update:modelValue on input', async () => {
-      const wrapper = mount(BFormInput, {props: {modelValue: ''}})
+      const wrapper = mount(BFormInput, { props: { modelValue: '' } })
       wrapper.element.value = 'abc'
       await wrapper.trigger('input')
       expect(wrapper.emitted('update:modelValue')).toBeDefined()
@@ -361,7 +361,7 @@ describe('form-input', () => {
     })
 
     it('emits update:modelValue on change', async () => {
-      const wrapper = mount(BFormInput, {props: {modelValue: ''}})
+      const wrapper = mount(BFormInput, { props: { modelValue: '' } })
       wrapper.element.value = 'abc'
       await wrapper.trigger('change')
       expect(wrapper.emitted('update:modelValue')).toBeDefined()
@@ -369,7 +369,7 @@ describe('form-input', () => {
     })
 
     it('does not emit update:modelValue on change when value is unchanged', async () => {
-      const wrapper = mount(BFormInput, {props: {modelValue: 'abc'}})
+      const wrapper = mount(BFormInput, { props: { modelValue: 'abc' } })
       wrapper.element.value = 'abc'
       await wrapper.trigger('change')
       expect(wrapper.emitted('update:modelValue')).toBeUndefined()
@@ -379,7 +379,7 @@ describe('form-input', () => {
   describe('formatter', () => {
     it('applies formatter on input', async () => {
       const formatter = vi.fn<(val: string) => string>((val: string) => val.toUpperCase())
-      const wrapper = mount(BFormInput, {props: {modelValue: '', formatter}})
+      const wrapper = mount(BFormInput, { props: { modelValue: '', formatter } })
       wrapper.element.value = 'hello'
       await wrapper.trigger('input')
       expect(formatter).toHaveBeenCalled()
@@ -388,7 +388,9 @@ describe('form-input', () => {
 
     it('does not apply formatter on input when lazyFormatter is true', async () => {
       const formatter = vi.fn<(val: string) => string>((val: string) => val.toUpperCase())
-      const wrapper = mount(BFormInput, {props: {modelValue: '', formatter, lazyFormatter: true}})
+      const wrapper = mount(BFormInput, {
+        props: { modelValue: '', formatter, lazyFormatter: true },
+      })
       wrapper.element.value = 'hello'
       await wrapper.trigger('input')
       expect(formatter).not.toHaveBeenCalled()
@@ -397,7 +399,7 @@ describe('form-input', () => {
 
     it('applies formatter on change', async () => {
       const formatter = vi.fn<(val: string) => string>((val: string) => val.toUpperCase())
-      const wrapper = mount(BFormInput, {props: {modelValue: '', formatter}})
+      const wrapper = mount(BFormInput, { props: { modelValue: '', formatter } })
       wrapper.element.value = 'hello'
       await wrapper.trigger('change')
       expect(formatter).toHaveBeenCalled()
@@ -406,7 +408,9 @@ describe('form-input', () => {
 
     it('applies lazy formatter on blur', async () => {
       const formatter = vi.fn<(val: string) => string>((val: string) => val.toUpperCase())
-      const wrapper = mount(BFormInput, {props: {modelValue: '', formatter, lazyFormatter: true}})
+      const wrapper = mount(BFormInput, {
+        props: { modelValue: '', formatter, lazyFormatter: true },
+      })
       wrapper.element.value = 'hello'
       await wrapper.trigger('blur')
       expect(formatter).toHaveBeenCalled()
@@ -415,7 +419,7 @@ describe('form-input', () => {
 
     it('formatter receives value and event', async () => {
       const formatter = vi.fn<(val: string) => string>((val: string) => val)
-      const wrapper = mount(BFormInput, {props: {modelValue: '', formatter}})
+      const wrapper = mount(BFormInput, { props: { modelValue: '', formatter } })
       wrapper.element.value = 'test'
       await wrapper.trigger('input')
       expect(formatter).toHaveBeenCalledWith('test', expect.any(Event))
@@ -426,7 +430,7 @@ describe('form-input', () => {
       // e.g. model is "1", user types "a" making raw value "1a", formatter returns "1"
       // Since model stays "1" (no change), Vue won't re-render, so the input must be updated directly
       const digitsOnly = (val: string) => val.replace(/\D/g, '')
-      const wrapper = mount(BFormInput, {props: {modelValue: '1', formatter: digitsOnly}})
+      const wrapper = mount(BFormInput, { props: { modelValue: '1', formatter: digitsOnly } })
       // Simulate the user having typed "1a" into the field
       wrapper.element.value = '1a'
       await wrapper.trigger('input')
@@ -438,7 +442,7 @@ describe('form-input', () => {
     it('updates input display value to formatted value when formatter strips characters', async () => {
       // Formatter only allows digits
       const digitsOnly = (val: string) => val.replace(/\D/g, '')
-      const wrapper = mount(BFormInput, {props: {modelValue: '', formatter: digitsOnly}})
+      const wrapper = mount(BFormInput, { props: { modelValue: '', formatter: digitsOnly } })
       // User types "a" — formatter returns "" which equals previous model ""
       wrapper.element.value = 'a'
       await wrapper.trigger('input')
@@ -456,7 +460,7 @@ describe('form-input', () => {
           modelValue: '1',
           formatter: digitsOnly,
           lazyFormatter: true,
-          modelModifiers: {lazy: true},
+          modelModifiers: { lazy: true },
         },
       })
       // Simulate user typing "1a" — raw text is in the element but model is still "1"
@@ -496,25 +500,25 @@ describe('form-input', () => {
 
   describe('plaintext mode', () => {
     it('has form-control-plaintext class', () => {
-      const wrapper = mount(BFormInput, {props: {plaintext: true}})
+      const wrapper = mount(BFormInput, { props: { plaintext: true } })
       expect(wrapper.classes()).toContain('form-control-plaintext')
     })
 
     it('does not have form-control class', () => {
-      const wrapper = mount(BFormInput, {props: {plaintext: true}})
+      const wrapper = mount(BFormInput, { props: { plaintext: true } })
       expect(wrapper.classes()).not.toContain('form-control')
     })
 
     it('is readonly', () => {
-      const wrapper = mount(BFormInput, {props: {plaintext: true}})
+      const wrapper = mount(BFormInput, { props: { plaintext: true } })
       expect(wrapper.attributes('readonly')).toBeDefined()
     })
 
     it('updates plaintext reactively', async () => {
-      const wrapper = mount(BFormInput, {props: {plaintext: false}})
+      const wrapper = mount(BFormInput, { props: { plaintext: false } })
       expect(wrapper.classes()).toContain('form-control')
       expect(wrapper.classes()).not.toContain('form-control-plaintext')
-      await wrapper.setProps({plaintext: true})
+      await wrapper.setProps({ plaintext: true })
       expect(wrapper.classes()).toContain('form-control-plaintext')
       expect(wrapper.classes()).not.toContain('form-control')
     })
@@ -522,7 +526,7 @@ describe('form-input', () => {
 
   describe('debounce', () => {
     it('emits update:modelValue immediately when debounce is 0', async () => {
-      const wrapper = mount(BFormInput, {props: {modelValue: '', debounce: 0}})
+      const wrapper = mount(BFormInput, { props: { modelValue: '', debounce: 0 } })
       wrapper.element.value = 'test'
       await wrapper.trigger('input')
       expect(wrapper.emitted('update:modelValue')![0]).toEqual(['test'])
@@ -530,7 +534,7 @@ describe('form-input', () => {
 
     it('delays update:modelValue when debounce is set', async () => {
       vi.useFakeTimers()
-      const wrapper = mount(BFormInput, {props: {modelValue: '', debounce: 200}})
+      const wrapper = mount(BFormInput, { props: { modelValue: '', debounce: 200 } })
       wrapper.element.value = 'test'
       await wrapper.trigger('input')
       expect(wrapper.emitted('update:modelValue')).toBeUndefined()
@@ -542,7 +546,7 @@ describe('form-input', () => {
 
     it('flushes debounce on blur', async () => {
       vi.useFakeTimers()
-      const wrapper = mount(BFormInput, {props: {modelValue: '', debounce: 500}})
+      const wrapper = mount(BFormInput, { props: { modelValue: '', debounce: 500 } })
       wrapper.element.value = 'debounced'
       await wrapper.trigger('input')
       expect(wrapper.emitted('update:modelValue')).toBeUndefined()
@@ -555,12 +559,12 @@ describe('form-input', () => {
 
   describe('extra attributes pass-through', () => {
     it('passes through extra attributes to the input element', () => {
-      const wrapper = mount(BFormInput, {attrs: {'data-testid': 'custom-input'}})
+      const wrapper = mount(BFormInput, { attrs: { 'data-testid': 'custom-input' } })
       expect(wrapper.attributes('data-testid')).toBe('custom-input')
     })
 
     it('passes through tabindex', () => {
-      const wrapper = mount(BFormInput, {attrs: {tabindex: '2'}})
+      const wrapper = mount(BFormInput, { attrs: { tabindex: '2' } })
       expect(wrapper.attributes('tabindex')).toBe('2')
     })
   })
@@ -569,7 +573,7 @@ describe('form-input', () => {
     describe('.number modifier', () => {
       it('converts numeric string to number on input', async () => {
         const wrapper = mount(BFormInput, {
-          props: {modelValue: '', modelModifiers: {number: true}},
+          props: { modelValue: '', modelModifiers: { number: true } },
         })
         wrapper.element.value = '42'
         await wrapper.trigger('input')
@@ -578,7 +582,7 @@ describe('form-input', () => {
 
       it('keeps non-numeric string as string on input', async () => {
         const wrapper = mount(BFormInput, {
-          props: {modelValue: '', modelModifiers: {number: true}},
+          props: { modelValue: '', modelModifiers: { number: true } },
         })
         wrapper.element.value = 'abc'
         await wrapper.trigger('input')
@@ -587,7 +591,7 @@ describe('form-input', () => {
 
       it('converts decimal numeric string to float on input', async () => {
         const wrapper = mount(BFormInput, {
-          props: {modelValue: '', modelModifiers: {number: true}},
+          props: { modelValue: '', modelModifiers: { number: true } },
         })
         wrapper.element.value = '3.14'
         await wrapper.trigger('input')
@@ -598,7 +602,7 @@ describe('form-input', () => {
     describe('.lazy modifier', () => {
       it('does not emit update:modelValue on input event', async () => {
         const wrapper = mount(BFormInput, {
-          props: {modelValue: '', modelModifiers: {lazy: true}},
+          props: { modelValue: '', modelModifiers: { lazy: true } },
         })
         wrapper.element.value = 'hello'
         await wrapper.trigger('input')
@@ -607,7 +611,7 @@ describe('form-input', () => {
 
       it('emits update:modelValue on change event', async () => {
         const wrapper = mount(BFormInput, {
-          props: {modelValue: '', modelModifiers: {lazy: true}},
+          props: { modelValue: '', modelModifiers: { lazy: true } },
         })
         wrapper.element.value = 'hello'
         await wrapper.trigger('change')
@@ -616,7 +620,7 @@ describe('form-input', () => {
 
       it('emits update:modelValue on blur event', async () => {
         const wrapper = mount(BFormInput, {
-          props: {modelValue: '', modelModifiers: {lazy: true}},
+          props: { modelValue: '', modelModifiers: { lazy: true } },
         })
         wrapper.element.value = 'hello'
         await wrapper.trigger('blur')
@@ -627,7 +631,7 @@ describe('form-input', () => {
     describe('.trim modifier', () => {
       it('trims whitespace from value on blur', async () => {
         const wrapper = mount(BFormInput, {
-          props: {modelValue: '', modelModifiers: {trim: true}},
+          props: { modelValue: '', modelModifiers: { trim: true } },
         })
         wrapper.element.value = '  hello  '
         await wrapper.trigger('blur')
@@ -636,7 +640,7 @@ describe('form-input', () => {
 
       it('trims whitespace from value on input', async () => {
         const wrapper = mount(BFormInput, {
-          props: {modelValue: '', modelModifiers: {trim: true}},
+          props: { modelValue: '', modelModifiers: { trim: true } },
         })
         wrapper.element.value = '  hello  '
         await wrapper.trigger('input')
@@ -645,7 +649,7 @@ describe('form-input', () => {
 
       it('updates input element value to trimmed string on blur', async () => {
         const wrapper = mount(BFormInput, {
-          props: {modelValue: '', modelModifiers: {trim: true}},
+          props: { modelValue: '', modelModifiers: { trim: true } },
         })
         wrapper.element.value = '  hello  '
         await wrapper.trigger('blur')
@@ -658,7 +662,7 @@ describe('form-input', () => {
     it('fires update before debounce timeout expires when maxWait is reached', async () => {
       vi.useFakeTimers()
       const wrapper = mount(BFormInput, {
-        props: {modelValue: '', debounce: 500, debounceMaxWait: 200},
+        props: { modelValue: '', debounce: 500, debounceMaxWait: 200 },
       })
       wrapper.element.value = 'test'
       await wrapper.trigger('input')
@@ -673,7 +677,7 @@ describe('form-input', () => {
   describe('autofocus', () => {
     it('focuses the input element on mount when autofocus is true', async () => {
       const wrapper = mount(BFormInput, {
-        props: {autofocus: true},
+        props: { autofocus: true },
         attachTo: document.body,
       })
       await nextTick()
@@ -683,7 +687,7 @@ describe('form-input', () => {
 
     it('does not focus input on mount when autofocus is false', async () => {
       const wrapper = mount(BFormInput, {
-        props: {autofocus: false},
+        props: { autofocus: false },
         attachTo: document.body,
       })
       await nextTick()
@@ -694,7 +698,7 @@ describe('form-input', () => {
 
   describe('null modelValue', () => {
     it('renders empty value when modelValue is null', () => {
-      const wrapper = mount(BFormInput, {props: {modelValue: null}})
+      const wrapper = mount(BFormInput, { props: { modelValue: null } })
       expect(wrapper.element.value).toBe('')
     })
   })

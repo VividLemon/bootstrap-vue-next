@@ -1,5 +1,5 @@
-import {afterEach, describe, expect, it} from 'vitest'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BFormRadioGroupBase from './BFormRadioGroupBase.vue'
 import BFormRadio from './BFormRadio.vue'
 
@@ -34,7 +34,7 @@ describe('form-radio-group-base', () => {
 
     it('has attr id contains content from prop id', () => {
       const wrapper = mount(BFormRadioGroupBase, {
-        props: {id: 'foobar'},
+        props: { id: 'foobar' },
       })
       expect(wrapper.attributes('id')).toBe('foobar')
     })
@@ -50,44 +50,44 @@ describe('form-radio-group-base', () => {
   describe('button group classes', () => {
     it('has class btn-group when prop buttons', async () => {
       const wrapper = mount(BFormRadioGroupBase, {
-        props: {buttons: true},
+        props: { buttons: true },
       })
       expect(wrapper.classes()).toContain('btn-group')
-      await wrapper.setProps({buttons: false})
+      await wrapper.setProps({ buttons: false })
       expect(wrapper.classes()).not.toContain('btn-group')
-      await wrapper.setProps({buttons: undefined})
+      await wrapper.setProps({ buttons: undefined })
       expect(wrapper.classes()).not.toContain('btn-group')
     })
 
     it('does not have class btn-group when prop buttons but also prop stacked is true', async () => {
       const wrapper = mount(BFormRadioGroupBase, {
-        props: {buttons: true, stacked: true},
+        props: { buttons: true, stacked: true },
       })
       expect(wrapper.classes()).not.toContain('btn-group')
-      await wrapper.setProps({stacked: false})
+      await wrapper.setProps({ stacked: false })
       expect(wrapper.classes()).toContain('btn-group')
     })
 
     it('has class btn-group-vertical when prop buttons and prop stacked', () => {
       const wrapper = mount(BFormRadioGroupBase, {
-        props: {buttons: true, stacked: true},
+        props: { buttons: true, stacked: true },
       })
       expect(wrapper.classes()).toContain('btn-group-vertical')
     })
 
     it('does not have class btn-group-vertical when prop buttons and prop stacked is false', () => {
       const wrapper = mount(BFormRadioGroupBase, {
-        props: {buttons: true, stacked: false},
+        props: { buttons: true, stacked: false },
       })
       expect(wrapper.classes()).not.toContain('btn-group-vertical')
     })
 
     it('has class btn-group-{type} when prop size', async () => {
       const wrapper = mount(BFormRadioGroupBase, {
-        props: {size: 'lg'},
+        props: { size: 'lg' },
       })
       expect(wrapper.classes()).toContain('btn-group-lg')
-      await wrapper.setProps({size: undefined})
+      await wrapper.setProps({ size: undefined })
       expect(wrapper.classes()).not.toContain('btn-group-lg')
     })
   })
@@ -95,45 +95,45 @@ describe('form-radio-group-base', () => {
   describe('aria attributes', () => {
     it('has attr aria-required when prop required', async () => {
       const wrapper = mount(BFormRadioGroupBase, {
-        props: {required: true},
+        props: { required: true },
       })
       expect(wrapper.attributes('aria-required')).toBe('true')
-      await wrapper.setProps({required: false})
+      await wrapper.setProps({ required: false })
       expect(wrapper.attributes('aria-required')).toBeUndefined()
-      await wrapper.setProps({required: undefined})
+      await wrapper.setProps({ required: undefined })
       expect(wrapper.attributes('aria-required')).toBeUndefined()
     })
 
     it('has attr aria-invalid when prop ariaInvalid', async () => {
       const wrapper = mount(BFormRadioGroupBase, {
-        props: {ariaInvalid: true},
+        props: { ariaInvalid: true },
       })
       expect(wrapper.attributes('aria-invalid')).toBe('true')
-      await wrapper.setProps({ariaInvalid: 'grammar'})
+      await wrapper.setProps({ ariaInvalid: 'grammar' })
       expect(wrapper.attributes('aria-invalid')).toBe('grammar')
-      await wrapper.setProps({ariaInvalid: 'spelling'})
+      await wrapper.setProps({ ariaInvalid: 'spelling' })
       expect(wrapper.attributes('aria-invalid')).toBe('spelling')
-      await wrapper.setProps({ariaInvalid: false})
+      await wrapper.setProps({ ariaInvalid: false })
       expect(wrapper.attributes('aria-invalid')).toBe('false')
     })
 
     it('has attr aria-invalid to be true when state is false and ariaInvalid is false', () => {
       const wrapper = mount(BFormRadioGroupBase, {
-        props: {ariaInvalid: false, state: false},
+        props: { ariaInvalid: false, state: false },
       })
       expect(wrapper.attributes('aria-invalid')).toBe('true')
     })
 
     it('has attr aria-invalid to be true when state is false and ariaInvalid is undefined', () => {
       const wrapper = mount(BFormRadioGroupBase, {
-        props: {ariaInvalid: undefined, state: false},
+        props: { ariaInvalid: undefined, state: false },
       })
       expect(wrapper.attributes('aria-invalid')).toBe('true')
     })
 
     it('has attr aria-invalid to be undefined when state is undefined and ariaInvalid is undefined', () => {
       const wrapper = mount(BFormRadioGroupBase, {
-        props: {ariaInvalid: undefined, state: undefined},
+        props: { ariaInvalid: undefined, state: undefined },
       })
       expect(wrapper.attributes('aria-invalid')).toBeUndefined()
     })
@@ -152,9 +152,9 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           options: [
-            {text: 'Option A', value: 'a', disabled: false},
-            {text: 'Option B', value: 'b', disabled: false},
-            {text: 'Option C', value: 'c', disabled: false},
+            { text: 'Option A', value: 'a', disabled: false },
+            { text: 'Option B', value: 'b', disabled: false },
+            { text: 'Option C', value: 'c', disabled: false },
           ],
         },
       })
@@ -169,8 +169,8 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           options: [
-            {text: 'A', value: 'val-a', disabled: false},
-            {text: 'B', value: 'val-b', disabled: false},
+            { text: 'A', value: 'val-a', disabled: false },
+            { text: 'B', value: 'val-b', disabled: false },
           ],
         },
       })
@@ -183,8 +183,8 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: true},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: true },
           ],
         },
       })
@@ -198,7 +198,7 @@ describe('form-radio-group-base', () => {
     it('renders first slot before options', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
         slots: {
           first: '<span class="first-slot">First!</span>',
@@ -212,7 +212,7 @@ describe('form-radio-group-base', () => {
     it('renders default slot after options', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
         slots: {
           default: '<span class="default-slot">Default!</span>',
@@ -227,8 +227,8 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
         slots: {
@@ -247,8 +247,8 @@ describe('form-radio-group-base', () => {
         props: {
           modelValue: null,
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
         attachTo: document.body,
@@ -262,14 +262,14 @@ describe('form-radio-group-base', () => {
     it('supports selecting a different value', async () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
-          'modelValue': 'a',
-          'options': [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
-            {text: 'C', value: 'c', disabled: false},
+          modelValue: 'a',
+          options: [
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
+            { text: 'C', value: 'c', disabled: false },
           ],
           'onUpdate:modelValue': (e: unknown) => {
-            wrapper.setProps({modelValue: e as string})
+            wrapper.setProps({ modelValue: e as string })
           },
         },
         attachTo: document.body,
@@ -284,9 +284,9 @@ describe('form-radio-group-base', () => {
         props: {
           modelValue: 'b',
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
-            {text: 'C', value: 'c', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
+            { text: 'C', value: 'c', disabled: false },
           ],
         },
       })
@@ -299,13 +299,13 @@ describe('form-radio-group-base', () => {
     it('changing selection updates the checked radio', async () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
-          'modelValue': 'a',
-          'options': [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+          modelValue: 'a',
+          options: [
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
           'onUpdate:modelValue': (e: unknown) => {
-            wrapper.setProps({modelValue: e as string})
+            wrapper.setProps({ modelValue: e as string })
           },
         },
         attachTo: document.body,
@@ -325,8 +325,8 @@ describe('form-radio-group-base', () => {
         props: {
           disabled: true,
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
       })
@@ -340,8 +340,8 @@ describe('form-radio-group-base', () => {
         props: {
           disabled: false,
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
       })
@@ -356,11 +356,11 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           stacked: false,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       expect(wrapper.classes()).toEqual(
-        expect.arrayContaining(['d-flex', 'flex-wrap', 'column-gap-5'])
+        expect.arrayContaining(['d-flex', 'flex-wrap', 'column-gap-5']),
       )
       const radio = wrapper.findComponent(BFormRadio)
       expect(radio.classes()).toContain('form-field')
@@ -371,7 +371,7 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           stacked: true,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       expect(wrapper.classes()).not.toContain('d-flex')
@@ -381,7 +381,7 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           buttons: true,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       expect(wrapper.classes()).not.toContain('d-flex')
@@ -394,7 +394,7 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           buttons: true,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const radio = wrapper.findComponent(BFormRadio)
@@ -408,7 +408,7 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           buttons: false,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const radio = wrapper.findComponent(BFormRadio)
@@ -421,7 +421,7 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           plain: true,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const radio = wrapper.findComponent(BFormRadio)
@@ -434,7 +434,7 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           size: 'lg',
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const radio = wrapper.findComponent(BFormRadio)
@@ -445,7 +445,7 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           size: 'sm',
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const radio = wrapper.findComponent(BFormRadio)
@@ -458,7 +458,7 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           state: false,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const radio = wrapper.findComponent(BFormRadio)
@@ -470,7 +470,7 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           state: true,
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const radio = wrapper.findComponent(BFormRadio)
@@ -484,8 +484,8 @@ describe('form-radio-group-base', () => {
       const wrapper = mount(BFormRadioGroupBase, {
         props: {
           buttons: true,
-          buttonColor: {theme: 'primary'},
-          options: [{text: 'A', value: 'a', disabled: false}],
+          buttonColor: { theme: 'primary' },
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const radio = wrapper.findComponent(BFormRadio)
@@ -500,8 +500,8 @@ describe('form-radio-group-base', () => {
         props: {
           name: 'my-group',
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
       })
@@ -517,8 +517,8 @@ describe('form-radio-group-base', () => {
         props: {
           form: 'my-form',
           options: [
-            {text: 'A', value: 'a', disabled: false},
-            {text: 'B', value: 'b', disabled: false},
+            { text: 'A', value: 'a', disabled: false },
+            { text: 'B', value: 'b', disabled: false },
           ],
         },
       })
@@ -534,7 +534,7 @@ describe('form-radio-group-base', () => {
         props: {
           required: true,
           name: 'my-group',
-          options: [{text: 'A', value: 'a', disabled: false}],
+          options: [{ text: 'A', value: 'a', disabled: false }],
         },
       })
       const input = wrapper.get('input[type="radio"]')

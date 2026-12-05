@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BNavbarBrand from './BNavbarBrand.vue'
 import BLink from '../BLink/BLink.vue'
 
@@ -66,7 +66,7 @@ describe('navbar-brand', () => {
 
   it('renders html default slot content', () => {
     const wrapper = mount(BNavbarBrand, {
-      slots: {default: '<span>hello</span>'},
+      slots: { default: '<span>hello</span>' },
     })
     expect(wrapper.find('span').exists()).toBe(true)
     expect(wrapper.find('span').text()).toBe('hello')
@@ -74,33 +74,33 @@ describe('navbar-brand', () => {
 
   it('tag reactivity changes from div to span', async () => {
     const wrapper = mount(BNavbarBrand, {
-      props: {tag: 'div'},
+      props: { tag: 'div' },
     })
     expect(wrapper.element.tagName).toBe('DIV')
-    await wrapper.setProps({tag: 'span'})
+    await wrapper.setProps({ tag: 'span' })
     expect(wrapper.element.tagName).toBe('SPAN')
   })
 
   it('switches to BLink when href is added reactively', async () => {
     const wrapper = mount(BNavbarBrand)
     expect(wrapper.findComponent(BLink).exists()).toBe(false)
-    await wrapper.setProps({href: '/foo'})
+    await wrapper.setProps({ href: '/foo' })
     expect(wrapper.findComponent(BLink).exists()).toBe(true)
   })
 
   it('switches from BLink back to tag when href is removed', async () => {
     const wrapper = mount(BNavbarBrand, {
-      props: {href: '/foo', tag: 'span'},
+      props: { href: '/foo', tag: 'span' },
     })
     expect(wrapper.findComponent(BLink).exists()).toBe(true)
-    await wrapper.setProps({href: undefined})
+    await wrapper.setProps({ href: undefined })
     expect(wrapper.findComponent(BLink).exists()).toBe(false)
     expect(wrapper.element.tagName).toBe('SPAN')
   })
 
   it('href is set as attribute on BLink', () => {
     const wrapper = mount(BNavbarBrand, {
-      props: {href: '/foo'},
+      props: { href: '/foo' },
     })
     expect(wrapper.attributes('href')).toBe('/foo')
   })

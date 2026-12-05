@@ -7,11 +7,11 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
-import {StyleKind, type StyleSpec} from '../types'
-import {kebabCase} from '../utils/objectUtils'
+import { computed } from 'vue'
+import { StyleKind, type StyleSpec } from '../types'
+import { kebabCase } from '../utils/objectUtils'
 
-const props = defineProps<{name: string; styleSpec: StyleSpec | undefined}>()
+const props = defineProps<{ name: string; styleSpec: StyleSpec | undefined }>()
 
 const computedKind = computed(() => props.styleSpec?.kind ?? StyleKind.BootstrapClass)
 

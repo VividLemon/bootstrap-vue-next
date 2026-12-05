@@ -1,5 +1,5 @@
-import {computed, inject, type MaybeRef, onScopeDispose, ref, type Ref} from 'vue'
-import {orchestratorRegistryKey, type OrchestratorStoreObject} from '../../utils/keys'
+import { computed, inject, type MaybeRef, onScopeDispose, ref, type Ref } from 'vue'
+import { orchestratorRegistryKey, type OrchestratorStoreObject } from '../../utils/keys'
 import type {
   ComponentController,
   PopoverOrchestratorArrayValue,
@@ -9,16 +9,16 @@ import type {
   TooltipOrchestratorCreateOptions,
   TooltipOrchestratorCreateParamBase,
 } from '../../types'
-import {BPopover, BTooltip} from '../../components'
-import {buildController, getOrchestratorControllerId} from '../orchestratorShared'
+import { BPopover, BTooltip } from '../../components'
+import { buildController, getOrchestratorControllerId } from '../orchestratorShared'
 
 export const usePopover = () => {
   const orchestratorRegistry = inject(orchestratorRegistryKey, null)
   if (!orchestratorRegistry)
     throw new Error(
-      'usePopover() must be called within setup(), and BApp, useRegistry or plugin must be installed/provided.'
+      'usePopover() must be called within setup(), and BApp, useRegistry or plugin must be installed/provided.',
     )
-  const {store, _isOrchestratorInstalled} = orchestratorRegistry
+  const { store, _isOrchestratorInstalled } = orchestratorRegistry
 
   /**
    * Create a popover or tooltip
@@ -36,33 +36,33 @@ export const usePopover = () => {
   >(
     obj: MaybeRef<T>,
     tooltip?: false,
-    options?: Readonly<PopoverOrchestratorCreateOptions>
+    options?: Readonly<PopoverOrchestratorCreateOptions>,
   ): ComponentController<typeof BPopover, Ref<PopoverOrchestratorArrayValue>>
   function create<
     T extends TooltipOrchestratorCreateParamBase = TooltipOrchestratorCreateParamBase,
   >(
     obj: MaybeRef<T>,
     tooltip: true,
-    options?: Readonly<TooltipOrchestratorCreateOptions>
+    options?: Readonly<TooltipOrchestratorCreateOptions>,
   ): ComponentController<typeof BTooltip, Ref<TooltipOrchestratorArrayValue>>
   function create(
     obj: MaybeRef<PopoverOrchestratorCreateParamBase | TooltipOrchestratorCreateParamBase>,
     tooltip = false,
-    options: Readonly<PopoverOrchestratorCreateOptions | TooltipOrchestratorCreateOptions> = {}
+    options: Readonly<PopoverOrchestratorCreateOptions | TooltipOrchestratorCreateOptions> = {},
   ) {
     if (!_isOrchestratorInstalled.value)
       throw new Error('The BApp component must be mounted to use the popover controller')
 
-    const {component = tooltip ? BTooltip : BPopover, slots, ...createOptions} = options
+    const { component = tooltip ? BTooltip : BPopover, slots, ...createOptions } = options
     const resolvedProps = ref(obj)
     const type = tooltip ? 'tooltip' : 'popover'
     const pickedItems = store.value[type]
-    const {htmlAttributeId, storeId} = getOrchestratorControllerId(resolvedProps.value.id)
+    const { htmlAttributeId, storeId } = getOrchestratorControllerId(resolvedProps.value.id)
 
-    const {controller, fns} = buildController<
+    const { controller, fns } = buildController<
       typeof BPopover | typeof BTooltip,
       OrchestratorStoreObject['popover'] | OrchestratorStoreObject['tooltip']
-    >(storeId, pickedItems, {createOptions})
+    >(storeId, pickedItems, { createOptions })
 
     const value = computed<PopoverOrchestratorArrayValue>({
       get: () => {

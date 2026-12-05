@@ -172,13 +172,14 @@ interface BMenuProps extends ShowHideProps {
   responsivePlacement?: Responsive<MenuPlacement> // per-breakpoint override (Q2 = B)
   offset?:
     | readonly [number, number]
-    | ((s: {placement: Placement; reference: Rect; floating: Rect}) => [number, number])
+    | ((s: { placement: Placement; reference: Rect; floating: Rect }) => [number, number])
   boundary?: 'clippingParents' | HTMLElement
   strategy?: 'absolute' | 'fixed'
   reference?: 'toggle' | 'parent' | HTMLElement | VirtualElement
   display?: 'dynamic' | 'static'
   floatingConfig?:
-    Partial<ComputePositionConfig> | ((d: ComputePositionConfig) => ComputePositionConfig)
+    | Partial<ComputePositionConfig>
+    | ((d: ComputePositionConfig) => ComputePositionConfig)
   autoClose?: boolean | 'inside' | 'outside'
   teleportTo?: string | HTMLElement
   submenuTriggers?: Triggers<'click' | 'hover'>

@@ -77,7 +77,7 @@ All three wrapper components use `defineModel` typed with `OptionsValues<Options
 // Extract value from a single option item
 type ExtractItemValue<T> = T extends string | number | boolean
   ? T
-  : T extends {value: infer V}
+  : T extends { value: infer V }
     ? V
     : unknown
 
@@ -282,7 +282,7 @@ const options: {value: string; text: string}[] = [
 Mixing objects and primitives in the same `options` array is uncommon:
 
 ```typescript
-const options = ['string', {value: 1, text: 'Number'}] as const
+const options = ['string', { value: 1, text: 'Number' }] as const
 // modelValue will be: string | number | (string | number)[] | null
 ```
 
@@ -353,7 +353,7 @@ The runtime code uses `typeof` guards before accessing object properties, then c
 
 ```typescript
 if (typeof el === 'string' || typeof el === 'number' || typeof el === 'boolean') {
-  return {value: el, text: String(el)}
+  return { value: el, text: String(el) }
 }
 // Safe to index — runtime guard ensures el is an object
 const value = (el as Record<string, unknown>)[props.valueField as string]
@@ -370,10 +370,10 @@ const modelValue = defineModel<OptionsValues<Options> | OptionsValues<Options>[]
 })
 
 // BFormRadioGroup
-const modelValue = defineModel<OptionsValues<Options> | undefined>({default: undefined as any})
+const modelValue = defineModel<OptionsValues<Options> | undefined>({ default: undefined as any })
 
 // BFormCheckboxGroup
-const modelValue = defineModel<OptionsValues<Options>[] | undefined>({default: () => []})
+const modelValue = defineModel<OptionsValues<Options>[] | undefined>({ default: () => [] })
 ```
 
 When `Options` uses its default constraint, `OptionsValues` resolves to `unknown`, so the effective type for unparameterized usage is still broad (e.g., `unknown | unknown[] | null`).

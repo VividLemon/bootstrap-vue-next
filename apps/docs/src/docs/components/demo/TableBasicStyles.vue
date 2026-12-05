@@ -16,48 +16,24 @@
       </div>
     </BFormGroup>
 
-    <BFormField
-      label="Theme"
-      label-for="table-style-theme"
-      class="my-2"
-    >
-      <BFormSelect
-        id="table-style-theme"
-        v-model="theme"
-        :options="themes"
-      >
+    <BFormField label="Theme" label-for="table-style-theme" class="my-2">
+      <BFormSelect id="table-style-theme" v-model="theme" :options="themes">
         <template #first>
           <option :value="null">-- None --</option>
         </template>
       </BFormSelect>
     </BFormField>
 
-    <BFormField
-      label="Head Theme"
-      label-for="head-style-theme"
-      class="my-2"
-    >
-      <BFormSelect
-        id="head-style-theme"
-        v-model="headTheme"
-        :options="themes"
-      >
+    <BFormField label="Head Theme" label-for="head-style-theme" class="my-2">
+      <BFormSelect id="head-style-theme" v-model="headTheme" :options="themes">
         <template #first>
           <option :value="null">-- None --</option>
         </template>
       </BFormSelect>
     </BFormField>
 
-    <BFormField
-      label="Foot Theme"
-      label-for="foot-style-theme"
-      class="my-2"
-    >
-      <BFormSelect
-        id="foot-style-theme"
-        v-model="footTheme"
-        :options="themes"
-      >
+    <BFormField label="Foot Theme" label-for="foot-style-theme" class="my-2">
+      <BFormSelect id="foot-style-theme" v-model="footTheme" :options="themes">
         <template #first>
           <option :value="null">-- None --</option>
         </template>
@@ -78,22 +54,22 @@
       :no-border-collapse="noCollapse"
       :items="items"
       :fields="fields"
-      :color="{theme: theme}"
-      :thead="{color: {theme: headTheme}}"
-      :tfoot="{color: {theme: footTheme}}"
+      :color="{ theme: theme }"
+      :thead="{ color: { theme: headTheme } }"
+      :tfoot="{ color: { theme: footTheme } }"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import type {ThemeColor} from 'bootstrap-vue-next'
-import {ref} from 'vue'
+import type { ThemeColor } from 'bootstrap-vue-next'
+import { ref } from 'vue'
 
 const fields = ['first_name', 'last_name', 'age']
 const items = [
-  {age: 40, first_name: 'Dickerson', last_name: 'Macdonald'},
-  {age: 21, first_name: 'Larsen', last_name: 'Shaw'},
-  {age: 89, first_name: 'Geneva', last_name: 'Wilson'},
+  { age: 40, first_name: 'Dickerson', last_name: 'Macdonald' },
+  { age: 21, first_name: 'Larsen', last_name: 'Shaw' },
+  { age: 89, first_name: 'Geneva', last_name: 'Wilson' },
 ]
 
 const striped = ref(false)

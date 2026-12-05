@@ -1,6 +1,6 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {nextTick} from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { nextTick } from 'vue'
 import BToast from './BToast.vue'
 import BCloseButton from '../BButton/BCloseButton.vue'
 import BButton from '../BButton/BButton.vue'
@@ -62,8 +62,8 @@ describe('toast', () => {
   // Static class and element
   it('nested div has static class toast', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('toast')
@@ -76,8 +76,8 @@ describe('toast', () => {
 
   it('there is a div when modelValue true', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     await nextTick()
     const $div = wrapper.find('div')
@@ -88,8 +88,8 @@ describe('toast', () => {
 
   it('there is a div when modelValue is number > 0', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: 5000},
-      slots: {default: 'content'},
+      props: { modelValue: 5000 },
+      slots: { default: 'content' },
     })
     const $div = wrapper.find('div')
     expect($div.exists()).toBe(true)
@@ -98,8 +98,8 @@ describe('toast', () => {
   // tabindex
   it('nested div has tabindex 0', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $div = wrapper.get('div')
     expect($div.attributes('tabindex')).toBe('0')
@@ -108,8 +108,8 @@ describe('toast', () => {
   // ARIA attributes
   it('nested div has attr role alert', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     await nextTick()
     const $div = wrapper.get('div')
@@ -118,8 +118,8 @@ describe('toast', () => {
 
   it('nested div has attr aria-live assertive', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     await nextTick()
     const $div = wrapper.get('div')
@@ -128,8 +128,8 @@ describe('toast', () => {
 
   it('nested div has attr role status when isStatus is true', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, isStatus: true},
-      slots: {default: 'content'},
+      props: { modelValue: true, isStatus: true },
+      slots: { default: 'content' },
     })
     await nextTick()
     const $div = wrapper.get('div')
@@ -138,8 +138,8 @@ describe('toast', () => {
 
   it('nested div has attr aria-live polite when isStatus is true', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, isStatus: true},
-      slots: {default: 'content'},
+      props: { modelValue: true, isStatus: true },
+      slots: { default: 'content' },
     })
     await nextTick()
     const $div = wrapper.get('div')
@@ -148,8 +148,8 @@ describe('toast', () => {
 
   it('nested div has static attr aria-atomic true', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     await nextTick()
     const $div = wrapper.get('div')
@@ -161,9 +161,9 @@ describe('toast', () => {
     const wrapper = mount(BToast, {
       props: {
         modelValue: true,
-        toastAttrs: {'class': 'custom-toast-class', 'style': 'color: red;', 'data-foo': 'bar'},
+        toastAttrs: { class: 'custom-toast-class', style: 'color: red;', 'data-foo': 'bar' },
       },
-      slots: {default: 'content'},
+      slots: { default: 'content' },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('custom-toast-class')
@@ -175,8 +175,8 @@ describe('toast', () => {
 
   it('nested div does not have extra class when toastAttrs not set', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('toast')
@@ -185,8 +185,8 @@ describe('toast', () => {
   // ID prop
   it('nested div has id when prop id is set', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, id: 'my-toast'},
-      slots: {default: 'content'},
+      props: { modelValue: true, id: 'my-toast' },
+      slots: { default: 'content' },
     })
     const $div = wrapper.get('div')
     expect($div.attributes('id')).toBe('my-toast')
@@ -194,8 +194,8 @@ describe('toast', () => {
 
   it('nested div does not have explicit id when prop id is not set', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $div = wrapper.get('div')
     expect($div.attributes('id')).toBeUndefined()
@@ -204,10 +204,10 @@ describe('toast', () => {
   // noTransition prop
   it('nested div has class toast-instant when prop noTransition is true', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: false, noTransition: true},
-      slots: {default: 'content'},
+      props: { modelValue: false, noTransition: true },
+      slots: { default: 'content' },
     })
-    await wrapper.setProps({modelValue: true})
+    await wrapper.setProps({ modelValue: true })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('toast-instant')
     expect($div.classes()).not.toContain('fade')
@@ -215,10 +215,10 @@ describe('toast', () => {
 
   it('nested div does not have class toast-instant after a show when noTransition is false', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: false},
-      slots: {default: 'content'},
+      props: { modelValue: false },
+      slots: { default: 'content' },
     })
-    await wrapper.setProps({modelValue: true})
+    await wrapper.setProps({ modelValue: true })
     const $div = wrapper.get('div')
     expect($div.classes()).not.toContain('toast-instant')
     expect($div.classes()).toContain('show')
@@ -226,8 +226,8 @@ describe('toast', () => {
 
   it('removes class show on hide, then unmounts after hidden', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     await vi.waitFor(() => expect(wrapper.emitted('shown')).toBeDefined())
     await wrapper.getComponent(BCloseButton).trigger('click')
@@ -239,27 +239,27 @@ describe('toast', () => {
 
   it('hides itself when a numeric modelValue counts down', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: 50, interval: 10},
-      slots: {default: 'content'},
+      props: { modelValue: 50, interval: 10 },
+      slots: { default: 'content' },
     })
     expect(wrapper.get('div').classes()).toContain('show')
-    await vi.waitFor(() => expect(wrapper.emitted('hidden')).toBeDefined(), {timeout: 1000})
+    await vi.waitFor(() => expect(wrapper.emitted('hidden')).toBeDefined(), { timeout: 1000 })
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([0])
   })
 
   // translucent prop
   it('nested div has class toast-translucent when prop translucent', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, translucent: true},
-      slots: {default: 'content'},
+      props: { modelValue: true, translucent: true },
+      slots: { default: 'content' },
     })
     expect(wrapper.get('div').classes()).toContain('toast-translucent')
   })
 
   it('nested div does not have class toast-translucent by default', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     expect(wrapper.get('div').classes()).not.toContain('toast-translucent')
   })
@@ -267,15 +267,15 @@ describe('toast', () => {
   // body prop
   it('renders body prop text when no default slot', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, body: 'Toast body text'},
+      props: { modelValue: true, body: 'Toast body text' },
     })
     expect(wrapper.text()).toContain('Toast body text')
   })
 
   it('default slot overrides body prop', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, body: 'body prop'},
-      slots: {default: 'slot content'},
+      props: { modelValue: true, body: 'body prop' },
+      slots: { default: 'slot content' },
     })
     expect(wrapper.text()).toContain('slot content')
     expect(wrapper.text()).not.toContain('body prop')
@@ -284,8 +284,8 @@ describe('toast', () => {
   // bodyClass prop
   it('body element merges bodyAttrs', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, bodyAttrs: {'class': 'custom-body', 'data-foo': 'bar'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, bodyAttrs: { class: 'custom-body', 'data-foo': 'bar' } },
+      slots: { default: 'content' },
     })
     const $body = wrapper.find('.toast-body')
     expect($body.exists()).toBe(true)
@@ -297,8 +297,8 @@ describe('toast', () => {
   // toast-body class
   it('body element has static class toast-body', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $body = wrapper.find('.toast-body')
     expect($body.exists()).toBe(true)
@@ -307,16 +307,16 @@ describe('toast', () => {
   // title prop
   it('renders title when prop title is set', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Toast Title'},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Toast Title' },
+      slots: { default: 'content' },
     })
     expect(wrapper.text()).toContain('Toast Title')
   })
 
   it('title header has class toast-header', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Toast Title'},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Toast Title' },
+      slots: { default: 'content' },
     })
     const $header = wrapper.find('.toast-header')
     expect($header.exists()).toBe(true)
@@ -324,8 +324,8 @@ describe('toast', () => {
 
   it('title text is wrapped in strong tag', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Toast Title'},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Toast Title' },
+      slots: { default: 'content' },
     })
     const $header = wrapper.find('.toast-header')
     const $strong = $header.find('strong')
@@ -336,16 +336,16 @@ describe('toast', () => {
   // title slot
   it('renders title slot content', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {title: 'Custom Title', default: 'content'},
+      props: { modelValue: true },
+      slots: { title: 'Custom Title', default: 'content' },
     })
     expect(wrapper.text()).toContain('Custom Title')
   })
 
   it('title slot overrides title prop', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Prop Title'},
-      slots: {title: 'Slot Title', default: 'content'},
+      props: { modelValue: true, title: 'Prop Title' },
+      slots: { title: 'Slot Title', default: 'content' },
     })
     expect(wrapper.text()).toContain('Slot Title')
     expect(wrapper.text()).not.toContain('Prop Title')
@@ -353,8 +353,8 @@ describe('toast', () => {
 
   it('no header rendered when no title prop or title slot', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $header = wrapper.find('.toast-header')
     expect($header.exists()).toBe(false)
@@ -363,8 +363,8 @@ describe('toast', () => {
   // headerTag prop
   it('has correct header tag when headerTag prop is set', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Title', headerTag: 'h4'},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title', headerTag: 'h4' },
+      slots: { default: 'content' },
     })
     const $heading = wrapper.find('h4.toast-header')
     expect($heading.exists()).toBe(true)
@@ -372,8 +372,8 @@ describe('toast', () => {
 
   it('title header defaults to div tag', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Title'},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title' },
+      slots: { default: 'content' },
     })
     const $heading = wrapper.find('div.toast-header')
     expect($heading.exists()).toBe(true)
@@ -382,8 +382,8 @@ describe('toast', () => {
   // headerClass prop
   it('title header merges headerAttrs', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Title', headerAttrs: {class: 'custom-header'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title', headerAttrs: { class: 'custom-header' } },
+      slots: { default: 'content' },
     })
     const $header = wrapper.find('.toast-header')
     expect($header.classes()).toContain('custom-header')
@@ -393,8 +393,8 @@ describe('toast', () => {
   // Close button (BCloseButton variant - default behavior)
   it('has BCloseButton by default when content is shown', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.findComponent(BCloseButton)
     expect($bclosebutton.exists()).toBe(true)
@@ -402,8 +402,8 @@ describe('toast', () => {
 
   it('has BCloseButton in header when title is shown', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Title'},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title' },
+      slots: { default: 'content' },
     })
     const $header = wrapper.find('.toast-header')
     const $closeBtn = $header.findComponent(BCloseButton)
@@ -412,8 +412,8 @@ describe('toast', () => {
 
   it('does not have BCloseButton when noCloseButton is true', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, noCloseButton: true},
-      slots: {default: 'content'},
+      props: { modelValue: true, noCloseButton: true },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.findComponent(BCloseButton)
     expect($bclosebutton.exists()).toBe(false)
@@ -421,8 +421,8 @@ describe('toast', () => {
 
   it('does not have BCloseButton when close slot is provided', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {close: 'close text', default: 'content'},
+      props: { modelValue: true },
+      slots: { close: 'close text', default: 'content' },
     })
     const $bclosebutton = wrapper.findComponent(BCloseButton)
     expect($bclosebutton.exists()).toBe(false)
@@ -430,8 +430,8 @@ describe('toast', () => {
 
   it('does not have BCloseButton when closeContent prop is provided', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, close: {content: 'X'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, close: { content: 'X' } },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.findComponent(BCloseButton)
     expect($bclosebutton.exists()).toBe(false)
@@ -440,8 +440,8 @@ describe('toast', () => {
   // Close button (BButton variant - when closeContent or close slot)
   it('has BButton when closeContent prop is provided', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, close: {content: 'X'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, close: { content: 'X' } },
+      slots: { default: 'content' },
     })
     const $bbutton = wrapper.findComponent(BButton)
     expect($bbutton.exists()).toBe(true)
@@ -449,8 +449,8 @@ describe('toast', () => {
 
   it('has BButton when close slot is provided', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {close: 'close text', default: 'content'},
+      props: { modelValue: true },
+      slots: { close: 'close text', default: 'content' },
     })
     const $bbutton = wrapper.findComponent(BButton)
     expect($bbutton.exists()).toBe(true)
@@ -458,8 +458,8 @@ describe('toast', () => {
 
   it('BButton renders closeContent text', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, close: {content: 'X'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, close: { content: 'X' } },
+      slots: { default: 'content' },
     })
     const $bbutton = wrapper.getComponent(BButton)
     expect($bbutton.text()).toBe('X')
@@ -467,8 +467,8 @@ describe('toast', () => {
 
   it('BButton renders close slot content', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {close: 'close text', default: 'content'},
+      props: { modelValue: true },
+      slots: { close: 'close text', default: 'content' },
     })
     const $bbutton = wrapper.getComponent(BButton)
     expect($bbutton.text()).toBe('close text')
@@ -477,8 +477,8 @@ describe('toast', () => {
   // closeLabel prop
   it('BCloseButton has aria-label Close by default', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.getComponent(BCloseButton)
     expect($bclosebutton.attributes('aria-label')).toBe('Close')
@@ -486,8 +486,8 @@ describe('toast', () => {
 
   it('BCloseButton has aria-label from closeLabel prop', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, close: {label: 'Dismiss'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, close: { label: 'Dismiss' } },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.getComponent(BCloseButton)
     expect($bclosebutton.attributes('aria-label')).toBe('Dismiss')
@@ -496,8 +496,8 @@ describe('toast', () => {
   // closeClass prop
   it('BCloseButton merges closeAttrs', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, close: {attrs: {'class': 'custom-close', 'data-foo': 'bar'}}},
-      slots: {default: 'content'},
+      props: { modelValue: true, close: { attrs: { class: 'custom-close', 'data-foo': 'bar' } } },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.getComponent(BCloseButton)
     expect($bclosebutton.classes()).toContain('custom-close')
@@ -508,8 +508,8 @@ describe('toast', () => {
 
   it('BButton merges closeAttrs', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, close: {attrs: {class: 'custom-close'}, content: 'X'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, close: { attrs: { class: 'custom-close' }, content: 'X' } },
+      slots: { default: 'content' },
     })
     const $bbutton = wrapper.getComponent(BButton)
     expect($bbutton.classes()).toContain('custom-close')
@@ -519,8 +519,8 @@ describe('toast', () => {
   // closeVariant prop
   it('BButton has theme class from closeColor.theme prop', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, close: {color: {theme: 'warning'}, content: 'X'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, close: { color: { theme: 'warning' }, content: 'X' } },
+      slots: { default: 'content' },
     })
     const $bbutton = wrapper.getComponent(BButton)
     expect($bbutton.classes()).toContain('theme-warning')
@@ -529,8 +529,8 @@ describe('toast', () => {
 
   it('BButton has variant class from closeVariant prop', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, close: {variant: 'outline', content: 'X'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, close: { variant: 'outline', content: 'X' } },
+      slots: { default: 'content' },
     })
     const $bbutton = wrapper.getComponent(BButton)
     expect($bbutton.classes()).toContain('btn-outline')
@@ -538,8 +538,8 @@ describe('toast', () => {
 
   it('BButton has no variant class when close.variant is null', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, close: {variant: null, content: 'X'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, close: { variant: null, content: 'X' } },
+      slots: { default: 'content' },
     })
     const $bbutton = wrapper.getComponent(BButton)
     expect($bbutton.classes()).not.toContain('btn-solid')
@@ -549,8 +549,8 @@ describe('toast', () => {
   // Close button click events
   it('BCloseButton emits update:modelValue when clicked', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, noTransition: true},
-      slots: {default: 'content'},
+      props: { modelValue: true, noTransition: true },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.getComponent(BCloseButton)
     await $bclosebutton.trigger('click')
@@ -560,8 +560,8 @@ describe('toast', () => {
 
   it('BCloseButton clicked emits arg false when modelValue boolean', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, noTransition: true},
-      slots: {default: 'content'},
+      props: { modelValue: true, noTransition: true },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.getComponent(BCloseButton)
     await $bclosebutton.trigger('click')
@@ -572,8 +572,8 @@ describe('toast', () => {
 
   it('BCloseButton emits update:modelValue when clicked with number modelValue', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: 5000},
-      slots: {default: 'content'},
+      props: { modelValue: 5000 },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.getComponent(BCloseButton)
     await $bclosebutton.trigger('click')
@@ -583,8 +583,8 @@ describe('toast', () => {
 
   it('BCloseButton clicked emits arg 0 when modelValue number', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: 5000},
-      slots: {default: 'content'},
+      props: { modelValue: 5000 },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.getComponent(BCloseButton)
     await $bclosebutton.trigger('click')
@@ -595,8 +595,8 @@ describe('toast', () => {
 
   it('BCloseButton clicked emits close event', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.getComponent(BCloseButton)
     await $bclosebutton.trigger('click')
@@ -605,8 +605,8 @@ describe('toast', () => {
 
   it('BButton emits update:modelValue when clicked', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, noTransition: true},
-      slots: {close: 'close text', default: 'content'},
+      props: { modelValue: true, noTransition: true },
+      slots: { close: 'close text', default: 'content' },
     })
     const $bbutton = wrapper.getComponent(BButton)
     await $bbutton.trigger('click')
@@ -616,8 +616,8 @@ describe('toast', () => {
 
   it('BButton clicked emits arg false when modelValue boolean', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, noTransition: true},
-      slots: {close: 'close text', default: 'content'},
+      props: { modelValue: true, noTransition: true },
+      slots: { close: 'close text', default: 'content' },
     })
     const $bbutton = wrapper.getComponent(BButton)
     await $bbutton.trigger('click')
@@ -628,8 +628,8 @@ describe('toast', () => {
 
   it('BButton clicked emits close event', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {close: 'close text', default: 'content'},
+      props: { modelValue: true },
+      slots: { close: 'close text', default: 'content' },
     })
     const $bbutton = wrapper.getComponent(BButton)
     await $bbutton.trigger('click')
@@ -639,8 +639,8 @@ describe('toast', () => {
   // Close button in header (with title)
   it('shows close button in header when title is set', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Title'},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title' },
+      slots: { default: 'content' },
     })
     const $header = wrapper.find('.toast-header')
     const $closeBtn = $header.findComponent(BCloseButton)
@@ -649,8 +649,8 @@ describe('toast', () => {
 
   it('shows BButton close in header when title and close slot', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Title'},
-      slots: {default: 'content', close: 'close text'},
+      props: { modelValue: true, title: 'Title' },
+      slots: { default: 'content', close: 'close text' },
     })
     const $header = wrapper.find('.toast-header')
     const $btn = $header.findComponent(BButton)
@@ -660,8 +660,8 @@ describe('toast', () => {
 
   it('close button in header emits update:modelValue when clicked', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Title', noTransition: true},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title', noTransition: true },
+      slots: { default: 'content' },
     })
     const $header = wrapper.find('.toast-header')
     const $closeBtn = $header.getComponent(BCloseButton)
@@ -674,8 +674,8 @@ describe('toast', () => {
   // should be in header only, not in body area
   it('close button is only in header when title is present', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Title'},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title' },
+      slots: { default: 'content' },
     })
     const allCloseButtons = wrapper.findAllComponents(BCloseButton)
     expect(allCloseButtons.length).toBe(1)
@@ -686,8 +686,8 @@ describe('toast', () => {
   // Close button is in body area when no title
   it('close button is in body area when no title', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.findComponent(BCloseButton)
     expect($bclosebutton.exists()).toBe(true)
@@ -698,8 +698,8 @@ describe('toast', () => {
   // BProgress rendering
   it('renders BProgress when modelValue is number and progress is true', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: 5000, progress: true},
-      slots: {default: 'content'},
+      props: { modelValue: 5000, progress: true },
+      slots: { default: 'content' },
     })
     const $progress = wrapper.findComponent(BProgress)
     expect($progress.exists()).toBe(true)
@@ -707,8 +707,8 @@ describe('toast', () => {
 
   it('does not render BProgress when modelValue is boolean', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, progress: true},
-      slots: {default: 'content'},
+      props: { modelValue: true, progress: true },
+      slots: { default: 'content' },
     })
     const $progress = wrapper.findComponent(BProgress)
     expect($progress.exists()).toBe(false)
@@ -716,8 +716,8 @@ describe('toast', () => {
 
   it('does not render BProgress when progress is not set', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: 5000},
-      slots: {default: 'content'},
+      props: { modelValue: 5000 },
+      slots: { default: 'content' },
     })
     const $progress = wrapper.findComponent(BProgress)
     expect($progress.exists()).toBe(false)
@@ -725,19 +725,19 @@ describe('toast', () => {
 
   it('passes progress options to BProgress', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: 5000, progress: {animated: true, color: {bg: 'danger'}}},
-      slots: {default: 'content'},
+      props: { modelValue: 5000, progress: { animated: true, color: { bg: 'danger' } } },
+      slots: { default: 'content' },
     })
     const $progress = wrapper.getComponent(BProgress)
     expect($progress.props('animated')).toBe(true)
-    expect($progress.props('color')).toEqual({bg: 'danger'})
+    expect($progress.props('color')).toEqual({ bg: 'danger' })
     expect($progress.props('max')).toBe(5000)
   })
 
   // close-countdown emit
   it('emits close-countdown', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: 5000},
+      props: { modelValue: 5000 },
     })
     await nextTick()
     expect(wrapper.emitted()).toHaveProperty('close-countdown')
@@ -746,7 +746,7 @@ describe('toast', () => {
   // show prop
   it('show prop triggers show event emission', async () => {
     const wrapper = mount(BToast, {
-      props: {show: true, noTransition: true},
+      props: { show: true, noTransition: true },
     })
     await nextTick()
     expect(wrapper.emitted()).toHaveProperty('show')
@@ -755,7 +755,7 @@ describe('toast', () => {
   // visible prop
   it('visible prop makes the component render', async () => {
     const wrapper = mount(BToast, {
-      props: {visible: true, noTransition: true},
+      props: { visible: true, noTransition: true },
     })
     await nextTick()
     const $div = wrapper.find('div')
@@ -765,8 +765,8 @@ describe('toast', () => {
   // show class behavior
   it('nested div has class show when visible', async () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     await nextTick()
     const $div = wrapper.get('div')
@@ -819,8 +819,8 @@ describe('toast', () => {
   // d-flex wrapper around body content
   it('body content is wrapped in d-flex div', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $flex = wrapper.find('.d-flex')
     expect($flex.exists()).toBe(true)
@@ -829,8 +829,8 @@ describe('toast', () => {
   // BLink rendering
   it('renders BLink when href prop is provided', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, href: 'https://example.com'},
-      slots: {default: 'link content'},
+      props: { modelValue: true, href: 'https://example.com' },
+      slots: { default: 'link content' },
     })
     const $link = wrapper.findComponent(BLink)
     expect($link.exists()).toBe(true)
@@ -838,8 +838,8 @@ describe('toast', () => {
 
   it('renders div instead of BLink when no href or to prop', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $link = wrapper.findComponent(BLink)
     expect($link.exists()).toBe(false)
@@ -850,8 +850,8 @@ describe('toast', () => {
   // closeContent rendering in header (with title)
   it('renders closeContent in header BButton when title is set', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Title', close: {content: 'X'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title', close: { content: 'X' } },
+      slots: { default: 'content' },
     })
     const $header = wrapper.find('.toast-header')
     const $btn = $header.findComponent(BButton)
@@ -862,8 +862,8 @@ describe('toast', () => {
   // BCloseButton ms-auto class
   it('BCloseButton has ms-auto class', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.getComponent(BCloseButton)
     expect($bclosebutton.classes()).toContain('ms-auto')
@@ -872,8 +872,8 @@ describe('toast', () => {
   // BButton ms-auto class
   it('BButton has ms-auto class when closeContent provided', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, close: {content: 'X'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, close: { content: 'X' } },
+      slots: { default: 'content' },
     })
     const $bbutton = wrapper.getComponent(BButton)
     expect($bbutton.classes()).toContain('ms-auto')
@@ -882,8 +882,8 @@ describe('toast', () => {
   // BCloseButton btn-close-custom class in body area
   it('BCloseButton has btn-close-custom class in body area (no title)', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.getComponent(BCloseButton)
     expect($bclosebutton.classes()).toContain('btn-close-custom')
@@ -891,8 +891,8 @@ describe('toast', () => {
 
   it('BCloseButton does not have btn-close-custom in header (with title)', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Title'},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title' },
+      slots: { default: 'content' },
     })
     const $header = wrapper.find('.toast-header')
     const $bclosebutton = $header.getComponent(BCloseButton)
@@ -901,13 +901,13 @@ describe('toast', () => {
 
   // Color variant classes
   it.each([
-    {prop: 'theme', value: 'success', expectedClass: 'theme-success'},
-    {prop: 'bg', value: 'primary', expectedClass: 'bg-primary'},
-    {prop: 'fg', value: 'white', expectedClass: 'fg-white'},
-  ])('applies $prop color class to toast', ({prop, value, expectedClass}) => {
+    { prop: 'theme', value: 'success', expectedClass: 'theme-success' },
+    { prop: 'bg', value: 'primary', expectedClass: 'bg-primary' },
+    { prop: 'fg', value: 'white', expectedClass: 'fg-white' },
+  ])('applies $prop color class to toast', ({ prop, value, expectedClass }) => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, color: {[prop]: value}},
-      slots: {default: 'content'},
+      props: { modelValue: true, color: { [prop]: value } },
+      slots: { default: 'content' },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain(expectedClass)
@@ -916,8 +916,8 @@ describe('toast', () => {
   // Default slot renders content
   it('renders default slot content', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'foobar'},
+      props: { modelValue: true },
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
@@ -925,7 +925,7 @@ describe('toast', () => {
   // No content without body or default slot
   it('does not render toast-body when no body prop or default slot', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Title'},
+      props: { modelValue: true, title: 'Title' },
     })
     const $body = wrapper.find('.toast-body')
     expect($body.exists()).toBe(false)
@@ -934,8 +934,8 @@ describe('toast', () => {
   // noCloseButton hides all close buttons
   it('noCloseButton hides close button even with title', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true, title: 'Title', noCloseButton: true},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title', noCloseButton: true },
+      slots: { default: 'content' },
     })
     const $bclosebutton = wrapper.findComponent(BCloseButton)
     expect($bclosebutton.exists()).toBe(false)
@@ -946,8 +946,8 @@ describe('toast', () => {
   // display is owned by Bootstrap's `.toast` / `.toast.show` CSS
   it('nested div has no inline display style', () => {
     const wrapper = mount(BToast, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $div = wrapper.get('div')
     expect($div.attributes('style')).toBeUndefined()

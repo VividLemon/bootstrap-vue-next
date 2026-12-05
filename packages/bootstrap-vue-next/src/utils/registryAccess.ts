@@ -1,5 +1,5 @@
-import type {Ref} from 'vue'
-import type {RegisterShowHideInstances, RegisterShowHideMapValue} from './keys'
+import type { Ref } from 'vue'
+import type { RegisterShowHideInstances, RegisterShowHideMapValue } from './keys'
 
 /**
  * Gets the active show/hide instance for a given ID.
@@ -11,7 +11,7 @@ import type {RegisterShowHideInstances, RegisterShowHideMapValue} from './keys'
  */
 export const getActiveShowHide = (
   registry: Ref<Map<string, RegisterShowHideInstances>> | null,
-  id: string | undefined
+  id: string | undefined,
 ): RegisterShowHideMapValue | undefined | null => {
   if (!id) return null
   if (!registry) return undefined
@@ -28,7 +28,7 @@ export const getActiveShowHide = (
  */
 export const getShowHideValue = (
   registry: Ref<Map<string, RegisterShowHideInstances>> | null,
-  id: string
+  id: string,
 ): boolean => {
   const instance = getActiveShowHide(registry, id)
   return instance?.value.value ?? false

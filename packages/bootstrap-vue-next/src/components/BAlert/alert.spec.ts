@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it, vi} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import BAlert from './BAlert.vue'
 import BCloseButton from '../BButton/BCloseButton.vue'
 import BButton from '../BButton/BButton.vue'
@@ -16,8 +16,8 @@ describe('alert', () => {
 
   it('wraps the heading and body in one column next to the close button', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, title: 'Title', dismissible: true},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title', dismissible: true },
+      slots: { default: 'content' },
     })
     const $alert = wrapper.get('.alert')
     expect($alert.classes()).not.toContain('flex-column')
@@ -29,7 +29,7 @@ describe('alert', () => {
 
   it('there is a div when modelValue true', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
+      props: { modelValue: true },
     })
     await wrapper.vm.$nextTick()
     // await new Promise((resolve) => setTimeout(resolve, 3000))
@@ -40,7 +40,7 @@ describe('alert', () => {
 
   it('there is a nested div when modelValue number > 0', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: 5},
+      props: { modelValue: 5 },
     })
     const $div = wrapper.find('div')
     expect($div.exists()).toBe(true)
@@ -49,7 +49,7 @@ describe('alert', () => {
 
   it('nested div has static class alert', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
+      props: { modelValue: true },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('alert')
@@ -57,7 +57,7 @@ describe('alert', () => {
 
   it('nested div has attr role alert', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
+      props: { modelValue: true },
     })
     await wrapper.vm.$nextTick()
     const $div = wrapper.get('div')
@@ -66,7 +66,7 @@ describe('alert', () => {
 
   it('nested div has attr aria-live assertive', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
+      props: { modelValue: true },
     })
     await wrapper.vm.$nextTick()
     const $div = wrapper.get('div')
@@ -74,7 +74,7 @@ describe('alert', () => {
   })
   it('nested div has attr role status when isStatus is true', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, isStatus: true},
+      props: { modelValue: true, isStatus: true },
     })
     await wrapper.vm.$nextTick()
     const $div = wrapper.get('div')
@@ -83,7 +83,7 @@ describe('alert', () => {
 
   it('nested div has attr aria-live polite when isStatus is true', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, isStatus: true},
+      props: { modelValue: true, isStatus: true },
     })
     await wrapper.vm.$nextTick()
     const $div = wrapper.get('div')
@@ -92,7 +92,7 @@ describe('alert', () => {
 
   it('nested div has static attr aria-atomic true', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
+      props: { modelValue: true },
     })
     await wrapper.vm.$nextTick()
     const $div = wrapper.get('div')
@@ -101,7 +101,7 @@ describe('alert', () => {
 
   it('nested div has class theme-info by default', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
+      props: { modelValue: true },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('theme-info')
@@ -109,7 +109,7 @@ describe('alert', () => {
 
   it('nested div has class theme-{type} when prop theme', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, color: {theme: 'danger'}},
+      props: { modelValue: true, color: { theme: 'danger' } },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('theme-danger')
@@ -117,7 +117,7 @@ describe('alert', () => {
 
   it('nested div has bg and fg classes when props bg and fg', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, color: {bg: 'subtle-danger', fg: 'emphasis-danger'}},
+      props: { modelValue: true, color: { bg: 'subtle-danger', fg: 'emphasis-danger' } },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('bg-subtle-danger')
@@ -126,7 +126,7 @@ describe('alert', () => {
 
   it('nested div does not have class alert-dismissible when prop dismissible', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true},
+      props: { modelValue: true, dismissible: true },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).not.toContain('alert-dismissible')
@@ -134,7 +134,7 @@ describe('alert', () => {
 
   it('nested div does not have class alert-dismissible when not prop dismissible', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: false},
+      props: { modelValue: true, dismissible: false },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).not.toContain('alert-dismissible')
@@ -142,16 +142,16 @@ describe('alert', () => {
 
   it('nested div renders default slot', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
-      slots: {default: 'foobar'},
+      props: { modelValue: true },
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('nested div has BCloseButton by default when prop dismissible', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true},
-      slots: {default: 'foobar'},
+      props: { modelValue: true, dismissible: true },
+      slots: { default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bclosebutton = $div.findComponent(BCloseButton)
@@ -160,7 +160,7 @@ describe('alert', () => {
 
   it('nested div does not have BCloseButton when not prop dismissible', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: false},
+      props: { modelValue: true, dismissible: false },
     })
     const $div = wrapper.get('div')
     const $bclosebutton = $div.findComponent(BCloseButton)
@@ -169,8 +169,8 @@ describe('alert', () => {
 
   it('nested div does not have BCloseButton when prop dismissible but also slot close', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true},
-      slots: {close: 'foobar'},
+      props: { modelValue: true, dismissible: true },
+      slots: { close: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bclosebutton = $div.findComponent(BCloseButton)
@@ -179,7 +179,7 @@ describe('alert', () => {
 
   it('nested div does not have BCloseButton when prop dismissible but also prop closeContent', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true, close: {content: 'foobar'}},
+      props: { modelValue: true, dismissible: true, close: { content: 'foobar' } },
     })
     const $div = wrapper.get('div')
     const $bclosebutton = $div.findComponent(BCloseButton)
@@ -188,8 +188,8 @@ describe('alert', () => {
 
   it('nested div has BButton when prop dismissible but also prop closeContent', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true, close: {content: 'foobar'}},
-      slots: {default: 'foobar'},
+      props: { modelValue: true, dismissible: true, close: { content: 'foobar' } },
+      slots: { default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bbutton = $div.findComponent(BButton)
@@ -198,8 +198,8 @@ describe('alert', () => {
 
   it('nested div has BButton when prop dismissible but also slot close', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true},
-      slots: {close: 'foobar', default: 'content'},
+      props: { modelValue: true, dismissible: true },
+      slots: { close: 'foobar', default: 'content' },
     })
     const $div = wrapper.get('div')
     const $bbutton = $div.findComponent(BButton)
@@ -208,7 +208,7 @@ describe('alert', () => {
 
   it('nested div does not have BButton when prop dismissible and nothing else', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true},
+      props: { modelValue: true, dismissible: true },
     })
     const $div = wrapper.get('div')
     const $bbutton = $div.findComponent(BButton)
@@ -217,8 +217,8 @@ describe('alert', () => {
 
   it('nested div BButton renders slot close', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true},
-      slots: {close: 'foobar', default: 'content'},
+      props: { modelValue: true, dismissible: true },
+      slots: { close: 'foobar', default: 'content' },
     })
     const $div = wrapper.get('div')
     const $bbutton = $div.getComponent(BButton)
@@ -227,8 +227,8 @@ describe('alert', () => {
 
   it('nested div BCloseButton has aria-label to be Close by default', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true},
-      slots: {default: 'foobar'},
+      props: { modelValue: true, dismissible: true },
+      slots: { default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bclosebutton = $div.getComponent(BCloseButton)
@@ -237,8 +237,8 @@ describe('alert', () => {
 
   it('nested div BCloseButton has aria-label to be prop closeLabel', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true, close: {label: 'foobar'}},
-      slots: {default: 'foobar'},
+      props: { modelValue: true, dismissible: true, close: { label: 'foobar' } },
+      slots: { default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bclosebutton = $div.getComponent(BCloseButton)
@@ -248,8 +248,8 @@ describe('alert', () => {
   // BCloseButton variant
   it('nested div BCloseButton emits update:modelValue when clicked when modelValue boolean', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true, noTransition: true},
-      slots: {default: 'foobar'},
+      props: { modelValue: true, dismissible: true, noTransition: true },
+      slots: { default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bclosebutton = $div.getComponent(BCloseButton)
@@ -260,8 +260,8 @@ describe('alert', () => {
 
   it('nested div BCloseButton clicked update:modelValue emits arg false when modelValue boolean', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true, noTransition: true},
-      slots: {default: 'foobar'},
+      props: { modelValue: true, dismissible: true, noTransition: true },
+      slots: { default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bclosebutton = $div.getComponent(BCloseButton)
@@ -274,8 +274,8 @@ describe('alert', () => {
 
   it('nested div BCloseButton emits update:modelValue when clicked when modelValue number > 0', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: 5, dismissible: true},
-      slots: {default: 'foobar'},
+      props: { modelValue: 5, dismissible: true },
+      slots: { default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bclosebutton = $div.getComponent(BCloseButton)
@@ -286,8 +286,8 @@ describe('alert', () => {
 
   it('nested div BCloseButton clicked update:modelValue emits arg 0 when modelValue number > 0', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: 5, dismissible: true},
-      slots: {default: 'foobar'},
+      props: { modelValue: 5, dismissible: true },
+      slots: { default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bclosebutton = $div.getComponent(BCloseButton)
@@ -299,8 +299,8 @@ describe('alert', () => {
 
   it('nested div BCloseButton clicked emits close', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: 5, dismissible: true},
-      slots: {default: 'foobar'},
+      props: { modelValue: 5, dismissible: true },
+      slots: { default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bclosebutton = $div.getComponent(BCloseButton)
@@ -313,9 +313,9 @@ describe('alert', () => {
       props: {
         modelValue: true,
         dismissible: true,
-        close: {attrs: {'class': 'foobar', 'data-foo': 'bar'}},
+        close: { attrs: { class: 'foobar', 'data-foo': 'bar' } },
       },
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bclosebutton = $div.getComponent(BCloseButton)
@@ -327,8 +327,8 @@ describe('alert', () => {
 
   it('nested div BCloseButton has class ms-auto', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true, title: 'Title'},
-      slots: {default: 'foobar'},
+      props: { modelValue: true, dismissible: true, title: 'Title' },
+      slots: { default: 'foobar' },
     })
     const $bclosebutton = wrapper.getComponent(BCloseButton)
     expect($bclosebutton.classes()).toContain('ms-auto')
@@ -336,8 +336,8 @@ describe('alert', () => {
 
   it('nested div BCloseButton has no class when no slot close', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true},
-      slots: {default: 'foobar'},
+      props: { modelValue: true, dismissible: true },
+      slots: { default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bclosebutton = $div.getComponent(BCloseButton)
@@ -346,8 +346,8 @@ describe('alert', () => {
 
   it('nested div BCloseButton has no variant class when closeColor.theme', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true, close: {color: {theme: 'warning'}}},
-      slots: {default: 'foobar'},
+      props: { modelValue: true, dismissible: true, close: { color: { theme: 'warning' } } },
+      slots: { default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bclosebutton = $div.getComponent(BCloseButton)
@@ -356,8 +356,8 @@ describe('alert', () => {
   // BButton variant
   it('nested div BButton emits update:modelValue when clicked when modelValue boolean', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true},
-      slots: {close: 'foobar', default: 'foobar'},
+      props: { modelValue: true, dismissible: true },
+      slots: { close: 'foobar', default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bbutton = $div.getComponent(BButton)
@@ -368,8 +368,8 @@ describe('alert', () => {
 
   it('nested div BButton clicked update:modelValue emits arg false when modelValue boolean', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true},
-      slots: {close: 'foobar', default: 'foobar'},
+      props: { modelValue: true, dismissible: true },
+      slots: { close: 'foobar', default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bbutton = $div.getComponent(BButton)
@@ -381,8 +381,8 @@ describe('alert', () => {
 
   it('nested div BButton emits update:modelValue when clicked when modelValue number > 0', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: 5, dismissible: true},
-      slots: {close: 'foobar', default: 'foobar'},
+      props: { modelValue: 5, dismissible: true },
+      slots: { close: 'foobar', default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bbutton = $div.getComponent(BButton)
@@ -393,8 +393,8 @@ describe('alert', () => {
 
   it('nested div BButton clicked update:modelValue emits arg 0 when modelValue number > 0', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: 5, dismissible: true},
-      slots: {close: 'foobar', default: 'foobar'},
+      props: { modelValue: 5, dismissible: true },
+      slots: { close: 'foobar', default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bbutton = $div.getComponent(BButton)
@@ -406,8 +406,8 @@ describe('alert', () => {
 
   it('nested div BButton clicked emits close', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: 5, dismissible: true},
-      slots: {close: 'foobar', default: 'foobar'},
+      props: { modelValue: 5, dismissible: true },
+      slots: { close: 'foobar', default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bbutton = $div.getComponent(BButton)
@@ -417,8 +417,8 @@ describe('alert', () => {
 
   it('nested div BButton merges closeAttrs', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true, close: {attrs: {class: 'foobar'}}},
-      slots: {close: 'foobar', default: 'foobar'},
+      props: { modelValue: true, dismissible: true, close: { attrs: { class: 'foobar' } } },
+      slots: { close: 'foobar', default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bbutton = $div.getComponent(BButton)
@@ -429,8 +429,8 @@ describe('alert', () => {
 
   it('nested div BButton has class when slot close', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true},
-      slots: {close: 'foobar', default: 'foobar'},
+      props: { modelValue: true, dismissible: true },
+      slots: { close: 'foobar', default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bbutton = $div.getComponent(BButton)
@@ -442,9 +442,9 @@ describe('alert', () => {
       props: {
         modelValue: true,
         dismissible: true,
-        close: {variant: 'outline', color: {theme: 'warning'}},
+        close: { variant: 'outline', color: { theme: 'warning' } },
       },
-      slots: {close: 'foobar', default: 'foobar'},
+      slots: { close: 'foobar', default: 'foobar' },
     })
     const $div = wrapper.get('div')
     const $bbutton = $div.getComponent(BButton)
@@ -454,8 +454,8 @@ describe('alert', () => {
 
   it('nested div BButton has no variant class when close.variant is null', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true, close: {variant: null}},
-      slots: {close: 'foobar', default: 'foobar'},
+      props: { modelValue: true, dismissible: true, close: { variant: null } },
+      slots: { close: 'foobar', default: 'foobar' },
     })
     const $bbutton = wrapper.get('div').getComponent(BButton)
     expect($bbutton.classes().some((c) => c.startsWith('btn-solid'))).toBe(false)
@@ -465,7 +465,7 @@ describe('alert', () => {
   // id prop
   it('nested div has id when prop id is set', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, id: 'my-alert'},
+      props: { modelValue: true, id: 'my-alert' },
     })
     const $div = wrapper.get('div')
     expect($div.attributes('id')).toBe('my-alert')
@@ -473,7 +473,7 @@ describe('alert', () => {
 
   it('nested div does not have explicit id when prop id is not set', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
+      props: { modelValue: true },
     })
     const $div = wrapper.get('div')
     // When id is not provided, it should not be set (or auto-generated)
@@ -485,7 +485,7 @@ describe('alert', () => {
     const wrapper = mount(BAlert, {
       props: {
         modelValue: true,
-        alertAttrs: {'class': 'custom-alert-class', 'style': 'color: red;', 'data-foo': 'bar'},
+        alertAttrs: { class: 'custom-alert-class', style: 'color: red;', 'data-foo': 'bar' },
       },
     })
     const $div = wrapper.get('div')
@@ -498,7 +498,7 @@ describe('alert', () => {
 
   it('nested div does not have extra class when alertAttrs not set', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
+      props: { modelValue: true },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('alert')
@@ -508,7 +508,7 @@ describe('alert', () => {
   // tabindex
   it('nested div has tabindex 0', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
+      props: { modelValue: true },
     })
     const $div = wrapper.get('div')
     expect($div.attributes('tabindex')).toBe('0')
@@ -517,7 +517,7 @@ describe('alert', () => {
   // theme null
   it('nested div does not have theme class when theme is null', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, color: {theme: null}},
+      props: { modelValue: true, color: { theme: null } },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('alert')
@@ -528,9 +528,9 @@ describe('alert', () => {
   // noTransition prop
   it('nested div has class alert-instant when prop noTransition is true', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: false, noTransition: true},
+      props: { modelValue: false, noTransition: true },
     })
-    await wrapper.setProps({modelValue: true})
+    await wrapper.setProps({ modelValue: true })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('alert-instant')
     expect($div.classes()).not.toContain('fade')
@@ -538,17 +538,17 @@ describe('alert', () => {
 
   it('nested div does not have class alert-instant after a show when noTransition is false', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: false},
+      props: { modelValue: false },
     })
-    await wrapper.setProps({modelValue: true})
+    await wrapper.setProps({ modelValue: true })
     const $div = wrapper.get('div')
     expect($div.classes()).not.toContain('alert-instant')
   })
 
   it('adds class hiding while hiding, then removes the alert after hidden', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true},
-      slots: {default: 'content'},
+      props: { modelValue: true, dismissible: true },
+      slots: { default: 'content' },
     })
     await vi.waitFor(() => expect(wrapper.emitted('shown')).toBeDefined())
     await wrapper.getComponent(BCloseButton).trigger('click')
@@ -561,15 +561,15 @@ describe('alert', () => {
   // body prop
   it('renders body prop text when no default slot', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, body: 'Alert body text'},
+      props: { modelValue: true, body: 'Alert body text' },
     })
     expect(wrapper.text()).toContain('Alert body text')
   })
 
   it('default slot overrides body prop', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, body: 'body prop'},
-      slots: {default: 'slot content'},
+      props: { modelValue: true, body: 'body prop' },
+      slots: { default: 'slot content' },
     })
     expect(wrapper.text()).toContain('slot content')
     expect(wrapper.text()).not.toContain('body prop')
@@ -578,8 +578,8 @@ describe('alert', () => {
   // bodyClass prop
   it('body element merges bodyAttrs', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, bodyAttrs: {'class': 'custom-body', 'data-foo': 'bar'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, bodyAttrs: { class: 'custom-body', 'data-foo': 'bar' } },
+      slots: { default: 'content' },
     })
     const $body = wrapper.find('.alert-body')
     expect($body.exists()).toBe(true)
@@ -590,8 +590,8 @@ describe('alert', () => {
   // alert-body class
   it('body element has static class alert-body', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $body = wrapper.find('.alert-body')
     expect($body.exists()).toBe(true)
@@ -600,16 +600,16 @@ describe('alert', () => {
   // title prop
   it('renders title when prop title is set', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, title: 'Alert Title'},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Alert Title' },
+      slots: { default: 'content' },
     })
     expect(wrapper.text()).toContain('Alert Title')
   })
 
   it('title header has class alert-heading', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, title: 'Alert Title'},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Alert Title' },
+      slots: { default: 'content' },
     })
     const $heading = wrapper.find('.alert-heading')
     expect($heading.exists()).toBe(true)
@@ -618,16 +618,16 @@ describe('alert', () => {
   // title slot
   it('renders title slot content', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
-      slots: {title: 'Custom Title', default: 'content'},
+      props: { modelValue: true },
+      slots: { title: 'Custom Title', default: 'content' },
     })
     expect(wrapper.text()).toContain('Custom Title')
   })
 
   it('title slot overrides title prop', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, title: 'Prop Title'},
-      slots: {title: 'Slot Title', default: 'content'},
+      props: { modelValue: true, title: 'Prop Title' },
+      slots: { title: 'Slot Title', default: 'content' },
     })
     expect(wrapper.text()).toContain('Slot Title')
     expect(wrapper.text()).not.toContain('Prop Title')
@@ -636,8 +636,8 @@ describe('alert', () => {
   // headerTag prop
   it('title header uses headerTag prop', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, title: 'Title', headerTag: 'h4'},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title', headerTag: 'h4' },
+      slots: { default: 'content' },
     })
     const $heading = wrapper.find('h4.alert-heading')
     expect($heading.exists()).toBe(true)
@@ -645,8 +645,8 @@ describe('alert', () => {
 
   it('title header defaults to div tag', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, title: 'Title'},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title' },
+      slots: { default: 'content' },
     })
     const $heading = wrapper.find('div.alert-heading')
     expect($heading.exists()).toBe(true)
@@ -655,8 +655,8 @@ describe('alert', () => {
   // headerClass prop
   it('title header merges headerAttrs', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, title: 'Title', headerAttrs: {class: 'custom-header'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title', headerAttrs: { class: 'custom-header' } },
+      slots: { default: 'content' },
     })
     const $heading = wrapper.find('.alert-heading')
     expect($heading.classes()).toContain('custom-header')
@@ -666,8 +666,8 @@ describe('alert', () => {
   // closeContent prop rendering
   it('renders closeContent text in BButton', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true, close: {content: 'X'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, dismissible: true, close: { content: 'X' } },
+      slots: { default: 'content' },
     })
     const $bbutton = wrapper.getComponent(BButton)
     expect($bbutton.text()).toBe('X')
@@ -676,8 +676,8 @@ describe('alert', () => {
   // close button in header (with title)
   it('shows the close button beside the content when both title and dismissible', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, title: 'Title', dismissible: true},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title', dismissible: true },
+      slots: { default: 'content' },
     })
     expect(wrapper.find('.alert-heading .btn-close').exists()).toBe(false)
     expect(wrapper.find('.alert > .btn-close').exists()).toBe(true)
@@ -685,8 +685,8 @@ describe('alert', () => {
 
   it('shows BButton close when title, dismissible, and close slot', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, title: 'Title', dismissible: true},
-      slots: {default: 'content', close: 'close text'},
+      props: { modelValue: true, title: 'Title', dismissible: true },
+      slots: { default: 'content', close: 'close text' },
     })
     const $btn = wrapper.findComponent(BButton)
     expect($btn.exists()).toBe(true)
@@ -696,8 +696,8 @@ describe('alert', () => {
 
   it('close button emits update:modelValue when clicked with a title', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, title: 'Title', dismissible: true, noTransition: true},
-      slots: {default: 'content'},
+      props: { modelValue: true, title: 'Title', dismissible: true, noTransition: true },
+      slots: { default: 'content' },
     })
     const $closeBtn = wrapper.getComponent(BCloseButton)
     await $closeBtn.trigger('click')
@@ -708,8 +708,8 @@ describe('alert', () => {
   // BProgress
   it('does not render BProgress when modelValue is boolean', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, progress: true},
-      slots: {default: 'content'},
+      props: { modelValue: true, progress: true },
+      slots: { default: 'content' },
     })
     const $progress = wrapper.findComponent(BProgress)
     expect($progress.exists()).toBe(false)
@@ -717,8 +717,8 @@ describe('alert', () => {
 
   it('renders BProgress when modelValue is number and progress is set', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: 5000, progress: true},
-      slots: {default: 'content'},
+      props: { modelValue: 5000, progress: true },
+      slots: { default: 'content' },
     })
     const $progress = wrapper.findComponent(BProgress)
     expect($progress.exists()).toBe(true)
@@ -726,8 +726,8 @@ describe('alert', () => {
 
   it('does not render BProgress when modelValue is number but progress is not set', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: 5000},
-      slots: {default: 'content'},
+      props: { modelValue: 5000 },
+      slots: { default: 'content' },
     })
     const $progress = wrapper.findComponent(BProgress)
     expect($progress.exists()).toBe(false)
@@ -735,19 +735,19 @@ describe('alert', () => {
 
   it('passes progress options to BProgress', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: 5000, progress: {striped: true, color: {bg: 'danger'}}},
-      slots: {default: 'content'},
+      props: { modelValue: 5000, progress: { striped: true, color: { bg: 'danger' } } },
+      slots: { default: 'content' },
     })
     const $progress = wrapper.getComponent(BProgress)
     expect($progress.props('striped')).toBe(true)
-    expect($progress.props('color')).toEqual({bg: 'danger'})
+    expect($progress.props('color')).toEqual({ bg: 'danger' })
     expect($progress.props('max')).toBe(5000)
   })
 
   // close-countdown emit
   it('emits close-countdown', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: 5000},
+      props: { modelValue: 5000 },
     })
     await wrapper.vm.$nextTick()
     expect(wrapper.emitted()).toHaveProperty('close-countdown')
@@ -756,7 +756,7 @@ describe('alert', () => {
   // show prop
   it('show prop triggers show event emission', async () => {
     const wrapper = mount(BAlert, {
-      props: {show: true, noTransition: true},
+      props: { show: true, noTransition: true },
     })
     await wrapper.vm.$nextTick()
     expect(wrapper.emitted()).toHaveProperty('show')
@@ -765,7 +765,7 @@ describe('alert', () => {
   // visible prop
   it('visible prop makes the component render', async () => {
     const wrapper = mount(BAlert, {
-      props: {visible: true, noTransition: true},
+      props: { visible: true, noTransition: true },
     })
     await wrapper.vm.$nextTick()
     const $div = wrapper.find('div')
@@ -818,8 +818,8 @@ describe('alert', () => {
   // wrapper around the heading and body
   it('body content is wrapped in a flex column', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     expect(wrapper.find('.alert > .flex-column > .alert-body').exists()).toBe(true)
   })
@@ -827,8 +827,8 @@ describe('alert', () => {
   // alert-dismissible class not added when close slot or closeContent is provided
   it('does not have alert-dismissible class when dismissible with close slot', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true},
-      slots: {default: 'content', close: 'X'},
+      props: { modelValue: true, dismissible: true },
+      slots: { default: 'content', close: 'X' },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).not.toContain('alert-dismissible')
@@ -836,8 +836,8 @@ describe('alert', () => {
 
   it('does not have alert-dismissible class when dismissible with closeContent', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, dismissible: true, close: {content: 'X'}},
-      slots: {default: 'content'},
+      props: { modelValue: true, dismissible: true, close: { content: 'X' } },
+      slots: { default: 'content' },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).not.toContain('alert-dismissible')
@@ -846,7 +846,7 @@ describe('alert', () => {
   // show class behavior
   it('nested div has neither show nor hiding when visible', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
+      props: { modelValue: true },
     })
     await wrapper.vm.$nextTick()
     const $div = wrapper.get('div')
@@ -857,8 +857,8 @@ describe('alert', () => {
   // BLink rendering
   it('renders BLink when href prop is provided', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, href: 'https://example.com'},
-      slots: {default: 'link content'},
+      props: { modelValue: true, href: 'https://example.com' },
+      slots: { default: 'link content' },
     })
     const $link = wrapper.findComponent(BLink)
     expect($link.exists()).toBe(true)
@@ -866,8 +866,8 @@ describe('alert', () => {
 
   it('renders div instead of BLink when no href or to prop', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     const $link = wrapper.findComponent(BLink)
     expect($link.exists()).toBe(false)
@@ -878,7 +878,7 @@ describe('alert', () => {
   // Multiple themes
   it('nested div has class theme-success when theme is success', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, color: {theme: 'success'}},
+      props: { modelValue: true, color: { theme: 'success' } },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('theme-success')
@@ -886,7 +886,7 @@ describe('alert', () => {
 
   it('nested div has class theme-warning when theme is warning', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true, color: {theme: 'warning'}},
+      props: { modelValue: true, color: { theme: 'warning' } },
     })
     const $div = wrapper.get('div')
     expect($div.classes()).toContain('theme-warning')
@@ -894,11 +894,11 @@ describe('alert', () => {
 
   it('hides itself when a numeric modelValue counts down', async () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: 50, interval: 10},
-      slots: {default: 'content'},
+      props: { modelValue: 50, interval: 10 },
+      slots: { default: 'content' },
     })
     expect(wrapper.find('div').exists()).toBe(true)
-    await vi.waitFor(() => expect(wrapper.emitted('hidden')).toBeDefined(), {timeout: 1000})
+    await vi.waitFor(() => expect(wrapper.emitted('hidden')).toBeDefined(), { timeout: 1000 })
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([0])
     await wrapper.vm.$nextTick()
     expect(wrapper.find('div').exists()).toBe(false)
@@ -906,8 +906,8 @@ describe('alert', () => {
 
   it('renders the countdown progress bar full width', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: 5000, progress: true},
-      slots: {default: 'content'},
+      props: { modelValue: 5000, progress: true },
+      slots: { default: 'content' },
     })
     // the progress is a direct child of the alert and wraps onto its own full-width line
     expect(wrapper.get('.alert').classes()).toContain('flex-wrap')
@@ -917,8 +917,8 @@ describe('alert', () => {
 
   it('does not wrap the alert without a countdown bar', () => {
     const wrapper = mount(BAlert, {
-      props: {modelValue: true},
-      slots: {default: 'content'},
+      props: { modelValue: true },
+      slots: { default: 'content' },
     })
     expect(wrapper.get('.alert').classes()).not.toContain('flex-wrap')
   })

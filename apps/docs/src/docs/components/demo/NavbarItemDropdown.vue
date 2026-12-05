@@ -1,9 +1,6 @@
 <template>
   <!-- #region template -->
-  <BNavbar
-    data-bs-theme="dark"
-    :color="{theme: 'inverse'}"
-  >
+  <BNavbar data-bs-theme="dark" :color="{ theme: 'inverse' }">
     <BNavbarNav>
       <BNavItem href="#navbar-item-dropdown">Home</BNavItem>
       <BNavItemDropdown text="Lang" placement="bottom-end">

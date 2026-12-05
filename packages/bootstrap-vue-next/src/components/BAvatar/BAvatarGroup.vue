@@ -5,11 +5,11 @@
 </template>
 
 <script setup lang="ts">
-import {computed, provide} from 'vue'
-import {avatarGroupInjectionKey} from '../../utils/keys'
-import {useDefaults} from '../../composables/useDefaults'
-import {useToNumber} from '@vueuse/core'
-import type {BAvatarGroupProps, BAvatarGroupSlots} from '../../types'
+import { computed, provide } from 'vue'
+import { avatarGroupInjectionKey } from '../../utils/keys'
+import { useDefaults } from '../../composables/useDefaults'
+import { useToNumber } from '@vueuse/core'
+import type { BAvatarGroupProps, BAvatarGroupSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BAvatarGroupProps>(), {
   overlap: 0.3,

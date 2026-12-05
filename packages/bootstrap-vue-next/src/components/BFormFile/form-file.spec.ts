@@ -1,6 +1,6 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {nextTick} from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { nextTick } from 'vue'
 import BFormFile from './BFormFile.vue'
 
 describe('form-file', () => {
@@ -9,7 +9,7 @@ describe('form-file', () => {
   describe('size variants', () => {
     it('has class form-control-lg on control when size=lg', () => {
       const wrapper = mount(BFormFile, {
-        props: {size: 'lg'},
+        props: { size: 'lg' },
       })
 
       const $control = wrapper.find('.b-form-file-control')
@@ -18,7 +18,7 @@ describe('form-file', () => {
 
     it('has class form-control-sm on control when size=sm', () => {
       const wrapper = mount(BFormFile, {
-        props: {size: 'sm'},
+        props: { size: 'sm' },
       })
 
       const $control = wrapper.find('.b-form-file-control')
@@ -27,7 +27,7 @@ describe('form-file', () => {
 
     it('does not have size class when size undefined', () => {
       const wrapper = mount(BFormFile, {
-        props: {size: undefined},
+        props: { size: undefined },
       })
 
       const $control = wrapper.find('.b-form-file-control')
@@ -37,7 +37,7 @@ describe('form-file', () => {
 
     it('has class form-control-lg on plain input when size=lg and plain=true', () => {
       const wrapper = mount(BFormFile, {
-        props: {size: 'lg', plain: true},
+        props: { size: 'lg', plain: true },
       })
 
       const $input = wrapper.find('input')
@@ -48,7 +48,7 @@ describe('form-file', () => {
   describe('plain mode - classes', () => {
     it('has form-control class on input when plain=true', () => {
       const wrapper = mount(BFormFile, {
-        props: {plain: true},
+        props: { plain: true },
       })
 
       const $input = wrapper.find('input')
@@ -57,7 +57,7 @@ describe('form-file', () => {
 
     it('does not have form-control-file class on input when plain=true', () => {
       const wrapper = mount(BFormFile, {
-        props: {plain: true},
+        props: { plain: true },
       })
 
       const $input = wrapper.find('input')
@@ -66,8 +66,8 @@ describe('form-file', () => {
 
     it('has custom class on input when plain=true and class attribute provided', () => {
       const wrapper = mount(BFormFile, {
-        props: {plain: true},
-        attrs: {class: 'my-custom-class'},
+        props: { plain: true },
+        attrs: { class: 'my-custom-class' },
       })
 
       const $input = wrapper.find('input')
@@ -78,34 +78,34 @@ describe('form-file', () => {
 
   describe('plain mode - input attributes', () => {
     it('has input element when plain=true', () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const $input = wrapper.find('input')
       expect($input.exists()).toBe(true)
     })
 
     it('input element has attr id', () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const $input = wrapper.get('input')
       expect($input.attributes('id')).toBeDefined()
     })
 
     it('input element attr id contains content from prop id', () => {
       const wrapper = mount(BFormFile, {
-        props: {id: 'foobar', plain: true},
+        props: { id: 'foobar', plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('id')).toBe('foobar')
     })
 
     it('input element has attr type to be file', () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const $input = wrapper.get('input')
       expect($input.attributes('type')).toBe('file')
     })
 
     it('input element has attr disabled when prop disabled', () => {
       const wrapper = mount(BFormFile, {
-        props: {disabled: true, plain: true},
+        props: { disabled: true, plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('disabled')).toBe('')
@@ -113,7 +113,7 @@ describe('form-file', () => {
 
     it('input element does not have attr disabled when prop disabled is false', () => {
       const wrapper = mount(BFormFile, {
-        props: {disabled: false, plain: true},
+        props: { disabled: false, plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('disabled')).toBeUndefined()
@@ -121,7 +121,7 @@ describe('form-file', () => {
 
     it('input element does not have attr disabled when prop disabled is undefined', () => {
       const wrapper = mount(BFormFile, {
-        props: {disabled: undefined, plain: true},
+        props: { disabled: undefined, plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('disabled')).toBeUndefined()
@@ -129,21 +129,21 @@ describe('form-file', () => {
 
     it('input element has attr required when prop name and prop required', () => {
       const wrapper = mount(BFormFile, {
-        props: {required: true, name: 'foo', plain: true},
+        props: { required: true, name: 'foo', plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('required')).toBe('')
     })
 
     it('input element does not have attr required when prop name is empty string and prop required', () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const $input = wrapper.get('input')
       expect($input.attributes('required')).toBeUndefined()
     })
 
     it('input element has attr name to be prop name', () => {
       const wrapper = mount(BFormFile, {
-        props: {name: 'foobar', plain: true},
+        props: { name: 'foobar', plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('name')).toBe('foobar')
@@ -151,7 +151,7 @@ describe('form-file', () => {
 
     it('input element has attr name is undefined when prop name undefined', () => {
       const wrapper = mount(BFormFile, {
-        props: {name: undefined, plain: true},
+        props: { name: undefined, plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('name')).toBeUndefined()
@@ -159,7 +159,7 @@ describe('form-file', () => {
 
     it('input element has attr form to be prop form', () => {
       const wrapper = mount(BFormFile, {
-        props: {form: 'foobar', plain: true},
+        props: { form: 'foobar', plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('form')).toBe('foobar')
@@ -167,7 +167,7 @@ describe('form-file', () => {
 
     it('input element has attr form is undefined when prop form undefined', () => {
       const wrapper = mount(BFormFile, {
-        props: {form: undefined, plain: true},
+        props: { form: undefined, plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('form')).toBeUndefined()
@@ -175,7 +175,7 @@ describe('form-file', () => {
 
     it('input element has attr aria-label to be prop ariaLabel', () => {
       const wrapper = mount(BFormFile, {
-        props: {ariaLabel: 'foobar', plain: true},
+        props: { ariaLabel: 'foobar', plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('aria-label')).toBe('foobar')
@@ -183,7 +183,7 @@ describe('form-file', () => {
 
     it('input element has attr aria-label is undefined when prop ariaLabel undefined', () => {
       const wrapper = mount(BFormFile, {
-        props: {ariaLabel: undefined, plain: true},
+        props: { ariaLabel: undefined, plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('aria-label')).toBeUndefined()
@@ -191,7 +191,7 @@ describe('form-file', () => {
 
     it('input element has attr aria-labelledby to be prop ariaLabelledby', () => {
       const wrapper = mount(BFormFile, {
-        props: {ariaLabelledby: 'foobar', plain: true},
+        props: { ariaLabelledby: 'foobar', plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('aria-labelledby')).toBe('foobar')
@@ -199,7 +199,7 @@ describe('form-file', () => {
 
     it('input element has attr aria-labelledby is undefined when prop ariaLabelledby undefined', () => {
       const wrapper = mount(BFormFile, {
-        props: {ariaLabelledby: undefined, plain: true},
+        props: { ariaLabelledby: undefined, plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('aria-labelledby')).toBeUndefined()
@@ -207,7 +207,7 @@ describe('form-file', () => {
 
     it('input element aria-required when prop name and prop required true', () => {
       const wrapper = mount(BFormFile, {
-        props: {name: 'foo', required: true, plain: true},
+        props: { name: 'foo', required: true, plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('aria-required')).toBe('true')
@@ -215,45 +215,45 @@ describe('form-file', () => {
 
     it('input element does not have aria-required when prop name and prop required false', () => {
       const wrapper = mount(BFormFile, {
-        props: {name: 'foo', required: false, plain: true},
+        props: { name: 'foo', required: false, plain: true },
       })
       const $input = wrapper.get('input')
       expect($input.attributes('aria-required')).toBeUndefined()
     })
 
     it.each([
-      {value: true, expected: true},
-      {value: false, expected: false},
-      {value: undefined, expected: false},
-    ])('sets multiple attribute to $expected when multiple is $value', ({value, expected}) => {
-      const wrapper = mount(BFormFile, {props: {multiple: value, plain: true}})
+      { value: true, expected: true },
+      { value: false, expected: false },
+      { value: undefined, expected: false },
+    ])('sets multiple attribute to $expected when multiple is $value', ({ value, expected }) => {
+      const wrapper = mount(BFormFile, { props: { multiple: value, plain: true } })
       expect(wrapper.get('input').attributes('multiple') !== undefined).toBe(expected)
     })
 
     it.each([
-      {value: 'user', expected: 'user'},
-      {value: 'environment', expected: 'environment'},
-      {value: undefined, expected: undefined},
-    ])('sets capture attribute to $expected when capture is $value', ({value, expected}) => {
-      const wrapper = mount(BFormFile, {props: {capture: value, plain: true}})
+      { value: 'user', expected: 'user' },
+      { value: 'environment', expected: 'environment' },
+      { value: undefined, expected: undefined },
+    ])('sets capture attribute to $expected when capture is $value', ({ value, expected }) => {
+      const wrapper = mount(BFormFile, { props: { capture: value, plain: true } })
       expect(wrapper.get('input').attributes('capture')).toBe(expected)
     })
 
     it.each([
-      {value: '', expected: undefined},
-      {value: 'foo', expected: 'foo'},
-      {value: undefined, expected: undefined},
-    ])('sets accept attribute to $expected when accept is $value', ({value, expected}) => {
-      const wrapper = mount(BFormFile, {props: {accept: value, plain: true}})
+      { value: '', expected: undefined },
+      { value: 'foo', expected: 'foo' },
+      { value: undefined, expected: undefined },
+    ])('sets accept attribute to $expected when accept is $value', ({ value, expected }) => {
+      const wrapper = mount(BFormFile, { props: { accept: value, plain: true } })
       expect(wrapper.get('input').attributes('accept')).toBe(expected)
     })
 
     it.each([
-      {value: true, expected: 'true'},
-      {value: false, expected: undefined},
-      {value: undefined, expected: undefined},
-    ])('sets directory attribute to $expected when directory is $value', ({value, expected}) => {
-      const wrapper = mount(BFormFile, {props: {directory: value, plain: true}})
+      { value: true, expected: 'true' },
+      { value: false, expected: undefined },
+      { value: undefined, expected: undefined },
+    ])('sets directory attribute to $expected when directory is $value', ({ value, expected }) => {
+      const wrapper = mount(BFormFile, { props: { directory: value, plain: true } })
       expect(wrapper.get('input').attributes('directory')).toBe(expected)
     })
 
@@ -291,28 +291,28 @@ describe('form-file', () => {
 
   describe('validation state classes', () => {
     it.each([
-      {plain: false, state: false, className: 'is-invalid'},
-      {plain: false, state: true, className: 'is-valid'},
-      {plain: false, state: undefined, className: undefined},
-      {plain: true, state: false, className: 'is-invalid'},
-      {plain: true, state: true, className: 'is-valid'},
-      {plain: true, state: undefined, className: undefined},
+      { plain: false, state: false, className: 'is-invalid' },
+      { plain: false, state: true, className: 'is-valid' },
+      { plain: false, state: undefined, className: undefined },
+      { plain: true, state: false, className: 'is-invalid' },
+      { plain: true, state: true, className: 'is-valid' },
+      { plain: true, state: undefined, className: undefined },
     ])(
       'applies $className validation class for state $state in plain=$plain mode',
-      ({plain, state, className}) => {
-        const wrapper = mount(BFormFile, {props: {state, plain}})
+      ({ plain, state, className }) => {
+        const wrapper = mount(BFormFile, { props: { state, plain } })
         const element = plain ? wrapper.get('input') : wrapper.get('.b-form-file-control')
         const present = ['is-valid', 'is-invalid'].filter((c) => c === className)
         expect(['is-valid', 'is-invalid'].filter((c) => element.classes().includes(c))).toEqual(
-          present
+          present,
         )
-      }
+      },
     )
   })
 
   describe('custom mode - UI elements', () => {
     it('renders hidden input element for form submission in custom mode', () => {
-      const wrapper = mount(BFormFile, {props: {name: 'testFile'}})
+      const wrapper = mount(BFormFile, { props: { name: 'testFile' } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.exists()).toBe(true)
       // Should be hidden with proper styling
@@ -323,7 +323,7 @@ describe('form-file', () => {
     })
 
     it('has custom attributes transferred to hidden input element in custom mode', () => {
-      const wrapper = mount(BFormFile, {attrs: {'foo': 'bar', 'data-test': 'value'}})
+      const wrapper = mount(BFormFile, { attrs: { foo: 'bar', 'data-test': 'value' } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('foo')).toBeDefined()
       expect($input.attributes('foo')).toEqual('bar')
@@ -402,7 +402,7 @@ describe('form-file', () => {
 
     it('renders custom browse text when browseText prop provided', () => {
       const wrapper = mount(BFormFile, {
-        props: {browseText: 'Choose File'},
+        props: { browseText: 'Choose File' },
       })
       const $button = wrapper.find('.b-form-file-button')
       expect($button.text()).toBe('Choose File')
@@ -411,7 +411,7 @@ describe('form-file', () => {
     it('browse button is positioned on the left (before text element)', () => {
       const wrapper = mount(BFormFile)
       const $control = wrapper.find('.b-form-file-control')
-      const {children} = $control.element
+      const { children } = $control.element
 
       // Button should be first child, text should be second
       expect(children[0].classList.contains('b-form-file-button')).toBe(true)
@@ -420,7 +420,7 @@ describe('form-file', () => {
 
     it('browse button is disabled when disabled prop true', () => {
       const wrapper = mount(BFormFile, {
-        props: {disabled: true},
+        props: { disabled: true },
       })
       const $button = wrapper.find('.b-form-file-button')
       expect($button.attributes('disabled')).toBeDefined()
@@ -428,7 +428,7 @@ describe('form-file', () => {
 
     it('browse button is not disabled when disabled prop false', () => {
       const wrapper = mount(BFormFile, {
-        props: {disabled: false},
+        props: { disabled: false },
       })
       const $button = wrapper.find('.b-form-file-button')
       expect($button.attributes('disabled')).toBeUndefined()
@@ -436,7 +436,7 @@ describe('form-file', () => {
 
     it('does not render browse button when noButton prop true', () => {
       const wrapper = mount(BFormFile, {
-        props: {noButton: true},
+        props: { noButton: true },
       })
       const $button = wrapper.find('.b-form-file-button')
       expect($button.exists()).toBe(false)
@@ -444,9 +444,9 @@ describe('form-file', () => {
 
     it('renders file name when file selected', async () => {
       const wrapper = mount(BFormFile)
-      const file = new File(['content'], 'test.txt', {type: 'text/plain'})
+      const file = new File(['content'], 'test.txt', { type: 'text/plain' })
 
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toContain('test.txt')
@@ -454,7 +454,7 @@ describe('form-file', () => {
 
     it('renders multiple file count when multiple files selected', async () => {
       const wrapper = mount(BFormFile, {
-        props: {multiple: true},
+        props: { multiple: true },
       })
       const files = [
         new File(['1'], 'file1.txt'),
@@ -462,7 +462,7 @@ describe('form-file', () => {
         new File(['3'], 'file3.txt'),
       ]
 
-      await wrapper.setProps({modelValue: files})
+      await wrapper.setProps({ modelValue: files })
 
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toContain('3 files selected')
@@ -470,7 +470,7 @@ describe('form-file', () => {
 
     it('renders placeholder when no file selected and placeholder prop provided', () => {
       const wrapper = mount(BFormFile, {
-        props: {placeholder: 'Choose a file'},
+        props: { placeholder: 'Choose a file' },
       })
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toContain('Choose a file')
@@ -491,7 +491,7 @@ describe('form-file', () => {
 
     it('control click does not trigger when disabled', () => {
       const wrapper = mount(BFormFile, {
-        props: {disabled: true},
+        props: { disabled: true },
       })
       const $control = wrapper.find('.b-form-file-control')
 
@@ -502,15 +502,15 @@ describe('form-file', () => {
 
   describe('plain mode - label and slots', () => {
     it('has no label by default in plain mode', () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const $label = wrapper.find('label')
       expect($label.exists()).toBe(false)
     })
 
     it('has label when label slot defined in plain mode', () => {
       const wrapper = mount(BFormFile, {
-        props: {labelAttrs: {class: 'labelClass'}, plain: true},
-        slots: {label: 'foo'},
+        props: { labelAttrs: { class: 'labelClass' }, plain: true },
+        slots: { label: 'foo' },
       })
       const $label = wrapper.get('label')
       expect($label).not.toBeUndefined()
@@ -520,8 +520,8 @@ describe('form-file', () => {
 
     it('label for attribute matches input id in plain mode', () => {
       const wrapper = mount(BFormFile, {
-        props: {id: 'fooFile', label: 'foo', plain: true},
-        slots: {default: 'foo'},
+        props: { id: 'fooFile', label: 'foo', plain: true },
+        slots: { default: 'foo' },
       })
 
       const $input = wrapper.get('input')
@@ -543,8 +543,8 @@ describe('form-file', () => {
 
     it('has label when label slot defined in custom mode', () => {
       const wrapper = mount(BFormFile, {
-        props: {labelAttrs: {class: 'labelClass'}},
-        slots: {label: 'foo'},
+        props: { labelAttrs: { class: 'labelClass' } },
+        slots: { label: 'foo' },
       })
       const $label = wrapper.get('label')
       expect($label).not.toBeUndefined()
@@ -560,7 +560,7 @@ describe('form-file', () => {
         lastModified: Date.now(),
       })
 
-      const wrapper = mount(BFormFile, {props: {id: 'foo', modelValue: file, plain: true}})
+      const wrapper = mount(BFormFile, { props: { id: 'foo', modelValue: file, plain: true } })
 
       const $input = wrapper.get('input')
       await $input.trigger('change')
@@ -579,7 +579,7 @@ describe('form-file', () => {
       const dataTransfer = new ClipboardEvent('').clipboardData ?? new DataTransfer()
       dataTransfer.items.add(file)
 
-      const wrapper = mount(BFormFile, {props: {id: 'foo', modelValue: undefined, plain: true}})
+      const wrapper = mount(BFormFile, { props: { id: 'foo', modelValue: undefined, plain: true } })
 
       const $input = wrapper.get('input')
       $input.element.files = dataTransfer.files
@@ -606,7 +606,7 @@ describe('form-file', () => {
       dataTransfer.items.add(file2)
 
       const wrapper = mount(BFormFile, {
-        props: {id: 'foo', modelValue: undefined, multiple: true, plain: true},
+        props: { id: 'foo', modelValue: undefined, multiple: true, plain: true },
       })
 
       const $input = wrapper.get('input')
@@ -637,7 +637,7 @@ describe('form-file', () => {
       dataTransfer.items.add(file2)
 
       const wrapper = mount(BFormFile, {
-        props: {id: 'foo', modelValue: undefined, multiple: true, directory: true, plain: true},
+        props: { id: 'foo', modelValue: undefined, multiple: true, directory: true, plain: true },
       })
 
       const $input = wrapper.get('input')
@@ -674,10 +674,10 @@ describe('form-file', () => {
       const wrapper = mount(BFormFile)
       const file = new File(['content'], 'test.txt')
 
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
       expect(wrapper.vm.modelValue).toStrictEqual(file)
 
-      await wrapper.setProps({modelValue: null})
+      await wrapper.setProps({ modelValue: null })
       expect(wrapper.vm.modelValue).toBe(null)
     })
   })
@@ -703,18 +703,19 @@ describe('form-file', () => {
 
   describe('file filtering with accept attribute', () => {
     // Helper to create a mock File object
-    const createMockFile = (name: string, type: string): File => new File(['content'], name, {type})
+    const createMockFile = (name: string, type: string): File =>
+      new File(['content'], name, { type })
 
     it('accepts files matching extension pattern (.pdf)', async () => {
       const wrapper = mount(BFormFile, {
-        props: {accept: '.pdf'},
+        props: { accept: '.pdf' },
       })
 
       const pdfFile = createMockFile('document.pdf', 'application/pdf')
       const txtFile = createMockFile('document.txt', 'text/plain')
 
       // Access the component's isFileAccepted method through vm
-      const component = wrapper.vm as unknown as {isFileAccepted: (file: File) => boolean}
+      const component = wrapper.vm as unknown as { isFileAccepted: (file: File) => boolean }
       expect(component.isFileAccepted).toBeDefined()
       expect(component.isFileAccepted(pdfFile)).toBe(true)
       expect(component.isFileAccepted(txtFile)).toBe(false)
@@ -722,27 +723,27 @@ describe('form-file', () => {
 
     it('accepts files matching exact MIME type (image/png)', async () => {
       const wrapper = mount(BFormFile, {
-        props: {accept: 'image/png'},
+        props: { accept: 'image/png' },
       })
 
       const pngFile = createMockFile('image.png', 'image/png')
       const jpgFile = createMockFile('image.jpg', 'image/jpeg')
 
-      const component = wrapper.vm as unknown as {isFileAccepted: (file: File) => boolean}
+      const component = wrapper.vm as unknown as { isFileAccepted: (file: File) => boolean }
       expect(component.isFileAccepted(pngFile)).toBe(true)
       expect(component.isFileAccepted(jpgFile)).toBe(false)
     })
 
     it('accepts files matching wildcard MIME type (image/*)', async () => {
       const wrapper = mount(BFormFile, {
-        props: {accept: 'image/*'},
+        props: { accept: 'image/*' },
       })
 
       const pngFile = createMockFile('image.png', 'image/png')
       const jpgFile = createMockFile('image.jpg', 'image/jpeg')
       const pdfFile = createMockFile('document.pdf', 'application/pdf')
 
-      const component = wrapper.vm as unknown as {isFileAccepted: (file: File) => boolean}
+      const component = wrapper.vm as unknown as { isFileAccepted: (file: File) => boolean }
       expect(component.isFileAccepted(pngFile)).toBe(true)
       expect(component.isFileAccepted(jpgFile)).toBe(true)
       expect(component.isFileAccepted(pdfFile)).toBe(false)
@@ -750,14 +751,14 @@ describe('form-file', () => {
 
     it('accepts all files with wildcard pattern (*/*)', async () => {
       const wrapper = mount(BFormFile, {
-        props: {accept: '*/*'},
+        props: { accept: '*/*' },
       })
 
       const pngFile = createMockFile('image.png', 'image/png')
       const pdfFile = createMockFile('document.pdf', 'application/pdf')
       const txtFile = createMockFile('document.txt', 'text/plain')
 
-      const component = wrapper.vm as unknown as {isFileAccepted: (file: File) => boolean}
+      const component = wrapper.vm as unknown as { isFileAccepted: (file: File) => boolean }
       expect(component.isFileAccepted(pngFile)).toBe(true)
       expect(component.isFileAccepted(pdfFile)).toBe(true)
       expect(component.isFileAccepted(txtFile)).toBe(true)
@@ -765,7 +766,7 @@ describe('form-file', () => {
 
     it('accepts files matching multiple accept types', async () => {
       const wrapper = mount(BFormFile, {
-        props: {accept: ['.pdf', 'image/png', 'text/*']},
+        props: { accept: ['.pdf', 'image/png', 'text/*'] },
       })
 
       const pdfFile = createMockFile('document.pdf', 'application/pdf')
@@ -773,7 +774,7 @@ describe('form-file', () => {
       const txtFile = createMockFile('document.txt', 'text/plain')
       const jpgFile = createMockFile('image.jpg', 'image/jpeg')
 
-      const component = wrapper.vm as unknown as {isFileAccepted: (file: File) => boolean}
+      const component = wrapper.vm as unknown as { isFileAccepted: (file: File) => boolean }
       expect(component.isFileAccepted(pdfFile)).toBe(true)
       expect(component.isFileAccepted(pngFile)).toBe(true)
       expect(component.isFileAccepted(txtFile)).toBe(true)
@@ -782,25 +783,25 @@ describe('form-file', () => {
 
     it('handles case-insensitive extension matching', async () => {
       const wrapper = mount(BFormFile, {
-        props: {accept: '.PDF'},
+        props: { accept: '.PDF' },
       })
 
       const lowerPdf = createMockFile('document.pdf', 'application/pdf')
       const upperPdf = createMockFile('document.PDF', 'application/pdf')
 
-      const component = wrapper.vm as unknown as {isFileAccepted: (file: File) => boolean}
+      const component = wrapper.vm as unknown as { isFileAccepted: (file: File) => boolean }
       expect(component.isFileAccepted(lowerPdf)).toBe(true)
       expect(component.isFileAccepted(upperPdf)).toBe(true)
     })
 
     it('rejects files with malformed wildcard pattern (no slash)', async () => {
       const wrapper = mount(BFormFile, {
-        props: {accept: 'image'},
+        props: { accept: 'image' },
       })
 
       const pngFile = createMockFile('image.png', 'image/png')
 
-      const component = wrapper.vm as unknown as {isFileAccepted: (file: File) => boolean}
+      const component = wrapper.vm as unknown as { isFileAccepted: (file: File) => boolean }
       expect(component.isFileAccepted(pngFile)).toBe(false)
     })
 
@@ -810,7 +811,7 @@ describe('form-file', () => {
       const pngFile = createMockFile('image.png', 'image/png')
       const pdfFile = createMockFile('document.pdf', 'application/pdf')
 
-      const component = wrapper.vm as unknown as {isFileAccepted: (file: File) => boolean}
+      const component = wrapper.vm as unknown as { isFileAccepted: (file: File) => boolean }
       expect(component.isFileAccepted(pngFile)).toBe(true)
       expect(component.isFileAccepted(pdfFile)).toBe(true)
     })
@@ -818,91 +819,91 @@ describe('form-file', () => {
 
   describe('custom mode - hidden input attributes', () => {
     it('hidden input has attr name when name prop provided', () => {
-      const wrapper = mount(BFormFile, {props: {name: 'myFile'}})
+      const wrapper = mount(BFormFile, { props: { name: 'myFile' } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('name')).toBe('myFile')
     })
 
     it('hidden input has attr form when form prop provided', () => {
-      const wrapper = mount(BFormFile, {props: {form: 'myForm'}})
+      const wrapper = mount(BFormFile, { props: { form: 'myForm' } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('form')).toBe('myForm')
     })
 
     it('hidden input has attr multiple when multiple prop true', () => {
-      const wrapper = mount(BFormFile, {props: {multiple: true}})
+      const wrapper = mount(BFormFile, { props: { multiple: true } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('multiple')).toBeDefined()
     })
 
     it('hidden input does not have attr multiple when multiple prop false', () => {
-      const wrapper = mount(BFormFile, {props: {multiple: false}})
+      const wrapper = mount(BFormFile, { props: { multiple: false } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('multiple')).toBeUndefined()
     })
 
     it('hidden input has attr multiple when directory prop true', () => {
-      const wrapper = mount(BFormFile, {props: {directory: true}})
+      const wrapper = mount(BFormFile, { props: { directory: true } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('multiple')).toBeDefined()
     })
 
     it('hidden input has attr disabled when disabled prop true', () => {
-      const wrapper = mount(BFormFile, {props: {disabled: true}})
+      const wrapper = mount(BFormFile, { props: { disabled: true } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('disabled')).toBeDefined()
     })
 
     it('hidden input does not have attr disabled when disabled prop false', () => {
-      const wrapper = mount(BFormFile, {props: {disabled: false}})
+      const wrapper = mount(BFormFile, { props: { disabled: false } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('disabled')).toBeUndefined()
     })
 
     it('hidden input has attr required when required prop true', () => {
-      const wrapper = mount(BFormFile, {props: {required: true}})
+      const wrapper = mount(BFormFile, { props: { required: true } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('required')).toBeDefined()
     })
 
     it('hidden input does not have attr required when required prop false', () => {
-      const wrapper = mount(BFormFile, {props: {required: false}})
+      const wrapper = mount(BFormFile, { props: { required: false } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('required')).toBeUndefined()
     })
 
     it('hidden input has attr accept when accept prop provided', () => {
-      const wrapper = mount(BFormFile, {props: {accept: 'image/*'}})
+      const wrapper = mount(BFormFile, { props: { accept: 'image/*' } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('accept')).toBe('image/*')
     })
 
     it('hidden input does not have attr accept when accept is empty', () => {
-      const wrapper = mount(BFormFile, {props: {accept: ''}})
+      const wrapper = mount(BFormFile, { props: { accept: '' } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('accept')).toBeUndefined()
     })
 
     it('hidden input has attr capture when capture prop provided', () => {
-      const wrapper = mount(BFormFile, {props: {capture: 'user'}})
+      const wrapper = mount(BFormFile, { props: { capture: 'user' } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('capture')).toBe('user')
     })
 
     it('hidden input has attr directory when directory prop true', () => {
-      const wrapper = mount(BFormFile, {props: {directory: true}})
+      const wrapper = mount(BFormFile, { props: { directory: true } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('directory')).toBe('true')
     })
 
     it('hidden input has attr webkitdirectory when directory prop true', () => {
-      const wrapper = mount(BFormFile, {props: {directory: true}})
+      const wrapper = mount(BFormFile, { props: { directory: true } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('webkitdirectory')).toBe('true')
     })
 
     it('hidden input does not have attr directory when directory prop false', () => {
-      const wrapper = mount(BFormFile, {props: {directory: false}})
+      const wrapper = mount(BFormFile, { props: { directory: false } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('directory')).toBeUndefined()
     })
@@ -922,27 +923,27 @@ describe('form-file', () => {
 
   describe('label prop rendering', () => {
     it('renders label when label prop is provided', () => {
-      const wrapper = mount(BFormFile, {props: {label: 'Upload File'}})
+      const wrapper = mount(BFormFile, { props: { label: 'Upload File' } })
       const $label = wrapper.find('label')
       expect($label.exists()).toBe(true)
       expect($label.text()).toBe('Upload File')
     })
 
     it('does not render label when label prop is empty string', () => {
-      const wrapper = mount(BFormFile, {props: {label: ''}})
+      const wrapper = mount(BFormFile, { props: { label: '' } })
       const $label = wrapper.find('label')
       expect($label.exists()).toBe(false)
     })
 
     it('label has form-label class', () => {
-      const wrapper = mount(BFormFile, {props: {label: 'Upload'}})
+      const wrapper = mount(BFormFile, { props: { label: 'Upload' } })
       const $label = wrapper.find('label')
       expect($label.classes()).toContain('form-label')
     })
 
     it('label merges labelAttrs class and style when provided', () => {
       const wrapper = mount(BFormFile, {
-        props: {label: 'Upload', labelAttrs: {class: 'fw-bold', style: {color: 'red'}}},
+        props: { label: 'Upload', labelAttrs: { class: 'fw-bold', style: { color: 'red' } } },
       })
       const $label = wrapper.find('label')
       expect($label.classes()).toContain('fw-bold')
@@ -951,14 +952,14 @@ describe('form-file', () => {
     })
 
     it('custom control has class form-control', () => {
-      const wrapper = mount(BFormFile, {props: {size: 'sm'}})
+      const wrapper = mount(BFormFile, { props: { size: 'sm' } })
       const $control = wrapper.find('.b-form-file-control')
       expect($control.classes()).toContain('form-control')
       expect($control.classes()).toContain('form-control-sm')
     })
 
     it('label for attribute matches browse button id in custom mode', () => {
-      const wrapper = mount(BFormFile, {props: {id: 'myFile', label: 'Upload'}})
+      const wrapper = mount(BFormFile, { props: { id: 'myFile', label: 'Upload' } })
       const $label = wrapper.find('label')
       const $button = wrapper.find('.b-form-file-button')
       expect($label.attributes('for')).toBe($button.attributes('id'))
@@ -966,8 +967,8 @@ describe('form-file', () => {
 
     it('label slot overrides label prop', () => {
       const wrapper = mount(BFormFile, {
-        props: {label: 'Prop Label'},
-        slots: {label: 'Slot Label'},
+        props: { label: 'Prop Label' },
+        slots: { label: 'Slot Label' },
       })
       const $label = wrapper.find('label')
       expect($label.text()).toBe('Slot Label')
@@ -978,10 +979,10 @@ describe('form-file', () => {
     it('uses custom formatter for single file', async () => {
       const formatter = (files: readonly File[]) => `Custom: ${files[0].name}`
       const wrapper = mount(BFormFile, {
-        props: {fileNameFormatter: formatter},
+        props: { fileNameFormatter: formatter },
       })
-      const file = new File(['content'], 'report.pdf', {type: 'application/pdf'})
-      await wrapper.setProps({modelValue: file})
+      const file = new File(['content'], 'report.pdf', { type: 'application/pdf' })
+      await wrapper.setProps({ modelValue: file })
 
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toBe('Custom: report.pdf')
@@ -990,10 +991,10 @@ describe('form-file', () => {
     it('uses custom formatter for multiple files', async () => {
       const formatter = (files: readonly File[]) => files.map((f) => f.name).join(' | ')
       const wrapper = mount(BFormFile, {
-        props: {multiple: true, fileNameFormatter: formatter},
+        props: { multiple: true, fileNameFormatter: formatter },
       })
       const files = [new File(['1'], 'a.txt'), new File(['2'], 'b.txt')]
-      await wrapper.setProps({modelValue: files})
+      await wrapper.setProps({ modelValue: files })
 
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toBe('a.txt | b.txt')
@@ -1002,7 +1003,7 @@ describe('form-file', () => {
     it('uses default formatter when fileNameFormatter not provided', async () => {
       const wrapper = mount(BFormFile)
       const file = new File(['content'], 'test.txt')
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toContain('test.txt')
@@ -1017,21 +1018,21 @@ describe('form-file', () => {
     })
 
     it('renders custom placeholder when placeholder prop provided', () => {
-      const wrapper = mount(BFormFile, {props: {placeholder: 'Select files...'}})
+      const wrapper = mount(BFormFile, { props: { placeholder: 'Select files...' } })
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toContain('Select files...')
     })
 
     it('placeholder has fg-secondary class', () => {
-      const wrapper = mount(BFormFile, {props: {placeholder: 'Choose file'}})
+      const wrapper = mount(BFormFile, { props: { placeholder: 'Choose file' } })
       const $span = wrapper.find('.b-form-file-text span')
       expect($span.classes()).toContain('fg-secondary')
     })
 
     it('placeholder is replaced by file name when file is selected', async () => {
-      const wrapper = mount(BFormFile, {props: {placeholder: 'Choose file'}})
+      const wrapper = mount(BFormFile, { props: { placeholder: 'Choose file' } })
       const file = new File(['content'], 'myfile.txt')
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).not.toContain('Choose file')
@@ -1040,7 +1041,7 @@ describe('form-file', () => {
 
     it('renders placeholder slot content', () => {
       const wrapper = mount(BFormFile, {
-        slots: {placeholder: '<em>Pick a file</em>'},
+        slots: { placeholder: '<em>Pick a file</em>' },
       })
       const $text = wrapper.find('.b-form-file-text')
       expect($text.find('em').exists()).toBe(true)
@@ -1057,7 +1058,7 @@ describe('form-file', () => {
     })
 
     it('renders custom dropPlaceholder prop text', () => {
-      const wrapper = mount(BFormFile, {props: {dropPlaceholder: 'Release to upload'}})
+      const wrapper = mount(BFormFile, { props: { dropPlaceholder: 'Release to upload' } })
       expect(wrapper.vm.$props.dropPlaceholder).toBe('Release to upload')
     })
   })
@@ -1066,12 +1067,12 @@ describe('form-file', () => {
     it('renders custom file name slot when provided with file', async () => {
       const wrapper = mount(BFormFile, {
         slots: {
-          'file-name': ({names}: {files: readonly File[]; names: readonly string[]}) =>
+          'file-name': ({ names }: { files: readonly File[]; names: readonly string[] }) =>
             `${names.length} custom: ${names.join(', ')}`,
         },
       })
       const file = new File(['content'], 'doc.pdf')
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toContain('1 custom: doc.pdf')
@@ -1081,9 +1082,9 @@ describe('form-file', () => {
       let slotFiles: readonly File[] = []
       let slotNames: readonly string[] = []
       const wrapper = mount(BFormFile, {
-        props: {multiple: true},
+        props: { multiple: true },
         slots: {
-          'file-name': ({files, names}: {files: readonly File[]; names: readonly string[]}) => {
+          'file-name': ({ files, names }: { files: readonly File[]; names: readonly string[] }) => {
             slotFiles = files
             slotNames = names
             return `${names.join(', ')}`
@@ -1092,7 +1093,7 @@ describe('form-file', () => {
       })
       const fileA = new File(['a'], 'alpha.txt')
       const fileB = new File(['b'], 'beta.txt')
-      await wrapper.setProps({modelValue: [fileA, fileB]})
+      await wrapper.setProps({ modelValue: [fileA, fileB] })
 
       expect(slotFiles).toHaveLength(2)
       expect(slotNames).toEqual(['alpha.txt', 'beta.txt'])
@@ -1101,9 +1102,9 @@ describe('form-file', () => {
 
   describe('showFileNames prop', () => {
     it('renders external display when showFileNames true and files selected', async () => {
-      const wrapper = mount(BFormFile, {props: {showFileNames: true}})
+      const wrapper = mount(BFormFile, { props: { showFileNames: true } })
       const file = new File(['content'], 'test.txt')
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       const $display = wrapper.find('.b-form-file-display')
       expect($display.exists()).toBe(true)
@@ -1111,7 +1112,7 @@ describe('form-file', () => {
 
     it('renders external display with placeholder when showFileNames true and no files', () => {
       const wrapper = mount(BFormFile, {
-        props: {showFileNames: true, placeholder: 'No files'},
+        props: { showFileNames: true, placeholder: 'No files' },
       })
       const $display = wrapper.find('.b-form-file-display')
       expect($display.exists()).toBe(true)
@@ -1119,16 +1120,16 @@ describe('form-file', () => {
     })
 
     it('does not render external display when showFileNames false', async () => {
-      const wrapper = mount(BFormFile, {props: {showFileNames: false}})
+      const wrapper = mount(BFormFile, { props: { showFileNames: false } })
       const file = new File(['content'], 'test.txt')
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       const $display = wrapper.find('.b-form-file-display')
       expect($display.exists()).toBe(false)
     })
 
     it('does not render external display in plain mode', () => {
-      const wrapper = mount(BFormFile, {props: {plain: true, showFileNames: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true, showFileNames: true } })
       const $display = wrapper.find('.b-form-file-display')
       expect($display.exists()).toBe(false)
     })
@@ -1136,7 +1137,7 @@ describe('form-file', () => {
 
   describe('noDrop prop', () => {
     it('does not show drag overlay when noDrop is true', () => {
-      const wrapper = mount(BFormFile, {props: {noDrop: true}})
+      const wrapper = mount(BFormFile, { props: { noDrop: true } })
       const $overlay = wrapper.find('.b-form-file-drag-overlay')
       expect($overlay.exists()).toBe(false)
     })
@@ -1159,7 +1160,7 @@ describe('form-file', () => {
     it('ARIA live region announces single file selection', async () => {
       const wrapper = mount(BFormFile)
       const file = new File(['content'], 'report.pdf')
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
       await nextTick()
       await nextTick()
 
@@ -1168,9 +1169,9 @@ describe('form-file', () => {
     })
 
     it('ARIA live region announces multiple file selection count', async () => {
-      const wrapper = mount(BFormFile, {props: {multiple: true}})
+      const wrapper = mount(BFormFile, { props: { multiple: true } })
       const files = [new File(['1'], 'a.txt'), new File(['2'], 'b.txt'), new File(['3'], 'c.txt')]
-      await wrapper.setProps({modelValue: files})
+      await wrapper.setProps({ modelValue: files })
       await nextTick()
       await nextTick()
 
@@ -1179,7 +1180,7 @@ describe('form-file', () => {
     })
 
     it('does not have ARIA live region in plain mode', () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const $liveRegion = wrapper.find('.visually-hidden[aria-live="polite"]')
       expect($liveRegion.exists()).toBe(false)
     })
@@ -1209,7 +1210,7 @@ describe('form-file', () => {
     it('reset clears modelValue to null', async () => {
       const wrapper = mount(BFormFile)
       const file = new File(['content'], 'test.txt')
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       wrapper.vm.reset()
       await wrapper.vm.$nextTick()
@@ -1221,14 +1222,14 @@ describe('form-file', () => {
 
     it('element returns browse button ref in custom mode', () => {
       const wrapper = mount(BFormFile)
-      const {element} = wrapper.vm
+      const { element } = wrapper.vm
       // In custom mode, element should be the browse button
       expect(element).toBeDefined()
     })
 
     it('element returns input ref in plain mode', () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
-      const {element} = wrapper.vm
+      const wrapper = mount(BFormFile, { props: { plain: true } })
+      const { element } = wrapper.vm
       expect(element).toBeDefined()
     })
   })
@@ -1237,19 +1238,19 @@ describe('form-file', () => {
     it('clears internal files when modelValue set to null', async () => {
       const wrapper = mount(BFormFile)
       const file = new File(['content'], 'test.txt')
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toContain('test.txt')
 
-      await wrapper.setProps({modelValue: null})
+      await wrapper.setProps({ modelValue: null })
       expect($text.text()).not.toContain('test.txt')
     })
 
     it('sets internal files from array modelValue', async () => {
-      const wrapper = mount(BFormFile, {props: {multiple: true}})
+      const wrapper = mount(BFormFile, { props: { multiple: true } })
       const files = [new File(['1'], 'a.txt'), new File(['2'], 'b.txt')]
-      await wrapper.setProps({modelValue: files})
+      await wrapper.setProps({ modelValue: files })
 
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toContain('2 files selected')
@@ -1258,7 +1259,7 @@ describe('form-file', () => {
     it('sets internal files from single file modelValue', async () => {
       const wrapper = mount(BFormFile)
       const file = new File(['content'], 'single.pdf')
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toContain('single.pdf')
@@ -1275,7 +1276,7 @@ describe('form-file', () => {
     it('wrapper has b-form-file-has-files class when file selected', async () => {
       const wrapper = mount(BFormFile)
       const file = new File(['content'], 'test.txt')
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       const $wrapper = wrapper.find('.b-form-file-wrapper')
       expect($wrapper.classes()).toContain('b-form-file-has-files')
@@ -1284,25 +1285,25 @@ describe('form-file', () => {
     it('wrapper loses b-form-file-has-files class when file cleared', async () => {
       const wrapper = mount(BFormFile)
       const file = new File(['content'], 'test.txt')
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       const $wrapper = wrapper.find('.b-form-file-wrapper')
       expect($wrapper.classes()).toContain('b-form-file-has-files')
 
-      await wrapper.setProps({modelValue: null})
+      await wrapper.setProps({ modelValue: null })
       expect($wrapper.classes()).not.toContain('b-form-file-has-files')
     })
   })
 
   describe('browse button ARIA attributes in custom mode', () => {
     it('browse button has aria-label when ariaLabel prop provided', () => {
-      const wrapper = mount(BFormFile, {props: {ariaLabel: 'Select file'}})
+      const wrapper = mount(BFormFile, { props: { ariaLabel: 'Select file' } })
       const $button = wrapper.find('.b-form-file-button')
       expect($button.attributes('aria-label')).toBe('Select file')
     })
 
     it('browse button has aria-labelledby when ariaLabelledby prop provided', () => {
-      const wrapper = mount(BFormFile, {props: {ariaLabelledby: 'my-label'}})
+      const wrapper = mount(BFormFile, { props: { ariaLabelledby: 'my-label' } })
       const $button = wrapper.find('.b-form-file-button')
       expect($button.attributes('aria-labelledby')).toBe('my-label')
     })
@@ -1316,13 +1317,13 @@ describe('form-file', () => {
 
   describe('accept as array', () => {
     it('joins array accept prop into comma-separated string on input', () => {
-      const wrapper = mount(BFormFile, {props: {accept: ['.pdf', '.doc', '.txt']}})
+      const wrapper = mount(BFormFile, { props: { accept: ['.pdf', '.doc', '.txt'] } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('accept')).toBe('.pdf,.doc,.txt')
     })
 
     it('joins array accept prop in plain mode', () => {
-      const wrapper = mount(BFormFile, {props: {accept: ['image/*', '.svg'], plain: true}})
+      const wrapper = mount(BFormFile, { props: { accept: ['image/*', '.svg'], plain: true } })
       const $input = wrapper.find('input[type="file"]')
       expect($input.attributes('accept')).toBe('image/*,.svg')
     })
@@ -1336,19 +1337,19 @@ describe('form-file', () => {
     })
 
     it('does not have drop zone wrapper in plain mode', () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const $wrapper = wrapper.find('.b-form-file-wrapper')
       expect($wrapper.exists()).toBe(false)
     })
 
     it('does not have browse button in plain mode', () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const $button = wrapper.find('.b-form-file-button')
       expect($button.exists()).toBe(false)
     })
 
     it('renders file input directly in plain mode', () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const $root = wrapper.find('.b-form-file-root')
       const $input = $root.find('input[type="file"]')
       expect($input.exists()).toBe(true)
@@ -1359,13 +1360,13 @@ describe('form-file', () => {
 
   describe('webkitdirectory in plain mode', () => {
     it('input has webkitdirectory attribute when directory prop true', () => {
-      const wrapper = mount(BFormFile, {props: {directory: true, plain: true}})
+      const wrapper = mount(BFormFile, { props: { directory: true, plain: true } })
       const $input = wrapper.get('input')
       expect($input.attributes('webkitdirectory')).toBe('true')
     })
 
     it('input does not have webkitdirectory attribute when directory prop false', () => {
-      const wrapper = mount(BFormFile, {props: {directory: false, plain: true}})
+      const wrapper = mount(BFormFile, { props: { directory: false, plain: true } })
       const $input = wrapper.get('input')
       expect($input.attributes('webkitdirectory')).toBeUndefined()
     })
@@ -1375,16 +1376,16 @@ describe('form-file', () => {
     it('shows single file name for one file', async () => {
       const wrapper = mount(BFormFile)
       const file = new File(['data'], 'resume.pdf')
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toBe('resume.pdf')
     })
 
     it('shows "N files selected" for multiple files', async () => {
-      const wrapper = mount(BFormFile, {props: {multiple: true}})
+      const wrapper = mount(BFormFile, { props: { multiple: true } })
       const files = [new File(['1'], 'f1.txt'), new File(['2'], 'f2.txt')]
-      await wrapper.setProps({modelValue: files})
+      await wrapper.setProps({ modelValue: files })
 
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toBe('2 files selected')
@@ -1401,13 +1402,13 @@ describe('form-file', () => {
 
   describe('control aria-disabled', () => {
     it('control has aria-disabled true when disabled', () => {
-      const wrapper = mount(BFormFile, {props: {disabled: true}})
+      const wrapper = mount(BFormFile, { props: { disabled: true } })
       const $control = wrapper.find('.b-form-file-control')
       expect($control.attributes('aria-disabled')).toBe('true')
     })
 
     it('control has aria-disabled false when not disabled', () => {
-      const wrapper = mount(BFormFile, {props: {disabled: false}})
+      const wrapper = mount(BFormFile, { props: { disabled: false } })
       const $control = wrapper.find('.b-form-file-control')
       expect($control.attributes('aria-disabled')).toBe('false')
     })
@@ -1415,11 +1416,11 @@ describe('form-file', () => {
 
   describe('plain mode - change event handling', () => {
     it('emits change event with native Event object in plain mode', async () => {
-      const file = new File(['content'], 'test.txt', {type: 'text/plain'})
+      const file = new File(['content'], 'test.txt', { type: 'text/plain' })
       const dataTransfer = new ClipboardEvent('').clipboardData ?? new DataTransfer()
       dataTransfer.items.add(file)
 
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const $input = wrapper.get('input')
       $input.element.files = dataTransfer.files
       await $input.trigger('change')
@@ -1432,14 +1433,14 @@ describe('form-file', () => {
   describe('autofocus prop', () => {
     it('does not focus when autofocus is false', () => {
       const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus')
-      mount(BFormFile, {props: {autofocus: false}})
+      mount(BFormFile, { props: { autofocus: false } })
       expect(focusSpy).not.toHaveBeenCalled()
       focusSpy.mockRestore()
     })
 
     it('focuses browse button on mount when autofocus is true in custom mode', async () => {
       const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus')
-      mount(BFormFile, {props: {autofocus: true}})
+      mount(BFormFile, { props: { autofocus: true } })
       await nextTick()
       expect(focusSpy).toHaveBeenCalled()
       focusSpy.mockRestore()
@@ -1447,7 +1448,7 @@ describe('form-file', () => {
 
     it('focuses plain input on mount when autofocus is true in plain mode', async () => {
       const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus')
-      mount(BFormFile, {props: {autofocus: true, plain: true}})
+      mount(BFormFile, { props: { autofocus: true, plain: true } })
       await nextTick()
       expect(focusSpy).toHaveBeenCalled()
       focusSpy.mockRestore()
@@ -1462,35 +1463,35 @@ describe('form-file', () => {
       expect($control.classes()).not.toContain('is-invalid')
       expect($control.classes()).not.toContain('is-valid')
 
-      await wrapper.setProps({state: false})
+      await wrapper.setProps({ state: false })
       expect($control.classes()).toContain('is-invalid')
       expect($control.classes()).not.toContain('is-valid')
 
-      await wrapper.setProps({state: true})
+      await wrapper.setProps({ state: true })
       expect($control.classes()).toContain('is-valid')
       expect($control.classes()).not.toContain('is-invalid')
 
-      await wrapper.setProps({state: null})
+      await wrapper.setProps({ state: null })
       expect($control.classes()).not.toContain('is-invalid')
       expect($control.classes()).not.toContain('is-valid')
     })
 
     it('updates validation class when state changes in plain mode', async () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const $input = wrapper.find('input')
 
       expect($input.classes()).not.toContain('is-invalid')
       expect($input.classes()).not.toContain('is-valid')
 
-      await wrapper.setProps({state: false})
+      await wrapper.setProps({ state: false })
       expect($input.classes()).toContain('is-invalid')
       expect($input.classes()).not.toContain('is-valid')
 
-      await wrapper.setProps({state: true})
+      await wrapper.setProps({ state: true })
       expect($input.classes()).toContain('is-valid')
       expect($input.classes()).not.toContain('is-invalid')
 
-      await wrapper.setProps({state: null})
+      await wrapper.setProps({ state: null })
       expect($input.classes()).not.toContain('is-invalid')
       expect($input.classes()).not.toContain('is-valid')
     })
@@ -1504,30 +1505,30 @@ describe('form-file', () => {
       expect($control.classes()).not.toContain('form-control-lg')
       expect($control.classes()).not.toContain('form-control-sm')
 
-      await wrapper.setProps({size: 'lg'})
+      await wrapper.setProps({ size: 'lg' })
       expect($control.classes()).toContain('form-control-lg')
       expect($control.classes()).not.toContain('form-control-sm')
 
-      await wrapper.setProps({size: 'sm'})
+      await wrapper.setProps({ size: 'sm' })
       expect($control.classes()).toContain('form-control-sm')
       expect($control.classes()).not.toContain('form-control-lg')
 
-      await wrapper.setProps({size: undefined})
+      await wrapper.setProps({ size: undefined })
       expect($control.classes()).not.toContain('form-control-lg')
       expect($control.classes()).not.toContain('form-control-sm')
     })
 
     it('updates size class when size prop changes in plain mode', async () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const $input = wrapper.find('input')
 
       expect($input.classes()).not.toContain('form-control-lg')
       expect($input.classes()).not.toContain('form-control-sm')
 
-      await wrapper.setProps({size: 'lg'})
+      await wrapper.setProps({ size: 'lg' })
       expect($input.classes()).toContain('form-control-lg')
 
-      await wrapper.setProps({size: undefined})
+      await wrapper.setProps({ size: undefined })
       expect($input.classes()).not.toContain('form-control-lg')
     })
   })
@@ -1539,10 +1540,10 @@ describe('form-file', () => {
 
       expect($button.attributes('disabled')).toBeUndefined()
 
-      await wrapper.setProps({disabled: true})
+      await wrapper.setProps({ disabled: true })
       expect($button.attributes('disabled')).toBeDefined()
 
-      await wrapper.setProps({disabled: false})
+      await wrapper.setProps({ disabled: false })
       expect($button.attributes('disabled')).toBeUndefined()
     })
 
@@ -1552,23 +1553,23 @@ describe('form-file', () => {
 
       expect($control.attributes('aria-disabled')).toBe('false')
 
-      await wrapper.setProps({disabled: true})
+      await wrapper.setProps({ disabled: true })
       expect($control.attributes('aria-disabled')).toBe('true')
 
-      await wrapper.setProps({disabled: false})
+      await wrapper.setProps({ disabled: false })
       expect($control.attributes('aria-disabled')).toBe('false')
     })
 
     it('updates plain input disabled state when disabled prop changes', async () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const $input = wrapper.find('input')
 
       expect($input.attributes('disabled')).toBeUndefined()
 
-      await wrapper.setProps({disabled: true})
+      await wrapper.setProps({ disabled: true })
       expect($input.attributes('disabled')).toBeDefined()
 
-      await wrapper.setProps({disabled: false})
+      await wrapper.setProps({ disabled: false })
       expect($input.attributes('disabled')).toBeUndefined()
     })
   })
@@ -1580,10 +1581,10 @@ describe('form-file', () => {
 
       expect($button.text()).toBe('Browse')
 
-      await wrapper.setProps({browseText: 'Upload'})
+      await wrapper.setProps({ browseText: 'Upload' })
       expect($button.text()).toBe('Upload')
 
-      await wrapper.setProps({browseText: undefined})
+      await wrapper.setProps({ browseText: undefined })
       expect($button.text()).toBe('Browse')
     })
   })
@@ -1593,27 +1594,29 @@ describe('form-file', () => {
       const wrapper = mount(BFormFile)
       expect(wrapper.find('label').exists()).toBe(false)
 
-      await wrapper.setProps({label: 'Upload File'})
+      await wrapper.setProps({ label: 'Upload File' })
       expect(wrapper.find('label').exists()).toBe(true)
       expect(wrapper.find('label').text()).toBe('Upload File')
 
-      await wrapper.setProps({label: ''})
+      await wrapper.setProps({ label: '' })
       expect(wrapper.find('label').exists()).toBe(false)
     })
 
     it('updates label text when label prop changes', async () => {
-      const wrapper = mount(BFormFile, {props: {label: 'First Label'}})
+      const wrapper = mount(BFormFile, { props: { label: 'First Label' } })
       expect(wrapper.find('label').text()).toBe('First Label')
 
-      await wrapper.setProps({label: 'Second Label'})
+      await wrapper.setProps({ label: 'Second Label' })
       expect(wrapper.find('label').text()).toBe('Second Label')
     })
 
     it('updates label class when labelAttrs prop changes', async () => {
-      const wrapper = mount(BFormFile, {props: {label: 'Upload', labelAttrs: {class: 'fw-bold'}}})
+      const wrapper = mount(BFormFile, {
+        props: { label: 'Upload', labelAttrs: { class: 'fw-bold' } },
+      })
       expect(wrapper.find('label').classes()).toContain('fw-bold')
 
-      await wrapper.setProps({labelAttrs: {class: 'text-danger'}})
+      await wrapper.setProps({ labelAttrs: { class: 'text-danger' } })
       expect(wrapper.find('label').classes()).not.toContain('fw-bold')
       expect(wrapper.find('label').classes()).toContain('text-danger')
     })
@@ -1621,20 +1624,20 @@ describe('form-file', () => {
 
   describe('prop reactivity - id', () => {
     it('updates browse button id when id prop changes in custom mode', async () => {
-      const wrapper = mount(BFormFile, {props: {id: 'first-id'}})
+      const wrapper = mount(BFormFile, { props: { id: 'first-id' } })
       const $button = wrapper.find('.b-form-file-button')
       expect($button.attributes('id')).toBe('first-id')
 
-      await wrapper.setProps({id: 'second-id'})
+      await wrapper.setProps({ id: 'second-id' })
       expect($button.attributes('id')).toBe('second-id')
     })
 
     it('updates plain input id when id prop changes', async () => {
-      const wrapper = mount(BFormFile, {props: {id: 'first-id', plain: true}})
+      const wrapper = mount(BFormFile, { props: { id: 'first-id', plain: true } })
       const $input = wrapper.find('input')
       expect($input.attributes('id')).toBe('first-id')
 
-      await wrapper.setProps({id: 'second-id'})
+      await wrapper.setProps({ id: 'second-id' })
       expect($input.attributes('id')).toBe('second-id')
     })
 
@@ -1646,30 +1649,30 @@ describe('form-file', () => {
     })
 
     it('label for attribute updates when id prop changes', async () => {
-      const wrapper = mount(BFormFile, {props: {id: 'first-id', label: 'Upload'}})
+      const wrapper = mount(BFormFile, { props: { id: 'first-id', label: 'Upload' } })
       expect(wrapper.find('label').attributes('for')).toBe('first-id')
 
-      await wrapper.setProps({id: 'second-id'})
+      await wrapper.setProps({ id: 'second-id' })
       expect(wrapper.find('label').attributes('for')).toBe('second-id')
     })
   })
 
   describe('browse button id', () => {
     it('browse button id matches computedId in custom mode', () => {
-      const wrapper = mount(BFormFile, {props: {id: 'my-file'}})
+      const wrapper = mount(BFormFile, { props: { id: 'my-file' } })
       const $button = wrapper.find('.b-form-file-button')
       expect($button.attributes('id')).toBe('my-file')
     })
 
     it('label for attribute matches browse button id', () => {
-      const wrapper = mount(BFormFile, {props: {id: 'my-file', label: 'Upload'}})
+      const wrapper = mount(BFormFile, { props: { id: 'my-file', label: 'Upload' } })
       const $label = wrapper.find('label')
       const $button = wrapper.find('.b-form-file-button')
       expect($label.attributes('for')).toBe($button.attributes('id'))
     })
 
     it('auto-generated id is consistent between label and button', () => {
-      const wrapper = mount(BFormFile, {props: {label: 'Upload'}})
+      const wrapper = mount(BFormFile, { props: { label: 'Upload' } })
       const $label = wrapper.find('label')
       const $button = wrapper.find('.b-form-file-button')
       expect($label.attributes('for')).toBe($button.attributes('id'))
@@ -1678,15 +1681,15 @@ describe('form-file', () => {
 
   describe('noButton prop combinations', () => {
     it('noButton with label still renders label', () => {
-      const wrapper = mount(BFormFile, {props: {noButton: true, label: 'Upload'}})
+      const wrapper = mount(BFormFile, { props: { noButton: true, label: 'Upload' } })
       expect(wrapper.find('label').exists()).toBe(true)
       expect(wrapper.find('label').text()).toBe('Upload')
     })
 
     it('noButton with files still shows file name in text area', async () => {
-      const wrapper = mount(BFormFile, {props: {noButton: true}})
+      const wrapper = mount(BFormFile, { props: { noButton: true } })
       const file = new File(['content'], 'photo.png')
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toContain('photo.png')
@@ -1694,24 +1697,24 @@ describe('form-file', () => {
 
     it('noButton with placeholder still shows placeholder', () => {
       const wrapper = mount(BFormFile, {
-        props: {noButton: true, placeholder: 'Drop here'},
+        props: { noButton: true, placeholder: 'Drop here' },
       })
       const $text = wrapper.find('.b-form-file-text')
       expect($text.text()).toContain('Drop here')
     })
 
     it('noButton still renders the control wrapper', () => {
-      const wrapper = mount(BFormFile, {props: {noButton: true}})
+      const wrapper = mount(BFormFile, { props: { noButton: true } })
       expect(wrapper.find('.b-form-file-control').exists()).toBe(true)
     })
 
     it('noButton with disabled does not show disabled browse button', () => {
-      const wrapper = mount(BFormFile, {props: {noButton: true, disabled: true}})
+      const wrapper = mount(BFormFile, { props: { noButton: true, disabled: true } })
       expect(wrapper.find('.b-form-file-button').exists()).toBe(false)
     })
 
     it('noButton still renders drop zone wrapper', () => {
-      const wrapper = mount(BFormFile, {props: {noButton: true}})
+      const wrapper = mount(BFormFile, { props: { noButton: true } })
       expect(wrapper.find('.b-form-file-wrapper').exists()).toBe(true)
     })
   })
@@ -1719,11 +1722,11 @@ describe('form-file', () => {
   describe('custom mode - change event', () => {
     it('emits change event as CustomEvent in custom mode when files are handled via onDialogChange', async () => {
       const wrapper = mount(BFormFile)
-      const file = new File(['content'], 'report.pdf', {type: 'application/pdf'})
+      const file = new File(['content'], 'report.pdf', { type: 'application/pdf' })
 
       // Simulate the onDialogChange path by calling handleFiles directly
       // through the internal mechanism: set modelValue and verify UI + ARIA update
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       // Verify file was set correctly and reflected in UI
       expect(wrapper.find('.b-form-file-text').text()).toContain('report.pdf')
@@ -1738,13 +1741,13 @@ describe('form-file', () => {
 
   describe('directory mode - multiple attribute', () => {
     it('plain input sets multiple when directory=true and multiple=false', () => {
-      const wrapper = mount(BFormFile, {props: {directory: true, multiple: false, plain: true}})
+      const wrapper = mount(BFormFile, { props: { directory: true, multiple: false, plain: true } })
       const $input = wrapper.find('input')
       expect($input.attributes('multiple')).toBeDefined()
     })
 
     it('plain input sets multiple when both directory and multiple are true', () => {
-      const wrapper = mount(BFormFile, {props: {directory: true, multiple: true, plain: true}})
+      const wrapper = mount(BFormFile, { props: { directory: true, multiple: true, plain: true } })
       const $input = wrapper.find('input')
       expect($input.attributes('multiple')).toBeDefined()
     })
@@ -1752,7 +1755,7 @@ describe('form-file', () => {
 
   describe('plain mode - required without name', () => {
     it('input has required attribute when required=true without name', () => {
-      const wrapper = mount(BFormFile, {props: {required: true, plain: true}})
+      const wrapper = mount(BFormFile, { props: { required: true, plain: true } })
       const $input = wrapper.get('input')
       expect($input.attributes('required')).toBeDefined()
     })
@@ -1761,13 +1764,13 @@ describe('form-file', () => {
   describe('showFileNames with file-name slot', () => {
     it('renders file-name slot in external display when showFileNames is true', async () => {
       const wrapper = mount(BFormFile, {
-        props: {showFileNames: true},
+        props: { showFileNames: true },
         slots: {
-          'file-name': ({names}: {names: readonly string[]}) => `Custom: ${names.join(', ')}`,
+          'file-name': ({ names }: { names: readonly string[] }) => `Custom: ${names.join(', ')}`,
         },
       })
       const file = new File(['data'], 'custom.txt')
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
 
       const $display = wrapper.find('.b-form-file-display')
       expect($display.exists()).toBe(true)
@@ -1797,7 +1800,7 @@ describe('form-file', () => {
     })
 
     it('focus() focuses the input in plain mode', () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus')
 
       wrapper.vm.focus()
@@ -1807,7 +1810,7 @@ describe('form-file', () => {
     })
 
     it('blur() blurs the input in plain mode', () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       const blurSpy = vi.spyOn(HTMLElement.prototype, 'blur')
 
       wrapper.vm.blur()
@@ -1820,7 +1823,7 @@ describe('form-file', () => {
   describe('placeholder slot in showFileNames external display', () => {
     it('renders placeholder slot in external display when showFileNames is true and no files', () => {
       const wrapper = mount(BFormFile, {
-        props: {showFileNames: true},
+        props: { showFileNames: true },
         slots: {
           placeholder: '<em>No files yet</em>',
         },
@@ -1835,10 +1838,10 @@ describe('form-file', () => {
 
   describe('prop reactivity - placeholder', () => {
     it('updates placeholder text when placeholder prop changes', async () => {
-      const wrapper = mount(BFormFile, {props: {placeholder: 'Initial placeholder'}})
+      const wrapper = mount(BFormFile, { props: { placeholder: 'Initial placeholder' } })
       expect(wrapper.find('.b-form-file-text').text()).toContain('Initial placeholder')
 
-      await wrapper.setProps({placeholder: 'Updated placeholder'})
+      await wrapper.setProps({ placeholder: 'Updated placeholder' })
       expect(wrapper.find('.b-form-file-text').text()).toContain('Updated placeholder')
       expect(wrapper.find('.b-form-file-text').text()).not.toContain('Initial placeholder')
     })
@@ -1846,18 +1849,18 @@ describe('form-file', () => {
 
   describe('prop reactivity - accept', () => {
     it('updates accept attribute on hidden input when accept prop changes', async () => {
-      const wrapper = mount(BFormFile, {props: {accept: 'image/*'}})
+      const wrapper = mount(BFormFile, { props: { accept: 'image/*' } })
       expect(wrapper.find('input[type="file"]').attributes('accept')).toBe('image/*')
 
-      await wrapper.setProps({accept: '.pdf,.doc'})
+      await wrapper.setProps({ accept: '.pdf,.doc' })
       expect(wrapper.find('input[type="file"]').attributes('accept')).toBe('.pdf,.doc')
     })
 
     it('updates accept attribute on plain input when accept prop changes', async () => {
-      const wrapper = mount(BFormFile, {props: {accept: 'image/*', plain: true}})
+      const wrapper = mount(BFormFile, { props: { accept: 'image/*', plain: true } })
       expect(wrapper.find('input').attributes('accept')).toBe('image/*')
 
-      await wrapper.setProps({accept: 'application/pdf'})
+      await wrapper.setProps({ accept: 'application/pdf' })
       expect(wrapper.find('input').attributes('accept')).toBe('application/pdf')
     })
   })
@@ -1869,7 +1872,7 @@ describe('form-file', () => {
     })
 
     it('root element is a div in plain mode', () => {
-      const wrapper = mount(BFormFile, {props: {plain: true}})
+      const wrapper = mount(BFormFile, { props: { plain: true } })
       expect(wrapper.find('.b-form-file-root').element.tagName).toBe('DIV')
     })
   })
@@ -1887,7 +1890,7 @@ describe('form-file', () => {
         },
       })
 
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
       await nextTick()
       await nextTick()
 
@@ -1904,7 +1907,7 @@ describe('form-file', () => {
 
       const wrapper = mount(BFormFile)
 
-      await wrapper.setProps({modelValue: file})
+      await wrapper.setProps({ modelValue: file })
       await nextTick()
       await nextTick()
 
@@ -1916,7 +1919,7 @@ describe('form-file', () => {
     it('returns empty aria live message when no files are selected', async () => {
       const wrapper = mount(BFormFile)
 
-      await wrapper.setProps({modelValue: null})
+      await wrapper.setProps({ modelValue: null })
       await nextTick()
 
       const $liveRegion = wrapper.find('.visually-hidden[aria-live="polite"]')

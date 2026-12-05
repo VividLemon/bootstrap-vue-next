@@ -65,8 +65,7 @@
 
         <BAlert v-if="input1 || input2" :color="{ theme: 'info' }" class="small mb-2">
           <strong>Current Values:</strong><br />
-          Name: <strong>{{ input1 || '(empty)' }}</strong
-          ><br />
+          Name: <strong>{{ input1 || '(empty)' }}</strong><br />
           Color: <strong>{{ input2 || '(empty)' }}</strong>
         </BAlert>
 
@@ -79,8 +78,7 @@
 
     <BCard v-if="input1Return && input2Return" title="Returned values:" class="mt-3">
       <BCardText>
-        Name: <strong>{{ input1Return }}</strong
-        ><br />
+        Name: <strong>{{ input1Return }}</strong><br />
         Color: <strong>{{ input2Return }}</strong>
       </BCardText>
     </BCard>

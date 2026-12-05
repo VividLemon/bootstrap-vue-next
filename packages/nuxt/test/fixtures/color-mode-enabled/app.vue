@@ -9,11 +9,12 @@
 <script setup lang="ts">
 const colorMode = useColorMode()
 // Auto-imported next to @nuxtjs/color-mode's composable now that the names differ
-const bvAutoImported = typeof useBootstrapColorMode === 'function' && typeof useBvColorMode === 'function' ? 'yes' : 'no'
-const hasPreference
-  = colorMode !== null && typeof colorMode === 'object' && 'preference' in colorMode ? 'yes' : 'no'
-const modeValue
-  = colorMode !== null && typeof colorMode === 'object' && 'value' in colorMode
+const bvAutoImported =
+  typeof useBootstrapColorMode === 'function' && typeof useBvColorMode === 'function' ? 'yes' : 'no'
+const hasPreference =
+  colorMode !== null && typeof colorMode === 'object' && 'preference' in colorMode ? 'yes' : 'no'
+const modeValue =
+  colorMode !== null && typeof colorMode === 'object' && 'value' in colorMode
     ? String((colorMode as { value: unknown }).value)
     : ''
 </script>

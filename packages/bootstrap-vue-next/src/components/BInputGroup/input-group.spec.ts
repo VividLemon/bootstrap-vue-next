@@ -1,8 +1,8 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BInputGroup from './BInputGroup.vue'
-import {afterEach, describe, expect, it} from 'vitest'
-import {defineComponent, inject} from 'vue'
-import {inputGroupKey} from '../../utils/keys'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { defineComponent, inject } from 'vue'
+import { inputGroupKey } from '../../utils/keys'
 
 describe('input-group', () => {
   enableAutoUnmount(afterEach)
@@ -14,7 +14,7 @@ describe('input-group', () => {
 
   it('tag is prop tag', () => {
     const wrapper = mount(BInputGroup, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     expect(wrapper.element.tagName).toBe('SPAN')
   })
@@ -31,37 +31,37 @@ describe('input-group', () => {
 
   it('has attr id to be prop id', async () => {
     const wrapper = mount(BInputGroup, {
-      props: {id: 'foobar'},
+      props: { id: 'foobar' },
     })
     expect(wrapper.attributes('id')).toBe('foobar')
-    await wrapper.setProps({id: 'foo'})
+    await wrapper.setProps({ id: 'foo' })
     expect(wrapper.attributes('id')).toBe('foo')
   })
 
   it('has class input-group-sm when prop size is sm', () => {
     const wrapper = mount(BInputGroup, {
-      props: {size: 'sm'},
+      props: { size: 'sm' },
     })
     expect(wrapper.classes()).toContain('input-group-sm')
   })
 
   it('has class input-group-lg when prop size is lg', () => {
     const wrapper = mount(BInputGroup, {
-      props: {size: 'lg'},
+      props: { size: 'lg' },
     })
     expect(wrapper.classes()).toContain('input-group-lg')
   })
 
   it.each(['prepend', 'append', 'default'] as const)('renders slot %s', (slot) => {
     const wrapper = mount(BInputGroup, {
-      slots: {[slot]: 'foobar'},
+      slots: { [slot]: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders in correct order', () => {
     const wrapper = mount(BInputGroup, {
-      slots: {prepend: 'prepend', default: 'default', append: 'append'},
+      slots: { prepend: 'prepend', default: 'default', append: 'append' },
     })
     expect(wrapper.text()).toBe('prependdefaultappend')
   })
@@ -69,7 +69,7 @@ describe('input-group', () => {
   describe.each(['prepend', 'append'] as const)('prop %s', (name) => {
     it('has child span', () => {
       const wrapper = mount(BInputGroup, {
-        props: {[name]: 'foobar'},
+        props: { [name]: 'foobar' },
       })
       const $span = wrapper.find('span')
       expect($span.exists()).toBe(true)
@@ -77,7 +77,7 @@ describe('input-group', () => {
 
     it('child span has static class input-group-text', () => {
       const wrapper = mount(BInputGroup, {
-        props: {[name]: 'foobar'},
+        props: { [name]: 'foobar' },
       })
       const $span = wrapper.get('span')
       expect($span.classes()).toContain('input-group-text')
@@ -85,7 +85,7 @@ describe('input-group', () => {
 
     it('child span has an additional span element', () => {
       const wrapper = mount(BInputGroup, {
-        props: {[name]: 'foobar'},
+        props: { [name]: 'foobar' },
       })
       const $span = wrapper.get('span')
       const $nested = $span.find('span')
@@ -94,7 +94,7 @@ describe('input-group', () => {
 
     it('child span further child span element renders the prop', () => {
       const wrapper = mount(BInputGroup, {
-        props: {[name]: 'foobar'},
+        props: { [name]: 'foobar' },
       })
       const $span = wrapper.get('span')
       const $nested = $span.get('span')
@@ -104,8 +104,8 @@ describe('input-group', () => {
     it('does not have child span if prop and slot are both set', () => {
       // May break if a span element is ever non v-if on the element
       const wrapper = mount(BInputGroup, {
-        props: {[name]: 'foobar'},
-        slots: {[name]: 'foobar'},
+        props: { [name]: 'foobar' },
+        slots: { [name]: 'foobar' },
       })
       const $span = wrapper.find('span')
       expect($span.exists()).toBe(false)
@@ -114,8 +114,8 @@ describe('input-group', () => {
 
   it('prop prepend prop append and slot default render in correct order', () => {
     const wrapper = mount(BInputGroup, {
-      props: {prepend: 'prepend', append: 'append'},
-      slots: {default: 'default'},
+      props: { prepend: 'prepend', append: 'append' },
+      slots: { default: 'default' },
     })
     expect(wrapper.text()).toBe('prependdefaultappend')
   })
@@ -123,7 +123,7 @@ describe('input-group', () => {
   it('tag is reactive', async () => {
     const wrapper = mount(BInputGroup)
     expect(wrapper.element.tagName).toBe('DIV')
-    await wrapper.setProps({tag: 'span'})
+    await wrapper.setProps({ tag: 'span' })
     expect(wrapper.element.tagName).toBe('SPAN')
   })
 
@@ -134,10 +134,10 @@ describe('input-group', () => {
 
   it('size class is reactive', async () => {
     const wrapper = mount(BInputGroup, {
-      props: {size: 'sm'},
+      props: { size: 'sm' },
     })
     expect(wrapper.classes()).toContain('input-group-sm')
-    await wrapper.setProps({size: 'lg'})
+    await wrapper.setProps({ size: 'lg' })
     expect(wrapper.classes()).not.toContain('input-group-sm')
     expect(wrapper.classes()).toContain('input-group-lg')
   })
@@ -150,7 +150,7 @@ describe('input-group', () => {
         return () => null
       },
     })
-    mount(BInputGroup, {slots: {default: Child}})
+    mount(BInputGroup, { slots: { default: Child } })
     expect(injected).toBe(true)
   })
 })

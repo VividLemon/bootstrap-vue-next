@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BFormDatalistBase from './BFormDatalistBase.vue'
 import BFormSelectOption from '../BFormSelect/BFormSelectOption.vue'
 
@@ -13,7 +13,7 @@ describe('form-datalist-base', () => {
 
   it('has attr id when prop id is set', () => {
     const wrapper = mount(BFormDatalistBase, {
-      props: {id: 'my-datalist'},
+      props: { id: 'my-datalist' },
     })
     expect(wrapper.attributes('id')).toBe('my-datalist')
   })
@@ -26,16 +26,16 @@ describe('form-datalist-base', () => {
 
   it('id is reactive', async () => {
     const wrapper = mount(BFormDatalistBase, {
-      props: {id: 'first-id'},
+      props: { id: 'first-id' },
     })
     expect(wrapper.attributes('id')).toBe('first-id')
-    await wrapper.setProps({id: 'second-id'})
+    await wrapper.setProps({ id: 'second-id' })
     expect(wrapper.attributes('id')).toBe('second-id')
   })
 
   it('renders default slot', () => {
     const wrapper = mount(BFormDatalistBase, {
-      slots: {default: '<option value="custom">Custom</option>'},
+      slots: { default: '<option value="custom">Custom</option>' },
     })
     const options = wrapper.findAll('option')
     const customOption = options.find((o) => o.attributes('value') === 'custom')
@@ -45,7 +45,7 @@ describe('form-datalist-base', () => {
 
   it('renders first slot', () => {
     const wrapper = mount(BFormDatalistBase, {
-      slots: {first: '<option value="first">First</option>'},
+      slots: { first: '<option value="first">First</option>' },
     })
     const options = wrapper.findAll('option')
     const firstOption = options.find((o) => o.attributes('value') === 'first')
@@ -56,7 +56,7 @@ describe('form-datalist-base', () => {
   it('renders first slot before options and default slot after options', () => {
     const wrapper = mount(BFormDatalistBase, {
       props: {
-        options: [{value: 'mid', text: 'Mid'}],
+        options: [{ value: 'mid', text: 'Mid' }],
       },
       slots: {
         first: '<option value="first">First</option>',
@@ -122,8 +122,8 @@ describe('form-datalist-base', () => {
     const wrapper = mount(BFormDatalistBase, {
       props: {
         options: [
-          {value: 'a', text: 'Option A'},
-          {value: 'b', text: 'Option B'},
+          { value: 'a', text: 'Option A' },
+          { value: 'b', text: 'Option B' },
         ],
       },
     })
@@ -138,10 +138,10 @@ describe('form-datalist-base', () => {
   it('uses custom textField', () => {
     const wrapper = mount(BFormDatalistBase, {
       props: {
-        fields: {text: 'label'},
+        fields: { text: 'label' },
         options: [
-          {value: 'a', label: 'Label A'},
-          {value: 'b', label: 'Label B'},
+          { value: 'a', label: 'Label A' },
+          { value: 'b', label: 'Label B' },
         ],
       },
     })
@@ -153,10 +153,10 @@ describe('form-datalist-base', () => {
   it('uses custom valueField', () => {
     const wrapper = mount(BFormDatalistBase, {
       props: {
-        fields: {value: 'id'},
+        fields: { value: 'id' },
         options: [
-          {id: 1, text: 'One'},
-          {id: 2, text: 'Two'},
+          { id: 1, text: 'One' },
+          { id: 2, text: 'Two' },
         ],
       },
     })
@@ -169,9 +169,9 @@ describe('form-datalist-base', () => {
     const wrapper = mount(BFormDatalistBase, {
       props: {
         options: [
-          {value: 'a', text: 'Simple A'},
-          {label: 'Group', options: [{value: 'g1', text: 'Grouped 1'}]},
-          {value: 'b', text: 'Simple B'},
+          { value: 'a', text: 'Simple A' },
+          { label: 'Group', options: [{ value: 'g1', text: 'Grouped 1' }] },
+          { value: 'b', text: 'Simple B' },
         ],
       },
     })
@@ -185,8 +185,8 @@ describe('form-datalist-base', () => {
     const wrapper = mount(BFormDatalistBase, {
       props: {
         options: [
-          {value: 'a', text: 'Enabled'},
-          {value: 'b', text: 'Disabled', disabled: true},
+          { value: 'a', text: 'Enabled' },
+          { value: 'b', text: 'Disabled', disabled: true },
         ],
       },
     })
@@ -198,10 +198,10 @@ describe('form-datalist-base', () => {
   it('uses custom disabledField', () => {
     const wrapper = mount(BFormDatalistBase, {
       props: {
-        fields: {disabled: 'inactive'},
+        fields: { disabled: 'inactive' },
         options: [
-          {value: 'a', text: 'Active', inactive: false},
-          {value: 'b', text: 'Inactive', inactive: true},
+          { value: 'a', text: 'Active', inactive: false },
+          { value: 'b', text: 'Inactive', inactive: true },
         ],
       },
     })
@@ -239,7 +239,7 @@ describe('form-datalist-base', () => {
     expect(wrapper.findAll('option').length).toBe(1)
     expect(wrapper.findAll('option')[0].text()).toBe('Apple')
 
-    await wrapper.setProps({options: ['Apple', 'Banana', 'Cherry']})
+    await wrapper.setProps({ options: ['Apple', 'Banana', 'Cherry'] })
     expect(wrapper.findAll('option').length).toBe(3)
     expect(wrapper.findAll('option')[2].text()).toBe('Cherry')
   })
@@ -248,7 +248,7 @@ describe('form-datalist-base', () => {
     let receivedProps: Record<string, unknown> | undefined
     const wrapper = mount(BFormDatalistBase, {
       props: {
-        options: [{value: 'a', text: 'Option A'}],
+        options: [{ value: 'a', text: 'Option A' }],
       },
       slots: {
         option: (props: Record<string, unknown>) => {
@@ -266,7 +266,7 @@ describe('form-datalist-base', () => {
   it('option slot fallback renders text from option', () => {
     const wrapper = mount(BFormDatalistBase, {
       props: {
-        options: [{value: 'a', text: 'Fallback Text'}],
+        options: [{ value: 'a', text: 'Fallback Text' }],
       },
     })
     const options = wrapper.findAll('option')
@@ -287,7 +287,7 @@ describe('form-datalist-base', () => {
   it('passes extra attributes from object options to option element', () => {
     const wrapper = mount(BFormDatalistBase, {
       props: {
-        options: [{'value': 'a', 'text': 'A', 'data-custom': 'test-attr'}],
+        options: [{ value: 'a', text: 'A', 'data-custom': 'test-attr' }],
       },
     })
     const options = wrapper.findAll('option')
@@ -297,7 +297,7 @@ describe('form-datalist-base', () => {
   it('renders mixed string and object options', () => {
     const wrapper = mount(BFormDatalistBase, {
       props: {
-        options: ['StringOption', {value: 'obj', text: 'Object Option'}],
+        options: ['StringOption', { value: 'obj', text: 'Object Option' }],
       },
     })
     const options = wrapper.findAll('option')
@@ -308,10 +308,10 @@ describe('form-datalist-base', () => {
 
   it('id falls back to generated id when prop id is set to undefined', async () => {
     const wrapper = mount(BFormDatalistBase, {
-      props: {id: 'custom-id'},
+      props: { id: 'custom-id' },
     })
     expect(wrapper.attributes('id')).toBe('custom-id')
-    await wrapper.setProps({id: undefined})
+    await wrapper.setProps({ id: undefined })
     const id = wrapper.attributes('id')
     expect(id).toBeDefined()
     expect(id).not.toBe('custom-id')

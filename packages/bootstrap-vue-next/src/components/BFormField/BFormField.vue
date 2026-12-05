@@ -6,7 +6,7 @@
       :id="labelId"
       :for="controlId"
       class="form-label"
-      :class="{'visually-hidden': props.labelVisuallyHidden}"
+      :class="{ 'visually-hidden': props.labelVisuallyHidden }"
     >
       <slot name="label">{{ props.label }}</slot>
     </label>
@@ -36,9 +36,9 @@
 </template>
 
 <script setup lang="ts">
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import type {BFormFieldProps, BFormFieldSlots, FormFieldControlProps} from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import type { BFormFieldProps, BFormFieldSlots, FormFieldControlProps } from '../../types'
 import BFormInvalidFeedback from '../BForm/BFormInvalidFeedback.vue'
 import BFormText from '../BForm/BFormText.vue'
 import BFormValidFeedback from '../BForm/BFormValidFeedback.vue'
@@ -82,7 +82,7 @@ const ariaDescribedby = (): string | undefined => {
 }
 
 const controlProps = (): FormFieldControlProps => ({
-  'id': controlId.value,
+  id: controlId.value,
   'aria-describedby': ariaDescribedby(),
 })
 </script>

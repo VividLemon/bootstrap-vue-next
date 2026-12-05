@@ -1,6 +1,6 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
-import {defineComponent, h, inject, type Ref} from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { defineComponent, h, inject, type Ref } from 'vue'
 import BApp from './BApp.vue'
 import BAlert from '../BAlert/BAlert.vue'
 import {
@@ -10,7 +10,7 @@ import {
   orchestratorRegistryKey,
   showHideRegistryKey,
 } from '../../utils/keys'
-import type {BvnComponentProps} from '../../types/BootstrapVueOptions'
+import type { BvnComponentProps } from '../../types/BootstrapVueOptions'
 
 // Helper child component that captures injected values for assertion
 const createInjectionCapture = () => {
@@ -28,7 +28,7 @@ const createInjectionCapture = () => {
     },
   })
 
-  return {captured, ChildComponent}
+  return { captured, ChildComponent }
 }
 
 describe('BApp', () => {
@@ -37,7 +37,7 @@ describe('BApp', () => {
   describe('rendering', () => {
     it('renders slot content', () => {
       const wrapper = mount(BApp, {
-        slots: {default: '<span>Hello World</span>'},
+        slots: { default: '<span>Hello World</span>' },
       })
       expect(wrapper.find('span').exists()).toBe(true)
       expect(wrapper.text()).toContain('Hello World')
@@ -45,7 +45,7 @@ describe('BApp', () => {
 
     it('renders multiple slot children', () => {
       const wrapper = mount(BApp, {
-        slots: {default: '<div>First</div><div>Second</div>'},
+        slots: { default: '<div>First</div><div>Second</div>' },
       })
       const divs = wrapper.findAll('div')
       const texts = divs.map((d) => d.text())
@@ -56,22 +56,22 @@ describe('BApp', () => {
     it('renders empty when no slot content', () => {
       const wrapper = mount(BApp)
       // Should still have orchestrator container but no slot content
-      expect(wrapper.findComponent({name: 'BOrchestrator'}).exists()).toBe(true)
+      expect(wrapper.findComponent({ name: 'BOrchestrator' }).exists()).toBe(true)
     })
 
     it('binds $attrs to slot scope via inheritAttrs: false', () => {
       const ChildComponent = defineComponent({
         name: 'AttrsChild',
-        props: {class: {type: String, default: undefined}},
+        props: { class: { type: String, default: undefined } },
         setup(props) {
-          return () => h('div', {class: props.class}, 'child')
+          return () => h('div', { class: props.class }, 'child')
         },
       })
       const wrapper = mount(BApp, {
-        attrs: {'data-custom': 'test-value'},
+        attrs: { 'data-custom': 'test-value' },
         slots: {
           default: (attrs: Record<string, unknown>) =>
-            h(ChildComponent, {'data-received': attrs['data-custom']}),
+            h(ChildComponent, { 'data-received': attrs['data-custom'] }),
         },
       })
       expect(wrapper.findComponent(ChildComponent).attributes('data-received')).toBe('test-value')
@@ -81,49 +81,49 @@ describe('BApp', () => {
   describe('BOrchestrator', () => {
     it('includes BOrchestrator by default', () => {
       const wrapper = mount(BApp)
-      expect(wrapper.findComponent({name: 'BOrchestrator'}).exists()).toBe(true)
+      expect(wrapper.findComponent({ name: 'BOrchestrator' }).exists()).toBe(true)
     })
 
     it('excludes BOrchestrator when noOrchestrator is true', () => {
       const wrapper = mount(BApp, {
-        props: {noOrchestrator: true},
+        props: { noOrchestrator: true },
       })
-      expect(wrapper.findComponent({name: 'BOrchestrator'}).exists()).toBe(false)
+      expect(wrapper.findComponent({ name: 'BOrchestrator' }).exists()).toBe(false)
     })
 
     it('passes appendToast prop to BOrchestrator', () => {
       const wrapper = mount(BApp, {
-        props: {appendToast: true},
+        props: { appendToast: true },
       })
-      const orchestrator = wrapper.findComponent({name: 'BOrchestrator'})
+      const orchestrator = wrapper.findComponent({ name: 'BOrchestrator' })
       expect(orchestrator.props('appendToast')).toBe(true)
     })
 
     it('passes appendToast as false by default', () => {
       const wrapper = mount(BApp)
-      const orchestrator = wrapper.findComponent({name: 'BOrchestrator'})
+      const orchestrator = wrapper.findComponent({ name: 'BOrchestrator' })
       expect(orchestrator.props('appendToast')).toBe(false)
     })
 
     it('passes teleportTo prop to BOrchestrator', () => {
       const wrapper = mount(BApp, {
-        props: {teleportTo: 'body'},
+        props: { teleportTo: 'body' },
       })
-      const orchestrator = wrapper.findComponent({name: 'BOrchestrator'})
+      const orchestrator = wrapper.findComponent({ name: 'BOrchestrator' })
       expect(orchestrator.props('teleportTo')).toBe('body')
     })
 
     it('passes teleportTo as undefined by default', () => {
       const wrapper = mount(BApp)
-      const orchestrator = wrapper.findComponent({name: 'BOrchestrator'})
+      const orchestrator = wrapper.findComponent({ name: 'BOrchestrator' })
       expect(orchestrator.props('teleportTo')).toBeUndefined()
     })
 
     it('BOrchestrator contains ConditionalTeleport', () => {
       const wrapper = mount(BApp, {
-        props: {teleportTo: 'body'},
+        props: { teleportTo: 'body' },
       })
-      const teleport = wrapper.findComponent({name: 'ConditionalTeleport'})
+      const teleport = wrapper.findComponent({ name: 'ConditionalTeleport' })
       expect(teleport.exists()).toBe(true)
       expect(teleport.props('to')).toBe('body')
       expect(teleport.props('disabled')).toBe(false)
@@ -131,7 +131,7 @@ describe('BApp', () => {
 
     it('ConditionalTeleport is disabled when teleportTo is not set', () => {
       const wrapper = mount(BApp)
-      const teleport = wrapper.findComponent({name: 'ConditionalTeleport'})
+      const teleport = wrapper.findComponent({ name: 'ConditionalTeleport' })
       expect(teleport.exists()).toBe(true)
       expect(teleport.props('disabled')).toBe(true)
     })
@@ -139,30 +139,30 @@ describe('BApp', () => {
 
   describe('useProvideDefaults', () => {
     it('provides defaults to child components via defaultsKey', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
+      const { captured, ChildComponent } = createInjectionCapture()
 
       mount(BApp, {
         props: {
           defaults: {
-            BButton: {variant: 'primary' as const},
+            BButton: { variant: 'primary' as const },
           },
         },
-        slots: {default: () => h(ChildComponent)},
+        slots: { default: () => h(ChildComponent) },
       })
 
       const defaults = captured.defaults as Ref<Partial<BvnComponentProps>> | null
       expect(defaults).not.toBeNull()
       expect(defaults!.value).toHaveProperty('BButton')
       expect((defaults!.value as Record<string, Record<string, unknown>>).BButton.variant).toBe(
-        'primary'
+        'primary',
       )
     })
 
     it('provides empty defaults when no defaults prop is given', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
+      const { captured, ChildComponent } = createInjectionCapture()
 
       mount(BApp, {
-        slots: {default: () => h(ChildComponent)},
+        slots: { default: () => h(ChildComponent) },
       })
 
       const defaults = captured.defaults as Ref<Partial<BvnComponentProps>> | null
@@ -171,16 +171,16 @@ describe('BApp', () => {
     })
 
     it('provides multiple component defaults', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
+      const { captured, ChildComponent } = createInjectionCapture()
 
       mount(BApp, {
         props: {
           defaults: {
-            BButton: {variant: 'danger' as const},
-            BAlert: {variant: 'warning' as const},
+            BButton: { variant: 'danger' as const },
+            BAlert: { variant: 'warning' as const },
           },
         },
-        slots: {default: () => h(ChildComponent)},
+        slots: { default: () => h(ChildComponent) },
       })
 
       const defaults = captured.defaults as Ref<Partial<BvnComponentProps>> | null
@@ -191,13 +191,13 @@ describe('BApp', () => {
     })
 
     it('merges with parent defaults when mergeDefaults is true and nested', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
+      const { captured, ChildComponent } = createInjectionCapture()
 
       // Outer BApp provides base defaults
       mount(BApp, {
         props: {
           defaults: {
-            BButton: {variant: 'primary' as const, size: 'lg' as const},
+            BButton: { variant: 'primary' as const, size: 'lg' as const },
           },
         },
         slots: {
@@ -206,12 +206,12 @@ describe('BApp', () => {
               BApp,
               {
                 defaults: {
-                  BButton: {variant: 'danger' as const},
+                  BButton: { variant: 'danger' as const },
                 },
                 mergeDefaults: true,
                 noOrchestrator: true,
               },
-              {default: () => h(ChildComponent)}
+              { default: () => h(ChildComponent) },
             ),
         },
       })
@@ -226,12 +226,12 @@ describe('BApp', () => {
     })
 
     it('replaces parent defaults when mergeDefaults is false and nested', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
+      const { captured, ChildComponent } = createInjectionCapture()
 
       mount(BApp, {
         props: {
           defaults: {
-            BButton: {variant: 'primary' as const, size: 'lg' as const},
+            BButton: { variant: 'primary' as const, size: 'lg' as const },
           },
         },
         slots: {
@@ -240,12 +240,12 @@ describe('BApp', () => {
               BApp,
               {
                 defaults: {
-                  BButton: {variant: 'danger' as const},
+                  BButton: { variant: 'danger' as const },
                 },
                 mergeDefaults: false,
                 noOrchestrator: true,
               },
-              {default: () => h(ChildComponent)}
+              { default: () => h(ChildComponent) },
             ),
         },
       })
@@ -259,27 +259,27 @@ describe('BApp', () => {
     })
 
     it('supports custom merge function', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
+      const { captured, ChildComponent } = createInjectionCapture()
 
       const customMerge = (
         oldDefaults: Partial<BvnComponentProps>,
-        newDefaults: Partial<BvnComponentProps>
-      ) => ({...oldDefaults, ...newDefaults, customMerged: true}) as Partial<BvnComponentProps>
+        newDefaults: Partial<BvnComponentProps>,
+      ) => ({ ...oldDefaults, ...newDefaults, customMerged: true }) as Partial<BvnComponentProps>
 
       mount(BApp, {
         props: {
-          defaults: {BButton: {variant: 'primary' as const}},
+          defaults: { BButton: { variant: 'primary' as const } },
         },
         slots: {
           default: () =>
             h(
               BApp,
               {
-                defaults: {BAlert: {variant: 'info' as const}},
+                defaults: { BAlert: { variant: 'info' as const } },
                 mergeDefaults: customMerge,
                 noOrchestrator: true,
               },
-              {default: () => h(ChildComponent)}
+              { default: () => h(ChildComponent) },
             ),
         },
       })
@@ -293,10 +293,10 @@ describe('BApp', () => {
 
   describe('useRegistry', () => {
     it('provides showHideRegistryKey to children', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
+      const { captured, ChildComponent } = createInjectionCapture()
 
       mount(BApp, {
-        slots: {default: () => h(ChildComponent)},
+        slots: { default: () => h(ChildComponent) },
       })
 
       const showHide = captured.showHide as {
@@ -310,10 +310,10 @@ describe('BApp', () => {
     })
 
     it('provides dialogStackKey to children', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
+      const { captured, ChildComponent } = createInjectionCapture()
 
       mount(BApp, {
-        slots: {default: () => h(ChildComponent)},
+        slots: { default: () => h(ChildComponent) },
       })
 
       const dialogStack = captured.dialogStack as Record<string, unknown> | null
@@ -324,10 +324,10 @@ describe('BApp', () => {
     })
 
     it('provides breadcrumbRegistryKey to children', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
+      const { captured, ChildComponent } = createInjectionCapture()
 
       mount(BApp, {
-        slots: {default: () => h(ChildComponent)},
+        slots: { default: () => h(ChildComponent) },
       })
 
       const breadcrumb = captured.breadcrumb as {
@@ -341,15 +341,15 @@ describe('BApp', () => {
     })
 
     it('dialog stack starts empty', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
+      const { captured, ChildComponent } = createInjectionCapture()
 
       mount(BApp, {
-        slots: {default: () => h(ChildComponent)},
+        slots: { default: () => h(ChildComponent) },
       })
 
       const dialogStack = captured.dialogStack as {
-        stack: {value: readonly unknown[]}
-        registry: {value: readonly unknown[]}
+        stack: { value: readonly unknown[] }
+        registry: { value: readonly unknown[] }
       }
       expect(dialogStack.stack.value).toHaveLength(0)
       expect(dialogStack.registry.value).toHaveLength(0)
@@ -363,7 +363,7 @@ describe('BApp', () => {
         slots: {
           default: () => [
             h(outerCaptured.ChildComponent),
-            h(BApp, {noOrchestrator: true}, {default: () => h(innerCaptured.ChildComponent)}),
+            h(BApp, { noOrchestrator: true }, { default: () => h(innerCaptured.ChildComponent) }),
           ],
         },
       })
@@ -378,10 +378,10 @@ describe('BApp', () => {
 
   describe('useOrchestratorRegistry', () => {
     it('provides orchestratorRegistryKey to children', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
+      const { captured, ChildComponent } = createInjectionCapture()
 
       mount(BApp, {
-        slots: {default: () => h(ChildComponent)},
+        slots: { default: () => h(ChildComponent) },
       })
 
       const orchestrator = captured.orchestrator as Record<string, unknown> | null
@@ -392,10 +392,10 @@ describe('BApp', () => {
     })
 
     it('orchestrator store starts empty', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
+      const { captured, ChildComponent } = createInjectionCapture()
 
       mount(BApp, {
-        slots: {default: () => h(ChildComponent)},
+        slots: { default: () => h(ChildComponent) },
       })
 
       const orchestrator = captured.orchestrator as {
@@ -413,11 +413,11 @@ describe('BApp', () => {
     })
 
     it('does not provide orchestrator when noOrchestrator is true', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
+      const { captured, ChildComponent } = createInjectionCapture()
 
       mount(BApp, {
-        props: {noOrchestrator: true},
-        slots: {default: () => h(ChildComponent)},
+        props: { noOrchestrator: true },
+        slots: { default: () => h(ChildComponent) },
       })
 
       // Orchestrator registry is NOT provided when noOrchestrator is true
@@ -425,13 +425,13 @@ describe('BApp', () => {
     })
 
     it('marks orchestrator as installed when BOrchestrator mounts', () => {
-      const {captured, ChildComponent} = createInjectionCapture()
+      const { captured, ChildComponent } = createInjectionCapture()
 
       mount(BApp, {
-        slots: {default: () => h(ChildComponent)},
+        slots: { default: () => h(ChildComponent) },
       })
 
-      const orchestrator = captured.orchestrator as {_isOrchestratorInstalled: Ref<boolean>}
+      const orchestrator = captured.orchestrator as { _isOrchestratorInstalled: Ref<boolean> }
       expect(orchestrator._isOrchestratorInstalled.value).toBe(true)
     })
   })
@@ -439,18 +439,18 @@ describe('BApp', () => {
   describe('default prop values', () => {
     it('appendToast defaults to false', () => {
       const wrapper = mount(BApp)
-      const orchestrator = wrapper.findComponent({name: 'BOrchestrator'})
+      const orchestrator = wrapper.findComponent({ name: 'BOrchestrator' })
       expect(orchestrator.props('appendToast')).toBe(false)
     })
 
     it('noOrchestrator defaults to false', () => {
       const wrapper = mount(BApp)
-      expect(wrapper.findComponent({name: 'BOrchestrator'}).exists()).toBe(true)
+      expect(wrapper.findComponent({ name: 'BOrchestrator' }).exists()).toBe(true)
     })
 
     it('teleportTo defaults to undefined', () => {
       const wrapper = mount(BApp)
-      const orchestrator = wrapper.findComponent({name: 'BOrchestrator'})
+      const orchestrator = wrapper.findComponent({ name: 'BOrchestrator' })
       expect(orchestrator.props('teleportTo')).toBeUndefined()
     })
   })
@@ -460,7 +460,7 @@ describe('BApp defaults for prefixed color objects', () => {
   const mountAlert = (alertProps: Record<string, unknown> = {}) =>
     mount(BApp, {
       props: {
-        defaults: {BAlert: {close: {content: 'X', color: {bg: 'subtle-danger' as const}}}},
+        defaults: { BAlert: { close: { content: 'X', color: { bg: 'subtle-danger' as const } } } },
         noOrchestrator: true,
       },
       slots: {
@@ -481,8 +481,8 @@ describe('BApp defaults for prefixed color objects', () => {
   })
 
   it('replaces the BApp color object default when the prop is passed (no deep merge)', () => {
-    const $button = mountAlert({close: {content: 'X', color: {fg: 'white'}}}).get(
-      '.btn-close-custom'
+    const $button = mountAlert({ close: { content: 'X', color: { fg: 'white' } } }).get(
+      '.btn-close-custom',
     )
     expect($button.classes()).toContain('fg-white')
     expect($button.classes()).not.toContain('bg-subtle-danger')

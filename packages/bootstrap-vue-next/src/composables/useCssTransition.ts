@@ -8,7 +8,7 @@ import {
   ref,
   toValue,
 } from 'vue'
-import {getSafeWindow} from '../utils/dom'
+import { getSafeWindow } from '../utils/dom'
 
 /**
  * Browsers throttle (about 1 Hz) or pause `requestAnimationFrame` in background tabs and
@@ -68,7 +68,7 @@ const waitForAnimations = (animations: readonly Animation[]): Promise<void> =>
   new Promise((resolve) => {
     const timer = setTimeout(
       resolve,
-      Math.max(...animations.map(getRemainingTime)) + FINISH_FALLBACK_MARGIN_MS
+      Math.max(...animations.map(getRemainingTime)) + FINISH_FALLBACK_MARGIN_MS,
     )
     void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
       clearTimeout(timer)
@@ -150,7 +150,7 @@ export interface UseCssTransitionReturn {
  *   read when the frame has passed, so it may still be `null` when `run()` is called.
  */
 export const useCssTransition = (
-  element: MaybeRefOrGetter<Element | null | undefined>
+  element: MaybeRefOrGetter<Element | null | undefined>,
 ): UseCssTransitionReturn => {
   let generation = 0
   const isTransitioning = ref(false)

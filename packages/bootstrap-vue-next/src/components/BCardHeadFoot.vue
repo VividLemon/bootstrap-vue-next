@@ -7,8 +7,8 @@
 </template>
 
 <script setup lang="ts">
-import {useThemeClasses} from '../composables/useThemeClasses'
-import type {BCardHeadFootProps, BCardHeadFootSlots} from '../types'
+import { useThemeClasses } from '../composables/useThemeClasses'
+import type { BCardHeadFootProps, BCardHeadFootSlots } from '../types'
 
 const props = withDefaults(defineProps<BCardHeadFootProps>(), {
   color: undefined,
@@ -17,5 +17,5 @@ const props = withDefaults(defineProps<BCardHeadFootProps>(), {
 })
 defineSlots<BCardHeadFootSlots>()
 
-const {classes: computedClasses} = useThemeClasses(() => props.color ?? {})
+const { classes: computedClasses } = useThemeClasses(() => props.color ?? {})
 </script>

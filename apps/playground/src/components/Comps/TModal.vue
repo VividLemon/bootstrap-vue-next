@@ -68,15 +68,15 @@
 </template>
 
 <script setup lang="ts">
-import {computed, h, onMounted, onUnmounted, ref, watchEffect} from 'vue'
-import type {DialogOrchestratorCreateParamBase} from 'bootstrap-vue-next'
-import {useOrchestratorRegistry} from 'bootstrap-vue-next/composables/orchestratorShared'
-import {BDialog, BDialogActions} from 'bootstrap-vue-next/components/BDialog'
-import {useDialog} from 'bootstrap-vue-next/composables/useDialog'
-import {useComponentToggle} from 'bootstrap-vue-next/composables/useComponentToggle'
+import { computed, h, onMounted, onUnmounted, ref, watchEffect } from 'vue'
+import type { DialogOrchestratorCreateParamBase } from 'bootstrap-vue-next'
+import { useOrchestratorRegistry } from 'bootstrap-vue-next/composables/orchestratorShared'
+import { BDialog, BDialogActions } from 'bootstrap-vue-next/components/BDialog'
+import { useDialog } from 'bootstrap-vue-next/composables/useDialog'
+import { useComponentToggle } from 'bootstrap-vue-next/composables/useComponentToggle'
 
-const {create} = useDialog()
-const {store} = useOrchestratorRegistry()
+const { create } = useDialog()
+const { store } = useOrchestratorRegistry()
 const modalCount = computed(() => store.value.dialog.size)
 
 const showModal = ref(false)
@@ -137,10 +137,10 @@ const showFns = {
       {},
       {
         slots: {
-          default: () => h('div', null, {default: () => 'foobar!'}),
-          footer: () => h(BDialogActions, {okOnly: true, okTitle: 'Got it'}),
+          default: () => h('div', null, { default: () => 'foobar!' }),
+          footer: () => h(BDialogActions, { okOnly: true, okTitle: 'Got it' }),
         },
-      }
+      },
     ).show()
     return _
   },

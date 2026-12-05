@@ -1,10 +1,10 @@
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {type Component, createSSRApp, defineComponent, h, type VNode} from 'vue'
-import {renderToString, type SSRContext} from 'vue/server-renderer'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { type Component, createSSRApp, defineComponent, h, type VNode } from 'vue'
+import { renderToString, type SSRContext } from 'vue/server-renderer'
 import * as Components from './components'
-import {componentsWithExternalPath, type ComponentType} from './types/BootstrapVueOptions'
-import {createBootstrap} from './plugins/createBootstrap'
-import {getSafeWindow} from './utils/dom'
+import { componentsWithExternalPath, type ComponentType } from './types/BootstrapVueOptions'
+import { createBootstrap } from './plugins/createBootstrap'
+import { getSafeWindow } from './utils/dom'
 
 /**
  * Hydration smoke test: every component, with default props, renders on the server and hydrates
@@ -39,8 +39,8 @@ const inTable =
     h(Components.BTableSimple, null, () =>
       wrappers.reduceRight<() => VNode>(
         (child, wrapper) => () => h(wrapper, null, child),
-        () => h(component, null, content)
-      )()
+        () => h(component, null, content),
+      )(),
     )
 
 // How to render the components that only make sense inside a parent. Everything else renders on
@@ -88,7 +88,7 @@ const knownIssues: Partial<Record<ComponentType, string>> = {
 }
 
 const hydrate = async (render: () => VNode) => {
-  const Root = defineComponent({render})
+  const Root = defineComponent({ render })
 
   const server = createSSRApp(Root).use(createBootstrap())
   const ssrContext: SSRContext = {}
@@ -120,10 +120,10 @@ const hydrate = async (render: () => VNode) => {
   } finally {
     errorSpy.mockRestore()
   }
-  return {client, warnings}
+  return { client, warnings }
 }
 
-const apps: {unmount: () => void}[] = []
+const apps: { unmount: () => void }[] = []
 afterEach(() => {
   apps.splice(0).forEach((app) => app.unmount())
   document.body.innerHTML = ''
@@ -134,7 +134,9 @@ const hydrationWarnings = (warnings: readonly string[]) =>
 
 describe('hydration harness', () => {
   it('reports a mismatch when the server and client render differently', async () => {
-    const {client, warnings} = await hydrate(() => h('span', getSafeWindow() ? 'client' : 'server'))
+    const { client, warnings } = await hydrate(() =>
+      h('span', getSafeWindow() ? 'client' : 'server'),
+    )
     apps.push(client)
     expect(hydrationWarnings(warnings)).not.toEqual([])
   })
@@ -142,7 +144,7 @@ describe('hydration harness', () => {
 
 describe('hydration with default props', () => {
   const names = (Object.keys(componentsWithExternalPath) as ComponentType[]).filter(
-    (name) => !skipped.has(name) && !knownIssues[name]
+    (name) => !skipped.has(name) && !knownIssues[name],
   )
 
   it.each(names)('%s hydrates without a mismatch', async (name) => {
@@ -153,7 +155,7 @@ describe('hydration with default props', () => {
     '%s hydrates without a mismatch (known issue)',
     async (name) => {
       expect(await hydrationWarningsFor(name)).toEqual([])
-    }
+    },
   )
 })
 
@@ -163,8 +165,8 @@ async function hydrationWarningsFor(name: ComponentType) {
   if (!component) throw new Error(`${name} is not exported from ./components`)
 
   const render = renders[name]
-  const {client, warnings} = await hydrate(() =>
-    render ? render(component) : h(component, null, content)
+  const { client, warnings } = await hydrate(() =>
+    render ? render(component) : h(component, null, content),
   )
   apps.push(client)
   return hydrationWarnings(warnings)

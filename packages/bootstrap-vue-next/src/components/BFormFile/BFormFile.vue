@@ -138,14 +138,14 @@
 </template>
 
 <script setup lang="ts">
-import {useGroupMerged} from '../../composables/useGroup'
-import {useDropZone, useFileDialog} from '@vueuse/core'
-import {computed, nextTick, onMounted, ref, type Ref, useAttrs, useTemplateRef, watch} from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import {useStateClass} from '../../composables/useStateClass'
-import type {BFormFileProps, BFormFileSlots} from '../../types'
-import {useAriaLiveMessage} from './useAriaLiveMessage'
+import { useGroupMerged } from '../../composables/useGroup'
+import { useDropZone, useFileDialog } from '@vueuse/core'
+import { computed, nextTick, onMounted, ref, type Ref, useAttrs, useTemplateRef, watch } from 'vue'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import { useStateClass } from '../../composables/useStateClass'
+import type { BFormFileProps, BFormFileSlots } from '../../types'
+import { useAriaLiveMessage } from './useAriaLiveMessage'
 
 defineOptions({
   inheritAttrs: false,
@@ -179,7 +179,7 @@ const _props = withDefaults(defineProps<Omit<BFormFileProps, 'modelValue'>>(), {
   state: null,
 })
 const props = useDefaults(_props, 'BFormFile')
-const {disabled: isDisabled} = useGroupMerged(props)
+const { disabled: isDisabled } = useGroupMerged(props)
 const slots = defineSlots<BFormFileSlots>()
 
 const emit = defineEmits<{
@@ -205,7 +205,7 @@ const processedAttrs = computed(() => {
   // - class/style go to root (for layout/positioning)
   // - title goes to drop zone (for tooltip on interactive element)
   // - everything else goes to hidden input (for form functionality)
-  const {class: rootClass, style: rootStyle, title: dropZoneTitle, ...inputAttrs} = attrs
+  const { class: rootClass, style: rootStyle, title: dropZoneTitle, ...inputAttrs } = attrs
   const rootAttrs: Record<string, unknown> = {}
   const dropZoneAttrs: Record<string, unknown> = {}
   if (rootClass !== undefined) rootAttrs.class = rootClass
@@ -219,7 +219,7 @@ const processedAttrs = computed(() => {
 })
 
 const computedId = useId(() => props.id)
-const {stateClass} = useStateClass(() => props.state)
+const { stateClass } = useStateClass(() => props.state)
 
 // Refs
 const rootRef = useTemplateRef('rootRef')
@@ -230,7 +230,7 @@ const customInputRef = useTemplateRef<HTMLInputElement>('customInputRef')
 
 // Computed accept for file type validation
 const computedAccept = computed(() =>
-  typeof props.accept === 'string' ? props.accept : props.accept.join(',')
+  typeof props.accept === 'string' ? props.accept : props.accept.join(','),
 )
 
 // VueUse file dialog (uses our hidden input element)
@@ -249,7 +249,7 @@ const {
 // Note: We don't pass dataTypes because the accept attribute handles validation
 // and there is no reliable way to get MIME types from in all browsers
 // https://github.com/vueuse/vueuse/issues/4523
-const {isOverDropZone} = useDropZone(dropZoneRef, {
+const { isOverDropZone } = useDropZone(dropZoneRef, {
   onDrop: (files) => {
     if (files && !props.noDrop) {
       handleFiles(files)
@@ -295,12 +295,12 @@ const formattedFileNames = computed(() => {
 })
 
 const showExternalDisplay = computed(
-  () => !props.plain && props.showFileNames && (hasFiles.value || props.placeholder)
+  () => !props.plain && props.showFileNames && (hasFiles.value || props.placeholder),
 )
 
 const ariaLiveMessage = useAriaLiveMessage(
   selectedFiles,
-  computed(() => props.ariaLiveFormatter)
+  computed(() => props.ariaLiveFormatter),
 )
 
 const effectiveBrowseText = computed(() => props.browseText ?? 'Browse')
@@ -387,7 +387,7 @@ const handleFiles = (files: File[] | FileList, nativeEvent?: Event) => {
         cancelable: false,
         detail: {
           files: fileArray,
-          target: {files: fileArray},
+          target: { files: fileArray },
         },
       })
       // Also attach files directly for easier access
@@ -478,7 +478,7 @@ watch(
     if (autofocus) {
       focus()
     }
-  }
+  },
 )
 
 // Watch modelValue changes from parent

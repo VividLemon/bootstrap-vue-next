@@ -1,1 +1,1 @@
-export {default as BAspect} from './BAspect.vue'
+export { default as BAspect } from './BAspect.vue'

@@ -12,7 +12,7 @@
     <BButton
       @click="
         async () => {
-          await using _ = await toast.create({title: 'Hello World!'}).show()
+          await using _ = await toast.create({ title: 'Hello World!' }).show()
         }
       "
     >
@@ -28,7 +28,7 @@
       <BFormSelectOption value="D"> Option D </BFormSelectOption>
     </BFormSelect>
     <BCollapse id="collapse-1" class="mt-2">
-      <template #header="{visible, toggle, id}">
+      <template #header="{ visible, toggle, id }">
         <h4>Custom Header</h4>
         <p>Visible: {{ visible }}</p>
         <BButton variant="primary" :aria-expanded="visible" :aria-controls="id" @click="toggle">
@@ -52,7 +52,7 @@
           <BButton to="/about" prefetch prefetched-class="btn-info">
             Go to about with btn-info class when prefetched! (is nuxt link)
           </BButton>
-          <BLink :to="{path: '/about'}" variant="info"> About </BLink>
+          <BLink :to="{ path: '/about' }" variant="info"> About </BLink>
         </BCol>
       </BRow>
       <BRow>
@@ -70,7 +70,7 @@
           <NuxtLink>Fobar!</NuxtLink>
 
           <BLink
-            :to="{path: '/about'}"
+            :to="{ path: '/about' }"
             prefetched-class="link-underline-danger"
             variant="info"
             prefetch
@@ -82,7 +82,7 @@
       <BRow>
         <BCol>
           Nav items
-          <BNavItem :to="{path: '/about'}"> About </BNavItem>
+          <BNavItem :to="{ path: '/about' }"> About </BNavItem>
           <BNavItem to="/"> Home </BNavItem>
         </BCol>
       </BRow>
@@ -104,8 +104,8 @@
   </div>
 </template>
 
-<script setup>
-import {ref} from 'vue'
+<script setup lang="ts">
+import { ref } from 'vue'
 import {
   useBreadcrumb,
   useBootstrapColorMode,

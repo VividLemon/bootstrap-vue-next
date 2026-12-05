@@ -14,14 +14,8 @@
         <!-- Right aligned nav items -->
         <BNavbarNav class="ms-auto">
           <BNavForm>
-            <BFormInput
-              size="sm"
-              class="me-sm-2"
-              placeholder="Search"
-            />
-            <BButton size="sm" class="my-2 my-sm-0" type="submit"
-              >Search</BButton
-            >
+            <BFormInput size="sm" class="me-sm-2" placeholder="Search" />
+            <BButton size="sm" class="my-2 my-sm-0" type="submit">Search</BButton>
           </BNavForm>
 
           <BNavItemDropdown text="Lang" placement="bottom-end">

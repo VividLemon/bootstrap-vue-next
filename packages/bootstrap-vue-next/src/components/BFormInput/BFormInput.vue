@@ -25,12 +25,12 @@
 </template>
 
 <script setup lang="ts">
-import {computed, inject, useTemplateRef} from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
-import {normalizeInput} from '../../utils/normalizeInput'
-import type {BFormInputProps} from '../../types'
-import {useFormInput} from '../../composables/useFormInput'
-import {formAdornKey} from '../../utils/keys'
+import { computed, inject, useTemplateRef } from 'vue'
+import { useDefaults } from '../../composables/useDefaults'
+import { normalizeInput } from '../../utils/normalizeInput'
+import type { BFormInputProps } from '../../types'
+import { useFormInput } from '../../composables/useFormInput'
+import { formAdornKey } from '../../utils/keys'
 
 const _props = withDefaults(defineProps<Omit<BFormInputProps, 'modelValue'>>(), {
   max: undefined,

@@ -80,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const modelValue = ref(0)
 const images = ref(['https://picsum.photos/1024/480/?image=55'])

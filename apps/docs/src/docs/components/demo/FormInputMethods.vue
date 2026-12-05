@@ -1,30 +1,18 @@
 <template>
   <div role="group">
-    <BFormInput
-      ref="inputRef"
-      v-model="value"
-      placeholder="Enter your name"
-    />
+    <BFormInput ref="inputRef" v-model="value" placeholder="Enter your name" />
   </div>
   <div class="mt-2">
-    <BButton
-      primary
-      @click="selectAllText"
-      >Select all text</BButton
-    >
+    <BButton primary @click="selectAllText">Select all text</BButton>
   </div>
   <div class="mt-2">
-    <BButton
-      primary
-      @click="inputRef?.focus"
-      >Set Focus</BButton
-    >
+    <BButton primary @click="inputRef?.focus">Set Focus</BButton>
   </div>
 </template>
 
 <script setup lang="ts">
-import {ref, useTemplateRef} from 'vue'
-import {BFormInput} from 'bootstrap-vue-next'
+import { ref, useTemplateRef } from 'vue'
+import { BFormInput } from 'bootstrap-vue-next'
 
 // refs are unified in vue3. We need a ref variable with the same name as used in the template.
 // The variable will be filled up during mount with the reference to custom component.

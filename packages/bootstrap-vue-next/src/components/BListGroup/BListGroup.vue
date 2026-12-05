@@ -5,10 +5,10 @@
 </template>
 
 <script setup lang="ts">
-import {computed, provide, toRef} from 'vue'
-import {listGroupInjectionKey} from '../../utils/keys'
-import {useDefaults} from '../../composables/useDefaults'
-import type {BListGroupProps, BListGroupSlots} from '../../types'
+import { computed, provide, toRef } from 'vue'
+import { listGroupInjectionKey } from '../../utils/keys'
+import { useDefaults } from '../../composables/useDefaults'
+import type { BListGroupProps, BListGroupSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BListGroupProps>(), {
   flush: false,

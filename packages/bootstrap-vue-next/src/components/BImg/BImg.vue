@@ -13,12 +13,12 @@
 </template>
 
 <script setup lang="ts">
-import type {BImgProps} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
-import {computed} from 'vue'
-import {useToNumber} from '@vueuse/core'
-import {useRadiusElementClasses} from '../../composables/useRadiusElementClasses'
-import {isReadOnlyArray} from '../../utils/object'
+import type { BImgProps } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { computed } from 'vue'
+import { useToNumber } from '@vueuse/core'
+import { useRadiusElementClasses } from '../../composables/useRadiusElementClasses'
+import { isReadOnlyArray } from '../../utils/object'
 
 const _props = withDefaults(defineProps<BImgProps>(), {
   blank: false,
@@ -45,11 +45,11 @@ const props = useDefaults(_props, 'BImg')
 const heightNumber = useToNumber(() => props.height ?? Number.NaN)
 const widthNumber = useToNumber(() => props.width ?? Number.NaN)
 
-const {classes: radiusElementClasses} = useRadiusElementClasses(
+const { classes: radiusElementClasses } = useRadiusElementClasses(
   computed(() => ({
     rounded: props.rounded,
     roundedSides: props.roundedSides,
-  }))
+  })),
 )
 
 const computedSrcset = computed(() =>
@@ -60,7 +60,7 @@ const computedSrcset = computed(() =>
         .join(',')
     : isReadOnlyArray(props.srcset)
       ? props.srcset.filter((x) => x).join(',')
-      : undefined
+      : undefined,
 )
 
 const computedSizes = computed(() =>
@@ -71,25 +71,31 @@ const computedSizes = computed(() =>
         .join(',')
     : isReadOnlyArray(props.sizes)
       ? props.sizes.filter((x) => x).join(',')
-      : undefined
+      : undefined,
 )
 
-const computedDimensions = computed<{height: number | undefined; width: number | undefined}>(() => {
-  const width = Number.isNaN(widthNumber.value) ? undefined : widthNumber.value
-  const height = Number.isNaN(heightNumber.value) ? undefined : heightNumber.value
-  if (props.blank) {
-    if (width !== undefined && height === undefined) return {height: width, width}
-    if (width === undefined && height !== undefined) return {height, width: height}
-    if (width === undefined && height === undefined) return {height: 1, width: 1}
-  }
-  return {
-    width,
-    height,
-  }
-})
+const computedDimensions = computed<{ height: number | undefined; width: number | undefined }>(
+  () => {
+    const width = Number.isNaN(widthNumber.value) ? undefined : widthNumber.value
+    const height = Number.isNaN(heightNumber.value) ? undefined : heightNumber.value
+    if (props.blank) {
+      if (width !== undefined && height === undefined) return { height: width, width }
+      if (width === undefined && height !== undefined) return { height, width: height }
+      if (width === undefined && height === undefined) return { height: 1, width: 1 }
+    }
+    return {
+      width,
+      height,
+    }
+  },
+)
 
 const computedBlankImgSrc = computed(() =>
-  makeBlankImgSrc(computedDimensions.value.width, computedDimensions.value.height, props.blankColor)
+  makeBlankImgSrc(
+    computedDimensions.value.width,
+    computedDimensions.value.height,
+    props.blankColor,
+  ),
 )
 
 const computedAlignment = computed(() => ({

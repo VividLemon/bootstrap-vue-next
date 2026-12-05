@@ -55,15 +55,15 @@
 </template>
 
 <script setup lang="ts">
-import {computed, type EmitFn, provide, toRef, useTemplateRef, watch} from 'vue'
-import type {BDialogEmits, BDialogProps, BDialogSlots, BDialogSlotsData} from '../../types'
+import { computed, type EmitFn, provide, toRef, useTemplateRef, watch } from 'vue'
+import type { BDialogEmits, BDialogProps, BDialogSlots, BDialogSlotsData } from '../../types'
 import BCloseButton from '../BButton/BCloseButton.vue'
-import {useDefaults} from '../../composables/useDefaults'
-import {useDialogBase} from '../../composables/useDialogBase'
-import {useId} from '../../composables/useId'
-import {useDialogStack, useDialogSwap} from '../../composables/useDialogStack'
-import {useThemeClasses} from '../../composables/useThemeClasses'
-import {dialogInjectionKey} from '../../utils/keys'
+import { useDefaults } from '../../composables/useDefaults'
+import { useDialogBase } from '../../composables/useDialogBase'
+import { useId } from '../../composables/useId'
+import { useDialogStack, useDialogSwap } from '../../composables/useDialogStack'
+import { useThemeClasses } from '../../composables/useThemeClasses'
+import { dialogInjectionKey } from '../../utils/keys'
 
 const _props = withDefaults(defineProps<Omit<BDialogProps, 'modelValue'>>(), {
   backdrop: true,
@@ -100,7 +100,7 @@ const emit = defineEmits<BDialogEmits>()
 const slots = defineSlots<BDialogSlots>()
 
 const computedId = useId(() => props.id, 'dialog')
-const modelValue = defineModel<Exclude<BDialogProps['modelValue'], undefined>>({default: false})
+const modelValue = defineModel<Exclude<BDialogProps['modelValue'], undefined>>({ default: false })
 
 const element = useTemplateRef<HTMLDialogElement | null>('element')
 
@@ -127,7 +127,7 @@ const {
   toggle,
   hideForSwap,
 } = useDialogBase(
-  {modelValue, props, emit: emit as EmitFn, element, id: computedId},
+  { modelValue, props, emit: emit as EmitFn, element, id: computedId },
   {
     modal: () => props.modal,
     lockScroll: () => props.modal,
@@ -140,7 +140,7 @@ const {
     triggerEvent: (trigger) => (trigger === 'ok' ? 'ok' : trigger === 'esc' ? 'cancel' : undefined),
     onTrigger: swap.onTrigger,
     beforeShowCommit: swap.beforeShowCommit,
-  }
+  },
 )
 
 watch(state, (next) => {
@@ -155,7 +155,7 @@ useDialogStack(
     hide: (trigger, value) => hide(trigger, value),
     hideForSwap,
   },
-  visible
+  visible,
 )
 
 const computedClasses = computed(() => ({
@@ -166,17 +166,17 @@ const computedClasses = computed(() => ({
   [`dialog-slide-${props.slide}`]: props.slide !== undefined,
   'dialog-nonmodal': !props.modal,
   'dialog-instant': isInstant.value,
-  'hiding': isHiding.value,
+  hiding: isHiding.value,
   'dialog-static': bouncing.value,
   'dialog-swap-in': swap.swappingIn.value,
 }))
 
 // `closedby` is not in Vue's `<dialog>` attribute types yet
-const nativeAttrs = computed(() => ({closedby: closedby.value}))
+const nativeAttrs = computed(() => ({ closedby: closedby.value }))
 
-const {classes: headerColorClasses} = useThemeClasses(computed(() => props.headerColor ?? {}))
-const {classes: bodyColorClasses} = useThemeClasses(computed(() => props.bodyColor ?? {}))
-const {classes: footerColorClasses} = useThemeClasses(computed(() => props.footerColor ?? {}))
+const { classes: headerColorClasses } = useThemeClasses(computed(() => props.headerColor ?? {}))
+const { classes: bodyColorClasses } = useThemeClasses(computed(() => props.bodyColor ?? {}))
+const { classes: footerColorClasses } = useThemeClasses(computed(() => props.footerColor ?? {}))
 
 const ok = (value?: unknown) => {
   void hide('ok', value)

@@ -1,10 +1,7 @@
 <template>
   <BRow v-for="type in inputTypes" :key="type" class="my-1">
     <BCol :cols="{ sm: 3 }">
-      <label :for="`type-${type}`"
-        >Type <code>{{ type }}</code
-        >:</label
-      >
+      <label :for="`type-${type}`">Type <code>{{ type }}</code>:</label>
     </BCol>
     <BCol :cols="{ sm: 9 }">
       <BFormInput :id="`type-${type}`" :type="type" />

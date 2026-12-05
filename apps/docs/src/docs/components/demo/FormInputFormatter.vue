@@ -24,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const text = ref('')
 const lazyText = ref('')

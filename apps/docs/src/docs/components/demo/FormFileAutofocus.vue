@@ -1,6 +1,3 @@
 <template>
-  <BFormFile
-    class="mt-3"
-    autofocus
-  />
+  <BFormFile class="mt-3" autofocus />
 </template>

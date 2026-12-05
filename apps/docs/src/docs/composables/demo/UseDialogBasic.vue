@@ -1,8 +1,6 @@
 <template>
   <BButton @click="showExample">Click me</BButton>
-  <p v-if="result" class="mt-2 mb-0">
-    Resolved with <code>{{ result }}</code>
-  </p>
+  <p v-if="result" class="mt-2 mb-0">Resolved with <code>{{ result }}</code></p>
 </template>
 
 <script setup lang="ts">

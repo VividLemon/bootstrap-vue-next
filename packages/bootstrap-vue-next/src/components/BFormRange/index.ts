@@ -1,1 +1,1 @@
-export {default as BFormRange} from './BFormRange.vue'
+export { default as BFormRange } from './BFormRange.vue'

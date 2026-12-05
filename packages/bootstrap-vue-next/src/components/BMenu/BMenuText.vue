@@ -5,8 +5,8 @@
 </template>
 
 <script setup lang="ts">
-import {useDefaults} from '../../composables/useDefaults'
-import type {BMenuTextProps, BMenuTextSlots} from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import type { BMenuTextProps, BMenuTextSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BMenuTextProps>(), {
   tag: 'span',

@@ -1,6 +1,6 @@
-import {afterEach, describe, expect, it} from 'vitest'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {h} from 'vue'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { h } from 'vue'
 import BFormSelectBase from './BFormSelectBase.vue'
 
 describe('form-select-base', () => {
@@ -28,17 +28,17 @@ describe('form-select-base', () => {
 
   it('uses custom id when provided', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {id: 'my-select'},
+      props: { id: 'my-select' },
     })
     expect(wrapper.attributes('id')).toBe('my-select')
   })
 
   it('id prop is reactive', async () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {id: 'first-id'},
+      props: { id: 'first-id' },
     })
     expect(wrapper.attributes('id')).toBe('first-id')
-    await wrapper.setProps({id: 'second-id'})
+    await wrapper.setProps({ id: 'second-id' })
     expect(wrapper.attributes('id')).toBe('second-id')
   })
 
@@ -53,25 +53,28 @@ describe('form-select-base', () => {
     },
     {
       name: 'select with small size',
-      props: {size: 'sm'},
+      props: { size: 'sm' },
       expectedClasses: ['form-control', 'form-control-sm'],
       absentClasses: ['form-select', 'form-select-sm', 'form-control-lg'],
     },
     {
       name: 'select with large size',
-      props: {size: 'lg'},
+      props: { size: 'lg' },
       expectedClasses: ['form-control', 'form-control-lg'],
       absentClasses: ['form-select', 'form-select-lg', 'form-control-sm'],
     },
-  ])('$name has the expected base and size classes', ({props, expectedClasses, absentClasses}) => {
-    const wrapper = mount(BFormSelectBase, {props})
-    expectedClasses.forEach((className) => expect(wrapper.classes()).toContain(className))
-    absentClasses.forEach((className) => expect(wrapper.classes()).not.toContain(className))
-  })
+  ])(
+    '$name has the expected base and size classes',
+    ({ props, expectedClasses, absentClasses }) => {
+      const wrapper = mount(BFormSelectBase, { props })
+      expectedClasses.forEach((className) => expect(wrapper.classes()).toContain(className))
+      absentClasses.forEach((className) => expect(wrapper.classes()).not.toContain(className))
+    },
+  )
 
   it('has is-valid class when state is true', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {state: true},
+      props: { state: true },
     })
     expect(wrapper.classes()).toContain('is-valid')
     expect(wrapper.classes()).not.toContain('is-invalid')
@@ -79,7 +82,7 @@ describe('form-select-base', () => {
 
   it('has is-invalid class when state is false', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {state: false},
+      props: { state: false },
     })
     expect(wrapper.classes()).toContain('is-invalid')
     expect(wrapper.classes()).not.toContain('is-valid')
@@ -93,34 +96,34 @@ describe('form-select-base', () => {
 
   it('state class is reactive', async () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {state: null},
+      props: { state: null },
     })
     expect(wrapper.classes()).not.toContain('is-valid')
     expect(wrapper.classes()).not.toContain('is-invalid')
 
-    await wrapper.setProps({state: true})
+    await wrapper.setProps({ state: true })
     expect(wrapper.classes()).toContain('is-valid')
 
-    await wrapper.setProps({state: false})
+    await wrapper.setProps({ state: false })
     expect(wrapper.classes()).toContain('is-invalid')
     expect(wrapper.classes()).not.toContain('is-valid')
 
-    await wrapper.setProps({state: null})
+    await wrapper.setProps({ state: null })
     expect(wrapper.classes()).not.toContain('is-valid')
     expect(wrapper.classes()).not.toContain('is-invalid')
   })
 
   it('size class is reactive', async () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {size: 'sm'},
+      props: { size: 'sm' },
     })
     expect(wrapper.classes()).toContain('form-control-sm')
 
-    await wrapper.setProps({size: 'lg'})
+    await wrapper.setProps({ size: 'lg' })
     expect(wrapper.classes()).toContain('form-control-lg')
     expect(wrapper.classes()).not.toContain('form-control-sm')
 
-    await wrapper.setProps({size: undefined})
+    await wrapper.setProps({ size: undefined })
     expect(wrapper.classes()).not.toContain('form-control-lg')
     expect(wrapper.classes()).not.toContain('form-control-sm')
   })
@@ -129,14 +132,14 @@ describe('form-select-base', () => {
 
   it('has name attribute when name prop is set', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {name: 'my-select'},
+      props: { name: 'my-select' },
     })
     expect(wrapper.attributes('name')).toBe('my-select')
   })
 
   it('has form attribute when form prop is set', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {form: 'my-form'},
+      props: { form: 'my-form' },
     })
     expect(wrapper.attributes('form')).toBe('my-form')
   })
@@ -148,80 +151,80 @@ describe('form-select-base', () => {
 
   it('has disabled attribute when disabled is true', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {disabled: true},
+      props: { disabled: true },
     })
     expect(wrapper.attributes('disabled')).toBeDefined()
   })
 
   it('does not have disabled attribute when disabled is false', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {disabled: false},
+      props: { disabled: false },
     })
     expect(wrapper.attributes('disabled')).toBeUndefined()
   })
 
   it('disabled is reactive', async () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {disabled: false},
+      props: { disabled: false },
     })
     expect(wrapper.attributes('disabled')).toBeUndefined()
 
-    await wrapper.setProps({disabled: true})
+    await wrapper.setProps({ disabled: true })
     expect(wrapper.attributes('disabled')).toBeDefined()
   })
 
   it('has required attribute when required is true', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {required: true},
+      props: { required: true },
     })
     expect(wrapper.attributes('required')).toBeDefined()
   })
 
   it('does not have required attribute when required is false', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {required: false},
+      props: { required: false },
     })
     expect(wrapper.attributes('required')).toBeUndefined()
   })
 
   it('has aria-required attribute when required is true', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {required: true},
+      props: { required: true },
     })
     expect(wrapper.attributes('aria-required')).toBe('true')
   })
 
   it('does not have aria-required attribute when required is false', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {required: false},
+      props: { required: false },
     })
     expect(wrapper.attributes('aria-required')).toBeUndefined()
   })
 
   it('has multiple attribute when multiple is true', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {multiple: true},
+      props: { multiple: true },
     })
     expect(wrapper.attributes('multiple')).toBeDefined()
   })
 
   it('does not have multiple attribute when multiple is false', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {multiple: false},
+      props: { multiple: false },
     })
     expect(wrapper.attributes('multiple')).toBeUndefined()
   })
 
   it('has HTML size attribute when selectSize > 0', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {selectSize: 5},
+      props: { selectSize: 5 },
     })
     expect(wrapper.attributes('size')).toBe('5')
   })
 
   it('does not have HTML size attribute when selectSize is 0', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {selectSize: 0},
+      props: { selectSize: 0 },
     })
     expect(wrapper.attributes('size')).toBeUndefined()
   })
@@ -230,28 +233,28 @@ describe('form-select-base', () => {
 
   it('has aria-invalid=true when ariaInvalid is true', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {ariaInvalid: true},
+      props: { ariaInvalid: true },
     })
     expect(wrapper.attributes('aria-invalid')).toBe('true')
   })
 
   it('has aria-invalid with string value when ariaInvalid is a string', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {ariaInvalid: 'grammar'},
+      props: { ariaInvalid: 'grammar' },
     })
     expect(wrapper.attributes('aria-invalid')).toBe('grammar')
   })
 
   it('has aria-invalid=true when state is false and ariaInvalid is not set', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {state: false},
+      props: { state: false },
     })
     expect(wrapper.attributes('aria-invalid')).toBe('true')
   })
 
   it('has aria-invalid=false when ariaInvalid is false', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {ariaInvalid: false},
+      props: { ariaInvalid: false },
     })
     expect(wrapper.attributes('aria-invalid')).toBe('false')
   })
@@ -265,7 +268,7 @@ describe('form-select-base', () => {
 
   it('renders string options', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {options: ['one', 'two', 'three']},
+      props: { options: ['one', 'two', 'three'] },
     })
     const options = wrapper.findAll('option')
     expect(options).toHaveLength(3)
@@ -277,7 +280,7 @@ describe('form-select-base', () => {
 
   it('renders number options', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {options: [1, 2, 3]},
+      props: { options: [1, 2, 3] },
     })
     const options = wrapper.findAll('option')
     expect(options).toHaveLength(3)
@@ -291,8 +294,8 @@ describe('form-select-base', () => {
     const wrapper = mount(BFormSelectBase, {
       props: {
         options: [
-          {value: 'a', text: 'Option A'},
-          {value: 'b', text: 'Option B'},
+          { value: 'a', text: 'Option A' },
+          { value: 'b', text: 'Option B' },
         ],
       },
     })
@@ -308,8 +311,8 @@ describe('form-select-base', () => {
     const wrapper = mount(BFormSelectBase, {
       props: {
         options: [
-          {value: 'a', text: 'A', disabled: true},
-          {value: 'b', text: 'B'},
+          { value: 'a', text: 'A', disabled: true },
+          { value: 'b', text: 'B' },
         ],
       },
     })
@@ -321,10 +324,10 @@ describe('form-select-base', () => {
   it('renders options with custom field names', () => {
     const wrapper = mount(BFormSelectBase, {
       props: {
-        fields: {value: 'id', text: 'name', disabled: 'inactive'},
+        fields: { value: 'id', text: 'name', disabled: 'inactive' },
         options: [
-          {id: 1, name: 'First', inactive: false},
-          {id: 2, name: 'Second', inactive: true},
+          { id: 1, name: 'First', inactive: false },
+          { id: 2, name: 'Second', inactive: true },
         ],
       },
     })
@@ -344,13 +347,13 @@ describe('form-select-base', () => {
           {
             label: 'Fruits',
             options: [
-              {value: 'apple', text: 'Apple'},
-              {value: 'banana', text: 'Banana'},
+              { value: 'apple', text: 'Apple' },
+              { value: 'banana', text: 'Banana' },
             ],
           },
           {
             label: 'Veggies',
-            options: [{value: 'carrot', text: 'Carrot'}],
+            options: [{ value: 'carrot', text: 'Carrot' }],
           },
         ],
       },
@@ -368,8 +371,8 @@ describe('form-select-base', () => {
     const wrapper = mount(BFormSelectBase, {
       props: {
         options: [
-          {value: 'a', text: 'Option A', label: 'Label A'},
-          {value: 'b', text: 'Option B', label: 'Label B'},
+          { value: 'a', text: 'Option A', label: 'Label A' },
+          { value: 'b', text: 'Option B', label: 'Label B' },
         ],
       },
     })
@@ -383,8 +386,8 @@ describe('form-select-base', () => {
     const wrapper = mount(BFormSelectBase, {
       props: {
         options: [
-          {value: 'a', text: 'Option A', options: 'not an array'},
-          {value: 'b', text: 'Option B'},
+          { value: 'a', text: 'Option A', options: 'not an array' },
+          { value: 'b', text: 'Option B' },
         ],
       },
     })
@@ -398,8 +401,8 @@ describe('form-select-base', () => {
     const wrapper = mount(BFormSelectBase, {
       props: {
         options: [
-          {value: 'a', text: 'Option A', options: null},
-          {value: 'b', text: 'Option B'},
+          { value: 'a', text: 'Option A', options: null },
+          { value: 'b', text: 'Option B' },
         ],
       },
     })
@@ -412,7 +415,7 @@ describe('form-select-base', () => {
   it('does not treat option with empty object options field as a group', () => {
     const wrapper = mount(BFormSelectBase, {
       props: {
-        options: [{value: 'a', text: 'Option A', options: {}}],
+        options: [{ value: 'a', text: 'Option A', options: {} }],
       },
     })
     const optgroups = wrapper.findAll('optgroup')
@@ -425,12 +428,12 @@ describe('form-select-base', () => {
     const wrapper = mount(BFormSelectBase, {
       props: {
         options: [
-          {value: 'solo', text: 'Solo option'},
+          { value: 'solo', text: 'Solo option' },
           {
             label: 'Group',
             options: [
-              {value: 'a', text: 'A'},
-              {value: 'b', text: 'B'},
+              { value: 'a', text: 'A' },
+              { value: 'b', text: 'B' },
             ],
           },
         ],
@@ -445,7 +448,7 @@ describe('form-select-base', () => {
 
   it('renders empty when options is empty array', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {options: []},
+      props: { options: [] },
     })
     const options = wrapper.findAll('option')
     expect(options).toHaveLength(0)
@@ -453,11 +456,11 @@ describe('form-select-base', () => {
 
   it('options are reactive', async () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {options: ['one', 'two']},
+      props: { options: ['one', 'two'] },
     })
     expect(wrapper.findAll('option')).toHaveLength(2)
 
-    await wrapper.setProps({options: ['a', 'b', 'c']})
+    await wrapper.setProps({ options: ['a', 'b', 'c'] })
     expect(wrapper.findAll('option')).toHaveLength(3)
     expect(wrapper.findAll('option')[0].text()).toBe('a')
   })
@@ -466,9 +469,9 @@ describe('form-select-base', () => {
 
   it('renders first slot before options', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {options: ['one', 'two']},
+      props: { options: ['one', 'two'] },
       slots: {
-        first: h('option', {value: ''}, 'Please select'),
+        first: h('option', { value: '' }, 'Please select'),
       },
     })
     const options = wrapper.findAll('option')
@@ -481,9 +484,9 @@ describe('form-select-base', () => {
 
   it('renders default slot after options', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {options: ['one']},
+      props: { options: ['one'] },
       slots: {
-        default: h('option', {value: 'extra'}, 'Extra'),
+        default: h('option', { value: 'extra' }, 'Extra'),
       },
     })
     const options = wrapper.findAll('option')
@@ -496,7 +499,7 @@ describe('form-select-base', () => {
     let receivedProps: Record<string, unknown> | undefined
     mount(BFormSelectBase, {
       props: {
-        options: [{value: 'a', text: 'Option A'}],
+        options: [{ value: 'a', text: 'Option A' }],
       },
       slots: {
         option: (props: Record<string, unknown>) => {
@@ -512,10 +515,10 @@ describe('form-select-base', () => {
 
   it('renders all three slots in correct order', () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {options: ['middle']},
+      props: { options: ['middle'] },
       slots: {
-        first: h('option', {value: 'first'}, 'First'),
-        default: h('option', {value: 'last'}, 'Last'),
+        first: h('option', { value: 'first' }, 'First'),
+        default: h('option', { value: 'last' }, 'Last'),
       },
     })
     const options = wrapper.findAll('option')
@@ -593,19 +596,19 @@ describe('form-select-base', () => {
 
   it('name is reactive', async () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {name: 'first-name'},
+      props: { name: 'first-name' },
     })
     expect(wrapper.attributes('name')).toBe('first-name')
-    await wrapper.setProps({name: 'second-name'})
+    await wrapper.setProps({ name: 'second-name' })
     expect(wrapper.attributes('name')).toBe('second-name')
   })
 
   it('form is reactive', async () => {
     const wrapper = mount(BFormSelectBase, {
-      props: {form: 'form-1'},
+      props: { form: 'form-1' },
     })
     expect(wrapper.attributes('form')).toBe('form-1')
-    await wrapper.setProps({form: 'form-2'})
+    await wrapper.setProps({ form: 'form-2' })
     expect(wrapper.attributes('form')).toBe('form-2')
   })
 

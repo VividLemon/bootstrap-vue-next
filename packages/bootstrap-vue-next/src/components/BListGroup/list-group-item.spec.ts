@@ -1,5 +1,5 @@
-import {afterEach, describe, expect, it} from 'vitest'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BListGroup from './BListGroup.vue'
 import BListGroupItem from './BListGroupItem.vue'
 import BLink from '../BLink/BLink.vue'
@@ -15,14 +15,14 @@ describe('list-group-item', () => {
 
     it('renders default slot content', () => {
       const wrapper = mount(BListGroupItem, {
-        slots: {default: 'item text'},
+        slots: { default: 'item text' },
       })
       expect(wrapper.text()).toBe('item text')
     })
 
     it('renders HTML content in default slot', () => {
       const wrapper = mount(BListGroupItem, {
-        slots: {default: '<span class="inner">inner</span>'},
+        slots: { default: '<span class="inner">inner</span>' },
       })
       expect(wrapper.find('span.inner').exists()).toBe(true)
       expect(wrapper.find('span.inner').text()).toBe('inner')
@@ -37,31 +37,31 @@ describe('list-group-item', () => {
 
     it('renders custom tag from prop', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {tag: 'li'},
+        props: { tag: 'li' },
       })
       expect(wrapper.element.tagName).toBe('LI')
     })
 
     it('tag prop is reactive', async () => {
       const wrapper = mount(BListGroupItem, {
-        props: {tag: 'li'},
+        props: { tag: 'li' },
       })
       expect(wrapper.element.tagName).toBe('LI')
-      await wrapper.setProps({tag: 'div'})
+      await wrapper.setProps({ tag: 'div' })
       expect(wrapper.element.tagName).toBe('DIV')
     })
 
     it('renders as button when button prop is true regardless of tag prop', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {button: true, tag: 'div'},
+        props: { button: true, tag: 'div' },
       })
       expect(wrapper.element.tagName).toBe('BUTTON')
     })
 
     it('renders as li when inside numbered BListGroup', () => {
       const wrapper = mount(BListGroup, {
-        props: {numbered: true},
-        slots: {default: BListGroupItem},
+        props: { numbered: true },
+        slots: { default: BListGroupItem },
       })
       const $item = wrapper.findComponent(BListGroupItem)
       expect($item.element.tagName).toBe('LI')
@@ -69,7 +69,7 @@ describe('list-group-item', () => {
 
     it('tag a is treated as action tag', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {tag: 'a'},
+        props: { tag: 'a' },
       })
       expect(wrapper.element.tagName).toBe('A')
       expect(wrapper.classes()).toContain('list-group-item-action')
@@ -77,7 +77,7 @@ describe('list-group-item', () => {
 
     it('tag button is treated as action tag', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {tag: 'button'},
+        props: { tag: 'button' },
       })
       expect(wrapper.element.tagName).toBe('BUTTON')
       expect(wrapper.classes()).toContain('list-group-item-action')
@@ -92,17 +92,17 @@ describe('list-group-item', () => {
 
     it('has class list-group-item-action when action is true', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {action: true},
+        props: { action: true },
       })
       expect(wrapper.classes()).toContain('list-group-item-action')
     })
 
     it('action prop is reactive', async () => {
       const wrapper = mount(BListGroupItem, {
-        props: {action: true},
+        props: { action: true },
       })
       expect(wrapper.classes()).toContain('list-group-item-action')
-      await wrapper.setProps({action: false})
+      await wrapper.setProps({ action: false })
       expect(wrapper.classes()).not.toContain('list-group-item-action')
     })
   })
@@ -110,50 +110,50 @@ describe('list-group-item', () => {
   describe('button', () => {
     it('renders as button when button is true', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {button: true},
+        props: { button: true },
       })
       expect(wrapper.element.tagName).toBe('BUTTON')
     })
 
     it('has class list-group-item-action when button is true', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {button: true},
+        props: { button: true },
       })
       expect(wrapper.classes()).toContain('list-group-item-action')
     })
 
     it('has type=button by default when button is true', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {button: true},
+        props: { button: true },
       })
       expect(wrapper.attributes('type')).toBe('button')
     })
 
     it('uses provided type attr when button is true and type attr is set', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {button: true},
-        attrs: {type: 'submit'},
+        props: { button: true },
+        attrs: { type: 'submit' },
       })
       expect(wrapper.attributes('type')).toBe('submit')
     })
 
     it('does not have disabled attribute when button is true and disabled is not set', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {button: true},
+        props: { button: true },
       })
       expect(wrapper.attributes('disabled')).toBeUndefined()
     })
 
     it('has disabled attribute when button is true and disabled is true', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {button: true, disabled: true},
+        props: { button: true, disabled: true },
       })
       expect(wrapper.attributes('disabled')).toBeDefined()
     })
 
     it('does not render href when button is true and href is set', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {button: true, href: '/foobar'},
+        props: { button: true, href: '/foobar' },
       })
       expect(wrapper.element.tagName).toBe('BUTTON')
       expect(wrapper.attributes('href')).toBeUndefined()
@@ -161,7 +161,7 @@ describe('list-group-item', () => {
 
     it('does not render as BLink when button is true and href is set', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {button: true, href: '/foobar'},
+        props: { button: true, href: '/foobar' },
       })
       expect(wrapper.findComponent(BLink).exists()).toBe(false)
     })
@@ -170,35 +170,35 @@ describe('list-group-item', () => {
   describe('href / link', () => {
     it('renders as BLink when href is set', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {href: '/foobar'},
+        props: { href: '/foobar' },
       })
       expect(wrapper.findComponent(BLink).exists()).toBe(true)
     })
 
     it('renders as a element when href is set', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {href: '/foobar'},
+        props: { href: '/foobar' },
       })
       expect(wrapper.element.tagName).toBe('A')
     })
 
     it('has href attribute when href is set', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {href: '/foobar'},
+        props: { href: '/foobar' },
       })
       expect(wrapper.attributes('href')).toBe('/foobar')
     })
 
     it('has class list-group-item-action when href is set', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {href: '/foobar'},
+        props: { href: '/foobar' },
       })
       expect(wrapper.classes()).toContain('list-group-item-action')
     })
 
     it('passes target prop to BLink', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {href: '/foobar', target: '_blank'},
+        props: { href: '/foobar', target: '_blank' },
       })
       expect(wrapper.attributes('target')).toBe('_blank')
     })
@@ -217,30 +217,30 @@ describe('list-group-item', () => {
 
     it('has class active when active is true', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {active: true},
+        props: { active: true },
       })
       expect(wrapper.classes()).toContain('active')
     })
 
     it('active prop is reactive', async () => {
       const wrapper = mount(BListGroupItem, {
-        props: {active: true},
+        props: { active: true },
       })
       expect(wrapper.classes()).toContain('active')
-      await wrapper.setProps({active: false})
+      await wrapper.setProps({ active: false })
       expect(wrapper.classes()).not.toContain('active')
     })
 
     it('has aria-current attribute when active is true', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {active: true},
+        props: { active: true },
       })
       expect(wrapper.attributes('aria-current')).toBe('true')
     })
 
     it('does not have aria-current attribute when active is false', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {active: false},
+        props: { active: false },
       })
       expect(wrapper.attributes('aria-current')).toBeUndefined()
     })
@@ -254,37 +254,37 @@ describe('list-group-item', () => {
 
     it('has class disabled when disabled is true', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {disabled: true},
+        props: { disabled: true },
       })
       expect(wrapper.classes()).toContain('disabled')
     })
 
     it('disabled prop is reactive', async () => {
       const wrapper = mount(BListGroupItem, {
-        props: {disabled: true},
+        props: { disabled: true },
       })
       expect(wrapper.classes()).toContain('disabled')
-      await wrapper.setProps({disabled: false})
+      await wrapper.setProps({ disabled: false })
       expect(wrapper.classes()).not.toContain('disabled')
     })
 
     it('has aria-disabled attribute when disabled is true', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {disabled: true},
+        props: { disabled: true },
       })
       expect(wrapper.attributes('aria-disabled')).toBe('true')
     })
 
     it('does not have aria-disabled attribute when disabled is false', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {disabled: false},
+        props: { disabled: false },
       })
       expect(wrapper.attributes('aria-disabled')).toBeUndefined()
     })
 
     it('does not have disabled attribute on non-button element when disabled is true', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {disabled: true},
+        props: { disabled: true },
       })
       expect(wrapper.element.tagName).toBe('DIV')
       expect(wrapper.attributes('disabled')).toBeUndefined()
@@ -299,31 +299,31 @@ describe('list-group-item', () => {
 
     it('has class theme-{theme} when theme is set', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {color: {theme: 'danger'}},
+        props: { color: { theme: 'danger' } },
       })
       expect(wrapper.classes()).toContain('theme-danger')
     })
 
     it('theme prop is reactive', async () => {
       const wrapper = mount(BListGroupItem, {
-        props: {color: {theme: 'danger'}},
+        props: { color: { theme: 'danger' } },
       })
       expect(wrapper.classes()).toContain('theme-danger')
-      await wrapper.setProps({color: {theme: 'success'}})
+      await wrapper.setProps({ color: { theme: 'success' } })
       expect(wrapper.classes()).toContain('theme-success')
       expect(wrapper.classes()).not.toContain('theme-danger')
     })
 
     it('does not have theme class when theme is null', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {color: {theme: null}},
+        props: { color: { theme: null } },
       })
       expect(wrapper.classes().some((c) => c.startsWith('theme-'))).toBe(false)
     })
 
     it('retains list-group-item class with theme', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {color: {theme: 'primary'}},
+        props: { color: { theme: 'primary' } },
       })
       expect(wrapper.classes()).toContain('list-group-item')
     })
@@ -332,7 +332,7 @@ describe('list-group-item', () => {
   describe('combined props', () => {
     it('active and disabled can coexist', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {active: true, disabled: true},
+        props: { active: true, disabled: true },
       })
       expect(wrapper.classes()).toContain('active')
       expect(wrapper.classes()).toContain('disabled')
@@ -340,7 +340,7 @@ describe('list-group-item', () => {
 
     it('theme and active can coexist', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {active: true, color: {theme: 'primary'}},
+        props: { active: true, color: { theme: 'primary' } },
       })
       expect(wrapper.classes()).toContain('theme-primary')
       expect(wrapper.classes()).toContain('active')
@@ -348,7 +348,7 @@ describe('list-group-item', () => {
 
     it('href with active and theme', () => {
       const wrapper = mount(BListGroupItem, {
-        props: {href: '/test', active: true, color: {theme: 'info'}},
+        props: { href: '/test', active: true, color: { theme: 'info' } },
       })
       expect(wrapper.classes()).toContain('list-group-item-action')
       expect(wrapper.classes()).toContain('active')

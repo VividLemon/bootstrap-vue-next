@@ -14,9 +14,9 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
-import type {BFormInvalidFeedbackProps, BFormInvalidFeedbackSlots} from '../../types'
+import { computed } from 'vue'
+import { useDefaults } from '../../composables/useDefaults'
+import type { BFormInvalidFeedbackProps, BFormInvalidFeedbackSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BFormInvalidFeedbackProps>(), {
   ariaLive: undefined,

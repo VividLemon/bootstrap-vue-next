@@ -12,13 +12,13 @@ import {
   type SlotRecord,
   StyleKind,
 } from '../../types'
-import {pick} from '../../utils/objectUtils'
-import {buildCommonProps} from '../../utils/commonProps'
+import { pick } from '../../utils/objectUtils'
+import { buildCommonProps } from '../../utils/commonProps'
 
 export default {
   load: (): ComponentReference => ({
     BAvatar: {
-      styleSpec: {kind: StyleKind.OverrideClass, value: '.avatar'},
+      styleSpec: { kind: StyleKind.OverrideClass, value: '.avatar' },
       props: {
         ...pick(
           buildCommonProps({
@@ -29,7 +29,7 @@ export default {
                 'Colors the avatar with one object: `theme` renders `theme-*`, `bg` renders `bg-*` and `fg` renders `fg-*`. Without a color the avatar uses the neutral `--bs-avatar-bg`. See [Color variants](/docs/reference/color-variants)',
             },
           }),
-          ['color']
+          ['color'],
         ),
         alt: {
           type: 'string',
@@ -100,7 +100,7 @@ export default {
       } satisfies SlotRecord<keyof BAvatarSlots>,
     },
     BAvatarGroup: {
-      styleSpec: {kind: StyleKind.OverrideClass, value: '.avatar-stack'},
+      styleSpec: { kind: StyleKind.OverrideClass, value: '.avatar-stack' },
       props: {
         overlap: {
           type: 'Numberish',

@@ -16,8 +16,8 @@
 </template>
 
 <script setup lang="ts">
-import {BAlert} from 'bootstrap-vue-next/components/BAlert'
-import {ref, useTemplateRef} from 'vue'
+import { BAlert } from 'bootstrap-vue-next/components/BAlert'
+import { ref, useTemplateRef } from 'vue'
 
 const secondAutoDismissingAlert = ref(10000)
 const secondAutoDismissingAlertCountdown = ref(0)

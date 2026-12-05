@@ -1,11 +1,11 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import {defineComponent, nextTick, ref} from 'vue'
-import {BvTriggerableEvent} from '../../utils'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test'
+import { defineComponent, nextTick, ref } from 'vue'
+import { BvTriggerableEvent } from '../../utils'
 import BButton from '../BButton/BButton.vue'
 import BCloseButton from '../BButton/BCloseButton.vue'
 import BOffcanvas from './BOffcanvas.vue'
-import {createBootstrap} from '../../plugins'
+import { createBootstrap } from '../../plugins'
 
 describe('offcanvas', () => {
   enableAutoUnmount(afterEach)
@@ -29,7 +29,7 @@ describe('offcanvas', () => {
           modelValue: true,
           teleportTo: '#body-teleports',
         },
-        global: {plugins: [createBootstrap()]},
+        global: { plugins: [createBootstrap()] },
       })
       expect(document.getElementById('body-teleports')?.querySelector('.offcanvas')).not.toBe(null)
     })
@@ -40,7 +40,7 @@ describe('offcanvas', () => {
           modelValue: true,
           teleportDisabled: true,
         },
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       expect(wrapper.find('.offcanvas').exists()).toBe(true)
     })
@@ -49,7 +49,7 @@ describe('offcanvas', () => {
   describe('DOM structure', () => {
     it('has element with static class offcanvas', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.exists()).toBe(true)
@@ -57,7 +57,7 @@ describe('offcanvas', () => {
 
     it('has role dialog', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.attributes('role')).toBe('dialog')
@@ -65,7 +65,7 @@ describe('offcanvas', () => {
 
     it('has aria-modal true', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.attributes('aria-modal')).toBe('true')
@@ -73,7 +73,7 @@ describe('offcanvas', () => {
 
     it('has tabindex -1', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.attributes('tabindex')).toBe('-1')
@@ -81,7 +81,7 @@ describe('offcanvas', () => {
 
     it('has data-bs-backdrop false', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.attributes('data-bs-backdrop')).toBe('false')
@@ -89,7 +89,7 @@ describe('offcanvas', () => {
 
     it('has generated id', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.attributes('id')).toBeDefined()
@@ -98,8 +98,8 @@ describe('offcanvas', () => {
 
     it('has custom id when prop id is set', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {id: 'my-offcanvas'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { id: 'my-offcanvas' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.attributes('id')).toBe('my-offcanvas')
@@ -107,8 +107,8 @@ describe('offcanvas', () => {
 
     it('has aria-labelledby referencing the title id', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {id: 'test-oc'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { id: 'test-oc' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.attributes('aria-labelledby')).toBe('test-oc-offcanvas-label')
@@ -116,8 +116,8 @@ describe('offcanvas', () => {
 
     it('passes $attrs to the offcanvas element via inheritAttrs false', () => {
       const wrapper = mount(BOffcanvas, {
-        attrs: {'data-testid': 'my-offcanvas'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        attrs: { 'data-testid': 'my-offcanvas' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.attributes('data-testid')).toBe('my-offcanvas')
@@ -126,14 +126,14 @@ describe('offcanvas', () => {
 
   describe('placement', () => {
     it.each([
-      {placementLabel: 'default', expectedClass: 'offcanvas-start'},
-      {placement: 'end', placementLabel: 'end', expectedClass: 'offcanvas-end'},
-      {placement: 'top', placementLabel: 'top', expectedClass: 'offcanvas-top'},
-      {placement: 'bottom', placementLabel: 'bottom', expectedClass: 'offcanvas-bottom'},
-    ])('has $expectedClass class for $placementLabel placement', ({placement, expectedClass}) => {
+      { placementLabel: 'default', expectedClass: 'offcanvas-start' },
+      { placement: 'end', placementLabel: 'end', expectedClass: 'offcanvas-end' },
+      { placement: 'top', placementLabel: 'top', expectedClass: 'offcanvas-top' },
+      { placement: 'bottom', placementLabel: 'bottom', expectedClass: 'offcanvas-bottom' },
+    ])('has $expectedClass class for $placementLabel placement', ({ placement, expectedClass }) => {
       const wrapper = mount(BOffcanvas, {
-        props: placement ? {placement} : {},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: placement ? { placement } : {},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.classes()).toContain(expectedClass)
@@ -141,12 +141,12 @@ describe('offcanvas', () => {
 
     it('placement class is reactive', async () => {
       const wrapper = mount(BOffcanvas, {
-        props: {placement: 'start'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { placement: 'start' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       expect(wrapper.find('.offcanvas').classes()).toContain('offcanvas-start')
 
-      await wrapper.setProps({placement: 'end'})
+      await wrapper.setProps({ placement: 'end' })
       await nextTick()
       const $offcanvas = wrapper.find('[role="dialog"]')
       expect($offcanvas.classes()).toContain('offcanvas-end')
@@ -157,7 +157,7 @@ describe('offcanvas', () => {
   describe('header', () => {
     it('renders offcanvas-header element', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $header = wrapper.find('.offcanvas-header')
       expect($header.exists()).toBe(true)
@@ -165,7 +165,7 @@ describe('offcanvas', () => {
 
     it('contains h5 with class offcanvas-title', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $h5 = wrapper.find('h5.offcanvas-title')
       expect($h5.exists()).toBe(true)
@@ -173,8 +173,8 @@ describe('offcanvas', () => {
 
     it('h5 has correct id based on computedId', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {id: 'test-oc'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { id: 'test-oc' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $h5 = wrapper.find('h5.offcanvas-title')
       expect($h5.attributes('id')).toBe('test-oc-offcanvas-label')
@@ -182,8 +182,8 @@ describe('offcanvas', () => {
 
     it('renders title from prop', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {title: 'My Title'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { title: 'My Title' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $h5 = wrapper.find('h5.offcanvas-title')
       expect($h5.text()).toBe('My Title')
@@ -191,8 +191,8 @@ describe('offcanvas', () => {
 
     it('renders title from slot', () => {
       const wrapper = mount(BOffcanvas, {
-        slots: {title: 'Slot Title'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        slots: { title: 'Slot Title' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $h5 = wrapper.find('h5.offcanvas-title')
       expect($h5.text()).toBe('Slot Title')
@@ -200,9 +200,9 @@ describe('offcanvas', () => {
 
     it('title slot takes precedence over prop', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {title: 'Prop Title'},
-        slots: {title: 'Slot Title'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { title: 'Prop Title' },
+        slots: { title: 'Slot Title' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $h5 = wrapper.find('h5.offcanvas-title')
       expect($h5.text()).toBe('Slot Title')
@@ -210,8 +210,8 @@ describe('offcanvas', () => {
 
     it('does not render header when noHeader is true', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {noHeader: true},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { noHeader: true },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $header = wrapper.find('.offcanvas-header')
       expect($header.exists()).toBe(false)
@@ -219,8 +219,8 @@ describe('offcanvas', () => {
 
     it('applies headerClass to header element', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {headerClass: 'custom-header'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { headerClass: 'custom-header' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $header = wrapper.find('.offcanvas-header')
       expect($header.classes()).toContain('custom-header')
@@ -229,9 +229,9 @@ describe('offcanvas', () => {
     it('applies headerAttrs to header element', () => {
       const wrapper = mount(BOffcanvas, {
         props: {
-          headerAttrs: {'data-bs-theme': 'dark'},
+          headerAttrs: { 'data-bs-theme': 'dark' },
         },
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $header = wrapper.find('.offcanvas-header')
       expect($header.attributes('data-bs-theme')).toBe('dark')
@@ -239,8 +239,8 @@ describe('offcanvas', () => {
 
     it('renders header slot content', () => {
       const wrapper = mount(BOffcanvas, {
-        slots: {header: '<span class="custom-header-content">Custom Header</span>'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        slots: { header: '<span class="custom-header-content">Custom Header</span>' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $header = wrapper.find('.offcanvas-header')
       expect($header.find('.custom-header-content').exists()).toBe(true)
@@ -249,8 +249,8 @@ describe('offcanvas', () => {
 
     it('header slot replaces default title and close button', () => {
       const wrapper = mount(BOffcanvas, {
-        slots: {header: '<span>Custom</span>'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        slots: { header: '<span>Custom</span>' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       expect(wrapper.find('h5.offcanvas-title').exists()).toBe(false)
       expect(wrapper.findComponent(BCloseButton).exists()).toBe(false)
@@ -260,7 +260,7 @@ describe('offcanvas', () => {
   describe('close button', () => {
     it('renders BCloseButton by default', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $close = wrapper.findComponent(BCloseButton)
       expect($close.exists()).toBe(true)
@@ -268,7 +268,7 @@ describe('offcanvas', () => {
 
     it('BCloseButton has type button', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $close = wrapper.findComponent(BCloseButton)
       expect($close.props('type')).toBe('button')
@@ -276,7 +276,7 @@ describe('offcanvas', () => {
 
     it('BCloseButton has fg-reset class', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $close = wrapper.findComponent(BCloseButton)
       expect($close.classes()).toContain('fg-reset')
@@ -284,7 +284,7 @@ describe('offcanvas', () => {
 
     it('BCloseButton has default aria-label Close', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $close = wrapper.findComponent(BCloseButton)
       expect($close.attributes('aria-label')).toBe('Close')
@@ -292,8 +292,8 @@ describe('offcanvas', () => {
 
     it('BCloseButton has custom aria-label from headerCloseLabel prop', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {headerClose: {label: 'Dismiss'}},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { headerClose: { label: 'Dismiss' } },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $close = wrapper.findComponent(BCloseButton)
       expect($close.attributes('aria-label')).toBe('Dismiss')
@@ -301,8 +301,8 @@ describe('offcanvas', () => {
 
     it('BCloseButton has headerCloseClass', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {headerClose: {attrs: {class: 'custom-close'}}},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { headerClose: { attrs: { class: 'custom-close' } } },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $close = wrapper.findComponent(BCloseButton)
       expect($close.classes()).toContain('custom-close')
@@ -310,8 +310,8 @@ describe('offcanvas', () => {
 
     it('does not render close button when noHeaderClose is true', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {noHeaderClose: true},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { noHeaderClose: true },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $close = wrapper.findComponent(BCloseButton)
       expect($close.exists()).toBe(false)
@@ -319,8 +319,8 @@ describe('offcanvas', () => {
 
     it('does not render close button when noHeader is true', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {noHeader: true},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { noHeader: true },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $close = wrapper.findComponent(BCloseButton)
       expect($close.exists()).toBe(false)
@@ -328,8 +328,8 @@ describe('offcanvas', () => {
 
     it('renders BButton when header-close slot is provided', () => {
       const wrapper = mount(BOffcanvas, {
-        slots: {'header-close': 'X'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        slots: { 'header-close': 'X' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       expect(wrapper.findComponent(BCloseButton).exists()).toBe(false)
       const $button = wrapper.findComponent(BButton)
@@ -339,9 +339,9 @@ describe('offcanvas', () => {
 
     it('BButton from header-close slot has headerCloseClass', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {headerClose: {attrs: {class: 'custom-close'}}},
-        slots: {'header-close': 'X'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { headerClose: { attrs: { class: 'custom-close' } } },
+        slots: { 'header-close': 'X' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $button = wrapper.findComponent(BButton)
       expect($button.classes()).toContain('custom-close')
@@ -349,9 +349,9 @@ describe('offcanvas', () => {
 
     it('BButton from header-close slot has headerCloseColor.theme and headerCloseVariant', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {headerClose: {color: {theme: 'warning'}, variant: 'outline'}},
-        slots: {'header-close': 'X'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { headerClose: { color: { theme: 'warning' }, variant: 'outline' } },
+        slots: { 'header-close': 'X' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $button = wrapper.findComponent(BButton)
       expect($button.classes()).toContain('theme-warning')
@@ -360,18 +360,18 @@ describe('offcanvas', () => {
 
     it('BButton from header-close slot is solid when headerClose.variant is not set', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {headerClose: {color: {theme: 'warning'}}},
-        slots: {'header-close': 'X'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { headerClose: { color: { theme: 'warning' } } },
+        slots: { 'header-close': 'X' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       expect(wrapper.findComponent(BButton).props('variant')).toBe('solid')
     })
 
     it('BButton from header-close slot has no variant when headerClose.variant is null', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {headerClose: {variant: null}},
-        slots: {'header-close': 'X'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { headerClose: { variant: null } },
+        slots: { 'header-close': 'X' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $button = wrapper.findComponent(BButton)
       expect($button.props('variant')).toBeNull()
@@ -380,8 +380,8 @@ describe('offcanvas', () => {
 
     it('BCloseButton does not have theme class when headerCloseColor.theme is set', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {headerClose: {color: {theme: 'warning'}}},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { headerClose: { color: { theme: 'warning' } } },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $close = wrapper.findComponent(BCloseButton)
       expect($close.classes()).not.toContain('theme-warning')
@@ -391,7 +391,7 @@ describe('offcanvas', () => {
   describe('body', () => {
     it('has element with class offcanvas-body', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $body = wrapper.find('.offcanvas-body')
       expect($body.exists()).toBe(true)
@@ -399,8 +399,8 @@ describe('offcanvas', () => {
 
     it('renders default slot content in body', () => {
       const wrapper = mount(BOffcanvas, {
-        slots: {default: 'Body content'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        slots: { default: 'Body content' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $body = wrapper.find('.offcanvas-body')
       expect($body.text()).toBe('Body content')
@@ -408,8 +408,8 @@ describe('offcanvas', () => {
 
     it('applies bodyClass to body element', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {bodyClass: 'custom-body'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { bodyClass: 'custom-body' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $body = wrapper.find('.offcanvas-body')
       expect($body.classes()).toContain('custom-body')
@@ -418,9 +418,9 @@ describe('offcanvas', () => {
     it('applies bodyAttrs to body element', () => {
       const wrapper = mount(BOffcanvas, {
         props: {
-          bodyAttrs: {role: 'region'},
+          bodyAttrs: { role: 'region' },
         },
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $body = wrapper.find('.offcanvas-body')
       expect($body.attributes('role')).toBe('region')
@@ -430,7 +430,7 @@ describe('offcanvas', () => {
   describe('footer', () => {
     it('does not render footer when no footer slot is provided', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       const children = $offcanvas.findAll(':scope > div')
@@ -440,8 +440,8 @@ describe('offcanvas', () => {
 
     it('renders footer when footer slot is provided', () => {
       const wrapper = mount(BOffcanvas, {
-        slots: {footer: 'Footer content'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        slots: { footer: 'Footer content' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       const children = $offcanvas.findAll(':scope > div')
@@ -452,9 +452,9 @@ describe('offcanvas', () => {
 
     it('applies footerClass to footer element', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {footerClass: 'custom-footer'},
-        slots: {footer: 'Footer'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { footerClass: 'custom-footer' },
+        slots: { footer: 'Footer' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       const children = $offcanvas.findAll(':scope > div')
@@ -469,7 +469,7 @@ describe('offcanvas', () => {
         props: {
           modelValue: true,
         },
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       await new Promise((resolve) => setTimeout(resolve, 30))
       const $backdrop = wrapper.find('.offcanvas-backdrop')
@@ -485,7 +485,7 @@ describe('offcanvas', () => {
           modelValue: true,
           noBackdrop: true,
         },
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       await new Promise((resolve) => setTimeout(resolve, 30))
       const $backdrop = wrapper.find('.offcanvas-backdrop')
@@ -498,20 +498,20 @@ describe('offcanvas', () => {
   describe('shadow', () => {
     it('does not have shadow class by default', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.classes().some((c) => c.startsWith('shadow'))).toBe(false)
     })
 
     it.each([
-      {shadow: true, expectedClass: 'shadow-true'},
-      {shadow: 'sm', expectedClass: 'shadow-sm'},
-      {shadow: 'lg', expectedClass: 'shadow-lg'},
-    ])('has $expectedClass class when shadow is $shadow', ({shadow, expectedClass}) => {
+      { shadow: true, expectedClass: 'shadow-true' },
+      { shadow: 'sm', expectedClass: 'shadow-sm' },
+      { shadow: 'lg', expectedClass: 'shadow-lg' },
+    ])('has $expectedClass class when shadow is $shadow', ({ shadow, expectedClass }) => {
       const wrapper = mount(BOffcanvas, {
-        props: {shadow},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { shadow },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.classes()).toContain(expectedClass)
@@ -521,7 +521,7 @@ describe('offcanvas', () => {
   describe('width', () => {
     it('does not have width in style by default', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.attributes('style') ?? '').not.toContain('width')
@@ -529,8 +529,8 @@ describe('offcanvas', () => {
 
     it('has inline width style when width prop is set', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {width: '400px'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { width: '400px' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.attributes('style')).toContain('width: 400px')
@@ -540,7 +540,7 @@ describe('offcanvas', () => {
   describe('responsive', () => {
     it('has offcanvas class by default (no responsive prop)', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $div = wrapper.find('[role="dialog"]')
       expect($div.classes()).toContain('offcanvas')
@@ -548,8 +548,8 @@ describe('offcanvas', () => {
 
     it('has offcanvas-lg class when responsive is lg', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {responsive: 'lg'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { responsive: 'lg' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $div = wrapper.find('[role="dialog"]')
       expect($div.classes()).toContain('offcanvas-lg')
@@ -558,8 +558,8 @@ describe('offcanvas', () => {
 
     it('has offcanvas-md class when responsive is md', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {responsive: 'md'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { responsive: 'md' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $div = wrapper.find('[role="dialog"]')
       expect($div.classes()).toContain('offcanvas-md')
@@ -568,14 +568,14 @@ describe('offcanvas', () => {
     it('updates class when responsive prop changes from undefined to md', async () => {
       const responsive = ref<'md' | undefined>(undefined)
       const Wrapper = defineComponent({
-        components: {BOffcanvas},
+        components: { BOffcanvas },
         setup() {
-          return {responsive}
+          return { responsive }
         },
         template: '<BOffcanvas :responsive="responsive" />',
       })
       const wrapper = mount(Wrapper, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       expect(wrapper.find('[role="dialog"]').classes()).toContain('offcanvas')
 
@@ -587,11 +587,11 @@ describe('offcanvas', () => {
 
     it('resets isOpenByBreakpoint when responsive prop changes to undefined', async () => {
       const wrapper = mount(BOffcanvas, {
-        props: {responsive: 'md'},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { responsive: 'md' },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
 
-      await wrapper.setProps({responsive: undefined})
+      await wrapper.setProps({ responsive: undefined })
       await nextTick()
       expect(wrapper.vm.isOpenByBreakpoint).toBe(false)
     })
@@ -600,8 +600,8 @@ describe('offcanvas', () => {
   describe('animation', () => {
     it('has no-transition class when noTransition is true', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {noTransition: true},
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        props: { noTransition: true },
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.classes()).toContain('no-transition')
@@ -612,7 +612,7 @@ describe('offcanvas', () => {
     it('offcanvas is not visible by default', () => {
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       const $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.exists()).toBe(true)
@@ -624,7 +624,7 @@ describe('offcanvas', () => {
     it('setting modelValue to true shows offcanvas', async () => {
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
         props: {
           id: 'test',
         },
@@ -633,7 +633,7 @@ describe('offcanvas', () => {
       let $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.isVisible()).toBe(false)
 
-      await wrapper.setProps({modelValue: true})
+      await wrapper.setProps({ modelValue: true })
       await new Promise((resolve) => setTimeout(resolve, 30))
       $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.isVisible()).toBe(true)
@@ -644,7 +644,7 @@ describe('offcanvas', () => {
     it('exposed show() makes offcanvas visible', async () => {
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
         props: {
           id: 'test',
         },
@@ -665,7 +665,7 @@ describe('offcanvas', () => {
     it('exposed hide() emits update:modelValue with false', async () => {
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
         props: {
           id: 'test',
           modelValue: true,
@@ -682,7 +682,7 @@ describe('offcanvas', () => {
       expect(wrapper.emitted('hide')).toBeDefined()
 
       // Simulate parent responding to update:modelValue
-      await wrapper.setProps({modelValue: false})
+      await wrapper.setProps({ modelValue: false })
       await new Promise((resolve) => setTimeout(resolve, 30))
       $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.isVisible()).toBe(false)
@@ -693,7 +693,7 @@ describe('offcanvas', () => {
     it('exposed toggle() toggles offcanvas visibility', async () => {
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
         props: {
           id: 'test',
         },
@@ -722,7 +722,7 @@ describe('offcanvas', () => {
     it('body scrolling is locked when offcanvas is shown', async () => {
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
         props: {
           id: 'test',
         },
@@ -730,14 +730,14 @@ describe('offcanvas', () => {
 
       await nextTick()
       expect(document.body.attributes.getNamedItem('style')?.textContent ?? '').not.toContain(
-        'overflow: hidden;'
+        'overflow: hidden;',
       )
 
-      await wrapper.setProps({modelValue: true})
+      await wrapper.setProps({ modelValue: true })
       await new Promise((resolve) => setTimeout(resolve, 50))
 
       expect(document.body.attributes.getNamedItem('style')?.textContent).toContain(
-        'overflow: hidden;'
+        'overflow: hidden;',
       )
 
       wrapper.unmount()
@@ -746,18 +746,18 @@ describe('offcanvas', () => {
     it('body scrolling is not locked when bodyScrolling is true', async () => {
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
         props: {
           id: 'test',
           bodyScrolling: true,
         },
       })
 
-      await wrapper.setProps({modelValue: true})
+      await wrapper.setProps({ modelValue: true })
       await new Promise((resolve) => setTimeout(resolve, 50))
 
       expect(document.body.attributes.getNamedItem('style')?.textContent ?? '').not.toContain(
-        'overflow: hidden;'
+        'overflow: hidden;',
       )
 
       wrapper.unmount()
@@ -766,7 +766,7 @@ describe('offcanvas', () => {
     it('handles quick show/hide sequence without animation', async () => {
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
         props: {
           id: 'test',
           noTransition: true,
@@ -787,7 +787,7 @@ describe('offcanvas', () => {
     it('handles quick show/hide sequence with animation', async () => {
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
         props: {
           id: 'test',
           noTransition: false,
@@ -810,7 +810,7 @@ describe('offcanvas', () => {
     it('close button triggers close event and hides offcanvas', async () => {
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
         props: {
           id: 'test',
           modelValue: true,
@@ -830,7 +830,7 @@ describe('offcanvas', () => {
       expect(closeEvent?.[0][0]).toBeInstanceOf(BvTriggerableEvent)
 
       // Simulate parent responding to update:modelValue
-      await wrapper.setProps({modelValue: false})
+      await wrapper.setProps({ modelValue: false })
       await new Promise((resolve) => setTimeout(resolve, 30))
       $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.isVisible()).toBe(false)
@@ -842,7 +842,7 @@ describe('offcanvas', () => {
       let cancelClose = true
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
         props: {
           id: 'test',
           modelValue: true,
@@ -876,7 +876,7 @@ describe('offcanvas', () => {
       expect(closeEvent).toHaveLength(2)
 
       // Simulate parent responding to update:modelValue
-      await wrapper.setProps({modelValue: false})
+      await wrapper.setProps({ modelValue: false })
       await new Promise((resolve) => setTimeout(resolve, 30))
       $offcanvas = wrapper.find('.offcanvas')
       expect($offcanvas.isVisible()).toBe(false)
@@ -887,7 +887,7 @@ describe('offcanvas', () => {
     it('backdrop click triggers backdrop event and hides offcanvas', async () => {
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
         props: {
           id: 'test',
           modelValue: true,
@@ -910,7 +910,7 @@ describe('offcanvas', () => {
     it('backdrop click does not hide when noCloseOnBackdrop is true', async () => {
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
         props: {
           id: 'test',
           modelValue: true,
@@ -939,7 +939,7 @@ describe('offcanvas', () => {
     it('fallback element is added when no focusable elements are present', async () => {
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true, transition: false}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true, transition: false }, plugins: [createBootstrap()] },
         props: {
           noHeader: true,
         },
@@ -954,7 +954,7 @@ describe('offcanvas', () => {
     it('fallback element is not added when focusable elements are present', async () => {
       const wrapper = mount(BOffcanvas, {
         attachTo: document.body,
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
         props: {
           noHeader: false,
         },
@@ -970,14 +970,14 @@ describe('offcanvas', () => {
   describe('slot data', () => {
     it('default slot receives shared data', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {id: 'test-oc', placement: 'end'},
+        props: { id: 'test-oc', placement: 'end' },
         slots: {
           default: `<template #default="slotData">
             <span class="slot-id">{{ slotData.id }}</span>
             <span class="slot-placement">{{ slotData.placement }}</span>
           </template>`,
         },
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       expect(wrapper.find('.slot-id').text()).toBe('test-oc')
       expect(wrapper.find('.slot-placement').text()).toBe('end')
@@ -985,14 +985,14 @@ describe('offcanvas', () => {
 
     it('footer slot receives shared data', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {id: 'test-oc', placement: 'start'},
+        props: { id: 'test-oc', placement: 'start' },
         slots: {
           footer: `<template #footer="slotData">
             <span class="slot-id">{{ slotData.id }}</span>
             <span class="slot-placement">{{ slotData.placement }}</span>
           </template>`,
         },
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       expect(wrapper.find('.slot-id').text()).toBe('test-oc')
       expect(wrapper.find('.slot-placement').text()).toBe('start')
@@ -1000,13 +1000,13 @@ describe('offcanvas', () => {
 
     it('title slot receives shared data', () => {
       const wrapper = mount(BOffcanvas, {
-        props: {id: 'test-oc'},
+        props: { id: 'test-oc' },
         slots: {
           title: `<template #title="slotData">
             <span class="slot-id">{{ slotData.id }}</span>
           </template>`,
         },
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       expect(wrapper.find('.slot-id').text()).toBe('test-oc')
     })
@@ -1015,7 +1015,7 @@ describe('offcanvas', () => {
   describe('expose', () => {
     it('exposes hide method', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       expect(wrapper.vm.hide).toBeDefined()
       expect(typeof wrapper.vm.hide).toBe('function')
@@ -1023,7 +1023,7 @@ describe('offcanvas', () => {
 
     it('exposes show method', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       expect(wrapper.vm.show).toBeDefined()
       expect(typeof wrapper.vm.show).toBe('function')
@@ -1031,7 +1031,7 @@ describe('offcanvas', () => {
 
     it('exposes toggle method', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       expect(wrapper.vm.toggle).toBeDefined()
       expect(typeof wrapper.vm.toggle).toBe('function')
@@ -1039,7 +1039,7 @@ describe('offcanvas', () => {
 
     it('exposes isOpenByBreakpoint ref', () => {
       const wrapper = mount(BOffcanvas, {
-        global: {stubs: {teleport: true}, plugins: [createBootstrap()]},
+        global: { stubs: { teleport: true }, plugins: [createBootstrap()] },
       })
       expect(wrapper.vm.isOpenByBreakpoint).toBeDefined()
     })

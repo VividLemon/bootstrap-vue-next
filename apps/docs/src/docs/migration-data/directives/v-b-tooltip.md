@@ -54,17 +54,17 @@ BootstrapVueNext has no `v-b-tooltip` directive. Use the `<BTooltip>` component 
 
 Each modifier and each key of the directive's value object becomes a `<BTooltip>` prop:
 
-| `v-b-tooltip`                                  | `<BTooltip>`                                |
-| ---------------------------------------------- | ------------------------------------------- |
-| value string, `title` attribute or `title` key | `title` prop (or the default slot)          |
+| `v-b-tooltip`                                  | `<BTooltip>`                                           |
+| ---------------------------------------------- | ------------------------------------------------------ |
+| value string, `title` attribute or `title` key | `title` prop (or the default slot)                     |
 | `.hover`, `.focus`, `.click`                   | `triggers`: `'hover'`, `'focus'`, `'click'`, or a list |
-| `.manual`                                      | `:triggers="null"`, with `v-model` for the visibility |
-| `.top`, `.bottom`, `.left`, `.right`           | `placement` (any Floating UI placement)     |
-| `.html`                                        | the default slot                            |
-| `delay`                                        | `delay` (a number or `{show, hide}`)        |
-| `customClass`                                  | `body-attrs` / `title-attrs` (or a `class`) |
-| `variant`                                      | Bootstrap v6 `.theme-*` classes             |
-| `boundary`, `container`                        | `boundary`, `teleport-to`                   |
+| `.manual`                                      | `:triggers="null"`, with `v-model` for the visibility  |
+| `.top`, `.bottom`, `.left`, `.right`           | `placement` (any Floating UI placement)                |
+| `.html`                                        | the default slot                                       |
+| `delay`                                        | `delay` (a number or `{show, hide}`)                   |
+| `customClass`                                  | `body-attrs` / `title-attrs` (or a `class`)            |
+| `variant`                                      | Bootstrap v6 `.theme-*` classes                        |
+| `boundary`, `container`                        | `boundary`, `teleport-to`                              |
 
 <<< FRAGMENT ../../demo/TooltipDirectiveMigration.html#object-bsv{vue-html}
 

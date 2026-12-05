@@ -12,7 +12,7 @@ import {
   unref,
   watch,
 } from 'vue'
-import {tableKeyboardNavigationKey} from '../utils/keys'
+import { tableKeyboardNavigationKey } from '../utils/keys'
 import type {
   BTableInitialSortDirection,
   BTableProvider,
@@ -34,16 +34,16 @@ import {
   type TablePrimaryKey,
   type TableSelectedReturn,
 } from '../types/TableTypes'
-import type {TableRowThead} from '../types/TableTypes'
-import type {AttrsValue} from '../types/AnyValuedAttributes'
-import {deepEqual, set} from '../utils/object'
-import {startCase} from '../utils/stringUtils'
-import {formatItem, getDataCellAttr, getWithGetter} from '../utils/tableUtils'
-import {useDebounceFn} from '../utils/debounce'
-import {useItemTracker} from './useTableLiteHelpers'
-import type {Breakpoint} from '../types/BreakpointProps'
+import type { TableRowThead } from '../types/TableTypes'
+import type { AttrsValue } from '../types/AnyValuedAttributes'
+import { deepEqual, set } from '../utils/object'
+import { startCase } from '../utils/stringUtils'
+import { formatItem, getDataCellAttr, getWithGetter } from '../utils/tableUtils'
+import { useDebounceFn } from '../utils/debounce'
+import { useItemTracker } from './useTableLiteHelpers'
+import type { Breakpoint } from '../types/BreakpointProps'
 
-type ThAttrContext = {value: unknown; key: string; item: unknown; type: TableRowThead}
+type ThAttrContext = { value: unknown; key: string; item: unknown; type: TableRowThead }
 
 export const useTableMapper = <Item>({
   fields,
@@ -117,7 +117,7 @@ export const useTableMapper = <Item>({
       // A function `thAttrs` is called per header cell, so it is merged per call
       const sortAttrs = {
         'aria-sort': sortValue,
-        'class': {
+        class: {
           'b-table-sort-icon-left': toValue(pagination.sort.iconLeft) && sortValue !== undefined,
         },
       }
@@ -130,7 +130,7 @@ export const useTableMapper = <Item>({
                 mergeProps(sortAttrs, (fieldThAttrs as (obj: ThAttrContext) => AttrsValue)(obj))
             : mergeProps(sortAttrs, fieldThAttrs ?? {}),
       }
-    })
+    }),
   )
 
   const getFormatter = (value: TableField<Item>): TableFieldFormatter<Item> | undefined =>
@@ -156,7 +156,7 @@ export const useTableMapper = <Item>({
     if (isTableField(sortField) && !!getFieldSort(sortField).byFormatted) {
       const formatter = getFormatter(sortField)
       if (formatter) {
-        return String(formatItem(ob, {...sortField, formatter}))
+        return String(formatItem(ob, { ...sortField, formatter }))
       }
     }
     return typeof val === 'object' && val !== null ? JSON.stringify(val) : (val?.toString() ?? '')
@@ -218,7 +218,7 @@ export const useTableMapper = <Item>({
           if (isTableField(filterField) && !!filterField.filterByFormatted) {
             const formatter = getFilterFormatter(filterField)
             if (formatter) {
-              return String(formatter({value: val, key: String(filterField.key), item}))
+              return String(formatter({ value: val, key: String(filterField.key), item }))
             }
           }
           return typeof val === 'object' ? JSON.stringify(Object.values(val)) : val.toString()
@@ -255,7 +255,7 @@ export const useTableMapper = <Item>({
         for (let i = 0; i < sortByItems.length; i++) {
           const value = sortByItems[i]
           if (value === undefined) continue
-          const {key, order} = value
+          const { key, order } = value
           const field = fieldByKey.value.get(key)
           const comparer = getFieldSort(field).compare || sortCompareValue
 
@@ -304,7 +304,7 @@ export const useTableMapper = <Item>({
 
     return computedItems.value.slice(
       (currentPageNumber - 1) * (perPageNumber || Number.POSITIVE_INFINITY),
-      currentPageNumber * (perPageNumber || Number.POSITIVE_INFINITY)
+      currentPageNumber * (perPageNumber || Number.POSITIVE_INFINITY),
     )
   })
 
@@ -401,13 +401,13 @@ export const useTableSelectedItems = <Item>({
     () => selectedItems.value.length === 0,
     (empty) => {
       if (empty) anchor = noAnchor
-    }
+    },
   )
   watch(
     () => toValue(primaryKey),
     () => {
       anchor = noAnchor
-    }
+    },
   )
 
   const handleRowSelection = ({
@@ -445,7 +445,7 @@ export const useTableSelectedItems = <Item>({
         // Range from the anchor to the clicked row. The anchor stays where it is
         const range = allItemsResolved.value.slice(
           Math.min(anchorIndex, index),
-          Math.max(anchorIndex, index) + 1
+          Math.max(anchorIndex, index) + 1,
         )
         if (ctrlClicked || metaClicked) {
           // Ctrl / Cmd + Shift adds the range to the selection
@@ -564,7 +564,7 @@ export const useTableProvider = <Item>({
 
     // Create a new AbortController for this request
     abortController = new AbortController()
-    const {signal} = abortController
+    const { signal } = abortController
 
     busy.value = true
     try {
@@ -639,7 +639,7 @@ export const useTableProvider = <Item>({
     async (val, oldVal) => {
       await providerPropsWatch('sortBy', val, oldVal)
     },
-    {deep: true}
+    { deep: true },
   )
 
   watch(providerResolved, async (newValue) => {
@@ -682,7 +682,7 @@ export const useTableSort = <Item>({
   const isSortable = computed(
     () =>
       sortBy.value !== undefined ||
-      toValue(fields).some((field) => typeof field === 'object' && field !== null && !!field.sort)
+      toValue(fields).some((field) => typeof field === 'object' && field !== null && !!field.sort),
   )
 
   const handleFieldSorting = (field: TableField<Item>) => {
@@ -753,8 +753,8 @@ export const useTableSort = <Item>({
       // If value is new, we use the field's initialSortDirection or default to ascending
       // Otherwise we make a temp copy of the value
       index === -1 || !originalValue
-        ? {key: fieldKey as string, order: getInitialSortDirection()}
-        : {...originalValue}
+        ? { key: fieldKey as string, order: getInitialSortDirection() }
+        : { ...originalValue }
 
     /**
      * @returns the updated value to emit for sorted

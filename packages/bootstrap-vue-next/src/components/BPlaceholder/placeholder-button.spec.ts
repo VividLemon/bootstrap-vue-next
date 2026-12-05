@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BPlaceholderButton from './BPlaceholderButton.vue'
 import BPlaceholder from './BPlaceholder.vue'
 
@@ -30,7 +30,7 @@ describe('placeholder-button', () => {
 
   it('BPlaceholder has classes btn-solid and theme-{type} when prop theme', () => {
     const wrapper = mount(BPlaceholderButton, {
-      props: {color: {theme: 'danger'}},
+      props: { color: { theme: 'danger' } },
     })
     expect(wrapper.find('.placeholder').classes()).toContain('btn-solid')
     expect(wrapper.find('.placeholder').classes()).toContain('theme-danger')
@@ -44,7 +44,7 @@ describe('placeholder-button', () => {
 
   it('BPlaceholder has prop tag to be prop tag', () => {
     const wrapper = mount(BPlaceholderButton, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     const $placeholder = wrapper.getComponent(BPlaceholder)
     expect($placeholder.props('tag')).toBe('span')
@@ -58,7 +58,7 @@ describe('placeholder-button', () => {
 
   it('BPlaceholder has prop width to be prop width', () => {
     const wrapper = mount(BPlaceholderButton, {
-      props: {width: 1000},
+      props: { width: 1000 },
     })
     const $placeholder = wrapper.getComponent(BPlaceholder)
     expect($placeholder.props('width')).toBe(1000)
@@ -72,7 +72,7 @@ describe('placeholder-button', () => {
 
   it('BPlaceholder has prop cols to be prop cols', () => {
     const wrapper = mount(BPlaceholderButton, {
-      props: {cols: 6},
+      props: { cols: 6 },
     })
     const $placeholder = wrapper.getComponent(BPlaceholder)
     expect($placeholder.props('cols')).toBe(6)
@@ -86,7 +86,7 @@ describe('placeholder-button', () => {
 
   it('BPlaceholder has prop animation to be prop animation', () => {
     const wrapper = mount(BPlaceholderButton, {
-      props: {animation: 'glow'},
+      props: { animation: 'glow' },
     })
     const $placeholder = wrapper.getComponent(BPlaceholder)
     expect($placeholder.props('animation')).toBe('glow')

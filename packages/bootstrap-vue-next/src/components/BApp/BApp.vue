@@ -4,12 +4,12 @@
 </template>
 
 <script setup lang="ts">
-import type {BAppProps} from '../../types'
+import type { BAppProps } from '../../types'
 import BOrchestrator from './BOrchestrator.vue'
-import {useProvideDefaults} from '../../composables/useProvideDefaults'
-import {useRegistry} from '../../composables/useRegistry'
-import {useOrchestratorRegistry} from '../../composables/orchestratorShared'
-import {computed} from 'vue'
+import { useProvideDefaults } from '../../composables/useProvideDefaults'
+import { useRegistry } from '../../composables/useRegistry'
+import { useOrchestratorRegistry } from '../../composables/orchestratorShared'
+import { computed } from 'vue'
 
 defineOptions({
   inheritAttrs: false,
@@ -25,7 +25,7 @@ const props = withDefaults(defineProps<BAppProps>(), {
 
 useProvideDefaults(
   computed(() => props.defaults),
-  props.mergeDefaults
+  props.mergeDefaults,
 )
 useRegistry()
 if (!props.noOrchestrator) {

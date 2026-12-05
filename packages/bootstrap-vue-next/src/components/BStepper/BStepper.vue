@@ -10,12 +10,12 @@
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, onUpdated, provide, shallowRef} from 'vue'
-import {unrefElement} from '@vueuse/core'
-import {type StepperItemElement, stepperInjectionKey} from '../../utils/keys'
-import {useDefaults} from '../../composables/useDefaults'
-import {sortSlotElementsByPosition} from '../../utils/dom'
-import type {BStepperProps, BStepperSlots} from '../../types'
+import { computed, onMounted, onUpdated, provide, shallowRef } from 'vue'
+import { unrefElement } from '@vueuse/core'
+import { type StepperItemElement, stepperInjectionKey } from '../../utils/keys'
+import { useDefaults } from '../../composables/useDefaults'
+import { sortSlotElementsByPosition } from '../../utils/dom'
+import type { BStepperProps, BStepperSlots } from '../../types'
 
 defineOptions({
   inheritAttrs: false,
@@ -45,7 +45,7 @@ const items = shallowRef<readonly StepperItemElement[]>([])
 
 const sortItems = () => {
   const sorted = [...items.value].sort((a, b) =>
-    sortSlotElementsByPosition(unrefElement(a) ?? null, unrefElement(b) ?? null)
+    sortSlotElementsByPosition(unrefElement(a) ?? null, unrefElement(b) ?? null),
   )
   if (sorted.some((item, i) => item !== items.value[i])) items.value = sorted
 }
@@ -58,7 +58,7 @@ provide(stepperInjectionKey, (item) => {
   return {
     // Bootstrap marks every completed step and the current one `.active`
     active: computed(
-      () => modelValue.value !== undefined && index.value !== -1 && index.value <= modelValue.value
+      () => modelValue.value !== undefined && index.value !== -1 && index.value <= modelValue.value,
     ),
     current: computed(() => modelValue.value !== undefined && index.value === modelValue.value),
     unregister: () => {

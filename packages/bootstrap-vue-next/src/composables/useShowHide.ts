@@ -22,11 +22,11 @@ import {
   type ShowHideSnapshot,
   type ShowHideState,
 } from './showHideMachine'
-import {orchestratorItemKey, showHideRegistryKey} from '../utils/keys'
-import type {OrchestratorItemConnection} from '../types/ComponentOrchestratorTypes'
-import {BvTriggerableEvent} from '../utils'
+import { orchestratorItemKey, showHideRegistryKey } from '../utils/keys'
+import type { OrchestratorItemConnection } from '../types/ComponentOrchestratorTypes'
+import { BvTriggerableEvent } from '../utils'
 
-export type {ShowHideState}
+export type { ShowHideState }
 
 /**
  * Registers a show/hide component in the app-wide show/hide registry (used by `useComponentToggle`
@@ -59,14 +59,14 @@ export const useShowHideRegistration = ({
   /** Listener added to registered triggers. Receives the trigger's event */
   triggerToggle: (event: Event) => void
 }) => {
-  const triggerRegistry: {trigger: string; el: Element}[] = []
+  const triggerRegistry: { trigger: string; el: Element }[] = []
 
   const updateTrigger = (el: Element) => {
     el.setAttribute('aria-expanded', isExpanded() ? 'true' : 'false')
   }
 
   const registerTrigger = (trigger: string, el: Element) => {
-    triggerRegistry.push({trigger, el})
+    triggerRegistry.push({ trigger, el })
     el.addEventListener(trigger, triggerToggle)
     updateTrigger(el)
   }
@@ -110,7 +110,7 @@ export const useShowHideRegistration = ({
     })
   })
 
-  return {registerTrigger, unregisterTrigger}
+  return { registerTrigger, unregisterTrigger }
 }
 
 /**
@@ -128,7 +128,7 @@ export interface UseShowHideProps {
   /** With `lazy`, content is unmounted again after `hidden` */
   unmountLazy?: boolean
   /** Waits before the state flips, after the `show` / `hide` event */
-  delay?: number | {show: number; hide: number}
+  delay?: number | { show: number; hide: number }
 }
 
 export interface UseShowHideOptions {
@@ -233,7 +233,7 @@ export interface UseShowHideReturn {
   syncHidden: (trigger?: string) => Promise<boolean | string>
   buildTriggerableEvent: (
     type: string,
-    opts?: Readonly<Partial<BvTriggerableEvent>>
+    opts?: Readonly<Partial<BvTriggerableEvent>>,
   ) => BvTriggerableEvent
   registerTrigger: (trigger: string, el: Element) => void
   unregisterTrigger: (trigger: string, el: Element, clean?: boolean) => void
@@ -285,14 +285,14 @@ export const useShowHide = (
     element: Readonly<Ref<HTMLElement | null>>
     id: Readonly<Ref<string>>
   },
-  options: UseShowHideOptions = {}
+  options: UseShowHideOptions = {},
 ): UseShowHideReturn => {
   const initialShow = (!!modelValue.value && !props.initialAnimation) || !!props.visible
   const lazyLoaded = ref(initialShow)
 
   const buildTriggerableEvent = (
     type: string,
-    opts: Readonly<Partial<BvTriggerableEvent>> = {}
+    opts: Readonly<Partial<BvTriggerableEvent>> = {},
   ): BvTriggerableEvent =>
     new BvTriggerableEvent(type, {
       cancelable: false,
@@ -321,9 +321,9 @@ export const useShowHide = (
   }
 
   /** The value this composable last wrote to `modelValue`, until its watcher saw it */
-  let ownModelWrite: {value: boolean} | undefined
+  let ownModelWrite: { value: boolean } | undefined
   const markOwnModelWrite = (value: boolean) => {
-    const write = {value}
+    const write = { value }
     ownModelWrite = write
     // The watcher never runs when the parent does not apply the update. Left set, the mark would
     // make it skip the parent's next real change to that value
@@ -374,12 +374,12 @@ export const useShowHide = (
 
   const show = (resolveOnHide: boolean = false): Promise<boolean | string> =>
     // Ignore event objects from `@click="show"`
-    machine.show({resolveOnHide: resolveOnHide === true, beforeCommit})
+    machine.show({ resolveOnHide: resolveOnHide === true, beforeCommit })
 
   const hide = (
     trigger?: string,
     noTriggerEmit = false,
-    instant = false
+    instant = false,
   ): Promise<boolean | string> => {
     // Ignore event objects from `@click="hide"`
     if (typeof trigger !== 'string') trigger = undefined
@@ -398,20 +398,20 @@ export const useShowHide = (
 
   const syncHidden = (trigger?: string): Promise<boolean | string> =>
     machine.targetVisible()
-      ? machine.hide(trigger, {noTriggerEmit: true, cancelable: false, instant: true})
+      ? machine.hide(trigger, { noTriggerEmit: true, cancelable: false, instant: true })
       : Promise.resolve(false)
 
   const runToggle = (hideTrigger: string, resolveOnHide = false): Promise<boolean | string> =>
     machine.guarded(
-      () => emitEvent('toggle', {cancelable: true}),
+      () => emitEvent('toggle', { cancelable: true }),
       () => {
         emitEvent('toggle-prevented')
         return Promise.resolve('toggle-prevented')
       },
       () =>
         machine.targetVisible()
-          ? machine.hide(hideTrigger, {noTriggerEmit: true})
-          : machine.show({resolveOnHide: resolveOnHide === true, beforeCommit})
+          ? machine.hide(hideTrigger, { noTriggerEmit: true })
+          : machine.show({ resolveOnHide: resolveOnHide === true, beforeCommit }),
     )
   const toggle = (resolveOnHide: boolean = false) => runToggle('toggle-function', resolveOnHide)
   const triggerToggle = (event: Event) => {
@@ -426,9 +426,9 @@ export const useShowHide = (
    */
   const sync = (value: boolean, trigger: string, instant = false) => {
     if (value) {
-      void machine.show({instant, beforeCommit})
+      void machine.show({ instant, beforeCommit })
     } else {
-      void machine.hide(trigger, {noTriggerEmit: true, instant})
+      void machine.hide(trigger, { noTriggerEmit: true, instant })
     }
   }
 
@@ -447,21 +447,21 @@ export const useShowHide = (
     (value) => {
       if (!!value === machine.targetVisible()) return
       sync(!!value, 'visible-prop', true)
-    }
+    },
   )
 
   watch(
     () => props.show,
     (value) => {
       sync(!!value, 'show-prop')
-    }
+    },
   )
 
   watch(
     () => toValue(options.disabled) === true,
     (disabled) => {
-      if (disabled) void machine.hide('disabled', {noTriggerEmit: true})
-    }
+      if (disabled) void machine.hide('disabled', { noTriggerEmit: true })
+    },
   )
 
   orchestratorConnection = orchestratorItem?.connect({
@@ -492,7 +492,7 @@ export const useShowHide = (
     machine.dispose()
   })
 
-  const {registerTrigger, unregisterTrigger} = useShowHideRegistration({
+  const { registerTrigger, unregisterTrigger } = useShowHideRegistration({
     id,
     isExpanded: () => visible.value,
     value: visible,
@@ -504,7 +504,7 @@ export const useShowHide = (
   })
 
   const contentShowing = computed(
-    () => !props.lazy || isActive.value || (lazyLoaded.value && props.unmountLazy !== true)
+    () => !props.lazy || isActive.value || (lazyLoaded.value && props.unmountLazy !== true),
   )
 
   return {

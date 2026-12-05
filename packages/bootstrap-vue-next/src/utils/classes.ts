@@ -34,17 +34,17 @@ export class BvEvent {
 
   constructor(
     eventType: string,
-    eventInit: Partial<Omit<BvEvent, BvEventConstructorOmittables>> = {}
+    eventInit: Partial<Omit<BvEvent, BvEventConstructorOmittables>> = {},
   ) {
     if (!eventType) {
       throw new TypeError(
-        `Failed to construct '${this.constructor.name}'. 1 argument required, ${arguments.length} given.`
+        `Failed to construct '${this.constructor.name}'. 1 argument required, ${arguments.length} given.`,
       )
     }
 
     // Merge defaults first, the eventInit, and the type last
     // so, it can't be overwritten
-    Object.assign(this, BvEvent.Defaults, eventInit, {eventType})
+    Object.assign(this, BvEvent.Defaults, eventInit, { eventType })
 
     this._preventDefault = function _preventDefault() {
       if (this.cancelable) {
@@ -79,13 +79,13 @@ export class BvTriggerableEvent extends BvEvent {
 
   constructor(
     eventType: string,
-    eventInit: Partial<Omit<BvTriggerableEvent, BvEventConstructorOmittables>> = {}
+    eventInit: Partial<Omit<BvTriggerableEvent, BvEventConstructorOmittables>> = {},
   ) {
     super(eventType, eventInit)
 
     // Merge defaults first, the eventInit, and the type last
     // so, it can't be overwritten
-    Object.assign(this, BvEvent.Defaults, eventInit, {eventType})
+    Object.assign(this, BvEvent.Defaults, eventInit, { eventType })
   }
 
   static get Defaults() {
@@ -108,11 +108,11 @@ export class BvCarouselEvent extends BvEvent {
       from: number
       to: number
       direction: 'left' | 'right'
-    }
+    },
   ) {
     super(eventType, eventInit)
-    Object.assign(this, BvEvent.Defaults, eventInit, {eventType})
-    const {from, direction, to} = eventInit
+    Object.assign(this, BvEvent.Defaults, eventInit, { eventType })
+    const { from, direction, to } = eventInit
     this.from = from
     this.to = to
     this.direction = direction

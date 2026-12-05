@@ -49,13 +49,13 @@ Denotes the target route of the link. When clicked, the value of the `to` prop w
 <BLink :to="'home'">Home</BLink>
 
 <!-- Same as above -->
-<BLink :to="{path: 'home'}">Home</BLink>
+<BLink :to="{ path: 'home' }">Home</BLink>
 
 <!-- Named route -->
-<BLink :to="{name: 'user', params: {userId: 123}}">User</BLink>
+<BLink :to="{ name: 'user', params: { userId: 123 } }">User</BLink>
 
 <!-- With query, resulting in `/register?plan=private` -->
-<BLink :to="{path: 'register', query: {plan: 'private'}}">Register</BLink>
+<BLink :to="{ path: 'register', query: { plan: 'private' } }">Register</BLink>
 
 <!-- Render a non-router link by omitting `to` and specifying an `href` -->
 <BLink href="/home">Home</BLink>
@@ -73,7 +73,7 @@ Setting replace prop will call `router.replace()` instead of `router.push()` whe
 <HighlightCard>
 
 ```vue
-<BLink :to="{path: '/abc'}" replace />
+<BLink :to="{ path: '/abc' }" replace />
 ```
 
 </HighlightCard>

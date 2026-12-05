@@ -11,10 +11,10 @@
 </template>
 
 <script setup lang="ts">
-import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
-import {computed, type CSSProperties} from 'vue'
-import type {BPlaceholderProps} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
+import { computed, type CSSProperties } from 'vue'
+import type { BPlaceholderProps } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
 
 defineOptions({
   inheritAttrs: false,
@@ -37,7 +37,7 @@ const widthString = computed(() =>
     ? undefined
     : typeof props.width === 'number'
       ? props.width.toString()
-      : props.width.replace('%', '')
+      : props.width.replace('%', ''),
 )
 
 const colsString = computed(() =>
@@ -45,11 +45,11 @@ const colsString = computed(() =>
     ? undefined
     : typeof props.cols === 'number'
       ? props.cols.toString()
-      : props.cols
+      : props.cols,
 )
 
-const {classes: colorClasses} = useThemeClasses(
-  computed(() => ({bg: computedColor.value.bg, fg: computedColor.value.fg}))
+const { classes: colorClasses } = useThemeClasses(
+  computed(() => ({ bg: computedColor.value.bg, fg: computedColor.value.fg })),
 )
 const computedClasses = computed(() => [
   colorClasses.value,

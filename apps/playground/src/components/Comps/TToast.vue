@@ -17,11 +17,11 @@
 <script setup lang="ts">
 // You can use this file as a development spot to test your changes
 // Please do not commit this file
-import {computed, h, onMounted, onUnmounted, ref, watchEffect} from 'vue'
-import type {ThemeColor, ToastOrchestratorCreateParamBase} from 'bootstrap-vue-next'
-import {useToast} from 'bootstrap-vue-next/composables/useToast'
+import { computed, h, onMounted, onUnmounted, ref, watchEffect } from 'vue'
+import type { ThemeColor, ToastOrchestratorCreateParamBase } from 'bootstrap-vue-next'
+import { useToast } from 'bootstrap-vue-next/composables/useToast'
 
-const {create, store} = useToast()
+const { create, store } = useToast()
 const toastCount = computed(() => store.value.toast.size)
 
 const body = ref<ToastOrchestratorCreateParamBase['body']>('foo')
@@ -48,7 +48,7 @@ const dynamicToast = computed<ToastOrchestratorCreateParamBase>({
   get: () => ({
     modelValue: dynamicModelValue.value,
     body: firstRef.value.body,
-    color: {theme: (firstRef.value.body === 'foo' ? 'danger' : 'info') as ThemeColor},
+    color: { theme: (firstRef.value.body === 'foo' ? 'danger' : 'info') as ThemeColor },
   }),
   set: (value) => {
     dynamicModelValue.value = value.modelValue
@@ -57,7 +57,7 @@ const dynamicToast = computed<ToastOrchestratorCreateParamBase>({
 
 const showFns = {
   basicNoReactive: async () => {
-    await using _  = await create({
+    await using _ = await create({
       modelValue: true,
       active: true,
       title: 'foobar',
@@ -69,9 +69,9 @@ const showFns = {
       {
         modelValue: true,
         active: true,
-        color: {theme: 'primary'},
+        color: { theme: 'primary' },
       },
-      {slots: {default: () => h('div', null, 'foobar!')}}
+      { slots: { default: () => h('div', null, 'foobar!') } },
     ).show()
     return _
   },

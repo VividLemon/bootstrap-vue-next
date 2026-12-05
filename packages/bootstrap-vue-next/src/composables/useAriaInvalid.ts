@@ -1,10 +1,10 @@
-import type {AriaInvalid} from '../types'
-import {computed, type MaybeRefOrGetter, toValue} from 'vue'
-import type {StringAriaInvalid} from '../types/AriaInvalid'
+import type { AriaInvalid } from '../types'
+import { computed, type MaybeRefOrGetter, toValue } from 'vue'
+import type { StringAriaInvalid } from '../types/AriaInvalid'
 
 export const useAriaInvalid = (
   ariaInvalid: MaybeRefOrGetter<AriaInvalid | undefined>,
-  state: MaybeRefOrGetter<boolean | null | undefined>
+  state: MaybeRefOrGetter<boolean | null | undefined>,
 ) => {
   const computedAriaInvalid = computed<StringAriaInvalid | undefined>(() => {
     const resolvedAriaInvalid = toValue(ariaInvalid)
@@ -21,5 +21,5 @@ export const useAriaInvalid = (
             : undefined
   })
 
-  return {ariaInvalid: computedAriaInvalid}
+  return { ariaInvalid: computedAriaInvalid }
 }

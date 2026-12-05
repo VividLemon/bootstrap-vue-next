@@ -1,6 +1,6 @@
-import {afterEach, describe, expect, it} from 'vitest'
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {h} from 'vue'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { h } from 'vue'
 import BFormAdorn from './BFormAdorn.vue'
 import BFormInput from '../BFormInput/BFormInput.vue'
 
@@ -15,18 +15,18 @@ describe('form-adorn', () => {
   })
 
   it('uses the tag prop', () => {
-    const wrapper = mount(BFormAdorn, {props: {tag: 'div'}})
+    const wrapper = mount(BFormAdorn, { props: { tag: 'div' } })
     expect(wrapper.element.tagName).toBe('DIV')
   })
 
   it('adds form-control-{size}', () => {
-    const wrapper = mount(BFormAdorn, {props: {size: 'sm'}})
+    const wrapper = mount(BFormAdorn, { props: { size: 'sm' } })
     expect(wrapper.classes()).toContain('form-control-sm')
   })
 
   it('renders BFormInput as a .form-ghost without .form-control or size classes', () => {
     const wrapper = mount(BFormAdorn, {
-      slots: {default: () => h(BFormInput, {size: 'lg', state: false})},
+      slots: { default: () => h(BFormInput, { size: 'lg', state: false }) },
     })
     const input = wrapper.find('input')
     expect(input.classes()).toContain('form-ghost')
@@ -37,7 +37,7 @@ describe('form-adorn', () => {
 
   it('wraps the start slot in an aria-hidden .form-adorn-icon before the control', () => {
     const wrapper = mount(BFormAdorn, {
-      slots: {start: () => h('svg', {class: 'icon'}), default: () => h(BFormInput)},
+      slots: { start: () => h('svg', { class: 'icon' }), default: () => h(BFormInput) },
     })
     const children = wrapper.element.children
     expect(children[0]?.classList.contains('form-adorn-icon')).toBe(true)
@@ -49,8 +49,8 @@ describe('form-adorn', () => {
 
   it('renders startText / endText as .form-adorn-text', () => {
     const wrapper = mount(BFormAdorn, {
-      props: {startText: '$', endText: 'USD'},
-      slots: {default: () => h(BFormInput)},
+      props: { startText: '$', endText: 'USD' },
+      slots: { default: () => h(BFormInput) },
     })
     const children = wrapper.element.children
     expect(children[0]?.className).toBe('form-adorn-text')
@@ -64,8 +64,8 @@ describe('form-adorn', () => {
 
   it('puts an end-only adornment first in the DOM with .form-adorn-end', () => {
     const wrapper = mount(BFormAdorn, {
-      props: {endText: '@example.com'},
-      slots: {default: () => h(BFormInput)},
+      props: { endText: '@example.com' },
+      slots: { default: () => h(BFormInput) },
     })
     expect(wrapper.classes()).toContain('form-adorn-end')
     const children = wrapper.element.children
@@ -75,8 +75,8 @@ describe('form-adorn', () => {
 
   it('prefers the slot over the text prop', () => {
     const wrapper = mount(BFormAdorn, {
-      props: {startText: 'text'},
-      slots: {start: () => 'icon'},
+      props: { startText: 'text' },
+      slots: { start: () => 'icon' },
     })
     expect(wrapper.find('.form-adorn-icon').text()).toBe('icon')
     expect(wrapper.find('.form-adorn-text').exists()).toBe(false)

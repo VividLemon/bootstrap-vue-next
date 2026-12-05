@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BPlaceholder from './BPlaceholder.vue'
 
 describe('placeholder', () => {
@@ -12,7 +12,7 @@ describe('placeholder', () => {
 
   it('tag is prop tag', () => {
     const wrapper = mount(BPlaceholder, {
-      props: {tag: 'div'},
+      props: { tag: 'div' },
     })
     expect(wrapper.find('.placeholder').element.tagName).toBe('DIV')
   })
@@ -24,73 +24,73 @@ describe('placeholder', () => {
 
   it('has class col-{type} when prop cols is number', async () => {
     const wrapper = mount(BPlaceholder, {
-      props: {cols: 6},
+      props: { cols: 6 },
     })
     expect(wrapper.find('.placeholder').classes()).toContain('col-6')
-    await wrapper.setProps({cols: undefined})
+    await wrapper.setProps({ cols: undefined })
     expect(wrapper.find('.placeholder').classes()).not.toContain('col-6')
   })
 
   it('has class col-{type} when prop cols is string', () => {
     const wrapper = mount(BPlaceholder, {
-      props: {cols: '6'},
+      props: { cols: '6' },
     })
     expect(wrapper.find('.placeholder').classes()).toContain('col-6')
   })
 
   it('has style width: {type}%; when prop width is number', async () => {
     const wrapper = mount(BPlaceholder, {
-      props: {width: 6},
+      props: { width: 6 },
     })
     expect(wrapper.find('.placeholder').attributes('style')).toContain('width: 6%;')
-    await wrapper.setProps({width: undefined})
+    await wrapper.setProps({ width: undefined })
     expect(wrapper.find('.placeholder').attributes('style')).toBeUndefined()
   })
 
   it('has style width: {type}%; when prop width is string', () => {
     const wrapper = mount(BPlaceholder, {
-      props: {width: '6'},
+      props: { width: '6' },
     })
     expect(wrapper.find('.placeholder').attributes('style')).toContain('width: 6%;')
   })
 
   it('has style width: {type}%; when prop width is string and contains %', () => {
     const wrapper = mount(BPlaceholder, {
-      props: {width: '6%'},
+      props: { width: '6%' },
     })
     expect(wrapper.find('.placeholder').attributes('style')).toContain('width: 6%;')
   })
 
   it('has class bg-{type} when prop bg', async () => {
     const wrapper = mount(BPlaceholder, {
-      props: {color: {bg: 'info'}},
+      props: { color: { bg: 'info' } },
     })
     expect(wrapper.find('.placeholder').classes()).toContain('bg-info')
-    await wrapper.setProps({color: {bg: undefined}})
+    await wrapper.setProps({ color: { bg: undefined } })
     expect(wrapper.find('.placeholder').classes()).not.toContain('bg-info')
   })
 
   it('has class placeholder-{type} when prop size', async () => {
     const wrapper = mount(BPlaceholder, {
-      props: {size: 'lg'},
+      props: { size: 'lg' },
     })
     expect(wrapper.find('.placeholder').classes()).toContain('placeholder-lg')
-    await wrapper.setProps({size: undefined})
+    await wrapper.setProps({ size: undefined })
     expect(wrapper.find('.placeholder').classes()).not.toContain('placeholder-lg')
   })
 
   it('has class placeholder-{type} when prop animation', async () => {
     const wrapper = mount(BPlaceholder, {
-      props: {animation: 'glow'},
+      props: { animation: 'glow' },
     })
     expect(wrapper.classes()).toContain('placeholder-glow')
-    await wrapper.setProps({animation: undefined})
+    await wrapper.setProps({ animation: undefined })
     expect(wrapper.classes()).not.toContain('placeholder-glow')
   })
 
   it('has class placeholder-pulse when prop animation is pulse', () => {
     const wrapper = mount(BPlaceholder, {
-      props: {animation: 'pulse'},
+      props: { animation: 'pulse' },
     })
     expect(wrapper.classes()).toContain('placeholder-pulse')
     expect(wrapper.find('.placeholder').exists()).toBe(true)

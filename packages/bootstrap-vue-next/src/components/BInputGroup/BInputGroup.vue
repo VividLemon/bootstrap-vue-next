@@ -21,10 +21,10 @@
 </template>
 
 <script setup lang="ts">
-import {useDefaults} from '../../composables/useDefaults'
-import {computed, provide} from 'vue'
-import {inputGroupKey} from '../../utils/keys'
-import type {BInputGroupProps, BInputGroupSlots} from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { computed, provide } from 'vue'
+import { inputGroupKey } from '../../utils/keys'
+import type { BInputGroupProps, BInputGroupSlots } from '../../types'
 
 provide(inputGroupKey, true)
 

@@ -12,8 +12,8 @@ import {
   type VNode,
   watchEffect,
 } from 'vue'
-import {defaultsKey} from '../utils/keys'
-import type {BvnComponentProps} from '../types/BootstrapVueOptions'
+import { defaultsKey } from '../utils/keys'
+import type { BvnComponentProps } from '../types/BootstrapVueOptions'
 
 // Code here was taken from
 // https://github.com/vuetifyjs/vuetify/blob/8ed87310890e2b6c8ad2a626a02c17f9467cbb60/packages/vuetify/src/composables/defaults.ts#L138
@@ -23,7 +23,7 @@ function injectSelf<T>(key: InjectionKey<T> | string, vm?: ComponentInternalInst
 function injectSelf(key: InjectionKey<any> | string, vm = getCurrentInstance('injectSelf')) {
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
-  const {provides} = vm
+  const { provides } = vm
 
   if (provides && (key as string | symbol) in provides) {
     // TS doesn't allow symbol as index type
@@ -53,7 +53,7 @@ const isObject = (obj: unknown): obj is Record<string, any> =>
 function mergeDeep(
   source: Record<string, any> = {},
   target: Record<string, any> = {},
-  arrayFn?: (a: unknown[], b: unknown[]) => unknown[]
+  arrayFn?: (a: unknown[], b: unknown[]) => unknown[],
 ) {
   const out: Record<string, any> = {}
 
@@ -118,7 +118,7 @@ function internalUseDefaults(props: Record<string, any> = {}, name?: string) {
   watchEffect(() => {
     if (componentDefaults.value) {
       const subComponents = Object.entries(componentDefaults.value).filter(
-        ([key]) => key[0] !== undefined && key.startsWith(key[0].toUpperCase())
+        ([key]) => key[0] !== undefined && key.startsWith(key[0].toUpperCase()),
       )
       _subcomponentDefaults.value = subComponents.length
         ? Object.fromEntries(subComponents)
@@ -135,19 +135,19 @@ function internalUseDefaults(props: Record<string, any> = {}, name?: string) {
       computed(() =>
         _subcomponentDefaults.value
           ? mergeDeep(injected?.value ?? {}, _subcomponentDefaults.value)
-          : injected?.value
-      ) as any
+          : injected?.value,
+      ) as any,
     )
   }
 
-  return {props: _props, provideSubDefaults}
+  return { props: _props, provideSubDefaults }
 }
 
 export function useDefaults<T extends Record<string, any>>(
   props: T,
-  name: keyof BvnComponentProps
+  name: keyof BvnComponentProps,
 ): T {
-  const {props: _props, provideSubDefaults} = internalUseDefaults(props, name)
+  const { props: _props, provideSubDefaults } = internalUseDefaults(props, name)
   provideSubDefaults()
   return _props as T
 }

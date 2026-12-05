@@ -1,13 +1,13 @@
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {computed, defineComponent, h, nextTick, onMounted, ref, watchEffect} from 'vue'
-import {mount} from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { computed, defineComponent, h, nextTick, onMounted, ref, watchEffect } from 'vue'
+import { mount } from '@vue/test-utils'
 import BApp from '../../components/BApp/BApp.vue'
 import BOrchestrator from '../../components/BApp/BOrchestrator.vue'
 import BCollapse from '../../components/BCollapse/BCollapse.vue'
 import BToast from '../../components/BToast/BToast.vue'
-import type {BvTriggerableEvent} from '../../utils'
-import {orchestratorPlugin} from '../../plugins/orchestrator'
-import {useToast} from './index'
+import type { BvTriggerableEvent } from '../../utils'
+import { orchestratorPlugin } from '../../plugins/orchestrator'
+import { useToast } from './index'
 
 // BOrchestrator binds the create payload's `onHide` on the component and re-invokes it from its
 // own `@hide` handler, so an orchestrated toast reports the same event object twice. Compare
@@ -15,20 +15,20 @@ import {useToast} from './index'
 const uniqueEvents = (events: readonly BvTriggerableEvent[]) => [...new Set(events)]
 
 /** The controller's internal state: the toast's own state machine, not a copy in the store */
-const stateOf = (controller: unknown) => (controller as {state?: string} | undefined)?.state
+const stateOf = (controller: unknown) => (controller as { state?: string } | undefined)?.state
 
 describe('useToast', () => {
   it('create accepts a plain object and reads back the initial props', async () => {
     let toastRef: ReturnType<ReturnType<typeof useToast>['create']> | undefined
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useToast()
-        toastRef = create({title: 'Plain Object Title'})
+        const { create } = useToast()
+        toastRef = create({ title: 'Plain Object Title' })
         return () => h('div')
       },
     })
 
-    mount(BApp, {slots: {default: () => h(TestComponent)}})
+    mount(BApp, { slots: { default: () => h(TestComponent) } })
     await nextTick()
 
     expect(toastRef?.get()?.value.props.title).toBe('Plain Object Title')
@@ -36,21 +36,21 @@ describe('useToast', () => {
 
   it('create accepts a ref and stays reactive both ways (external ref -> internal state)', async () => {
     let toastRef: ReturnType<ReturnType<typeof useToast>['create']> | undefined
-    const myToast = ref({title: 'Initial Title'})
+    const myToast = ref({ title: 'Initial Title' })
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useToast()
+        const { create } = useToast()
         toastRef = create(myToast)
         return () => h('div')
       },
     })
 
-    mount(BApp, {slots: {default: () => h(TestComponent)}})
+    mount(BApp, { slots: { default: () => h(TestComponent) } })
     await nextTick()
 
     expect(toastRef?.get()?.value.props.title).toBe('Initial Title')
 
-    myToast.value = {...myToast.value, title: 'Updated From External Ref'}
+    myToast.value = { ...myToast.value, title: 'Updated From External Ref' }
     await nextTick()
 
     expect(toastRef?.get()?.value.props.title).toBe('Updated From External Ref')
@@ -58,19 +58,19 @@ describe('useToast', () => {
 
   it('create accepts a ref and stays reactive both ways (controller.set -> external ref)', async () => {
     let toastRef: ReturnType<ReturnType<typeof useToast>['create']> | undefined
-    const myToast = ref({title: 'Initial Title'})
+    const myToast = ref({ title: 'Initial Title' })
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useToast()
+        const { create } = useToast()
         toastRef = create(myToast)
         return () => h('div')
       },
     })
 
-    mount(BApp, {slots: {default: () => h(TestComponent)}})
+    mount(BApp, { slots: { default: () => h(TestComponent) } })
     await nextTick()
 
-    toastRef?.set({title: 'Updated Via Controller'})
+    toastRef?.set({ title: 'Updated Via Controller' })
     await nextTick()
 
     expect(myToast.value.title).toBe('Updated Via Controller')
@@ -81,9 +81,9 @@ describe('useToast', () => {
     const title = ref('Hello')
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useToast()
+        const { create } = useToast()
         const derivedTitle = computed(() => title.value)
-        const myToast = ref({title: derivedTitle.value})
+        const myToast = ref({ title: derivedTitle.value })
         watchEffect(() => {
           myToast.value.title = derivedTitle.value
         })
@@ -92,7 +92,7 @@ describe('useToast', () => {
       },
     })
 
-    mount(BApp, {slots: {default: () => h(TestComponent)}})
+    mount(BApp, { slots: { default: () => h(TestComponent) } })
     await nextTick()
 
     expect(toastRef?.get()?.value.props.title).toBe('Hello')
@@ -107,14 +107,14 @@ describe('useToast', () => {
     let toastRef: ReturnType<ReturnType<typeof useToast>['create']> | undefined
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useToast()
-        toastRef = create({title: 'Countdown Toast', modelValue: 10000})
+        const { create } = useToast()
+        toastRef = create({ title: 'Countdown Toast', modelValue: 10000 })
         void toastRef.show()
         return () => h('div')
       },
     })
 
-    mount(BApp, {slots: {default: () => h(TestComponent)}})
+    mount(BApp, { slots: { default: () => h(TestComponent) } })
     await nextTick()
 
     expect(toastRef?.get()?.value.props.modelValue).toBe(10000)
@@ -127,14 +127,14 @@ describe('useToast', () => {
     const toastId = 'lifecycle-toast'
     const TestComponent = defineComponent({
       setup() {
-        const {create, store} = useToast()
+        const { create, store } = useToast()
         toastStore = store
-        toastRef = create({id: toastId, title: 'Lifecycle Toast'})
+        toastRef = create({ id: toastId, title: 'Lifecycle Toast' })
         return () => h('div')
       },
     })
 
-    mount(BApp, {slots: {default: () => h(TestComponent)}})
+    mount(BApp, { slots: { default: () => h(TestComponent) } })
     await nextTick()
 
     expect(toastStore?.value.toast.has(toastId)).toBe(true)
@@ -153,7 +153,7 @@ describe('useToast', () => {
       let toastHide: ReturnType<typeof useToast>['hide'] | undefined
       const TestComponent = defineComponent({
         setup() {
-          const {create, hide} = useToast()
+          const { create, hide } = useToast()
           toastHide = hide
           create({
             id: 'hide-by-id',
@@ -167,7 +167,7 @@ describe('useToast', () => {
         },
       })
 
-      mount(BApp, {slots: {default: () => h(TestComponent)}})
+      mount(BApp, { slots: { default: () => h(TestComponent) } })
       await nextTick()
 
       toastHide?.('clear', 'hide-by-id')
@@ -182,14 +182,14 @@ describe('useToast', () => {
       let toastHide: ReturnType<typeof useToast>['hide'] | undefined
       const TestComponent = defineComponent({
         setup() {
-          const {create, hide} = useToast()
+          const { create, hide } = useToast()
           toastHide = hide
-          toastRef = create({title: 'Symbol Keyed Toast', modelValue: true})
+          toastRef = create({ title: 'Symbol Keyed Toast', modelValue: true })
           return () => h('div')
         },
       })
 
-      mount(BApp, {slots: {default: () => h(TestComponent)}})
+      mount(BApp, { slots: { default: () => h(TestComponent) } })
       await nextTick()
 
       await vi.waitFor(() => expect(stateOf(toastRef)).toBe('shown'))
@@ -204,7 +204,7 @@ describe('useToast', () => {
       let toastHide: ReturnType<typeof useToast>['hide'] | undefined
       const TestComponent = defineComponent({
         setup() {
-          const {hide} = useToast()
+          const { hide } = useToast()
           toastHide = hide
           return () =>
             h(BToast, {
@@ -218,7 +218,7 @@ describe('useToast', () => {
         },
       })
 
-      mount(BApp, {slots: {default: () => h(TestComponent)}})
+      mount(BApp, { slots: { default: () => h(TestComponent) } })
       await nextTick()
 
       toastHide?.('clear', 'template-toast')
@@ -233,7 +233,7 @@ describe('useToast', () => {
       let toastHide: ReturnType<typeof useToast>['hide'] | undefined
       const TestComponent = defineComponent({
         setup() {
-          const {hide} = useToast()
+          const { hide } = useToast()
           toastHide = hide
           return () =>
             h(BCollapse, {
@@ -246,7 +246,7 @@ describe('useToast', () => {
         },
       })
 
-      mount(BApp, {slots: {default: () => h(TestComponent)}})
+      mount(BApp, { slots: { default: () => h(TestComponent) } })
       await nextTick()
 
       toastHide?.('clear', 'shared-id')
@@ -261,7 +261,7 @@ describe('useToast', () => {
       let toastHide: ReturnType<typeof useToast>['hide'] | undefined
       const TestComponent = defineComponent({
         setup() {
-          const {create, hide} = useToast()
+          const { create, hide } = useToast()
           toastHide = hide
           create({
             id: 'shared-id',
@@ -282,7 +282,7 @@ describe('useToast', () => {
         },
       })
 
-      mount(BApp, {slots: {default: () => h(TestComponent)}})
+      mount(BApp, { slots: { default: () => h(TestComponent) } })
       await nextTick()
 
       toastHide?.('clear', 'shared-id')
@@ -297,13 +297,13 @@ describe('useToast', () => {
       let toastHide: ReturnType<typeof useToast>['hide'] | undefined
       const TestComponent = defineComponent({
         setup() {
-          const {hide} = useToast()
+          const { hide } = useToast()
           toastHide = hide
           return () => h('div')
         },
       })
 
-      mount(BApp, {slots: {default: () => h(TestComponent)}})
+      mount(BApp, { slots: { default: () => h(TestComponent) } })
       await nextTick()
 
       expect(() => toastHide?.('clear', 'not-a-toast')).not.toThrow()
@@ -316,18 +316,18 @@ describe('useToast', () => {
       let toastHideAll: ReturnType<typeof useToast>['hideAll'] | undefined
       const TestComponent = defineComponent({
         setup() {
-          const {create, hideAll} = useToast()
+          const { create, hideAll } = useToast()
           toastHideAll = hideAll
           const onHide = (e: BvTriggerableEvent) => {
             hideEvents.push(e)
           }
-          create({id: 'hide-all-1', title: 'One', modelValue: true, onHide})
-          create({id: 'hide-all-2', title: 'Two', modelValue: true, onHide})
+          create({ id: 'hide-all-1', title: 'One', modelValue: true, onHide })
+          create({ id: 'hide-all-2', title: 'Two', modelValue: true, onHide })
           return () => h('div')
         },
       })
 
-      mount(BApp, {slots: {default: () => h(TestComponent)}})
+      mount(BApp, { slots: { default: () => h(TestComponent) } })
       await nextTick()
 
       toastHideAll?.('route-change')
@@ -345,18 +345,18 @@ describe('useToast', () => {
       let toastHide: ReturnType<typeof useToast>['hide'] | undefined
       const TestComponent = defineComponent({
         setup() {
-          const {create, hide} = useToast()
+          const { create, hide } = useToast()
           toastHide = hide
           const onHide = (e: BvTriggerableEvent) => {
             hideEvents.push(e)
           }
-          create({id: 'hide-no-id-1', title: 'One', modelValue: true, onHide})
-          create({id: 'hide-no-id-2', title: 'Two', modelValue: true, onHide})
+          create({ id: 'hide-no-id-1', title: 'One', modelValue: true, onHide })
+          create({ id: 'hide-no-id-2', title: 'Two', modelValue: true, onHide })
           return () => h('div')
         },
       })
 
-      mount(BApp, {slots: {default: () => h(TestComponent)}})
+      mount(BApp, { slots: { default: () => h(TestComponent) } })
       await nextTick()
 
       toastHide?.('route-change')
@@ -369,14 +369,14 @@ describe('useToast', () => {
       let toastRef: ReturnType<ReturnType<typeof useToast>['create']> | undefined
       const TestComponent = defineComponent({
         setup() {
-          const {create, hideAll} = useToast()
-          toastRef = create({id: 'not-rendered-yet', title: 'Pending Toast', modelValue: true})
+          const { create, hideAll } = useToast()
+          toastRef = create({ id: 'not-rendered-yet', title: 'Pending Toast', modelValue: true })
           hideAll('route-change')
           return () => h('div')
         },
       })
 
-      mount(BApp, {slots: {default: () => h(TestComponent)}})
+      mount(BApp, { slots: { default: () => h(TestComponent) } })
       await nextTick()
 
       expect(toastRef?.get()?.value.props.modelValue).toBe(false)
@@ -389,11 +389,11 @@ describe('useToast', () => {
     let toastRef: ReturnType<ReturnType<typeof useToast>['create']> | undefined
     const TestComponent = defineComponent({
       setup() {
-        toastRef = useToast().create({title: 'Once', onHide, onHidden})
+        toastRef = useToast().create({ title: 'Once', onHide, onHidden })
         return () => h('div')
       },
     })
-    mount(BApp, {slots: {default: () => h(TestComponent)}})
+    mount(BApp, { slots: { default: () => h(TestComponent) } })
     await nextTick()
 
     const shown = toastRef?.show()
@@ -408,13 +408,13 @@ describe('useToast', () => {
     let toastRef: ReturnType<ReturnType<typeof useToast>['create']> | undefined
     const TestComponent = defineComponent({
       setup() {
-        const {create} = useToast()
-        toastRef = create({title: 'Countdown Toast', modelValue: 100, noAnimation: true})
+        const { create } = useToast()
+        toastRef = create({ title: 'Countdown Toast', modelValue: 100, noAnimation: true })
         return () => h('div')
       },
     })
 
-    mount(BApp, {slots: {default: () => h(TestComponent)}})
+    mount(BApp, { slots: { default: () => h(TestComponent) } })
     await new Promise((resolve) => setTimeout(resolve, 400))
     expect(stateOf(toastRef)).toBe('hidden')
 
@@ -432,17 +432,17 @@ describe('useToast', () => {
       let dismissed: Promise<unknown> | undefined
       const TestComponent = defineComponent({
         setup() {
-          const {create, hide} = useToast()
+          const { create, hide } = useToast()
           // BApp is the parent, so this runs before the orchestrator gets to render the toast
           onMounted(() => {
-            dismissed = create({id: 'dismissed-early', modelValue: true}).show()
+            dismissed = create({ id: 'dismissed-early', modelValue: true }).show()
             hide('route-change', 'dismissed-early')
           })
           return () => h('div')
         },
       })
 
-      mount(BApp, {slots: {default: () => h(TestComponent)}})
+      mount(BApp, { slots: { default: () => h(TestComponent) } })
       await nextTick()
 
       let settled = false
@@ -471,10 +471,10 @@ describe('useToast', () => {
         },
       })
       const wrapper = mount(Host, {
-        global: {plugins: [orchestratorPlugin]},
+        global: { plugins: [orchestratorPlugin] },
         attachTo: document.body,
       })
-      return {wrapper, showOrchestrator}
+      return { wrapper, showOrchestrator }
     }
     const isPreMountWarning = (args: unknown[]) =>
       String(args[1]).includes('before any BOrchestrator')
@@ -482,19 +482,19 @@ describe('useToast', () => {
     // useToast. The plugin and BApp are imported alongside it so they share its injection keys
     const importFresh = async () => {
       vi.resetModules()
-      const [{useToast}, {orchestratorPlugin}, {default: BApp}] = await Promise.all([
+      const [{ useToast }, { orchestratorPlugin }, { default: BApp }] = await Promise.all([
         import('./index'),
         import('../../plugins/orchestrator'),
         import('../../components/BApp/BApp.vue'),
       ])
-      return {useToast, orchestratorPlugin, BApp}
+      return { useToast, orchestratorPlugin, BApp }
     }
 
     it('does not throw, and renders the toast once an orchestrator mounts', async () => {
       vi.spyOn(console, 'warn').mockImplementation(() => {})
-      const {wrapper, showOrchestrator} = mountWithoutOrchestrator(() => {
-        const {create} = useToast()
-        expect(() => create({id: 'early', body: 'early body', modelValue: true})).not.toThrow()
+      const { wrapper, showOrchestrator } = mountWithoutOrchestrator(() => {
+        const { create } = useToast()
+        expect(() => create({ id: 'early', body: 'early body', modelValue: true })).not.toThrow()
       })
       await nextTick()
       expect(document.body.textContent).not.toContain('early body')
@@ -515,13 +515,13 @@ describe('useToast', () => {
         mount(
           defineComponent({
             setup() {
-              const {create} = fresh.useToast()
-              create({body: 'first'})
-              create({body: 'second'})
+              const { create } = fresh.useToast()
+              create({ body: 'first' })
+              create({ body: 'second' })
               return () => h('div')
             },
           }),
-          {global: {plugins: [fresh.orchestratorPlugin]}}
+          { global: { plugins: [fresh.orchestratorPlugin] } },
         )
       const first = mountApp()
       const second = mountApp()
@@ -538,11 +538,11 @@ describe('useToast', () => {
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       const TestComponent = defineComponent({
         setup() {
-          fresh.useToast().create({body: 'after mount'})
+          fresh.useToast().create({ body: 'after mount' })
           return () => h('div')
         },
       })
-      mount(fresh.BApp, {slots: {default: () => h(TestComponent)}})
+      mount(fresh.BApp, { slots: { default: () => h(TestComponent) } })
 
       expect(warnSpy.mock.calls.some(isPreMountWarning)).toBe(false)
     })
@@ -551,16 +551,18 @@ describe('useToast', () => {
       vi.spyOn(console, 'warn').mockImplementation(() => {})
       let toast: ReturnType<typeof useToast> | undefined
       let dismissed: Promise<unknown> | undefined
-      const {wrapper, showOrchestrator} = mountWithoutOrchestrator(() => {
+      const { wrapper, showOrchestrator } = mountWithoutOrchestrator(() => {
         toast = useToast()
-        dismissed = toast.create({id: 'never-shown', body: 'never shown', modelValue: true}).show()
+        dismissed = toast
+          .create({ id: 'never-shown', body: 'never shown', modelValue: true })
+          .show()
       })
 
       toast?.hide('route-change', 'never-shown')
 
       let disposed = false
       void dismissed?.then(async (event) => {
-        await (event as {[Symbol.asyncDispose]: () => Promise<void>})[Symbol.asyncDispose]()
+        await (event as { [Symbol.asyncDispose]: () => Promise<void> })[Symbol.asyncDispose]()
         disposed = true
       })
       await new Promise((resolve) => setTimeout(resolve, 20))

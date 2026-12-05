@@ -18,7 +18,7 @@
  */
 export type ExtractItemValue<T> = T extends string | number | boolean
   ? T
-  : T extends {value: infer V}
+  : T extends { value: infer V }
     ? V
     : unknown
 

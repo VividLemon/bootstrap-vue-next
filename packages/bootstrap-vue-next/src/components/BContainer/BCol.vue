@@ -5,10 +5,10 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
-import type {BColProps, BColSlots} from '../../types'
-import {getResponsiveClasses} from '../../utils/responsive'
-import {useDefaults} from '../../composables/useDefaults'
+import { computed } from 'vue'
+import type { BColProps, BColSlots } from '../../types'
+import { getResponsiveClasses } from '../../utils/responsive'
+import { useDefaults } from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<BColProps>(), {
   alignSelf: undefined,

@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BSpinner from './BSpinner.vue'
 
 describe('spinner', () => {
@@ -12,17 +12,17 @@ describe('spinner', () => {
 
   it('tag is tag prop', () => {
     const wrapper = mount(BSpinner, {
-      props: {tag: 'div'},
+      props: { tag: 'div' },
     })
     expect(wrapper.element.tagName).toBe('DIV')
   })
 
   it('tag is reactive', async () => {
     const wrapper = mount(BSpinner, {
-      props: {tag: 'span'},
+      props: { tag: 'span' },
     })
     expect(wrapper.element.tagName).toBe('SPAN')
-    await wrapper.setProps({tag: 'div'})
+    await wrapper.setProps({ tag: 'div' })
     expect(wrapper.element.tagName).toBe('DIV')
   })
 
@@ -33,64 +33,64 @@ describe('spinner', () => {
 
   it('has class spinner-border when prop type is border', async () => {
     const wrapper = mount(BSpinner, {
-      props: {type: 'border'},
+      props: { type: 'border' },
     })
     expect(wrapper.classes()).toContain('spinner-border')
-    await wrapper.setProps({type: 'grow'})
+    await wrapper.setProps({ type: 'grow' })
     expect(wrapper.classes()).not.toContain('spinner-border')
   })
 
   it('has class spinner-sm when prop type is border and prop small', async () => {
     const wrapper = mount(BSpinner, {
-      props: {type: 'border', small: true},
+      props: { type: 'border', small: true },
     })
     expect(wrapper.classes()).toContain('spinner-sm')
-    await wrapper.setProps({small: false})
+    await wrapper.setProps({ small: false })
     expect(wrapper.classes()).not.toContain('spinner-sm')
   })
 
   it('has class spinner-sm when prop type is grow and prop small', async () => {
     const wrapper = mount(BSpinner, {
-      props: {type: 'grow', small: true},
+      props: { type: 'grow', small: true },
     })
     expect(wrapper.classes()).toContain('spinner-sm')
-    await wrapper.setProps({small: false})
+    await wrapper.setProps({ small: false })
     expect(wrapper.classes()).not.toContain('spinner-sm')
   })
 
   it('has class spinner-grow when prop type is grow', async () => {
     const wrapper = mount(BSpinner, {
-      props: {type: 'grow'},
+      props: { type: 'grow' },
     })
     expect(wrapper.classes()).toContain('spinner-grow')
-    await wrapper.setProps({type: 'border'})
+    await wrapper.setProps({ type: 'border' })
     expect(wrapper.classes()).not.toContain('spinner-grow')
   })
 
   it('does not have small class when small is false', () => {
     const wrapper = mount(BSpinner, {
-      props: {type: 'border', small: false},
+      props: { type: 'border', small: false },
     })
     expect(wrapper.classes()).not.toContain('spinner-sm')
   })
 
   it('small prop is reactive', async () => {
     const wrapper = mount(BSpinner, {
-      props: {type: 'border', small: false},
+      props: { type: 'border', small: false },
     })
     expect(wrapper.classes()).not.toContain('spinner-sm')
-    await wrapper.setProps({small: true})
+    await wrapper.setProps({ small: true })
     expect(wrapper.classes()).toContain('spinner-sm')
-    await wrapper.setProps({small: false})
+    await wrapper.setProps({ small: false })
     expect(wrapper.classes()).not.toContain('spinner-sm')
   })
 
   it('has class theme-{type} when prop theme', async () => {
     const wrapper = mount(BSpinner, {
-      props: {color: {theme: 'primary'}},
+      props: { color: { theme: 'primary' } },
     })
     expect(wrapper.classes()).toContain('theme-primary')
-    await wrapper.setProps({color: {theme: 'secondary'}})
+    await wrapper.setProps({ color: { theme: 'secondary' } })
     expect(wrapper.classes()).toContain('theme-secondary')
     expect(wrapper.classes()).not.toContain('theme-primary')
   })
@@ -103,59 +103,59 @@ describe('spinner', () => {
 
   it('theme can be removed', async () => {
     const wrapper = mount(BSpinner, {
-      props: {color: {theme: 'danger'}},
+      props: { color: { theme: 'danger' } },
     })
     expect(wrapper.classes()).toContain('theme-danger')
-    await wrapper.setProps({color: {theme: null}})
+    await wrapper.setProps({ color: { theme: null } })
     expect(wrapper.classes()).not.toContain('theme-danger')
   })
 
   it('does not have role when prop role, but has no label', () => {
     const wrapper = mount(BSpinner, {
-      props: {role: 'foobar'},
+      props: { role: 'foobar' },
     })
     expect(wrapper.attributes('role')).toBeUndefined()
   })
 
   it('has role when prop role but also has prop label', () => {
     const wrapper = mount(BSpinner, {
-      props: {role: 'foobar', label: 'someLabel'},
+      props: { role: 'foobar', label: 'someLabel' },
     })
     expect(wrapper.attributes('role')).toBe('foobar')
   })
 
   it('has role when prop role but also has slot label', () => {
     const wrapper = mount(BSpinner, {
-      props: {role: 'foobar'},
-      slots: {label: 'someLabel'},
+      props: { role: 'foobar' },
+      slots: { label: 'someLabel' },
     })
     expect(wrapper.attributes('role')).toBe('foobar')
   })
 
   it('has role status by default when label exists', () => {
     const wrapper = mount(BSpinner, {
-      slots: {label: 'foobar'},
+      slots: { label: 'foobar' },
     })
     expect(wrapper.attributes('role')).toBe('status')
   })
 
   it('has role status by default when label prop exists', () => {
     const wrapper = mount(BSpinner, {
-      props: {label: 'foobar'},
+      props: { label: 'foobar' },
     })
     expect(wrapper.attributes('role')).toBe('status')
   })
 
   it('has aria-hidden undefined when prop label', () => {
     const wrapper = mount(BSpinner, {
-      props: {label: 'foobar'},
+      props: { label: 'foobar' },
     })
     expect(wrapper.attributes('aria-hidden')).toBeUndefined()
   })
 
   it('has aria-hidden undefined when slot label', () => {
     const wrapper = mount(BSpinner, {
-      slots: {label: 'foobar'},
+      slots: { label: 'foobar' },
     })
     expect(wrapper.attributes('aria-hidden')).toBeUndefined()
   })
@@ -167,7 +167,7 @@ describe('spinner', () => {
 
   it('does not have span child if no label', () => {
     const wrapper = mount(BSpinner, {
-      props: {tag: 'div'},
+      props: { tag: 'div' },
     })
     const $span = wrapper.find('span')
     expect($span.exists()).toBe(false)
@@ -175,7 +175,7 @@ describe('spinner', () => {
 
   it('has span child if prop label', () => {
     const wrapper = mount(BSpinner, {
-      props: {tag: 'div', label: 'foobar'},
+      props: { tag: 'div', label: 'foobar' },
     })
     const $span = wrapper.find('span')
     expect($span.exists()).toBe(true)
@@ -183,8 +183,8 @@ describe('spinner', () => {
 
   it('has span child if slot label', () => {
     const wrapper = mount(BSpinner, {
-      props: {tag: 'div'},
-      slots: {label: 'foobar'},
+      props: { tag: 'div' },
+      slots: { label: 'foobar' },
     })
     const $span = wrapper.find('span')
     expect($span.exists()).toBe(true)
@@ -192,8 +192,8 @@ describe('spinner', () => {
 
   it('span child has text for slot label', () => {
     const wrapper = mount(BSpinner, {
-      props: {tag: 'div'},
-      slots: {label: 'foobar'},
+      props: { tag: 'div' },
+      slots: { label: 'foobar' },
     })
     const $span = wrapper.get('span')
     expect($span.text()).toBe('foobar')
@@ -201,7 +201,7 @@ describe('spinner', () => {
 
   it('span child has text for prop label', () => {
     const wrapper = mount(BSpinner, {
-      props: {tag: 'div', label: 'foobar'},
+      props: { tag: 'div', label: 'foobar' },
     })
     const $span = wrapper.get('span')
     expect($span.text()).toBe('foobar')
@@ -209,8 +209,8 @@ describe('spinner', () => {
 
   it('prioritizes slot label over prop label if both exist', () => {
     const wrapper = mount(BSpinner, {
-      props: {tag: 'div', label: 'propbar'},
-      slots: {label: 'labelbar'},
+      props: { tag: 'div', label: 'propbar' },
+      slots: { label: 'labelbar' },
     })
     const $span = wrapper.get('span')
     expect($span.text()).toBe('labelbar')
@@ -218,7 +218,7 @@ describe('spinner', () => {
 
   it('span child when has label has static class visually-hidden', () => {
     const wrapper = mount(BSpinner, {
-      props: {label: 'foobar', tag: 'div'},
+      props: { label: 'foobar', tag: 'div' },
     })
     const $span = wrapper.get('span')
     expect($span.classes()).toContain('visually-hidden')
@@ -226,18 +226,18 @@ describe('spinner', () => {
 
   it('label prop is reactive', async () => {
     const wrapper = mount(BSpinner, {
-      props: {tag: 'div', label: 'loading'},
+      props: { tag: 'div', label: 'loading' },
     })
     const $span = wrapper.get('span')
     expect($span.text()).toBe('loading')
-    await wrapper.setProps({label: 'processing'})
+    await wrapper.setProps({ label: 'processing' })
     expect($span.text()).toBe('processing')
   })
 
   it('label slot renders HTML content', () => {
     const wrapper = mount(BSpinner, {
-      props: {tag: 'div'},
-      slots: {label: '<em>loading</em>'},
+      props: { tag: 'div' },
+      slots: { label: '<em>loading</em>' },
     })
     const $span = wrapper.get('span')
     const $em = $span.find('em')
@@ -247,18 +247,18 @@ describe('spinner', () => {
 
   it('removing label hides span and sets aria-hidden', async () => {
     const wrapper = mount(BSpinner, {
-      props: {tag: 'div', label: 'loading'},
+      props: { tag: 'div', label: 'loading' },
     })
     expect(wrapper.find('span').exists()).toBe(true)
     expect(wrapper.attributes('aria-hidden')).toBeUndefined()
-    await wrapper.setProps({label: undefined})
+    await wrapper.setProps({ label: undefined })
     expect(wrapper.find('span').exists()).toBe(false)
     expect(wrapper.attributes('aria-hidden')).toBe('true')
   })
 
   it('supports grow type with small', () => {
     const wrapper = mount(BSpinner, {
-      props: {type: 'grow', small: true},
+      props: { type: 'grow', small: true },
     })
     expect(wrapper.classes()).toContain('spinner-grow')
     expect(wrapper.classes()).toContain('spinner-sm')
@@ -266,11 +266,11 @@ describe('spinner', () => {
 
   it('keeps spinner-sm when the type changes', async () => {
     const wrapper = mount(BSpinner, {
-      props: {type: 'border', small: true},
+      props: { type: 'border', small: true },
     })
     expect(wrapper.classes()).toContain('spinner-border')
     expect(wrapper.classes()).toContain('spinner-sm')
-    await wrapper.setProps({type: 'grow'})
+    await wrapper.setProps({ type: 'grow' })
     expect(wrapper.classes()).toContain('spinner-grow')
     expect(wrapper.classes()).toContain('spinner-sm')
     expect(wrapper.classes()).not.toContain('spinner-border')
@@ -278,7 +278,7 @@ describe('spinner', () => {
 
   it('multiple props - all classes correct', () => {
     const wrapper = mount(BSpinner, {
-      props: {type: 'grow', small: true, color: {theme: 'warning'}},
+      props: { type: 'grow', small: true, color: { theme: 'warning' } },
     })
     expect(wrapper.classes()).toContain('spinner-grow')
     expect(wrapper.classes()).toContain('spinner-sm')

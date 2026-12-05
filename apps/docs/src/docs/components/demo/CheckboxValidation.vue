@@ -15,12 +15,12 @@
 </template>
 
 <script setup lang="ts">
-import {computed, ref} from 'vue'
+import { computed, ref } from 'vue'
 
 const options = [
-  {text: 'First Check', value: 'first'},
-  {text: 'Second Check', value: 'second'},
-  {text: 'Third Check', value: 'third'},
+  { text: 'First Check', value: 'first' },
+  { text: 'Second Check', value: 'second' },
+  { text: 'Third Check', value: 'third' },
 ]
 
 const selected = ref([])

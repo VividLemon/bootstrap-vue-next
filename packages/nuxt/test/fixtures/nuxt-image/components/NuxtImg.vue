@@ -10,8 +10,5 @@
   from a plain `<img>` if the real `NuxtImg` were used, since it renders a bare `<img>` tag).
 -->
 <template>
-  <img
-    data-stub="nuxt-img"
-    v-bind="$attrs"
-  >
+  <img data-stub="nuxt-img" v-bind="$attrs" />
 </template>

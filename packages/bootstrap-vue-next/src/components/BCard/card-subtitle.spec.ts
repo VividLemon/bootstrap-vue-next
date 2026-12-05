@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BCardSubtitle from './BCardSubtitle.vue'
 
 describe('card-subtitle', () => {
@@ -22,30 +22,30 @@ describe('card-subtitle', () => {
 
   it('tag is prop tag', () => {
     const wrapper = mount(BCardSubtitle, {
-      props: {tag: 'div'},
+      props: { tag: 'div' },
     })
     expect(wrapper.element.tagName).toBe('DIV')
   })
 
   it('tag prop is reactive', async () => {
     const wrapper = mount(BCardSubtitle, {
-      props: {tag: 'h6'},
+      props: { tag: 'h6' },
     })
     expect(wrapper.element.tagName).toBe('H6')
-    await wrapper.setProps({tag: 'span'})
+    await wrapper.setProps({ tag: 'span' })
     expect(wrapper.element.tagName).toBe('SPAN')
   })
 
   it('renders default slot', () => {
     const wrapper = mount(BCardSubtitle, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders HTML content in default slot', () => {
     const wrapper = mount(BCardSubtitle, {
-      slots: {default: '<span>foobar</span>'},
+      slots: { default: '<span>foobar</span>' },
     })
     const $span = wrapper.find('span')
     expect($span.exists()).toBe(true)
@@ -54,24 +54,24 @@ describe('card-subtitle', () => {
 
   it('renders prop text', () => {
     const wrapper = mount(BCardSubtitle, {
-      props: {text: 'foobar'},
+      props: { text: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('text prop is reactive', async () => {
     const wrapper = mount(BCardSubtitle, {
-      props: {text: 'foobar'},
+      props: { text: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
-    await wrapper.setProps({text: 'bazqux'})
+    await wrapper.setProps({ text: 'bazqux' })
     expect(wrapper.text()).toBe('bazqux')
   })
 
   it('renders default slot over prop text', () => {
     const wrapper = mount(BCardSubtitle, {
-      props: {text: 'props'},
-      slots: {default: 'slots'},
+      props: { text: 'props' },
+      slots: { default: 'slots' },
     })
     expect(wrapper.text()).toBe('slots')
   })
@@ -88,17 +88,17 @@ describe('card-subtitle', () => {
 
   it('has class fg-{type} when prop fg', async () => {
     const wrapper = mount(BCardSubtitle, {
-      props: {color: {fg: 'primary'}},
+      props: { color: { fg: 'primary' } },
     })
     expect(wrapper.classes()).toContain('fg-primary')
-    await wrapper.setProps({color: {fg: undefined}})
+    await wrapper.setProps({ color: { fg: undefined } })
     expect(wrapper.classes()).not.toContain('fg-primary')
     expect(wrapper.classes()).toContain('fg-2')
   })
 
   it('does not have fg-2 when fg is null', () => {
     const wrapper = mount(BCardSubtitle, {
-      props: {color: {fg: null}},
+      props: { color: { fg: null } },
     })
     expect(wrapper.classes()).not.toContain('fg-2')
     expect(wrapper.classes()).not.toContain('fg-null')

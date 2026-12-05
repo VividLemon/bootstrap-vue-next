@@ -1,1 +1,1 @@
-export {default as BAutocomplete} from './BAutocomplete.vue'
+export { default as BAutocomplete } from './BAutocomplete.vue'

@@ -1,5 +1,5 @@
 <script lang="ts">
-import {defineComponent, h, type SlotsType} from 'vue'
+import { defineComponent, h, type SlotsType } from 'vue'
 
 export default defineComponent({
   name: 'ConditionalWrapper',
@@ -17,9 +17,9 @@ export default defineComponent({
   slots: Object as SlotsType<{
     default?: Record<string, never>
   }>,
-  setup(props, {slots, attrs}) {
+  setup(props, { slots, attrs }) {
     return () =>
-      props.skip ? slots.default?.({}) : h(props.tag, {...attrs}, [slots.default?.({})])
+      props.skip ? slots.default?.({}) : h(props.tag, { ...attrs }, [slots.default?.({})])
   },
 })
 </script>

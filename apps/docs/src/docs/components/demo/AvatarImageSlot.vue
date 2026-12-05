@@ -1,7 +1,7 @@
 <template>
   <!-- #region template -->
   <BAvatar size="xl">
-    <template #img="{props}">
+    <template #img="{ props }">
       <img
         v-bind="props"
         src="https://picsum.photos/160/160/?image=64"

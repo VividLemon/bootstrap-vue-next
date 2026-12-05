@@ -1,5 +1,5 @@
-import {BvEvent} from '../../src/utils'
-import {describe, expect, it} from 'vitest'
+import { BvEvent } from '../../src/utils'
+import { describe, expect, it } from 'vite-plus/test'
 
 describe('utils/BvEvent class', () => {
   it('BvEvent is instance of BvEvent', () => {
@@ -88,15 +88,4 @@ describe('utils/BvEvent class', () => {
     expect(defaults.relatedTarget).toBeNull()
     expect(defaults.target).toBeNull()
   })
-
-  // Does not support custom properties. TS only
-  // it('supports custom properties', async () => {
-  //   const event = new BvEvent('foobar', {
-  //     custom: 123,
-  //   })
-  //   expect(event).toBeInstanceOf(BvEvent)
-  //   expect(event.eventType).toBe('foobar')
-  //   expect(event.cancelable).toBe(true)
-  //   expect(event.custom).toBe(123)
-  // })
 })

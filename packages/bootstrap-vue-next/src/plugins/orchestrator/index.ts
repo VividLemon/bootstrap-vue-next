@@ -1,6 +1,6 @@
-import {type Plugin} from 'vue'
-import {orchestratorRegistryKey} from '../../utils/keys'
-import {_newOrchestratorRegistry} from '../../composables/orchestratorShared'
+import { type Plugin } from 'vue'
+import { orchestratorRegistryKey } from '../../utils/keys'
+import { _newOrchestratorRegistry } from '../../composables/orchestratorShared'
 
 export const orchestratorPlugin: Plugin = {
   install(app) {

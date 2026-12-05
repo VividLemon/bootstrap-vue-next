@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 // #region components
-import {BButton} from 'bootstrap-vue-next/components/BButton'
+import { BButton } from 'bootstrap-vue-next/components/BButton'
 // #endregion components
 
 // #region types
-import type {BCard} from 'bootstrap-vue-next/components/BCard'
+import type { BCard } from 'bootstrap-vue-next/components/BCard'
 // #endregion types
 
 // #region composables
-import {useComponentToggle} from 'bootstrap-vue-next/composables/useComponentToggle'
+import { useComponentToggle } from 'bootstrap-vue-next/composables/useComponentToggle'
 // #endregion composables

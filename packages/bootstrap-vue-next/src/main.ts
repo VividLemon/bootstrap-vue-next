@@ -1,8 +1,8 @@
 import 'bootstrap/dist/css/bootstrap.min.css'
-import {createApp, h} from 'vue'
-import {createRouter, createWebHistory, useRoute} from 'vue-router'
+import { createApp, h } from 'vue'
+import { createRouter, createWebHistory, useRoute } from 'vue-router'
 import App from './App.vue'
-import {BApp} from './index'
+import { BApp } from './index'
 import './styles/styles.scss'
 const router = createRouter({
   history: createWebHistory(),
@@ -32,7 +32,7 @@ const router = createRouter({
       name: 'About',
       component: {
         name: 'About',
-        props: {id: [Number, String]},
+        props: { id: [Number, String] },
         render() {
           const route = useRoute()
           return h('h1', {}, `About page ${route.params.id}`)
@@ -46,7 +46,7 @@ const router = createRouter({
 const Wrapper = {
   name: 'AppWrapper',
   render() {
-    return h(BApp, null, {default: () => h(App)})
+    return h(BApp, null, { default: () => h(App) })
   },
 }
 

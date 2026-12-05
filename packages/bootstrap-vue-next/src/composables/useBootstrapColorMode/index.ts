@@ -1,4 +1,4 @@
-import {useColorMode as useVueuseColorMode, type UseColorModeOptions} from '@vueuse/core'
+import { useColorMode as useVueuseColorMode, type UseColorModeOptions } from '@vueuse/core'
 
 export interface ColorModeOptions extends UseColorModeOptions {
   /**

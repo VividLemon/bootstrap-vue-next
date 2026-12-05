@@ -10,7 +10,7 @@
             :key="id"
             :href="`#${id}`"
             :active="current === id"
-            :link-attrs="{'aria-current': current === id ? 'location' : undefined}"
+            :link-attrs="{ 'aria-current': current === id ? 'location' : undefined }"
           >
             {{ id }}
           </BNavItem>
@@ -32,7 +32,7 @@
     <p>activeIds: {{ nestedActiveIds }}</p>
     <BCard>
       <BRow>
-        <BCol :cols="{xs: 4}">
+        <BCol :cols="{ xs: 4 }">
           <BNav ref="targetNested" pills vertical>
             <BNavItem
               v-for="item in nested"
@@ -56,7 +56,7 @@
             </BNavItem>
           </BNav>
         </BCol>
-        <BCol :cols="{xs: 8}">
+        <BCol :cols="{ xs: 8 }">
           <div ref="contentNested" style="position: relative; height: 300px; overflow-y: auto">
             <template v-for="item in nested" :key="item.id">
               <h4 :id="item.id">{{ item.id }}</h4>
@@ -75,7 +75,7 @@
     <p>current: {{ currentList }} — sections: {{ listSections.length }}</p>
     <BButton class="mb-2" @click="addItem">add</BButton>
     <BRow>
-      <BCol :cols="{xs: 4}">
+      <BCol :cols="{ xs: 4 }">
         <BListGroup ref="targetList" class="position-sticky" style="top: 4rem">
           <BListGroupItem
             v-for="item in items"
@@ -88,7 +88,7 @@
           </BListGroupItem>
         </BListGroup>
       </BCol>
-      <BCol :cols="{xs: 8}">
+      <BCol :cols="{ xs: 8 }">
         <div ref="contentList">
           <template v-for="item in items" :key="item.id">
             <h4 :id="item.id">{{ item.text }}</h4>
@@ -102,8 +102,8 @@
 </template>
 
 <script setup lang="ts">
-import {ref, useTemplateRef} from 'vue'
-import {useScrollspy} from 'bootstrap-vue-next/composables/useScrollspy'
+import { ref, useTemplateRef } from 'vue'
+import { useScrollspy } from 'bootstrap-vue-next/composables/useScrollspy'
 
 const lorem = `
   Quis magna Lorem anim amet ipsum do mollit sit cillum voluptate ex nulla tempor. Laborum
@@ -113,9 +113,9 @@ const lorem = `
 
 const basicIds = ['fat', 'mdo', 'one', 'two', 'three', 'pi0']
 const nested = [
-  {id: 'nested-1', children: ['nested-1-1', 'nested-1-2', 'nested-1-3']},
-  {id: 'nested-2', children: []},
-  {id: 'nested-3', children: ['nested-3-1', 'nested-3-2']},
+  { id: 'nested-1', children: ['nested-1-1', 'nested-1-2', 'nested-1-3'] },
+  { id: 'nested-2', children: [] },
+  { id: 'nested-3', children: ['nested-3-1', 'nested-3-2'] },
 ]
 
 const content = useTemplateRef('content')
@@ -125,21 +125,21 @@ const targetNested = useTemplateRef('targetNested')
 const contentList = useTemplateRef('contentList')
 const targetList = useTemplateRef('targetList')
 
-const {current} = useScrollspy(content, target, {smoothScroll: true})
-const {activeIds: nestedActiveIds} = useScrollspy(contentNested, targetNested)
-const {current: currentList, sections: listSections} = useScrollspy(contentList, targetList, {
+const { current } = useScrollspy(content, target, { smoothScroll: true })
+const { activeIds: nestedActiveIds } = useScrollspy(contentNested, targetNested)
+const { current: currentList, sections: listSections } = useScrollspy(contentList, targetList, {
   topMargin: '64px',
 })
 
 const items = ref([
-  {id: 'list-1', text: 'Item 1'},
-  {id: 'list-2', text: 'Item 2'},
-  {id: 'list-3', text: 'Item 3'},
+  { id: 'list-1', text: 'Item 1' },
+  { id: 'list-2', text: 'Item 2' },
+  { id: 'list-3', text: 'Item 3' },
 ])
 
 function addItem() {
   const n = items.value.length + 1
-  items.value.push({id: `list-${n}`, text: `Item ${n}`})
+  items.value.push({ id: `list-${n}`, text: `Item ${n}` })
 }
 </script>
 

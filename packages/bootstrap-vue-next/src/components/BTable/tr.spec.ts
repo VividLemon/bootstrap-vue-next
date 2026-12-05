@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BTr from './BTr.vue'
 
 describe('tr', () => {
@@ -12,14 +12,14 @@ describe('tr', () => {
 
   it('renders default slot content', () => {
     const wrapper = mount(BTr, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders HTML slot content', () => {
     const wrapper = mount(BTr, {
-      slots: {default: '<td>cell content</td>'},
+      slots: { default: '<td>cell content</td>' },
     })
     expect(wrapper.find('td').exists()).toBe(true)
     expect(wrapper.find('td').text()).toBe('cell content')
@@ -32,14 +32,14 @@ describe('tr', () => {
 
   it('has class theme-{type} when prop theme is set', () => {
     const wrapper = mount(BTr, {
-      props: {color: {theme: 'primary'}},
+      props: { color: { theme: 'primary' } },
     })
     expect(wrapper.classes()).toContain('theme-primary')
   })
 
   it('does not have theme class when theme is null', () => {
     const wrapper = mount(BTr, {
-      props: {color: {theme: null}},
+      props: { color: { theme: null } },
     })
     expect(wrapper.classes().join(' ')).not.toMatch(/theme-/)
   })
@@ -51,20 +51,20 @@ describe('tr', () => {
 
   it('theme class is reactive', async () => {
     const wrapper = mount(BTr, {
-      props: {color: {theme: 'primary'}},
+      props: { color: { theme: 'primary' } },
     })
     expect(wrapper.classes()).toContain('theme-primary')
-    await wrapper.setProps({color: {theme: 'secondary'}})
+    await wrapper.setProps({ color: { theme: 'secondary' } })
     expect(wrapper.classes()).not.toContain('theme-primary')
     expect(wrapper.classes()).toContain('theme-secondary')
   })
 
   it('theme class is removed when theme is set to undefined', async () => {
     const wrapper = mount(BTr, {
-      props: {color: {theme: 'primary'}},
+      props: { color: { theme: 'primary' } },
     })
     expect(wrapper.classes()).toContain('theme-primary')
-    await wrapper.setProps({color: {theme: undefined}})
+    await wrapper.setProps({ color: { theme: undefined } })
     expect(wrapper.classes()).not.toContain('theme-primary')
   })
 
@@ -79,7 +79,7 @@ describe('tr', () => {
     'inverse',
   ] as const)('has class theme-%s when theme is set', (theme) => {
     const wrapper = mount(BTr, {
-      props: {color: {theme}},
+      props: { color: { theme } },
     })
     expect(wrapper.classes()).toContain(`theme-${theme}`)
   })

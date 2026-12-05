@@ -139,7 +139,7 @@ First, create a wrapper component that passes `NuxtImg` as the `tag` prop:
 </template>
 
 <script setup lang="ts">
-import {BImg} from 'bootstrap-vue-next'
+import { BImg } from 'bootstrap-vue-next'
 </script>
 ```
 

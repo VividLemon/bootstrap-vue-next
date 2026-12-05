@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BTableLite from './BTableLite.vue'
 
 class Person {
@@ -7,7 +7,7 @@ class Person {
     public id: number,
     public firstName: string,
     public lastName: string,
-    public age: number
+    public age: number,
   ) {}
 }
 
@@ -17,7 +17,7 @@ describe('btablelite', () => {
   it('Can serialize an array of numbers', () => {
     const items = [1, 2, 3]
     const wrapper = mount(BTableLite, {
-      props: {items},
+      props: { items },
     })
     const $trs = wrapper.get('tbody').findAll('tr')
     $trs.forEach(($tr, i) => {
@@ -28,7 +28,7 @@ describe('btablelite', () => {
   it('Can serialize an array of strings', () => {
     const items = ['a', 'b', 'c']
     const wrapper = mount(BTableLite, {
-      props: {items},
+      props: { items },
     })
     const $trs = wrapper.get('tbody').findAll('tr')
     $trs.forEach(($tr, i) => {
@@ -38,21 +38,21 @@ describe('btablelite', () => {
 
   it('Array of numbers causes header to display none', () => {
     const wrapper = mount(BTableLite, {
-      props: {items: [1, 2, 3]},
+      props: { items: [1, 2, 3] },
     })
     expect(wrapper.get('thead').attributes('style')).toContain('display: none')
   })
 
   it('Array of strings causes header to display none', () => {
     const wrapper = mount(BTableLite, {
-      props: {items: ['a', 'b', 'c']},
+      props: { items: ['a', 'b', 'c'] },
     })
     expect(wrapper.get('thead').attributes('style')).toContain('display: none')
   })
 
   it('Array of objects does not cause header to display none', () => {
     const wrapper = mount(BTableLite, {
-      props: {items: [{a: 1, b: 2}]},
+      props: { items: [{ a: 1, b: 2 }] },
     })
     // This is rather fickle since style attr could possibly be added. We simply want to say '.not.toContain', but the attribute doesn't exist now
     // It's expected now, but could change in the future
@@ -61,7 +61,7 @@ describe('btablelite', () => {
 
   it('array of array of strings does not cause header to display none', () => {
     const wrapper = mount(BTableLite, {
-      props: {items: [['a', 'b', 'c']]},
+      props: { items: [['a', 'b', 'c']] },
     })
     expect(wrapper.get('thead').attributes('style')).toBeUndefined()
   })
@@ -70,8 +70,8 @@ describe('btablelite', () => {
     const wrapper = mount(BTableLite, {
       props: {
         items: [
-          {'an idiot admires complexity, a genius admires simplicity': 1, 'b': 2},
-          {a: 3, b: 4},
+          { 'an idiot admires complexity, a genius admires simplicity': 1, b: 2 },
+          { a: 3, b: 4 },
         ],
       },
     })
@@ -86,7 +86,7 @@ describe('btablelite', () => {
   it('mismatched object keys will only display the first object in the arrays header', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1}, {b: 4}],
+        items: [{ a: 1 }, { b: 4 }],
       },
     })
     const $thead = wrapper.get('thead')
@@ -99,8 +99,8 @@ describe('btablelite', () => {
     const wrapper = mount(BTableLite, {
       props: {
         items: [
-          {a: 1, b: 2},
-          {b: 3, c: 4},
+          { a: 1, b: 2 },
+          { b: 3, c: 4 },
         ], // "c" is not included in the headers
       },
     })
@@ -112,8 +112,8 @@ describe('btablelite', () => {
     const wrapper = mount(BTableLite, {
       props: {
         items: [
-          {a: 1, b: 2},
-          {b: 3, c: 4},
+          { a: 1, b: 2 },
+          { b: 3, c: 4 },
         ], // "c" is not included in the headers
       },
     })
@@ -126,8 +126,8 @@ describe('btablelite', () => {
 
   it('Array of objects serializes data properly', () => {
     const items = [
-      {a: 1, b: 2},
-      {a: 3, b: 4},
+      { a: 1, b: 2 },
+      { a: 3, b: 4 },
     ]
     const wrapper = mount(BTableLite, {
       props: {
@@ -229,8 +229,8 @@ describe('btablelite', () => {
   it('Sets the head theme correctly', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
-        thead: {color: {theme: 'inverse'}},
+        items: [{ a: 1, b: 2 }],
+        thead: { color: { theme: 'inverse' } },
       },
     })
     const $thead = wrapper.get('thead')
@@ -240,8 +240,8 @@ describe('btablelite', () => {
   it('Sets head background and foreground colors', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1}],
-        thead: {color: {bg: 'subtle-primary', fg: 'emphasis-primary'}},
+        items: [{ a: 1 }],
+        thead: { color: { bg: 'subtle-primary', fg: 'emphasis-primary' } },
       },
     })
     const $thead = wrapper.get('thead')
@@ -252,8 +252,8 @@ describe('btablelite', () => {
   it('Sets the foot theme correctly', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
-        tfoot: {color: {theme: 'primary'}},
+        items: [{ a: 1, b: 2 }],
+        tfoot: { color: { theme: 'primary' } },
         footClone: true,
       },
     })
@@ -264,8 +264,8 @@ describe('btablelite', () => {
   it('Falls back to head theme in cloned footer', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
-        thead: {color: {theme: 'primary'}},
+        items: [{ a: 1, b: 2 }],
+        thead: { color: { theme: 'primary' } },
         footClone: true,
       },
     })
@@ -276,9 +276,9 @@ describe('btablelite', () => {
   it('Merges foot color with head color key by key in cloned footer', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
-        thead: {color: {theme: 'primary'}},
-        tfoot: {color: {fg: 'white'}},
+        items: [{ a: 1, b: 2 }],
+        thead: { color: { theme: 'primary' } },
+        tfoot: { color: { fg: 'white' } },
         footClone: true,
       },
     })
@@ -290,9 +290,9 @@ describe('btablelite', () => {
   it('Clears the head theme in cloned footer when foot theme is null', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
-        thead: {color: {theme: 'primary'}},
-        tfoot: {color: {theme: null}},
+        items: [{ a: 1, b: 2 }],
+        thead: { color: { theme: 'primary' } },
+        tfoot: { color: { theme: null } },
         footClone: true,
       },
     })
@@ -303,8 +303,8 @@ describe('btablelite', () => {
   it('Sets the head row theme correctly', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
-        thead: {rowColor: {theme: 'inverse'}},
+        items: [{ a: 1, b: 2 }],
+        thead: { rowColor: { theme: 'inverse' } },
       },
     })
     const $tr = wrapper.get('thead tr')
@@ -314,8 +314,8 @@ describe('btablelite', () => {
   it('Sets the foot row theme correctly', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
-        tfoot: {rowColor: {theme: 'primary'}},
+        items: [{ a: 1, b: 2 }],
+        tfoot: { rowColor: { theme: 'primary' } },
         footClone: true,
       },
     })
@@ -326,8 +326,8 @@ describe('btablelite', () => {
   it('Falls back to head row theme in cloned footer', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
-        thead: {rowColor: {theme: 'primary'}},
+        items: [{ a: 1, b: 2 }],
+        thead: { rowColor: { theme: 'primary' } },
         footClone: true,
       },
     })
@@ -338,9 +338,9 @@ describe('btablelite', () => {
   it('Clears the head row theme in cloned footer row when foot row theme is null', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
-        thead: {rowColor: {theme: 'inverse'}},
-        tfoot: {rowColor: {theme: null}},
+        items: [{ a: 1, b: 2 }],
+        thead: { rowColor: { theme: 'inverse' } },
+        tfoot: { rowColor: { theme: null } },
         footClone: true,
       },
     })
@@ -351,7 +351,7 @@ describe('btablelite', () => {
   it('Renders the #head() slot correctly', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
+        items: [{ a: 1, b: 2 }],
       },
       slots: {
         'head()': `<template #head()>Custom Header</template>`,
@@ -367,7 +367,7 @@ describe('btablelite', () => {
   it('Renders the #head(x) slot correctly', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
+        items: [{ a: 1, b: 2 }],
       },
       slots: {
         'head()': `<template #head()>Custom Header</template>`,
@@ -384,7 +384,7 @@ describe('btablelite', () => {
   it('Renders the #foot() slot correctly', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
+        items: [{ a: 1, b: 2 }],
         footClone: true,
       },
       slots: {
@@ -401,7 +401,7 @@ describe('btablelite', () => {
   it('Renders the #foot(x) slot correctly', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
+        items: [{ a: 1, b: 2 }],
         footClone: true,
       },
       slots: {
@@ -419,7 +419,7 @@ describe('btablelite', () => {
   it('Renders the #foot() slot correctly falling back to #head() slot', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
+        items: [{ a: 1, b: 2 }],
         footClone: true,
       },
       slots: {
@@ -436,7 +436,7 @@ describe('btablelite', () => {
   it('Renders the #foot(x) slot correctly falling back to #head(x) slot', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
+        items: [{ a: 1, b: 2 }],
         footClone: true,
       },
       slots: {
@@ -454,7 +454,7 @@ describe('btablelite', () => {
   it('Prefers the #foot() slot to the #head(x) slot when falling back from #foot(x)', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, b: 2}],
+        items: [{ a: 1, b: 2 }],
         footClone: true,
       },
       slots: {
@@ -509,8 +509,8 @@ describe('btablelite', () => {
 
   describe('toggle details', () => {
     it('works internally', async () => {
-      const items = [{isActive: true, age: 40, name: {first: 'Dickerson', last: 'Macdonald'}}]
-      const fields = [{key: 'actions', label: 'Actions'}]
+      const items = [{ isActive: true, age: 40, name: { first: 'Dickerson', last: 'Macdonald' } }]
+      const fields = [{ key: 'actions', label: 'Actions' }]
       const wrapper = mount(BTableLite, {
         props: {
           items,
@@ -529,17 +529,17 @@ describe('btablelite', () => {
     })
 
     it('works externally with v-model:expanded-items', async () => {
-      const fields = [{key: 'actions', label: 'Actions'}]
+      const fields = [{ key: 'actions', label: 'Actions' }]
       const item = {
         isActive: true,
         age: 40,
-        name: {first: 'Dickerson', last: 'Macdonald'},
+        name: { first: 'Dickerson', last: 'Macdonald' },
       }
       const wrapper = mount(BTableLite, {
         props: {
-          'items': [item],
-          'expandedItems': [item],
-          'onUpdate:expandedItems': (e: (typeof item)[]) => wrapper.setProps({expandedItems: e}),
+          items: [item],
+          expandedItems: [item],
+          'onUpdate:expandedItems': (e: (typeof item)[]) => wrapper.setProps({ expandedItems: e }),
           fields,
         },
         slots: {
@@ -549,22 +549,22 @@ describe('btablelite', () => {
         },
       })
       expect(wrapper.text()).toContain('foobar!')
-      await wrapper.setProps({expandedItems: []})
+      await wrapper.setProps({ expandedItems: [] })
       expect(wrapper.text()).not.toContain('foobar!')
       await wrapper.get('button').trigger('click')
       expect(wrapper.text()).toContain('foobar!')
-      await wrapper.setProps({expandedItems: []})
+      await wrapper.setProps({ expandedItems: [] })
       expect(wrapper.text()).not.toContain('foobar!')
     })
 
     it('persists details when items are replaced with new object references but same primary key', async () => {
-      const fields = [{key: 'actions', label: 'Actions'}]
+      const fields = [{ key: 'actions', label: 'Actions' }]
       const wrapper = mount(BTableLite, {
         props: {
           primaryKey: 'id',
           items: [
-            {id: 1, isActive: true, age: 40, name: 'John'},
-            {id: 2, isActive: false, age: 30, name: 'Jane'},
+            { id: 1, isActive: true, age: 40, name: 'John' },
+            { id: 2, isActive: false, age: 30, name: 'Jane' },
           ],
           fields,
         },
@@ -586,9 +586,9 @@ describe('btablelite', () => {
       // This simulates the "Load more" scenario from the issue
       await wrapper.setProps({
         items: [
-          {id: 1, isActive: true, age: 40, name: 'John'},
-          {id: 2, isActive: false, age: 30, name: 'Jane'},
-          {id: 3, isActive: true, age: 25, name: 'Bob'},
+          { id: 1, isActive: true, age: 40, name: 'John' },
+          { id: 2, isActive: false, age: 30, name: 'Jane' },
+          { id: 3, isActive: true, age: 25, name: 'Bob' },
         ],
       })
 
@@ -599,12 +599,12 @@ describe('btablelite', () => {
     })
 
     it('falls back to object reference when primaryKey is not provided', async () => {
-      const fields = [{key: 'actions', label: 'Actions'}]
+      const fields = [{ key: 'actions', label: 'Actions' }]
       const wrapper = mount(BTableLite, {
         props: {
           items: [
-            {isActive: true, age: 40, name: 'John'},
-            {isActive: false, age: 30, name: 'Jane'},
+            { isActive: true, age: 40, name: 'John' },
+            { isActive: false, age: 30, name: 'Jane' },
           ],
           fields,
         },
@@ -624,9 +624,9 @@ describe('btablelite', () => {
       // Replace items with new object references
       await wrapper.setProps({
         items: [
-          {isActive: true, age: 40, name: 'John'},
-          {isActive: false, age: 30, name: 'Jane'},
-          {isActive: true, age: 25, name: 'Bob'},
+          { isActive: true, age: 40, name: 'John' },
+          { isActive: false, age: 30, name: 'Jane' },
+          { isActive: true, age: 25, name: 'Bob' },
         ],
       })
 
@@ -637,13 +637,13 @@ describe('btablelite', () => {
     })
 
     it('clears details when primaryKey prop changes', async () => {
-      const fields = [{key: 'actions', label: 'Actions'}]
+      const fields = [{ key: 'actions', label: 'Actions' }]
       const wrapper = mount(BTableLite, {
         props: {
           primaryKey: 'id',
           items: [
-            {id: 1, altId: 'a', name: 'John'},
-            {id: 2, altId: 'b', name: 'Jane'},
+            { id: 1, altId: 'a', name: 'John' },
+            { id: 2, altId: 'b', name: 'Jane' },
           ],
           fields,
         },
@@ -671,13 +671,13 @@ describe('btablelite', () => {
     })
 
     it('clears details when primaryKey is removed', async () => {
-      const fields = [{key: 'actions', label: 'Actions'}]
+      const fields = [{ key: 'actions', label: 'Actions' }]
       const wrapper = mount(BTableLite, {
         props: {
           primaryKey: 'id',
           items: [
-            {id: 1, name: 'John'},
-            {id: 2, name: 'Jane'},
+            { id: 1, name: 'John' },
+            { id: 2, name: 'Jane' },
           ],
           fields,
         },
@@ -705,13 +705,13 @@ describe('btablelite', () => {
     })
 
     it('clears details when primaryKey is changed and then changed back', async () => {
-      const fields = [{key: 'actions', label: 'Actions'}]
+      const fields = [{ key: 'actions', label: 'Actions' }]
       const wrapper = mount(BTableLite, {
         props: {
           primaryKey: 'id',
           items: [
-            {id: 1, altId: 'a', name: 'John'},
-            {id: 2, altId: 'b', name: 'Jane'},
+            { id: 1, altId: 'a', name: 'John' },
+            { id: 2, altId: 'b', name: 'Jane' },
           ],
           fields,
         },
@@ -748,11 +748,11 @@ describe('btablelite', () => {
   })
   describe('isRowHeader field property', () => {
     it('sets td/th appropriately based on isRowHeader is true, false, or undefined', async () => {
-      const items = [{isActive: true, age: 40, name: {first: 'Dickerson', last: 'Macdonald'}}]
+      const items = [{ isActive: true, age: 40, name: { first: 'Dickerson', last: 'Macdonald' } }]
       const fields = [
-        {key: 'name.first', label: 'Actions', isRowHeader: true, class: 'first-name'},
-        {key: 'age', label: 'Age', isRowHeader: false, class: 'age'},
-        {key: 'isActive', label: 'Active', isRowHeader: false, class: 'active'},
+        { key: 'name.first', label: 'Actions', isRowHeader: true, class: 'first-name' },
+        { key: 'age', label: 'Age', isRowHeader: false, class: 'age' },
+        { key: 'isActive', label: 'Active', isRowHeader: false, class: 'active' },
       ]
       const wrapper = mount(BTableLite, {
         props: {
@@ -767,9 +767,9 @@ describe('btablelite', () => {
       expect($tr.find('td.active').exists()).toBe(true)
       await wrapper.setProps({
         fields: [
-          {key: 'name.first', label: 'Actions', isRowHeader: false, class: 'first-name'},
-          {key: 'age', label: 'Age', isRowHeader: false, class: 'age'},
-          {key: 'isActive', label: 'Active', isRowHeader: false, class: 'active'},
+          { key: 'name.first', label: 'Actions', isRowHeader: false, class: 'first-name' },
+          { key: 'age', label: 'Age', isRowHeader: false, class: 'age' },
+          { key: 'isActive', label: 'Active', isRowHeader: false, class: 'active' },
         ],
       })
       expect($tr.find('th.first-name').exists()).toBe(false)
@@ -780,18 +780,18 @@ describe('btablelite', () => {
 
   describe('event emissions', () => {
     const items = [
-      {id: 1, name: 'John', age: 30},
-      {id: 2, name: 'Jane', age: 25},
-      {id: 3, name: 'Bob', age: 35},
+      { id: 1, name: 'John', age: 30 },
+      { id: 2, name: 'Jane', age: 25 },
+      { id: 3, name: 'Bob', age: 35 },
     ]
     const fields = [
-      {key: 'name', label: 'Name', sort: true},
-      {key: 'age', label: 'Age', sort: true},
+      { key: 'name', label: 'Name', sort: true },
+      { key: 'age', label: 'Age', sort: true },
     ]
 
     it('emits row-clicked event when row is clicked', async () => {
       const wrapper = mount(BTableLite, {
-        props: {items, fields},
+        props: { items, fields },
       })
       const rows = wrapper.findAll('tbody tr')
       await rows[0].trigger('click')
@@ -808,7 +808,7 @@ describe('btablelite', () => {
 
     it('emits row-dblclicked event when row is double clicked', async () => {
       const wrapper = mount(BTableLite, {
-        props: {items, fields},
+        props: { items, fields },
       })
       const rows = wrapper.findAll('tbody tr')
       await rows[1].trigger('dblclick')
@@ -823,7 +823,7 @@ describe('btablelite', () => {
 
     it('emits row-contextmenu event when row is right-clicked', async () => {
       const wrapper = mount(BTableLite, {
-        props: {items, fields},
+        props: { items, fields },
       })
       const rows = wrapper.findAll('tbody tr')
       await rows[2].trigger('contextmenu')
@@ -838,7 +838,7 @@ describe('btablelite', () => {
 
     it('emits row-hovered event when mouse enters row', async () => {
       const wrapper = mount(BTableLite, {
-        props: {items, fields},
+        props: { items, fields },
       })
       const rows = wrapper.findAll('tbody tr')
       await rows[0].trigger('mouseenter')
@@ -853,7 +853,7 @@ describe('btablelite', () => {
 
     it('emits row-unhovered event when mouse leaves row', async () => {
       const wrapper = mount(BTableLite, {
-        props: {items, fields},
+        props: { items, fields },
       })
       const rows = wrapper.findAll('tbody tr')
       await rows[1].trigger('mouseleave')
@@ -868,10 +868,10 @@ describe('btablelite', () => {
 
     it('emits row-middle-clicked event when middle mouse button is clicked', async () => {
       const wrapper = mount(BTableLite, {
-        props: {items, fields},
+        props: { items, fields },
       })
       const rows = wrapper.findAll('tbody tr')
-      await rows[0].trigger('mousedown', {button: 1})
+      await rows[0].trigger('mousedown', { button: 1 })
 
       expect(wrapper.emitted('row-middle-clicked')).toBeTruthy()
       expect(wrapper.emitted('row-middle-clicked')?.[0][0]).toEqual({
@@ -883,7 +883,7 @@ describe('btablelite', () => {
 
     it('emits head-clicked event when header is clicked', async () => {
       const wrapper = mount(BTableLite, {
-        props: {items, fields},
+        props: { items, fields },
       })
       const headers = wrapper.findAll('thead th')
       await headers[0].trigger('click')
@@ -892,7 +892,7 @@ describe('btablelite', () => {
       const emittedEvent = wrapper.emitted('head-clicked')?.[0]?.[0]
       expect(emittedEvent).toEqual({
         key: 'name',
-        field: expect.objectContaining({key: 'name', label: 'Name', sort: true}),
+        field: expect.objectContaining({ key: 'name', label: 'Name', sort: true }),
         event: expect.any(Object),
         isFooter: false,
       })
@@ -900,7 +900,7 @@ describe('btablelite', () => {
 
     it('does not emit row events when event originates from a button or link', async () => {
       const wrapper = mount(BTableLite, {
-        props: {items, fields},
+        props: { items, fields },
         slots: {
           'cell(name)': '<button class="test-button">Click me</button>',
         },
@@ -914,7 +914,7 @@ describe('btablelite', () => {
 
     it('emits multiple row events for the same row', async () => {
       const wrapper = mount(BTableLite, {
-        props: {items, fields},
+        props: { items, fields },
       })
       const rows = wrapper.findAll('tbody tr')
       const [row] = rows
@@ -934,7 +934,7 @@ describe('btablelite', () => {
   describe('caption', () => {
     it('renders caption when caption prop is set', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], caption: 'My Table Caption'},
+        props: { items: [{ a: 1 }], caption: 'My Table Caption' },
       })
       const $caption = wrapper.find('caption')
       expect($caption.exists()).toBe(true)
@@ -943,15 +943,15 @@ describe('btablelite', () => {
 
     it('does not render caption when caption prop is not set', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}]},
+        props: { items: [{ a: 1 }] },
       })
       expect(wrapper.find('caption').exists()).toBe(false)
     })
 
     it('renders table-caption slot over caption prop', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], caption: 'Prop Caption'},
-        slots: {'table-caption': 'Slot Caption'},
+        props: { items: [{ a: 1 }], caption: 'Prop Caption' },
+        slots: { 'table-caption': 'Slot Caption' },
       })
       const $caption = wrapper.find('caption')
       expect($caption.exists()).toBe(true)
@@ -960,8 +960,8 @@ describe('btablelite', () => {
 
     it('renders table-caption slot without caption prop', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}]},
-        slots: {'table-caption': 'Slot Caption'},
+        props: { items: [{ a: 1 }] },
+        slots: { 'table-caption': 'Slot Caption' },
       })
       expect(wrapper.find('caption').text()).toBe('Slot Caption')
     })
@@ -970,7 +970,7 @@ describe('btablelite', () => {
   describe('table structure', () => {
     it('contains BTableSimple, BThead, BTbody', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1, b: 2}]},
+        props: { items: [{ a: 1, b: 2 }] },
       })
       expect(wrapper.find('table').exists()).toBe(true)
       expect(wrapper.find('thead').exists()).toBe(true)
@@ -979,14 +979,14 @@ describe('btablelite', () => {
 
     it('does not render tfoot by default', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}]},
+        props: { items: [{ a: 1 }] },
       })
       expect(wrapper.find('tfoot').exists()).toBe(false)
     })
 
     it('renders tfoot when footClone is true', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], footClone: true},
+        props: { items: [{ a: 1 }], footClone: true },
       })
       expect(wrapper.find('tfoot').exists()).toBe(true)
     })
@@ -994,7 +994,7 @@ describe('btablelite', () => {
     it('tfoot contains same headers as thead when footClone is true', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1, b: 2}],
+          items: [{ a: 1, b: 2 }],
           footClone: true,
         },
       })
@@ -1008,10 +1008,10 @@ describe('btablelite', () => {
     it('uses field objects to define columns', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{name: 'John', age: 30}],
+          items: [{ name: 'John', age: 30 }],
           fields: [
-            {key: 'name', label: 'Full Name'},
-            {key: 'age', label: 'User Age'},
+            { key: 'name', label: 'Full Name' },
+            { key: 'age', label: 'User Age' },
           ],
         },
       })
@@ -1024,7 +1024,7 @@ describe('btablelite', () => {
     it('uses string fields', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{name: 'John', age: 30}],
+          items: [{ name: 'John', age: 30 }],
           fields: ['name', 'age'],
         },
       })
@@ -1037,7 +1037,7 @@ describe('btablelite', () => {
     it('limits visible columns to those specified in fields', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{name: 'John', age: 30, email: 'john@test.com'}],
+          items: [{ name: 'John', age: 30, email: 'john@test.com' }],
           fields: ['name', 'age'],
         },
       })
@@ -1052,8 +1052,8 @@ describe('btablelite', () => {
     it('merges tbodyAttrs into the tbody element', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}],
-          tbody: {attrs: {'class': 'custom-tbody', 'style': {color: 'red'}, 'data-foo': 'bar'}},
+          items: [{ a: 1 }],
+          tbody: { attrs: { class: 'custom-tbody', style: { color: 'red' }, 'data-foo': 'bar' } },
         },
       })
       const $tbody = wrapper.get('tbody')
@@ -1065,8 +1065,11 @@ describe('btablelite', () => {
     it('merges theadAttrs class with the head color classes', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}],
-          thead: {color: {theme: 'primary'}, attrs: {class: 'custom-thead', style: {color: 'red'}}},
+          items: [{ a: 1 }],
+          thead: {
+            color: { theme: 'primary' },
+            attrs: { class: 'custom-thead', style: { color: 'red' } },
+          },
         },
       })
       const $thead = wrapper.get('thead')
@@ -1078,8 +1081,8 @@ describe('btablelite', () => {
     it('merges theadTrAttrs class with the head row color classes', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}],
-          thead: {rowColor: {theme: 'info'}, trAttrs: {class: 'custom-tr'}},
+          items: [{ a: 1 }],
+          thead: { rowColor: { theme: 'info' }, trAttrs: { class: 'custom-tr' } },
         },
       })
       const $tr = wrapper.get('thead tr')
@@ -1090,9 +1093,9 @@ describe('btablelite', () => {
     it('merges tfootAttrs class with the foot color classes', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}],
+          items: [{ a: 1 }],
           footClone: true,
-          tfoot: {color: {theme: 'dark'}, attrs: {class: 'custom-tfoot'}},
+          tfoot: { color: { theme: 'dark' }, attrs: { class: 'custom-tfoot' } },
         },
       })
       const $tfoot = wrapper.get('tfoot')
@@ -1102,34 +1105,42 @@ describe('btablelite', () => {
 
     it('falls back to theadAttrs for tfoot when tfootAttrs is not set', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], footClone: true, thead: {attrs: {class: 'thead-class'}}},
+        props: { items: [{ a: 1 }], footClone: true, thead: { attrs: { class: 'thead-class' } } },
       })
       expect(wrapper.get('tfoot').classes()).toContain('thead-class')
     })
 
     it('merges tfootTrAttrs into the tr in tfoot', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], footClone: true, tfoot: {trAttrs: {class: 'custom-foot-tr'}}},
+        props: {
+          items: [{ a: 1 }],
+          footClone: true,
+          tfoot: { trAttrs: { class: 'custom-foot-tr' } },
+        },
       })
       expect(wrapper.get('tfoot tr').classes()).toContain('custom-foot-tr')
     })
 
     it('falls back to theadTrAttrs when tfootTrAttrs is not set', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], footClone: true, thead: {trAttrs: {class: 'head-tr-class'}}},
+        props: {
+          items: [{ a: 1 }],
+          footClone: true,
+          thead: { trAttrs: { class: 'head-tr-class' } },
+        },
       })
       expect(wrapper.get('tfoot tr').classes()).toContain('head-tr-class')
     })
 
     it('merges detailsTdAttrs into the details row cell', () => {
-      const item = {a: 1}
+      const item = { a: 1 }
       const wrapper = mount(BTableLite, {
         props: {
           items: [item],
           expandedItems: [item],
-          detailsTdAttrs: {class: 'custom-details', style: {color: 'red'}},
+          detailsTdAttrs: { class: 'custom-details', style: { color: 'red' } },
         },
-        slots: {'row-expansion': 'Details'},
+        slots: { 'row-expansion': 'Details' },
       })
       const $td = wrapper.get('tbody tr:last-child td')
       expect($td.text()).toBe('Details')
@@ -1139,7 +1150,7 @@ describe('btablelite', () => {
 
     it('merges tableAttrs class with the align class', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], align: 'middle', tableAttrs: {class: 'custom-table'}},
+        props: { items: [{ a: 1 }], align: 'middle', tableAttrs: { class: 'custom-table' } },
       })
       const $table = wrapper.get('table')
       expect($table.classes()).toContain('custom-table')
@@ -1152,7 +1163,7 @@ describe('btablelite', () => {
     it('generates row id based on primaryKey', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{id: 'abc', name: 'John'}],
+          items: [{ id: 'abc', name: 'John' }],
           primaryKey: 'id',
           id: 'my-table',
         },
@@ -1164,7 +1175,7 @@ describe('btablelite', () => {
     it('does not generate row id without primaryKey', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{id: 'abc', name: 'John'}],
+          items: [{ id: 'abc', name: 'John' }],
           id: 'my-table',
         },
       })
@@ -1177,7 +1188,7 @@ describe('btablelite', () => {
     it('applies row theme class from _rowTheme property', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1, _rowColor: {theme: 'danger'}}],
+          items: [{ a: 1, _rowColor: { theme: 'danger' } }],
         },
       })
 
@@ -1189,7 +1200,7 @@ describe('btablelite', () => {
   it('applies row background and foreground colors', () => {
     const wrapper = mount(BTableLite, {
       props: {
-        items: [{a: 1, _rowColor: {bg: 'subtle-danger', fg: 'contrast-danger'}}],
+        items: [{ a: 1, _rowColor: { bg: 'subtle-danger', fg: 'contrast-danger' } }],
       },
     })
     const $tr = wrapper.get('tbody tr')
@@ -1201,7 +1212,7 @@ describe('btablelite', () => {
     it('applies cell theme class from _cellThemes property', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1, b: 2, _cellColors: {a: {theme: 'success'}}}],
+          items: [{ a: 1, b: 2, _cellColors: { a: { theme: 'success' } } }],
         },
       })
       const $tds = wrapper.findAll('tbody td')
@@ -1212,7 +1223,7 @@ describe('btablelite', () => {
   describe('custom-body slot', () => {
     it('renders custom-body slot content', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}]},
+        props: { items: [{ a: 1 }] },
         slots: {
           'custom-body': '<tr><td>Custom Body Content</td></tr>',
         },
@@ -1222,7 +1233,7 @@ describe('btablelite', () => {
 
     it('custom-body slot replaces default body rendering', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1, b: 2}]},
+        props: { items: [{ a: 1, b: 2 }] },
         slots: {
           'custom-body': '<tr><td>Custom Only</td></tr>',
         },
@@ -1235,7 +1246,7 @@ describe('btablelite', () => {
   describe('thead-top slot', () => {
     it('renders thead-top slot content before the header row', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}]},
+        props: { items: [{ a: 1 }] },
         slots: {
           'thead-top': '<tr><th colspan="1">Top Row</th></tr>',
         },
@@ -1250,7 +1261,7 @@ describe('btablelite', () => {
     it('renders thead-sub row when slot is provided', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1, b: 2}],
+          items: [{ a: 1, b: 2 }],
         },
         slots: {
           'thead-sub': '<template #thead-sub>Sub Header</template>',
@@ -1264,7 +1275,7 @@ describe('btablelite', () => {
   describe('top-row and bottom-row slots', () => {
     it('renders top-row slot', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}]},
+        props: { items: [{ a: 1 }] },
         slots: {
           'top-row': '<td>Top Row Content</td>',
         },
@@ -1276,7 +1287,7 @@ describe('btablelite', () => {
 
     it('renders bottom-row slot', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}]},
+        props: { items: [{ a: 1 }] },
         slots: {
           'bottom-row': '<td>Bottom Row Content</td>',
         },
@@ -1289,7 +1300,7 @@ describe('btablelite', () => {
 
     it('does not render top-row when stacked is true', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], stacked: true},
+        props: { items: [{ a: 1 }], stacked: true },
         slots: {
           'top-row': '<td>Top Row Content</td>',
         },
@@ -1299,7 +1310,7 @@ describe('btablelite', () => {
 
     it('does not render bottom-row when stacked is true', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], stacked: true},
+        props: { items: [{ a: 1 }], stacked: true },
         slots: {
           'bottom-row': '<td>Bottom Row Content</td>',
         },
@@ -1311,7 +1322,7 @@ describe('btablelite', () => {
   describe('custom-foot slot', () => {
     it('renders custom-foot slot when footClone is false', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}]},
+        props: { items: [{ a: 1 }] },
         slots: {
           'custom-foot': '<tr><td>Custom Footer</td></tr>',
         },
@@ -1322,7 +1333,7 @@ describe('btablelite', () => {
 
     it('does not render custom-foot when footClone is true', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], footClone: true},
+        props: { items: [{ a: 1 }], footClone: true },
         slots: {
           'custom-foot': '<tr><td>Custom Footer</td></tr>',
         },
@@ -1334,7 +1345,7 @@ describe('btablelite', () => {
   describe('table-colgroup slot', () => {
     it('renders table-colgroup slot', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1, b: 2}]},
+        props: { items: [{ a: 1, b: 2 }] },
         slots: {
           'table-colgroup': '<col style="width: 50%"><col style="width: 50%">',
         },
@@ -1346,7 +1357,7 @@ describe('btablelite', () => {
 
     it('does not render colgroup when slot is not provided', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}]},
+        props: { items: [{ a: 1 }] },
       })
       expect(wrapper.find('colgroup').exists()).toBe(false)
     })
@@ -1356,8 +1367,8 @@ describe('btablelite', () => {
     it('merges a static class into body rows with the row theme', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1, _rowColor: {theme: 'danger'}}, {a: 2}],
-          tbody: {trAttrs: {class: 'custom-row', style: {color: 'red'}}},
+          items: [{ a: 1, _rowColor: { theme: 'danger' } }, { a: 2 }],
+          tbody: { trAttrs: { class: 'custom-row', style: { color: 'red' } } },
         },
       })
       const $trs = wrapper.findAll('tbody tr')
@@ -1371,9 +1382,9 @@ describe('btablelite', () => {
     it('applies a function-based class per row and row type', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}, {a: 2}],
+          items: [{ a: 1 }, { a: 2 }],
           tbody: {
-            trAttrs: (item: {a: number} | null, type: string) => ({
+            trAttrs: (item: { a: number } | null, type: string) => ({
               class: type === 'row' && item?.a === 1 ? 'highlight' : '',
             }),
           },
@@ -1387,8 +1398,8 @@ describe('btablelite', () => {
     it('applies static attributes to body rows', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}],
-          tbody: {trAttrs: {'data-custom': 'value'}},
+          items: [{ a: 1 }],
+          tbody: { trAttrs: { 'data-custom': 'value' } },
         },
       })
       expect(wrapper.get('tbody tr').attributes('data-custom')).toBe('value')
@@ -1397,9 +1408,9 @@ describe('btablelite', () => {
     it('applies function-based attributes to body rows', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}, {a: 2}],
+          items: [{ a: 1 }, { a: 2 }],
           tbody: {
-            trAttrs: (item: {a: number} | null) => ({
+            trAttrs: (item: { a: number } | null) => ({
               'data-id': item?.a?.toString(),
             }),
           },
@@ -1414,14 +1425,14 @@ describe('btablelite', () => {
   describe('align prop', () => {
     it('applies align class to table', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], align: 'middle'},
+        props: { items: [{ a: 1 }], align: 'middle' },
       })
       expect(wrapper.get('table').classes()).toContain('align-middle')
     })
 
     it('does not apply align class when not set', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}]},
+        props: { items: [{ a: 1 }] },
       })
       const classes = wrapper.get('table').classes().join(' ')
       expect(classes).not.toMatch(/align-/)
@@ -1432,7 +1443,7 @@ describe('btablelite', () => {
     it('adds data-cell labels to body cells when stacked', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{name: 'John', age: 30}],
+          items: [{ name: 'John', age: 30 }],
           stacked: true,
         },
       })
@@ -1447,8 +1458,8 @@ describe('btablelite', () => {
     it('adds data-cell labels when stacked at a breakpoint', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{name: 'John'}],
-          fields: [{key: 'name', label: 'Full name'}],
+          items: [{ name: 'John' }],
+          fields: [{ key: 'name', label: 'Full name' }],
           stacked: 'md',
         },
       })
@@ -1460,7 +1471,7 @@ describe('btablelite', () => {
     it('does not add data-cell labels when not stacked', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{name: 'John'}],
+          items: [{ name: 'John' }],
         },
       })
       expect(wrapper.get('tbody td').attributes('data-cell')).toBeUndefined()
@@ -1471,12 +1482,12 @@ describe('btablelite', () => {
     it('applies field formatter function to cell values', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{price: 100}],
+          items: [{ price: 100 }],
           fields: [
             {
               key: 'price',
               label: 'Price',
-              formatter: ({value}: {value: unknown}) => `$${value}`,
+              formatter: ({ value }: { value: unknown }) => `$${value}`,
             },
           ],
         },
@@ -1489,8 +1500,8 @@ describe('btablelite', () => {
     it('applies thAttrs style to header cells', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}],
-          fields: [{key: 'a', label: 'A', thAttrs: {style: {width: '200px'}}}],
+          items: [{ a: 1 }],
+          fields: [{ key: 'a', label: 'A', thAttrs: { style: { width: '200px' } } }],
         },
       })
       expect(wrapper.get('thead th').attributes('style')).toContain('width: 200px')
@@ -1501,8 +1512,8 @@ describe('btablelite', () => {
     it('sets title attribute on header cells', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}],
-          fields: [{key: 'a', label: 'A', header: {title: 'Column A'}}],
+          items: [{ a: 1 }],
+          fields: [{ key: 'a', label: 'A', header: { title: 'Column A' } }],
         },
       })
       expect(wrapper.get('thead th').attributes('title')).toBe('Column A')
@@ -1513,8 +1524,8 @@ describe('btablelite', () => {
     it('sets abbr attribute on header cells', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}],
-          fields: [{key: 'a', label: 'A', header: {abbr: 'col-a'}}],
+          items: [{ a: 1 }],
+          fields: [{ key: 'a', label: 'A', header: { abbr: 'col-a' } }],
         },
       })
       expect(wrapper.get('thead th').attributes('abbr')).toBe('col-a')
@@ -1525,8 +1536,8 @@ describe('btablelite', () => {
     it('applies b-table-sticky-column class to header and body cells', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}],
-          fields: [{key: 'a', label: 'A', stickyColumn: true}],
+          items: [{ a: 1 }],
+          fields: [{ key: 'a', label: 'A', stickyColumn: true }],
         },
       })
       expect(wrapper.get('thead th').classes()).toContain('b-table-sticky-column')
@@ -1538,8 +1549,8 @@ describe('btablelite', () => {
     it('applies static tdAttrs to body cells', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}],
-          fields: [{key: 'a', label: 'A', tdAttrs: {'data-test': 'hello'}}],
+          items: [{ a: 1 }],
+          fields: [{ key: 'a', label: 'A', tdAttrs: { 'data-test': 'hello' } }],
         },
       })
       expect(wrapper.get('tbody td').attributes('data-test')).toBe('hello')
@@ -1548,12 +1559,12 @@ describe('btablelite', () => {
     it('applies function tdAttrs to body cells', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 42}],
+          items: [{ a: 42 }],
           fields: [
             {
               key: 'a',
               label: 'A',
-              tdAttrs: ({value}: {value: unknown}) => ({'data-value': String(value)}),
+              tdAttrs: ({ value }: { value: unknown }) => ({ 'data-value': String(value) }),
             },
           ],
         },
@@ -1566,8 +1577,8 @@ describe('btablelite', () => {
     it('applies a static tdAttrs class to body cells', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}],
-          fields: [{key: 'a', label: 'A', tdAttrs: {class: 'custom-td'}}],
+          items: [{ a: 1 }],
+          fields: [{ key: 'a', label: 'A', tdAttrs: { class: 'custom-td' } }],
         },
       })
       expect(wrapper.get('tbody td').classes()).toContain('custom-td')
@@ -1576,12 +1587,12 @@ describe('btablelite', () => {
     it('applies a function tdAttrs class to body cells', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 42}],
+          items: [{ a: 42 }],
           fields: [
             {
               key: 'a',
               label: 'A',
-              tdAttrs: ({value}: {value: unknown}) => ({class: value === 42 ? 'is-42' : ''}),
+              tdAttrs: ({ value }: { value: unknown }) => ({ class: value === 42 ? 'is-42' : '' }),
             },
           ],
         },
@@ -1594,9 +1605,9 @@ describe('btablelite', () => {
     it('merges static fieldColumnAttrs into header cells', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}],
-          fields: [{key: 'a', thAttrs: {class: 'th-class'}}],
-          fieldColumnAttrs: {'class': 'col-class', 'data-foo': 'bar'},
+          items: [{ a: 1 }],
+          fields: [{ key: 'a', thAttrs: { class: 'th-class' } }],
+          fieldColumnAttrs: { class: 'col-class', 'data-foo': 'bar' },
         },
       })
       const $th = wrapper.get('thead th')
@@ -1608,9 +1619,9 @@ describe('btablelite', () => {
     it('applies function fieldColumnAttrs per field to header and footer cells', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1, b: 2}],
+          items: [{ a: 1, b: 2 }],
           footClone: true,
-          fieldColumnAttrs: (field: {key: string}) => ({class: `col-${field.key}`}),
+          fieldColumnAttrs: (field: { key: string }) => ({ class: `col-${field.key}` }),
         },
       })
       const $ths = wrapper.findAll('thead th')
@@ -1622,9 +1633,9 @@ describe('btablelite', () => {
     it('merges fieldColumnAttrs class with the field thAttrs class', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1}],
-          fields: [{key: 'a', thAttrs: {class: 'from-th-attrs'}}],
-          fieldColumnAttrs: {class: 'col-class'},
+          items: [{ a: 1 }],
+          fields: [{ key: 'a', thAttrs: { class: 'from-th-attrs' } }],
+          fieldColumnAttrs: { class: 'col-class' },
         },
       })
       const $th = wrapper.get('thead th')
@@ -1637,14 +1648,14 @@ describe('btablelite', () => {
     it('supports accessor function for nested objects', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{name: {first: 'John', last: 'Doe'}, age: 30}],
+          items: [{ name: { first: 'John', last: 'Doe' }, age: 30 }],
           fields: [
             {
               key: 'name',
               label: 'First Name',
-              accessor: (item: {name: {first: string}}) => item.name.first,
+              accessor: (item: { name: { first: string } }) => item.name.first,
             },
-            {key: 'age', label: 'Age'},
+            { key: 'age', label: 'Age' },
           ],
         },
       })
@@ -1657,7 +1668,7 @@ describe('btablelite', () => {
   describe('empty items', () => {
     it('renders no body rows when items is empty', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [], fields: ['a', 'b']},
+        props: { items: [], fields: ['a', 'b'] },
       })
       expect(wrapper.findAll('tbody tr').length).toBe(0)
     })
@@ -1666,63 +1677,63 @@ describe('btablelite', () => {
   describe('BTableSimple props pass-through', () => {
     it('passes bordered prop to BTableSimple', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], bordered: true},
+        props: { items: [{ a: 1 }], bordered: true },
       })
       expect(wrapper.get('table').classes()).toContain('table-bordered')
     })
 
     it('passes striped prop to BTableSimple', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], striped: true},
+        props: { items: [{ a: 1 }], striped: true },
       })
       expect(wrapper.get('table').classes()).toContain('table-striped')
     })
 
     it('passes hover prop to BTableSimple', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], hover: true},
+        props: { items: [{ a: 1 }], hover: true },
       })
       expect(wrapper.get('table').classes()).toContain('table-hover')
     })
 
     it('passes small prop to BTableSimple', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], small: true},
+        props: { items: [{ a: 1 }], small: true },
       })
       expect(wrapper.get('table').classes()).toContain('table-sm')
     })
 
     it('passes responsive prop to BTableSimple', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], responsive: true},
+        props: { items: [{ a: 1 }], responsive: true },
       })
       expect(wrapper.find('.table-responsive').exists()).toBe(true)
     })
 
     it('passes fixed prop to BTableSimple', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], fixed: true},
+        props: { items: [{ a: 1 }], fixed: true },
       })
       expect(wrapper.get('table').classes()).toContain('b-table-fixed')
     })
 
     it('passes outlined prop to BTableSimple', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], outlined: true},
+        props: { items: [{ a: 1 }], outlined: true },
       })
       expect(wrapper.get('table').classes()).toContain('border')
     })
 
     it('passes borderless prop to BTableSimple', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], borderless: true},
+        props: { items: [{ a: 1 }], borderless: true },
       })
       expect(wrapper.get('table').classes()).toContain('table-borderless')
     })
 
     it('passes captionTop prop to BTableSimple', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}], captionTop: true, caption: 'Test'},
+        props: { items: [{ a: 1 }], captionTop: true, caption: 'Test' },
       })
       expect(wrapper.get('table').classes()).toContain('caption-top')
     })
@@ -1732,7 +1743,7 @@ describe('btablelite', () => {
     it('renders cell() slot for all cells', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1, b: 2}],
+          items: [{ a: 1, b: 2 }],
         },
         slots: {
           'cell()': '<template #cell()="data">val:{{ data.value }}</template>',
@@ -1746,7 +1757,7 @@ describe('btablelite', () => {
     it('cell(key) slot takes precedence over cell() slot', () => {
       const wrapper = mount(BTableLite, {
         props: {
-          items: [{a: 1, b: 2}],
+          items: [{ a: 1, b: 2 }],
         },
         slots: {
           'cell()': '<template #cell()="data">generic:{{ data.value }}</template>',
@@ -1762,7 +1773,7 @@ describe('btablelite', () => {
   describe('expose', () => {
     it('exposes expansion controller', () => {
       const wrapper = mount(BTableLite, {
-        props: {items: [{a: 1}]},
+        props: { items: [{ a: 1 }] },
       })
       expect(wrapper.vm.expansion).toBeDefined()
       expect(wrapper.vm.expansion.expandedItems).toBeDefined()

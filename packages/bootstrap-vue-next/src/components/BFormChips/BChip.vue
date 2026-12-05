@@ -7,7 +7,7 @@
     :data-bs-chip-value="props.value"
     :aria-disabled="props.disabled || undefined"
   >
-    <slot name="img" :props="{class: 'chip-img'}" />
+    <slot name="img" :props="{ class: 'chip-img' }" />
     <span v-if="slots.icon" class="chip-icon" aria-hidden="true"><slot name="icon" /></span>
     <slot>{{ props.value }}</slot>
     <button
@@ -40,11 +40,11 @@
 </template>
 
 <script setup lang="ts">
-import {computed, inject} from 'vue'
-import type {BChipEmits, BChipProps, BChipSlots} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
-import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
-import {chipInputKey} from '../../utils/keys'
+import { computed, inject } from 'vue'
+import type { BChipEmits, BChipProps, BChipSlots } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
+import { chipInputKey } from '../../utils/keys'
 
 const _props = withDefaults(defineProps<BChipProps>(), {
   active: false,
@@ -64,7 +64,7 @@ const slots = defineSlots<BChipSlots>()
 const inChipInput = inject(chipInputKey, false)
 
 const computedColor = computed(() => resolvePartColor(props.color, {}))
-const {classes: colorClasses} = useThemeClasses(computedColor)
+const { classes: colorClasses } = useThemeClasses(computedColor)
 
 const computedClasses = computed(() => [
   colorClasses.value,

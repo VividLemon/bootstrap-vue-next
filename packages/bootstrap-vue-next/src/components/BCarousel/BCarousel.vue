@@ -1,10 +1,5 @@
 <template>
-  <div
-    :id="computedId"
-    ref="element"
-    class="carousel slide pointer-event"
-    :class="computedClasses"
-  >
+  <div :id="computedId" ref="element" class="carousel slide pointer-event" :class="computedClasses">
     <div
       v-if="props.indicators"
       class="carousel-indicators"
@@ -34,8 +29,8 @@
           v-show="i === modelValue"
           :key="i"
           ref="slideValues"
-          :class="{active: i === modelValue && isTransitioning === false}"
-          :style="props.noTransition && {transition: 'none'}"
+          :class="{ active: i === modelValue && isTransitioning === false }"
+          :style="props.noTransition && { transition: 'none' }"
         />
       </TransitionGroup>
     </div>
@@ -54,16 +49,16 @@
 </template>
 
 <script setup lang="ts">
-import {BvCarouselEvent} from '../../utils'
-import {computed, onMounted, provide, ref, toRef, useTemplateRef, watch} from 'vue'
-import {useId} from '../../composables/useId'
-import {onKeyStroke, useElementHover, useIntervalFn, useSwipe, useToNumber} from '@vueuse/core'
+import { BvCarouselEvent } from '../../utils'
+import { computed, onMounted, provide, ref, toRef, useTemplateRef, watch } from 'vue'
+import { useId } from '../../composables/useId'
+import { onKeyStroke, useElementHover, useIntervalFn, useSwipe, useToNumber } from '@vueuse/core'
 import type BCarouselSlide from './BCarouselSlide.vue'
-import {useDefaults} from '../../composables/useDefaults'
-import type {Numberish} from '../../types/CommonTypes'
-import {getSlotElements} from '../../utils/getSlotElements'
-import {carouselInjectionKey} from '../../utils/keys'
-import type {BCarouselEmits, BCarouselProps, BCarouselSlots} from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import type { Numberish } from '../../types/CommonTypes'
+import { getSlotElements } from '../../utils/getSlotElements'
+import { carouselInjectionKey } from '../../utils/keys'
+import type { BCarouselEmits, BCarouselProps, BCarouselSlots } from '../../types'
 
 const _props = withDefaults(defineProps<Omit<BCarouselProps, 'modelValue'>>(), {
   background: undefined,
@@ -94,7 +89,7 @@ const slots = defineSlots<BCarouselSlots>()
 const computedId = useId(() => props.id, 'carousel')
 const buttonOwnership = useId(undefined, 'carousel-button-ownership')
 
-const modelValue = defineModel<Exclude<BCarouselProps['modelValue'], undefined>>({default: 0})
+const modelValue = defineModel<Exclude<BCarouselProps['modelValue'], undefined>>({ default: 0 })
 
 const slideValues = useTemplateRef<InstanceType<typeof BCarouselSlide>[]>('slideValues')
 
@@ -117,7 +112,7 @@ let isInternalChange = false
 
 const isHovering = useElementHover(element)
 
-const {pause, resume} = useIntervalFn(
+const { pause, resume } = useIntervalFn(
   () => {
     if (props.rideReverse) {
       prev()
@@ -126,14 +121,14 @@ const {pause, resume} = useIntervalFn(
     next()
   },
   intervalNumber,
-  {immediate: props.ride === 'carousel'}
+  { immediate: props.ride === 'carousel' },
 )
 
 const isRiding = computed(
-  () => (props.ride === true && rideStarted.value === true) || props.ride === 'carousel'
+  () => (props.ride === true && rideStarted.value === true) || props.ride === 'carousel',
 )
 const slides = computed(() => getSlotElements(slots.default, 'BCarouselSlide'))
-const computedClasses = computed(() => ({'carousel-fade': props.fade}))
+const computedClasses = computed(() => ({ 'carousel-fade': props.fade }))
 
 const buildBvCarouselEvent = (event: 'slid' | 'slide') =>
   new BvCarouselEvent(event, {
@@ -207,7 +202,7 @@ const next = (): void => {
   slideTo(modelValue.value + 1)
 }
 
-const {lengthX} = useSwipe(element, {
+const { lengthX } = useSwipe(element, {
   passive: true,
   onSwipeStart() {
     if (props.noTouch) return
@@ -267,18 +262,18 @@ onKeyStroke(
       next()
     }
   },
-  {target: element, passive: true}
+  { target: element, passive: true },
 )
 
 watch(
   () => props.ride,
   () => {
     rideStarted.value = false
-  }
+  },
 )
 
 const enterDirectionClass = computed(
-  () => `carousel-item-${direction.value === 'start' ? 'next' : 'prev'}`
+  () => `carousel-item-${direction.value === 'start' ? 'next' : 'prev'}`,
 )
 const orderDirectionClass = computed(() => `carousel-item-${direction.value}`)
 const transitionGroupProps = computed(() => ({

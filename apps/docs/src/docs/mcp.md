@@ -86,36 +86,36 @@ Override this with the `BOOTSTRAP_VUE_NEXT_MCP_DOCS_URL` environment variable to
 
 The server exposes the following resources that AI clients can read directly:
 
-| Resource URI | Description |
-| --- | --- |
-| `bootstrap-vue-next://docs/llms.txt` | LLM site index generated from the docs build |
-| `bootstrap-vue-next://docs/llms-full.txt` | Full LLM markdown corpus generated from the docs build |
-| `bootstrap-vue-next://migration/overview` | Top-level migration knowledge-base overview page |
+| Resource URI                                | Description                                                         |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| `bootstrap-vue-next://docs/llms.txt`        | LLM site index generated from the docs build                        |
+| `bootstrap-vue-next://docs/llms-full.txt`   | Full LLM markdown corpus generated from the docs build              |
+| `bootstrap-vue-next://migration/overview`   | Top-level migration knowledge-base overview page                    |
 | `bootstrap-vue-next://migration/entry/{id}` | Individual migration entry by its id (e.g. `bmodal`, `v-b-tooltip`) |
 
 ## Tools
 
 The server provides the following tools for AI assistants:
 
-| Tool | Description | Arguments |
-| --- | --- | --- |
-| `fetch_migration_overview` | Fetches the migration knowledge-base overview and the primary cross-cutting migration entry | — |
-| `fetch_migration_entry` | Fetches a migration entry by id or alias | `id` (required) |
-| `search_migration_entries` | Searches migration entries by component, directive, prop, or keyword | `query` (required); `category`, `limit` (optional) |
-| `expand_related_migration_entries` | Expands the related migration entries for a given entry | `id` (required) |
-| `identify_migration_entries` | Identifies likely migration entries from a list of terms | `terms[]` (required); `includeRelated` (optional) |
-| `generate_upgrade_checklist` | Generates a checklist split into likely safe rewrites and items requiring manual review | `terms[]` (required); `includeRelated` (optional) |
+| Tool                               | Description                                                                                 | Arguments                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `fetch_migration_overview`         | Fetches the migration knowledge-base overview and the primary cross-cutting migration entry | —                                                  |
+| `fetch_migration_entry`            | Fetches a migration entry by id or alias                                                    | `id` (required)                                    |
+| `search_migration_entries`         | Searches migration entries by component, directive, prop, or keyword                        | `query` (required); `category`, `limit` (optional) |
+| `expand_related_migration_entries` | Expands the related migration entries for a given entry                                     | `id` (required)                                    |
+| `identify_migration_entries`       | Identifies likely migration entries from a list of terms                                    | `terms[]` (required); `includeRelated` (optional)  |
+| `generate_upgrade_checklist`       | Generates a checklist split into likely safe rewrites and items requiring manual review     | `terms[]` (required); `includeRelated` (optional)  |
 
 ### `search_migration_entries` category filter
 
 The optional `category` argument narrows results to a specific type of migration entry:
 
-| Value | Description |
-| --- | --- |
-| `components` | Component-level migrations (e.g. `BModal`, `BDropdown`) |
+| Value        | Description                                                   |
+| ------------ | ------------------------------------------------------------- |
+| `components` | Component-level migrations (e.g. `BModal`, `BDropdown`)       |
 | `directives` | Directive-level migrations (e.g. `v-b-tooltip`, `v-b-toggle`) |
-| `props` | Prop-level changes within components |
-| `patterns` | Cross-cutting patterns and conventions |
+| `props`      | Prop-level changes within components                          |
+| `patterns`   | Cross-cutting patterns and conventions                        |
 
 ## Use Cases
 

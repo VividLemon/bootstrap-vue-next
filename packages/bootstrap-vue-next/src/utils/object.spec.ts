@@ -1,5 +1,5 @@
-import {describe, expect, it} from 'vitest'
-import {deepEqual, get, isReadOnlyArray, omit, pick, set} from './object'
+import { describe, expect, it } from 'vite-plus/test'
+import { deepEqual, get, isReadOnlyArray, omit, pick, set } from './object'
 
 describe('object utils', () => {
   describe('isReadOnlyArray', () => {
@@ -22,76 +22,76 @@ describe('object utils', () => {
 
   describe('omit', () => {
     it('removes specified keys from object', () => {
-      const obj = {a: 1, b: 2, c: 3}
-      expect(omit(obj, ['b'])).toEqual({a: 1, c: 3})
+      const obj = { a: 1, b: 2, c: 3 }
+      expect(omit(obj, ['b'])).toEqual({ a: 1, c: 3 })
     })
 
     it('removes multiple keys', () => {
-      const obj = {a: 1, b: 2, c: 3, d: 4}
-      expect(omit(obj, ['a', 'c'])).toEqual({b: 2, d: 4})
+      const obj = { a: 1, b: 2, c: 3, d: 4 }
+      expect(omit(obj, ['a', 'c'])).toEqual({ b: 2, d: 4 })
     })
 
     it('returns full object when empty array passed', () => {
-      const obj = {a: 1, b: 2}
-      expect(omit(obj, [])).toEqual({a: 1, b: 2})
+      const obj = { a: 1, b: 2 }
+      expect(omit(obj, [])).toEqual({ a: 1, b: 2 })
     })
 
     it('handles keys not present in object', () => {
-      const obj = {a: 1, b: 2}
-      expect(omit(obj, ['c' as keyof typeof obj])).toEqual({a: 1, b: 2})
+      const obj = { a: 1, b: 2 }
+      expect(omit(obj, ['c' as keyof typeof obj])).toEqual({ a: 1, b: 2 })
     })
   })
 
   describe('pick', () => {
     it('picks specified keys from object', () => {
-      const obj = {a: 1, b: 2, c: 3}
-      expect(pick(obj, ['a', 'c'])).toEqual({a: 1, c: 3})
+      const obj = { a: 1, b: 2, c: 3 }
+      expect(pick(obj, ['a', 'c'])).toEqual({ a: 1, c: 3 })
     })
 
     it('returns empty object for empty array', () => {
-      const obj = {a: 1, b: 2}
+      const obj = { a: 1, b: 2 }
       expect(pick(obj, [])).toEqual({})
     })
 
     it('handles keys not present in object', () => {
-      const obj = {a: 1, b: 2} as Record<string, unknown>
-      expect(pick(obj, ['a', 'z'])).toEqual({a: 1, z: undefined})
+      const obj = { a: 1, b: 2 } as Record<string, unknown>
+      expect(pick(obj, ['a', 'z'])).toEqual({ a: 1, z: undefined })
     })
 
     it('picks single key', () => {
-      const obj = {a: 1, b: 2, c: 3}
-      expect(pick(obj, ['b'])).toEqual({b: 2})
+      const obj = { a: 1, b: 2, c: 3 }
+      expect(pick(obj, ['b'])).toEqual({ b: 2 })
     })
   })
 
   describe('get', () => {
     it('gets nested value with dot notation', () => {
-      const obj = {a: {b: {c: 42}}}
+      const obj = { a: { b: { c: 42 } } }
       expect(get(obj, 'a.b.c')).toBe(42)
     })
 
     it('gets array value with bracket notation', () => {
-      const obj = {arr: [10, 20, 30]}
+      const obj = { arr: [10, 20, 30] }
       expect(get(obj, 'arr[1]')).toBe(20)
     })
 
     it('returns default value when path not found', () => {
-      const obj = {a: 1}
+      const obj = { a: 1 }
       expect(get(obj, 'b.c', 'default')).toBe('default')
     })
 
     it('returns default value for null in path', () => {
-      const obj = {a: null}
+      const obj = { a: null }
       expect(get(obj, 'a.b', 'fallback')).toBe('fallback')
     })
 
     it('returns undefined when path not found and no default', () => {
-      const obj = {a: 1}
+      const obj = { a: 1 }
       expect(get(obj, 'b.c')).toBeUndefined()
     })
 
     it('handles deeply nested access', () => {
-      const obj = {a: {b: [{c: 'found'}]}}
+      const obj = { a: { b: [{ c: 'found' }] } }
       expect(get(obj, 'a.b[0].c')).toBe('found')
     })
   })
@@ -99,24 +99,24 @@ describe('object utils', () => {
   describe('set', () => {
     it('sets a simple property', () => {
       const result = set({}, 'name', 'test')
-      expect(result).toEqual({name: 'test'})
+      expect(result).toEqual({ name: 'test' })
     })
 
     it('sets a nested property', () => {
       const result = set({}, 'a.b.c', 42)
-      expect(result).toEqual({a: {b: {c: 42}}})
+      expect(result).toEqual({ a: { b: { c: 42 } } })
     })
 
     it('sets array value with bracket notation', () => {
       const result = set({}, 'cards[0].value', 2)
-      expect(result).toEqual({cards: [{value: 2}]})
+      expect(result).toEqual({ cards: [{ value: 2 }] })
     })
 
     it('does not modify original object', () => {
-      const original = {a: 1}
+      const original = { a: 1 }
       const result = set(original, 'b', 2)
       expect(original).not.toHaveProperty('b')
-      expect(result).toEqual({a: 1, b: 2})
+      expect(result).toEqual({ a: 1, b: 2 })
     })
 
     it('returns empty object when initial is falsy', () => {
@@ -124,12 +124,12 @@ describe('object utils', () => {
     })
 
     it('returns initial when path is empty', () => {
-      const obj = {a: 1}
+      const obj = { a: 1 }
       expect(set(obj, '', 2)).toBe(obj)
     })
 
     it('returns initial when value is undefined', () => {
-      const obj = {a: 1}
+      const obj = { a: 1 }
       expect(set(obj, 'b', undefined)).toBe(obj)
     })
   })
@@ -147,24 +147,24 @@ describe('object utils', () => {
     })
 
     it('returns true for same reference', () => {
-      const obj = {a: 1}
+      const obj = { a: 1 }
       expect(deepEqual(obj, obj)).toBe(true)
     })
 
     it('returns true for deeply equal objects', () => {
-      expect(deepEqual({a: {b: 1}}, {a: {b: 1}})).toBe(true)
+      expect(deepEqual({ a: { b: 1 } }, { a: { b: 1 } })).toBe(true)
     })
 
     it('returns false for different objects', () => {
-      expect(deepEqual({a: 1}, {a: 2})).toBe(false)
+      expect(deepEqual({ a: 1 }, { a: 2 })).toBe(false)
     })
 
     it('returns false for objects with different keys', () => {
-      expect(deepEqual({a: 1}, {b: 1})).toBe(false)
+      expect(deepEqual({ a: 1 }, { b: 1 })).toBe(false)
     })
 
     it('returns false for objects with different number of keys', () => {
-      expect(deepEqual({a: 1, b: 2}, {a: 1})).toBe(false)
+      expect(deepEqual({ a: 1, b: 2 }, { a: 1 })).toBe(false)
     })
 
     it('returns false for null vs object', () => {
@@ -176,8 +176,8 @@ describe('object utils', () => {
     })
 
     it('handles nested arrays', () => {
-      expect(deepEqual({a: [1, 2]}, {a: [1, 2]})).toBe(true)
-      expect(deepEqual({a: [1, 2]}, {a: [1, 3]})).toBe(false)
+      expect(deepEqual({ a: [1, 2] }, { a: [1, 2] })).toBe(true)
+      expect(deepEqual({ a: [1, 2] }, { a: [1, 3] })).toBe(false)
     })
   })
 })

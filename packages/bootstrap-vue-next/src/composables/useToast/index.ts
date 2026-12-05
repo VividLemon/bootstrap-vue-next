@@ -1,10 +1,10 @@
-import {computed, inject, type MaybeRef, onScopeDispose, ref, type Ref, toRaw} from 'vue'
+import { computed, inject, type MaybeRef, onScopeDispose, ref, type Ref, toRaw } from 'vue'
 import {
   orchestratorRegistryKey,
   type OrchestratorStoreObject,
   showHideRegistryKey,
 } from '../../utils/keys'
-import type {ContainerPosition} from '../../types/Alignment'
+import type { ContainerPosition } from '../../types/Alignment'
 import type {
   ComponentController,
   ControllerKey,
@@ -12,9 +12,9 @@ import type {
   ToastOrchestratorCreateOptions,
   ToastOrchestratorCreateParamBase,
 } from '../../types'
-import {buildController, getOrchestratorControllerId} from '../orchestratorShared'
-import {BToast} from '../../components'
-import {warn} from '../../utils/console'
+import { buildController, getOrchestratorControllerId } from '../orchestratorShared'
+import { BToast } from '../../components'
+import { warn } from '../../utils/console'
 
 const posDefault: ContainerPosition = 'top-end'
 
@@ -24,9 +24,9 @@ export const useToast = () => {
   const orchestratorRegistry = inject(orchestratorRegistryKey, null)
   if (!orchestratorRegistry)
     throw new Error(
-      'useToast() must be called within setup(), and BApp, useRegistry or plugin must be installed/provided.'
+      'useToast() must be called within setup(), and BApp, useRegistry or plugin must be installed/provided.',
     )
-  const {store, _isToastAppend, _isOrchestratorInstalled} = orchestratorRegistry
+  const { store, _isToastAppend, _isOrchestratorInstalled } = orchestratorRegistry
   const showHideRegistry = inject(showHideRegistryKey, null)
 
   /**
@@ -41,7 +41,7 @@ export const useToast = () => {
       ToastOrchestratorCreateParamBase<ComponentProps>,
   >(
     obj: MaybeRef<T> = {} as T,
-    options: Readonly<ToastOrchestratorCreateOptions> = {}
+    options: Readonly<ToastOrchestratorCreateOptions> = {},
   ): ComponentController<typeof BToast, Ref<ToastOrchestratorArrayValue>> {
     // The store is reactive, so a toast created before any BOrchestrator mounts renders once one
     // does. That is legitimate (a router guard can run before the first render), so only warn, and
@@ -50,19 +50,19 @@ export const useToast = () => {
       hasWarnedPreMount = true
       warn(
         'useToast',
-        'A toast was created before any BOrchestrator mounted. It will render once one does. Make sure BApp, or a BOrchestrator, is mounted.'
+        'A toast was created before any BOrchestrator mounted. It will render once one does. Make sure BApp, or a BOrchestrator, is mounted.',
       )
     }
 
-    const {component = BToast, slots, ...createOptions} = options
+    const { component = BToast, slots, ...createOptions } = options
     const resolvedProps = ref(obj)
     const toastItems = store.value.toast
-    const {htmlAttributeId, storeId} = getOrchestratorControllerId(resolvedProps.value.id)
+    const { htmlAttributeId, storeId } = getOrchestratorControllerId(resolvedProps.value.id)
 
-    const {controller, fns} = buildController<typeof BToast, OrchestratorStoreObject['toast']>(
+    const { controller, fns } = buildController<typeof BToast, OrchestratorStoreObject['toast']>(
       storeId,
       toastItems,
-      {createOptions}
+      { createOptions },
     )
 
     const value = computed<ToastOrchestratorArrayValue>({

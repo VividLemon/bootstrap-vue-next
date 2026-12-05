@@ -1,5 +1,5 @@
-import type {Ref, Slot} from 'vue'
-import type {AttrsValue} from './AnyValuedAttributes'
+import type { Ref, Slot } from 'vue'
+import type { AttrsValue } from './AnyValuedAttributes'
 
 export interface TabType {
   internalId: string

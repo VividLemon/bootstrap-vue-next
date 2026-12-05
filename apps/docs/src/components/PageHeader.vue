@@ -25,13 +25,13 @@
 </template>
 
 <script setup lang="ts">
-import {computed, inject} from 'vue'
-import {useData, withBase} from 'vitepress'
-import {useEditThisPageOnGithub} from '../composables/useEditLink'
-import {useMarkdownRenderer} from '../composables/useMarkdownRenderer'
-import {data as migrationData} from '../data/migration.data'
-import {appInfoKey} from '../../.vitepress/theme/keys'
-import {kebabToTitleCase} from '../utils/dataLoaderUtils'
+import { computed, inject } from 'vue'
+import { useData, withBase } from 'vitepress'
+import { useEditThisPageOnGithub } from '../composables/useEditLink'
+import { useMarkdownRenderer } from '../composables/useMarkdownRenderer'
+import { data as migrationData } from '../data/migration.data'
+import { appInfoKey } from '../../.vitepress/theme/keys'
+import { kebabToTitleCase } from '../utils/dataLoaderUtils'
 import MarkdownActionsMenu from './MarkdownActionsMenu.vue'
 
 interface AppInfo {
@@ -80,10 +80,10 @@ const props = withDefaults(
   }>(),
   {
     withPageHeader: true,
-  }
+  },
 )
 
-const {frontmatter, page} = useData()
+const { frontmatter, page } = useData()
 const description = computed(() => (frontmatter.value?.description as string) || '')
 const renderedDescription = useMarkdownRenderer(description)
 
@@ -128,7 +128,7 @@ const editHref = useEditThisPageOnGithub()
 const sourceHref = computed(() =>
   path.value && inferredBase.value && globalData
     ? `${globalData[inferredBase.value]}/${path.value}`
-    : null
+    : null,
 )
 
 /**
@@ -180,6 +180,6 @@ const markdownActionsAvailable = computed(() => Boolean(page.value?.relativePath
 const showButtons = computed(
   () =>
     props.withPageHeader &&
-    (editHref.value || sourceHref.value || migrationHref.value || markdownActionsAvailable.value)
+    (editHref.value || sourceHref.value || migrationHref.value || markdownActionsAvailable.value),
 )
 </script>

@@ -22,8 +22,8 @@
       Item extends Record<string, unknown> ? keyof Item : never
   "
 >
-import {resolveOptionFields} from '../../composables/useFormSelect'
-import {computed} from 'vue'
+import { resolveOptionFields } from '../../composables/useFormSelect'
+import { computed } from 'vue'
 import BFormDatalistBase from './BFormDatalistBase.vue'
 import type {
   BFormDatalistProps,
@@ -46,7 +46,7 @@ const props = withDefaults(defineProps<BFormDatalistProps<Item, ValueKey>>(), {
 })
 // ValueKey is a key of Item, which may not be a string; the fields hold plain key names at runtime
 const optionFields = computed(() =>
-  resolveOptionFields(props.fields as GroupedOptionFields | undefined)
+  resolveOptionFields(props.fields as GroupedOptionFields | undefined),
 )
 defineSlots<
   BFormDatalistSlots<Item extends Record<string, unknown> ? Item[ValueKey & keyof Item] : Item>
@@ -70,9 +70,10 @@ const normalizedOptions = computed(() =>
         ((el as Record<string, unknown>)[optionFields.value.textField] as string | undefined) ?? '',
       disabled:
         ((el as Record<string, unknown>)[optionFields.value.disabledField] as
-          boolean | undefined) ?? false,
+          | boolean
+          | undefined) ?? false,
     } as SelectOption
-  })
+  }),
 )
 
 // Forward all props except options (which we normalize) and field mappings (already used)

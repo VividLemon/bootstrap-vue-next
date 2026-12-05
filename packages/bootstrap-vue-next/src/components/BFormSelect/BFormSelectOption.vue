@@ -5,10 +5,10 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import type {BFormSelectOptionProps, BFormSelectOptionSlots} from '../../types'
-import {computed, inject} from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
-import {formSelectKey} from '../../utils/keys'
+import type { BFormSelectOptionProps, BFormSelectOptionSlots } from '../../types'
+import { computed, inject } from 'vue'
+import { useDefaults } from '../../composables/useDefaults'
+import { formSelectKey } from '../../utils/keys'
 
 const _props = withDefaults(defineProps<BFormSelectOptionProps<T>>(), {
   disabled: false,

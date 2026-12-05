@@ -12,11 +12,18 @@
 </template>
 
 <script setup lang="ts">
-import type {BButtonToolbarSlots, BButtonToolbarProps} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
-import {computed, nextTick, useTemplateRef} from 'vue'
-import {CODE_DOWN, CODE_END, CODE_HOME, CODE_LEFT, CODE_RIGHT, CODE_UP} from '../../utils/constants'
-import {getActiveElement, getSafeWindow} from '../../utils/dom'
+import type { BButtonToolbarSlots, BButtonToolbarProps } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { computed, nextTick, useTemplateRef } from 'vue'
+import {
+  CODE_DOWN,
+  CODE_END,
+  CODE_HOME,
+  CODE_LEFT,
+  CODE_RIGHT,
+  CODE_UP,
+} from '../../utils/constants'
+import { getActiveElement, getSafeWindow } from '../../utils/dom'
 
 const _props = withDefaults(defineProps<BButtonToolbarProps>(), {
   ariaLabel: 'Group',
@@ -108,7 +115,7 @@ const focusNext = () => {
 const handleKeyNav = (event: KeyboardEvent) => {
   if (!props.keyNav) return
 
-  const {code, shiftKey} = event
+  const { code, shiftKey } = event
 
   if (code === CODE_LEFT || code === CODE_UP) {
     event.preventDefault()

@@ -1,19 +1,11 @@
 <!-- #region basic-bsv -->
 <!-- BootstrapVue -->
-<BButton
-  v-b-tooltip.hover.bottom
-  title="Tooltip text"
-  >Button</BButton
->
+<BButton v-b-tooltip.hover.bottom title="Tooltip text">Button</BButton>
 <!-- #endregion basic-bsv -->
 
 <!-- #region basic-bsvn -->
 <!-- BootstrapVueNext -->
-<BTooltip
-  title="Tooltip text"
-  placement="bottom"
-  triggers="hover"
->
+<BTooltip title="Tooltip text" placement="bottom" triggers="hover">
   <template #activator="{ props }">
     <BButton v-bind="props">Button</BButton>
   </template>
@@ -31,12 +23,7 @@
 
 <!-- #region object-bsvn -->
 <!-- BootstrapVueNext: each object key is a prop -->
-<BTooltip
-  title="Tooltip text"
-  :delay="500"
-  placement="bottom"
-  :body-attrs="{ class: 'my-tip' }"
->
+<BTooltip title="Tooltip text" :delay="500" placement="bottom" :body-attrs="{ class: 'my-tip' }">
   <template #activator="{ props }">
     <BButton v-bind="props">Button</BButton>
   </template>

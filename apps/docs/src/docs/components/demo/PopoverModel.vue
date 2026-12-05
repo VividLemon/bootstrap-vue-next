@@ -5,17 +5,9 @@
     </div>
 
     <div class="p-2">
-      <BPopover
-        v-model="model"
-        placement="right"
-        title="Popover"
-      >
+      <BPopover v-model="model" placement="right" title="Popover">
         <template #activator="{ props }">
-          <BButton v-bind="props"
-            class="mx-2"
-            @click="model = !model"
-            >Toggle Popover</BButton
-          >
+          <BButton v-bind="props" class="mx-2" @click="model = !model">Toggle Popover</BButton>
         </template>
         Hello <strong>World!</strong>
       </BPopover>
@@ -24,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const model = ref(false)
 </script>

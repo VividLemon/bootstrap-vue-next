@@ -1,5 +1,5 @@
 <template>
-  <div class="progress-bar" :class="computedClasses" :style="{width: computedWidth}">
+  <div class="progress-bar" :class="computedClasses" :style="{ width: computedWidth }">
     <slot>
       {{ computedLabel }}
     </slot>
@@ -7,12 +7,12 @@
 </template>
 
 <script setup lang="ts">
-import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
-import {useDefaults} from '../../composables/useDefaults'
-import {computed, inject} from 'vue'
-import {progressInjectionKey} from '../../utils/keys'
-import {useToNumber} from '@vueuse/core'
-import type {BProgressBarProps, BProgressBarSlots} from '../../types'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
+import { useDefaults } from '../../composables/useDefaults'
+import { computed, inject } from 'vue'
+import { progressInjectionKey } from '../../utils/keys'
+import { useToNumber } from '@vueuse/core'
+import type { BProgressBarProps, BProgressBarSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BProgressBarProps>(), {
   animated: false,
@@ -31,12 +31,12 @@ defineSlots<BProgressBarSlots>()
 
 const parentData = inject(progressInjectionKey, null)
 
-const {classes: colorClasses} = useThemeClasses(
+const { classes: colorClasses } = useThemeClasses(
   computed(() => ({
     theme: computedColor.value.theme,
     bg: computedColor.value.bg,
     fg: computedColor.value.fg,
-  }))
+  })),
 )
 const computedClasses = computed(() => [
   colorClasses.value,
@@ -59,7 +59,7 @@ const computedLabel = computed(() =>
       ? ((numberValue.value * 100) / (numberMax.value || 100)).toFixed(numberPrecision.value)
       : props.label !== undefined
         ? props.label
-        : ''
+        : '',
 )
 
 const computedWidth = computed(() =>
@@ -69,6 +69,6 @@ const computedWidth = computed(() =>
       ? `${(numberValue.value * 100) / numberMax.value}%`
       : typeof props.value === 'string'
         ? props.value
-        : `${props.value}%`
+        : `${props.value}%`,
 )
 </script>

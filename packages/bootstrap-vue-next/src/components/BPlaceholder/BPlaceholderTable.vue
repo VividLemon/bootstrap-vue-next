@@ -55,13 +55,13 @@
 </template>
 
 <script setup lang="ts">
-import {getThemeColor, resolvePartColor} from '../../composables/useThemeClasses'
+import { getThemeColor, resolvePartColor } from '../../composables/useThemeClasses'
 import BTableSimple from '../BTable/BTableSimple.vue'
 import BPlaceholder from './BPlaceholder.vue'
-import {useToNumber} from '@vueuse/core'
-import {useDefaults} from '../../composables/useDefaults'
-import {computed} from 'vue'
-import type {BPlaceholderTableProps, BPlaceholderTableSlots} from '../../types'
+import { useToNumber } from '@vueuse/core'
+import { useDefaults } from '../../composables/useDefaults'
+import { computed } from 'vue'
+import type { BPlaceholderTableProps, BPlaceholderTableSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BPlaceholderTableProps>(), {
   animation: undefined,
@@ -102,13 +102,13 @@ const computedHeaderColumnsLength = computed(() =>
     ? columnsNumber.value
     : Number.isNaN(headerColumnsNumber.value)
       ? columnsNumber.value
-      : headerColumnsNumber.value
+      : headerColumnsNumber.value,
 )
 const computedFooterColumnsLength = computed(() =>
   props.footerColumns === undefined
     ? columnsNumber.value
     : Number.isNaN(footerColumnsNumber.value)
       ? columnsNumber.value
-      : footerColumnsNumber.value
+      : footerColumnsNumber.value,
 )
 </script>

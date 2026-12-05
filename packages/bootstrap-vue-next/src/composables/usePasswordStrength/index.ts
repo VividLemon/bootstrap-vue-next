@@ -1,4 +1,11 @@
-import {computed, type ComputedRef, type MaybeRef, type MaybeRefOrGetter, toValue, unref} from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRef,
+  type MaybeRefOrGetter,
+  toValue,
+  unref,
+} from 'vue'
 import type {
   PasswordStrength,
   PasswordStrengthOptions,
@@ -17,7 +24,7 @@ const defaultWeights: Readonly<PasswordStrengthWeights> = {
   longPassword: 1,
 }
 
-const defaultThresholds: Readonly<PasswordStrengthThresholds> = {weak: 2, fair: 4, good: 6}
+const defaultThresholds: Readonly<PasswordStrengthThresholds> = { weak: 2, fair: 4, good: 6 }
 
 const specialChar = /[!@#$%^&*(),.?":{}|<>]/
 const multipleSpecialChars = /[!@#$%^&*(),.?":{}|<>].*[!@#$%^&*(),.?":{}|<>]/
@@ -29,7 +36,7 @@ const calculateScore = (password: string, options: Readonly<PasswordStrengthOpti
   if (!password) return 0
   if (options.scorer !== undefined) return options.scorer(password)
 
-  const weights = {...defaultWeights, ...options.weights}
+  const weights = { ...defaultWeights, ...options.weights }
   const minLength = options.minLength ?? 8
   let score = 0
 
@@ -50,10 +57,10 @@ const calculateScore = (password: string, options: Readonly<PasswordStrengthOpti
  */
 const scoreToStrength = (
   score: number,
-  thresholds: Readonly<Partial<PasswordStrengthThresholds>> = {}
+  thresholds: Readonly<Partial<PasswordStrengthThresholds>> = {},
 ): PasswordStrength | null => {
   if (score === 0) return null
-  const {weak, fair, good} = {...defaultThresholds, ...thresholds}
+  const { weak, fair, good } = { ...defaultThresholds, ...thresholds }
   if (score <= weak) return 'weak'
   if (score <= fair) return 'fair'
   if (score <= good) return 'good'
@@ -71,12 +78,12 @@ const scoreToStrength = (
  */
 export const usePasswordStrength = (
   password: MaybeRefOrGetter<string>,
-  options: MaybeRef<Readonly<PasswordStrengthOptions> | undefined> = {}
+  options: MaybeRef<Readonly<PasswordStrengthOptions> | undefined> = {},
 ): {
   score: ComputedRef<number>
   strength: ComputedRef<PasswordStrength | null>
 } => {
   const score = computed(() => calculateScore(toValue(password) ?? '', unref(options) ?? {}))
   const strength = computed(() => scoreToStrength(score.value, unref(options)?.thresholds))
-  return {score, strength}
+  return { score, strength }
 }

@@ -8,20 +8,20 @@
     :target="isLink ? props.target : undefined"
     :href="!props.button ? props.href : undefined"
     :to="!props.button ? props.to : undefined"
-    v-bind="{...(isLink ? computedLinkProps : {}), ...computedAttrs}"
+    v-bind="{ ...(isLink ? computedLinkProps : {}), ...computedAttrs }"
   >
     <slot />
   </component>
 </template>
 
 <script setup lang="ts">
-import {resolvePartColor, toColorClasses} from '../../composables/useThemeClasses'
-import {computed, inject, useAttrs} from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
+import { resolvePartColor, toColorClasses } from '../../composables/useThemeClasses'
+import { computed, inject, useAttrs } from 'vue'
+import { useDefaults } from '../../composables/useDefaults'
 import BLink from '../BLink/BLink.vue'
-import {listGroupInjectionKey} from '../../utils/keys'
-import {useBLinkHelper} from '../../composables/useBLinkHelper'
-import type {BListGroupItemProps, BListGroupItemSlots} from '../../types'
+import { listGroupInjectionKey } from '../../utils/keys'
+import { useBLinkHelper } from '../../composables/useBLinkHelper'
+import type { BListGroupItemProps, BListGroupItemSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BListGroupItemProps>(), {
   action: false,
@@ -53,29 +53,29 @@ const attrs = useAttrs()
 
 const parentData = inject(listGroupInjectionKey, null)
 
-const {computedLink, computedLinkProps} = useBLinkHelper(props)
+const { computedLink, computedLinkProps } = useBLinkHelper(props)
 
 const isLink = computed(() => !props.button && computedLink.value)
 const tagComputed = computed(() =>
-  parentData?.numbered.value ? 'li' : props.button ? 'button' : !isLink.value ? props.tag : BLink
+  parentData?.numbered.value ? 'li' : props.button ? 'button' : !isLink.value ? props.tag : BLink,
 )
 
 const actionableTags = new Set(['a', 'button', 'router-link', 'RouterLink', 'b-link', 'BLink'])
 const isAction = computed(
-  () => props.action || isLink.value || props.button || actionableTags.has(props.tag)
+  () => props.action || isLink.value || props.button || actionableTags.has(props.tag),
 )
 
 const computedClasses = computed(() => [
   toColorClasses('theme', computedColor.value.theme),
   {
     'list-group-item-action': isAction.value,
-    'active': props.active,
-    'disabled': props.disabled,
+    active: props.active,
+    disabled: props.disabled,
   },
 ])
 
 const computedAttrs = computed(() => {
-  const localAttrs = {} as {type?: string; disabled?: boolean}
+  const localAttrs = {} as { type?: string; disabled?: boolean }
   if (props.button) {
     if (!attrs || !attrs.type) {
       // Add a type for button is one not provided in passed attributes

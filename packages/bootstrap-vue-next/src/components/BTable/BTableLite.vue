@@ -19,7 +19,6 @@
           @click="keyboardController.headerClicked(field, $event)"
           @keydown="keyboardController.handleHeaderKeydown(field, $event)"
         >
-          <!-- eslint-disable prettier/prettier -->
           <slot
             :name="slots[`head(${field.key})`] ? (`head(${field.key})` as 'head()') : 'head()'"
             :label="field.label"
@@ -27,7 +26,6 @@
             :field
             :is-foot="false"
           >
-            <!-- eslint-enable prettier/prettier -->
             {{ getTableFieldHeadLabel(field) }}
           </slot>
         </BTh>
@@ -61,7 +59,7 @@
           v-for="(item, itemIndex) in props.items"
           :key="
             props.primaryKey && isTableItem(item) && getWithGetter(item, props.primaryKey)
-              ? getWithGetter(item, props.primaryKey)
+              ? (getWithGetter(item, props.primaryKey) as PropertyKey)
               : itemIndex
           "
         >
@@ -75,21 +73,22 @@
             :tabindex="keyboardController.shouldRowBeFocusable.value ? '0' : undefined"
             v-bind="callTbodyTrAttrs(item, 'row')"
             @click="
-              !filterEvent($event) && emit('row-clicked', {item, index: itemIndex, event: $event})
+              !filterEvent($event) && emit('row-clicked', { item, index: itemIndex, event: $event })
             "
             @dblclick="
               !filterEvent($event) &&
-              emit('row-dblclicked', {item, index: itemIndex, event: $event})
+              emit('row-dblclicked', { item, index: itemIndex, event: $event })
             "
             @contextmenu="
               !filterEvent($event) &&
-              emit('row-contextmenu', {item, index: itemIndex, event: $event})
+              emit('row-contextmenu', { item, index: itemIndex, event: $event })
             "
             @mouseenter="
-              !filterEvent($event) && emit('row-hovered', {item, index: itemIndex, event: $event})
+              !filterEvent($event) && emit('row-hovered', { item, index: itemIndex, event: $event })
             "
             @mouseleave="
-              !filterEvent($event) && emit('row-unhovered', {item, index: itemIndex, event: $event})
+              !filterEvent($event) &&
+              emit('row-unhovered', { item, index: itemIndex, event: $event })
             "
             @mousedown="keyboardController.handleMiddleClick(item, itemIndex, $event)"
             @keydown="keyboardController.handleRowKeydown(item, itemIndex, $event)"
@@ -101,7 +100,7 @@
               :color="getCellColor(item, field)"
               :class="getFieldRowClasses(field)"
               v-bind="{
-                ...(field.isRowHeader ? {scope: 'row'} : undefined),
+                ...(field.isRowHeader ? { scope: 'row' } : undefined),
                 ...itemAttributes(item, field),
               }"
             >
@@ -168,7 +167,6 @@
         >
           <div class="d-inline-flex flex-nowrap align-items-center gap-1">
             <div>
-              <!-- eslint-disable prettier/prettier -->
               <!-- @vue-expect-error - typescript is generating 2322 errors for all properties after name, which is wrong -->
               <slot
                 :name="calculatedFooterSlot(field.key)"
@@ -177,7 +175,6 @@
                 :field="field"
                 :is-foot="true"
               >
-                <!-- eslint-enable prettier/prettier -->
                 {{ getTableFieldHeadLabel(field) }}
               </slot>
             </div>
@@ -202,8 +199,8 @@
 </template>
 
 <script setup lang="ts" generic="Item">
-import {resolvePartColor} from '../../composables/useThemeClasses'
-import {computed, mergeProps, readonly, toRef} from 'vue'
+import { resolvePartColor } from '../../composables/useThemeClasses'
+import { computed, mergeProps, readonly, toRef } from 'vue'
 import {
   isTableItem,
   type TableField,
@@ -217,8 +214,8 @@ import BTfoot from './BTfoot.vue'
 import BTh from './BTh.vue'
 import BThead from './BThead.vue'
 import BTr from './BTr.vue'
-import {useDefaults} from '../../composables/useDefaults'
-import {pick} from '../../utils/object'
+import { useDefaults } from '../../composables/useDefaults'
+import { pick } from '../../utils/object'
 import {
   bTableSimpleProps,
   formatItem,
@@ -226,9 +223,9 @@ import {
   getTableFieldHeadLabel,
   getWithGetter,
 } from '../../utils/tableUtils'
-import {filterEvent} from '../../utils/filterEvent'
-import {useId} from '../../composables/useId'
-import type {BTableLiteEmits, BTableLiteProps, BTableLiteSlots} from '../../types'
+import { filterEvent } from '../../utils/filterEvent'
+import { useId } from '../../composables/useId'
+import type { BTableLiteEmits, BTableLiteProps, BTableLiteSlots } from '../../types'
 import {
   useItemExpansion,
   useTableFieldsMapper,
@@ -275,7 +272,7 @@ const expandedItems = defineModel<Exclude<BTableLiteProps<Item>['expandedItems']
   'expandedItems',
   {
     default: () => [],
-  }
+  },
 )
 
 const computedId = useId(() => props.id)
@@ -299,7 +296,7 @@ const keyboardController = useTableKeyboardNavigation(
     onRowMiddleClicked: (obj) => {
       emit('row-middle-clicked', obj)
     },
-  }
+  },
 )
 const {
   fields: computedFields,
@@ -321,7 +318,10 @@ const calculatedFooterSlot = (key: string): keyof typeof slots =>
         : 'head()'
 
 const computedTableAttrs = computed(() =>
-  mergeProps({class: {[`align-${props.align}`]: props.align !== undefined}}, props.tableAttrs ?? {})
+  mergeProps(
+    { class: { [`align-${props.align}`]: props.align !== undefined } },
+    props.tableAttrs ?? {},
+  ),
 )
 const getFieldColumnClasses = (field: TableField) => [
   field.class,
@@ -341,11 +341,11 @@ const getFieldRowClasses = (field: Readonly<TableField>) => [
 ]
 const itemAttributes = (item: Item, field: TableField) =>
   typeof field.tdAttrs === 'function'
-    ? field.tdAttrs({value: getByFieldKey(item, field), key: field.key, item})
+    ? field.tdAttrs({ value: getByFieldKey(item, field), key: field.key, item })
     : field.tdAttrs
 const callThAttrs = (item: Item | null, field: TableField<Item>, type: TableRowThead) =>
   typeof field.thAttrs === 'function'
-    ? field.thAttrs({value: getByFieldKey(item, field), key: field.key, item, type})
+    ? field.thAttrs({ value: getByFieldKey(item, field), key: field.key, item, type })
     : field.thAttrs
 const callTbodyTrAttrs = (item: Item | null, type: TableRowType) =>
   props.tbody?.trAttrs
@@ -366,10 +366,10 @@ const getCellComponent = (field: Readonly<TableField>) => {
 
 // The cloned footer falls back to the head colors key by key; `null` clears the fallback
 const computedFootColor = computed(() =>
-  resolvePartColor(props.tfoot?.color, props.thead?.color ?? {})
+  resolvePartColor(props.tfoot?.color, props.thead?.color ?? {}),
 )
 const computedFootRowColor = computed(() =>
-  resolvePartColor(props.tfoot?.rowColor, props.thead?.rowColor ?? {})
+  resolvePartColor(props.tfoot?.rowColor, props.thead?.rowColor ?? {}),
 )
 
 // A cell's color: its `_cellColors` entry, falling back to the field's color key by key

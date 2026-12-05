@@ -43,8 +43,8 @@
 </template>
 
 <script setup lang="ts">
-import type {Slot} from 'vue'
-import type {AttrsValue} from '../types/AnyValuedAttributes'
+import type { Slot } from 'vue'
+import type { AttrsValue } from '../types/AnyValuedAttributes'
 
 /**
  * The nav items of BTabs (internal).
@@ -75,7 +75,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  'keynav': [event: KeyboardEvent, direction: number]
+  keynav: [event: KeyboardEvent, direction: number]
   'tab-click': [event: MouseEvent, index: number]
 }>()
 </script>

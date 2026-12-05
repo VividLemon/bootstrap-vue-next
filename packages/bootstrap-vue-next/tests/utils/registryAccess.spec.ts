@@ -1,12 +1,12 @@
-import {describe, expect, it} from 'vitest'
-import {type ComponentInternalInstance, readonly, ref} from 'vue'
-import {getActiveShowHide, getShowHideValue} from '../../src/utils/registryAccess'
-import type {RegisterShowHideInstances, RegisterShowHideMapValue} from '../../src/utils/keys'
+import { describe, expect, it } from 'vite-plus/test'
+import { type ComponentInternalInstance, readonly, ref } from 'vue'
+import { getActiveShowHide, getShowHideValue } from '../../src/utils/registryAccess'
+import type { RegisterShowHideInstances, RegisterShowHideMapValue } from '../../src/utils/keys'
 
 describe('registryAccess', () => {
   const createMockInstance = (uid: number, shown = false): RegisterShowHideMapValue => ({
     id: 'test-id',
-    component: {uid} as ComponentInternalInstance,
+    component: { uid } as ComponentInternalInstance,
     value: readonly(ref(shown)),
     hide: async () => true,
     show: async () => true,
@@ -16,7 +16,7 @@ describe('registryAccess', () => {
   })
 
   const createRegistryHolder = (
-    instances: RegisterShowHideMapValue[]
+    instances: RegisterShowHideMapValue[],
   ): RegisterShowHideInstances => ({
     instances,
     getActive: () => instances[instances.length - 1],

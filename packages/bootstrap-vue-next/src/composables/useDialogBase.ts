@@ -1,4 +1,4 @@
-import {useEventListener} from '@vueuse/core'
+import { useEventListener } from '@vueuse/core'
 import {
   computed,
   type ComputedRef,
@@ -10,9 +10,9 @@ import {
   shallowRef,
   watch,
 } from 'vue'
-import {warn} from '../utils/console'
-import {useCssTransition} from './useCssTransition'
-import {useShowHide, type UseShowHideProps, type UseShowHideReturn} from './useShowHide'
+import { warn } from '../utils/console'
+import { useCssTransition } from './useCssTransition'
+import { useShowHide, type UseShowHideProps, type UseShowHideReturn } from './useShowHide'
 
 /** Bootstrap v6 locks page scroll with this class on `<html>` (`:root.dialog-open`) */
 const scrollLockClass = 'dialog-open'
@@ -32,7 +32,7 @@ const setScrollLock = (el: HTMLDialogElement, locked: boolean) => {
   const doc = el.ownerDocument
   doc.documentElement.classList.toggle(
     scrollLockClass,
-    doc.querySelector(`[${scrollLockAttribute}]`) !== null
+    doc.querySelector(`[${scrollLockAttribute}]`) !== null,
   )
 }
 
@@ -45,8 +45,8 @@ const setScrollLock = (el: HTMLDialogElement, locked: boolean) => {
  * still animate from their closed values.
  */
 const revealForFocus = (el: HTMLDialogElement): (() => void) => {
-  const {style} = el
-  const previous = {transition: style.transition, visibility: style.visibility}
+  const { style } = el
+  const previous = { transition: style.transition, visibility: style.visibility }
   style.transition = 'none'
   style.visibility = 'visible'
   // Commit the visible state before the transition is allowed again
@@ -139,10 +139,10 @@ export const useDialogBase = (
     element: Readonly<Ref<HTMLDialogElement | null>>
     id: Readonly<Ref<string>>
   },
-  options: UseDialogBaseOptions
+  options: UseDialogBaseOptions,
 ): UseDialogBaseReturn => {
-  const {run} = useCssTransition(element)
-  const {run: runBounce} = useCssTransition(element)
+  const { run } = useCssTransition(element)
+  const { run: runBounce } = useCssTransition(element)
 
   /** Whether the element is open through `showModal()`. Props may change while it is open */
   let openedAsModal = false
@@ -196,15 +196,15 @@ export const useDialogBase = (
   }
 
   const showHide = useShowHide(
-    {modelValue, props, emit, element, id},
+    { modelValue, props, emit, element, id },
     {
       transition,
       triggerEvent: options.triggerEvent,
       beforeShowCommit: options.beforeShowCommit,
       onTrigger: options.onTrigger,
-    }
+    },
   )
-  const {state, visible, isActive, instant, syncHidden, buildTriggerableEvent} = showHide
+  const { state, visible, isActive, instant, syncHidden, buildTriggerableEvent } = showHide
 
   const isInstant = computed(() => options.noTransition() || instant.value)
   const isHiding = computed(() => !visible.value && isActive.value)
@@ -223,7 +223,7 @@ export const useDialogBase = (
   const hide = (
     trigger?: string,
     value?: unknown,
-    noTriggerEmit = false
+    noTriggerEmit = false,
   ): Promise<boolean | string> => {
     const wasShowing = isShowingState()
     const request = ++requestCount
@@ -245,7 +245,7 @@ export const useDialogBase = (
   const bouncing = ref(false)
   /** A close request that is disabled: `hide-prevented` and the static bounce */
   const bounce = (trigger: string) => {
-    const event = buildTriggerableEvent('hide-prevented', {cancelable: true, trigger})
+    const event = buildTriggerableEvent('hide-prevented', { cancelable: true, trigger })
     emit('hide-prevented', event)
     if (event.defaultPrevented || bouncing.value) return
     bouncing.value = true
@@ -308,7 +308,7 @@ export const useDialogBase = (
   // `<form method="dialog">` would close the dialog without the exit transition
   useEventListener(element, 'submit', (event: SubmitEvent) => {
     const form = event.target as HTMLFormElement | null
-    const {submitter} = event
+    const { submitter } = event
     const method = submitter?.getAttribute('formmethod') ?? form?.getAttribute('method')
     if (method?.toLowerCase() !== 'dialog' || event.defaultPrevented) return
     event.preventDefault()

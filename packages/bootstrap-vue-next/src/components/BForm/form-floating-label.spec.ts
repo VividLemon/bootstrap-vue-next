@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BFormFloatingLabel from './BFormFloatingLabel.vue'
 
 describe('form-floating-label', () => {
@@ -17,14 +17,14 @@ describe('form-floating-label', () => {
 
   it('renders default slot', () => {
     const wrapper = mount(BFormFloatingLabel, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toContain('foobar')
   })
 
   it('renders default slot with HTML content', () => {
     const wrapper = mount(BFormFloatingLabel, {
-      slots: {default: '<input id="test" type="text" />'},
+      slots: { default: '<input id="test" type="text" />' },
     })
     expect(wrapper.find('input#test').exists()).toBe(true)
   })
@@ -43,17 +43,17 @@ describe('form-floating-label', () => {
 
   it('child label has attr for to be labelFor', async () => {
     const wrapper = mount(BFormFloatingLabel, {
-      props: {labelFor: 'foobar'},
+      props: { labelFor: 'foobar' },
     })
     const $label = wrapper.get('label')
     expect($label.attributes('for')).toBe('foobar')
-    await wrapper.setProps({labelFor: undefined})
+    await wrapper.setProps({ labelFor: undefined })
     expect($label.attributes('for')).toBeUndefined()
   })
 
   it('child label renders slot label', () => {
     const wrapper = mount(BFormFloatingLabel, {
-      slots: {label: 'foobar', default: 'slots'},
+      slots: { label: 'foobar', default: 'slots' },
     })
     const $label = wrapper.get('label')
     expect($label.text()).toBe('foobar')
@@ -61,7 +61,7 @@ describe('form-floating-label', () => {
 
   it('child label renders slot label with HTML content', () => {
     const wrapper = mount(BFormFloatingLabel, {
-      slots: {label: '<span id="label-content">My label</span>', default: 'slots'},
+      slots: { label: '<span id="label-content">My label</span>', default: 'slots' },
     })
     const $label = wrapper.get('label')
     expect($label.find('span#label-content').exists()).toBe(true)
@@ -70,7 +70,7 @@ describe('form-floating-label', () => {
 
   it('child label renders props label', () => {
     const wrapper = mount(BFormFloatingLabel, {
-      props: {label: 'foobar'},
+      props: { label: 'foobar' },
     })
     const $label = wrapper.get('label')
     expect($label.text()).toBe('foobar')
@@ -78,11 +78,11 @@ describe('form-floating-label', () => {
 
   it('child label is reactive to prop label', async () => {
     const wrapper = mount(BFormFloatingLabel, {
-      props: {label: 'initial'},
+      props: { label: 'initial' },
     })
     const $label = wrapper.get('label')
     expect($label.text()).toBe('initial')
-    await wrapper.setProps({label: 'updated'})
+    await wrapper.setProps({ label: 'updated' })
     expect($label.text()).toBe('updated')
   })
 
@@ -94,8 +94,8 @@ describe('form-floating-label', () => {
 
   it('child label prefers to render slot label over prop label', () => {
     const wrapper = mount(BFormFloatingLabel, {
-      props: {label: 'props'},
-      slots: {label: 'slots', default: 'slots'},
+      props: { label: 'props' },
+      slots: { label: 'slots', default: 'slots' },
     })
     const $label = wrapper.get('label')
     expect($label.text()).toBe('slots')
@@ -103,7 +103,7 @@ describe('form-floating-label', () => {
 
   it('renders in the correct order', () => {
     const wrapper = mount(BFormFloatingLabel, {
-      slots: {default: 'default', label: 'label'},
+      slots: { default: 'default', label: 'label' },
     })
     // Bootstrap v6 places the label before the control
     expect(wrapper.text()).toBe('labeldefault')
@@ -111,10 +111,10 @@ describe('form-floating-label', () => {
 
   it('renders the label before the control', () => {
     const wrapper = mount(BFormFloatingLabel, {
-      props: {label: 'Email', labelFor: 'email'},
-      slots: {default: '<input id="email" class="form-control" />'},
+      props: { label: 'Email', labelFor: 'email' },
+      slots: { default: '<input id="email" class="form-control" />' },
     })
-    const {children} = wrapper.element
+    const { children } = wrapper.element
     expect(children[0].tagName).toBe('LABEL')
     expect(children[1].tagName).toBe('INPUT')
   })

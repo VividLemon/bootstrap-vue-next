@@ -37,9 +37,7 @@
     />
   </div>
 
-  <div class="mt-3">
-    Selected: <strong>{{ selected }}</strong>
-  </div>
+  <div class="mt-3">Selected: <strong>{{ selected }}</strong></div>
 </template>
 
 <script setup lang="ts">

@@ -1,5 +1,5 @@
 // main.ts
-import {createApp} from 'vue'
+import { createApp } from 'vue'
 import App from './App.vue'
 
 // Add the necessary CSS

@@ -1,10 +1,10 @@
-import {createContentLoader} from 'vitepress'
-import {type DocItem, transformDocData} from '../utils/dataLoaderUtils'
+import { createContentLoader } from 'vitepress'
+import { type DocItem, transformDocData } from '../utils/dataLoaderUtils'
 
 export type ComponentData = DocItem
 
 declare const data: ComponentData[]
-export {data}
+export { data }
 
 export default createContentLoader('docs/components/*.md', {
   transform(rawData): ComponentData[] {

@@ -1,1 +1,1 @@
-export {default as BLink} from './BLink.vue'
+export { default as BLink } from './BLink.vue'

@@ -50,15 +50,15 @@
 </template>
 
 <script setup lang="ts">
-import {useGroupMerged} from '../../composables/useGroup'
-import {computed, nextTick, onMounted, ref, useTemplateRef} from 'vue'
-import {useEventListener, useToNumber} from '@vueuse/core'
-import type {BFormOtpEmits, BFormOtpProps, OtpType} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import {useAriaInvalid} from '../../composables/useAriaInvalid'
-import {useStateClass} from '../../composables/useStateClass'
-import {getSafeDocument} from '../../utils/dom'
+import { useGroupMerged } from '../../composables/useGroup'
+import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
+import { useEventListener, useToNumber } from '@vueuse/core'
+import type { BFormOtpEmits, BFormOtpProps, OtpType } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import { useAriaInvalid } from '../../composables/useAriaInvalid'
+import { useStateClass } from '../../composables/useStateClass'
+import { getSafeDocument } from '../../utils/dom'
 
 defineOptions({
   inheritAttrs: false,
@@ -70,11 +70,11 @@ const maskCharacter = '•'
 // Per-type input mode, validation pattern, and a filter that strips disallowed characters
 const typeConfigs: Record<
   OtpType,
-  {inputmode: 'numeric' | 'text'; pattern: string; filter: RegExp}
+  { inputmode: 'numeric' | 'text'; pattern: string; filter: RegExp }
 > = {
-  numeric: {inputmode: 'numeric', pattern: '[0-9]*', filter: /[^0-9]/g},
-  alphanumeric: {inputmode: 'text', pattern: '[A-Za-z0-9]*', filter: /[^A-Za-z0-9]/g},
-  alpha: {inputmode: 'text', pattern: '[A-Za-z]*', filter: /[^A-Za-z]/g},
+  numeric: { inputmode: 'numeric', pattern: '[0-9]*', filter: /[^0-9]/g },
+  alphanumeric: { inputmode: 'text', pattern: '[A-Za-z0-9]*', filter: /[^A-Za-z0-9]/g },
+  alpha: { inputmode: 'text', pattern: '[A-Za-z]*', filter: /[^A-Za-z]/g },
 }
 
 const _props = withDefaults(defineProps<Omit<BFormOtpProps, 'modelValue'>>(), {
@@ -100,7 +100,7 @@ const _props = withDefaults(defineProps<Omit<BFormOtpProps, 'modelValue'>>(), {
 const props = useDefaults(_props, 'BFormOtp')
 const emit = defineEmits<BFormOtpEmits>()
 
-const modelValue = defineModel<string | null>({default: ''})
+const modelValue = defineModel<string | null>({ default: '' })
 
 const input = useTemplateRef<HTMLInputElement>('input')
 const slotElements = new Map<number, HTMLElement>()
@@ -111,7 +111,7 @@ const setSlotRef = (el: unknown, index: number) => {
 
 const computedId = useId(() => props.id, 'form-otp')
 
-const lengthNumber = useToNumber(() => props.length, {nanToZero: true, method: 'parseInt'})
+const lengthNumber = useToNumber(() => props.length, { nanToZero: true, method: 'parseInt' })
 const computedLength = computed(() => (lengthNumber.value > 0 ? lengthNumber.value : lengthDefault))
 const typeConfig = computed(() => typeConfigs[props.type] ?? typeConfigs.numeric)
 
@@ -121,9 +121,9 @@ const sanitize = (value: string) =>
 const computedValue = computed(() => sanitize(modelValue.value ?? ''))
 
 const computedState = computed(() => props.state ?? null)
-const {disabled: isDisabled} = useGroupMerged(props)
-const {ariaInvalid: computedAriaInvalid} = useAriaInvalid(() => props.ariaInvalid, computedState)
-const {stateClass} = useStateClass(computedState)
+const { disabled: isDisabled } = useGroupMerged(props)
+const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(() => props.ariaInvalid, computedState)
+const { stateClass } = useStateClass(computedState)
 
 const computedClasses = computed(() => [
   'otp',
@@ -137,16 +137,17 @@ const computedClasses = computed(() => [
 
 // Slots and separators; separators are visual only and never part of the value
 const items = computed(() => {
-  const out: ({type: 'slot'; index: number; key: string} | {type: 'separator'; key: string})[] = []
+  const out: ({ type: 'slot'; index: number; key: string } | { type: 'separator'; key: string })[] =
+    []
   const groups = props.groups
   let groupIndex = 0
   let inGroup = 0
   for (let i = 0; i < computedLength.value; i++) {
-    out.push({type: 'slot', index: i, key: `slot-${i}`})
+    out.push({ type: 'slot', index: i, key: `slot-${i}` })
     if (Array.isArray(groups) && groups.length > 0) {
       inGroup++
       if (inGroup === groups[groupIndex] && i < computedLength.value - 1) {
-        out.push({type: 'separator', key: `separator-${i}`})
+        out.push({ type: 'separator', key: `separator-${i}` })
         groupIndex = Math.min(groupIndex + 1, groups.length - 1)
         inGroup = 0
       }
@@ -209,7 +210,7 @@ const onInput = () => {
 // Overwrite in place on single keystrokes instead of inserting and shifting the value
 const onBeforeInput = (event: Event) => {
   const el = input.value
-  const {inputType, data} = event as InputEvent
+  const { inputType, data } = event as InputEvent
   if (!el || props.readonly) return
 
   if (inputType === 'insertText' && data && data.length === 1) {

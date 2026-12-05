@@ -16,10 +16,10 @@
 </template>
 
 <script setup lang="ts">
-import {computed, mergeProps, useAttrs} from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
+import { computed, mergeProps, useAttrs } from 'vue'
+import { useDefaults } from '../../composables/useDefaults'
 import BForm from '../BForm/BForm.vue'
-import type {BNavFormEmits, BNavFormProps, BNavFormSlots} from '../../types'
+import type { BNavFormEmits, BNavFormProps, BNavFormSlots } from '../../types'
 
 defineOptions({
   inheritAttrs: false,
@@ -42,8 +42,8 @@ defineSlots<BNavFormSlots>()
 const attrs = useAttrs()
 
 const processedAttrs = computed(() => {
-  const {class: wrapperClass, ...formAttrs} = attrs
-  return {wrapperClass, formAttrs}
+  const { class: wrapperClass, ...formAttrs } = attrs
+  return { wrapperClass, formAttrs }
 })
 
 // Fallthrough attrs (except `class`, which goes to the wrapper) and `formAttrs` both go to the form.

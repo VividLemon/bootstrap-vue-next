@@ -1,6 +1,6 @@
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {effectScope, nextTick, ref} from 'vue'
-import {useCssTransition} from './useCssTransition'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { effectScope, nextTick, ref } from 'vue'
+import { useCssTransition } from './useCssTransition'
 
 interface FakeAnimation {
   animation: Animation
@@ -19,14 +19,14 @@ const createAnimation = (endTime = 300): FakeAnimation => {
   finished.catch(() => {})
   const animation = {
     finished,
-    effect: {getComputedTiming: () => ({endTime})},
+    effect: { getComputedTiming: () => ({ endTime }) },
   } as unknown as Animation
-  return {animation, resolve, reject}
+  return { animation, resolve, reject }
 }
 
 const createElement = (animations: () => Animation[] = () => []) => {
   const el = document.createElement('div')
-  ;(el as unknown as {getAnimations: () => Animation[]}).getAnimations =
+  ;(el as unknown as { getAnimations: () => Animation[] }).getAnimations =
     vi.fn<() => Animation[]>(animations)
   return el
 }
@@ -43,7 +43,7 @@ const isSettled = async (promise: Promise<unknown>) => {
   let settled = false
   promise.then(
     () => (settled = true),
-    () => (settled = true)
+    () => (settled = true),
   )
   await flush()
   return settled
@@ -56,7 +56,7 @@ describe('useCssTransition', () => {
 
   it('resolves true on the next frame when the element has no animations', async () => {
     const el = createElement()
-    const {run} = useCssTransition(el)
+    const { run } = useCssTransition(el)
     await expect(run()).resolves.toBe(true)
     expect(el.getAnimations).toHaveBeenCalledTimes(1)
   })
@@ -64,7 +64,7 @@ describe('useCssTransition', () => {
   it('waits for a frame before reading animations', async () => {
     const rafSpy = vi.spyOn(window, 'requestAnimationFrame')
     const el = createElement()
-    const {run} = useCssTransition(el)
+    const { run } = useCssTransition(el)
     const promise = run()
     expect(el.getAnimations).not.toHaveBeenCalled()
     await promise
@@ -74,7 +74,7 @@ describe('useCssTransition', () => {
 
   it('calls apply synchronously before waiting', () => {
     const el = createElement()
-    const {run} = useCssTransition(el)
+    const { run } = useCssTransition(el)
     const apply = vi.fn<() => void>(() => el.classList.add('show'))
     run(apply)
     expect(apply).toHaveBeenCalledTimes(1)
@@ -88,7 +88,7 @@ describe('useCssTransition', () => {
       expect(el.classList.contains('show')).toBe(true)
       return []
     })
-    const {run} = useCssTransition(el)
+    const { run } = useCssTransition(el)
     // simulate Vue's scheduler patching the DOM on nextTick
     const promise = run(() => {
       show.value = true
@@ -101,7 +101,7 @@ describe('useCssTransition', () => {
     const a = createAnimation()
     const b = createAnimation()
     const el = createElement(() => [a.animation, b.animation])
-    const {run} = useCssTransition(el)
+    const { run } = useCssTransition(el)
     const promise = run()
 
     expect(await isSettled(promise)).toBe(false)
@@ -114,7 +114,7 @@ describe('useCssTransition', () => {
   it('treats a cancelled (rejected) animation as settled', async () => {
     const a = createAnimation()
     const el = createElement(() => [a.animation])
-    const {run} = useCssTransition(el)
+    const { run } = useCssTransition(el)
     const promise = run()
     await flush()
     a.reject(new DOMException('cancelled', 'AbortError'))
@@ -124,7 +124,7 @@ describe('useCssTransition', () => {
   it('ignores infinite animations', async () => {
     const infinite = createAnimation(Infinity)
     const el = createElement(() => [infinite.animation])
-    const {run} = useCssTransition(el)
+    const { run } = useCssTransition(el)
     await expect(run()).resolves.toBe(true)
   })
 
@@ -133,7 +133,7 @@ describe('useCssTransition', () => {
     const second = createAnimation()
     const queue = [first.animation, second.animation]
     const el = createElement(() => [queue.shift() as Animation])
-    const {run} = useCssTransition(el)
+    const { run } = useCssTransition(el)
 
     const p1 = run()
     await flush()
@@ -149,7 +149,7 @@ describe('useCssTransition', () => {
 
   it('a newer run invalidates an older run that is still waiting for its frame', async () => {
     const el = createElement()
-    const {run} = useCssTransition(el)
+    const { run } = useCssTransition(el)
     const p1 = run()
     const p2 = run()
     await expect(p1).resolves.toBe(false)
@@ -159,7 +159,7 @@ describe('useCssTransition', () => {
   it('an older run whose animation finishes after a newer call still resolves false', async () => {
     const first = createAnimation()
     const el = createElement(() => [first.animation])
-    const {run} = useCssTransition(el)
+    const { run } = useCssTransition(el)
     const p1 = run()
     await flush()
     const p2 = run()
@@ -171,7 +171,7 @@ describe('useCssTransition', () => {
   it('cancel invalidates a pending run', async () => {
     const a = createAnimation()
     const el = createElement(() => [a.animation])
-    const {run, cancel, isTransitioning} = useCssTransition(el)
+    const { run, cancel, isTransitioning } = useCssTransition(el)
     const promise = run()
     expect(isTransitioning.value).toBe(true)
     await flush()
@@ -183,7 +183,7 @@ describe('useCssTransition', () => {
 
   it('isTransitioning reflects the pending state', async () => {
     const el = createElement()
-    const {run, isTransitioning} = useCssTransition(el)
+    const { run, isTransitioning } = useCssTransition(el)
     expect(isTransitioning.value).toBe(false)
     const promise = run()
     expect(isTransitioning.value).toBe(true)
@@ -195,7 +195,7 @@ describe('useCssTransition', () => {
     const second = createAnimation()
     let calls = 0
     const el = createElement(() => (calls++ === 0 ? [] : [second.animation]))
-    const {run, isTransitioning} = useCssTransition(el)
+    const { run, isTransitioning } = useCssTransition(el)
     const p1 = run()
     const p2 = run()
     await p1
@@ -208,7 +208,7 @@ describe('useCssTransition', () => {
   it('accepts a ref and reads it after the frame', async () => {
     const a = createAnimation()
     const elRef = ref<HTMLElement | null>(null)
-    const {run} = useCssTransition(elRef)
+    const { run } = useCssTransition(elRef)
     const promise = run()
     elRef.value = createElement(() => [a.animation])
     expect(await isSettled(promise)).toBe(false)
@@ -218,29 +218,29 @@ describe('useCssTransition', () => {
 
   it('accepts a getter', async () => {
     const el = createElement()
-    const {run} = useCssTransition(() => el)
+    const { run } = useCssTransition(() => el)
     await expect(run()).resolves.toBe(true)
     expect(el.getAnimations).toHaveBeenCalled()
   })
 
   it('resolves true when the element is missing', async () => {
-    const {run} = useCssTransition(null)
+    const { run } = useCssTransition(null)
     await expect(run()).resolves.toBe(true)
   })
 
   it('resolves true when the element does not support getAnimations', async () => {
     const el = document.createElement('div')
-    ;(el as unknown as {getAnimations?: unknown}).getAnimations = undefined
-    const {run} = useCssTransition(el)
+    ;(el as unknown as { getAnimations?: unknown }).getAnimations = undefined
+    const { run } = useCssTransition(el)
     await expect(run()).resolves.toBe(true)
   })
 
   it('falls back to a timeout when requestAnimationFrame is unavailable', async () => {
     const original = window.requestAnimationFrame
-    ;(window as unknown as {requestAnimationFrame?: unknown}).requestAnimationFrame = undefined
+    ;(window as unknown as { requestAnimationFrame?: unknown }).requestAnimationFrame = undefined
     try {
       const el = createElement()
-      const {run} = useCssTransition(el)
+      const { run } = useCssTransition(el)
       await expect(run()).resolves.toBe(true)
     } finally {
       window.requestAnimationFrame = original
@@ -250,7 +250,7 @@ describe('useCssTransition', () => {
   it('does not stall when requestAnimationFrame never fires (background tab)', async () => {
     vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 0)
     const el = createElement()
-    const {run} = useCssTransition(el)
+    const { run } = useCssTransition(el)
     await expect(run()).resolves.toBe(true)
     expect(el.getAnimations).toHaveBeenCalledTimes(1)
   })
@@ -261,7 +261,7 @@ describe('useCssTransition', () => {
       // Pending at time 0 with 150 ms left, as a transition is while the page does not render
       const stuck = createAnimation(150)
       const el = createElement(() => [stuck.animation])
-      const {run} = useCssTransition(el)
+      const { run } = useCssTransition(el)
       let result: boolean | undefined
       void run().then((v) => (result = v))
 
@@ -277,7 +277,7 @@ describe('useCssTransition', () => {
   it('does not wait for the fallback when the animations finish', async () => {
     const a = createAnimation(60_000)
     const el = createElement(() => [a.animation])
-    const {run} = useCssTransition(el)
+    const { run } = useCssTransition(el)
     const promise = run()
     expect(await isSettled(promise)).toBe(false)
     a.resolve()

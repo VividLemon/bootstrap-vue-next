@@ -5,11 +5,11 @@
 </template>
 
 <script setup lang="ts">
-import type {BContainerProps, BContainerSlots} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
-import {useContainerClasses} from '../../composables/useContainerClasses'
-import {getResponsiveClasses} from '../../utils/responsive'
-import {computed} from 'vue'
+import type { BContainerProps, BContainerSlots } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { useContainerClasses } from '../../composables/useContainerClasses'
+import { getResponsiveClasses } from '../../utils/responsive'
+import { computed } from 'vue'
 
 const _props = withDefaults(defineProps<BContainerProps>(), {
   fluid: false,
@@ -21,8 +21,8 @@ const props = useDefaults(_props, 'BContainer')
 defineSlots<BContainerSlots>()
 
 // `fluid: false` is a fixed-width `.container`, `fluid: true` is `.container-fluid`
-const {classes: containerClasses} = useContainerClasses(() =>
-  props.fluid === false ? true : props.fluid === true ? 'fluid' : props.fluid
+const { classes: containerClasses } = useContainerClasses(() =>
+  props.fluid === false ? true : props.fluid === true ? 'fluid' : props.fluid,
 )
 
 const computedClasses = computed(() => [

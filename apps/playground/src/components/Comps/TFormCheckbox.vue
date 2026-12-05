@@ -156,17 +156,17 @@
 </template>
 
 <script setup lang="ts">
-import {computed, reactive, ref} from 'vue'
+import { computed, reactive, ref } from 'vue'
 
 const checkboxes = reactive({
   status: true,
   statusArray: ['accepted'],
-  selected: ['pineapple', {foo: 1}],
+  selected: ['pineapple', { foo: 1 }],
   options: [
-    {text: 'Orange', value: 'orange'},
-    {text: 'Apple', value: 'apple'},
-    {text: 'Pineapple', value: 'pineapple'},
-    {text: 'Object', value: {foo: 1}},
+    { text: 'Orange', value: 'orange' },
+    { text: 'Apple', value: 'apple' },
+    { text: 'Pineapple', value: 'pineapple' },
+    { text: 'Object', value: { foo: 1 } },
   ],
 })
 
@@ -184,9 +184,9 @@ const setCheckedSelectedCars = () => {
 }
 
 const contextualStateOptions = [
-  {text: 'First Check', value: 'first'},
-  {text: 'Second Check', value: 'second'},
-  {text: 'Third Check', value: 'third'},
+  { text: 'First Check', value: 'first' },
+  { text: 'Second Check', value: 'second' },
+  { text: 'Third Check', value: 'third' },
 ]
 
 const contextualSelected = ref([])

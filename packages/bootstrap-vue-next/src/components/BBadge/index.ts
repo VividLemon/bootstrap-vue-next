@@ -1,1 +1,1 @@
-export {default as BBadge} from './BBadge.vue'
+export { default as BBadge } from './BBadge.vue'

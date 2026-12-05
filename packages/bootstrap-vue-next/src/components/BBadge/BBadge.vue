@@ -3,7 +3,7 @@
     <ConditionalWrapper
       :skip="props.dotIndicator !== true"
       tag="span"
-      v-bind="props.dotIndicator ? {class: 'visually-hidden'} : {}"
+      v-bind="props.dotIndicator ? { class: 'visually-hidden' } : {}"
     >
       <slot />
     </ConditionalWrapper>
@@ -11,13 +11,13 @@
 </template>
 
 <script setup lang="ts">
-import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
-import {useBLinkHelper} from '../../composables/useBLinkHelper'
-import {useDefaults} from '../../composables/useDefaults'
-import {computed} from 'vue'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
+import { useBLinkHelper } from '../../composables/useBLinkHelper'
+import { useDefaults } from '../../composables/useDefaults'
+import { computed } from 'vue'
 import BLink from '../BLink/BLink.vue'
 import ConditionalWrapper from '../ConditionalWrapper.vue'
-import type {BBadgeProps, BBadgeSlots} from '../../types'
+import type { BBadgeProps, BBadgeSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BBadgeProps>(), {
   dotIndicator: false,
@@ -46,10 +46,10 @@ const _props = withDefaults(defineProps<BBadgeProps>(), {
   color: undefined,
 })
 const props = useDefaults(_props, 'BBadge')
-const computedColor = computed(() => resolvePartColor(props.color, {theme: 'secondary'}))
+const computedColor = computed(() => resolvePartColor(props.color, { theme: 'secondary' }))
 defineSlots<BBadgeSlots>()
 
-const {computedLink, computedLinkProps} = useBLinkHelper(props, [
+const { computedLink, computedLinkProps } = useBLinkHelper(props, [
   'active',
   'activeClass',
   'disabled',
@@ -92,20 +92,20 @@ const placementClasses = computed(() => {
   ]
 })
 
-const {classes: colorClasses} = useThemeClasses(
+const { classes: colorClasses } = useThemeClasses(
   computed(() => ({
     theme: computedColor.value.theme,
     bg: computedColor.value.bg,
     fg: computedColor.value.fg,
-  }))
+  })),
 )
 const computedClasses = computed(() => [
   colorClasses.value,
   props.placement !== undefined || props.dotIndicator ? placementClasses.value : undefined,
   {
     [`badge-${props.variant}`]: !!props.variant,
-    'active': props.active,
-    'disabled': props.disabled,
+    active: props.active,
+    disabled: props.disabled,
     'rounded-pill': props.pill,
     'p-2 min-h-0 border border-bg rounded-circle': props.dotIndicator,
     'text-decoration-none': computedLink.value,

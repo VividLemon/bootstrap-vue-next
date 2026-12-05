@@ -1,11 +1,11 @@
-import {computed, inject, type MaybeRefOrGetter, toValue, watch} from 'vue'
-import {breadcrumbGlobalIndexKey, breadcrumbRegistryKey} from '../../utils/keys'
+import { computed, inject, type MaybeRefOrGetter, toValue, watch } from 'vue'
+import { breadcrumbGlobalIndexKey, breadcrumbRegistryKey } from '../../utils/keys'
 
 export const useBreadcrumb = (
   /**
    * When set it will utilize a separate instance of breadcrumb
    */
-  id: MaybeRefOrGetter<string | null> = breadcrumbGlobalIndexKey
+  id: MaybeRefOrGetter<string | null> = breadcrumbGlobalIndexKey,
 ) => {
   const parentData = inject(breadcrumbRegistryKey, null)
 
@@ -24,7 +24,7 @@ export const useBreadcrumb = (
         [newValue]: parentData.items.value[newValue] || [],
       }
     },
-    {immediate: true}
+    { immediate: true },
   )
 
   const items = computed({

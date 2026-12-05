@@ -1,9 +1,9 @@
 /**
  * Shared test utilities for type-safe options components
  */
-import {mount} from '@vue/test-utils'
-import {expect} from 'vitest'
-import type {Component} from 'vue'
+import { mount } from '@vue/test-utils'
+import { expect } from 'vite-plus/test'
+import type { Component } from 'vue'
 
 /**
  * Standard test interface for typed options
@@ -18,9 +18,9 @@ export interface TypedOption {
  * Standard test options array
  */
 export const testOptions: TypedOption[] = [
-  {name: 'Option 1', id: 1, disabled: false},
-  {name: 'Option 2', id: 2, disabled: false},
-  {name: 'Option 3', id: 3, disabled: true},
+  { name: 'Option 1', id: 1, disabled: false },
+  { name: 'Option 2', id: 2, disabled: false },
+  { name: 'Option 3', id: 3, disabled: true },
 ]
 
 /**
@@ -36,9 +36,9 @@ export interface ApiOption {
  * API-style test options array
  */
 export const apiTestOptions: ApiOption[] = [
-  {label: 'Red', value: 'red', isDisabled: false},
-  {label: 'Green', value: 'green', isDisabled: false},
-  {label: 'Blue', value: 'blue', isDisabled: true},
+  { label: 'Red', value: 'red', isDisabled: false },
+  { label: 'Green', value: 'green', isDisabled: false },
+  { label: 'Blue', value: 'blue', isDisabled: true },
 ]
 
 /**
@@ -63,9 +63,9 @@ export interface EnumOption {
  * Enum test options array
  */
 export const enumTestOptions: EnumOption[] = [
-  {text: 'First', value: TestEnum.FIRST, disabled: false},
-  {text: 'Second', value: TestEnum.SECOND, disabled: false},
-  {text: 'Third', value: TestEnum.THIRD, disabled: true},
+  { text: 'First', value: TestEnum.FIRST, disabled: false },
+  { text: 'Second', value: TestEnum.SECOND, disabled: false },
+  { text: 'Third', value: TestEnum.THIRD, disabled: true },
 ]
 
 /**
@@ -100,7 +100,7 @@ export const testFieldMapping = (
     disabledField?: string
   },
   wrapperSelector: string,
-  optionSelector: string
+  optionSelector: string,
 ) => {
   const wrapper = mount(Component, {
     props: {

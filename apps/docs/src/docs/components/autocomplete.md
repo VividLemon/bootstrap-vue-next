@@ -76,10 +76,10 @@ Use the `teleport-to` prop to render the dropdown content in a different locatio
 
 ### Keyboard interactions
 
-| Key                            | Description                                                                 |
-| ------------------------------ | --------------------------------------------------------------------------- |
-| <kbd>Enter</kbd>               | Selects the currently highlighted item                                      |
-| <kbd>ArrowDown</kbd>           | Opens the dropdown (when closed) or moves highlight to the next item        |
-| <kbd>ArrowUp</kbd>             | Opens the dropdown (when closed) or moves highlight to the previous item    |
-| <kbd>Escape</kbd>              | Closes the dropdown and returns focus to the input                          |
-| <kbd>Backspace</kbd> (×2)      | In multiple mode with empty input, removes the last selected tag            |
+| Key                       | Description                                                              |
+| ------------------------- | ------------------------------------------------------------------------ |
+| <kbd>Enter</kbd>          | Selects the currently highlighted item                                   |
+| <kbd>ArrowDown</kbd>      | Opens the dropdown (when closed) or moves highlight to the next item     |
+| <kbd>ArrowUp</kbd>        | Opens the dropdown (when closed) or moves highlight to the previous item |
+| <kbd>Escape</kbd>         | Closes the dropdown and returns focus to the input                       |
+| <kbd>Backspace</kbd> (×2) | In multiple mode with empty input, removes the last selected tag         |

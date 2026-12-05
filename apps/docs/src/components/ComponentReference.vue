@@ -182,7 +182,6 @@
                       striped
                     >
                       <template #cell(args)="d">
-                        <!-- eslint-disable-next-line prettier/prettier -->
                         <div
                           v-for="[argName, arg] in Object.entries(d.item.args ?? {})"
                           :key="argName"
@@ -226,7 +225,6 @@
                       striped
                     >
                       <template #cell(scope)="d">
-                        <!-- eslint-disable-next-line prettier/prettier -->
                         <div
                           v-for="[scopeName, scope] in Object.entries(d.item.scope ?? {})"
                           :key="scopeName"

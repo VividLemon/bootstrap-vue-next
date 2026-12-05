@@ -21,14 +21,14 @@ import {
   type TablePrimaryKey,
   type TableRowEventObject,
 } from '../types/TableTypes'
-import {getDataCellAttr, getWithGetter} from '../utils/tableUtils'
-import {startCase} from '../utils/stringUtils'
-import {CODE_DOWN, CODE_END, CODE_HOME, CODE_UP} from '../utils/constants'
-import {tableKeyboardNavigationKey} from '../utils/keys'
-import {filterEvent} from '../utils/filterEvent'
-import type {AttrsValue} from '../types/AnyValuedAttributes'
-import type {Breakpoint} from '../types/BreakpointProps'
-import {getSafeDocument} from '../utils/dom'
+import { getDataCellAttr, getWithGetter } from '../utils/tableUtils'
+import { startCase } from '../utils/stringUtils'
+import { CODE_DOWN, CODE_END, CODE_HOME, CODE_UP } from '../utils/constants'
+import { tableKeyboardNavigationKey } from '../utils/keys'
+import { filterEvent } from '../utils/filterEvent'
+import type { AttrsValue } from '../types/AnyValuedAttributes'
+import type { Breakpoint } from '../types/BreakpointProps'
+import { getSafeDocument } from '../utils/dom'
 
 export const useTableFieldsMapper = <Item>({
   fields,
@@ -41,7 +41,7 @@ export const useTableFieldsMapper = <Item>({
 }) => {
   const computedFields = computed<{
     items: TableField[]
-    opts?: {noHeader: boolean}
+    opts?: { noHeader: boolean }
   }>(() => {
     const fieldsValue = toValue(fields)
     const itemsValue = toValue(items)
@@ -63,7 +63,7 @@ export const useTableFieldsMapper = <Item>({
       }
       // The items are primitives, so we just return a single empty field
       // No header will be shown, as we don't know what to show
-      return {items: [{key: ''}], opts: {noHeader: true}}
+      return { items: [{ key: '' }], opts: { noHeader: true } }
     }
 
     return {
@@ -79,7 +79,7 @@ export const useTableFieldsMapper = <Item>({
                   ...(fieldTdAttrs as (obj: unknown) => AttrsValue)(obj),
                 })
               : dataCellAttr || fieldTdAttrs
-                ? {...dataCellAttr, ...fieldTdAttrs}
+                ? { ...dataCellAttr, ...fieldTdAttrs }
                 : undefined
           return {
             ...(f as TableField),
@@ -101,7 +101,7 @@ export const useTableFieldsMapper = <Item>({
       // We only hide the header if all fields have _noHeader set to true. Which would be our doing
       // This usually happens under a circumstance of displaying an array of primitives
       // Under any other circumstance, I'm not sure how this would apply
-      !(total.value > 0 && computedFields.value.opts?.noHeader === true)
+      !(total.value > 0 && computedFields.value.opts?.noHeader === true),
   )
 
   return {
@@ -235,13 +235,13 @@ export const useTableKeyboardNavigation = <Item>(
   },
   events: {
     onHeadClicked: (
-      obj: TableHeadClickedEventObject<Item, Readonly<KeyboardEvent> | Readonly<MouseEvent>>
+      obj: TableHeadClickedEventObject<Item, Readonly<KeyboardEvent> | Readonly<MouseEvent>>,
     ) => void
     onRowClicked: (
-      obj: TableRowEventObject<Item, Readonly<KeyboardEvent> | Readonly<MouseEvent>>
+      obj: TableRowEventObject<Item, Readonly<KeyboardEvent> | Readonly<MouseEvent>>,
     ) => void
     onRowMiddleClicked: (obj: TableRowEventObject<Item>) => void
-  }
+  },
 ) => {
   // Inject keyboard navigation state from parent BTable
   const keyboardNavigation = inject(tableKeyboardNavigationKey, null)
@@ -263,19 +263,19 @@ export const useTableKeyboardNavigation = <Item>(
   const shouldRowBeFocusable = computed(() =>
     keyboardNavigation
       ? !!(keyboardNavigation.rowNavigation.value && toValue(items).length > 0)
-      : !!(hasRowClickedHandler.value && toValue(items).length > 0)
+      : !!(hasRowClickedHandler.value && toValue(items).length > 0),
   )
 
   const headerClicked = (
     field: TableField,
     event: Readonly<MouseEvent> | Readonly<KeyboardEvent>,
-    isFooter = false
+    isFooter = false,
   ) => {
-    events.onHeadClicked({key: field.key as string, field, event, isFooter})
+    events.onHeadClicked({ key: field.key as string, field, event, isFooter })
   }
 
   const handleHeaderKeydown = (field: TableField, event: KeyboardEvent, isFooter = false) => {
-    const {target, code} = event
+    const { target, code } = event
 
     if (
       target &&
@@ -291,7 +291,7 @@ export const useTableKeyboardNavigation = <Item>(
   }
 
   const handleRowKeydown = (item: Item, itemIndex: number, event: KeyboardEvent) => {
-    const {target, code, shiftKey} = event
+    const { target, code, shiftKey } = event
 
     if (
       target &&
@@ -302,7 +302,7 @@ export const useTableKeyboardNavigation = <Item>(
 
     if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') {
       event.preventDefault()
-      events.onRowClicked({item, index: itemIndex, event})
+      events.onRowClicked({ item, index: itemIndex, event })
       return
     }
 
@@ -318,7 +318,7 @@ export const useTableKeyboardNavigation = <Item>(
       doc === null
         ? []
         : (Array.from(
-            doc.querySelectorAll(`#${toValue(id)} tbody tr[tabindex]`)
+            doc.querySelectorAll(`#${toValue(id)} tbody tr[tabindex]`),
           ) as HTMLTableRowElement[])
 
     if (rows.length === 0) return
@@ -350,7 +350,7 @@ export const useTableKeyboardNavigation = <Item>(
 
   const handleMiddleClick = (item: Item, itemIndex: number, event: MouseEvent) => {
     if (event.button === 1 && !filterEvent(event)) {
-      events.onRowMiddleClicked({item, index: itemIndex, event})
+      events.onRowMiddleClicked({ item, index: itemIndex, event })
     }
   }
 

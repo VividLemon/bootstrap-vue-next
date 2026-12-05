@@ -1,5 +1,5 @@
-import type {Numberish} from '../types/CommonTypes'
-import {useGroupMerged} from './useGroup'
+import type { Numberish } from '../types/CommonTypes'
+import { useGroupMerged } from './useGroup'
 import {
   computed,
   nextTick,
@@ -10,12 +10,12 @@ import {
   type Ref,
   type ShallowRef,
 } from 'vue'
-import {useAriaInvalid} from './useAriaInvalid'
-import {useId} from './useId'
-import {useFocus, useToNumber} from '@vueuse/core'
-import type {CommonInputProps} from '../types/FormCommonInputProps'
-import {useDebounceFn} from '../utils/debounce'
-import {useStateClass} from './useStateClass'
+import { useAriaInvalid } from './useAriaInvalid'
+import { useId } from './useId'
+import { useFocus, useToNumber } from '@vueuse/core'
+import type { CommonInputProps } from '../types/FormCommonInputProps'
+import { useDebounceFn } from '../utils/debounce'
+import { useStateClass } from './useStateClass'
 
 export const useFormInput = (
   props: Readonly<CommonInputProps>,
@@ -23,16 +23,19 @@ export const useFormInput = (
     | Readonly<ShallowRef<HTMLInputElement | null>>
     | Readonly<ShallowRef<HTMLTextAreaElement | null>>,
   modelValue: Ref<Numberish | null>,
-  modelModifiers: Record<'number' | 'lazy' | 'trim', true | undefined>
+  modelModifiers: Record<'number' | 'lazy' | 'trim', true | undefined>,
 ) => {
   const computedId = useId(() => props.id, 'input')
-  const debounceNumber = useToNumber(() => props.debounce ?? 0, {nanToZero: true})
+  const debounceNumber = useToNumber(() => props.debounce ?? 0, { nanToZero: true })
   const debounceMaxWaitNumber = useToNumber(() => props.debounceMaxWait ?? Number.NaN)
 
   const computedState = computed(() => props.state ?? null)
-  const {disabled: isDisabled} = useGroupMerged(props)
-  const {ariaInvalid: computedAriaInvalid} = useAriaInvalid(() => props.ariaInvalid, computedState)
-  const {stateClass} = useStateClass(computedState)
+  const { disabled: isDisabled } = useGroupMerged(props)
+  const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(
+    () => props.ariaInvalid,
+    computedState,
+  )
+  const { stateClass } = useStateClass(computedState)
 
   // Holds what the user has typed while a debounced model update is still in
   // flight, during which the model itself still has the previous value. Vue
@@ -49,7 +52,7 @@ export const useFormInput = (
       pendingValue.value = null
     },
     () => (modelModifiers.lazy === true ? 0 : debounceNumber.value),
-    {maxWait: () => (modelModifiers.lazy === true ? Number.NaN : debounceMaxWaitNumber.value)}
+    { maxWait: () => (modelModifiers.lazy === true ? Number.NaN : debounceMaxWaitNumber.value) },
   )
 
   const updateModelValue = (value: Numberish, force = false, immediate = false) => {
@@ -76,7 +79,7 @@ export const useFormInput = (
   // one, otherwise the model.
   const computedValue = computed(() => pendingValue.value ?? modelValue.value ?? undefined)
 
-  const {focused} = useFocus(input, {
+  const { focused } = useFocus(input, {
     initialValue: props.autofocus,
   })
 
@@ -107,7 +110,7 @@ export const useFormInput = (
   }
 
   const onInput = (evt: Readonly<Event>) => {
-    const {value} = evt.target as HTMLInputElement
+    const { value } = evt.target as HTMLInputElement
     const formattedValue = _formatValue(value, evt)
     if (evt.defaultPrevented) {
       evt.preventDefault()
@@ -127,7 +130,7 @@ export const useFormInput = (
   }
 
   const onChange = (evt: Readonly<Event>) => {
-    const {value} = evt.target as HTMLInputElement
+    const { value } = evt.target as HTMLInputElement
     const formattedValue = _formatValue(value, evt)
     if (evt.defaultPrevented) {
       evt.preventDefault()
@@ -149,7 +152,7 @@ export const useFormInput = (
     )
       return
 
-    const {value} = evt.target as HTMLInputElement
+    const { value } = evt.target as HTMLInputElement
     const formattedValue = _formatValue(value, evt, true)
 
     const nextModel = modelModifiers.trim ? formattedValue.trim() : formattedValue

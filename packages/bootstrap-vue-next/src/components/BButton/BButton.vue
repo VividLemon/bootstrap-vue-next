@@ -33,16 +33,16 @@
 </template>
 
 <script setup lang="ts">
-import {resolvePartColor, useButtonThemeClasses} from '../../composables/useThemeClasses'
-import {computed, inject, useTemplateRef} from 'vue'
+import { resolvePartColor, useButtonThemeClasses } from '../../composables/useThemeClasses'
+import { computed, inject, useTemplateRef } from 'vue'
 import BSpinner from '../BSpinner/BSpinner.vue'
-import {useBLinkHelper} from '../../composables/useBLinkHelper'
+import { useBLinkHelper } from '../../composables/useBLinkHelper'
 import BLink from '../BLink/BLink.vue'
-import {useLinkClasses} from '../../composables/useLinkClasses'
-import {onKeyStroke} from '@vueuse/core'
-import {useDefaults} from '../../composables/useDefaults'
-import {inputGroupKey} from '../../utils/keys'
-import type {BButtonEmits, BButtonProps, BButtonSlots} from '../../types'
+import { useLinkClasses } from '../../composables/useLinkClasses'
+import { onKeyStroke } from '@vueuse/core'
+import { useDefaults } from '../../composables/useDefaults'
+import { inputGroupKey } from '../../utils/keys'
+import type { BButtonEmits, BButtonProps, BButtonSlots } from '../../types'
 
 const _props = withDefaults(defineProps<Omit<BButtonProps, 'pressed'>>(), {
   loading: false,
@@ -75,15 +75,15 @@ const _props = withDefaults(defineProps<Omit<BButtonProps, 'pressed'>>(), {
   color: undefined,
 })
 const props = useDefaults(_props, 'BButton')
-const computedColor = computed(() => resolvePartColor(props.color, {theme: 'secondary'}))
+const computedColor = computed(() => resolvePartColor(props.color, { theme: 'secondary' }))
 const emit = defineEmits<BButtonEmits>()
 defineSlots<BButtonSlots>()
 
 const element = useTemplateRef<HTMLButtonElement | null>('element')
 
-const pressedValue = defineModel<BButtonProps['pressed']>('pressed', {default: undefined})
+const pressedValue = defineModel<BButtonProps['pressed']>('pressed', { default: undefined })
 
-const {computedLink, computedLinkProps} = useBLinkHelper(props, [
+const { computedLink, computedLinkProps } = useBLinkHelper(props, [
   'activeClass',
   'exactActiveClass',
   'replace',
@@ -95,7 +95,7 @@ const {computedLink, computedLinkProps} = useBLinkHelper(props, [
 
 const isToggle = computed(() => typeof pressedValue.value === 'boolean')
 const isButton = computed(
-  () => props.tag === 'button' && props.href === undefined && props.to === undefined
+  () => props.tag === 'button' && props.href === undefined && props.to === undefined,
 )
 const isBLink = computed(() => props.to !== undefined)
 const nonStandardTag = computed(() => (props.href !== undefined ? false : !isButton.value))
@@ -108,7 +108,7 @@ const computedAriaDisabled = computed(() => {
 })
 
 const variantIsLinkType = computed(() => props.variant === 'link')
-const {classes: linkValueClasses} = useLinkClasses(
+const { classes: linkValueClasses } = useLinkClasses(
   computed(() => ({
     ...(variantIsLinkType.value
       ? {
@@ -122,10 +122,10 @@ const {classes: linkValueClasses} = useLinkClasses(
           },
         }
       : undefined),
-  }))
+  })),
 )
-const {classes: buttonThemeClasses} = useButtonThemeClasses(
-  computed(() => ({...computedColor.value, variant: props.variant, styled: props.styled}))
+const { classes: buttonThemeClasses } = useButtonThemeClasses(
+  computed(() => ({ ...computedColor.value, variant: props.variant, styled: props.styled })),
 )
 // Bootstrap v6 stacks a button inside an input group with `.input-group-btn`
 const inInputGroup = inject(inputGroupKey, false)
@@ -138,10 +138,10 @@ const computedClasses = computed(() => [
   {
     [`btn-${props.size}`]: props.size !== undefined,
     'input-group-btn': inInputGroup,
-    'active': props.active || pressedValue.value,
+    active: props.active || pressedValue.value,
     'rounded-pill': props.pill,
     'rounded-0': props.squared,
-    'disabled': props.disabled,
+    disabled: props.disabled,
   },
 ])
 
@@ -165,6 +165,6 @@ onKeyStroke(
       element.value?.click()
     }
   },
-  {target: element}
+  { target: element },
 )
 </script>

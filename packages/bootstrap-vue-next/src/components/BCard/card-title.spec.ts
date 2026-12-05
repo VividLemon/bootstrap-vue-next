@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BCardTitle from './BCardTitle.vue'
 
 describe('card-title', () => {
@@ -23,21 +23,21 @@ describe('card-title', () => {
 
   it('tag is prop tag', () => {
     const wrapper = mount(BCardTitle, {
-      props: {tag: 'div'},
+      props: { tag: 'div' },
     })
     expect(wrapper.element.tagName).toBe('DIV')
   })
 
   it('renders default slot', () => {
     const wrapper = mount(BCardTitle, {
-      slots: {default: 'foobar'},
+      slots: { default: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
 
   it('renders default slot with HTML content', () => {
     const wrapper = mount(BCardTitle, {
-      slots: {default: '<span class="custom">title content</span>'},
+      slots: { default: '<span class="custom">title content</span>' },
     })
     const $span = wrapper.find('span.custom')
     expect($span.exists()).toBe(true)
@@ -46,7 +46,7 @@ describe('card-title', () => {
 
   it('renders prop text', () => {
     const wrapper = mount(BCardTitle, {
-      props: {text: 'foobar'},
+      props: { text: 'foobar' },
     })
     expect(wrapper.text()).toBe('foobar')
   })
@@ -58,8 +58,8 @@ describe('card-title', () => {
 
   it('renders default slot over prop text', () => {
     const wrapper = mount(BCardTitle, {
-      props: {text: 'props'},
-      slots: {default: 'slots'},
+      props: { text: 'props' },
+      slots: { default: 'slots' },
     })
     expect(wrapper.text()).toBe('slots')
   })

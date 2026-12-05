@@ -10,11 +10,11 @@ import {
   toValue,
   watch,
 } from 'vue'
-import {unrefElement} from '@vueuse/core'
+import { unrefElement } from '@vueuse/core'
 
-import {type RegisterShowHideMapValue, showHideRegistryKey} from '../../utils/keys'
-import {getActiveShowHide} from '../../utils/registryAccess'
-import type {ComponentToggleTriggerProps} from '../../types/ComponentToggle'
+import { type RegisterShowHideMapValue, showHideRegistryKey } from '../../utils/keys'
+import { getActiveShowHide } from '../../utils/registryAccess'
+import type { ComponentToggleTriggerProps } from '../../types/ComponentToggle'
 
 /**
  * Shows, hides or toggles a show/hide component (BCollapse, BDialog, BOffcanvas, ...), and turns
@@ -24,19 +24,19 @@ import type {ComponentToggleTriggerProps} from '../../types/ComponentToggle'
  * closest show/hide component around the calling component
  */
 export const useComponentToggle = (
-  id: MaybeRefOrGetter<string | readonly string[] | undefined> = undefined
+  id: MaybeRefOrGetter<string | readonly string[] | undefined> = undefined,
 ) => {
   const instance = getCurrentInstance()
   const storage = inject(showHideRegistryKey, null)
 
   if (!storage) {
     throw new Error(
-      'useComponentToggle() must be called within setup(), and BApp, useRegistry or plugin must be installed/provided.'
+      'useComponentToggle() must be called within setup(), and BApp, useRegistry or plugin must be installed/provided.',
     )
   }
   const registry = storage.values
   const findComponent = (
-    component: ComponentInternalInstance
+    component: ComponentInternalInstance,
   ): ComponentInternalInstance | null => {
     if (!component.parent) {
       return null
@@ -118,14 +118,14 @@ export const useComponentToggle = (
         }
       })
     },
-    {immediate: true, flush: 'post'}
+    { immediate: true, flush: 'post' },
   )
 
   const props = computed<ComponentToggleTriggerProps>(() => {
     const controls =
       ids.value.length > 0 ? ids.value : targets.value.map((target) => target.id).filter(Boolean)
     return {
-      'ref': setTriggerElement,
+      ref: setTriggerElement,
       'aria-controls': controls.length > 0 ? controls.join(' ') : undefined,
     }
   })

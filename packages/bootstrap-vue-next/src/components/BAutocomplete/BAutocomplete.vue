@@ -39,7 +39,7 @@
               :disabled="props.disabled"
               :dismissible="!props.disabled"
               :dismiss-label="`Remove ${opt.text}`"
-              :color="{theme: 'secondary'}"
+              :color="{ theme: 'secondary' }"
               :class="{
                 'b-autocomplete-tag-muted': pendingDelete && !isLastSelectedOption(opt, i),
                 'b-autocomplete-tag-pending-delete': pendingDelete && isLastSelectedOption(opt, i),
@@ -69,7 +69,7 @@
                 ref="input"
                 :model-value="searchTerm"
                 v-bind="comboboxInputProps"
-                :class="{'b-autocomplete-input-clearable': showClearButton}"
+                :class="{ 'b-autocomplete-input-clearable': showClearButton }"
               />
             </slot>
           </ComboboxInput>
@@ -93,7 +93,7 @@
                     fill="currentColor"
                     viewBox="0 0 16 16"
                     class="b-autocomplete-chevron"
-                    :class="{'b-autocomplete-chevron-open': isOpen}"
+                    :class="{ 'b-autocomplete-chevron-open': isOpen }"
                   >
                     <path
                       fill-rule="evenodd"
@@ -115,7 +115,7 @@
         :align="'start'"
         :class="['b-autocomplete-content', 'dropdown-menu', 'show']"
         :body-lock="false"
-        :style="{width: 'var(--reka-combobox-trigger-width)'}"
+        :style="{ width: 'var(--reka-combobox-trigger-width)' }"
       >
         <ComboboxViewport class="b-autocomplete-viewport">
           <ComboboxEmpty class="b-autocomplete-empty">
@@ -156,8 +156,8 @@
 </template>
 
 <script setup lang="ts">
-import {computed, type ComputedRef, nextTick, ref, useTemplateRef} from 'vue'
-import type {AcceptableValue} from 'reka-ui'
+import { computed, type ComputedRef, nextTick, ref, useTemplateRef } from 'vue'
+import type { AcceptableValue } from 'reka-ui'
 import {
   ComboboxAnchor,
   ComboboxContent,
@@ -170,21 +170,21 @@ import {
   ComboboxTrigger,
   ComboboxViewport,
 } from 'reka-ui'
-import {useDefaults} from '../../composables/useDefaults'
+import { useDefaults } from '../../composables/useDefaults'
 import type {
   BAutocompleteEmits,
   BAutocompleteProps,
   BAutocompleteSlots,
   SelectOption,
 } from '../../types'
-import {useId} from '../../composables/useId'
+import { useId } from '../../composables/useId'
 import BInputGroup from '../BInputGroup/BInputGroup.vue'
 import BButton from '../BButton/BButton.vue'
 import BFormInput from '../BFormInput/BFormInput.vue'
 import BChip from '../BFormChips/BChip.vue'
 import BCloseButton from '../BButton/BCloseButton.vue'
-import {useFormSelect} from '../../composables/useFormSelect'
-import {useAriaInvalid} from '../../composables/useAriaInvalid'
+import { useFormSelect } from '../../composables/useFormSelect'
+import { useAriaInvalid } from '../../composables/useAriaInvalid'
 
 const _props = withDefaults(defineProps<Omit<BAutocompleteProps, 'modelValue' | 'search'>>(), {
   ariaInvalid: undefined,
@@ -227,7 +227,9 @@ const input = useTemplateRef('input')
 const modelValue = defineModel<BAutocompleteProps['modelValue']>({
   default: undefined,
 })
-const isOpen = defineModel<Exclude<BAutocompleteProps['open'], undefined>>('open', {default: false})
+const isOpen = defineModel<Exclude<BAutocompleteProps['open'], undefined>>('open', {
+  default: false,
+})
 const searchTerm = defineModel<Exclude<BAutocompleteProps['search'], undefined>>('search', {
   default: '',
 })
@@ -237,11 +239,11 @@ const pendingDelete = ref(false)
 
 const computedId = useId(() => props.id, 'autocomplete')
 
-const {normalizedOptions} = useFormSelect(() => props.options, props) as {
+const { normalizedOptions } = useFormSelect(() => props.options, props) as {
   normalizedOptions: ComputedRef<SelectOption[]>
 }
 
-const singleSelectedLabelCache = ref<{key: string; text: string} | null>(null)
+const singleSelectedLabelCache = ref<{ key: string; text: string } | null>(null)
 
 const getLookupKey = (val: AcceptableValue): string | undefined => {
   if (props.by && typeof props.by === 'string' && val !== null && typeof val === 'object') {
@@ -259,7 +261,7 @@ const getLookupKey = (val: AcceptableValue): string | undefined => {
 const cacheSingleSelectedLabel = (val: AcceptableValue, text: string | undefined) => {
   const key = getLookupKey(val)
   if (!key) return
-  singleSelectedLabelCache.value = {key, text: String(text ?? '')}
+  singleSelectedLabelCache.value = { key, text: String(text ?? '') }
 }
 // Run this immediately
 if (
@@ -321,9 +323,9 @@ const hasSelection = computed(() => {
   return currentValue !== null && currentValue !== undefined
 })
 
-const {ariaInvalid: computedAriaInvalid} = useAriaInvalid(
+const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(
   () => props.ariaInvalid,
-  () => props.state
+  () => props.state,
 )
 
 // Resolved option objects for tags mode
@@ -340,7 +342,7 @@ const selectedOptions = computed<SelectOption[]>(() => {
           )
         }
         return opt.value === val
-      })
+      }),
     )
     .filter((opt): opt is SelectOption => !!opt)
 })
@@ -374,7 +376,7 @@ const showClearButton = computed(
     !props.noClearButton &&
     !props.disabled &&
     !props.readonly &&
-    hasSelection.value
+    hasSelection.value,
 )
 
 const clearSelection = () => {
@@ -430,21 +432,21 @@ const onInputKeydown = (event: KeyboardEvent) => {
 const comboboxInputProps = computed<
   Omit<Parameters<Exclude<BAutocompleteSlots['input'], undefined>>[0], 'searchTerm'>
 >(() => ({
-  'id': computedId.value,
-  'disabled': props.disabled,
-  'form': props.form || undefined,
-  'placeholder': props.placeholder,
-  'readonly': props.readonly || props.plaintext,
-  'required': props.required || undefined,
-  'autocomplete': props.autocomplete || undefined,
-  'plaintext': props.plaintext,
-  'size': props.size,
-  'state': props.state,
+  id: computedId.value,
+  disabled: props.disabled,
+  form: props.form || undefined,
+  placeholder: props.placeholder,
+  readonly: props.readonly || props.plaintext,
+  required: props.required || undefined,
+  autocomplete: props.autocomplete || undefined,
+  plaintext: props.plaintext,
+  size: props.size,
+  state: props.state,
   'aria-invalid': computedAriaInvalid.value,
   'aria-required': props.required || undefined,
-  'onBlur': (event: FocusEvent) => emit('blur', event),
-  'onFocus': (event: FocusEvent) => emit('focus', event),
-  'onKeydown': (event: KeyboardEvent) => onInputKeydown(event),
+  onBlur: (event: FocusEvent) => emit('blur', event),
+  onFocus: (event: FocusEvent) => emit('focus', event),
+  onKeydown: (event: KeyboardEvent) => onInputKeydown(event),
 }))
 
 defineExpose({

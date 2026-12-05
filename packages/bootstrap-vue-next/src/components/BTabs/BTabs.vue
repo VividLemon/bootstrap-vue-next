@@ -7,7 +7,7 @@
       </template>
     </BTabsTabContent>
     <div
-      :class="{'card-header': props.card, 'ms-auto': props.vertical && props.end}"
+      :class="{ 'card-header': props.card, 'ms-auto': props.vertical && props.end }"
       v-bind="props.navWrapperAttrs"
     >
       <ul
@@ -51,15 +51,15 @@ import {
   type VNode,
   watch,
 } from 'vue'
-import {BvEvent} from '../../utils/classes'
-import {useAlignment} from '../../composables/useAlignment'
-import {useId} from '../../composables/useId'
-import type {BTabsEmits, BTabsProps, BTabsSlots, TabType} from '../../types'
-import type {AttrsValue} from '../../types/AnyValuedAttributes'
-import {tabsInjectionKey} from '../../utils/keys'
-import {useDefaults} from '../../composables/useDefaults'
-import {getSafeDocument, sortSlotElementsByPosition} from '../../utils/dom'
-import {flattenFragments} from '../../utils/flattenFragments'
+import { BvEvent } from '../../utils/classes'
+import { useAlignment } from '../../composables/useAlignment'
+import { useId } from '../../composables/useId'
+import type { BTabsEmits, BTabsProps, BTabsSlots, TabType } from '../../types'
+import type { AttrsValue } from '../../types/AnyValuedAttributes'
+import { tabsInjectionKey } from '../../utils/keys'
+import { useDefaults } from '../../composables/useDefaults'
+import { getSafeDocument, sortSlotElementsByPosition } from '../../utils/dom'
+import { flattenFragments } from '../../utils/flattenFragments'
 import BTab from './BTab.vue'
 import BTabsTabContent from '../BTabsTabContent.vue'
 import BTabsNavItems from '../BTabsNavItems.vue'
@@ -112,13 +112,13 @@ const selectedTabHasExplicitId = ref(false)
 const updateTabElementsArray = () => {
   const tabElements = flattenFragments(slots.default?.({}) ?? [])
   tabElementsArray.value = (Array.isArray(tabElements) ? tabElements : [tabElements]).filter(
-    (tab) => tab.type === BTab
+    (tab) => tab.type === BTab,
   )
   // only get the ids once in setup context
   if (initialIds.value.length === 0) {
     // we need to get the ids of the tabs before they are registered. After that we use the internalId for the tabpane
     initialIds.value = tabElementsArray.value.map((tab) =>
-      unref(useId(() => tab.props?.id, 'tabpane'))
+      unref(useId(() => tab.props?.id, 'tabpane')),
     )
     // Whether the *initially selected* tab carries an explicit ID.
     //
@@ -132,7 +132,7 @@ const updateTabElementsArray = () => {
       activeIndex.value > -1 && tabElementsArray.value[activeIndex.value]?.props?.id !== undefined
   }
   isChildActive.value = tabElementsArray.value.some(
-    (tab) => tab.props?.active !== undefined && tab.props?.active !== false
+    (tab) => tab.props?.active !== undefined && tab.props?.active !== false,
   )
 }
 updateTabElementsArray()
@@ -144,7 +144,7 @@ watch(
     nextTick(() => {
       sortTabs()
     })
-  }
+  },
 )
 
 // Attributes for a tab's `.nav-link` button. `class` and `style` from every source merge
@@ -152,7 +152,7 @@ const getNavLinkAttrs = (active: boolean, titleLinkAttrs: Readonly<AttrsValue> |
   mergeProps(
     props.navLinkAttrs ?? {},
     (active ? props.activeNavLinkAttrs : props.inactiveNavLinkAttrs) ?? {},
-    titleLinkAttrs ?? {}
+    titleLinkAttrs ?? {},
   )
 
 const tabs = computed(() => {
@@ -162,7 +162,7 @@ const tabs = computed(() => {
       (tab) =>
         (tab.props?.active !== undefined &&
           (tab.props.disabled === false || tab.props.disabled === undefined)) ||
-        (activeId.value && tab.props?.id === activeId.value)
+        (activeId.value && tab.props?.id === activeId.value),
     )
     return tabElementsArray.value.map((tab, index) => {
       const active =
@@ -177,7 +177,7 @@ const tabs = computed(() => {
         buttonId: tab.props?.buttonId,
         disabled: tab.props?.disabled,
         title: tab.props?.title,
-        titleComponent: (tab.children as {title: unknown})?.title,
+        titleComponent: (tab.children as { title: unknown })?.title,
         titleItemAttrs: tab.props?.titleItemAttrs,
         titleLinkAttrs: tab.props?.titleLinkAttrs,
         onClick: tab.props?.onClick,
@@ -237,7 +237,7 @@ if (needsDelayedSelection) {
     (t) =>
       t.active !== undefined &&
       t.active !== false &&
-      (t.disabled === undefined || t.disabled === false)
+      (t.disabled === undefined || t.disabled === false),
   )
   activeId.value = tabs.value[activeIndex.value]?.id
 }
@@ -288,7 +288,7 @@ const computedClasses = computed(() => ({
   'align-items-start': props.vertical,
 }))
 
-const {alignment} = useAlignment(() => props.align)
+const { alignment } = useAlignment(() => props.align)
 
 const navTabsClasses = computed(() => ({
   'nav-pills': props.pills,
@@ -301,7 +301,7 @@ const navTabsClasses = computed(() => ({
   'card-header-tabs': props.card && !props.pills && !props.underline,
   'nav-justified': props.justified,
   'nav-tabs': !props.noNavStyle && !props.pills && !props.underline,
-  'small': props.small,
+  small: props.small,
 }))
 
 const handleClick = (event: Readonly<MouseEvent>, index: number) => {
@@ -377,7 +377,7 @@ watch(activeIndex, (newValue, oldValue) => {
     return
   }
   // Emit the activate-tab event
-  const tabEvent = new BvEvent('activate-tab', {cancelable: true})
+  const tabEvent = new BvEvent('activate-tab', { cancelable: true })
   emit('activate-tab', {
     newTabId: tabs.value[index]?.id,
     prevTabId: tabs.value[previousIndex ?? oldValue]?.id,

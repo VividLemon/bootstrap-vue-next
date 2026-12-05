@@ -1,6 +1,6 @@
-import {computed, type MaybeRef, type MaybeRefOrGetter, toValue, unref} from 'vue'
-import {get} from '../utils/object'
-import type {ComplexSelectOptionRaw, GroupedOptionFields, SelectOption} from '../types'
+import { computed, type MaybeRef, type MaybeRefOrGetter, toValue, unref } from 'vue'
+import { get } from '../utils/object'
+import type { ComplexSelectOptionRaw, GroupedOptionFields, SelectOption } from '../types'
 
 /** Resolves a `fields` prop against the default option keys, key by key */
 export const resolveOptionFields = (fields: Readonly<GroupedOptionFields> | null | undefined) => ({
@@ -19,7 +19,7 @@ export const useFormSelect = (
     disabledField: string
     optionsField?: string
     labelField?: string
-  }>
+  }>,
 ) => {
   const isComplex = (option: unknown): option is ComplexSelectOptionRaw =>
     typeof option === 'object' &&
@@ -31,13 +31,13 @@ export const useFormSelect = (
     const propsValue = unref(props)
 
     if (typeof option === 'string') {
-      return {value: option, text: option} satisfies SelectOption
+      return { value: option, text: option } satisfies SelectOption
     }
     if (typeof option === 'number' || typeof option === 'boolean') {
-      return {value: option, text: `${option}`} satisfies SelectOption
+      return { value: option, text: `${option}` } satisfies SelectOption
     }
     if (option instanceof Date) {
-      return {value: option, text: option.toLocaleString()} satisfies SelectOption
+      return { value: option, text: option.toLocaleString() } satisfies SelectOption
     }
 
     const value: unknown = get(option, propsValue.valueField)
@@ -59,7 +59,7 @@ export const useFormSelect = (
 
     const simpleOption =
       typeof option === 'object'
-        ? {...(option as Record<string, unknown>)}
+        ? { ...(option as Record<string, unknown>) }
         : ({} as Record<string, unknown>)
 
     const fieldsToOmit = new Set(['label', 'options'])
@@ -78,10 +78,10 @@ export const useFormSelect = (
   }
 
   const normalizeOptions = (
-    opts: ReadonlyArray<unknown>
+    opts: ReadonlyArray<unknown>,
   ): (ComplexSelectOptionRaw | SelectOption)[] => opts.map((option) => normalizeOption(option))
 
   const normalizedOptions = computed(() => normalizeOptions(toValue(options)))
 
-  return {normalizedOptions, isComplex}
+  return { normalizedOptions, isComplex }
 }

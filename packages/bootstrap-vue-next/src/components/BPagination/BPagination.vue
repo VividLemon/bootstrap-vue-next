@@ -44,16 +44,16 @@
 </template>
 
 <script setup lang="ts">
-import {BvEvent} from '../../utils'
-import {computed, mergeProps, nextTick, useTemplateRef, watch} from 'vue'
-import {useAlignment} from '../../composables/useAlignment'
-import {useToNumber} from '@vueuse/core'
-import {useDefaults} from '../../composables/useDefaults'
-import {toColorClasses, resolvePartColor} from '../../composables/useThemeClasses'
-import type {AttrsValue} from '../../types/AnyValuedAttributes'
-import {CODE_DOWN, CODE_LEFT, CODE_RIGHT, CODE_UP} from '../../utils/constants'
-import {getActiveElement} from '../../utils/dom'
-import {type BPaginationEmits, type BPaginationProps, type BPaginationSlots} from '../../types'
+import { BvEvent } from '../../utils'
+import { computed, mergeProps, nextTick, useTemplateRef, watch } from 'vue'
+import { useAlignment } from '../../composables/useAlignment'
+import { useToNumber } from '@vueuse/core'
+import { useDefaults } from '../../composables/useDefaults'
+import { toColorClasses, resolvePartColor } from '../../composables/useThemeClasses'
+import type { AttrsValue } from '../../types/AnyValuedAttributes'
+import { CODE_DOWN, CODE_LEFT, CODE_RIGHT, CODE_UP } from '../../utils/constants'
+import { getActiveElement } from '../../utils/dom'
+import { type BPaginationEmits, type BPaginationProps, type BPaginationSlots } from '../../types'
 
 // Threshold of limit size when we start/stop showing ellipsis
 const ELLIPSIS_THRESHOLD = 3
@@ -106,10 +106,10 @@ const modelValue = defineModel<Exclude<BPaginationProps['modelValue'], undefined
 
 const pageElements = useTemplateRef('pageElements')
 
-const limitNumber = useToNumber(() => props.limit, {nanToZero: true, method: 'parseInt'})
-const perPageNumber = useToNumber(() => props.perPage, {nanToZero: true, method: 'parseInt'})
-const totalRowsNumber = useToNumber(() => props.totalRows, {nanToZero: true, method: 'parseInt'})
-const modelValueNumber = useToNumber(modelValue, {nanToZero: true, method: 'parseInt'})
+const limitNumber = useToNumber(() => props.limit, { nanToZero: true, method: 'parseInt' })
+const perPageNumber = useToNumber(() => props.perPage, { nanToZero: true, method: 'parseInt' })
+const totalRowsNumber = useToNumber(() => props.totalRows, { nanToZero: true, method: 'parseInt' })
+const modelValueNumber = useToNumber(modelValue, { nanToZero: true, method: 'parseInt' })
 
 const perPageSanitized = computed(() => Math.max(perPageNumber.value || DEFAULT_PER_PAGE, 1))
 const totalRowsSanitized = computed(() => Math.max(totalRowsNumber.value || DEFAULT_TOTAL_ROWS, 0))
@@ -119,7 +119,7 @@ const computedFill = computed(() => props.align === 'fill')
 // This doesn't use the computedFill util because TS cannot infer that it would never be 'fill'
 const justifyAlign = computed(() => (props.align === 'fill' ? 'start' : props.align))
 
-const {alignment} = useAlignment(justifyAlign)
+const { alignment } = useAlignment(justifyAlign)
 
 const isActivePage = (pageNumber: number) => pageNumber === computedModelValue.value
 const getTabIndex = (num: number) => (props.disabled ? null : isActivePage(num) ? '0' : '-1')
@@ -164,32 +164,32 @@ const getBaseButtonProps = ({
 }) => ({
   li: mergeProps(
     {
-      'class': [
+      class: [
         'page-item',
         {
-          'active': isActive,
+          active: isActive,
           disabled,
           'bv-d-sm-down-none': isSmHidden,
           'flex-fill': computedFill.value,
           'd-flex': computedFill.value && !disabled,
         },
       ],
-      'role': 'presentation',
+      role: 'presentation',
       'aria-hidden': hidden,
     },
-    itemAttrs ?? {}
+    itemAttrs ?? {},
   ),
   button: {
-    'is': disabled ? 'span' : 'button',
-    'class': ['page-link', 'text-center', {'flex-grow-1': !disabled && computedFill.value}],
+    is: disabled ? 'span' : 'button',
+    class: ['page-link', 'text-center', { 'flex-grow-1': !disabled && computedFill.value }],
     'aria-label': label,
     'aria-controls': props.ariaControls || undefined,
     'aria-disabled': disabled ? true : undefined,
     'aria-posinset': position,
     'aria-setsize': position ? numberOfPages.value : undefined,
-    'role': 'menuitem',
-    'type': disabled ? undefined : 'button',
-    'tabindex': disabled ? undefined : tabIndex,
+    role: 'menuitem',
+    type: disabled ? undefined : 'button',
+    tabindex: disabled ? undefined : tabIndex,
   },
   text: {
     name: slotName,
@@ -217,7 +217,7 @@ const getButtonProps = ({
   slotName: 'first' | 'prev' | 'next' | 'last' | 'page'
   textValue?: string
   label: string
-}) => getBaseButtonProps({page, itemAttrs, disabled, slotName, textValue, label, tabIndex: '-1'})
+}) => getBaseButtonProps({ page, itemAttrs, disabled, slotName, textValue, label, tabIndex: '-1' })
 
 const getPageButtonProps = (page: number, isSmHidden?: boolean) =>
   getBaseButtonProps({
@@ -240,7 +240,7 @@ const firstButtonProps = computed(() =>
     slotName: 'first',
     textValue: props.first?.text ?? '\u00AB',
     label: computedLabels.value.firstPage,
-  })
+  }),
 )
 const prevButtonProps = computed(() =>
   getButtonProps({
@@ -250,7 +250,7 @@ const prevButtonProps = computed(() =>
     slotName: 'prev',
     textValue: props.prev?.text ?? '\u2039',
     label: computedLabels.value.prevPage,
-  })
+  }),
 )
 const nextButtonProps = computed(() =>
   getButtonProps({
@@ -260,7 +260,7 @@ const nextButtonProps = computed(() =>
     slotName: 'next',
     textValue: props.next?.text ?? '\u203A',
     label: computedLabels.value.nextPage,
-  })
+  }),
 )
 const lastButtonProps = computed(() =>
   getButtonProps({
@@ -270,7 +270,7 @@ const lastButtonProps = computed(() =>
     slotName: 'last',
     textValue: props.last?.text ?? '\u00BB',
     label: computedLabels.value.lastPage,
-  })
+  }),
 )
 
 const ellipsisProps = computed(() => ({
@@ -285,7 +285,7 @@ const ellipsisProps = computed(() => ({
       ],
       role: 'separator',
     },
-    props.ellipsis?.attrs ?? {}
+    props.ellipsis?.attrs ?? {},
   ),
   span: {
     class: ['page-link'],
@@ -348,7 +348,7 @@ const getButtons = (): HTMLButtonElement[] =>
     .sort(
       (a, b) =>
         Number.parseInt(a.getAttribute(dataDisplayNameCustomAttribute) || '0') -
-        Number.parseInt(b.getAttribute(dataDisplayNameCustomAttribute) || '0')
+        Number.parseInt(b.getAttribute(dataDisplayNameCustomAttribute) || '0'),
     )
     .map((page) => page.children[0])
     .filter((el) => {
@@ -402,7 +402,7 @@ const focusNext = () => {
 }
 
 const handleKeyNav = (event: KeyboardEvent) => {
-  const {code, shiftKey} = event
+  const { code, shiftKey } = event
   if (code === CODE_LEFT || code === CODE_UP) {
     event.preventDefault()
     if (shiftKey) {
@@ -441,23 +441,23 @@ const lastPage = computed(() => (props.last?.number ? 1 : 0))
 const halfLimit = computed(() => Math.floor(limitNumber.value / 2))
 
 const pages = computed(() => {
-  const {value} = computedModelValue
+  const { value } = computedModelValue
 
   const els = elements.value.map((p) => {
     switch (p) {
       case FIRST_BUTTON:
-        return {id: p, ...firstButtonProps.value}
+        return { id: p, ...firstButtonProps.value }
       case PREV_BUTTON:
-        return {id: p, ...prevButtonProps.value}
+        return { id: p, ...prevButtonProps.value }
       case NEXT_BUTTON:
-        return {id: p, ...nextButtonProps.value}
+        return { id: p, ...nextButtonProps.value }
       case LAST_BUTTON:
-        return {id: p, ...lastButtonProps.value}
+        return { id: p, ...lastButtonProps.value }
       case FIRST_ELLIPSIS:
       case LAST_ELLIPSIS:
-        return {id: p, ...ellipsisProps.value}
+        return { id: p, ...ellipsisProps.value }
       default:
-        return {id: p, ...getPageButtonProps(p)}
+        return { id: p, ...getPageButtonProps(p) }
     }
   })
 
@@ -466,7 +466,7 @@ const pages = computed(() => {
       const idx = 2 + showFirstButton.value
       const el = els[idx]
       if (el !== undefined) {
-        els[idx] = {id: el.id, ...getPageButtonProps(el.id, true)}
+        els[idx] = { id: el.id, ...getPageButtonProps(el.id, true) }
       }
     }
 
@@ -474,7 +474,7 @@ const pages = computed(() => {
       const idx = els.length - (3 + showLastButton.value)
       const el = els[idx]
       if (el !== undefined) {
-        els[idx] = {id: el.id, ...getPageButtonProps(el.id, true)}
+        els[idx] = { id: el.id, ...getPageButtonProps(el.id, true) }
       }
     }
   }
@@ -488,7 +488,7 @@ const elements = computed(() => {
   // iterates over the array.
 
   const pages = numberOfPages.value
-  const {value} = computedModelValue
+  const { value } = computedModelValue
   const limit = limitNumber.value
   const noEllipsis = props.noEllipsis || limit <= ELLIPSIS_THRESHOLD
 
@@ -500,7 +500,7 @@ const elements = computed(() => {
     return [
       !firstPage.value && !noFirstButton.value ? FIRST_BUTTON : null,
       PREV_BUTTON,
-      ...Array.from({length: pages}, (_, index) => index + 1),
+      ...Array.from({ length: pages }, (_, index) => index + 1),
       NEXT_BUTTON,
       !lastPage.value && !noLastButton.value ? LAST_BUTTON : null,
     ].filter((x) => x !== null) as number[]
@@ -509,7 +509,7 @@ const elements = computed(() => {
   // All the remaining cases result in an array that is exactly limit + 4 - noEndButtons * 2 in length, so create
   //  the array upfront and set up the beginning and end buttons, then fill the rest for each case
 
-  const buttons = Array.from({length: limit + 4 - (noFirstButton.value + noLastButton.value)})
+  const buttons = Array.from({ length: limit + 4 - (noFirstButton.value + noLastButton.value) })
   if (!noFirstButton.value) {
     if (!firstPage.value) {
       buttons[0] = FIRST_BUTTON

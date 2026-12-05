@@ -1,14 +1,14 @@
-import {describe, expect, it, vi} from 'vitest'
-import {type Ref, ref, shallowReactive, shallowRef} from 'vue'
-import {buildController} from '.'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { type Ref, ref, shallowReactive, shallowRef } from 'vue'
+import { buildController } from '.'
 import type {
   ControllerKey,
   DialogOrchestratorArrayValue,
   OrchestratorItemConnection,
   OrchestratorItemFns,
 } from '../../types/ComponentOrchestratorTypes'
-import {BvTriggerableEvent} from '../../utils'
-import {createShowHideMachine, type ShowHideState} from '../showHideMachine'
+import { BvTriggerableEvent } from '../../utils'
+import { createShowHideMachine, type ShowHideState } from '../showHideMachine'
 
 type DialogStore = Map<ControllerKey, Ref<DialogOrchestratorArrayValue>>
 
@@ -18,14 +18,14 @@ const newStore = (): DialogStore => shallowReactive(new Map())
 const build = (
   props: DialogOrchestratorArrayValue['props'] = {},
   options: Parameters<typeof buildController>[2] = {},
-  {id = 'item', store = newStore()}: {id?: ControllerKey; store?: DialogStore} = {}
+  { id = 'item', store = newStore() }: { id?: ControllerKey; store?: DialogStore } = {},
 ) => {
   const built = buildController<unknown, DialogStore>(id, store, options)
   store.set(
     id,
-    ref({component: {} as never, id, fns: built.fns, props} as DialogOrchestratorArrayValue)
+    ref({ component: {} as never, id, fns: built.fns, props } as DialogOrchestratorArrayValue),
   )
-  return {...built, store}
+  return { ...built, store }
 }
 
 type Listener = (event: BvTriggerableEvent) => void
@@ -40,7 +40,7 @@ const connect = (
     listeners = {},
     holdTransitions = false,
     disabled = false,
-  }: {listeners?: Record<string, Listener>; holdTransitions?: boolean; disabled?: boolean} = {}
+  }: { listeners?: Record<string, Listener>; holdTransitions?: boolean; disabled?: boolean } = {},
 ) => {
   const events: BvTriggerableEvent[] = []
   const state = shallowRef<ShowHideState>('hidden')
@@ -51,7 +51,7 @@ const connect = (
   const machine = createShowHideMachine({
     initiallyShown: false,
     emit: (name, init) => {
-      const event = new BvTriggerableEvent(name, {cancelable: false, ...init})
+      const event = new BvTriggerableEvent(name, { cancelable: false, ...init })
       events.push(event)
       listeners[name]?.(event)
       connection?.onEvent(event)
@@ -78,10 +78,10 @@ const connect = (
   connection = fns.link.connect({
     state,
     show: () => machine.show(),
-    hide: (trigger) => machine.hide(trigger, {noTriggerEmit: true}),
+    hide: (trigger) => machine.hide(trigger, { noTriggerEmit: true }),
     toggle: () =>
       machine.targetVisible()
-        ? machine.hide('toggle-function', {noTriggerEmit: true})
+        ? machine.hide('toggle-function', { noTriggerEmit: true })
         : machine.show(),
     model: () => model,
     setModel: (value) => {
@@ -129,46 +129,49 @@ const isSettled = async (promise: Promise<unknown> | undefined) => {
   return settled
 }
 
-const stateOf = (controller: unknown) => (controller as {state: ShowHideState}).state
+const stateOf = (controller: unknown) => (controller as { state: ShowHideState }).state
 
 describe('buildController', () => {
   describe('store item', () => {
     it('set method does not add undefined title and body when they are not in the value', () => {
-      const {controller, store} = build({modelValue: false})
-      controller.set({modelValue: true})
+      const { controller, store } = build({ modelValue: false })
+      controller.set({ modelValue: true })
       const props = store.get('item')?.value.props
       expect(props).not.toHaveProperty('title')
       expect(props).not.toHaveProperty('body')
     })
 
     it('set method preserves title and body when they are defined', () => {
-      const {controller, store} = build({title: 'Test Title', body: 'Test Body'})
-      controller.set({modelValue: true})
-      expect(store.get('item')?.value.props).toMatchObject({title: 'Test Title', body: 'Test Body'})
+      const { controller, store } = build({ title: 'Test Title', body: 'Test Body' })
+      controller.set({ modelValue: true })
+      expect(store.get('item')?.value.props).toMatchObject({
+        title: 'Test Title',
+        body: 'Test Body',
+      })
     })
 
     it('set method handles undefined title explicitly passed', () => {
-      const {controller, store} = build({title: 'Original'})
-      controller.set({title: undefined})
+      const { controller, store } = build({ title: 'Original' })
+      controller.set({ title: undefined })
       const props = store.get('item')?.value.props
       expect(props).toHaveProperty('title')
       expect(props?.title).toBeUndefined()
     })
 
     it('get returns the current store item', () => {
-      const {controller, store} = build({title: 'Hello'})
+      const { controller, store } = build({ title: 'Hello' })
       expect(controller.get()).toBe(store.get('item'))
     })
 
     it('controller implements AsyncDisposable', () => {
-      const {controller} = build()
+      const { controller } = build()
       expect(typeof controller[Symbol.asyncDispose]).toBe('function')
     })
   })
 
   describe('one owner of visibility', () => {
     it('shows through the component state machine and never writes the store', async () => {
-      const {controller, fns, store} = build()
+      const { controller, fns, store } = build()
       const item = connect(fns)
       item.mount()
 
@@ -189,12 +192,12 @@ describe('buildController', () => {
     })
 
     it('state follows the machine, and is `showing` while a show waits for the component', async () => {
-      const {controller, fns} = build()
+      const { controller, fns } = build()
       expect(stateOf(controller)).toBe('hidden')
       void controller.show()
       expect(stateOf(controller)).toBe('showing')
 
-      const item = connect(fns, {holdTransitions: true})
+      const item = connect(fns, { holdTransitions: true })
       item.mount()
       expect(stateOf(controller)).toBe('showing')
       item.finishTransitions()
@@ -203,8 +206,8 @@ describe('buildController', () => {
     })
 
     it('joins a show the component started itself, without a second show request', async () => {
-      const {controller, fns} = build()
-      const item = connect(fns, {holdTransitions: true})
+      const { controller, fns } = build()
+      const item = connect(fns, { holdTransitions: true })
       item.mount()
       void item.machine.show()
 
@@ -214,14 +217,14 @@ describe('buildController', () => {
       await flush()
       expect(await isSettled(shown)).toBe(false)
 
-      void item.machine.hide('esc', {noTriggerEmit: true})
+      void item.machine.hide('esc', { noTriggerEmit: true })
       item.finishTransitions()
       expect((await shown).trigger).toBe('esc')
     })
 
     it('reverses a hide in progress', async () => {
-      const {controller, fns} = build()
-      const item = connect(fns, {holdTransitions: true})
+      const { controller, fns } = build()
+      const item = connect(fns, { holdTransitions: true })
       item.mount()
       void controller.show()
       item.finishTransitions()
@@ -235,8 +238,8 @@ describe('buildController', () => {
     })
 
     it('a controller sees only its own component, when another item has the same id (#23)', async () => {
-      const dialogs = build({}, {}, {id: 'shared-id'})
-      const toasts = build({}, {}, {id: 'shared-id'})
+      const dialogs = build({}, {}, { id: 'shared-id' })
+      const toasts = build({}, {}, { id: 'shared-id' })
       const dialog = connect(dialogs.fns)
       const toast = connect(toasts.fns)
       dialog.mount()
@@ -250,7 +253,7 @@ describe('buildController', () => {
     })
 
     it('a show requested before the component mounts is made once it mounts', async () => {
-      const {controller, fns} = build()
+      const { controller, fns } = build()
       const shown = controller.show()
       const item = connect(fns)
       expect(item.names()).toEqual([])
@@ -263,7 +266,7 @@ describe('buildController', () => {
     })
 
     it('a hide of an unmounted item clears a modelValue it would mount shown with', () => {
-      const {controller, store} = build({modelValue: true})
+      const { controller, store } = build({ modelValue: true })
       controller.hide()
       expect(store.get('item')?.value.props.modelValue).toBe(false)
     })
@@ -271,24 +274,24 @@ describe('buildController', () => {
 
   describe('results', () => {
     it('maps the settling event through toResult, reading the component after its hide returned', async () => {
-      const {controller, fns} = build(
+      const { controller, fns } = build(
         {},
-        {toResult: (event, instance) => ({trigger: event.trigger, instance})}
+        { toResult: (event, instance) => ({ trigger: event.trigger, instance }) },
       )
       const item = connect(fns)
-      controller.ref = {returnValue: 'saved'} as never
+      controller.ref = { returnValue: 'saved' } as never
       item.mount()
       const shown = controller.show()
       await flush()
       controller.hide('ok')
       const result = await shown
-      expect(result).toMatchObject({trigger: 'ok', instance: {returnValue: 'saved'}})
+      expect(result).toMatchObject({ trigger: 'ok', instance: { returnValue: 'saved' } })
       expect(result).not.toBeInstanceOf(BvTriggerableEvent)
     })
 
     it('settles on hide only with resolveOnHide, from create() or overridden per show()', async () => {
-      const {controller, fns} = build({}, {createOptions: {resolveOnHide: true}})
-      const item = connect(fns, {holdTransitions: true})
+      const { controller, fns } = build({}, { createOptions: { resolveOnHide: true } })
+      const item = connect(fns, { holdTransitions: true })
       item.mount()
 
       const first = controller.show()
@@ -303,7 +306,7 @@ describe('buildController', () => {
       item.finishTransitions()
       await flush()
 
-      const second = controller.show({resolveOnHide: false})
+      const second = controller.show({ resolveOnHide: false })
       item.finishTransitions()
       await flush()
       controller.hide('cancel')
@@ -313,14 +316,14 @@ describe('buildController', () => {
     })
 
     it('resolveOnHide settles with the hide that was carried out, not an outer one it yielded to', async () => {
-      const {controller, fns} = build({}, {createOptions: {resolveOnHide: true}})
+      const { controller, fns } = build({}, { createOptions: { resolveOnHide: true } })
       let nested = false
       const item = connect(fns, {
         listeners: {
           hide: () => {
             if (nested) return
             nested = true
-            void item.machine.hide('inner', {noTriggerEmit: true})
+            void item.machine.hide('inner', { noTriggerEmit: true })
           },
         },
       })
@@ -332,7 +335,7 @@ describe('buildController', () => {
     })
 
     it('show result has Symbol.asyncDispose that calls destroy', async () => {
-      const {controller, fns, store} = build()
+      const { controller, fns, store } = build()
       connect(fns).mount()
       const shown = controller.show()
       await flush()
@@ -344,8 +347,8 @@ describe('buildController', () => {
     })
 
     it('a show refused by a disabled component resolves show-prevented without events', async () => {
-      const {controller, fns} = build()
-      const item = connect(fns, {disabled: true})
+      const { controller, fns } = build()
+      const item = connect(fns, { disabled: true })
       item.mount()
       const result = await controller.show()
       expect(result.eventType).toBe('show-prevented')
@@ -353,7 +356,7 @@ describe('buildController', () => {
     })
 
     it('the component unmounting while shown settles the cycle with trigger dispose', async () => {
-      const {controller, fns} = build()
+      const { controller, fns } = build()
       const item = connect(fns)
       item.mount()
       const shown = controller.show()
@@ -367,12 +370,12 @@ describe('buildController', () => {
 
   describe('catalog regressions (BOOTSTRAP_V6_SHOW_HIDE_STATE_MACHINE.md)', () => {
     it('#12: shows again after the component closed itself', async () => {
-      const {controller, fns} = build()
+      const { controller, fns } = build()
       const item = connect(fns)
       item.mount()
       void controller.show()
       await flush()
-      void item.machine.hide('esc', {noTriggerEmit: true})
+      void item.machine.hide('esc', { noTriggerEmit: true })
       await flush()
       expect(stateOf(controller)).toBe('hidden')
 
@@ -382,7 +385,7 @@ describe('buildController', () => {
     })
 
     it('#13: each show waits for the hide that ends its own cycle', async () => {
-      const {controller, fns} = build()
+      const { controller, fns } = build()
       connect(fns).mount()
       const first = controller.show()
       await flush()
@@ -396,7 +399,7 @@ describe('buildController', () => {
     })
 
     it('#14: an item dismissed before it mounts settles with the trigger used', async () => {
-      const {controller, fns} = build()
+      const { controller, fns } = build()
       const shown = controller.show()
       controller.hide('route-change')
       expect((await shown).trigger).toBe('route-change')
@@ -406,30 +409,30 @@ describe('buildController', () => {
     })
 
     it('#15: an onShow listener aborting the signal prevents the show', async () => {
-      const {controller, fns} = build()
+      const { controller, fns } = build()
       const scope = new AbortController()
-      const item = connect(fns, {listeners: {show: () => scope.abort()}})
+      const item = connect(fns, { listeners: { show: () => scope.abort() } })
       item.mount()
-      const result = await controller.show({signal: scope.signal})
+      const result = await controller.show({ signal: scope.signal })
       expect(result.trigger).toBe('abort')
       expect(item.names()).toEqual(['show', 'show-prevented'])
       expect(stateOf(controller)).toBe('hidden')
     })
 
     it('#16: an already aborted signal hides a component shown through its own show()', async () => {
-      const {controller, fns} = build()
+      const { controller, fns } = build()
       const item = connect(fns)
       item.mount()
       void item.machine.show()
       await flush()
-      const result = await controller.show({signal: AbortSignal.abort()})
+      const result = await controller.show({ signal: AbortSignal.abort() })
       expect(result.trigger).toBe('abort')
       expect(stateOf(controller)).toBe('hidden')
     })
 
     it('#17: destroy() while a show is in progress hides, settles show() and removes the item', async () => {
-      const {controller, fns, store} = build()
-      const item = connect(fns, {holdTransitions: true})
+      const { controller, fns, store } = build()
+      const item = connect(fns, { holdTransitions: true })
       item.mount()
       const shown = controller.show()
       expect(stateOf(controller)).toBe('showing')
@@ -443,7 +446,7 @@ describe('buildController', () => {
     })
 
     it('#17: destroy() while the item waits to mount settles show() with destroy', async () => {
-      const {controller, store} = build()
+      const { controller, store } = build()
       const shown = controller.show()
       await controller.destroy()
       expect((await shown).trigger).toBe('destroy')
@@ -451,8 +454,8 @@ describe('buildController', () => {
     })
 
     it('#20: onShow prevents the show, then destroy() settles and removes the item', async () => {
-      const {controller, fns, store} = build()
-      connect(fns, {listeners: {show: (event) => event.preventDefault()}}).mount()
+      const { controller, fns, store } = build()
+      connect(fns, { listeners: { show: (event) => event.preventDefault() } }).mount()
       const result = await controller.show()
       expect(result.eventType).toBe('show-prevented')
       await controller.destroy()
@@ -460,8 +463,8 @@ describe('buildController', () => {
     })
 
     it('#21: a show-prevented from another entry point does not settle an accepted show', async () => {
-      const {controller, fns} = build()
-      const item = connect(fns, {holdTransitions: true})
+      const { controller, fns } = build()
+      const item = connect(fns, { holdTransitions: true })
       item.mount()
       const shown = controller.show()
       item.emitExternal('show-prevented')
@@ -474,8 +477,8 @@ describe('buildController', () => {
     })
 
     it('#22: destroy() right after a resolveOnHide show() resolved finishes', async () => {
-      const {controller, fns, store} = build({}, {createOptions: {resolveOnHide: true}})
-      const item = connect(fns, {holdTransitions: true})
+      const { controller, fns, store } = build({}, { createOptions: { resolveOnHide: true } })
+      const item = connect(fns, { holdTransitions: true })
       item.mount()
       const shown = controller.show()
       item.finishTransitions()
@@ -490,7 +493,7 @@ describe('buildController', () => {
     })
 
     it('#24: show(); hide(); show() on an unmounted item gives the second show its own cycle', async () => {
-      const {controller} = build()
+      const { controller } = build()
       const first = controller.show()
       controller.hide('cancel')
       const second = controller.show()
@@ -502,10 +505,10 @@ describe('buildController', () => {
     })
 
     it('#25: a mount-time onShow that aborts the signal keeps the item hidden', async () => {
-      const {controller, fns} = build()
+      const { controller, fns } = build()
       const scope = new AbortController()
-      const shown = controller.show({signal: scope.signal})
-      const item = connect(fns, {listeners: {show: () => scope.abort()}})
+      const shown = controller.show({ signal: scope.signal })
+      const item = connect(fns, { listeners: { show: () => scope.abort() } })
       item.mount()
       expect((await shown).trigger).toBe('abort')
       await flush()
@@ -516,19 +519,19 @@ describe('buildController', () => {
 
   describe('show({signal})', () => {
     it('does not show and resolves with trigger abort when the signal is already aborted', async () => {
-      const {controller, fns} = build()
+      const { controller, fns } = build()
       const item = connect(fns)
       item.mount()
-      const result = await controller.show({signal: AbortSignal.abort()})
+      const result = await controller.show({ signal: AbortSignal.abort() })
       expect(result.trigger).toBe('abort')
       expect(item.events).toHaveLength(0)
     })
 
     it('hides the component with trigger abort when the signal aborts', async () => {
-      const {controller, fns} = build()
+      const { controller, fns } = build()
       connect(fns).mount()
       const scope = new AbortController()
-      const shown = controller.show({signal: scope.signal})
+      const shown = controller.show({ signal: scope.signal })
       await flush()
       scope.abort()
       expect((await shown).trigger).toBe('abort')
@@ -536,20 +539,20 @@ describe('buildController', () => {
     })
 
     it('settles when the signal aborts before the component mounts', async () => {
-      const {controller} = build()
+      const { controller } = build()
       const scope = new AbortController()
-      const shown = controller.show({signal: scope.signal})
+      const shown = controller.show({ signal: scope.signal })
       scope.abort()
       expect((await shown).trigger).toBe('abort')
       expect(stateOf(controller)).toBe('hidden')
     })
 
     it('stops listening once the promise settles', async () => {
-      const {controller, fns} = build()
+      const { controller, fns } = build()
       const item = connect(fns)
       item.mount()
       const scope = new AbortController()
-      const shown = controller.show({signal: scope.signal})
+      const shown = controller.show({ signal: scope.signal })
       await flush()
       controller.hide('done')
       await shown
@@ -563,7 +566,7 @@ describe('buildController', () => {
 
   describe('countdown', () => {
     it('puts a toast countdown the component ran down to 0 back before showing again', async () => {
-      const {controller, fns} = build({modelValue: 5000} as never)
+      const { controller, fns } = build({ modelValue: 5000 } as never)
       const item = connect(fns)
       item.setModel(5000)
       item.mount()
@@ -578,7 +581,7 @@ describe('buildController', () => {
     })
 
     it('puts the countdown back on toggle', async () => {
-      const {controller, fns} = build({modelValue: 5000} as never)
+      const { controller, fns } = build({ modelValue: 5000 } as never)
       const item = connect(fns)
       item.mount()
       controller.toggle()
@@ -588,7 +591,7 @@ describe('buildController', () => {
     })
 
     it('leaves a boolean modelValue alone', async () => {
-      const {controller, fns} = build({modelValue: true})
+      const { controller, fns } = build({ modelValue: true })
       const item = connect(fns)
       item.mount()
       void controller.show()
@@ -599,7 +602,7 @@ describe('buildController', () => {
 
   describe('toggle', () => {
     it('toggles the mounted component', async () => {
-      const {controller, fns} = build()
+      const { controller, fns } = build()
       const item = connect(fns)
       item.mount()
       controller.toggle()
@@ -611,7 +614,7 @@ describe('buildController', () => {
     })
 
     it('toggles a show waiting for the component to mount', () => {
-      const {controller} = build()
+      const { controller } = build()
       controller.toggle()
       expect(stateOf(controller)).toBe('showing')
       controller.toggle()
@@ -621,7 +624,7 @@ describe('buildController', () => {
 
   describe('destroy', () => {
     it('removes a hidden item at once', async () => {
-      const {controller, fns, store} = build()
+      const { controller, fns, store } = build()
       const item = connect(fns)
       item.mount()
       await controller.destroy()
@@ -630,8 +633,8 @@ describe('buildController', () => {
     })
 
     it('removes the item even when its hide is prevented', async () => {
-      const {controller, fns, store} = build()
-      const item = connect(fns, {listeners: {hide: (event) => event.preventDefault()}})
+      const { controller, fns, store } = build()
+      const item = connect(fns, { listeners: { hide: (event) => event.preventDefault() } })
       item.mount()
       void controller.show()
       await flush()
@@ -640,9 +643,9 @@ describe('buildController', () => {
     })
 
     it('fns.show and fns.hide reach the controller', async () => {
-      const {fns, controller} = build()
+      const { fns, controller } = build()
       const spy = vi.fn<(event: BvTriggerableEvent) => void>()
-      connect(fns, {listeners: {hidden: spy}}).mount()
+      connect(fns, { listeners: { hidden: spy } }).mount()
       fns.show()
       await flush()
       expect(stateOf(controller)).toBe('shown')

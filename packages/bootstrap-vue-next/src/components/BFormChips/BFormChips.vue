@@ -23,7 +23,7 @@
           :disabled="isDisabled"
           :dismissible="props.dismissible && !isDisabled"
           :dismiss-label="`${props.dismissLabel} ${value}`"
-          v-bind="{...chipProps(index), ...props.chipAttrs?.(value, index)}"
+          v-bind="{ ...chipProps(index), ...props.chipAttrs?.(value, index) }"
           @remove="onDismiss(index)"
         >
           {{ value }}
@@ -65,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import {useGroupMerged} from '../../composables/useGroup'
+import { useGroupMerged } from '../../composables/useGroup'
 import {
   computed,
   nextTick,
@@ -76,14 +76,14 @@ import {
   shallowRef,
   useTemplateRef,
 } from 'vue'
-import type {BFormChipsEmits, BFormChipsProps, BFormChipsSlots, ChipProps} from '../../types'
-import {useDefaults} from '../../composables/useDefaults'
-import {useId} from '../../composables/useId'
-import {useAriaInvalid} from '../../composables/useAriaInvalid'
-import {useStateClass} from '../../composables/useStateClass'
-import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
-import {chipInputKey} from '../../utils/keys'
-import {BvEvent} from '../../utils'
+import type { BFormChipsEmits, BFormChipsProps, BFormChipsSlots, ChipProps } from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import { useId } from '../../composables/useId'
+import { useAriaInvalid } from '../../composables/useAriaInvalid'
+import { useStateClass } from '../../composables/useStateClass'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
+import { chipInputKey } from '../../utils/keys'
+import { BvEvent } from '../../utils'
 import BChip from './BChip.vue'
 
 const _props = withDefaults(defineProps<Omit<BFormChipsProps, 'modelValue'>>(), {
@@ -122,13 +122,13 @@ const inputValue = ref('')
 
 const computedId = useId(() => props.id, 'chips')
 const computedState = computed(() => props.state ?? null)
-const {disabled: isDisabled} = useGroupMerged(props)
-const {ariaInvalid: computedAriaInvalid} = useAriaInvalid(() => props.ariaInvalid, computedState)
-const {stateClass} = useStateClass(computedState)
+const { disabled: isDisabled } = useGroupMerged(props)
+const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(() => props.ariaInvalid, computedState)
+const { stateClass } = useStateClass(computedState)
 
 const computedColor = computed(() => resolvePartColor(props.color, {}))
-const {classes: colorClasses} = useThemeClasses(() => ({theme: computedColor.value.theme}))
-const rootClasses = computed(() => [colorClasses.value, {disabled: isDisabled.value}])
+const { classes: colorClasses } = useThemeClasses(() => ({ theme: computedColor.value.theme }))
+const rootClasses = computed(() => [colorClasses.value, { disabled: isDisabled.value }])
 
 // Selection by index, so duplicate values stay distinguishable
 const selected = shallowRef<ReadonlySet<number>>(new Set())
@@ -140,7 +140,7 @@ const setSelection = (next: ReadonlySet<number>) => {
   selected.value = next
   emit(
     'select',
-    sortedSelection().map((i) => modelValue.value[i] ?? '')
+    sortedSelection().map((i) => modelValue.value[i] ?? ''),
   )
 }
 
@@ -155,7 +155,7 @@ const selectChip = (
   {
     addToSelection = false,
     rangeSelect = false,
-  }: {addToSelection?: boolean; rangeSelect?: boolean} = {}
+  }: { addToSelection?: boolean; rangeSelect?: boolean } = {},
 ) => {
   if (index < 0 || index >= modelValue.value.length) return
   if (rangeSelect && anchor !== null) {
@@ -185,7 +185,7 @@ const chipElements = (): HTMLElement[] =>
 
 const chipProps = (index: number): ChipProps => ({
   'data-bs-chip-value': modelValue.value[index] ?? '',
-  'tabindex': 0,
+  tabindex: 0,
   'aria-pressed': selected.value.has(index) ? 'true' : undefined,
 })
 
@@ -209,7 +209,7 @@ const tryAdd = (list: string[], raw: string): boolean => {
   if (!props.allowDuplicates && list.includes(value)) return false
   if (props.maxChips !== null && props.maxChips !== undefined && list.length >= props.maxChips)
     return false
-  const event = new BvEvent('add', {cancelable: true, target: input.value})
+  const event = new BvEvent('add', { cancelable: true, target: input.value })
   emit('add', value, event)
   if (event.defaultPrevented) return false
   list.push(value)
@@ -231,7 +231,7 @@ const removeIndices = (indices: readonly number[]): boolean => {
   for (const index of indices) {
     const value = modelValue.value[index]
     if (value === undefined || removed.has(index)) continue
-    const event = new BvEvent('remove', {cancelable: true, target: input.value})
+    const event = new BvEvent('remove', { cancelable: true, target: input.value })
     emit('remove', value, event)
     if (!event.defaultPrevented) removed.add(index)
   }
@@ -304,7 +304,7 @@ const createFromInput = () => {
 }
 
 const onInput = () => {
-  const {separator} = props
+  const { separator } = props
   if (!separator || !inputValue.value.includes(separator)) return
   const parts = inputValue.value.split(separator)
   addAll(parts.slice(0, -1))
@@ -312,7 +312,7 @@ const onInput = () => {
 }
 
 const onPaste = (event: ClipboardEvent) => {
-  const {separator} = props
+  const { separator } = props
   if (!separator) return
   const pasted = event.clipboardData?.getData('text') ?? ''
   if (!pasted.includes(separator)) return
@@ -348,7 +348,7 @@ const onInputKeydown = (event: KeyboardEvent) => {
     case 'ArrowLeft':
       if (el.selectionStart === 0 && el.selectionEnd === 0 && last >= 0) {
         event.preventDefault()
-        selectChip(last, event.shiftKey ? {addToSelection: true} : {})
+        selectChip(last, event.shiftKey ? { addToSelection: true } : {})
         focusChip(last)
       }
       break
@@ -366,7 +366,7 @@ const chipIndexOf = (target: EventTarget | null): number =>
 const navigate = (index: number, direction: -1 | 1, shiftKey: boolean) => {
   const target = index + direction
   if (target >= 0 && target < modelValue.value.length) {
-    selectChip(target, shiftKey ? {addToSelection: true, rangeSelect: true} : {})
+    selectChip(target, shiftKey ? { addToSelection: true, rangeSelect: true } : {})
     focusChip(target)
   } else if (direction > 0) {
     clearSelection()
@@ -405,7 +405,7 @@ const onChipKeydown = (event: KeyboardEvent) => {
       break
     case 'Home':
       event.preventDefault()
-      selectChip(0, event.shiftKey ? {rangeSelect: true} : {})
+      selectChip(0, event.shiftKey ? { rangeSelect: true } : {})
       focusChip(0)
       break
     case 'End':
@@ -439,7 +439,7 @@ const onRootClick = (event: MouseEvent) => {
   const index = chipIndexOf(target)
   if (index === -1) return
   event.preventDefault()
-  selectChip(index, {addToSelection: event.metaKey || event.ctrlKey, rangeSelect: event.shiftKey})
+  selectChip(index, { addToSelection: event.metaKey || event.ctrlKey, rangeSelect: event.shiftKey })
   focusChip(index)
 }
 

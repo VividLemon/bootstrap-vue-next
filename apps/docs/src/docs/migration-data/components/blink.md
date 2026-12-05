@@ -7,11 +7,11 @@ components:
   - BLink
 match:
   - BLink
-  - "href=\"#navbar-overview\""
+  - 'href="#navbar-overview"'
   - <router-link>
   - exact-path
   - exact-path-active-class
-  - "bv::link::clicked"
+  - 'bv::link::clicked'
   - $root
   - <BLink>
 tags:

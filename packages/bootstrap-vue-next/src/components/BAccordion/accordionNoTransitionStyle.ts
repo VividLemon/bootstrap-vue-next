@@ -1,4 +1,4 @@
-import type {CSSProperties} from 'vue'
+import type { CSSProperties } from 'vue'
 
 /**
  * Inline tokens that switch off the accordion transitions (`noTransition`).

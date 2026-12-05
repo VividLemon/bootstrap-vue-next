@@ -1,4 +1,4 @@
-import type {BTooltipEmits, BTooltipProps, BTooltipSlots} from 'bootstrap-vue-next'
+import type { BTooltipEmits, BTooltipProps, BTooltipSlots } from 'bootstrap-vue-next'
 import {
   type ComponentReference,
   type EmitRecord,
@@ -7,13 +7,13 @@ import {
   type SlotRecord,
   StyleKind,
 } from '../../types'
-import {showHideSlotsData} from '../../utils/showHideData'
-import {popoverSharedEmits, popoverSharedProps} from '../../utils/popover-shared'
+import { showHideSlotsData } from '../../utils/showHideData'
+import { popoverSharedEmits, popoverSharedProps } from '../../utils/popover-shared'
 
 export default {
   load: (): ComponentReference => ({
     BTooltip: {
-      styleSpec: {kind: StyleKind.OverrideClass, value: '.tooltip, .popover'},
+      styleSpec: { kind: StyleKind.OverrideClass, value: '.tooltip, .popover' },
       props: {
         ...popoverSharedProps('tooltip'),
         interactive: {

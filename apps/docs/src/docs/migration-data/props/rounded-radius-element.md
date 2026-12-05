@@ -10,10 +10,10 @@ components:
   - BImg
   - BOverlay
 match:
-  - "rounded=\"top\""
-  - "rounded=\"bottom\""
-  - "rounded=\"left\""
-  - "rounded=\"right\""
+  - 'rounded="top"'
+  - 'rounded="bottom"'
+  - 'rounded="left"'
+  - 'rounded="right"'
   - rounded-top
   - rounded-bottom
   - rounded-start
@@ -33,8 +33,8 @@ replacement:
   right: rounded-end
 manualReviewRequired: false
 deprecated:
-  - "rounded=\"left\""
-  - "rounded=\"right\""
+  - 'rounded="left"'
+  - 'rounded="right"'
 related:
   - bavatar
   - bimg

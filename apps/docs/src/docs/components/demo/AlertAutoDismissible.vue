@@ -35,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 const autoDismissingAlert = ref(10000)
 const autoDismissingAlertInterval = ref<number | 'requestAnimationFrame'>(1000)

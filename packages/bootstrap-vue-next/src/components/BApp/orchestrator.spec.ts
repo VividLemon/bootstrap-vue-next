@@ -1,31 +1,31 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
-import {defineComponent, h, markRaw, ref, shallowReactive} from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { defineComponent, h, markRaw, ref, shallowReactive } from 'vue'
 import BOrchestrator from './BOrchestrator.vue'
-import {orchestratorRegistryKey} from '../../utils/keys'
+import { orchestratorRegistryKey } from '../../utils/keys'
 import type {
   DialogOrchestratorArrayValue,
   ToastOrchestratorArrayValue,
 } from '../../types/ComponentOrchestratorTypes'
-import type {ContainerPosition} from '../../types/Alignment'
+import type { ContainerPosition } from '../../types/Alignment'
 
 const DummyComponent = markRaw(
   defineComponent({
     name: 'DummyComponent',
     setup: () => () => h('div'),
-  })
+  }),
 )
 
 const buildItem = <T extends DialogOrchestratorArrayValue | ToastOrchestratorArrayValue>(
   id: string,
-  props: T['props']
+  props: T['props'],
 ) =>
   ({
     component: DummyComponent,
     id,
     fns: {
       // The dummy renders no show/hide component; report a connection so no warning is logged
-      link: {connect: () => ({}) as never, connected: () => true},
+      link: { connect: () => ({}) as never, connected: () => true },
       setRef: () => {},
       destroy: async () => {},
       show: () => {},
@@ -40,10 +40,10 @@ const buildRegistry = (overrides: {
 }) => {
   // Shallow maps, like the registry's
   const dialogMap = shallowReactive(
-    new Map((overrides.dialog ?? []).map((item) => [item.id, ref(item)]))
+    new Map((overrides.dialog ?? []).map((item) => [item.id, ref(item)])),
   )
   const toastMap = shallowReactive(
-    new Map((overrides.toast ?? []).map((item) => [item.id, ref(item)]))
+    new Map((overrides.toast ?? []).map((item) => [item.id, ref(item)])),
   )
 
   return {
@@ -65,7 +65,7 @@ enableAutoUnmount(afterEach)
 describe('BOrchestrator TransitionGroup name conditional behavior', () => {
   it('renders dialog items without a TransitionGroup or wrapper span', () => {
     const registry = buildRegistry({
-      dialog: [buildItem<DialogOrchestratorArrayValue>('dialog1', {modelValue: false})],
+      dialog: [buildItem<DialogOrchestratorArrayValue>('dialog1', { modelValue: false })],
     })
 
     const wrapper = mount(BOrchestrator, {
@@ -76,8 +76,8 @@ describe('BOrchestrator TransitionGroup name conditional behavior', () => {
       },
     })
 
-    expect(wrapper.findComponent({name: 'TransitionGroup'}).exists()).toBe(false)
-    expect(wrapper.findComponent({name: 'DummyComponent'}).exists()).toBe(true)
+    expect(wrapper.findComponent({ name: 'TransitionGroup' }).exists()).toBe(false)
+    expect(wrapper.findComponent({ name: 'DummyComponent' }).exists()).toBe(true)
     expect(wrapper.find('span').exists()).toBe(false)
   })
 
@@ -99,7 +99,7 @@ describe('BOrchestrator TransitionGroup name conditional behavior', () => {
       },
     })
 
-    const transitionGroup = wrapper.findComponent({name: 'TransitionGroup'})
+    const transitionGroup = wrapper.findComponent({ name: 'TransitionGroup' })
     expect(transitionGroup.exists()).toBe(true)
 
     // Should have the b-list name for toast items
@@ -108,7 +108,7 @@ describe('BOrchestrator TransitionGroup name conditional behavior', () => {
 
   it('applies b-list transition name when mixed items contain toasts', () => {
     const registry = buildRegistry({
-      dialog: [buildItem<DialogOrchestratorArrayValue>('dialog1', {modelValue: false})],
+      dialog: [buildItem<DialogOrchestratorArrayValue>('dialog1', { modelValue: false })],
       toast: [
         buildItem<ToastOrchestratorArrayValue>('toast1', {
           modelValue: false,
@@ -126,18 +126,18 @@ describe('BOrchestrator TransitionGroup name conditional behavior', () => {
     })
 
     // Only the toast container has a TransitionGroup, with the b-list transition
-    const transitionGroups = wrapper.findAllComponents({name: 'TransitionGroup'})
+    const transitionGroups = wrapper.findAllComponents({ name: 'TransitionGroup' })
     expect(transitionGroups).toHaveLength(1)
     expect(transitionGroups[0]?.props('name')).toBe('b-list')
-    expect(wrapper.findAllComponents({name: 'DummyComponent'})).toHaveLength(2)
+    expect(wrapper.findAllComponents({ name: 'DummyComponent' })).toHaveLength(2)
   })
 })
 
 describe('BOrchestrator group containers', () => {
   const mountWith = (registry: ReturnType<typeof buildRegistry>, filter?: () => boolean) =>
     mount(BOrchestrator, {
-      props: filter ? {filter} : {},
-      global: {provide: {[orchestratorRegistryKey]: registry}},
+      props: filter ? { filter } : {},
+      global: { provide: { [orchestratorRegistryKey]: registry } },
     })
 
   it('renders no group container while every group is empty', () => {
@@ -147,9 +147,12 @@ describe('BOrchestrator group containers', () => {
 
   it('renders one container per group with items, and none for a group the filter empties', () => {
     const registry = buildRegistry({
-      dialog: [buildItem<DialogOrchestratorArrayValue>('dialog1', {modelValue: false})],
+      dialog: [buildItem<DialogOrchestratorArrayValue>('dialog1', { modelValue: false })],
       toast: [
-        buildItem<ToastOrchestratorArrayValue>('toast1', {modelValue: false, position: 'top-end'}),
+        buildItem<ToastOrchestratorArrayValue>('toast1', {
+          modelValue: false,
+          position: 'top-end',
+        }),
       ],
     })
     expect(mountWith(registry).find('.orchestrator-container').element.children).toHaveLength(2)
@@ -160,14 +163,17 @@ describe('BOrchestrator group containers', () => {
 
   it('wraps toast items in a span and renders dialog items bare', () => {
     const registry = buildRegistry({
-      dialog: [buildItem<DialogOrchestratorArrayValue>('dialog1', {modelValue: false})],
+      dialog: [buildItem<DialogOrchestratorArrayValue>('dialog1', { modelValue: false })],
       toast: [
-        buildItem<ToastOrchestratorArrayValue>('toast1', {modelValue: false, position: 'top-end'}),
+        buildItem<ToastOrchestratorArrayValue>('toast1', {
+          modelValue: false,
+          position: 'top-end',
+        }),
       ],
     })
     const wrapper = mountWith(registry)
     expect(wrapper.findAll('span')).toHaveLength(1)
-    expect(wrapper.findAllComponents({name: 'DummyComponent'})).toHaveLength(2)
+    expect(wrapper.findAllComponents({ name: 'DummyComponent' })).toHaveLength(2)
   })
 })
 
@@ -177,7 +183,7 @@ describe('BOrchestrator toast container position classes', () => {
       toast: [
         buildItem<ToastOrchestratorArrayValue>('toast1', {
           modelValue: false,
-          ...(position ? {position} : {}),
+          ...(position ? { position } : {}),
         }),
       ],
     })
@@ -212,7 +218,7 @@ describe('BOrchestrator toast container position classes', () => {
       const container = wrapper.find('.toast-container')
       expect(container.exists()).toBe(true)
       expect(container.attributes('class')).toBe(`${expected} toast-container position-fixed p-3`)
-    }
+    },
   )
 
   it('falls back to the bottom-start utility classes when no position is given', () => {
@@ -221,7 +227,7 @@ describe('BOrchestrator toast container position classes', () => {
     const container = wrapper.find('.toast-container')
     expect(container.exists()).toBe(true)
     expect(container.attributes('class')).toBe(
-      'bottom-0 start-0 toast-container position-fixed p-3'
+      'bottom-0 start-0 toast-container position-fixed p-3',
     )
   })
 })

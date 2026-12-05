@@ -1,16 +1,11 @@
 <template>
   <div>
-    <BTable
-      striped
-      hover
-      :items="items"
-      :fields="fields"
-    />
+    <BTable striped hover :items="items" :fields="fields" />
   </div>
 </template>
 
 <script setup lang="ts">
-import type {TableFieldRaw} from 'bootstrap-vue-next'
+import type { TableFieldRaw } from 'bootstrap-vue-next'
 
 interface Address {
   street: string
@@ -61,20 +56,20 @@ const fields: TableFieldRaw<Person>[] = [
 const items: Person[] = [
   {
     id: 1,
-    name: {first: 'John', last: 'Doe'},
-    address: {street: '123 Main St', city: 'New York', state: 'NY'},
+    name: { first: 'John', last: 'Doe' },
+    address: { street: '123 Main St', city: 'New York', state: 'NY' },
     age: 30,
   },
   {
     id: 2,
-    name: {first: 'Jane', last: 'Smith'},
-    address: {street: '456 Oak Ave', city: 'Los Angeles', state: 'CA'},
+    name: { first: 'Jane', last: 'Smith' },
+    address: { street: '456 Oak Ave', city: 'Los Angeles', state: 'CA' },
     age: 25,
   },
   {
     id: 3,
-    name: {first: 'Bob', last: 'Johnson'},
-    address: {street: '789 Pine Rd', city: 'Chicago', state: 'IL'},
+    name: { first: 'Bob', last: 'Johnson' },
+    address: { street: '789 Pine Rd', city: 'Chicago', state: 'IL' },
     age: 35,
   },
 ]

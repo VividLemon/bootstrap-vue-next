@@ -64,7 +64,7 @@
               <BMenuItem href="#">Unreachable</BMenuItem>
             </BSubmenu>
           </BMenu>
-          <BMenu text="ARIA menu" :menu-attrs="{role: 'menu'}">
+          <BMenu text="ARIA menu" :menu-attrs="{ role: 'menu' }">
             <BMenuItem>Action</BMenuItem>
             <BSubmenu text="Submenu">
               <BMenuItem :selected="true">Selected</BMenuItem>
@@ -89,7 +89,10 @@
           <BMenu text="Responsive" :responsive-placement="{ md: 'right-start', lg: 'top-end' }">
             <BMenuItem href="#">Action</BMenuItem>
           </BMenu>
-          <BMenu text="Offset { mainAxis: 20, crossAxis: 10 }" :offset="{ mainAxis: 20, crossAxis: 10 }">
+          <BMenu
+            text="Offset { mainAxis: 20, crossAxis: 10 }"
+            :offset="{ mainAxis: 20, crossAxis: 10 }"
+          >
             <BMenuItem href="#">Action</BMenuItem>
           </BMenu>
         </div>
@@ -144,7 +147,9 @@
             </BMenu>
           </BButtonGroup>
           <BButtonGroup>
-            <BButton href="#foo" variant="outline" :color="{ theme: 'primary' }">Split link</BButton>
+            <BButton href="#foo" variant="outline" :color="{ theme: 'primary' }"
+              >Split link</BButton
+            >
             <BMenu
               variant="outline"
               :color="{ theme: 'primary' }"
@@ -179,8 +184,8 @@
 </template>
 
 <script setup lang="ts">
-import type {BMenuProps} from 'bootstrap-vue-next'
-import {ref} from 'vue'
+import type { BMenuProps } from 'bootstrap-vue-next'
+import { ref } from 'vue'
 
 const consoleLog = (...args: unknown[]) => console.log(...args)
 const state = ref(false)

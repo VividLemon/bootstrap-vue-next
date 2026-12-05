@@ -630,7 +630,7 @@ When using a `primary-key` and you want to set default expanded rows by includin
 </template>
 
 <script setup>
-import {ref, onMounted} from 'vue'
+import { ref, onMounted } from 'vue'
 
 const tableRef = ref()
 const expandedItems = ref([])

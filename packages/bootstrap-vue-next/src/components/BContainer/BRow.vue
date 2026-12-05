@@ -5,10 +5,10 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
-import {getResponsiveClasses} from '../../utils/responsive'
-import {useDefaults} from '../../composables/useDefaults'
-import type {BRowProps, BRowSlots} from '../../types'
+import { computed } from 'vue'
+import { getResponsiveClasses } from '../../utils/responsive'
+import { useDefaults } from '../../composables/useDefaults'
+import type { BRowProps, BRowSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BRowProps>(), {
   tag: 'div',
@@ -27,7 +27,7 @@ const computedClasses = computed(() => [
   getResponsiveClasses(props.cols, 'row-cols'),
   getResponsiveClasses(props.gutterX, 'gx'),
   getResponsiveClasses(props.gutterY, 'gy'),
-  {'g-0': props.noGutters},
+  { 'g-0': props.noGutters },
   getResponsiveClasses(props.alignV, 'align-items'),
   getResponsiveClasses(props.alignH, 'justify-content'),
   getResponsiveClasses(props.alignContent, 'align-content'),

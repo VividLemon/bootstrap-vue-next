@@ -1,4 +1,4 @@
-import {type Plugin, ref, type Ref} from 'vue'
+import { type Plugin, ref, type Ref } from 'vue'
 import type {
   BootstrapVueOptions,
   BvnComponentProps,
@@ -7,9 +7,9 @@ import type {
 
 import '../../styles/styles.scss'
 
-import {registryPlugin} from '../registry'
-import {orchestratorPlugin} from '../orchestrator'
-import {defaultsKey} from '../../utils/keys'
+import { registryPlugin } from '../registry'
+import { orchestratorPlugin } from '../orchestrator'
+import { defaultsKey } from '../../utils/keys'
 
 // Main app plugin
 export const createBootstrap = (pluginData: Readonly<BootstrapVueOptions> = {}): Plugin => ({

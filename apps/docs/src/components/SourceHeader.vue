@@ -6,7 +6,7 @@
           <h1>{{ title }}</h1>
         </slot>
       </BCol>
-      <BCol v-if="href" :cols="{xs: 4}" class="text-md-right">
+      <BCol v-if="href" :cols="{ xs: 4 }" class="text-md-right">
         <ViewSourceButton :href />
       </BCol>
     </BRow>
@@ -14,8 +14,8 @@
 </template>
 
 <script setup lang="ts">
-import {computed, inject} from 'vue'
-import {appInfoKey} from '../../.vitepress/theme/keys'
+import { computed, inject } from 'vue'
+import { appInfoKey } from '../../.vitepress/theme/keys'
 
 const globalData = inject(appInfoKey)
 
@@ -28,6 +28,6 @@ const props = defineProps<{
 }>()
 
 const href = computed(() =>
-  props.path === null ? null : `${globalData?.[props.base]}/${props.path}`
+  props.path === null ? null : `${globalData?.[props.base]}/${props.path}`,
 )
 </script>

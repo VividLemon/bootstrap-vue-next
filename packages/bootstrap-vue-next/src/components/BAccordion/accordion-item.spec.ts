@@ -1,7 +1,7 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
-import {h, nextTick} from 'vue'
-import {renderToString} from 'vue/server-renderer'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { h, nextTick } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import BAccordionItem from './BAccordionItem.vue'
 
 /** Simulates the browser toggling a `<details>` (click, keyboard, find-in-page, `name` exclusivity) */
@@ -22,7 +22,10 @@ describe('accordion-item', () => {
     })
 
     it('renders summary.accordion-header and div.accordion-body', () => {
-      const wrapper = mount(BAccordionItem, {props: {title: 'Title'}, slots: {default: 'Body'}})
+      const wrapper = mount(BAccordionItem, {
+        props: { title: 'Title' },
+        slots: { default: 'Body' },
+      })
       const summary = wrapper.get('summary')
       expect(summary.classes()).toEqual(['accordion-header'])
       expect(summary.text()).toBe('Title')
@@ -30,7 +33,7 @@ describe('accordion-item', () => {
     })
 
     it('does not render v5 accordion markup', () => {
-      const wrapper = mount(BAccordionItem, {props: {title: 'Title'}})
+      const wrapper = mount(BAccordionItem, { props: { title: 'Title' } })
       const html = wrapper.html()
       expect(html).not.toContain('accordion-button')
       expect(html).not.toContain('accordion-collapse')
@@ -49,21 +52,21 @@ describe('accordion-item', () => {
 
     it('title slot overrides title prop and receives open', () => {
       const wrapper = mount(BAccordionItem, {
-        props: {title: 'Prop', modelValue: true},
-        slots: {title: (p: {open: boolean}) => h('b', `Slot ${p.open}`)},
+        props: { title: 'Prop', modelValue: true },
+        slots: { title: (p: { open: boolean }) => h('b', `Slot ${p.open}`) },
       })
       expect(wrapper.get('summary b').text()).toBe('Slot true')
       expect(wrapper.get('summary').text()).not.toContain('Prop')
     })
 
     it('icon slot replaces the default icon', () => {
-      const wrapper = mount(BAccordionItem, {slots: {icon: () => h('i', {class: 'my-icon'})}})
+      const wrapper = mount(BAccordionItem, { slots: { icon: () => h('i', { class: 'my-icon' }) } })
       expect(wrapper.find('svg.accordion-icon').exists()).toBe(false)
       expect(wrapper.find('summary i.my-icon').exists()).toBe(true)
     })
 
     it('uses the id prop', () => {
-      const wrapper = mount(BAccordionItem, {props: {id: 'foo'}})
+      const wrapper = mount(BAccordionItem, { props: { id: 'foo' } })
       expect(wrapper.attributes('id')).toBe('foo')
     })
 
@@ -78,7 +81,7 @@ describe('accordion-item', () => {
     })
 
     it('passes attrs to the details root', () => {
-      const wrapper = mount(BAccordionItem, {attrs: {'class': 'foo', 'data-x': '1'}})
+      const wrapper = mount(BAccordionItem, { attrs: { class: 'foo', 'data-x': '1' } })
       expect(wrapper.classes()).toContain('foo')
       expect(wrapper.classes()).toContain('accordion-item')
       expect(wrapper.attributes('data-x')).toBe('1')
@@ -88,7 +91,7 @@ describe('accordion-item', () => {
   describe('part attrs', () => {
     it('headerAttrs merge into the summary', () => {
       const wrapper = mount(BAccordionItem, {
-        props: {headerAttrs: {'class': 'h-extra', 'data-h': 'y'}},
+        props: { headerAttrs: { class: 'h-extra', 'data-h': 'y' } },
       })
       const summary = wrapper.get('summary')
       expect(summary.classes()).toEqual(['accordion-header', 'h-extra'])
@@ -97,7 +100,7 @@ describe('accordion-item', () => {
 
     it('bodyAttrs merge into the body', () => {
       const wrapper = mount(BAccordionItem, {
-        props: {bodyAttrs: {class: 'b-extra', style: 'color: red;'}},
+        props: { bodyAttrs: { class: 'b-extra', style: 'color: red;' } },
       })
       const body = wrapper.get('.accordion-body')
       expect(body.classes()).toEqual(['accordion-body', 'b-extra'])
@@ -112,15 +115,15 @@ describe('accordion-item', () => {
     })
 
     it('modelValue true opens the details', () => {
-      const wrapper = mount(BAccordionItem, {props: {modelValue: true}})
+      const wrapper = mount(BAccordionItem, { props: { modelValue: true } })
       expect((wrapper.element as HTMLDetailsElement).open).toBe(true)
     })
 
     it('reacts to modelValue changes', async () => {
-      const wrapper = mount(BAccordionItem, {props: {modelValue: false}})
-      await wrapper.setProps({modelValue: true})
+      const wrapper = mount(BAccordionItem, { props: { modelValue: false } })
+      await wrapper.setProps({ modelValue: true })
       expect((wrapper.element as HTMLDetailsElement).open).toBe(true)
-      await wrapper.setProps({modelValue: false})
+      await wrapper.setProps({ modelValue: false })
       expect((wrapper.element as HTMLDetailsElement).open).toBe(false)
     })
 
@@ -135,7 +138,7 @@ describe('accordion-item', () => {
     })
 
     it('does not emit update:modelValue when the toggle matches the model', async () => {
-      const wrapper = mount(BAccordionItem, {props: {modelValue: true}})
+      const wrapper = mount(BAccordionItem, { props: { modelValue: true } })
       wrapper.element.dispatchEvent(new Event('toggle'))
       await nextTick()
       expect(wrapper.emitted('update:modelValue')).toBeUndefined()
@@ -153,12 +156,12 @@ describe('accordion-item', () => {
 
   describe('lazy', () => {
     it('renders the body content by default while closed', () => {
-      const wrapper = mount(BAccordionItem, {slots: {default: 'Body'}})
+      const wrapper = mount(BAccordionItem, { slots: { default: 'Body' } })
       expect(wrapper.get('.accordion-body').text()).toBe('Body')
     })
 
     it('lazy keeps the body empty until first opened, then keeps it', async () => {
-      const wrapper = mount(BAccordionItem, {props: {lazy: true}, slots: {default: 'Body'}})
+      const wrapper = mount(BAccordionItem, { props: { lazy: true }, slots: { default: 'Body' } })
       const body = wrapper.get('.accordion-body')
       expect(body.text()).toBe('')
       await nativeToggle(wrapper.element, true)
@@ -169,8 +172,8 @@ describe('accordion-item', () => {
 
     it('lazy renders immediately when initially open', () => {
       const wrapper = mount(BAccordionItem, {
-        props: {lazy: true, modelValue: true},
-        slots: {default: 'Body'},
+        props: { lazy: true, modelValue: true },
+        slots: { default: 'Body' },
       })
       expect(wrapper.get('.accordion-body').text()).toBe('Body')
     })
@@ -183,7 +186,7 @@ describe('accordion-item', () => {
     })
 
     it('sets the transition tokens to zero inline', () => {
-      const wrapper = mount(BAccordionItem, {props: {noTransition: true}})
+      const wrapper = mount(BAccordionItem, { props: { noTransition: true } })
       const style = wrapper.attributes('style')
       expect(style).toContain('--bs-accordion-panel-transition-duration: 0s')
       expect(style).toContain('--bs-accordion-transition-duration: 0s')
@@ -194,13 +197,13 @@ describe('accordion-item', () => {
   describe('ssr', () => {
     it('renders the open attribute on the server', async () => {
       const html = await renderToString(
-        h(BAccordionItem, {id: 'x', modelValue: true, title: 'T'}, {default: () => 'B'})
+        h(BAccordionItem, { id: 'x', modelValue: true, title: 'T' }, { default: () => 'B' }),
       )
       expect(html).toMatch(/<details[^>]*\sopen/)
     })
 
     it('does not render open when closed', async () => {
-      const html = await renderToString(h(BAccordionItem, {id: 'x', title: 'T'}))
+      const html = await renderToString(h(BAccordionItem, { id: 'x', title: 'T' }))
       expect(html).not.toMatch(/<details[^>]*\sopen/)
     })
   })

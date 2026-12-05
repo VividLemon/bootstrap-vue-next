@@ -1,7 +1,7 @@
 <template>
   <BButton
     v-if="!props.okOnly"
-    :color="{theme: 'secondary'}"
+    :color="{ theme: 'secondary' }"
     :disabled="props.cancelDisabled"
     :autofocus="dialog?.focus.value === 'cancel' ? true : undefined"
     v-bind="props.cancelAttrs"
@@ -12,7 +12,7 @@
     </slot>
   </BButton>
   <BButton
-    :color="{theme: 'primary'}"
+    :color="{ theme: 'primary' }"
     :disabled="props.okDisabled"
     :autofocus="dialog?.focus.value === 'ok' ? true : undefined"
     v-bind="props.okAttrs"
@@ -25,11 +25,11 @@
 </template>
 
 <script setup lang="ts">
-import {inject} from 'vue'
-import type {BDialogActionsProps, BDialogActionsSlots} from '../../types'
+import { inject } from 'vue'
+import type { BDialogActionsProps, BDialogActionsSlots } from '../../types'
 import BButton from '../BButton/BButton.vue'
-import {useDefaults} from '../../composables/useDefaults'
-import {dialogInjectionKey} from '../../utils/keys'
+import { useDefaults } from '../../composables/useDefaults'
+import { dialogInjectionKey } from '../../utils/keys'
 
 defineOptions({
   inheritAttrs: false,

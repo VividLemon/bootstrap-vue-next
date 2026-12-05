@@ -8,7 +8,7 @@ components:
 match:
   - BTabs
   - v-model
-  - "v-model:index"
+  - 'v-model:index'
   - activate-tab
   - <BTabs>
 tags:

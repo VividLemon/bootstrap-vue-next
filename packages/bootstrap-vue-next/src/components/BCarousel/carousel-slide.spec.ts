@@ -1,9 +1,9 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
-import {ref} from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { ref } from 'vue'
 import BCarouselSlide from './BCarouselSlide.vue'
 import BImg from '../BImg/BImg.vue'
-import {carouselInjectionKey} from '../../utils/keys'
+import { carouselInjectionKey } from '../../utils/keys'
 
 describe('carousel-slide', () => {
   enableAutoUnmount(afterEach)
@@ -31,7 +31,7 @@ describe('carousel-slide', () => {
 
   it('has attr id when prop id is provided', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {id: 'custom-id'},
+      props: { id: 'custom-id' },
     })
     expect(wrapper.attributes('id')).toBe('custom-id')
   })
@@ -52,17 +52,17 @@ describe('carousel-slide', () => {
 
   it('BImg receives imgAlt as alt prop', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {imgAlt: 'Test Alt'},
+      props: { imgAlt: 'Test Alt' },
     })
     const bImg = wrapper.findComponent(BImg)
     expect(bImg.attributes('alt')).toBe('Test Alt')
   })
 
   it.each([
-    {caseName: 'imgSrc as src', slideProp: 'imgSrc', imageProp: 'src', value: 'test.jpg'},
-    {caseName: 'imgWidth as width', slideProp: 'imgWidth', imageProp: 'width', value: 200},
-    {caseName: 'imgHeight as height', slideProp: 'imgHeight', imageProp: 'height', value: 150},
-    {caseName: 'imgBlank as blank', slideProp: 'imgBlank', imageProp: 'blank', value: true},
+    { caseName: 'imgSrc as src', slideProp: 'imgSrc', imageProp: 'src', value: 'test.jpg' },
+    { caseName: 'imgWidth as width', slideProp: 'imgWidth', imageProp: 'width', value: 200 },
+    { caseName: 'imgHeight as height', slideProp: 'imgHeight', imageProp: 'height', value: 150 },
+    { caseName: 'imgBlank as blank', slideProp: 'imgBlank', imageProp: 'blank', value: true },
     {
       caseName: 'imgBlankColor as blankColor',
       slideProp: 'imgBlankColor',
@@ -81,9 +81,9 @@ describe('carousel-slide', () => {
       imageProp: 'srcset',
       value: ['test.jpg 1x', 'test2.jpg 2x'],
     },
-  ])('BImg receives $caseName prop', ({slideProp, imageProp, value}) => {
+  ])('BImg receives $caseName prop', ({ slideProp, imageProp, value }) => {
     const wrapper = mount(BCarouselSlide, {
-      props: {[slideProp]: value},
+      props: { [slideProp]: value },
     })
     const bImg = wrapper.findComponent(BImg)
     expect(bImg.props(imageProp)).toEqual(value)
@@ -135,7 +135,7 @@ describe('carousel-slide', () => {
 
   it('BImg imgWidth prop takes precedence over parent injection width', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {imgWidth: 200},
+      props: { imgWidth: 200 },
       global: {
         provide: {
           [carouselInjectionKey as symbol]: {
@@ -152,7 +152,7 @@ describe('carousel-slide', () => {
 
   it('BImg imgHeight prop takes precedence over parent injection height', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {imgHeight: 100},
+      props: { imgHeight: 100 },
       global: {
         provide: {
           [carouselInjectionKey as symbol]: {
@@ -189,28 +189,28 @@ describe('carousel-slide', () => {
 
   it('renders content area when caption prop is provided', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {caption: 'Test Caption'},
+      props: { caption: 'Test Caption' },
     })
     expect(wrapper.find('.carousel-caption').exists()).toBe(true)
   })
 
   it('renders content area when text prop is provided', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {text: 'Test Text'},
+      props: { text: 'Test Text' },
     })
     expect(wrapper.find('.carousel-caption').exists()).toBe(true)
   })
 
   it('renders content area when default slot is provided', () => {
     const wrapper = mount(BCarouselSlide, {
-      slots: {default: 'Default content'},
+      slots: { default: 'Default content' },
     })
     expect(wrapper.find('.carousel-caption').exists()).toBe(true)
   })
 
   it('content area tag defaults to div', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {caption: 'Test'},
+      props: { caption: 'Test' },
     })
     const caption = wrapper.find('.carousel-caption')
     expect(caption.element.tagName).toBe('DIV')
@@ -218,7 +218,7 @@ describe('carousel-slide', () => {
 
   it('content area uses contentTag prop', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {caption: 'Test', contentTag: 'section'},
+      props: { caption: 'Test', contentTag: 'section' },
     })
     const caption = wrapper.find('.carousel-caption')
     expect(caption.element.tagName).toBe('SECTION')
@@ -227,14 +227,14 @@ describe('carousel-slide', () => {
   // --- Caption ---
   it('renders caption text from caption prop', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {caption: 'My Caption'},
+      props: { caption: 'My Caption' },
     })
     expect(wrapper.find('.carousel-caption').text()).toContain('My Caption')
   })
 
   it('caption tag defaults to h3', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {caption: 'My Caption'},
+      props: { caption: 'My Caption' },
     })
     const h3 = wrapper.find('.carousel-caption h3')
     expect(h3.exists()).toBe(true)
@@ -243,7 +243,7 @@ describe('carousel-slide', () => {
 
   it('caption tag uses captionTag prop', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {caption: 'My Caption', captionTag: 'h1'},
+      props: { caption: 'My Caption', captionTag: 'h1' },
     })
     const h1 = wrapper.find('.carousel-caption h1')
     expect(h1.exists()).toBe(true)
@@ -252,8 +252,8 @@ describe('carousel-slide', () => {
 
   it('caption slot overrides caption prop text', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {caption: 'Prop Caption'},
-      slots: {caption: 'Slot Caption'},
+      props: { caption: 'Prop Caption' },
+      slots: { caption: 'Slot Caption' },
     })
     const caption = wrapper.find('.carousel-caption')
     expect(caption.text()).toContain('Slot Caption')
@@ -262,7 +262,7 @@ describe('carousel-slide', () => {
 
   it('renders caption slot content', () => {
     const wrapper = mount(BCarouselSlide, {
-      slots: {caption: '<strong>Bold Caption</strong>'},
+      slots: { caption: '<strong>Bold Caption</strong>' },
     })
     const strong = wrapper.find('.carousel-caption strong')
     expect(strong.exists()).toBe(true)
@@ -271,7 +271,7 @@ describe('carousel-slide', () => {
 
   it('does not render caption element when no caption prop or slot', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {text: 'Some text'},
+      props: { text: 'Some text' },
     })
     const h3 = wrapper.find('.carousel-caption h3')
     expect(h3.exists()).toBe(false)
@@ -280,14 +280,14 @@ describe('carousel-slide', () => {
   // --- Text ---
   it('renders text from text prop', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {text: 'My Text'},
+      props: { text: 'My Text' },
     })
     expect(wrapper.find('.carousel-caption').text()).toContain('My Text')
   })
 
   it('text tag defaults to p', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {text: 'My Text'},
+      props: { text: 'My Text' },
     })
     const p = wrapper.find('.carousel-caption p')
     expect(p.exists()).toBe(true)
@@ -296,7 +296,7 @@ describe('carousel-slide', () => {
 
   it('text tag uses textTag prop', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {text: 'My Text', textTag: 'span'},
+      props: { text: 'My Text', textTag: 'span' },
     })
     const captionEl = wrapper.find('.carousel-caption')
     const span = captionEl.find('span')
@@ -307,8 +307,8 @@ describe('carousel-slide', () => {
 
   it('text slot overrides text prop text', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {text: 'Prop Text'},
-      slots: {text: 'Slot Text'},
+      props: { text: 'Prop Text' },
+      slots: { text: 'Slot Text' },
     })
     const caption = wrapper.find('.carousel-caption')
     expect(caption.text()).toContain('Slot Text')
@@ -317,7 +317,7 @@ describe('carousel-slide', () => {
 
   it('renders text slot content', () => {
     const wrapper = mount(BCarouselSlide, {
-      slots: {text: '<em>Italic Text</em>'},
+      slots: { text: '<em>Italic Text</em>' },
     })
     const em = wrapper.find('.carousel-caption em')
     expect(em.exists()).toBe(true)
@@ -326,7 +326,7 @@ describe('carousel-slide', () => {
 
   it('does not render text element when no text prop or slot', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {caption: 'Some caption'},
+      props: { caption: 'Some caption' },
     })
     const p = wrapper.find('.carousel-caption p')
     expect(p.exists()).toBe(false)
@@ -335,7 +335,7 @@ describe('carousel-slide', () => {
   // --- Default slot ---
   it('default slot renders inside content area', () => {
     const wrapper = mount(BCarouselSlide, {
-      slots: {default: '<div class="custom-content">Hello</div>'},
+      slots: { default: '<div class="custom-content">Hello</div>' },
     })
     const content = wrapper.find('.carousel-caption .custom-content')
     expect(content.exists()).toBe(true)
@@ -344,8 +344,8 @@ describe('carousel-slide', () => {
 
   it('renders caption, text, and default slot together', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {caption: 'Cap', text: 'Txt'},
-      slots: {default: '<div class="extra">Extra</div>'},
+      props: { caption: 'Cap', text: 'Txt' },
+      slots: { default: '<div class="extra">Extra</div>' },
     })
     const caption = wrapper.find('.carousel-caption')
     expect(caption.text()).toContain('Cap')
@@ -362,7 +362,7 @@ describe('carousel-slide', () => {
 
   it('has background style attribute when background prop is set', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {background: 'red'},
+      props: { background: 'red' },
     })
     expect(wrapper.attributes('style')).toBeDefined()
     expect(wrapper.attributes('style')).toContain('background:')
@@ -387,7 +387,7 @@ describe('carousel-slide', () => {
   // --- contentVisibleUp ---
   it('does not have d-none class by default', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {caption: 'Test'},
+      props: { caption: 'Test' },
     })
     const caption = wrapper.find('.carousel-caption')
     expect(caption.classes()).not.toContain('d-none')
@@ -395,7 +395,7 @@ describe('carousel-slide', () => {
 
   it('contentVisibleUp adds d-none class to content area', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {caption: 'Test', contentVisibleUp: 'md'},
+      props: { caption: 'Test', contentVisibleUp: 'md' },
     })
     const caption = wrapper.find('.carousel-caption')
     expect(caption.classes()).toContain('d-none')
@@ -403,7 +403,7 @@ describe('carousel-slide', () => {
 
   it('contentVisibleUp adds d-{breakpoint}-block class to content area', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {caption: 'Test', contentVisibleUp: 'md'},
+      props: { caption: 'Test', contentVisibleUp: 'md' },
     })
     const caption = wrapper.find('.carousel-caption')
     expect(caption.classes()).toContain('d-md-block')
@@ -411,7 +411,7 @@ describe('carousel-slide', () => {
 
   it('contentVisibleUp with lg breakpoint adds d-lg-block class', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {caption: 'Test', contentVisibleUp: 'lg'},
+      props: { caption: 'Test', contentVisibleUp: 'lg' },
     })
     const caption = wrapper.find('.carousel-caption')
     expect(caption.classes()).toContain('d-none')
@@ -421,30 +421,30 @@ describe('carousel-slide', () => {
   // --- Exposed properties ---
   it('exposes _id', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {id: 'exposed-id'},
+      props: { id: 'exposed-id' },
     })
-    const vm = wrapper.vm as unknown as {_id: string}
+    const vm = wrapper.vm as unknown as { _id: string }
     expect(vm._id).toBe('exposed-id')
   })
 
   it('exposes _id with auto-generated value when no id prop', () => {
     const wrapper = mount(BCarouselSlide)
-    const vm = wrapper.vm as unknown as {_id: string}
+    const vm = wrapper.vm as unknown as { _id: string }
     expect(vm._id).toBeDefined()
     expect(vm._id).toContain('carousel-slide')
   })
 
   it('exposes _interval', () => {
     const wrapper = mount(BCarouselSlide, {
-      props: {interval: 5000},
+      props: { interval: 5000 },
     })
-    const vm = wrapper.vm as unknown as {_interval: number | undefined}
+    const vm = wrapper.vm as unknown as { _interval: number | undefined }
     expect(vm._interval).toBe(5000)
   })
 
   it('exposes _interval as undefined when not set', () => {
     const wrapper = mount(BCarouselSlide)
-    const vm = wrapper.vm as unknown as {_interval: number | undefined}
+    const vm = wrapper.vm as unknown as { _interval: number | undefined }
     expect(vm._interval).toBeUndefined()
   })
 })

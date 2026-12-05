@@ -64,13 +64,13 @@ Note: `BDatepicker` is BootstrapVue's alias name and is also the name of the new
 One source of truth in `src/resolvers/bootstrapVue2Aliases.ts`:
 
 ```ts
-import type { ComponentType } from "../types/BootstrapVueOptions";
+import type { ComponentType } from '../types/BootstrapVueOptions'
 
 const aliases = {
-  BBtn: "BButton",
-  BBtnGroup: "BButtonGroup",
+  BBtn: 'BButton',
+  BBtnGroup: 'BButtonGroup',
   // … the 21 entries above
-} as const satisfies Record<string, ComponentType>;
+} as const satisfies Record<string, ComponentType>
 ```
 
 ### For unplugin-vue-components
@@ -78,13 +78,13 @@ const aliases = {
 `BootstrapVueNextResolver` already accepts `aliases: Record<string, ComponentType>` and resolves an alias to the real component's import path, and unplugin's generated `components.d.ts` types the alias. So the unplugin export is the map itself, which composes with the user's own aliases:
 
 ```ts
-import { BootstrapVueNextResolver /* unplugin export */ } from "bootstrap-vue-next/resolvers";
+import { BootstrapVueNextResolver /* unplugin export */ } from 'bootstrap-vue-next/resolvers'
 
 Components({
   resolvers: [
-    BootstrapVueNextResolver({ aliases: { ...bootstrapVue2Aliases, BMyBtn: "BButton" } }),
+    BootstrapVueNextResolver({ aliases: { ...bootstrapVue2Aliases, BMyBtn: 'BButton' } }),
   ],
-});
+})
 ```
 
 ### For a Vue app

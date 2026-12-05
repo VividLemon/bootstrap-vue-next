@@ -1,5 +1,5 @@
-import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import BDatePicker from './BDatePicker.vue'
 
 describe('bDatePicker', () => {
@@ -25,13 +25,13 @@ describe('bDatePicker', () => {
   })
 
   it.each([
-    {name: 'disabled', props: {disabled: true}, expectedClass: 'disabled'},
-    {name: 'valid', props: {state: true}, expectedClass: 'is-valid'},
-    {name: 'invalid', props: {state: false}, expectedClass: 'is-invalid'},
-    {name: 'small', props: {size: 'sm'}, expectedClass: 'form-control-sm'},
-    {name: 'large', props: {size: 'lg'}, expectedClass: 'form-control-lg'},
-  ])('applies $expectedClass class for $name props', ({props, expectedClass}) => {
-    const wrapper = mount(BDatePicker, {props})
+    { name: 'disabled', props: { disabled: true }, expectedClass: 'disabled' },
+    { name: 'valid', props: { state: true }, expectedClass: 'is-valid' },
+    { name: 'invalid', props: { state: false }, expectedClass: 'is-invalid' },
+    { name: 'small', props: { size: 'sm' }, expectedClass: 'form-control-sm' },
+    { name: 'large', props: { size: 'lg' }, expectedClass: 'form-control-lg' },
+  ])('applies $expectedClass class for $name props', ({ props, expectedClass }) => {
+    const wrapper = mount(BDatePicker, { props })
     const field = wrapper.find('.b-date-picker-field')
     expect(field.classes()).toContain(expectedClass)
   })

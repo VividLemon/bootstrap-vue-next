@@ -1,4 +1,4 @@
-import {computed, type MaybeRefOrGetter, toValue, type TransitionProps} from 'vue'
+import { computed, type MaybeRefOrGetter, toValue, type TransitionProps } from 'vue'
 
 const NO_FADE_PROPS = {
   name: '',
@@ -18,5 +18,5 @@ const FADE_PROPS = {
 export const useFadeTransition = (fade: MaybeRefOrGetter<boolean>) => {
   const transitionProps = computed(() => (toValue(fade) ? FADE_PROPS : NO_FADE_PROPS))
 
-  return {transitionProps}
+  return { transitionProps }
 }

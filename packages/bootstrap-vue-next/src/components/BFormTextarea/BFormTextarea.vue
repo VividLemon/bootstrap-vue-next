@@ -28,12 +28,12 @@
 </template>
 
 <script setup lang="ts">
-import type {BFormTextareaProps} from '../../types'
-import {computed, type CSSProperties, useTemplateRef} from 'vue'
-import {useDefaults} from '../../composables/useDefaults'
-import {normalizeInput} from '../../utils/normalizeInput'
-import {useFormInput} from '../../composables/useFormInput'
-import {useTextareaResize} from '../../composables/useTextareaResize'
+import type { BFormTextareaProps } from '../../types'
+import { computed, type CSSProperties, useTemplateRef } from 'vue'
+import { useDefaults } from '../../composables/useDefaults'
+import { normalizeInput } from '../../utils/normalizeInput'
+import { useFormInput } from '../../composables/useFormInput'
+import { useTextareaResize } from '../../composables/useTextareaResize'
 
 const _props = withDefaults(defineProps<Omit<BFormTextareaProps, 'modelValue'>>(), {
   // CommonInputProps

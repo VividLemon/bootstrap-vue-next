@@ -9,14 +9,14 @@ components:
 match:
   - BSidebar
   - BOffcanvas
-  - ":right=\"true\""
-  - ":right=\"false\""
+  - ':right="true"'
+  - ':right="false"'
   - aria-label
   - aria-labelledby
   - bg-variant
   - text-variant
   - body-class
-  - "body-class=\"bg-dark text-light\""
+  - 'body-class="bg-dark text-light"'
   - header-class
   - no-slide
   - no-animation

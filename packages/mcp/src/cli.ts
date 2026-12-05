@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import process from 'node:process'
 
-import {StdioServerTransport} from '#mcp-sdk/stdio'
+import { StdioServerTransport } from '#mcp-sdk/stdio'
 
-import {createServer} from './index.js'
+import { createServer } from './index.js'
 
 const startServer = async (): Promise<void> => {
   const server = createServer()

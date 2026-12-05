@@ -23,12 +23,12 @@
 </template>
 
 <script setup lang="ts">
-import {resolvePartColor, useThemeClasses} from '../../composables/useThemeClasses'
-import {computed} from 'vue'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
+import { computed } from 'vue'
 import BCardTitle from './BCardTitle.vue'
 import BCardSubtitle from './BCardSubtitle.vue'
-import {useDefaults} from '../../composables/useDefaults'
-import type {BCardBodyProps, BCardBodySlots} from '../../types'
+import { useDefaults } from '../../composables/useDefaults'
+import type { BCardBodyProps, BCardBodySlots } from '../../types'
 
 const _props = withDefaults(defineProps<BCardBodyProps>(), {
   overlay: false,
@@ -45,7 +45,7 @@ const props = useDefaults(_props, 'BCardBody')
 const computedColor = computed(() => resolvePartColor(props.color, {}))
 const slots = defineSlots<BCardBodySlots>()
 
-const {classes: colorClasses} = useThemeClasses(computedColor)
+const { classes: colorClasses } = useThemeClasses(computedColor)
 const computedClasses = computed(() => [
   colorClasses.value,
   props.overlay ? 'card-img-overlay' : 'card-body',

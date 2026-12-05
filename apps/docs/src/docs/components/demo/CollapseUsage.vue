@@ -1,9 +1,5 @@
 <template>
-  <BButton
-    v-bind="collapseToggle"
-    class="m-1"
-    >Toggle Collapse</BButton
-  >
+  <BButton v-bind="collapseToggle" class="m-1">Toggle Collapse</BButton>
 
   <!-- Element to collapse -->
   <BCollapse id="collapse-2">
@@ -12,7 +8,7 @@
 </template>
 
 <script setup lang="ts">
-import {useComponentToggle} from 'bootstrap-vue-next/composables/useComponentToggle'
+import { useComponentToggle } from 'bootstrap-vue-next/composables/useComponentToggle'
 
-const {props: collapseToggle} = useComponentToggle('collapse-2')
+const { props: collapseToggle } = useComponentToggle('collapse-2')
 </script>

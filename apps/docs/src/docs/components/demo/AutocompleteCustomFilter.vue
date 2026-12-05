@@ -13,8 +13,8 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
-import type {SelectOption} from 'bootstrap-vue-next'
+import { ref } from 'vue'
+import type { SelectOption } from 'bootstrap-vue-next'
 
 const selected = ref<string | undefined>(undefined)
 const languages = [

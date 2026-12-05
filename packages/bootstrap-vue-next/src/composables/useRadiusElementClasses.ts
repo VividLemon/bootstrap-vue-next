@@ -1,10 +1,10 @@
-import {computed, type MaybeRef, unref} from 'vue'
-import type {RadiusElement, RadiusElementExtendables} from '../types/RadiusElement'
+import { computed, type MaybeRef, unref } from 'vue'
+import type { RadiusElement, RadiusElementExtendables } from '../types/RadiusElement'
 
 export const useRadiusElementClasses = (obj: MaybeRef<RadiusElementExtendables>) => {
   const resolveRadiusElement = (
     value: true | RadiusElement,
-    str: 'top' | 'bottom' | 'start' | 'end' | null
+    str: 'top' | 'bottom' | 'start' | 'end' | null,
   ): string => {
     const strValue = str === null ? '' : `-${str}`
 
@@ -38,10 +38,10 @@ export const useRadiusElementClasses = (obj: MaybeRef<RadiusElementExtendables>)
         (['top', 'bottom', 'start', 'end'] as const).map((side) => {
           const value = props.roundedSides?.[side]
           return [resolveRadiusElement(value as true | RadiusElement, side), !!value]
-        })
+        }),
       ),
     }
   })
 
-  return {classes}
+  return { classes }
 }

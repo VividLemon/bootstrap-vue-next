@@ -1,31 +1,13 @@
 <template>
   <!-- #region template -->
   <BRow>
-    <BCol
-      :cols="{ md: 6 }"
-      class="mb-2"
-    >
+    <BCol :cols="{ md: 6 }" class="mb-2">
       <label for="sb-disabled">Disabled spin button</label>
-      <BFormSpinbutton
-        id="sb-disabled"
-        disabled
-        placeholder="--"
-      />
+      <BFormSpinbutton id="sb-disabled" disabled placeholder="--" />
     </BCol>
-    <BCol
-      :cols="{ md: 6 }"
-      class="mb-2"
-    >
-      <label
-        for="sb-readonly"
-        class=""
-        >Readonly spin button</label
-      >
-      <BFormSpinbutton
-        id="sb-readonly"
-        readonly
-        placeholder="--"
-      />
+    <BCol :cols="{ md: 6 }" class="mb-2">
+      <label for="sb-readonly" class="">Readonly spin button</label>
+      <BFormSpinbutton id="sb-readonly" readonly placeholder="--" />
     </BCol>
   </BRow>
   <!-- #endregion template -->

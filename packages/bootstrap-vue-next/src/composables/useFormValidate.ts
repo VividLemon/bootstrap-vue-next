@@ -1,5 +1,5 @@
-import {computed, type ComputedRef, type MaybeRefOrGetter, toValue} from 'vue'
-import type {FormValidate} from '../types/CommonTypes'
+import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue'
+import type { FormValidate } from '../types/CommonTypes'
 
 export interface UseFormValidateReturn {
   /**
@@ -16,12 +16,12 @@ export interface UseFormValidateReturn {
  * @internal
  */
 export const useFormValidate = (
-  validate: MaybeRefOrGetter<FormValidate | undefined>
+  validate: MaybeRefOrGetter<FormValidate | undefined>,
 ): UseFormValidateReturn => {
   const validateAttr = computed(() => {
     const value = toValue(validate)
     return value === 'valid' ? 'valid' : value === true ? '' : undefined
   })
 
-  return {validateAttr}
+  return { validateAttr }
 }
