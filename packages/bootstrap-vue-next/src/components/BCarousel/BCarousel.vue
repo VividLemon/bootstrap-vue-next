@@ -230,13 +230,11 @@ const onIndicator = (index: number) => {
 }
 
 // Slides register to learn their index: render order during setup, DOM order after updates
-interface CarouselItem {
-  key: symbol
-  el: Readonly<Ref<HTMLElement | null>>
-}
+// Each slide's template ref is both its identity and its element
+type CarouselItem = Readonly<Ref<HTMLElement | null>>
 const items = shallowRef<readonly CarouselItem[]>([])
 const sortItems = () => {
-  const sorted = [...items.value].sort((a, b) => sortSlotElementsByPosition(a.el.value, b.el.value))
+  const sorted = [...items.value].sort((a, b) => sortSlotElementsByPosition(a.value, b.value))
   if (sorted.some((item, i) => item !== items.value[i])) items.value = sorted
 }
 onUpdated(sortItems)
@@ -256,13 +254,13 @@ watch(
 
 provide(carouselInjectionKey, {
   activeIndex: readonly(activeIndex),
-  register: (key, el) => {
-    items.value = [...items.value, { key, el }]
+  register: (el) => {
+    items.value = [...items.value, el]
   },
-  unregister: (key) => {
-    items.value = items.value.filter((item) => item.key !== key)
+  unregister: (el) => {
+    items.value = items.value.filter((item) => item !== el)
   },
-  indexOf: (key) => items.value.findIndex((item) => item.key === key),
+  indexOf: (el) => items.value.indexOf(el),
 })
 
 const controlsSlotProps = computed<CarouselControlsSlotProps>(() => ({

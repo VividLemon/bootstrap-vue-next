@@ -41,11 +41,10 @@ const computedId = useId(() => props.id, 'carousel-slide')
 const parentData = inject(carouselInjectionKey, null)
 
 const el = useTemplateRef<HTMLElement>('el')
-const key = Symbol('carouselSlide')
-parentData?.register(key, el)
-onBeforeUnmount(() => parentData?.unregister(key))
+parentData?.register(el)
+onBeforeUnmount(() => parentData?.unregister(el))
 
 const isActive = computed(
-  () => !!parentData && parentData.indexOf(key) === parentData.activeIndex.value,
+  () => !!parentData && parentData.indexOf(el) === parentData.activeIndex.value,
 )
 </script>
