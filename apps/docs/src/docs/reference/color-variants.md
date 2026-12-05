@@ -135,7 +135,6 @@ the same way with its own `<part>Color` object prop. Both take the keys `theme`,
 | `BCardBody`                                    | `subtitle-color` (`fg` only)                                                                        |
 | `BFormCheckbox`, `BFormRadio` and their groups | `button-color`                                                                                      |
 | `BDialog`                                      | `header-color`, `footer-color` (with `border`), `body-color`                                        |
-| `BOffcanvas`                                   | `header-close.color`                                                                                |
 | `BOverlay`                                     | `spinner.color`                                                                                     |
 | `BPlaceholderCard`, `BPlaceholderTable`        | `header-color`, `footer-color`                                                                      |
 | `BTable`, `BTableLite`                         | `thead.color`, `thead.rowColor`, `tfoot.color`, `tfoot.rowColor`, `selection-color` (`BTable` only) |
@@ -145,8 +144,8 @@ the same way with its own `<part>Color` object prop. Both take the keys `theme`,
 ### Defaults are merged per key
 
 Some components and parts have a built-in default. For example `BButton` and `BBadge` default to
-`:color="{ theme: 'secondary' }"`, `BAlert` to `{ theme: 'info' }`, and BAlert / BToast `close.color`,
-`button-color` and the BOffcanvas `header-close.color` default to `{ theme: 'secondary' }`.
+`:color="{ theme: 'secondary' }"`, `BAlert` to `{ theme: 'info' }`, and BAlert / BToast `close.color`
+and `button-color` default to `{ theme: 'secondary' }`.
 The object you pass is merged with that default key by key:
 
 - A key you leave out, or set to `undefined`, keeps the default: `<BButton :color="{ fg: 'white' }">` renders `theme-secondary fg-white`.
@@ -201,7 +200,7 @@ Buttons separate **style** from **color**:
 For example `<BButton variant="outline" :color="{ theme: 'danger' }">` renders `.btn.btn-outline.theme-danger`
 (v5 `.btn-outline-danger`), and `<BButton variant="link" :color="{ theme: 'info' }">` renders a link-styled info button.
 Components that render a button for you expose the same pair as a style prop plus a [color object](#prefixed-color-objects), for example
-`ok-variant` / `ok-color`, `cancel-variant` / `cancel-color`, `button-variant` / `button-color`, and the `variant` / `color` keys of the BAlert / BToast `close` and BOffcanvas `header-close` objects.
+`ok-variant` / `ok-color`, `cancel-variant` / `cancel-color`, `button-variant` / `button-color`, and the `variant` / `color` keys of the BAlert / BToast `close` objects.
 
 ### Alerts, badges, list groups, progress, toasts
 

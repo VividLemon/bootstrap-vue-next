@@ -61,6 +61,7 @@ import TButton from '../components/Comps/TButton.vue'
 import TCard from '../components/Comps/TCard.vue'
 import TCarousel from '../components/Comps/TCarousel.vue'
 import TCollapse from '../components/Comps/TCollapse.vue'
+import TDrawer from '../components/Comps/TDrawer.vue'
 import TMenu from '../components/Comps/TMenu.vue'
 import TForm from '../components/Comps/TForm.vue'
 import TFormCheckbox from '../components/Comps/TFormCheckbox.vue'
@@ -83,7 +84,6 @@ import TListGroup from '../components/Comps/TListGroup.vue'
 import TModal from '../components/Comps/TModal.vue'
 import TNav from '../components/Comps/TNav.vue'
 import TNavbar from '../components/Comps/TNavbar.vue'
-import TOffcanvas from '../components/Comps/TOffcanvas.vue'
 import TOverlay from '../components/Comps/TOverlay.vue'
 import TPagination from '../components/Comps/TPagination.vue'
 import TPopover from '../components/Comps/TPopover.vue'
@@ -107,6 +107,7 @@ const comps: { name: string; is: unknown; disabled?: true }[] = [
   { name: 'Card', is: TCard },
   { name: 'Carousel', is: TCarousel },
   { name: 'Collapse', is: TCollapse },
+  { name: 'Drawer', is: TDrawer },
   { name: 'Form', is: TForm },
   { name: 'FormCheckbox', is: TFormCheckbox },
   { name: 'FormCheckboxGroup', is: TFormCheckboxGroup },
@@ -129,7 +130,6 @@ const comps: { name: string; is: unknown; disabled?: true }[] = [
   { name: 'Modal', is: TModal },
   { name: 'Nav', is: TNav },
   { name: 'Navbar', is: TNavbar },
-  { name: 'Offcanvas', is: TOffcanvas },
   { name: 'Overlay', is: TOverlay },
   { name: 'Pagination', is: TPagination },
   { name: 'Popover', is: TPopover },
