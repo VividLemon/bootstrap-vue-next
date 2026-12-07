@@ -19,6 +19,15 @@ describe('form-otp', () => {
       expect(w.find('.otp-slots').attributes('aria-hidden')).toBe('true')
     })
 
+    it('lets author pattern / inputmode / maxlength attributes win over the type defaults', () => {
+      const w = mount(BFormOtp, {
+        attrs: { pattern: '[0-9]{6}', inputmode: 'tel', maxlength: '6' },
+      })
+      expect(field(w).attributes('pattern')).toBe('[0-9]{6}')
+      expect(field(w).attributes('inputmode')).toBe('tel')
+      expect(field(w).attributes('maxlength')).toBe('6')
+    })
+
     it('puts id on the input and auto-generates one', async () => {
       const w = mount(BFormOtp, { props: { id: 'my-otp' } })
       expect(field(w).attributes('id')).toBe('my-otp')
