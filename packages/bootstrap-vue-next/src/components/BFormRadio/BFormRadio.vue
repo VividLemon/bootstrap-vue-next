@@ -20,6 +20,7 @@
       "
       :value="props.value"
       :aria-required="computedRequired || undefined"
+      :aria-invalid="resolvedProps.button ? undefined : computedAriaInvalid"
     />
     <slot v-if="resolvedProps.button" />
     <div
@@ -46,10 +47,12 @@ import { computed, inject, useTemplateRef } from 'vue'
 import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
 import {
   useFormCheckClasses,
+  useFormCheckInputAriaInvalid,
   useFormCheckInputClasses,
   useFormCheckLabelClasses,
 } from '../../composables/useFormCheck'
 import { useHasSlot } from '../../composables/useHasSlot'
+import { useNativeInvalid } from '../../composables/useNativeInvalid'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import { radioGroupKey } from '../../utils/keys'
@@ -95,6 +98,17 @@ const { classes: colorClasses } = useThemeClasses(() => props.color ?? {})
 const parentData = inject(radioGroupKey, null)
 
 const input = useTemplateRef('input')
+
+// A standalone radio carries its native `aria-invalid`. In a BFormRadioGroup the set is one
+// constraint and the `radiogroup` carries it (ARIA's `radio` role does not support `aria-invalid`)
+const { ariaInvalid: computedAriaInvalid } = useFormCheckInputAriaInvalid(
+  () => ({
+    state: props.state ?? parentData?.state.value ?? null,
+    inGroup: parentData !== null,
+    groupOwnsValidity: parentData !== null,
+  }),
+  useNativeInvalid(input),
+)
 
 const { focused } = useFocus(input, {
   initialValue: props.autofocus,

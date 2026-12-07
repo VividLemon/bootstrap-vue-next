@@ -194,10 +194,20 @@ interacted with them (required fields are not shown as invalid on page load). Se
 feedback.
 
 With `validate`, the form also keeps `aria-invalid` in sync for assistive technology, as Bootstrap's
-validation starter script does: `BFormInput`, `BFormTextarea`, `BFormSelect`, `BFormOtp` and
-`BFormRange` get `aria-invalid="true"` when the browser reports them invalid on submit, or when
-they are left or changed while invalid, and lose it as soon as the value becomes valid or the form
-is reset. A control with its own non-null `state` (or `aria-invalid` prop) keeps that instead.
+validation starter script does: `BFormInput`, `BFormTextarea`, `BFormSelect`, `BFormOtp`,
+`BFormRange`, `BFormCheckbox` and `BFormRadio` get `aria-invalid="true"` when the browser reports
+them invalid on submit, or when they are left or changed while invalid, and lose it as soon as the
+value becomes valid or the form is reset. A control with its own non-null `state` (or
+`aria-invalid` prop) keeps that instead.
+
+Where the attribute goes for checks and radios:
+
+- **Checkboxes**, also inside a `BFormCheckboxGroup`: on each `<input>`. Each required checkbox is
+  its own constraint (it must be checked), and the `checkbox` role supports `aria-invalid`.
+- **Radios in a `BFormRadioGroup`**: on the `role="radiogroup"` element. A required radio set is
+  one constraint (one of them must be chosen), and ARIA's `radio` role does not support
+  `aria-invalid`, while `radiogroup` does.
+- **A radio outside a group**: on its `<input>`, as there is no group element to carry it.
 
 All form controls support a `state` prop, which can be used to set the form control into one
 of three contextual states:

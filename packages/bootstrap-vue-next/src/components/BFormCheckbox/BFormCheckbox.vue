@@ -25,6 +25,7 @@
             : undefined
         "
         :aria-required="computedRequired || undefined"
+        :aria-invalid="resolvedProps.button ? undefined : computedAriaInvalid"
         :value="props.value"
         :true-value="props.value"
         :false-value="props.uncheckedValue"
@@ -57,6 +58,7 @@ import { computed, inject, useAttrs, useTemplateRef } from 'vue'
 import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
 import {
   useFormCheckClasses,
+  useFormCheckInputAriaInvalid,
   useFormCheckInputClasses,
   useFormCheckLabelClasses,
   useFormCheckSwitchClasses,
@@ -64,6 +66,7 @@ import {
 import { checkboxGroupKey } from '../../utils/keys'
 import ConditionalWrapper from '../ConditionalWrapper.vue'
 import { useHasSlot } from '../../composables/useHasSlot'
+import { useNativeInvalid } from '../../composables/useNativeInvalid'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import type { BFormCheckboxProps, BFormCheckboxSlots, CheckboxValue } from '../../types'
@@ -128,6 +131,17 @@ const { classes: colorClasses } = useThemeClasses(() => props.color ?? {})
 const parentData = inject(checkboxGroupKey, null)
 
 const input = useTemplateRef('input')
+
+// Each checkbox is its own constraint (`required` means it must be checked), so the input carries
+// its native `aria-invalid`, also inside a group
+const { ariaInvalid: computedAriaInvalid } = useFormCheckInputAriaInvalid(
+  () => ({
+    state: props.state ?? parentData?.state.value ?? null,
+    inGroup: parentData !== null,
+    groupOwnsValidity: false,
+  }),
+  useNativeInvalid(input),
+)
 
 const { focused } = useFocus(input, {
   initialValue: props.autofocus,

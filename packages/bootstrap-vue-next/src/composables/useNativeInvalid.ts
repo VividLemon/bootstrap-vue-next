@@ -22,10 +22,15 @@ type ValidatableElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectEle
  *
  * Outside such a form, and during SSR (no element), it is always `undefined`.
  *
+ * With `container: true`, `element` is a wrapper (a radio group): the events of the controls
+ * inside are caught on it (`invalid` in the capture phase, `focusout` for `blur`), and it is invalid
+ * while any control inside is.
+ *
  * @internal
  */
 export const useNativeInvalid = (
-  element: MaybeRefOrGetter<ValidatableElement | null | undefined>,
+  element: MaybeRefOrGetter<ValidatableElement | HTMLElement | null | undefined>,
+  { container = false }: { container?: boolean } = {},
 ): ComputedRef<boolean | undefined> => {
   const context = inject(formValidationKey, null)
   const invalid = shallowRef<boolean | undefined>(undefined)
@@ -33,13 +38,23 @@ export const useNativeInvalid = (
 
   const readValidity = () => {
     const el = toValue(element)
-    return el ? !el.validity.valid : undefined
+    if (!el) return undefined
+    if (!container) return !(el as ValidatableElement).validity.valid
+    return Array.from(el.querySelectorAll<ValidatableElement>('input, select, textarea')).some(
+      (control) => !control.validity.valid,
+    )
   }
   const target = () => (context.validate.value ? toValue(element) : null)
-  useEventListener(target, 'invalid', () => {
-    invalid.value = true
-  })
-  useEventListener(target, ['blur', 'change'], () => {
+  // `invalid` does not bubble: a container catches it in the capture phase
+  useEventListener(
+    target,
+    'invalid',
+    () => {
+      invalid.value = true
+    },
+    { capture: container },
+  )
+  useEventListener(target, [container ? 'focusout' : 'blur', 'change'], () => {
     invalid.value = readValidity()
   })
   useEventListener(target, 'input', () => {

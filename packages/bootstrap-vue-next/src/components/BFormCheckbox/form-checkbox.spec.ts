@@ -1708,4 +1708,9 @@ describe('form-checkbox', () => {
       expect(wrapper.classes()).toEqual(['form-field', 'form-field-card'])
     })
   })
+
+  it('renders aria-invalid on a standalone checkbox with state false, not on one in a group', () => {
+    const wrapper = mount(BFormCheckbox, { props: { state: false }, slots: { default: 'x' } })
+    expect(wrapper.get('input').attributes('aria-invalid')).toBe('true')
+  })
 })
