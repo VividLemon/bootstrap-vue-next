@@ -22,9 +22,11 @@ describe('form-chips', () => {
   enableAutoUnmount(afterEach)
 
   describe('markup', () => {
-    it('renders a .chip-input group with chips and a ghost input', () => {
+    it('renders a .combobox-control group with chips and a ghost input (alpha.2 has no .chip-input)', () => {
       const w = mount(BFormChips, { props: { modelValue: ['a', 'b'] } })
-      expect(w.classes()).toContain('chip-input')
+      expect(w.classes()).toContain('combobox-control')
+      expect(w.classes()).not.toContain('chip-input')
+      expect(w.find('[role="listbox"]').exists()).toBe(false)
       expect(w.attributes('role')).toBe('group')
       expect(chips(w)).toHaveLength(2)
       expect(chips(w)[0]?.attributes('tabindex')).toBe('0')
