@@ -49,6 +49,15 @@ Floating labels work correctly for disabled state and readonly states. In additi
 also work for plaintext inputs, textareas, input groups and selects.
 See the [Bootstrap 6 documentation](https://getbootstrap.com/docs/6.0/forms/floating-labels/) for more details.
 
+### Always floating
+
+Set `always-float` to keep the label floated and the placeholder visible while the control is empty
+and unfocused (Bootstrap v6 `.form-floating-always`). Here the placeholder can be an example value
+instead of a copy of the label. To float every label in a container, add the `form-floating-always`
+class to that container.
+
+<<< DEMO ./demo/FormFloatingLabelsAlways.vue#template{vue-html}
+
 The `floating` attribute on the `BForm` component only applies to single form controls like this:
 
 <<< DEMO ./demo/FormSingleFloat.vue#template{vue-html}

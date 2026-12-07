@@ -293,6 +293,7 @@ export interface BMenuTextProps {
 }
 
 export interface BFormFloatingLabelProps {
+  alwaysFloat?: boolean
   label?: string
   labelFor?: string
 }

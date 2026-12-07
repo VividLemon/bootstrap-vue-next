@@ -1,5 +1,5 @@
 <template>
-  <div class="form-floating">
+  <div class="form-floating" :class="{ 'form-floating-always': props.alwaysFloat }">
     <label :for="props.labelFor">
       <slot name="label">
         {{ props.label }}
@@ -14,9 +14,9 @@ import type { BFormFloatingLabelProps, BFormFloatingLabelSlots } from '../../typ
 import { useDefaults } from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<BFormFloatingLabelProps>(), {
+  alwaysFloat: false,
   label: undefined,
   labelFor: undefined,
-  text: undefined,
 })
 const props = useDefaults(_props, 'BFormFloatingLabel')
 defineSlots<BFormFloatingLabelSlots>()
