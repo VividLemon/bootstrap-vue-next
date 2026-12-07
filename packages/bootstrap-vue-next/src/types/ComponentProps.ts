@@ -139,7 +139,7 @@ export interface BLinkProps {
   disabled?: boolean
   exactActiveClass?: string
   href?: string
-  icon?: boolean
+  icon?: boolean | 'hover'
   noRel?: boolean
   opacity?: HoverState<LinkOpacity>
   prefetch?: boolean

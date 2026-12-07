@@ -60,13 +60,28 @@ Change the underline’s opacity with the `underline` prop's `opacity` key.
 
 <<< DEMO ./demo/LinkUnderlineOpacity.vue
 
+### Underline thickness
+
+Change the underline's thickness with the `underline` prop's `thickness` key, from `1` to `5`
+(Bootstrap v6 `.underline-thickness-*`). Like the other keys it takes a `HoverState`, so the demo
+thickens each underline on hover.
+
+<<< DEMO ./demo/LinkUnderlineThickness.vue
+
 ### Hover variants
 
-`opacity` and the `underline` prop's `offset` and `opacity` keys take a `HoverState` object: the `xs` key applies the value at all
+`opacity` and the `underline` prop's `offset`, `opacity` and `thickness` keys take a `HoverState` object: the `xs` key applies the value at all
 times (no prefix) and the `hover` key applies it on hover (`hover:` prefix). For example `:opacity="{ xs: 50, hover: 100 }"`
 renders `link-50 hover:link-100`. Mix and match to create unique link styles.
 
 <<< DEMO ./demo/LinkHoverVariants.vue#template{vue-html}
+
+## Icon links
+
+`icon` styles an icon at the start or end of the link text (`.icon-link`). Set `icon="hover"` to
+also move the icon on hover and focus (`.icon-link-hover`).
+
+<<< DEMO ./demo/LinkIconHover.vue#template{vue-html}
 
 ## Colored Links
 

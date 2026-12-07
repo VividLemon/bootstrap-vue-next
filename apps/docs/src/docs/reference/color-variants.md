@@ -73,6 +73,7 @@ Renders `.bg-<value>`. Values are one of:
 - `subtle-<theme>` (e.g. `subtle-primary`)
 - `muted-<theme>` (e.g. `muted-primary`)
 - Neutral layers: `body`, `1`, `2`, `3`, `4`, `fg`, `white`, `black`, `transparent`
+- `gradient`: `.bg-gradient`, Bootstrap's gradient image over the background color (one `bg` key takes one value, so add the background color as a class or through `theme`)
 
 ### Foreground (`fg`)
 
@@ -90,6 +91,7 @@ Renders `.border-<value>`. Values are one of:
 - Any theme (`primary`, `danger`, ...)
 - `subtle-<theme>` (e.g. `subtle-primary`)
 - `bg`, `body`, `muted`, `subtle`, `emphasized`, `white`, `black`
+- `keyline`: `.border-keyline`, the v6 hairline border width (`--bs-border-width-keyline`)
 
 ### Migrating from v5 values
 

@@ -23,6 +23,11 @@ describe('useThemeClasses', () => {
     expect(classes.value[className]).toBe(true)
   })
 
+  it('renders the v6 bg-gradient and border-keyline layer values', () => {
+    const { classes } = useThemeClasses({ bg: 'gradient', border: 'keyline' })
+    expect(classes.value).toMatchObject({ 'bg-gradient': true, 'border-keyline': true })
+  })
+
   it('returns layer colors', () => {
     const { classes } = useThemeClasses({ bg: '2', fg: 'body', border: 'emphasized' })
     expect(classes.value['bg-2']).toBe(true)

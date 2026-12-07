@@ -316,6 +316,22 @@ describe('link', () => {
   })
 
   // --- underline classes ---
+  it('renders underline thickness classes, at all times and on hover', () => {
+    const wrapper = mount(BLink, {
+      props: { underline: { thickness: { xs: 2 as const, hover: '5' as const } } },
+    })
+    expect(wrapper.classes()).toContain('underline-thickness-2')
+    expect(wrapper.classes()).toContain('hover:underline-thickness-5')
+  })
+
+  it("renders icon-link icon-link-hover with icon: 'hover'", async () => {
+    const wrapper = mount(BLink, { props: { icon: 'hover' } })
+    expect(wrapper.classes()).toContain('icon-link')
+    expect(wrapper.classes()).toContain('icon-link-hover')
+    await wrapper.setProps({ icon: true })
+    expect(wrapper.classes()).toContain('icon-link')
+    expect(wrapper.classes()).not.toContain('icon-link-hover')
+  })
 
   it('has class underline-{theme} when underlineTheme is set', () => {
     const wrapper = mount(BLink, {
