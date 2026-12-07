@@ -363,7 +363,7 @@ describe('link', () => {
       props: { underline: { opacity: { xs: 50 as const } } },
       global: { plugins: [router] },
     })
-    expect(wrapper.classes()).toContain('underline-50')
+    expect(wrapper.classes()).toContain('underline-opacity-50')
     expect(wrapper.classes()).not.toContain('link-underline')
   })
 
@@ -372,7 +372,7 @@ describe('link', () => {
       props: { underline: { opacity: { hover: 70 as const } } },
       global: { plugins: [router] },
     })
-    expect(wrapper.classes()).toContain('hover:underline-70')
+    expect(wrapper.classes()).toContain('hover:underline-opacity-70')
     expect(wrapper.classes()).not.toContain('link-underline')
   })
 

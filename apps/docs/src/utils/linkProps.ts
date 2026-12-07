@@ -104,7 +104,7 @@ export const linkProps = {
     type: 'LinkUnderline',
     default: undefined,
     description:
-      "The link's underline in one object: `color` (a theme, `underline-*`), `offset` (`HoverState<UnderlineOffset>`, `underline-offset-*`, values `1` to `3`) `opacity` (`HoverState<UnderlineOpacity>`, `underline-*`, values `10` to `100`) and `thickness` (`HoverState<UnderlineThickness>`, `underline-thickness-*`, values `1` to `5`). In the `HoverState` keys, `xs` applies at all times and `hover` adds the `hover:` prefix",
+      "The link's underline in one object: `color` (a theme, `underline-*`), `offset` (`HoverState<UnderlineOffset>`, `underline-offset-*`, values `1` to `3`) `opacity` (`HoverState<UnderlineOpacity>`, `underline-opacity-*`, values `10` to `100`) and `thickness` (`HoverState<UnderlineThickness>`, `underline-thickness-*`, values `1` to `5`). In the `HoverState` keys, `xs` applies at all times and `hover` adds the `hover:` prefix",
   },
   // TODO: remove the hard-coded NYI props below when they are implemented
 } as const satisfies PropRecord<keyof BLinkProps | 'prefetch' | 'prefetchedClass'>

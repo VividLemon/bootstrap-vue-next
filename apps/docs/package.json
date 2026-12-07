@@ -31,7 +31,7 @@
     "@types/node": "^24.13.4",
     "@vue/tsconfig": "^0.9.1",
     "@vueuse/core": "~15.0.0",
-    "bootstrap": "^6.0.0-alpha.1",
+    "bootstrap": "^6.0.0-alpha.2",
     "bootstrap-vue-next": "workspace:^",
     "cross-env": "^10.1.0",
     "happy-dom": "^21.0.4",

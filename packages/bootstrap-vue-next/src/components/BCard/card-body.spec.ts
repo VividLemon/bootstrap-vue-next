@@ -43,7 +43,13 @@ describe('card-body', () => {
       props: { color: { theme: ['primary', 'contrast'], bg: ['success', 90], fg: 'body' } },
     })
     expect(wrapper.classes()).toEqual(
-      expect.arrayContaining(['theme-primary', 'theme-contrast', 'bg-success', 'bg-90', 'fg-body']),
+      expect.arrayContaining([
+        'theme-primary',
+        'theme-contrast',
+        'bg-success',
+        'bg-opacity-90',
+        'fg-body',
+      ]),
     )
   })
 

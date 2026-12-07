@@ -9,8 +9,23 @@ import type {
   ThemeProp,
 } from '../types/ColorTypes'
 
+/** `ColorOpacity` values: Bootstrap v6 alpha.2 renders them as `<prefix>-opacity-<value>` (#43317) */
+const colorOpacities: ReadonlySet<string> = new Set([
+  '10',
+  '20',
+  '30',
+  '40',
+  '50',
+  '60',
+  '70',
+  '80',
+  '90',
+  '100',
+])
+
 /**
- * Expands a single value or an array of values into `<prefix>-<value>` classes.
+ * Expands a single value or an array of values into `<prefix>-<value>` classes, or
+ * `<prefix>-opacity-<value>` for an opacity (`bg`, `fg`, `border`).
  * `null` and `undefined` entries are represented as disabled classes.
  */
 export const toColorClasses = (
@@ -21,7 +36,8 @@ export const toColorClasses = (
     ? value
     : [value]
   return values.reduce<Record<string, boolean>>((out, v) => {
-    out[`${prefix}-${v}`] = v !== null && v !== undefined
+    const isOpacity = prefix !== 'theme' && colorOpacities.has(String(v))
+    out[isOpacity ? `${prefix}-opacity-${v}` : `${prefix}-${v}`] = v !== null && v !== undefined
     return out
   }, {})
 }

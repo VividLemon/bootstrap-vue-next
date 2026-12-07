@@ -37,9 +37,9 @@ describe('useThemeClasses', () => {
 
   it('returns color opacity utilities', () => {
     const { classes } = useThemeClasses({ bg: 70, fg: '50', border: 30 })
-    expect(classes.value['bg-70']).toBe(true)
-    expect(classes.value['fg-50']).toBe(true)
-    expect(classes.value['border-30']).toBe(true)
+    expect(classes.value['bg-opacity-70']).toBe(true)
+    expect(classes.value['fg-opacity-50']).toBe(true)
+    expect(classes.value['border-opacity-30']).toBe(true)
   })
 
   it('returns all false classes when all values are null', () => {

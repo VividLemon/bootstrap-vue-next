@@ -186,8 +186,7 @@ Dialogs have several sizes available through the `size` prop, which renders `.di
 | `'xl'`      | `.dialog-xl`  | 1140px |
 | `'2xl'`     | `.dialog-2xl` | 1440px |
 
-Every size is capped at the viewport width minus the dialog margin. Bootstrap v6 alpha.1 has no
-`.dialog-2xl`; the library CSS adds it (alpha.2's rule).
+Every size is capped at the viewport width minus the dialog margin.
 
 <<< DEMO ./demo/DialogSizes.vue
 

@@ -35,7 +35,7 @@ export const useLinkClasses = (
       [`underline-${props.underline?.color}`]:
         props.underline?.color !== null && props.underline?.color !== undefined,
       ...toHoverStateClasses('underline-offset', props.underline?.offset),
-      ...toHoverStateClasses('underline', props.underline?.opacity),
+      ...toHoverStateClasses('underline-opacity', props.underline?.opacity),
       ...toHoverStateClasses('underline-thickness', props.underline?.thickness),
       'icon-link': props.icon === true || props.icon === 'hover',
       'icon-link-hover': props.icon === 'hover',
