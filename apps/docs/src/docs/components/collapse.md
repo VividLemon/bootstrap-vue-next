@@ -52,10 +52,8 @@ the content size by itself (via `interpolate-size` and `@starting-style`). There
   `--bs-transition-collapse-duration` (default `0.35s`), `--bs-transition-collapse-timing`
   (default `ease`) and `--bs-transition-collapse-property`. Set them on the collapse (or an
   ancestor) to customise the transition.
-- Set the `no-transition` prop to open and close instantly. Bootstrap has no `collapse-instant`
-  class, so this adds the `transition-none` utility (and, because Bootstrap 6.0.0-alpha.1 ships
-  the collapse transition outside a cascade layer, also sets `--bs-transition-collapse-duration: 0s`
-  inline). With `prefers-reduced-motion: reduce` the collapse is always instant.
+- Set the `no-transition` prop to open and close instantly: it renders Bootstrap's
+  `.collapse-instant` class. With `prefers-reduced-motion: reduce` the collapse is always instant.
 - With `lazy`, the content is mounted when a show starts. With `lazy` and `unmount-lazy`, it is
   unmounted only after `hidden`.
 - Browsers without `interpolate-size` support open and close the collapse instantly.
@@ -68,6 +66,11 @@ collapsed and expanded states, but its width (`inline-size`) is what transitions
 height. When open, the element is as wide as its content (`fit-content`).
 
 <<< DEMO ./demo/CollapseHorizontal.vue
+
+Give the collapse's child element a set width (for example `style="width: 300px"`), as Bootstrap
+does: while the width animates, content with no width of its own reflows at every frame. A
+`min-height` on the wrapper (as in the demo) only keeps the surrounding layout from jumping and is not
+required.
 
 ## Trigger multiple collapse elements
 

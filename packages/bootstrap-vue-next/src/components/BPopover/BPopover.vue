@@ -111,7 +111,7 @@ const _props = withDefaults(defineProps<Omit<BPopoverProps, 'modelValue'>>(), {
   teleportTo: undefined,
   teleportDisabled: false,
   body: undefined,
-  delay: () => ({ show: 100, hide: 300 }),
+  delay: 0,
   floatingMiddleware: undefined,
   hideMargin: 2,
   id: undefined,
@@ -127,7 +127,7 @@ const _props = withDefaults(defineProps<Omit<BPopoverProps, 'modelValue'>>(), {
   noninteractive: false,
   offset: null,
   unmountLazy: false,
-  placement: 'top',
+  placement: 'right',
   realtime: false,
   reference: null,
   strategy: 'absolute',
@@ -136,7 +136,7 @@ const _props = withDefaults(defineProps<Omit<BPopoverProps, 'modelValue'>>(), {
   titleAttrs: undefined,
   show: false,
   tooltip: false,
-  triggers: () => ['hover', 'focus'],
+  triggers: 'click',
   visible: false,
 })
 const props = useDefaults(_props, 'BPopover')

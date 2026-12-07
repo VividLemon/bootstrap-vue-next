@@ -1,7 +1,7 @@
 <template>
   <div
     ref="root"
-    class="chip-input"
+    class="combobox-control"
     :class="rootClasses"
     role="group"
     @click="onRootClick"

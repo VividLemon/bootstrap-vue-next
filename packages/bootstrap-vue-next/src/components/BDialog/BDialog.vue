@@ -91,7 +91,7 @@ const _props = withDefaults(defineProps<Omit<BDialogProps, 'modelValue'>>(), {
   slide: undefined,
   title: undefined,
   titleAttrs: undefined,
-  titleTag: 'h5',
+  titleTag: 'h1',
   unmountLazy: false,
   visible: false,
 })
@@ -165,6 +165,8 @@ const computedClasses = computed(() => ({
   'dialog-scrollable': props.scrollable,
   [`dialog-slide-${props.slide}`]: props.slide !== undefined,
   'dialog-nonmodal': !props.modal,
+  // v6 alpha.2 class: a transparent `::backdrop` (the library CSS adds the rule for alpha.1)
+  'dialog-no-backdrop': props.backdrop === false,
   'dialog-instant': isInstant.value,
   hiding: isHiding.value,
   'dialog-static': bouncing.value,

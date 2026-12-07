@@ -50,6 +50,24 @@ export default {
           description:
             "Sets the button style ('solid', 'outline', 'subtle', 'text' or 'link') when in `button` mode",
         },
+        card: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Renders the `.form-field` wrapper as a v6 `.form-field-card`: a padded, bordered card that highlights when checked, with the whole card as the click target',
+        },
+        color: {
+          type: 'ColorExtendables',
+          default: undefined,
+          description:
+            "Color object for the input: `theme` renders v6 `.theme-*` (for example `{ theme: 'success' }`). Not used in `button` mode (see `buttonColor`)",
+        },
+        description: {
+          type: 'string',
+          default: undefined,
+          description:
+            'Help text under the label: the label and a `.form-text` are wrapped in v6 `.form-field-content`, and the input gets `aria-describedby`. The `description` slot takes precedence',
+        },
         modelValue: {
           type: 'RadioValue | undefined',
           default: undefined,
@@ -76,6 +94,9 @@ export default {
       slots: {
         default: {
           description: 'Content to place in the label of the radio button',
+        },
+        description: {
+          description: 'Help text under the label (see the `description` prop)',
         },
       } satisfies SlotRecord<keyof BFormRadioSlots>,
       exposed: {

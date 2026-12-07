@@ -97,7 +97,7 @@ describe('dialog', () => {
       expect(dialog.attributes('aria-labelledby')).toBe('d-label')
       expect(dialog.attributes('closedby')).toBeUndefined()
       const title = dialog.get('.dialog-header > .dialog-title')
-      expect(title.element.tagName).toBe('H5')
+      expect(title.element.tagName).toBe('H1')
       expect(title.attributes('id')).toBe('d-label')
       expect(title.text()).toBe('Title')
       expect(dialog.get('.dialog-header > .btn-close').attributes('aria-label')).toBe('Close')
@@ -239,6 +239,11 @@ describe('dialog', () => {
       expect(wrapper.get('.dialog-header > button').text()).toBe('X')
     })
 
+    it('renders the title as h1.dialog-title by default (v6 markup)', () => {
+      const wrapper = mountDialog({ title: 'T' })
+      expect(wrapper.get('.dialog-title').element.tagName).toBe('H1')
+    })
+
     it('titleTag changes the title element', () => {
       const wrapper = mountDialog({ title: 'T', titleTag: 'h2' })
       expect(wrapper.get('.dialog-title').element.tagName).toBe('H2')
@@ -282,21 +287,17 @@ describe('dialog', () => {
       expect(order(wrapper)).toEqual(['show', 'shown'])
     })
 
-    it('is visible at the moment it opens, so the browser can focus its content', async () => {
-      // v6 transitions `visibility`: without this the content still computes to hidden inside
-      // showModal() and the browser drops focus on <body> (checked in Chromium)
+    it('sets no inline style to open (alpha.2 computes the opened dialog visible)', async () => {
+      // Focus on open is checked in Chromium: jsdom has no style cascade
       const wrapper = mountDialog({ noTransition: true })
       const dialog = dialogOf(wrapper)
-      let visibilityAtOpen: string | undefined
+      let styleAtOpen: string | null = null
       vi.spyOn(dialog, 'showModal').mockImplementation(() => {
-        visibilityAtOpen = dialog.style.visibility
+        styleAtOpen = dialog.getAttribute('style')
       })
       await wrapper.setProps({ modelValue: true })
       await flush()
-      expect(visibilityAtOpen).toBe('visible')
-      // and nothing is left behind
-      expect(dialog.style.visibility).toBe('')
-      expect(dialog.style.transition).toBe('')
+      expect(styleAtOpen).toBeNull()
     })
 
     it('never binds the open attribute itself', async () => {
@@ -595,6 +596,18 @@ describe('dialog', () => {
       animations.restore()
     })
 
+    it('keyboard: false on a non-modal dialog keeps it open without the bounce', async () => {
+      const wrapper = await mountOpen({ modal: false, keyboard: false })
+      const dialog = dialogOf(wrapper)
+      const event = pressEscape(dialog)
+      await flush()
+      expect(event.defaultPrevented).toBe(true)
+      expect(dialog.open).toBe(true)
+      expect(dialog.classList.contains('dialog-static')).toBe(false)
+      expect(wrapper.emitted('hide-prevented')).toBeUndefined()
+      expect(wrapper.emitted('hide')).toBeUndefined()
+    })
+
     it('a prevented hide-prevented skips the bounce', async () => {
       const wrapper = mount(BDialog, {
         props: {
@@ -679,6 +692,13 @@ describe('dialog', () => {
       await flush()
       expect(wrapper.emitted('hide')).toBeUndefined()
       expect(wrapper.emitted('hide-prevented')).toBeUndefined()
+    })
+
+    it('backdrop: false renders .dialog-no-backdrop for a transparent ::backdrop', async () => {
+      const wrapper = await mountOpen({ backdrop: false })
+      expect(dialogOf(wrapper).classList.contains('dialog-no-backdrop')).toBe(true)
+      await wrapper.setProps({ backdrop: 'static' })
+      expect(dialogOf(wrapper).classList.contains('dialog-no-backdrop')).toBe(false)
     })
 
     it('a non-modal dialog has no backdrop to click', async () => {

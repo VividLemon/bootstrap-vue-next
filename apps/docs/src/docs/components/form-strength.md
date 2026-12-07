@@ -47,8 +47,5 @@ The meter is decorative (`aria-hidden="true"`). Describe your password requireme
 link that text to the input with `aria-describedby`, and use `show-text` (a live region) to
 announce the current strength.
 
-::: info NOTE
-Bootstrap 6.0.0-alpha.1's `strength.ts` writes the text color to a variable that the shipped CSS
-doesn't read, so its text stays gray. `BFormStrength` sets `--bs-strength-color` to the level's
-`--bs-{danger|warning|info|success}-fg` color.
-:::
+The text is colored by Bootstrap's CSS from its `data-bs-strength` attribute
+(`.strength-text[data-bs-strength="weak"]` and so on).

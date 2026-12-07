@@ -77,7 +77,7 @@ export default {
                 'Color object for the header: `theme`, `bg`, `fg` and `border` keys render `theme-*`, `bg-*`, `fg-*` and `border-*` classes. See [Prefixed color objects](/docs/reference/color-variants#prefixed-color-objects)',
             },
             titleTag: {
-              default: 'h5',
+              default: 'h1',
             },
           }),
           [
@@ -154,7 +154,8 @@ export default {
         size: {
           type: 'DialogSize',
           default: undefined,
-          description: "Sets the dialog's width and renders `.dialog-<size>`",
+          description:
+            "Sets the dialog's width and renders `.dialog-<size>`: `'sm'` (280px), `'lg'` (800px), `'xl'` (1140px) or `'2xl'` (1440px). Unset, the dialog is 500px wide",
         },
         slide: {
           type: 'DialogSlide',

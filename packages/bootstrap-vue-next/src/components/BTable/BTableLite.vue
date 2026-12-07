@@ -167,7 +167,7 @@
         >
           <div class="d-inline-flex flex-nowrap align-items-center gap-1">
             <div>
-              <!-- @vue-expect-error - typescript is generating 2322 errors for all properties after name, which is wrong -->
+              <!-- @vue-expect-error - TypeScript is generating 2322 errors for all properties after name, which is wrong -->
               <slot
                 :name="calculatedFooterSlot(field.key)"
                 :label="field.label"

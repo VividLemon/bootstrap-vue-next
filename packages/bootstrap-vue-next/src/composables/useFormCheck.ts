@@ -1,5 +1,5 @@
 import type { AriaInvalid } from '../types/AriaInvalid'
-import { computed, type MaybeRef, readonly, toRef, toValue } from 'vue'
+import { computed, type MaybeRef, type MaybeRefOrGetter, readonly, toRef, toValue } from 'vue'
 import { useAriaInvalid } from './useAriaInvalid'
 import { useStateClass } from './useStateClass'
 import type { Size } from '../types/Size'
@@ -11,6 +11,7 @@ interface ClassesItemsInput {
   plain?: boolean
   button?: boolean
   hasDefaultSlot?: boolean
+  card?: boolean
 }
 
 /**
@@ -20,8 +21,10 @@ interface ClassesItemsInput {
 const useFormCheckClasses = (items: MaybeRef<ClassesItemsInput>) => {
   const classes = computed(() => {
     const resolvedItems = toValue(items)
+    const field = !resolvedItems.plain && !resolvedItems.button && !!resolvedItems.hasDefaultSlot
     return {
-      'form-field': !resolvedItems.plain && !resolvedItems.button && resolvedItems.hasDefaultSlot,
+      'form-field': field,
+      'form-field-card': field && !!resolvedItems.card,
     }
   })
 
@@ -121,11 +124,19 @@ interface GroupAttrItemsInput {
   state?: ValidationState
 }
 
-const useFormCheckGroupAttr = (items: MaybeRef<GroupAttrItemsInput>) => {
+/**
+ * `aria-invalid` / `aria-required` for a check or radio group. `nativeInvalid` is passed by
+ * BFormRadioGroup only: a required radio set is invalid as a whole, so the `radiogroup` carries it
+ */
+const useFormCheckGroupAttr = (
+  items: MaybeRef<GroupAttrItemsInput>,
+  nativeInvalid?: MaybeRefOrGetter<boolean | undefined>,
+) => {
   const resolvedItems = readonly(toRef(items))
   const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(
     () => resolvedItems.value.ariaInvalid,
     () => resolvedItems.value.state,
+    nativeInvalid,
   )
   const attrs = computed(() => ({
     'aria-invalid': computedAriaInvalid.value as Exclude<AriaInvalid, ''> | undefined,
@@ -133,6 +144,34 @@ const useFormCheckGroupAttr = (items: MaybeRef<GroupAttrItemsInput>) => {
   }))
 
   return { attrs }
+}
+
+/**
+ * `aria-invalid` for a single checkbox or radio input, from its own `state` and (inside a `BForm`
+ * with `validate`) its native validity. In a group, a non-null state (its own or the group's)
+ * suppresses the native value: the group's `state` / `ariaInvalid` render on the group.
+ * `inGroupOwnsValidity`: a radio in a BFormRadioGroup never carries it (the `radiogroup` does)
+ */
+const useFormCheckInputAriaInvalid = (
+  items: MaybeRef<{
+    state: ValidationState | undefined
+    inGroup: boolean
+    groupOwnsValidity: boolean
+  }>,
+  nativeInvalid: MaybeRefOrGetter<boolean | undefined>,
+) => {
+  const resolvedItems = readonly(toRef(items))
+  // In a group, a group-level `state: false` already marks the group, not each input
+  const computedState = computed(() =>
+    resolvedItems.value.inGroup && resolvedItems.value.state === false
+      ? true
+      : resolvedItems.value.state,
+  )
+  const computedNativeInvalid = computed(() =>
+    resolvedItems.value.groupOwnsValidity ? undefined : toValue(nativeInvalid),
+  )
+  const { ariaInvalid } = useAriaInvalid(undefined, computedState, computedNativeInvalid)
+  return { ariaInvalid }
 }
 
 interface GroupClassesItemsInput {
@@ -162,6 +201,7 @@ const useFormCheckGroupClasses = (items: MaybeRef<GroupClassesItemsInput>) => {
 }
 
 export {
+  useFormCheckInputAriaInvalid,
   useFormCheckClasses,
   useFormCheckInputClasses,
   useFormCheckSwitchClasses,

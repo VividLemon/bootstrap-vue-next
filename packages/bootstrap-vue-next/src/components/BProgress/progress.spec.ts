@@ -2,6 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BProgress from './BProgress.vue'
 import BProgressBar from './BProgressBar.vue'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { h } from 'vue'
 
 describe('progress', () => {
   enableAutoUnmount(afterEach)
@@ -246,5 +247,47 @@ describe('progress', () => {
     const $bar = wrapper.getComponent(BProgressBar)
     const bar = $bar.find('.progress-bar')
     expect(bar.classes()).toContain('progress-bar-striped')
+  })
+
+  describe('stacked bars (v6 .progress-stacked)', () => {
+    const mountStacked = () =>
+      mount(BProgress, {
+        props: { max: 200, height: '2rem' },
+        slots: {
+          default: () => [
+            h(BProgressBar, { value: 30, ariaLabel: 'Segment one' }),
+            h(BProgressBar, { value: 50, ariaLabel: 'Segment two', color: { theme: 'success' } }),
+          ],
+        },
+      })
+
+    it('renders .progress-stacked without a progressbar role of its own', () => {
+      const wrapper = mountStacked()
+      expect(wrapper.classes()).toEqual(['progress-stacked'])
+      expect(wrapper.attributes('role')).toBeUndefined()
+      expect(wrapper.attributes('aria-valuenow')).toBeUndefined()
+      expect(wrapper.attributes('style')).toContain('height: 2rem')
+    })
+
+    it('gives each bar its own .progress progressbar with values and a name', () => {
+      const wrapper = mountStacked()
+      const bars = wrapper.findAll('.progress-stacked > .progress')
+      expect(bars).toHaveLength(2)
+      expect(bars[0]!.attributes()).toMatchObject({
+        role: 'progressbar',
+        'aria-label': 'Segment one',
+        'aria-valuenow': '30',
+        'aria-valuemin': '0',
+        'aria-valuemax': '200',
+      })
+      expect(bars[0]!.attributes('style')).toContain('width: 15%')
+      expect(bars[1]!.find('.progress-bar').classes()).toContain('theme-success')
+    })
+  })
+
+  it('names the single progressbar with ariaLabel', () => {
+    const wrapper = mount(BProgress, { props: { value: 10, ariaLabel: 'Upload' } })
+    expect(wrapper.attributes('aria-label')).toBe('Upload')
+    expect(wrapper.find('.progress-bar').attributes('role')).toBeUndefined()
   })
 })

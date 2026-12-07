@@ -139,7 +139,7 @@ export interface BLinkProps {
   disabled?: boolean
   exactActiveClass?: string
   href?: string
-  icon?: boolean
+  icon?: boolean | 'hover'
   noRel?: boolean
   opacity?: HoverState<LinkOpacity>
   prefetch?: boolean
@@ -293,6 +293,7 @@ export interface BMenuTextProps {
 }
 
 export interface BFormFloatingLabelProps {
+  alwaysFloat?: boolean
   label?: string
   labelFor?: string
 }
@@ -316,6 +317,9 @@ export interface BFormCheckboxProps {
   button?: boolean
   buttonColor?: ColorExtendables
   buttonVariant?: ButtonVariant | null
+  card?: boolean
+  color?: ColorExtendables
+  description?: string
   disabled?: boolean
   form?: string
   id?: string
@@ -458,6 +462,7 @@ export interface BFormFileProps {
 }
 
 export interface BFormInputProps extends CommonInputProps {
+  caret?: boolean
   max?: Numberish
   min?: Numberish
   step?: Numberish
@@ -471,6 +476,9 @@ export interface BFormRadioProps {
   button?: boolean
   buttonColor?: ColorExtendables
   buttonVariant?: ButtonVariant | null
+  card?: boolean
+  color?: ColorExtendables
+  description?: string
   disabled?: boolean
   form?: string
   id?: string
@@ -924,6 +932,7 @@ export interface BPaginationProps {
   noEllipsis?: boolean
   noGotoEndButtons?: boolean
   limit?: Numberish
+  listAttrs?: Readonly<AttrsValue>
   modelValue?: Numberish
   pageAttrs?: Readonly<AttrsValue>
   perPage?: Numberish
@@ -1436,6 +1445,7 @@ export type ProgressOptions = Omit<BProgressBarProps, 'label' | 'max' | 'value'>
 
 export interface BProgressBarProps {
   animated?: boolean
+  ariaLabel?: string
   color?: ColorExtendables | null
   label?: string
   max?: Numberish

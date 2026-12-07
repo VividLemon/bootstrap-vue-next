@@ -126,6 +126,15 @@ inserted (i.e. **mounted**) into the document or re-activated when inside a Vue 
 component. Note that this prop **does not** set the `autofocus` attribute on the input, nor can it
 tell when the input becomes visible.
 
+## Colors, descriptions and cards
+
+`color` tints a radio with Bootstrap v6's `.theme-*` classes (`button` mode uses `buttonColor`).
+`description` (or the `description` slot) adds help text under the label, wrapped with the label in
+v6's `.form-field-content`, and the input gets `aria-describedby`. `card` renders the wrapper as a v6
+`.form-field-card`, where the whole card selects the radio.
+
+<<< DEMO ./demo/RadioColorsDescription.vue#template{vue-html}
+
 ## Contextual states
 
 Bootstrap includes validation styles for `valid` and `invalid` states on most form controls.

@@ -151,16 +151,16 @@ no focus containment, the page stays usable and scrollable. It is positioned wit
 ## Static backdrop
 
 - `backdrop="static"` keeps the dialog open when the backdrop is clicked; `:backdrop="false"`
-  ignores the click silently.
+  draws no backdrop (`.dialog-no-backdrop`: a transparent `::backdrop`, the page stays inert) and
+  ignores clicks on it.
 - `:keyboard="false"` keeps it open when <kbd>Esc</kbd> is pressed.
 
-A refused close request emits `hide-prevented` (with the `trigger`) and plays a short bounce. Call
-`preventDefault()` on `hide-prevented` to skip the bounce.
+A refused close request on a modal dialog emits `hide-prevented` (with the `trigger`) and plays a
+short bounce. Call `preventDefault()` on `hide-prevented` to skip the bounce. A non-modal dialog
+(`:modal="false"`) with `:keyboard="false"` ignores <kbd>Esc</kbd> without either, as Bootstrap
+does.
 
 <<< DEMO ./demo/DialogStatic.vue
-
-The backdrop itself is always drawn for a modal dialog. To hide it, set
-`--bs-dialog-backdrop-bg: transparent` and `--bs-dialog-backdrop-blur: 0` on the dialog.
 
 ## Forms
 
@@ -176,7 +176,17 @@ as the exposed `returnValue`.
 
 ### Sizes
 
-Dialogs have several sizes available through the `size` prop, which renders `.dialog-<size>`.
+Dialogs have several sizes available through the `size` prop, which renders `.dialog-<size>`:
+
+| `size`      | Class         | Width  |
+| ----------- | ------------- | ------ |
+| `'sm'`      | `.dialog-sm`  | 280px  |
+| _(not set)_ |               | 500px  |
+| `'lg'`      | `.dialog-lg`  | 800px  |
+| `'xl'`      | `.dialog-xl`  | 1140px |
+| `'2xl'`     | `.dialog-2xl` | 1440px |
+
+Every size is capped at the viewport width minus the dialog margin.
 
 <<< DEMO ./demo/DialogSizes.vue
 
@@ -206,6 +216,21 @@ closes at once. Duration and easing come from the `--bs-dialog-transition-durati
 transition off.
 
 <<< DEMO ./demo/DialogSlide.vue
+
+#### State classes
+
+The dialog element carries Bootstrap v6's state classes, which the CSS animates. The component sets
+them; they are listed here for custom styling:
+
+| Class                 | When                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| `[open]`              | The native attribute while the dialog is shown, through its exit transition           |
+| `.hiding`             | During the exit transition                                                            |
+| `.dialog-instant`     | Opening or closing without a transition (`no-transition`, or the dialog a swap hides) |
+| `.dialog-static`      | The short bounce after a refused close request                                        |
+| `.dialog-swap-in`     | The dialog a swap opens; its backdrop starts opaque                                   |
+| `.dialog-nonmodal`    | `modal` is `false`                                                                    |
+| `.dialog-no-backdrop` | `backdrop` is `false`                                                                 |
 
 ### Colors
 
@@ -268,8 +293,10 @@ first dialog must stay open underneath, for example a confirmation on top of a f
 ### Tooltips, popovers and toasts
 
 Everything outside an open modal dialog is inert and painted below it. Content that is teleported
-out of the dialog, such as a popover with `teleport-to="body"` or a toast shown through
-`useToast()`, ends up behind the dialog. Render such content inside the dialog.
+out of the dialog, such as a popover with `teleport-to="body"`, ends up behind the dialog. Render
+such content inside the dialog. Toasts shown through `useToast()` are the exception: while a modal
+dialog is open, the orchestrator renders them inside it (see
+[Toasts and open dialogs](/docs/components/toast#toasts-and-open-dialogs)).
 
 ## Programmatic dialogs
 

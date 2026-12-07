@@ -6,7 +6,6 @@
     ref="element"
     class="collapse"
     :class="computedClasses"
-    :style="computedStyle"
     :is-nav="props.isNav"
     v-bind="$attrs"
   >
@@ -67,17 +66,9 @@ const computedClasses = computed(() => ({
   show: visible.value,
   'navbar-collapse': props.isNav,
   'collapse-horizontal': props.horizontal,
-  // Bootstrap v6 has no `collapse-instant` class; its collapse JS treats `transition-none`
-  // (zero computed duration) as "no transition"
-  'transition-none': isInstant.value,
+  // v6 alpha.2 `.collapse-instant`: no transition (the computed duration is 0)
+  'collapse-instant': isInstant.value,
 }))
-
-// Bootstrap 6.0.0-alpha.1 ships the `.collapse` transition outside any cascade layer, so it
-// beats the layered `transition-none` utility. Zeroing v6's own duration token inline works
-// regardless of layers. Remove once upstream layers `_transitions.scss`.
-const computedStyle = computed(() =>
-  isInstant.value ? { '--bs-transition-collapse-duration': '0s' } : undefined,
-)
 
 const sharedSlots = computed<ShowHideSlotsData>(() => ({
   toggle: () => toggle(),

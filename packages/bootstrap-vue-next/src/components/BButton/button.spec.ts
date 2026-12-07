@@ -192,10 +192,17 @@ describe('button', () => {
     expect(wrapper.attributes('aria-disabled')).toBe('true')
   })
 
-  it('does not have aria-disabled when prop href is not # and prop disabled', () => {
+  it('renders a disabled link button like BLink: no href, tabindex -1, aria-disabled', async () => {
     const wrapper = mount(BButton, {
       props: { href: '/abc', disabled: true },
     })
+    expect(wrapper.element.tagName).toBe('A')
+    expect(wrapper.attributes('href')).toBeUndefined()
+    expect(wrapper.attributes('tabindex')).toBe('-1')
+    expect(wrapper.attributes('aria-disabled')).toBe('true')
+    await wrapper.setProps({ disabled: false })
+    expect(wrapper.attributes('href')).toBe('/abc')
+    expect(wrapper.attributes('tabindex')).toBeUndefined()
     expect(wrapper.attributes('aria-disabled')).toBeUndefined()
   })
 

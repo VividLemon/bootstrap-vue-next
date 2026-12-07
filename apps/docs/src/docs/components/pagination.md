@@ -138,14 +138,14 @@ know what component is being updated/controlled.
 attributes on the various elements within the component as well as the common `aria-label` prop
 on the outer container, which will help users of assistive technology.
 
-| Prop or key        | `aria-label` content default                            |
-| ------------------ | ------------------------------------------------------- |
-| `labels.firstPage` | "Go to first page"                                      |
-| `labels.prevPage`  | "Go to previous page"                                   |
-| `labels.nextPage`  | "Go to next page"                                       |
-| `labels.lastPage`  | "Go to last page"                                       |
-| `labels.page`      | "Go to page", appended with the page number             |
-| `aria-label`       | "Pagination", applied to the outer pagination container |
+| Prop or key        | `aria-label` content default                   |
+| ------------------ | ---------------------------------------------- |
+| `labels.firstPage` | "Go to first page"                             |
+| `labels.prevPage`  | "Go to previous page"                          |
+| `labels.nextPage`  | "Go to next page"                              |
+| `labels.lastPage`  | "Go to last page"                              |
+| `labels.page`      | "Go to page", appended with the page number    |
+| `aria-label`       | "Pagination", the name of the `<nav>` landmark |
 
 The `labels.page` key will optionally accept a function to generate the aria-label. The function is
 passed a single argument which is the page number (indexed from 1 to number of pages).
@@ -153,18 +153,18 @@ passed a single argument which is the page number (indexed from 1 to number of p
 You can remove any label by setting its key to an empty string (`''`), although this is not
 recommended unless the content of the button textually conveys its purpose.
 
-### Keyboard navigation support
+### Markup and keyboard navigation
 
-`<BPagination>` supports keyboard navigation out of the box, and follows the
-[WAI-ARIA roving tabindex](https://www.w3.org/TR/wai-aria-practices-1.2/#kbd_roving_tabindex)
-pattern.
+`BPagination` renders Bootstrap v6's markup: a `<nav>` landmark named by `aria-label` (default
+`"Pagination"`), holding `ul.pagination` with an `li.page-item` per control and a `.page-link`
+button in each. The current page's button has `aria-current="page"`. Disabled controls render as a
+`<span>` with `aria-disabled="true"`, so they are not focusable.
 
-- Tabbing into the pagination component will autofocus the current active page button
-- <kbd>Left</kbd> (or <kbd>Up</kbd>) and <kbd>Right</kbd> (or <kbd>Down</kbd>) arrow keys will focus
-  the previous and next buttons, respectively, in the page list
-- <kbd>Enter</kbd> or <kbd>Space</kbd> keys will select (click) the currently focused page button
-- Pressing <kbd>Tab</kbd> will move to the next control or link on the page, while pressing
-  <kbd>Shift</kbd>+<kbd>Tab</kbd> will move to the previous control or link on the page.
+Every enabled button is in the tab order: <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> move
+between them, and <kbd>Enter</kbd> or <kbd>Space</kbd> selects the focused one. There is no arrow-key
+navigation and no menubar role (v1 used the roving tabindex pattern).
+
+Attributes on `BPagination` land on the `<nav>`; use `list-attrs` for the `<ul>`.
 
 ## Internationalization
 

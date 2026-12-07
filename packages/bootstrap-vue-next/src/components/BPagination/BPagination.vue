@@ -1,46 +1,41 @@
 <template>
-  <ul
-    class="pagination"
-    :class="computedWrapperClasses"
-    role="menubar"
-    :aria-disabled="props.disabled"
-    :aria-label="props.ariaLabel || undefined"
-    @keydown="handleKeyNav"
-  >
-    <li
-      v-for="(page, index) in pages"
-      :key="`page-${page.id}`"
-      v-bind="page.li"
-      ref="pageElements"
-      :[dataDisplayNameCustomAttribute]="index"
-    >
-      <span
-        v-if="page.id === FIRST_ELLIPSIS || page.id === LAST_ELLIPSIS"
-        v-bind="ellipsisProps.span"
+  <nav :aria-label="props.ariaLabel || undefined">
+    <ul v-bind="props.listAttrs" class="pagination" :class="computedWrapperClasses">
+      <li
+        v-for="(page, index) in pages"
+        :key="`page-${page.id}`"
+        v-bind="page.li"
+        ref="pageElements"
+        :[dataDisplayNameCustomAttribute]="index"
       >
-        <slot name="ellipsis">
-          {{ (props.ellipsis?.text ?? '\u2026') || '...' }}
-        </slot>
-      </span>
-      <component
-        v-bind="page.button"
-        :is="page.button.is"
-        v-else-if="'button' in page"
-        @click="page.clickHandler"
-      >
-        <slot
-          :name="page.text.name"
-          :disabled="page.text.disabled"
-          :page="page.text.page"
-          :index="page.text.index"
-          :active="page.text.active ?? false"
-          :content="page.text.value"
+        <span
+          v-if="page.id === FIRST_ELLIPSIS || page.id === LAST_ELLIPSIS"
+          v-bind="ellipsisProps.span"
         >
-          {{ page.text.value }}
-        </slot>
-      </component>
-    </li>
-  </ul>
+          <slot name="ellipsis">
+            {{ (props.ellipsis?.text ?? '\u2026') || '...' }}
+          </slot>
+        </span>
+        <component
+          v-bind="page.button"
+          :is="page.button.is"
+          v-else-if="'button' in page"
+          @click="page.clickHandler"
+        >
+          <slot
+            :name="page.text.name"
+            :disabled="page.text.disabled"
+            :page="page.text.page"
+            :index="page.text.index"
+            :active="page.text.active ?? false"
+            :content="page.text.value"
+          >
+            {{ page.text.value }}
+          </slot>
+        </component>
+      </li>
+    </ul>
+  </nav>
 </template>
 
 <script setup lang="ts">
@@ -51,8 +46,6 @@ import { useToNumber } from '@vueuse/core'
 import { useDefaults } from '../../composables/useDefaults'
 import { toColorClasses, resolvePartColor } from '../../composables/useThemeClasses'
 import type { AttrsValue } from '../../types/AnyValuedAttributes'
-import { CODE_DOWN, CODE_LEFT, CODE_RIGHT, CODE_UP } from '../../utils/constants'
-import { getActiveElement } from '../../utils/dom'
 import { type BPaginationEmits, type BPaginationProps, type BPaginationSlots } from '../../types'
 
 // Threshold of limit size when we start/stop showing ellipsis
@@ -81,6 +74,7 @@ const _props = withDefaults(defineProps<Omit<BPaginationProps, 'modelValue'>>(),
   noEllipsis: false,
   noGotoEndButtons: false,
   limit: 5,
+  listAttrs: undefined,
   pageAttrs: undefined,
   perPage: DEFAULT_PER_PAGE,
   pills: false,
@@ -122,7 +116,6 @@ const justifyAlign = computed(() => (props.align === 'fill' ? 'start' : props.al
 const { alignment } = useAlignment(justifyAlign)
 
 const isActivePage = (pageNumber: number) => pageNumber === computedModelValue.value
-const getTabIndex = (num: number) => (props.disabled ? null : isActivePage(num) ? '0' : '-1')
 
 const checkDisabled = (num: number) =>
   props.disabled ||
@@ -143,7 +136,6 @@ const getBaseButtonProps = ({
   disabled,
   slotName,
   textValue,
-  tabIndex,
   label,
   position,
   isActive,
@@ -155,7 +147,6 @@ const getBaseButtonProps = ({
   itemAttrs: Readonly<AttrsValue> | undefined
   slotName: 'first' | 'prev' | 'next' | 'last' | 'page'
   textValue?: string
-  tabIndex?: string
   label?: string
   position?: number
   isActive?: boolean
@@ -174,7 +165,6 @@ const getBaseButtonProps = ({
           'd-flex': computedFill.value && !disabled,
         },
       ],
-      role: 'presentation',
       'aria-hidden': hidden,
     },
     itemAttrs ?? {},
@@ -185,11 +175,9 @@ const getBaseButtonProps = ({
     'aria-label': label,
     'aria-controls': props.ariaControls || undefined,
     'aria-disabled': disabled ? true : undefined,
-    'aria-posinset': position,
-    'aria-setsize': position ? numberOfPages.value : undefined,
-    role: 'menuitem',
+    // v6 Pagination: the current page is marked with `aria-current`, every link is a tab stop
+    'aria-current': position !== undefined && isActive ? ('page' as const) : undefined,
     type: disabled ? undefined : 'button',
-    tabindex: disabled ? undefined : tabIndex,
   },
   text: {
     name: slotName,
@@ -217,7 +205,7 @@ const getButtonProps = ({
   slotName: 'first' | 'prev' | 'next' | 'last' | 'page'
   textValue?: string
   label: string
-}) => getBaseButtonProps({ page, itemAttrs, disabled, slotName, textValue, label, tabIndex: '-1' })
+}) => getBaseButtonProps({ page, itemAttrs, disabled, slotName, textValue, label })
 
 const getPageButtonProps = (page: number, isSmHidden?: boolean) =>
   getBaseButtonProps({
@@ -226,7 +214,6 @@ const getPageButtonProps = (page: number, isSmHidden?: boolean) =>
     itemAttrs: props.pageAttrs,
     slotName: 'page',
     label: computedLabels.value.page ? `${computedLabels.value.page} ${page}` : undefined,
-    tabIndex: getTabIndex(page) ?? undefined,
     position: page,
     isActive: isActivePage(page),
     isSmHidden,
@@ -281,9 +268,9 @@ const ellipsisProps = computed(() => ({
         'disabled',
         'text-center',
         'bv-d-sm-down-none',
+        'b-pagination-ellipsis',
         computedFill.value ? 'flex-fill' : '',
       ],
-      role: 'separator',
     },
     props.ellipsis?.attrs ?? {},
   ),
@@ -369,18 +356,6 @@ const focusFirst = () => {
   })
 }
 
-const focusPrev = () => {
-  nextTick(() => {
-    const buttons = getButtons()
-    const index = buttons.indexOf(getActiveElement() as HTMLButtonElement)
-
-    const button = buttons[index - 1]
-    if (index > 0 && button !== undefined && !isDisabled(button)) {
-      buttons[index - 1]?.focus()
-    }
-  })
-}
-
 const focusLast = () => {
   nextTick(() => {
     const btn = getButtons()
@@ -388,36 +363,6 @@ const focusLast = () => {
       .find((el) => !isDisabled(el))
     btn?.focus()
   })
-}
-
-const focusNext = () => {
-  nextTick(() => {
-    const buttons = getButtons()
-    const index = buttons.indexOf(getActiveElement() as HTMLButtonElement)
-    const button = buttons[index + 1]
-    if (index < buttons.length - 1 && button !== undefined && !isDisabled(button)) {
-      buttons[index + 1]?.focus()
-    }
-  })
-}
-
-const handleKeyNav = (event: KeyboardEvent) => {
-  const { code, shiftKey } = event
-  if (code === CODE_LEFT || code === CODE_UP) {
-    event.preventDefault()
-    if (shiftKey) {
-      focusFirst()
-    } else {
-      focusPrev()
-    }
-  } else if (code === CODE_RIGHT || code === CODE_DOWN) {
-    event.preventDefault()
-    if (shiftKey) {
-      focusLast()
-    } else {
-      focusNext()
-    }
-  }
 }
 
 const computedModelValue = computed(() => {

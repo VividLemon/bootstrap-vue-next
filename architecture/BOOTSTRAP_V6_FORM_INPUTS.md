@@ -132,7 +132,7 @@ Standalone `.chip` (`.chip-icon`, `.chip-img`, `.chip-dismiss`, `.active`, `.dis
 - **Chip markup:** each chip gets `tabindex="0"`; the dismiss button gets `tabindex="-1"` and `aria-label="Remove"`.
 - **Validation:** `.chip-input:has(.form-ghost.is-*)` and `[data-bs-validate] .chip-input:has(.form-ghost:user-invalid)`.
 - **Classes:** no size classes. `.chip-input-label` appeared in the alpha.1 docs but **not in `bootstrap.css`**.
-- **Alpha.2 (breaking upstream):** the chip input is gone. [twbs/bootstrap#43300](https://github.com/twbs/bootstrap/pull/43300) merges it into an editable Combobox (`.combobox-control` with `.chip` children and a `.combobox-input`); `bootstrap.css` alpha.2 has no `.chip-input` rules. `BFormChips` (built on alpha.1's chip input) and G2's `BCombobox` must be re-planned against the alpha.2 markup when the library moves to alpha.2.
+- **Alpha.2 (breaking upstream):** the chip input is gone; since [#230](https://github.com/VividLemon/bootstrap-vue-next/pull/230) `BFormChips` renders `.combobox-control`, its replacement. [twbs/bootstrap#43300](https://github.com/twbs/bootstrap/pull/43300) merges it into an editable Combobox (`.combobox-control` with `.chip` children and a `.combobox-input`); `bootstrap.css` alpha.2 has no `.chip-input` rules. `BFormChips` (built on alpha.1's chip input) and G2's `BCombobox` must be re-planned against the alpha.2 markup when the library moves to alpha.2.
 
 ### Current library
 

@@ -7,6 +7,11 @@ import BTableSimple from '../BTable//BTableSimple.vue'
 describe('placeholder-table', () => {
   enableAutoUnmount(afterEach)
 
+  it('hides the skeleton table from assistive technology', () => {
+    const wrapper = mount(BPlaceholderTable)
+    expect(wrapper.get('table').attributes('aria-hidden')).toBe('true')
+  })
+
   it('has BTableSimple', () => {
     const wrapper = mount(BPlaceholderTable)
     const $tablesimple = wrapper.findComponent(BTableSimple)

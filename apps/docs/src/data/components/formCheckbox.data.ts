@@ -44,6 +44,24 @@ export default {
           description:
             "Sets the button style ('solid', 'outline', 'subtle', 'text' or 'link') when in `button` mode",
         },
+        card: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Renders the `.form-field` wrapper as a v6 `.form-field-card`: a padded, bordered card that highlights when checked, with the whole card as the click target',
+        },
+        color: {
+          type: 'ColorExtendables',
+          default: undefined,
+          description:
+            "Color object for the input (the `.switch` wrapper for a switch): `theme` renders v6 `.theme-*` (for example `{ theme: 'success' }`). Not used in `button` mode (see `buttonColor`)",
+        },
+        description: {
+          type: 'string',
+          default: undefined,
+          description:
+            'Help text under the label: the label and a `.form-text` are wrapped in v6 `.form-field-content`, and the input gets `aria-describedby`. The `description` slot takes precedence',
+        },
         indeterminate: {
           type: 'boolean',
           default: false, // TODO item not in string format
@@ -105,6 +123,9 @@ export default {
       slots: {
         default: {
           description: 'Content to place in the label of the form checkbox',
+        },
+        description: {
+          description: 'Help text under the label (see the `description` prop)',
         },
       } satisfies SlotRecord<keyof BFormCheckboxSlots>,
       exposed: {

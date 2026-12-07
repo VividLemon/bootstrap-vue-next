@@ -4,12 +4,12 @@
     v-bind="props.wrapperAttrs"
     :class="computedWrapperClasses"
   >
-    <ConditionalWrapper :skip="!isSwitch" :class="switchClasses">
+    <ConditionalWrapper :skip="!isSwitch" :class="[switchClasses, isSwitch && colorClasses]">
       <input
         :id="computedId"
         ref="input"
         v-model="localValue"
-        :class="inputClasses"
+        :class="[inputClasses, !isSwitch && !resolvedProps.button && colorClasses]"
         type="checkbox"
         :role="isSwitch ? 'switch' : undefined"
         :switch="isSwitch ? '' : undefined"
@@ -19,7 +19,13 @@
         :form="props.form || parentData?.form.value"
         :aria-label="props.ariaLabel"
         :aria-labelledby="props.ariaLabelledby"
+        :aria-describedby="
+          !resolvedProps.button && (slots.description || props.description)
+            ? descriptionId
+            : undefined
+        "
         :aria-required="computedRequired || undefined"
+        :aria-invalid="resolvedProps.button ? undefined : computedAriaInvalid"
         :value="props.value"
         :true-value="props.value"
         :false-value="props.uncheckedValue"
@@ -28,9 +34,19 @@
       />
     </ConditionalWrapper>
     <slot v-if="resolvedProps.button" />
-    <label v-else-if="hasOwnLabel" :for="computedId">
-      <slot />
-    </label>
+    <!-- With a description, v6 wraps the label and its `.form-text` in `.form-field-content` -->
+    <ConditionalWrapper
+      v-else-if="hasOwnLabel"
+      :skip="!(slots.description || props.description)"
+      class="form-field-content"
+    >
+      <label :for="computedId">
+        <slot />
+      </label>
+      <div v-if="slots.description || props.description" :id="descriptionId" class="form-text">
+        <slot name="description">{{ props.description }}</slot>
+      </div>
+    </ConditionalWrapper>
   </component>
 </template>
 
@@ -38,9 +54,10 @@
 import { useGroupMerged } from '../../composables/useGroup'
 import { useFocus } from '@vueuse/core'
 import { computed, inject, useAttrs, useTemplateRef } from 'vue'
-import { resolvePartColor } from '../../composables/useThemeClasses'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
 import {
   useFormCheckClasses,
+  useFormCheckInputAriaInvalid,
   useFormCheckInputClasses,
   useFormCheckLabelClasses,
   useFormCheckSwitchClasses,
@@ -48,6 +65,7 @@ import {
 import { checkboxGroupKey } from '../../utils/keys'
 import ConditionalWrapper from '../ConditionalWrapper.vue'
 import { useHasSlot } from '../../composables/useHasSlot'
+import { useNativeInvalid } from '../../composables/useNativeInvalid'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import type { BFormCheckboxProps, BFormCheckboxSlots, CheckboxValue } from '../../types'
@@ -67,6 +85,9 @@ const _props = withDefaults(
     button: undefined,
     buttonVariant: undefined,
     buttonColor: undefined,
+    card: false,
+    color: undefined,
+    description: undefined,
     disabled: false,
     form: undefined,
     id: undefined,
@@ -102,10 +123,24 @@ const processedAttrs = computed(() => {
 })
 
 const computedId = useId(() => props.id, 'form-check')
+const descriptionId = computed(() => `${computedId.value}-description`)
+// v6 checks and switches take a `.theme-*` color
+const { classes: colorClasses } = useThemeClasses(() => props.color ?? {})
 
 const parentData = inject(checkboxGroupKey, null)
 
 const input = useTemplateRef('input')
+
+// Each checkbox is its own constraint (`required` means it must be checked), so the input carries
+// its native `aria-invalid`, also inside a group
+const { ariaInvalid: computedAriaInvalid } = useFormCheckInputAriaInvalid(
+  computed(() => ({
+    state: props.state ?? parentData?.state.value ?? null,
+    inGroup: parentData !== null,
+    groupOwnsValidity: false,
+  })),
+  useNativeInvalid(input),
+)
 
 const { focused } = useFocus(input, {
   initialValue: props.autofocus,
@@ -174,6 +209,7 @@ const classesObject = computed(() => ({
   ...resolvedProps.value,
   type: 'check' as const,
   hasDefaultSlot: hasDefaultSlot.value,
+  card: props.card,
 }))
 const { classes: wrapperClasses } = useFormCheckClasses(classesObject)
 const { classes: labelClasses } = useFormCheckLabelClasses(classesObject)

@@ -65,6 +65,11 @@ export const progressInjectionKey: InjectionKey<{
   showProgress: Readonly<Ref<boolean | undefined>>
   showValue: Readonly<Ref<boolean | undefined>>
   striped: Readonly<Ref<boolean | undefined>>
+  /**
+   * Whether the bars come from the default slot (`.progress-stacked`). A getter ref: slot presence
+   * is not reactive, so it is read again on every access rather than cached
+   */
+  stacked: Readonly<Ref<boolean | undefined>>
 }> = createBvnInjectionKey('progress')
 
 // BListGroup
@@ -273,6 +278,15 @@ export const chipInputKey: InjectionKey<boolean> = createBvnInjectionKey('chipIn
 /** Provided by BFormAdorn: inner controls render `.form-ghost` instead of `.form-control` */
 export const formAdornKey: InjectionKey<boolean> = createBvnInjectionKey('formAdorn')
 export const buttonGroupKey: InjectionKey<boolean> = createBvnInjectionKey('buttonGroup')
+
+/**
+ * Provided by BForm: whether its `validate` is on (controls then track their native validity for
+ * `aria-invalid`), and a counter bumped on every form `reset`
+ */
+export const formValidationKey: InjectionKey<{
+  validate: Readonly<Ref<boolean>>
+  resets: Readonly<Ref<number>>
+}> = createBvnInjectionKey('formValidation')
 
 export type OrchestratorStoreObject = {
   toast: Map<string | symbol, Ref<ToastOrchestratorArrayValue>>

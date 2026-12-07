@@ -35,7 +35,7 @@ export default {
         gutterX: {
           type: 'Responsive<GutterNumbers>',
           default: undefined,
-          description: `Horizontal gutter, 0 to 12 on the spacing scale (\`{ xs: 3, md: 5 }\` renders \`gx-3 md:gx-5\`). ${responsiveNote}`,
+          description: `Horizontal gutter: the container side padding, 0 to 12 on the spacing scale (\`{ xs: 3, md: 5 }\` renders \`gx-3 md:gx-5\`). ${responsiveNote}`,
         },
         gutterY: {
           type: 'Responsive<GutterNumbers>',
@@ -75,18 +75,17 @@ export default {
         gutterX: {
           type: 'Responsive<GutterNumbers>',
           default: undefined,
-          description: `Horizontal gutter, 0 to 12 on the spacing scale (\`{ xs: 3, md: 5 }\` renders \`gx-3 md:gx-5\`). ${responsiveNote}`,
+          description: `Horizontal gutter: the row \`gap\` between columns, 0 to 12 on the spacing scale (\`{ xs: 3, md: 5 }\` renders \`gx-3 md:gx-5\`). ${responsiveNote}`,
         },
         gutterY: {
           type: 'Responsive<GutterNumbers>',
           default: undefined,
-          description: `Vertical gutter, 0 to 12 on the spacing scale (\`{ xs: 3, md: 5 }\` renders \`gy-3 md:gy-5\`). ${responsiveNote}`,
+          description: `Vertical gutter: the row \`gap\` between wrapped lines, 0 to 12 on the spacing scale (\`{ xs: 3, md: 5 }\` renders \`gy-3 md:gy-5\`). ${responsiveNote}`,
         },
         noGutters: {
           type: 'boolean',
           default: false, // TODO item not in string format
-          description:
-            'When set, removes the margin from the row and removes the padding from the child columns',
+          description: "When set, removes the gutters: the row's `gap` between its columns (`g-0`)",
         },
       } satisfies PropRecord<keyof BRowProps>,
       slots: {

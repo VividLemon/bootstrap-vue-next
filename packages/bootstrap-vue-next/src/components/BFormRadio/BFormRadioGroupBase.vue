@@ -24,6 +24,7 @@ import { resolvePartColor } from '../../composables/useThemeClasses'
 import { radioGroupKey } from '../../utils/keys'
 import BFormRadio from './BFormRadio.vue'
 import { useFormCheckGroupAttr, useFormCheckGroupClasses } from '../../composables/useFormCheck'
+import { useNativeInvalid } from '../../composables/useNativeInvalid'
 import { useFocus } from '@vueuse/core'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
@@ -113,7 +114,11 @@ const classesObject = computed(() => ({
   stacked: props.stacked,
   size: props.size,
 }))
-const { attrs: computedAttrs } = useFormCheckGroupAttr(classesObject)
+// A required radio set is one constraint: the `radiogroup` carries its native `aria-invalid`
+const { attrs: computedAttrs } = useFormCheckGroupAttr(
+  classesObject,
+  useNativeInvalid(element, { container: true }),
+)
 const { classes: computedClasses } = useFormCheckGroupClasses(classesObject)
 
 defineExpose({

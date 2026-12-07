@@ -20,7 +20,7 @@ import { buildCommonProps } from '../../utils/commonProps'
 export default {
   load: (): ComponentReference => ({
     BFormChips: {
-      styleSpec: { kind: StyleKind.BootstrapClass, value: '.chip-input' },
+      styleSpec: { kind: StyleKind.BootstrapClass, value: '.combobox-control' },
       props: {
         ...pick(buildCommonProps(), [
           'ariaInvalid',
@@ -147,7 +147,7 @@ export default {
         add: { type: '(value: string) => boolean', description: 'Adds a chip' },
         blur: { type: '() => void', description: 'Blurs the text input' },
         clear: { type: '() => void', description: 'Removes every chip' },
-        element: { type: 'HTMLDivElement', description: 'The `.chip-input` element' },
+        element: { type: 'HTMLDivElement', description: 'The `.combobox-control` element' },
         focus: { type: '() => void', description: 'Focuses the text input' },
         remove: {
           type: '(value: string) => boolean',

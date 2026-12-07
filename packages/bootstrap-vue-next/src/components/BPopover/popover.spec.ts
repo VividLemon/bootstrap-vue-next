@@ -121,23 +121,20 @@ describe('popover', () => {
   })
 
   // Test new trigger props
-  it('defaults to hover and focus triggers', async () => {
+  it('defaults to Bootstrap: click trigger only, right placement, no delay', async () => {
     const wrapper = mount(BPopover, {
       props: { body: 'test' },
       slots: { activator: activatorButton },
       attachTo: document.body,
     })
+    expect(wrapper.props('placement')).toBe('right')
+    expect(wrapper.props('delay')).toBe(0)
 
     const button = wrapper.find('button')
-    expect(button.exists()).toBe(true)
-
-    // Test hover trigger
     await button.trigger('pointerenter')
-    expect(wrapper.emitted('show')).toBeTruthy()
-
-    // Test focus trigger
-    // Already showing: a second trigger joins the show in progress
     await button.trigger('focus')
+    expect(wrapper.emitted('show')).toBeUndefined()
+    await button.trigger('click')
     expect(wrapper.emitted('show')).toHaveLength(1)
 
     wrapper.unmount()

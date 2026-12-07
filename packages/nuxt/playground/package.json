@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "devDependencies": {
-    "bootstrap": "^6.0.0-alpha.1",
+    "bootstrap": "^6.0.0-alpha.2",
     "bootstrap-vue-next": "workspace:^"
   }
 }

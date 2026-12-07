@@ -5,7 +5,7 @@
       v-bind="$attrs"
       ref="input"
       v-model="localValue"
-      :class="inputClasses"
+      :class="[inputClasses, !resolvedProps.button && colorClasses]"
       type="radio"
       :disabled="isDisabled || parentData?.disabled.value"
       :required="computedRequired || undefined"
@@ -13,27 +13,46 @@
       :form="props.form || parentData?.form.value"
       :aria-label="props.ariaLabel"
       :aria-labelledby="props.ariaLabelledby"
+      :aria-describedby="
+        !resolvedProps.button && (slots.description || props.description)
+          ? descriptionId
+          : undefined
+      "
       :value="props.value"
       :aria-required="computedRequired || undefined"
+      :aria-invalid="resolvedProps.button ? undefined : computedAriaInvalid"
     />
     <slot v-if="resolvedProps.button" />
-    <label v-else-if="hasOwnLabel" :for="computedId">
-      <slot />
-    </label>
+    <!-- With a description, v6 wraps the label and its `.form-text` in `.form-field-content` -->
+    <ConditionalWrapper
+      v-else-if="hasOwnLabel"
+      :skip="!(slots.description || props.description)"
+      class="form-field-content"
+    >
+      <label :for="computedId">
+        <slot />
+      </label>
+      <div v-if="slots.description || props.description" :id="descriptionId" class="form-text">
+        <slot name="description">{{ props.description }}</slot>
+      </div>
+    </ConditionalWrapper>
   </component>
 </template>
 
 <script setup lang="ts">
 import { useGroupMerged } from '../../composables/useGroup'
+import ConditionalWrapper from '../ConditionalWrapper.vue'
 import { useFocus } from '@vueuse/core'
 import { computed, inject, useTemplateRef } from 'vue'
-import { resolvePartColor } from '../../composables/useThemeClasses'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
 import {
   useFormCheckClasses,
+  useFormCheckInputAriaInvalid,
   useFormCheckInputClasses,
   useFormCheckLabelClasses,
 } from '../../composables/useFormCheck'
 import { useHasSlot } from '../../composables/useHasSlot'
+import { useNativeInvalid } from '../../composables/useNativeInvalid'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import { radioGroupKey } from '../../utils/keys'
@@ -50,6 +69,9 @@ const _props = withDefaults(defineProps<Omit<BFormRadioProps, 'modelValue'>>(), 
   button: undefined,
   buttonVariant: undefined,
   buttonColor: undefined,
+  card: false,
+  color: undefined,
+  description: undefined,
   disabled: false,
   form: undefined,
   id: undefined,
@@ -69,10 +91,24 @@ const modelValue = defineModel<BFormRadioProps['modelValue']>({
 })
 
 const computedId = useId(() => props.id, 'form-check')
+const descriptionId = computed(() => `${computedId.value}-description`)
+// v6 radios take a `.theme-*` color
+const { classes: colorClasses } = useThemeClasses(() => props.color ?? {})
 
 const parentData = inject(radioGroupKey, null)
 
 const input = useTemplateRef('input')
+
+// A standalone radio carries its native `aria-invalid`. In a BFormRadioGroup the set is one
+// constraint and the `radiogroup` carries it (ARIA's `radio` role does not support `aria-invalid`)
+const { ariaInvalid: computedAriaInvalid } = useFormCheckInputAriaInvalid(
+  computed(() => ({
+    state: props.state ?? parentData?.state.value ?? null,
+    inGroup: parentData !== null,
+    groupOwnsValidity: parentData !== null,
+  })),
+  useNativeInvalid(input),
+)
 
 const { focused } = useFocus(input, {
   initialValue: props.autofocus,
@@ -128,6 +164,7 @@ const classesObject = computed(() => ({
   ...resolvedProps.value,
   type: 'radio' as const,
   hasDefaultSlot: hasDefaultSlot.value,
+  card: props.card,
 }))
 const { classes: wrapperClasses } = useFormCheckClasses(classesObject)
 const { classes: labelClasses } = useFormCheckLabelClasses(classesObject)

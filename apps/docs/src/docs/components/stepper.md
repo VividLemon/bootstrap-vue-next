@@ -40,6 +40,27 @@ the steps do not fit. The wrapper is also a query container. Attributes and clas
 
 <<< DEMO ./demo/StepperOverflow.vue#template{vue-html}
 
+### Alignment
+
+A horizontal stepper is an `inline-grid`, as wide as its steps. Center it with `text-center` on a
+parent, or stretch it across its container with `w-100`, which spreads the steps evenly.
+
+<<< DEMO ./demo/StepperAlignment.vue#template{vue-html}
+
+### Gap
+
+The space between steps is the `--bs-stepper-gap` CSS variable (default `1rem`); the track between
+the markers grows with it.
+
+<<< DEMO ./demo/StepperGap.vue#template{vue-html}
+
+## Complex content
+
+Steps can hold more than a label. For multi-line content in a vertical stepper, set
+`--bs-stepper-align-items: start` so each marker lines up with the first line instead of the middle.
+
+<<< DEMO ./demo/StepperComplex.vue#template{vue-html}
+
 ## Item state
 
 `active` and `current` on an item override the state derived from `v-model`, for example to mark

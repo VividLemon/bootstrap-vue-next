@@ -38,6 +38,7 @@ import { computed, provide, readonly, useTemplateRef } from 'vue'
 import BFormSelectOption from './BFormSelectOption.vue'
 import BFormSelectOptionGroup from './BFormSelectOptionGroup.vue'
 import { useAriaInvalid } from '../../composables/useAriaInvalid'
+import { useNativeInvalid } from '../../composables/useNativeInvalid'
 import { useFocus, useToNumber } from '@vueuse/core'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
@@ -101,6 +102,7 @@ const computedSelectSize = computed(() =>
 const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(
   () => props.ariaInvalid,
   () => props.state,
+  useNativeInvalid(input),
 )
 
 const { normalizedOptions, isComplex } = useFormSelect(() => props.options, optionFields)

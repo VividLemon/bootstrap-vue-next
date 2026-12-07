@@ -23,6 +23,11 @@ describe('useThemeClasses', () => {
     expect(classes.value[className]).toBe(true)
   })
 
+  it('renders the v6 bg-gradient and border-keyline layer values', () => {
+    const { classes } = useThemeClasses({ bg: 'gradient', border: 'keyline' })
+    expect(classes.value).toMatchObject({ 'bg-gradient': true, 'border-keyline': true })
+  })
+
   it('returns layer colors', () => {
     const { classes } = useThemeClasses({ bg: '2', fg: 'body', border: 'emphasized' })
     expect(classes.value['bg-2']).toBe(true)
@@ -32,9 +37,9 @@ describe('useThemeClasses', () => {
 
   it('returns color opacity utilities', () => {
     const { classes } = useThemeClasses({ bg: 70, fg: '50', border: 30 })
-    expect(classes.value['bg-70']).toBe(true)
-    expect(classes.value['fg-50']).toBe(true)
-    expect(classes.value['border-30']).toBe(true)
+    expect(classes.value['bg-opacity-70']).toBe(true)
+    expect(classes.value['fg-opacity-50']).toBe(true)
+    expect(classes.value['border-opacity-30']).toBe(true)
   })
 
   it('returns all false classes when all values are null', () => {

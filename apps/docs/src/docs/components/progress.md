@@ -66,13 +66,27 @@ If `animated` is true, `striped` will automatically be enabled.
 
 ## Multiple bars
 
-Include multiple `BProgressBar` sub-components in a `BProgress` component to build a horizontally stacked set of progress bars.
+Place several `BProgressBar` sub-components in the default slot of `BProgress` to build a
+horizontally stacked set of bars. `BProgress` then renders Bootstrap v6's `.progress-stacked`
+wrapper, and each `BProgressBar` renders its own `.progress` element with `role="progressbar"` and
+`aria-valuenow` / `aria-valuemin` / `aria-valuemax`, wrapping its `.progress-bar`, so every segment is
+announced on its own. Give each bar a name with `aria-label`.
 
 <<< DEMO ./demo/ProgressMultipleBars.vue
 
 ::: info NOTE
 
-- height, if specified, should always set on the `<BProgress>` component.
-- `<BProgressBar>` will not inherit value from `<BProgress>`.
+- Set `height` on the `BProgress`; the bars fill it.
+- A `BProgressBar` does not inherit `value` from `BProgress`; `max` comes from `BProgress` unless the
+  bar sets its own.
+- In a stacked `BProgress`, attributes on a `BProgressBar` (including `class`) go to its `.progress`
+  element, not the inner `.progress-bar`. Use the `color`, `striped` and `animated` props for the bar
+  itself.
 
 :::
+
+## Accessibility
+
+A single `BProgress` is the progressbar: name it with `aria-label` (the `ariaLabel` prop) or
+`aria-labelledby`. With several bars, the `.progress-stacked` wrapper has no role, and each
+`BProgressBar` is a progressbar to name.

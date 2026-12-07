@@ -37,6 +37,7 @@ const _props = withDefaults(defineProps<Omit<BFormInputProps, 'modelValue'>>(), 
   min: undefined,
   step: undefined,
   type: 'text',
+  caret: false,
   // CommonInputProps
   ariaInvalid: undefined,
   autocomplete: undefined,
@@ -96,6 +97,8 @@ const computedClasses = computed(() => {
       'form-control': isColor || !props.plaintext,
       'form-control-color': isColor,
       'form-control-plaintext': props.plaintext && !isColor,
+      // v6 datalist inputs: the select caret
+      'form-control-caret': props.caret && !props.plaintext && !isColor,
       [`form-control-${props.size}`]: !!props.size,
     },
   ]

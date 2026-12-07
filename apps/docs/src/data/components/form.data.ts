@@ -90,6 +90,12 @@ export default {
     BFormFloatingLabel: {
       styleSpec: { kind: StyleKind.OverrideClass, value: 'floating-label' },
       props: {
+        alwaysFloat: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Keeps the label floated and the placeholder visible, even when the control is empty and unfocused (v6 `.form-floating-always`)',
+        },
         label: {
           type: 'string',
           default: undefined,

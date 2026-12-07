@@ -173,7 +173,7 @@
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "@vueuse/shared": "^15.0.0",
-    "bootstrap": "^6.0.0-alpha.1",
+    "bootstrap": "^6.0.0-alpha.2",
     "happy-dom": "^21.0.4",
     "npm-run-all2": "^9.0.4",
     "publint": "^0.3.25",
@@ -190,7 +190,7 @@
   },
   "peerDependencies": {
     "@internationalized/date": "*",
-    "bootstrap": "^6.0.0-alpha.1",
+    "bootstrap": "^6.0.0-alpha.2",
     "vue": "^3.5.13",
     "vue-router": "*"
   },

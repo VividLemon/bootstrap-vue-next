@@ -246,6 +246,37 @@ describe('submenu', () => {
       expect(isOpen(wrapper, 'b')).toBe(true)
     })
 
+    it('opens on a touch tap instead of opening on the emulated mouseenter and closing on the click', async () => {
+      const wrapper = mountMenu()
+      const trigger = wrapper.get('#a').element
+      const pointer = (type: string) =>
+        trigger.dispatchEvent(
+          Object.assign(new MouseEvent(type, { bubbles: type !== 'pointerenter' }), {
+            pointerType: 'touch',
+          }),
+        )
+      pointer('pointerenter')
+      pointer('pointerdown')
+      trigger.dispatchEvent(new MouseEvent('mouseenter'))
+      trigger.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      await nextTick()
+      expect(isOpen(wrapper, 'a')).toBe(true)
+      // The emulated mouseleave of the next tap elsewhere doesn't close it either
+      submenu(wrapper, 'a').dispatchEvent(new MouseEvent('mouseleave'))
+      await nextTick()
+      expect(isOpen(wrapper, 'a')).toBe(true)
+    })
+
+    it('hover-opens again once a mouse pointer enters', async () => {
+      const wrapper = mountMenu()
+      const trigger = wrapper.get('#a').element
+      trigger.dispatchEvent(Object.assign(new MouseEvent('pointerdown'), { pointerType: 'touch' }))
+      trigger.dispatchEvent(Object.assign(new MouseEvent('pointerenter'), { pointerType: 'mouse' }))
+      trigger.dispatchEvent(new MouseEvent('mouseenter'))
+      await nextTick()
+      expect(isOpen(wrapper, 'a')).toBe(true)
+    })
+
     it('ignores hover with submenuTriggers click', async () => {
       const wrapper = mountMenu({ submenuTriggers: ['click'] })
       await wrapper.get('#a').trigger('mouseenter')

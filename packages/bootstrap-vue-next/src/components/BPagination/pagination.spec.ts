@@ -6,28 +6,38 @@ import { nextTick } from 'vue'
 describe('pagination', () => {
   enableAutoUnmount(afterEach)
 
-  it('tag is ul', () => {
-    const wrapper = mount(BPagination)
-    expect(wrapper.element.tagName).toBe('UL')
+  it('renders v6 markup: nav > ul.pagination > li.page-item > .page-link', () => {
+    const wrapper = mount(BPagination, { props: { totalRows: 3, perPage: 1 } })
+    expect(wrapper.element.tagName).toBe('NAV')
+    expect(wrapper.get('nav > ul.pagination > li.page-item > .page-link').exists()).toBe(true)
+  })
+
+  it('has no menubar / menuitem roles and no roving tabindex', () => {
+    const wrapper = mount(BPagination, { props: { totalRows: 5, perPage: 1, modelValue: 2 } })
+    expect(wrapper.find('[role]').exists()).toBe(false)
+    expect(wrapper.find('[tabindex]').exists()).toBe(false)
+    expect(wrapper.find('[aria-posinset], [aria-setsize]').exists()).toBe(false)
+  })
+
+  it('marks the current page with aria-current="page"', async () => {
+    const wrapper = mount(BPagination, { props: { totalRows: 5, perPage: 1, modelValue: 2 } })
+    const current = wrapper.findAll('[aria-current="page"]')
+    expect(current).toHaveLength(1)
+    expect(current[0]!.text()).toBe('2')
+    expect(current[0]!.element.parentElement?.classList.contains('active')).toBe(true)
+    await wrapper.setProps({ modelValue: 4 })
+    expect(wrapper.get('[aria-current="page"]').text()).toBe('4')
+  })
+
+  it('binds listAttrs on the ul', () => {
+    const wrapper = mount(BPagination, { props: { listAttrs: { class: 'mb-0', id: 'pl' } } })
+    expect(wrapper.get('ul').classes()).toEqual(expect.arrayContaining(['pagination', 'mb-0']))
+    expect(wrapper.get('ul').attributes('id')).toBe('pl')
   })
 
   it('has static class pagination', () => {
     const wrapper = mount(BPagination)
-    expect(wrapper.classes()).toContain('pagination')
-  })
-
-  it('has static attr role menubar', () => {
-    const wrapper = mount(BPagination)
-    expect(wrapper.attributes('role')).toBe('menubar')
-  })
-
-  it('has attr aria-disabled when prop disabled', async () => {
-    const wrapper = mount(BPagination, {
-      props: { disabled: true },
-    })
-    expect(wrapper.attributes('aria-disabled')).toBe('true')
-    await wrapper.setProps({ disabled: false })
-    expect(wrapper.attributes('aria-disabled')).toBe('false')
+    expect(wrapper.get('ul').classes()).toContain('pagination')
   })
 
   it('has attr aria-label when prop ariaLabel', () => {
@@ -53,28 +63,28 @@ describe('pagination', () => {
     const wrapper = mount(BPagination, {
       props: { pills: true },
     })
-    expect(wrapper.classes()).toContain('b-pagination-pills')
+    expect(wrapper.get('ul').classes()).toContain('b-pagination-pills')
     await wrapper.setProps({ pills: false })
-    expect(wrapper.classes()).not.toContain('b-pagination-pills')
+    expect(wrapper.get('ul').classes()).not.toContain('b-pagination-pills')
   })
 
   it('has class justify-content-start', () => {
     const wrapper = mount(BPagination)
-    expect(wrapper.classes()).toContain('justify-content-start')
+    expect(wrapper.get('ul').classes()).toContain('justify-content-start')
   })
 
   it('has class justify-content-end when prop align is end', () => {
     const wrapper = mount(BPagination, {
       props: { align: 'end' },
     })
-    expect(wrapper.classes()).toContain('justify-content-end')
+    expect(wrapper.get('ul').classes()).toContain('justify-content-end')
   })
 
   it('has class justify-content-end when prop align is center', () => {
     const wrapper = mount(BPagination, {
       props: { align: 'center' },
     })
-    expect(wrapper.classes()).toContain('justify-content-center')
+    expect(wrapper.get('ul').classes()).toContain('justify-content-center')
   })
 
   it('has a li child', () => {
@@ -87,12 +97,6 @@ describe('pagination', () => {
     const wrapper = mount(BPagination)
     const $li = wrapper.get('li')
     expect($li.classes()).toContain('page-item')
-  })
-
-  it('li child has static role', () => {
-    const wrapper = mount(BPagination)
-    const $li = wrapper.get('li')
-    expect($li.attributes('role')).toBe('presentation')
   })
 
   it('has first button by default', () => {
@@ -109,14 +113,14 @@ describe('pagination', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 50, limit: 10 },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(8)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(8)
   })
 
   it('has limit # of number buttons - 2 when value === limit', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 5, limit: 5 },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(3)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(3)
   })
 
   it('does not have first button when noGotoEndButtons="true"', () => {
@@ -165,7 +169,7 @@ describe('pagination', () => {
     })
     const buttons = wrapper.findAll('li')
     const ellipses = buttons[buttons.length - 2]
-    expect(ellipses.attributes('role')).toBe('separator')
+    expect(ellipses.classes()).toContain('b-pagination-ellipsis')
   })
 
   it('has start ellipses in correct place when noGotoEndButtons="true"', () => {
@@ -174,7 +178,7 @@ describe('pagination', () => {
     })
     const buttons = wrapper.findAll('li')
     const [, ellipses] = buttons
-    expect(ellipses.attributes('role')).toBe('separator')
+    expect(ellipses.classes()).toContain('b-pagination-ellipsis')
   })
 
   it('does not have first button when firstNumber="true"', () => {
@@ -195,63 +199,63 @@ describe('pagination', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 5, first: { number: true } },
     })
-    expect(wrapper.find('[aria-posinset="1"]').exists()).toBeTruthy()
+    expect(wrapper.find('[aria-label="Go to page 1"]').exists()).toBeTruthy()
   })
 
   it('has page 100 button when lastNumber="true"', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 5, last: { number: true } },
     })
-    expect(wrapper.find('[aria-posinset="100"]').exists()).toBeTruthy()
+    expect(wrapper.find('[aria-label="Go to page 100"]').exists()).toBeTruthy()
   })
 
   it('has limit # of number buttons - 1 when in the middle and firstNumber="true"', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 50, first: { number: true }, limit: 5 },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(4)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(4)
   })
 
   it('has limit # of number buttons - 1 when the value === limit and firstNumber="true" (limit === 5)', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 5, first: { number: true }, limit: 5 },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(4)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(4)
   })
 
   it('has limit # of number buttons - 1 when the value === limit - 1 and firstNumber="true" (limit === 7)', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 6, first: { number: true }, limit: 7 },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(6)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(6)
   })
 
   it('has limit # of number buttons - 1 when the value === limit and firstNumber="true" (limit === 10)', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 10, first: { number: true }, limit: 10 },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(9)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(9)
   })
 
   it('has limit # of number buttons - 2 when the value === limit - 2 (limit === 10)', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 8, limit: 10 },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(8)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(8)
   })
 
   it('has limit # of number buttons - 2 when firstDots are shown (limit === 10)', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 6, limit: 10 },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(8)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(8)
   })
 
   it('has limit # of number buttons - 1 when in the middle and lastNumber="true"', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 50, last: { number: true }, limit: 5 },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(4)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(4)
   })
 
   it('has limit # of number buttons when in the middle and first & lastNumber="true"', () => {
@@ -264,7 +268,7 @@ describe('pagination', () => {
         last: { number: true },
       },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(5)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(5)
   })
 
   it('has 2 ellipses when in the middle', () => {
@@ -275,7 +279,7 @@ describe('pagination', () => {
         modelValue: 50,
       },
     })
-    expect(wrapper.findAll('[role="separator"]').length).toBe(2)
+    expect(wrapper.findAll('.b-pagination-ellipsis').length).toBe(2)
   })
 
   it('has 1 ellipses when at the beginning', () => {
@@ -286,7 +290,7 @@ describe('pagination', () => {
         modelValue: 2,
       },
     })
-    expect(wrapper.findAll('[role="separator"]').length).toBe(1)
+    expect(wrapper.findAll('.b-pagination-ellipsis').length).toBe(1)
   })
 
   it('has 1 ellipses when at the end', () => {
@@ -297,7 +301,7 @@ describe('pagination', () => {
         modelValue: 99,
       },
     })
-    expect(wrapper.findAll('[role="separator"]').length).toBe(1)
+    expect(wrapper.findAll('.b-pagination-ellipsis').length).toBe(1)
   })
 
   it('does not have ellipses when in the middle and noEllipsis="true"', () => {
@@ -309,7 +313,7 @@ describe('pagination', () => {
         noEllipsis: true,
       },
     })
-    expect(wrapper.find('[role="separator"]').exists()).toBeFalsy()
+    expect(wrapper.find('.b-pagination-ellipsis').exists()).toBeFalsy()
   })
 
   it('does not have ellipses when at the beginning', () => {
@@ -321,7 +325,7 @@ describe('pagination', () => {
         noEllipsis: true,
       },
     })
-    expect(wrapper.find('[role="separator"]').exists()).toBeFalsy()
+    expect(wrapper.find('.b-pagination-ellipsis').exists()).toBeFalsy()
   })
 
   it('does not have ellipses when at the end', () => {
@@ -333,7 +337,7 @@ describe('pagination', () => {
         noEllipsis: true,
       },
     })
-    expect(wrapper.find('[role="separator"]').exists()).toBeFalsy()
+    expect(wrapper.find('.b-pagination-ellipsis').exists()).toBeFalsy()
   })
 
   it('does not have ellipses when in the middle and limit # <= ELLIPSIS_THRESHOLD', () => {
@@ -345,7 +349,7 @@ describe('pagination', () => {
         limit: 3,
       },
     })
-    expect(wrapper.find('[role="separator"]').exists()).toBeFalsy()
+    expect(wrapper.find('.b-pagination-ellipsis').exists()).toBeFalsy()
   })
 
   it('does not have ellipses when at the beginning and limit # <= ELLIPSIS_THRESHOLD', () => {
@@ -357,7 +361,7 @@ describe('pagination', () => {
         limit: 3,
       },
     })
-    expect(wrapper.find('[role="separator"]').exists()).toBeFalsy()
+    expect(wrapper.find('.b-pagination-ellipsis').exists()).toBeFalsy()
   })
 
   it('does not have ellipses when at the end and limit # <= ELLIPSIS_THRESHOLD', () => {
@@ -369,70 +373,70 @@ describe('pagination', () => {
         limit: 3,
       },
     })
-    expect(wrapper.find('[role="separator"]').exists()).toBeFalsy()
+    expect(wrapper.find('.b-pagination-ellipsis').exists()).toBeFalsy()
   })
 
   it('has page 2 button when firstNumber="true" and value === 3', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 3, first: { number: true } },
     })
-    expect(wrapper.find('[aria-posinset="2"]').exists()).toBeTruthy()
+    expect(wrapper.find('[aria-label="Go to page 2"]').exists()).toBeTruthy()
   })
 
   it('has limit # -1 number buttons when firstNumber="true" and value === 4', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 4, first: { number: true } },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(4)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(4)
   })
 
   it('has limit # - 1 number buttons when firstNumber="true" and value === 4 (limit === 4)', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 4, first: { number: true }, limit: 4 },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(3)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(3)
   })
 
   it('has limit # number buttons + 1 when firstNumber="true" and value === 4(limit === 3)', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 4, first: { number: true }, limit: 3 },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(4)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(4)
   })
 
   it('has limit # number buttons + 1 when firstNumber="true" and value === 4 (limit === 3)', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 3, first: { number: true }, limit: 3 },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(4)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(4)
   })
 
   it('has limit # number buttons - 1 when firstNumber="true" and value === max - 3', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 97, first: { number: true } },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(4)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(4)
   })
 
   it('has limit # number buttons - 1 when firstNumber="true" and value === max - 2 (limit === 4)', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 98, first: { number: true }, limit: 4 },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(3)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(3)
   })
 
   it('has page max-1 button when lastNumber="true" and value > max-3', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 98, last: { number: true } },
     })
-    expect(wrapper.find('[aria-posinset="99"]').exists()).toBeTruthy()
+    expect(wrapper.find('[aria-label="Go to page 99"]').exists()).toBeTruthy()
   })
 
   it('has limit # number buttons when lastNumber="true" and value === max - 3', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 98, last: { number: true } },
     })
-    expect(wrapper.findAll('[aria-posinset]').length).toBe(5)
+    expect(wrapper.findAll('.page-link[aria-label^="Go to page"]').length).toBe(5)
   })
 
   it('passes invariant tests with default props', async () => {
@@ -466,57 +470,41 @@ describe('pagination', () => {
 
     expect(await TestScenariosAgainstInvariants(wrapper)).toBe(0)
   })
-  it('can navigate to different pages using the left and right arrow keys', async () => {
-    // Mock getBoundingClientRect to return a non-zero size
-    const originalGetBoundingClientRect = window.HTMLElement.prototype.getBoundingClientRect
-    window.HTMLElement.prototype.getBoundingClientRect = () =>
-      ({
-        x: 0,
-        y: 0,
-        width: 10,
-        height: 10,
-        top: 0,
-        right: 0,
-        bottom: 0,
-        left: 0,
-      }) as DOMRect
+  it('ignores arrow keys (Tab moves between the links, as in v6)', async () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 7, perPage: 1, modelValue: 1 },
       attachTo: document.body,
     })
-    await wrapper.find('li.active > button').element?.focus()
-    expect(document.activeElement?.textContent).toBe('1')
-    await wrapper.find('ul').trigger('keydown', { code: 'ArrowRight' })
-    expect(document.activeElement?.textContent).toBe('2')
-    await wrapper.find('ul').trigger('keydown', { code: 'ArrowRight' })
-    expect(document.activeElement?.textContent).toBe('3')
-    await wrapper.find('ul').trigger('keydown', { code: 'ArrowRight' })
-    expect(document.activeElement?.textContent).toBe('4')
-    await wrapper.find('button[aria-posinset="4"]').trigger('click')
-    await wrapper.find('ul').trigger('keydown', { code: 'ArrowRight' })
-    expect(document.activeElement?.textContent).toBe('5')
-    await wrapper.find('ul').trigger('keydown', { code: 'ArrowLeft' })
-    expect(document.activeElement?.textContent).toBe('4')
-    window.HTMLElement.prototype.getBoundingClientRect = originalGetBoundingClientRect
+    const active = wrapper.get('li.active > button').element as HTMLElement
+    active.focus()
+    const event = new KeyboardEvent('keydown', {
+      code: 'ArrowRight',
+      bubbles: true,
+      cancelable: true,
+    })
+    active.dispatchEvent(event)
+    await nextTick()
+    expect(event.defaultPrevented).toBe(false)
+    expect(document.activeElement).toBe(active)
   })
 
   it('has class pagination-sm when prop size is sm', () => {
     const wrapper = mount(BPagination, {
       props: { size: 'sm' },
     })
-    expect(wrapper.classes()).toContain('pagination-sm')
+    expect(wrapper.get('ul').classes()).toContain('pagination-sm')
   })
 
   it('has class pagination-lg when prop size is lg', () => {
     const wrapper = mount(BPagination, {
       props: { size: 'lg' },
     })
-    expect(wrapper.classes()).toContain('pagination-lg')
+    expect(wrapper.get('ul').classes()).toContain('pagination-lg')
   })
 
   it('does not have pagination-{size} class when size is undefined', () => {
     const wrapper = mount(BPagination)
-    const classes = wrapper.classes()
+    const classes = wrapper.get('ul').classes()
     expect(classes.find((c) => c.startsWith('pagination-'))).toBeUndefined()
   })
 
@@ -532,7 +520,7 @@ describe('pagination', () => {
     const wrapper = mount(BPagination, {
       props: { align: 'start' },
     })
-    expect(wrapper.classes()).toContain('justify-content-start')
+    expect(wrapper.get('ul').classes()).toContain('justify-content-start')
   })
 
   it('has prev button by default', () => {
@@ -566,7 +554,7 @@ describe('pagination', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 10, perPage: 1, modelValue: 1 },
     })
-    await wrapper.get('button[aria-posinset="2"]').trigger('click')
+    await wrapper.get('button[aria-label="Go to page 2"]').trigger('click')
     expect(wrapper.emitted('page-click')).toHaveLength(1)
   })
 
@@ -574,7 +562,7 @@ describe('pagination', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 10, perPage: 1, modelValue: 1 },
     })
-    await wrapper.get('button[aria-posinset="2"]').trigger('click')
+    await wrapper.get('button[aria-label="Go to page 2"]').trigger('click')
     const emitted = wrapper.emitted('page-click') ?? []
     expect(emitted[0]).toHaveLength(2)
     expect(emitted[0][1]).toBe(2)
@@ -584,7 +572,7 @@ describe('pagination', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 10, perPage: 1, modelValue: 1 },
     })
-    await wrapper.get('button[aria-posinset="3"]').trigger('click')
+    await wrapper.get('button[aria-label="Go to page 3"]').trigger('click')
     const emitted = wrapper.emitted('update:modelValue') ?? []
     expect(emitted[0][0]).toBe(3)
   })
@@ -593,7 +581,7 @@ describe('pagination', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 10, perPage: 1, modelValue: 2 },
     })
-    await wrapper.get('button[aria-posinset="2"]').trigger('click')
+    await wrapper.get('button[aria-label="Go to page 2"]').trigger('click')
     expect(wrapper.emitted('page-click')).toBeUndefined()
   })
 
@@ -643,7 +631,7 @@ describe('pagination', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 100, perPage: 1, modelValue: 50, ellipsis: { text: '***' } },
     })
-    const separators = wrapper.findAll('[role="separator"]')
+    const separators = wrapper.findAll('.b-pagination-ellipsis')
     expect(separators[0].text()).toBe('***')
   })
 
@@ -655,13 +643,11 @@ describe('pagination', () => {
     expect(wrapper.find('[aria-label="Go to page 10"]').exists()).toBeTruthy()
   })
 
-  it('all li children have role presentation', () => {
+  it('li children have no role (plain list items, v6 markup)', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 10, perPage: 1, modelValue: 1 },
     })
-    // Separator (ellipsis) items use role="separator", all other page items use role="presentation"
-    const $lis = wrapper.findAll('li:not([role="separator"])')
-    expect($lis.every((li) => li.attributes('role') === 'presentation')).toBe(true)
+    expect(wrapper.findAll('li').every((li) => li.attributes('role') === undefined)).toBe(true)
   })
 
   it('page buttons have role menuitem', () => {
@@ -689,28 +675,21 @@ describe('pagination', () => {
     expect($active.exists()).toBe(true)
   })
 
-  it('active li button has tabindex 0', () => {
+  it('every enabled page button is a tab stop (no roving tabindex)', () => {
     const wrapper = mount(BPagination, {
       props: { totalRows: 10, perPage: 1, modelValue: 3 },
     })
-    expect(wrapper.find('li.active button').attributes('tabindex')).toBe('0')
-  })
-
-  it('inactive page buttons have tabindex -1', () => {
-    const wrapper = mount(BPagination, {
-      props: { totalRows: 10, perPage: 1, modelValue: 3 },
-    })
-    const $inactive = wrapper.find('button[aria-posinset="2"]')
-    expect($inactive.attributes('tabindex')).toBe('-1')
+    expect(wrapper.find('li.active button').attributes('tabindex')).toBeUndefined()
+    expect(wrapper.get('[aria-label="Go to page 2"]').attributes('tabindex')).toBeUndefined()
   })
 
   it('has theme class when prop theme is set', async () => {
     const wrapper = mount(BPagination, {
       props: { color: { theme: 'danger' } },
     })
-    expect(wrapper.classes()).toContain('theme-danger')
+    expect(wrapper.get('ul').classes()).toContain('theme-danger')
     await wrapper.setProps({ color: { theme: undefined } })
-    expect(wrapper.classes()).not.toContain('theme-danger')
+    expect(wrapper.get('ul').classes()).not.toContain('theme-danger')
   })
 
   it('merges firstAttrs, prevAttrs, nextAttrs and lastAttrs on their page items', () => {
@@ -732,7 +711,6 @@ describe('pagination', () => {
     const last = items[items.length - 1]
     expect(first.classes()).toEqual(expect.arrayContaining(['page-item', 'is-first']))
     expect(first.attributes('data-part')).toBe('first')
-    expect(first.attributes('role')).toBe('presentation')
     expect(prev.classes()).toEqual(expect.arrayContaining(['page-item', 'is-prev']))
     expect(prev.attributes('style')).toContain('color: red')
     expect(next.classes()).toEqual(expect.arrayContaining(['page-item', 'is-next']))
@@ -757,7 +735,7 @@ describe('pagination', () => {
         ellipsis: { attrs: { class: 'is-ellipsis' } },
       },
     })
-    const separators = wrapper.findAll('[role="separator"]')
+    const separators = wrapper.findAll('.b-pagination-ellipsis')
     expect(separators.length).toBe(2)
     separators.forEach((el) => {
       expect(el.classes()).toEqual(expect.arrayContaining(['page-item', 'disabled', 'is-ellipsis']))
@@ -806,8 +784,8 @@ async function TestScenariosAgainstInvariants(wrapper: any): Promise<number> {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function TestInvariants(wrapper: any): boolean {
-  const pageButtons = wrapper.findAll('[aria-posinset]').length
-  const ellipses = wrapper.findAll('[role="separator"]').length
+  const pageButtons = wrapper.findAll('.page-link[aria-label^="Go to page"]').length
+  const ellipses = wrapper.findAll('.b-pagination-ellipsis').length
   const { first, last, limit, modelValue, perPage, totalRows } = wrapper.vm.$props
   const firstNumber = first?.number
   const lastNumber = last?.number
@@ -829,16 +807,18 @@ function TestInvariants(wrapper: any): boolean {
 
   if (ellipses > 0) {
     const allButtons = wrapper.findAll('.page-item')
-    const hasFirstEllipsis = allButtons[2].attributes('role') === 'separator'
-    if (!hasFirstEllipsis && !wrapper.find('[aria-posinset="2"]').exists()) {
+    const hasFirstEllipsis = allButtons[2].classes().includes('b-pagination-ellipsis')
+    if (!hasFirstEllipsis && !wrapper.find('[aria-label="Go to page 2"]').exists()) {
       console.log(
         `BTN2: ${limit}\t${actual}\t${modelValue}\t${pageButtons}\t${ellipses}\t${firstNumber}\t${lastNumber}\t${pages}`,
       )
       succeeded = false
     }
 
-    const hasLastEllipsis = allButtons[allButtons.length - 3].attributes('role') === 'separator'
-    if (!hasLastEllipsis && !wrapper.find(`[aria-posinset="${pages - 1}"]`).exists()) {
+    const hasLastEllipsis = allButtons[allButtons.length - 3]
+      .classes()
+      .includes('b-pagination-ellipsis')
+    if (!hasLastEllipsis && !wrapper.find(`[aria-label="Go to page ${pages - 1}"]`).exists()) {
       console.log(
         `BE-1: ${limit}\t${actual}\t${modelValue}\t${pageButtons}\t${ellipses}\t${firstNumber}\t${lastNumber}`,
       )

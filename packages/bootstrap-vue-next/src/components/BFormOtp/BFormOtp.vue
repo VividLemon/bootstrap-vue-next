@@ -4,15 +4,15 @@
       :id="computedId"
       ref="input"
       autocomplete="one-time-code"
+      :maxlength="computedLength"
+      :inputmode="typeConfig.inputmode"
+      :pattern="typeConfig.pattern"
       v-bind="$attrs"
       type="text"
       class="otp-input"
       :value="computedValue"
       :name="props.name || undefined"
       :form="props.form || undefined"
-      :maxlength="computedLength"
-      :inputmode="typeConfig.inputmode"
-      :pattern="typeConfig.pattern"
       :disabled="isDisabled"
       :readonly="props.readonly || undefined"
       :required="props.required || undefined"
@@ -57,6 +57,7 @@ import type { BFormOtpEmits, BFormOtpProps, OtpType } from '../../types'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import { useAriaInvalid } from '../../composables/useAriaInvalid'
+import { useNativeInvalid } from '../../composables/useNativeInvalid'
 import { useStateClass } from '../../composables/useStateClass'
 import { getSafeDocument } from '../../utils/dom'
 
@@ -122,7 +123,11 @@ const computedValue = computed(() => sanitize(modelValue.value ?? ''))
 
 const computedState = computed(() => props.state ?? null)
 const { disabled: isDisabled } = useGroupMerged(props)
-const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(() => props.ariaInvalid, computedState)
+const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(
+  () => props.ariaInvalid,
+  computedState,
+  useNativeInvalid(input),
+)
 const { stateClass } = useStateClass(computedState)
 
 const computedClasses = computed(() => [

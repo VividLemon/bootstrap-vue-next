@@ -5,6 +5,13 @@ import BFormFloatingLabel from './BFormFloatingLabel.vue'
 describe('form-floating-label', () => {
   enableAutoUnmount(afterEach)
 
+  it('renders form-floating-always with alwaysFloat', async () => {
+    const wrapper = mount(BFormFloatingLabel)
+    expect(wrapper.classes()).not.toContain('form-floating-always')
+    await wrapper.setProps({ alwaysFloat: true })
+    expect(wrapper.classes()).toEqual(['form-floating', 'form-floating-always'])
+  })
+
   it('tag is div', () => {
     const wrapper = mount(BFormFloatingLabel)
     expect(wrapper.element.tagName).toBe('DIV')

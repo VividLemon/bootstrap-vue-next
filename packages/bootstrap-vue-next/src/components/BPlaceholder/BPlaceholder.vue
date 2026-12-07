@@ -1,5 +1,5 @@
 <template>
-  <component :is="props.wrapperTag" :class="wrapperClasses">
+  <component :is="props.wrapperTag" :class="wrapperClasses" aria-hidden="true">
     <component
       v-bind="$attrs"
       :is="tag"
@@ -30,6 +30,7 @@ const _props = withDefaults(defineProps<BPlaceholderProps>(), {
   color: undefined,
 })
 const props = useDefaults(_props, 'BPlaceholder')
+// The wrapper's `aria-hidden`: skeleton markup is decoration (v6 Placeholders docs)
 const computedColor = computed(() => resolvePartColor(props.color, {}))
 
 const widthString = computed(() =>

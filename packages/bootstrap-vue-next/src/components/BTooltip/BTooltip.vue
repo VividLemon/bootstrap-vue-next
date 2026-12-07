@@ -54,7 +54,7 @@ const _props = withDefaults(defineProps<Omit<BTooltipProps, 'modelValue'>>(), {
   noShift: undefined,
   noninteractive: undefined,
   offset: undefined,
-  placement: undefined,
+  placement: 'top',
   realtime: undefined,
   reference: undefined,
   show: undefined,
@@ -63,7 +63,7 @@ const _props = withDefaults(defineProps<Omit<BTooltipProps, 'modelValue'>>(), {
   unmountLazy: undefined,
   title: undefined,
   titleAttrs: undefined,
-  triggers: undefined,
+  triggers: () => ['hover', 'focus'],
   visible: undefined,
 })
 const props = useDefaults(_props, 'BTooltip')

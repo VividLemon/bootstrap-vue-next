@@ -36,27 +36,6 @@ const setScrollLock = (el: HTMLDialogElement, locked: boolean) => {
   )
 }
 
-/**
- * The v6 CSS keeps a closed dialog `visibility: hidden` and transitions `visibility` when it
- * opens. At the moment of `showModal()` / `show()` the content therefore still computes to
- * hidden, the browser's dialog focusing steps find nothing focusable, and focus is dropped on
- * `<body>`. This makes the element visible without a transition first (it is still closed and
- * transparent) and returns a function that removes the inline style again. Opacity and transform
- * still animate from their closed values.
- */
-const revealForFocus = (el: HTMLDialogElement): (() => void) => {
-  const { style } = el
-  const previous = { transition: style.transition, visibility: style.visibility }
-  style.transition = 'none'
-  style.visibility = 'visible'
-  // Commit the visible state before the transition is allowed again
-  void el.offsetWidth
-  style.transition = previous.transition
-  return () => {
-    style.visibility = previous.visibility
-  }
-}
-
 export interface UseDialogBaseOptions {
   /** Open with `showModal()` (top layer, `::backdrop`, inert page) instead of `show()` */
   modal: () => boolean
@@ -159,7 +138,9 @@ export const useDialogBase = (
     const el = element.value
     if (!el || el.open) return
     const modal = options.modal()
-    const restore = revealForFocus(el)
+    // Alpha.2 hides a closed `.dialog` with `display: none` and animates the entry from
+    // `@starting-style`, so the opened dialog already computes visible when the browser picks the
+    // element to focus (alpha.1 needed an inline `visibility: visible` here)
     try {
       if (modal) {
         el.showModal()
@@ -170,8 +151,6 @@ export const useDialogBase = (
       // `showModal()` throws on an element that is not in the document
       warn('useDialogBase', 'The dialog could not be opened.', error)
       return
-    } finally {
-      restore()
     }
     openedAsModal = modal
     if (options.lockScroll()) setScrollLock(el, true)
@@ -257,7 +236,8 @@ export const useDialogBase = (
   const requestEscape = () => {
     if (options.keyboard()) {
       void hide('esc')
-    } else {
+    } else if (openedAsModal) {
+      // v6 alpha.2 `dialog-base.ts`: a non-modal dialog only prevents the close, no bounce
       bounce('esc')
     }
   }

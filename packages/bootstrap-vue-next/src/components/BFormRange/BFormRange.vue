@@ -60,6 +60,7 @@ import type { BFormRangeEmits, BFormRangeProps } from '../../types'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import { useAriaInvalid } from '../../composables/useAriaInvalid'
+import { useNativeInvalid } from '../../composables/useNativeInvalid'
 import { useStateClass } from '../../composables/useStateClass'
 import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
 
@@ -99,7 +100,11 @@ const listId = computed(() => `${computedId.value}__ticks`)
 
 const computedState = computed(() => props.state ?? null)
 const { disabled: isDisabled } = useGroupMerged(props)
-const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(() => props.ariaInvalid, computedState)
+const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(
+  () => props.ariaInvalid,
+  computedState,
+  useNativeInvalid(input),
+)
 const { stateClass } = useStateClass(computedState)
 
 const minNumber = useToNumber(() => props.min ?? 0)

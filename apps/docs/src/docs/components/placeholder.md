@@ -86,6 +86,14 @@ Optionally, you can manually adjust any scope of the table using slots. The foll
 
 <<< DEMO ./demo/PlaceholderTableAdvanced.vue#template{vue-html}
 
+## Accessibility
+
+Placeholders are decoration: `BPlaceholder`, `BPlaceholderCard` and `BPlaceholderTable` render
+`aria-hidden="true"`, and `BPlaceholderButton` also renders `aria-disabled="true"`, as the Bootstrap v6
+docs recommend. Assistive technology does not announce the skeleton, so tell it that content is
+loading another way, for example `aria-busy="true"` on the region that `BPlaceholderWrapper`
+fills, or a visually hidden status message.
+
 ## Styling and customization
 
 The `<BPlaceholder>` component and helper components utilize Bootstrap SCSS variables, as much as

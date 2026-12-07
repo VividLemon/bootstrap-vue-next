@@ -75,6 +75,11 @@ describe('tab', () => {
     expect(wrapper.classes()).toContain('tab-pane')
   })
 
+  it('is focusable with tabindex 0 (v6 Tabs accessibility)', () => {
+    const wrapper = mount(BTab)
+    expect(wrapper.attributes('tabindex')).toBe('0')
+  })
+
   it('has static role tabpanel', () => {
     const wrapper = mount(BTab)
     expect(wrapper.attributes('role')).toBe('tabpanel')

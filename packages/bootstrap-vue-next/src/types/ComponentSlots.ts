@@ -332,6 +332,7 @@ export type BFormValidFeedbackSlots = {
 }
 export type BFormCheckboxSlots = {
   default?: (props: Record<string, never>) => any
+  description?: (props: Record<string, never>) => any
 }
 export type BFormCheckboxGroupSlots = {
   default?: (props: Record<string, never>) => any
@@ -382,6 +383,7 @@ export type BFormGroupSlots = {
 
 export type BFormRadioSlots = {
   default?: (props: Record<string, never>) => any
+  description?: (props: Record<string, never>) => any
 }
 export type BFormRadioGroupSlots = {
   default?: (props: Record<string, never>) => any

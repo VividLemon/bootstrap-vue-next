@@ -74,16 +74,15 @@ Twelve static options are available for the `placement` prop: `top`, `top-start`
 [@floating-ui/vue](https://floating-ui.com/) as well as three [auto placement](https://floating-ui.com/docs/autoplacement)
 options `auto`, `auto-start` and `auto-end`.
 
-Positioning is relative to the trigger element.
+Positioning is relative to the trigger element. The default is `right`, as in Bootstrap (`BTooltip` defaults to `top`).
 
 <<< DEMO ./demo/PopoverPositioning.vue#template{vue-html}
 
 ## Triggers
 
-By default, popovers are triggered by `pointerenter` (hover) and `focus` events and hidden by `pointerleave` and `blur` events on the activator element. The `triggers` prop sets which interactions open the popover: one of `'click'`, `'hover'` and `'focus'`, or a list of them. The list is exactly what is active, in any order.
+By default, popovers open and close on a `click` of the activator element, as in Bootstrap (`BTooltip` defaults to hover and focus). The `triggers` prop sets which interactions open the popover: one of `'click'`, `'hover'` and `'focus'`, or a list of them. The list is exactly what is active, in any order.
 
-- **Default**: `['hover', 'focus']`
-- **Click only**: `<BPopover triggers="click">`
+- **Default**: `'click'`
 - **Hover only**: `<BPopover triggers="hover">`
 - **Focus only**: `<BPopover triggers="focus">`
 - **Several**: `<BPopover :triggers="['click', 'hover', 'focus']">`
@@ -143,7 +142,7 @@ Popovers can also be controlled via [Exposed functions](#exposed-functions).
 
 ## Delay
 
-You can control the delay for showing and hiding popovers using the `delay` prop. It accepts either a number (in milliseconds) that applies to both show and hide, or an object with separate `show` and `hide` values.
+You can control the delay for showing and hiding popovers using the `delay` prop. It accepts either a number (in milliseconds) that applies to both show and hide, or an object with separate `show` and `hide` values. The default is `0`, as in Bootstrap.
 
 <<< DEMO ./demo/PopoverDelay.vue#template{vue-html}
 

@@ -20,7 +20,6 @@
     v-bind="props.textAttrs"
     class="strength-text"
     :data-bs-strength="strength ?? undefined"
-    :style="textStyle"
     aria-live="polite"
     >{{ message }}</span
   >
@@ -64,12 +63,6 @@ const defaultMessages: Readonly<Record<PasswordStrength, string>> = {
 
 // Each level's text color. Bootstrap's strength.ts writes `--strength-color: var(--danger-text)`,
 // which matches neither the shipped (prefixed) token nor a v6 color, so the text stays uncolored
-const textColors: Readonly<Record<PasswordStrength, string>> = {
-  weak: 'danger',
-  fair: 'warning',
-  good: 'info',
-  strong: 'success',
-}
 
 const strengthOptions = computed(() => ({
   minLength: props.minLength,
@@ -83,12 +76,6 @@ const strengthIndex = computed(() => (strength.value ? levels.indexOf(strength.v
 
 const message = computed(() =>
   strength.value ? (props.messages?.[strength.value] ?? defaultMessages[strength.value]) : '',
-)
-
-const textStyle = computed(() =>
-  strength.value
-    ? { '--bs-strength-color': `var(--bs-${textColors[strength.value]}-fg)` }
-    : undefined,
 )
 
 watch(strength, (value) => {

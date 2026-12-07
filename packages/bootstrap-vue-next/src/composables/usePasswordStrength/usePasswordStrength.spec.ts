@@ -54,9 +54,10 @@ describe('usePasswordStrength', () => {
     expect(score.value).toBe(5)
   })
 
-  it('merges partial thresholds with the defaults key by key', () => {
-    // 'abc' scores 1 (lowercase): weak by default; with weak: 0 it falls to fair (default 4)
-    expect(usePasswordStrength('abc', { thresholds: { weak: 0 } }).strength.value).toBe('fair')
+  it('takes thresholds as the [weak, fair, good] tuple Bootstrap documents', () => {
+    // 'abc' scores 1 (lowercase): weak by default; with weak: 0 it falls to fair
+    expect(usePasswordStrength('abc', { thresholds: [0, 4, 6] }).strength.value).toBe('fair')
+    expect(usePasswordStrength('abc', { thresholds: [0, 0, 0] }).strength.value).toBe('strong')
   })
 
   it('follows options given as a computed', async () => {
@@ -69,7 +70,7 @@ describe('usePasswordStrength', () => {
   })
 
   it('uses thresholds', () => {
-    const { strength } = usePasswordStrength('abc', { thresholds: { weak: 0, fair: 1, good: 2 } })
+    const { strength } = usePasswordStrength('abc', { thresholds: [0, 1, 2] })
     expect(strength.value).toBe('fair')
   })
 
@@ -89,5 +90,12 @@ describe('usePasswordStrength', () => {
     expect(score.value).toBe(1)
     options.value = { weights: { lowercase: 3 } }
     expect(score.value).toBe(3)
+  })
+
+  it('counts any punctuation, symbol or space as special (v6 alpha.2)', () => {
+    // 'abcd' scores 1 (lowercase); each of these adds `special`, two add `multipleSpecial`
+    expect(usePasswordStrength('abcd€').score.value).toBe(2)
+    expect(usePasswordStrength('abcd ').score.value).toBe(2)
+    expect(usePasswordStrength('abcd_-').score.value).toBe(3)
   })
 })

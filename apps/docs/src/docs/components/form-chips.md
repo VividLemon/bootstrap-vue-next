@@ -7,8 +7,11 @@ description: 'Compact chips and a chip input for entering a list of values, buil
 
 ## Overview
 
-`BFormChips` renders Bootstrap v6's chip input: a `.chip-input` wrapper (styled like a form
-control) containing a chip per value and a borderless text input. `v-model` is a `string[]`.
+`BFormChips` renders a chips field: a `.combobox-control` wrapper (Bootstrap v6's combobox
+control, styled like a form control) containing a chip per value and a borderless text input. It is
+a standalone field with no listbox. Bootstrap 6.0.0-alpha.2 merged its former chip input
+(`.chip-input`) into the editable combobox; customize the field with the `--bs-combobox-control-*`
+variables. `v-model` is a `string[]`.
 
 - Press <kbd>Enter</kbd>, or type the `separator` (default `,`), to add the typed text as a chip.
   Pasted text is split on the separator too. With `create-on-blur` (default) the text is also

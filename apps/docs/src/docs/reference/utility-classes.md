@@ -76,7 +76,9 @@ remove it). Both have responsive variants (`md:space-y-3`), based on the viewpor
 Bootstrap 6's `.prose` class styles a block of rich content (headings, lists, links, tables, images,
 blockquotes) without classes on each element, such as Markdown rendered to HTML. There is no `BProse`
 component: put the class on your own element. Wrap library components inside the content in
-`.not-prose` so the prose styles don't change them.
+`.not-prose` so the prose styles don't change them. `.not-prose` turns prose styling off for its
+whole subtree: a `.prose` nested inside a `.not-prose` does not turn it back on, so keep prose
+blocks outside of `.not-prose` regions rather than nesting them.
 
 ```vue-html
 <article class="prose">

@@ -141,6 +141,22 @@ by setting the `plain` prop.
 The `plain` prop has no effect when `button` or `buttons` is set.
 :::
 
+## Colors
+
+Set `color` to a color object to tint a checkbox or switch with Bootstrap v6's `.theme-*` classes
+(on the input, or on the `.switch` wrapper of a switch). `button` mode uses `buttonColor` instead.
+
+<<< DEMO ./demo/CheckboxColors.vue#template{vue-html}
+
+## Descriptions and cards
+
+`description` (or the `description` slot) adds help text under the label. The label and a
+`.form-text` are wrapped in v6's `.form-field-content`, and the input gets `aria-describedby`
+pointing at the text. `card` renders the wrapper as a v6 `.form-field-card`: a padded card that
+highlights when checked, where the whole card toggles the checkbox.
+
+<<< DEMO ./demo/CheckboxDescription.vue#template{vue-html}
+
 ## Contextual states
 
 Bootstrap includes validation styles for valid and invalid states on most form controls.

@@ -1,5 +1,5 @@
 <template>
-  <BTableSimple>
+  <BTableSimple aria-hidden="true">
     <slot v-if="!props.noHeader" name="thead">
       <thead>
         <tr>

@@ -46,10 +46,10 @@ export default {
           description: 'Attributes for the `.strength-text` element',
         },
         thresholds: {
-          type: 'Partial<PasswordStrengthThresholds>',
-          default: '{weak: 2, fair: 4, good: 6}',
+          type: 'PasswordStrengthThresholds',
+          default: '[2, 4, 6]',
           description:
-            'Highest score per level (`weak`, `fair`, `good`), merged with the defaults key by key; anything above `good` is `strong`',
+            'Highest score per level as the tuple `[weak, fair, good]` (the array Bootstrap documents); anything above `good` is `strong`',
         },
         value: {
           type: 'string',

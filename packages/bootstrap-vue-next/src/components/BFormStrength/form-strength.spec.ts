@@ -49,7 +49,8 @@ describe('form-strength', () => {
     expect(text.attributes('aria-live')).toBe('polite')
     expect(text.text()).toBe('Weak')
     expect(text.attributes('data-bs-strength')).toBe('weak')
-    expect(text.attributes('style')).toContain('--bs-strength-color: var(--bs-danger-fg)')
+    // alpha.2 colors `.strength-text[data-bs-strength]` in CSS: no inline color
+    expect(text.attributes('style')).toBeUndefined()
   })
 
   it('renders an empty text without a level', () => {
@@ -72,7 +73,7 @@ describe('form-strength', () => {
     })
     expect(wrapper.find('.strength').attributes('data-bs-strength')).toBe('strong')
     expect(wrapper.find('.strength-text').text()).toBe('Great')
-    await wrapper.setProps({ scorer: undefined, thresholds: { weak: 0, fair: 0, good: 0 } })
+    await wrapper.setProps({ scorer: undefined, thresholds: [0, 0, 0] })
     expect(wrapper.find('.strength').attributes('data-bs-strength')).toBe('strong')
     await wrapper.setProps({ thresholds: undefined, minLength: 3 })
     expect(wrapper.find('.strength').attributes('data-bs-strength')).toBe('weak')

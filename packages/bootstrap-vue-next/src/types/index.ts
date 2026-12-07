@@ -92,6 +92,7 @@ export type {
   LinkUnderline,
   UnderlineOffset,
   UnderlineOpacity,
+  UnderlineThickness,
 } from './LinkDecorators'
 export type { HoverState } from './HoverState'
 export type { LiteralUnion } from './LiteralUnion'

@@ -5,7 +5,6 @@
     ref="element"
     class="alert"
     :class="computedClasses"
-    tabindex="0"
     :role="props.isStatus ? 'status' : 'alert'"
     :aria-live="props.isStatus ? 'polite' : 'assertive'"
     aria-atomic="true"

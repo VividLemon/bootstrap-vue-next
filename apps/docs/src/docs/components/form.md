@@ -49,6 +49,15 @@ Floating labels work correctly for disabled state and readonly states. In additi
 also work for plaintext inputs, textareas, input groups and selects.
 See the [Bootstrap 6 documentation](https://getbootstrap.com/docs/6.0/forms/floating-labels/) for more details.
 
+### Always floating
+
+Set `always-float` to keep the label floated and the placeholder visible while the control is empty
+and unfocused (Bootstrap v6 `.form-floating-always`). Here the placeholder can be an example value
+instead of a copy of the label. To float every label in a container, add the `form-floating-always`
+class to that container.
+
+<<< DEMO ./demo/FormFloatingLabelsAlways.vue#template{vue-html}
+
 The `floating` attribute on the `BForm` component only applies to single form controls like this:
 
 <<< DEMO ./demo/FormSingleFloat.vue#template{vue-html}
@@ -183,6 +192,22 @@ interacted with them (required fields are not shown as invalid on page load). Se
 `'valid'` (`data-bs-validate="valid"`) to also show `:user-valid` success styling. Combine it with
 `novalidate` to replace the browser's native validation bubbles with Bootstrap's styles and
 feedback.
+
+With `validate`, the form also keeps `aria-invalid` in sync for assistive technology, as Bootstrap's
+validation starter script does: `BFormInput`, `BFormTextarea`, `BFormSelect`, `BFormOtp`,
+`BFormRange`, `BFormCheckbox` and `BFormRadio` get `aria-invalid="true"` when the browser reports
+them invalid on submit, or when they are left or changed while invalid, and lose it as soon as the
+value becomes valid or the form is reset. A control with its own non-null `state` (or
+`aria-invalid` prop) keeps that instead.
+
+Where the attribute goes for checks and radios:
+
+- **Checkboxes**, also inside a `BFormCheckboxGroup`: on each `<input>`. Each required checkbox is
+  its own constraint (it must be checked), and the `checkbox` role supports `aria-invalid`.
+- **Radios in a `BFormRadioGroup`**: on the `role="radiogroup"` element. A required radio set is
+  one constraint (one of them must be chosen), and ARIA's `radio` role does not support
+  `aria-invalid`, while `radiogroup` does.
+- **A radio outside a group**: on its `<input>`, as there is no group element to carry it.
 
 All form controls support a `state` prop, which can be used to set the form control into one
 of three contextual states:

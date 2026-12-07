@@ -30,7 +30,7 @@
         "@types/node": "^24.13.4",
         "@vue/tsconfig": "^0.9.1",
         "@vueuse/core": "~15.0.0",
-        "bootstrap": "^6.0.0-alpha.1",
+        "bootstrap": "^6.0.0-alpha.2",
         "bootstrap-vue-next": "workspace:^",
         "cross-env": "^10.1.0",
         "happy-dom": "^21.0.4",
@@ -52,7 +52,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@vueuse/core": "~15.0.0",
-        "bootstrap": "^6.0.0-alpha.1",
+        "bootstrap": "^6.0.0-alpha.2",
         "bootstrap-vue-next": "workspace:^",
         "vue": "3.5.45",
         "vue-router": "^5.5.1",
@@ -91,7 +91,7 @@
         "@vue/test-utils": "^2.6.0",
         "@vue/tsconfig": "^0.9.1",
         "@vueuse/shared": "^15.0.0",
-        "bootstrap": "^6.0.0-alpha.1",
+        "bootstrap": "^6.0.0-alpha.2",
         "happy-dom": "^21.0.4",
         "npm-run-all2": "^9.0.4",
         "publint": "^0.3.25",
@@ -108,7 +108,7 @@
       },
       "peerDependencies": {
         "@internationalized/date": "*",
-        "bootstrap": "^6.0.0-alpha.1",
+        "bootstrap": "^6.0.0-alpha.2",
         "vue": "^3.5.13",
         "vue-router": "*",
       },
@@ -1116,7 +1116,7 @@
 
     "boolbase": ["boolbase@1.0.0", "", {}, "sha512-JZOSA7Mo9sNGB8+UjSgzdLtokWAky1zbztM3WRLCbZ70/3cTANmQmOdR7y2g+J0e2WXywy1yS468tY+IruqEww=="],
 
-    "bootstrap": ["bootstrap@6.0.0-alpha.1", "", { "peerDependencies": { "@floating-ui/dom": "^1.7.6", "vanilla-calendar-pro": "^3.4.0" } }, "sha512-snAWSjKDVdQAyPOtR69Upy247tZq13gw86SMDMZS4wNfBXGNdzbHdIP6GAyaAVJwTX4LjWowY8YYaJkSDv2wGQ=="],
+    "bootstrap": ["bootstrap@6.0.0-alpha.2", "", { "peerDependencies": { "@floating-ui/dom": "^1.8.0", "vanilla-calendar-pro": "^3.4.0" } }, "sha512-AX+LxV8OVqkCOyXGnShIUYLupJ7TSjXwzPUM//xt3YaR01xQoQWXfFNfWFo3rjIuDdTqeZC3k0dXKkf/i6X03A=="],
 
     "bootstrap-vue-next": ["bootstrap-vue-next@workspace:packages/bootstrap-vue-next"],
 

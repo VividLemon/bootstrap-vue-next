@@ -17,7 +17,7 @@ const flush = async (frames = 3) => {
 
 /**
  * happy-dom has no Web Animations API. This installs a fake `getAnimations()` that reports one
- * running transition on every `.collapse` element without `transition-none`, finished only when
+ * running transition on every `.collapse` element without `collapse-instant`, finished only when
  * the test calls `finishAll()`. Superseded transitions are "cancelled" like a browser does.
  */
 const installFakeAnimations = () => {
@@ -25,7 +25,7 @@ const installFakeAnimations = () => {
   const proto = HTMLElement.prototype as unknown as { getAnimations?: () => Animation[] }
   const original = proto.getAnimations
   proto.getAnimations = function (this: HTMLElement) {
-    if (!this.classList.contains('collapse') || this.classList.contains('transition-none')) {
+    if (!this.classList.contains('collapse') || this.classList.contains('collapse-instant')) {
       return []
     }
     // a new transition on the same element cancels the old one
@@ -176,33 +176,29 @@ describe('collapse', () => {
   })
 
   // --- noTransition ---
-  it('has class transition-none when noTransition', async () => {
+  it('has class collapse-instant when noTransition', async () => {
     const wrapper = mount(BCollapse, { props: { noTransition: true } })
     await flush()
-    expect(getCollapse(wrapper).classes()).toContain('transition-none')
+    expect(getCollapse(wrapper).classes()).toContain('collapse-instant')
   })
 
-  it('zeroes the collapse duration token inline when noTransition (v6 alpha.1 layer workaround)', async () => {
+  it('sets no inline style when noTransition (alpha.2 layers the collapse transition)', async () => {
     const wrapper = mount(BCollapse, { props: { noTransition: true } })
     await flush()
-    expect(getCollapse(wrapper).attributes('style')).toContain(
-      '--bs-transition-collapse-duration: 0s',
-    )
-    await wrapper.setProps({ noTransition: false })
     expect(getCollapse(wrapper).attributes('style')).toBeFalsy()
   })
 
-  it('does not have class transition-none by default', async () => {
+  it('does not have class collapse-instant by default', async () => {
     const wrapper = mount(BCollapse)
     await flush()
-    expect(getCollapse(wrapper).classes()).not.toContain('transition-none')
+    expect(getCollapse(wrapper).classes()).not.toContain('collapse-instant')
   })
 
-  it('renders an initially shown collapse with transition-none until mounted, then removes it', async () => {
+  it('renders an initially shown collapse with collapse-instant until mounted, then removes it', async () => {
     const wrapper = mount(BCollapse, { props: { modelValue: true } })
-    expect(getCollapse(wrapper).classes()).toContain('transition-none')
+    expect(getCollapse(wrapper).classes()).toContain('collapse-instant')
     await flush()
-    expect(getCollapse(wrapper).classes()).not.toContain('transition-none')
+    expect(getCollapse(wrapper).classes()).not.toContain('collapse-instant')
     expect(getCollapse(wrapper).classes()).toContain('show')
   })
 
@@ -526,13 +522,13 @@ describe('collapse', () => {
     await flush()
     await wrapper.setProps({ visible: true })
     expect(getCollapse(wrapper).classes()).toContain('show')
-    expect(getCollapse(wrapper).classes()).toContain('transition-none')
+    expect(getCollapse(wrapper).classes()).toContain('collapse-instant')
     await flush()
-    expect(getCollapse(wrapper).classes()).not.toContain('transition-none')
+    expect(getCollapse(wrapper).classes()).not.toContain('collapse-instant')
     expect(wrapper.emitted('shown')).toHaveLength(1)
     await wrapper.setProps({ visible: false })
     expect(getCollapse(wrapper).classes()).not.toContain('show')
-    expect(getCollapse(wrapper).classes()).toContain('transition-none')
+    expect(getCollapse(wrapper).classes()).toContain('collapse-instant')
     await flush()
     expect(wrapper.emitted('hidden')).toHaveLength(1)
   })
@@ -542,7 +538,7 @@ describe('collapse', () => {
     expect(getCollapse(wrapper).classes()).not.toContain('show')
     await flush()
     expect(getCollapse(wrapper).classes()).toContain('show')
-    expect(getCollapse(wrapper).classes()).not.toContain('transition-none')
+    expect(getCollapse(wrapper).classes()).not.toContain('collapse-instant')
     expect(wrapper.emitted('shown')).toHaveLength(1)
   })
 
@@ -551,7 +547,7 @@ describe('collapse', () => {
     expect(getCollapse(wrapper).classes()).not.toContain('show')
     await flush()
     expect(getCollapse(wrapper).classes()).toContain('show')
-    expect(getCollapse(wrapper).classes()).not.toContain('transition-none')
+    expect(getCollapse(wrapper).classes()).not.toContain('collapse-instant')
     expect(wrapper.emitted('shown')).toHaveLength(1)
   })
 
