@@ -932,6 +932,7 @@ export interface BPaginationProps {
   noEllipsis?: boolean
   noGotoEndButtons?: boolean
   limit?: Numberish
+  listAttrs?: Readonly<AttrsValue>
   modelValue?: Numberish
   pageAttrs?: Readonly<AttrsValue>
   perPage?: Numberish

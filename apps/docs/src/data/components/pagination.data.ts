@@ -32,6 +32,8 @@ export default {
           buildCommonProps({
             ariaLabel: {
               default: 'Pagination',
+              description:
+                'The accessible name of the pagination: `aria-label` on the `<nav>` landmark. An empty string renders none',
             },
             size: {
               default: undefined,
@@ -103,6 +105,12 @@ export default {
           default: undefined,
           description:
             "The go-to-next-page button: `text` (content, default '\u203A'), `attrs` (attributes for its page item)",
+        },
+        listAttrs: {
+          type: 'Readonly<AttrsValue>',
+          default: undefined,
+          description:
+            "Attributes for the `ul.pagination` inside the `<nav>` (fallthrough attributes go to the `<nav>`). `class` and `style` merge with the component's own",
         },
         pageAttrs: {
           type: 'Readonly<AttrsValue>',
