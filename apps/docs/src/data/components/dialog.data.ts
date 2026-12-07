@@ -77,7 +77,7 @@ export default {
                 'Color object for the header: `theme`, `bg`, `fg` and `border` keys render `theme-*`, `bg-*`, `fg-*` and `border-*` classes. See [Prefixed color objects](/docs/reference/color-variants#prefixed-color-objects)',
             },
             titleTag: {
-              default: 'h5',
+              default: 'h1',
             },
           }),
           [

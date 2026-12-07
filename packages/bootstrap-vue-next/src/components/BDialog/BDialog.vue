@@ -91,7 +91,7 @@ const _props = withDefaults(defineProps<Omit<BDialogProps, 'modelValue'>>(), {
   slide: undefined,
   title: undefined,
   titleAttrs: undefined,
-  titleTag: 'h5',
+  titleTag: 'h1',
   unmountLazy: false,
   visible: false,
 })

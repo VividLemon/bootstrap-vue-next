@@ -97,7 +97,7 @@ describe('dialog', () => {
       expect(dialog.attributes('aria-labelledby')).toBe('d-label')
       expect(dialog.attributes('closedby')).toBeUndefined()
       const title = dialog.get('.dialog-header > .dialog-title')
-      expect(title.element.tagName).toBe('H5')
+      expect(title.element.tagName).toBe('H1')
       expect(title.attributes('id')).toBe('d-label')
       expect(title.text()).toBe('Title')
       expect(dialog.get('.dialog-header > .btn-close').attributes('aria-label')).toBe('Close')
@@ -237,6 +237,11 @@ describe('dialog', () => {
       )
       expect(wrapper.find('.btn-close').exists()).toBe(false)
       expect(wrapper.get('.dialog-header > button').text()).toBe('X')
+    })
+
+    it('renders the title as h1.dialog-title by default (v6 markup)', () => {
+      const wrapper = mountDialog({ title: 'T' })
+      expect(wrapper.get('.dialog-title').element.tagName).toBe('H1')
     })
 
     it('titleTag changes the title element', () => {
