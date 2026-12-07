@@ -10,20 +10,20 @@
       </BNavbarNav>
       <!-- Right aligned nav items -->
       <BNavbarNav class="ms-auto mb-2">
-        <BNavItemDropdown text="Lang" placement="bottom-end">
+        <BNavItemMenu text="Lang" placement="bottom-end">
           <BMenuItem>EN</BMenuItem>
           <BMenuItem>ES</BMenuItem>
           <BMenuItem>RU</BMenuItem>
           <BMenuItem>FA</BMenuItem>
-        </BNavItemDropdown>
-        <BNavItemDropdown placement="bottom-end">
+        </BNavItemMenu>
+        <BNavItemMenu placement="bottom-end">
           <!-- Using the 'button-content' slot -->
           <template #button-content>
             <em>User</em>
           </template>
           <BMenuItem>Profile</BMenuItem>
           <BMenuItem>Sign Out</BMenuItem>
-        </BNavItemDropdown>
+        </BNavItemMenu>
       </BNavbarNav>
       <BNavForm class="d-flex">
         <BFormInput class="me-2" placeholder="Search" />

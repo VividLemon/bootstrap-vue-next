@@ -184,12 +184,14 @@ watch(
 )
 
 // This submenu's own `triggers` / `delay` win over the menu's `submenuTriggers` / `submenuDelay`
-// `null` is a value here (no trigger); only `undefined` falls back to the menu
+// `null` is a value here (no trigger), on the submenu and on the menu; only `undefined` falls back
 const triggers = computed(() =>
   resolveTriggers(
     props.triggers !== undefined
       ? props.triggers
-      : (menuData?.submenuTriggers.value ?? ['click', 'hover']),
+      : menuData
+        ? menuData.submenuTriggers.value
+        : ['click', 'hover'],
   ),
 )
 const delay = computed(() => props.delay ?? menuData?.submenuDelay.value ?? { show: 0, hide: 100 })
