@@ -660,6 +660,14 @@ Interim: still named `BNavItemDropdown`, now rendered on `BMenu`. G2 step 3 repl
 | Output `dir`                                                                                        | `<output dir="ltr">` (from the RTL registry, `ltr` by default); mounting wrote `<html dir>` / `<html lang>` | no `dir` on the output (inherits the page's); nothing written to `<html>`    | behavior                                           | #222 |
 | Global locale                                                                                       | the RTL registry's `localeInitial`                                                                          | — (removed)                                                                  | rewrite: `components: {BFormSpinbutton: {locale}}` | #222 |
 
+### BFormStrength / usePasswordStrength
+
+New in the v6 work (#192), so 1.x apps have nothing to migrate; the row is for anyone on a pre-release build.
+
+| Change                                                             | Before (1.x)                                                                      | After                                                                                                                  | Migration                                                             | PR     |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------ |
+| `thresholds` is the `[weak, fair, good]` tuple Bootstrap documents | `{weak, fair, good}` object, merged key by key (v6 pre-release, #192; not in 1.x) | `thresholds?: readonly [weak: number, fair: number, good: number]` (`PasswordStrengthThresholds`), default `[2, 4, 6]` | rewrite: `{weak: 2, fair: 4, good: 6}` → `[2, 4, 6]` (give all three) | #PRNUM |
+
 ### BFormTag
 
 | Change                               | Before (1.x)                                             | After                                                               | Migration                                              | PR   |

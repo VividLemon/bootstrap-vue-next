@@ -19,8 +19,8 @@ DOM access), so it also works during server-side rendering.
   - `weights`: points per criterion, merged with the defaults (each `1`): `minLength`,
     `extraLength`, `lowercase`, `uppercase`, `numbers`, `special`, `multipleSpecial`, `longPassword`
     (16 characters or more)
-  - `thresholds` (default `{weak: 2, fair: 4, good: 6}`): the highest score for each level, merged
-    with the defaults key by key; anything above `good` is `strong`
+  - `thresholds` (default `[2, 4, 6]`): the highest score for each level as the tuple
+    `[weak, fair, good]`, the array Bootstrap documents; anything above `good` is `strong`
   - `scorer`: `(password: string) => number`, replaces the built-in scoring. An empty password
     always scores `0`
 

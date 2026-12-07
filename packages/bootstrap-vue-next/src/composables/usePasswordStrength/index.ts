@@ -24,7 +24,7 @@ const defaultWeights: Readonly<PasswordStrengthWeights> = {
   longPassword: 1,
 }
 
-const defaultThresholds: Readonly<PasswordStrengthThresholds> = { weak: 2, fair: 4, good: 6 }
+const defaultThresholds: PasswordStrengthThresholds = [2, 4, 6]
 
 const specialChar = /[!@#$%^&*(),.?":{}|<>]/
 const multipleSpecialChars = /[!@#$%^&*(),.?":{}|<>].*[!@#$%^&*(),.?":{}|<>]/
@@ -57,10 +57,10 @@ const calculateScore = (password: string, options: Readonly<PasswordStrengthOpti
  */
 const scoreToStrength = (
   score: number,
-  thresholds: Readonly<Partial<PasswordStrengthThresholds>> = {},
+  thresholds: PasswordStrengthThresholds = defaultThresholds,
 ): PasswordStrength | null => {
   if (score === 0) return null
-  const { weak, fair, good } = { ...defaultThresholds, ...thresholds }
+  const [weak, fair, good] = thresholds
   if (score <= weak) return 'weak'
   if (score <= fair) return 'fair'
   if (score <= good) return 'good'
