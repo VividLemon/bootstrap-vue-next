@@ -5,7 +5,7 @@ description: Get started with BootstrapVueNext and Bootstrap `v6`, the world's m
 
 ## Why BootstrapVueNext?
 
-BootstrapVueNext is an attempt to have the [BootstrapVue](https://bootstrap-vue.github.io/bootstrap-vue/) components in Vue3, Bootstrap 6, and typescript. Another goal is to have the components written in a simple and readable way for a better developer experience.
+BootstrapVueNext is an attempt to have the [BootstrapVue](https://bootstrap-vue.github.io/bootstrap-vue/) components in Vue3, Bootstrap 6, and TypeScript. Another goal is to have the components written in a simple and readable way for a better developer experience.
 
 ## Migrating from BootstrapVue
 

@@ -374,7 +374,7 @@ const currentTimeProvider = (): TableItem[] => {
   ]
 }
 
-// TODO: We're exposing refresh in BTable - why is typescript griping? The refresh works fine
+// TODO: We're exposing refresh in BTable - why is TypeScript griping? The refresh works fine
 const refreshTime = () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ;(currentTimeTable.value as any)?.refresh()
