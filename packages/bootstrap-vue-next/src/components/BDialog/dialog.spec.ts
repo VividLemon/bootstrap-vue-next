@@ -287,21 +287,17 @@ describe('dialog', () => {
       expect(order(wrapper)).toEqual(['show', 'shown'])
     })
 
-    it('is visible at the moment it opens, so the browser can focus its content', async () => {
-      // v6 transitions `visibility`: without this the content still computes to hidden inside
-      // showModal() and the browser drops focus on <body> (checked in Chromium)
+    it('sets no inline style to open (alpha.2 computes the opened dialog visible)', async () => {
+      // Focus on open is checked in Chromium: jsdom has no style cascade
       const wrapper = mountDialog({ noTransition: true })
       const dialog = dialogOf(wrapper)
-      let visibilityAtOpen: string | undefined
+      let styleAtOpen: string | null = null
       vi.spyOn(dialog, 'showModal').mockImplementation(() => {
-        visibilityAtOpen = dialog.style.visibility
+        styleAtOpen = dialog.getAttribute('style')
       })
       await wrapper.setProps({ modelValue: true })
       await flush()
-      expect(visibilityAtOpen).toBe('visible')
-      // and nothing is left behind
-      expect(dialog.style.visibility).toBe('')
-      expect(dialog.style.transition).toBe('')
+      expect(styleAtOpen).toBeNull()
     })
 
     it('never binds the open attribute itself', async () => {
