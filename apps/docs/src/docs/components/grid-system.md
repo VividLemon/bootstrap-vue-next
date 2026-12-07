@@ -28,9 +28,9 @@ Breaking it down, here's how it works:
   `<BContainer>` for a responsive pixel width, `<BContainer fluid>` for `width: 100%` across all
   viewport and device sizes or set `fluid` to a [`Breakpoint`](/docs/types#breakpoint) value for a
   responsive container (e.g. `<BContainer fluid="md">`).
-- Rows are wrappers for columns. Each column has horizontal `padding` (called a gutter) for
-  controlling the space between them. This `padding` is then counteracted on the rows with negative
-  margins. This way, all the content in your columns is visually aligned down the left side.
+- Rows are wrappers for columns. The space between the columns (the gutter) is the row's CSS
+  `gap` (Bootstrap 6.0.0-alpha.2): columns have no padding and rows no negative margins, so the
+  content of the first column lines up with the row's edge.
 - In a grid layout, content must be placed within columns and only columns may be immediate children
   of rows.
 - Thanks to flexbox, grid columns without a set width will automatically layout with equal widths.
@@ -46,9 +46,8 @@ Breaking it down, here's how it works:
   `md:col`), and the special value `'auto'` sizes the column to its content.
 - Column `width`s are set in percentages, so they're always fluid and sized relative to their parent
   element.
-- Columns have horizontal `padding` to create the gutters between individual columns, however, you
-  can remove the `margin` from `<BRow>` and `padding` from `<BCol>` by setting the `no-gutters`
-  prop on `<BRow>`.
+- The gutters between columns come from the row's `gap`. Remove them by setting the `no-gutters`
+  prop on `<BRow>` (`g-0`).
 - To make the grid responsive, there are six grid tiers, one for each responsive breakpoint:
   all breakpoints (extra small), small, medium, large, extra large, and 2x extra large.
 - Grid breakpoints are based on minimum width media queries, meaning **they apply to that one
@@ -107,12 +106,11 @@ values.
 
 ## Rows
 
-Rows are wrappers for [columns](#columns). Each column has horizontal padding (called a
-gutter) for controlling the space between them. This padding is then counteracted on the rows with
-negative margins. This way, all the content in your columns is visually aligned down the left side.
+Rows are wrappers for [columns](#columns). The row is a flex container whose `gap` is the gutter
+between its columns (`--bs-gutter-x` between columns, `--bs-gutter-y` between wrapped lines), and
+column widths account for that gap.
 
-You can remove the margin from `<BRow>` and padding from `<BCol>` by setting the `no-gutters` prop
-on `<BRow>`.
+You can remove the gutters by setting the `no-gutters` prop on `<BRow>` (`g-0`).
 
 ::: info
 `<BFormRow>` is deprecated, see our [migration knowledge base](/docs/migration-data/components/bform) for details.
@@ -414,14 +412,16 @@ renders `row-cols-1 sm:row-cols-2 md:row-cols-4 lg:row-cols-6`:
 
 Row columns combine with [gutters](#gutters): `gutter-x` sets the space between the columns and
 `gutter-y` the space between the rows they wrap onto (here `row-cols-2 md:row-cols-4 gx-3 gy-3`).
-Put the content inside each `<BCol>`: the gutter is the column's padding, so a background or border
-on the `<BCol>` itself would cover it.
+The gutter is the row's `gap`, so a background or border on the `<BCol>` itself stays inside the
+column.
 
 <<< DEMO ./demo/RowColGutters.vue#template{vue-html}
 
 ## Gutters
 
-Gutters are the padding between your columns. Set them with the `gutter-x` and `gutter-y` props on
+Gutters are the space between your columns: the row's CSS `gap` in Bootstrap 6.0.0-alpha.2
+(`--bs-gutter-x` / `--bs-gutter-y`), not column padding as in v5. On `<BContainer>` the
+`gutter-x` value is the container's side padding. Set them with the `gutter-x` and `gutter-y` props on
 `<BRow>` or `<BContainer>`. Both take a responsive object whose values (`0` to `12`) are passed
 straight through to the Bootstrap v6 spacing scale, so `:gutter-x="{ xs: 3, md: 7 }"` renders
 `gx-3 md:gx-7` (`0.5rem`, then `1.5rem` from `md` up). Note that the v6 spacing scale has more steps
