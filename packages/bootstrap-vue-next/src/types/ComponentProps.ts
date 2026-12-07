@@ -317,6 +317,9 @@ export interface BFormCheckboxProps {
   button?: boolean
   buttonColor?: ColorExtendables
   buttonVariant?: ButtonVariant | null
+  card?: boolean
+  color?: ColorExtendables
+  description?: string
   disabled?: boolean
   form?: string
   id?: string
@@ -472,6 +475,9 @@ export interface BFormRadioProps {
   button?: boolean
   buttonColor?: ColorExtendables
   buttonVariant?: ButtonVariant | null
+  card?: boolean
+  color?: ColorExtendables
+  description?: string
   disabled?: boolean
   form?: string
   id?: string

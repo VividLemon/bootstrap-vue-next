@@ -1033,4 +1033,46 @@ describe('form-radio', () => {
       expect($input.attributes('data-custom')).toBe('test')
     })
   })
+
+  describe('v6 color, description and card', () => {
+    it('renders the color as a .theme-* class on the input', () => {
+      const wrapper = mount(BFormRadio, {
+        props: { id: 'c1', color: { theme: 'success' } },
+        slots: { default: 'Label' },
+      })
+      expect(wrapper.get('input').classes()).toContain('theme-success')
+    })
+
+    it('lays out a description in .form-field-content with .form-text', () => {
+      const wrapper = mount(BFormRadio, {
+        props: { id: 'c1', description: 'More about it' },
+        slots: { default: 'Label' },
+      })
+      const content = wrapper.get('.form-field > .form-field-content')
+      expect(content.get('label').attributes('for')).toBe('c1')
+      const text = content.get('.form-text')
+      expect(text.text()).toBe('More about it')
+      expect(text.attributes('id')).toBe('c1-description')
+      expect(wrapper.get('input').attributes('aria-describedby')).toBe('c1-description')
+    })
+
+    it('takes the description from its slot', () => {
+      const wrapper = mount(BFormRadio, {
+        props: { id: 'c1' },
+        slots: { default: 'Label', description: '<em>Slot text</em>' },
+      })
+      expect(wrapper.get('.form-field-content .form-text em').text()).toBe('Slot text')
+    })
+
+    it('has no description markup without one', () => {
+      const wrapper = mount(BFormRadio, { props: { id: 'c1' }, slots: { default: 'Label' } })
+      expect(wrapper.find('.form-field-content').exists()).toBe(false)
+      expect(wrapper.get('input').attributes('aria-describedby')).toBeUndefined()
+    })
+
+    it('renders .form-field-card with card', () => {
+      const wrapper = mount(BFormRadio, { props: { card: true }, slots: { default: 'Label' } })
+      expect(wrapper.classes()).toEqual(['form-field', 'form-field-card'])
+    })
+  })
 })

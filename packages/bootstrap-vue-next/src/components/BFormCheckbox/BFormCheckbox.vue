@@ -4,12 +4,12 @@
     v-bind="props.wrapperAttrs"
     :class="computedWrapperClasses"
   >
-    <ConditionalWrapper :skip="!isSwitch" :class="switchClasses">
+    <ConditionalWrapper :skip="!isSwitch" :class="[switchClasses, isSwitch && colorClasses]">
       <input
         :id="computedId"
         ref="input"
         v-model="localValue"
-        :class="inputClasses"
+        :class="[inputClasses, !isSwitch && !resolvedProps.button && colorClasses]"
         type="checkbox"
         :role="isSwitch ? 'switch' : undefined"
         :switch="isSwitch ? '' : undefined"
@@ -19,6 +19,11 @@
         :form="props.form || parentData?.form.value"
         :aria-label="props.ariaLabel"
         :aria-labelledby="props.ariaLabelledby"
+        :aria-describedby="
+          !resolvedProps.button && (slots.description || props.description)
+            ? descriptionId
+            : undefined
+        "
         :aria-required="computedRequired || undefined"
         :value="props.value"
         :true-value="props.value"
@@ -28,6 +33,17 @@
       />
     </ConditionalWrapper>
     <slot v-if="resolvedProps.button" />
+    <div
+      v-else-if="hasOwnLabel && (slots.description || props.description)"
+      class="form-field-content"
+    >
+      <label :for="computedId">
+        <slot />
+      </label>
+      <div :id="descriptionId" class="form-text">
+        <slot name="description">{{ props.description }}</slot>
+      </div>
+    </div>
     <label v-else-if="hasOwnLabel" :for="computedId">
       <slot />
     </label>
@@ -38,7 +54,7 @@
 import { useGroupMerged } from '../../composables/useGroup'
 import { useFocus } from '@vueuse/core'
 import { computed, inject, useAttrs, useTemplateRef } from 'vue'
-import { resolvePartColor } from '../../composables/useThemeClasses'
+import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
 import {
   useFormCheckClasses,
   useFormCheckInputClasses,
@@ -67,6 +83,9 @@ const _props = withDefaults(
     button: undefined,
     buttonVariant: undefined,
     buttonColor: undefined,
+    card: false,
+    color: undefined,
+    description: undefined,
     disabled: false,
     form: undefined,
     id: undefined,
@@ -102,6 +121,9 @@ const processedAttrs = computed(() => {
 })
 
 const computedId = useId(() => props.id, 'form-check')
+const descriptionId = computed(() => `${computedId.value}-description`)
+// v6 checks and switches take a `.theme-*` color
+const { classes: colorClasses } = useThemeClasses(() => props.color ?? {})
 
 const parentData = inject(checkboxGroupKey, null)
 
@@ -174,6 +196,7 @@ const classesObject = computed(() => ({
   ...resolvedProps.value,
   type: 'check' as const,
   hasDefaultSlot: hasDefaultSlot.value,
+  card: props.card,
 }))
 const { classes: wrapperClasses } = useFormCheckClasses(classesObject)
 const { classes: labelClasses } = useFormCheckLabelClasses(classesObject)

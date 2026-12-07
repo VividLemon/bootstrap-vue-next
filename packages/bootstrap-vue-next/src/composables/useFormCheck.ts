@@ -11,6 +11,7 @@ interface ClassesItemsInput {
   plain?: boolean
   button?: boolean
   hasDefaultSlot?: boolean
+  card?: boolean
 }
 
 /**
@@ -20,8 +21,10 @@ interface ClassesItemsInput {
 const useFormCheckClasses = (items: MaybeRef<ClassesItemsInput>) => {
   const classes = computed(() => {
     const resolvedItems = toValue(items)
+    const field = !resolvedItems.plain && !resolvedItems.button && !!resolvedItems.hasDefaultSlot
     return {
-      'form-field': !resolvedItems.plain && !resolvedItems.button && resolvedItems.hasDefaultSlot,
+      'form-field': field,
+      'form-field-card': field && !!resolvedItems.card,
     }
   })
 
