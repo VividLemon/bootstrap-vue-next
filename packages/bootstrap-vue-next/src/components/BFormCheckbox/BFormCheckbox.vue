@@ -34,20 +34,19 @@
       />
     </ConditionalWrapper>
     <slot v-if="resolvedProps.button" />
-    <div
-      v-else-if="hasOwnLabel && (slots.description || props.description)"
+    <!-- With a description, v6 wraps the label and its `.form-text` in `.form-field-content` -->
+    <ConditionalWrapper
+      v-else-if="hasOwnLabel"
+      :skip="!(slots.description || props.description)"
       class="form-field-content"
     >
       <label :for="computedId">
         <slot />
       </label>
-      <div :id="descriptionId" class="form-text">
+      <div v-if="slots.description || props.description" :id="descriptionId" class="form-text">
         <slot name="description">{{ props.description }}</slot>
       </div>
-    </div>
-    <label v-else-if="hasOwnLabel" :for="computedId">
-      <slot />
-    </label>
+    </ConditionalWrapper>
   </component>
 </template>
 
