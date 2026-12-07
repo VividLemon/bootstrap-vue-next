@@ -166,6 +166,9 @@ chosen, or new values to be entered.
 
 <<< DEMO ./demo/FormInputDatalist.vue
 
+Set `caret` to show the select caret on the input (Bootstrap v6 `.form-control-caret`), so users see
+that it offers choices.
+
 The above is a 'native' implementation of `datalist`. BootstrapVueNext provides the form helper component
 [`<BFormDatalist>`](/docs/components/form#datalist-helper) for quickly creating a `<datalist>`
 from an array of options using the same options object as [`<BFormSelect>`](/docs/components/form-select#options-property).

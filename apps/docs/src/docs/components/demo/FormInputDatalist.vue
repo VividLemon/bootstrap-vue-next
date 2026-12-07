@@ -1,6 +1,6 @@
 <template>
   <div>
-    <BFormInput list="my-list-id" />
+    <BFormInput list="my-list-id" caret />
 
     <datalist id="my-list-id">
       <option>Manual Option</option>

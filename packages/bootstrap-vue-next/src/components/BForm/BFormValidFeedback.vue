@@ -14,7 +14,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
+import { inputGroupKey } from '../../utils/keys'
 import { useDefaults } from '../../composables/useDefaults'
 import type { BFormValidFeedbackProps, BFormValidFeedbackSlots } from '../../types'
 
@@ -33,8 +34,12 @@ defineSlots<BFormValidFeedbackSlots>()
 
 const computedShow = computed(() => props.forceShow === true || props.state === true)
 
+// Inside a BInputGroup, v6 `.input-group-ignore` keeps this out of the joined border radii
+const inInputGroup = inject(inputGroupKey, false)
+
 const computedClasses = computed(() => ({
   'd-block': computedShow.value,
+  'input-group-ignore': inInputGroup,
   'valid-feedback': !props.tooltip,
   'tooltip valid-tooltip': props.tooltip,
 }))

@@ -107,6 +107,14 @@ required to make everything fit correctly, depending on the size chosen:
 Specifically, when using the `sm` size on `BInputGroup` you will need to add a negative bottom
 margin, via the use of the `.mb-n1` [utility class](/docs/reference/utility-classes).
 
+## Elements that don't join the group
+
+Bootstrap v6 joins the borders of an input group's children, skipping elements with
+`.input-group-ignore`. `BFormInvalidFeedback`, `BFormValidFeedback`, `BFormText` and `BFormDatalist`
+add that class themselves when they are inside a `BInputGroup`, so feedback or a datalist placed
+last doesn't leave the last control with square corners. Add `class="input-group-ignore"` to any
+other element in the group that isn't one of its visible controls (a hidden input, for example).
+
 ## Contextual states
 
 Bootstrap v5 currently **does not** support contextual state styling (i.e. valid or invalid) of

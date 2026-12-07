@@ -462,6 +462,7 @@ export interface BFormFileProps {
 }
 
 export interface BFormInputProps extends CommonInputProps {
+  caret?: boolean
   max?: Numberish
   min?: Numberish
   step?: Numberish

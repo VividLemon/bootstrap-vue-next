@@ -1,5 +1,5 @@
 <template>
-  <datalist :id="computedId">
+  <datalist :id="computedId" :class="{ 'input-group-ignore': inInputGroup }">
     <slot name="first" />
     <BFormSelectOption
       v-for="(option, index) in normalizedOptsWrapper"
@@ -16,7 +16,8 @@
 
 <script setup lang="ts">
 import type { BFormDatalistBaseProps } from '../../types'
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
+import { inputGroupKey } from '../../utils/keys'
 import BFormSelectOption from '../BFormSelect/BFormSelectOption.vue'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
@@ -44,4 +45,7 @@ const normalizedOptsWrapper = computed(() =>
   // Datalist doesn't support complex options
   normalizedOptions.value.filter((opt) => !isComplex(opt)),
 )
+
+// Inside a BInputGroup, v6 `.input-group-ignore` keeps this out of the joined border radii
+const inInputGroup = inject(inputGroupKey, false)
 </script>

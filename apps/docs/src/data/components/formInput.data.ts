@@ -28,6 +28,12 @@ export default {
           'state',
           'tooltip',
         ]),
+        caret: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Shows the select caret on the input (v6 `.form-control-caret`), to hint that a `list` datalist offers choices',
+        },
         max: {
           type: 'Numberish',
           default: 'undefined',
