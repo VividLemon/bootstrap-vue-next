@@ -6,6 +6,12 @@ import BPlaceholder from './BPlaceholder.vue'
 describe('placeholder-button', () => {
   enableAutoUnmount(afterEach)
 
+  it('is aria-disabled and hidden from assistive technology', () => {
+    const wrapper = mount(BPlaceholderButton)
+    expect(wrapper.attributes('aria-hidden')).toBe('true')
+    expect(wrapper.get('.placeholder').attributes('aria-disabled')).toBe('true')
+  })
+
   it('is BPlaceholder', () => {
     const wrapper = mount(BPlaceholderButton)
     const $placeholder = wrapper.findComponent(BPlaceholder)

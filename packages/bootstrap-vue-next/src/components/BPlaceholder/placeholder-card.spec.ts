@@ -9,6 +9,11 @@ import BCardImg from '../BCard/BCardImg.vue'
 describe('placeholder-card', () => {
   enableAutoUnmount(afterEach)
 
+  it('hides the skeleton card from assistive technology', () => {
+    const wrapper = mount(BPlaceholderCard)
+    expect(wrapper.get('.card').attributes('aria-hidden')).toBe('true')
+  })
+
   it('renders a BCard', () => {
     const wrapper = mount(BPlaceholderCard)
     const $card = wrapper.findComponent(BCard)

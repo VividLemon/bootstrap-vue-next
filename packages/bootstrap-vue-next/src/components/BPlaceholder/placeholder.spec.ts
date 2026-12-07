@@ -5,6 +5,11 @@ import BPlaceholder from './BPlaceholder.vue'
 describe('placeholder', () => {
   enableAutoUnmount(afterEach)
 
+  it('hides the skeleton from assistive technology', () => {
+    const wrapper = mount(BPlaceholder)
+    expect(wrapper.attributes('aria-hidden')).toBe('true')
+  })
+
   it('tag is span by default', () => {
     const wrapper = mount(BPlaceholder)
     expect(wrapper.find('.placeholder').element.tagName).toBe('SPAN')

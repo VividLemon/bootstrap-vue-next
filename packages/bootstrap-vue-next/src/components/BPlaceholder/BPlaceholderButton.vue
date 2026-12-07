@@ -6,6 +6,7 @@
     :width="props.width"
     :cols="props.cols"
     :tag="props.tag"
+    aria-disabled="true"
     :style="{ cursor: 'wait', 'pointer-events': 'auto' }"
   />
 </template>
