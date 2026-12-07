@@ -1,5 +1,21 @@
 <template>
-  <div class="progress-bar" :class="computedClasses" :style="{ width: computedWidth }">
+  <div
+    v-if="parentData?.stacked()"
+    class="progress"
+    role="progressbar"
+    :style="{ width: computedWidth, height: 'auto' }"
+    :aria-label="props.ariaLabel"
+    :aria-valuenow="props.value"
+    aria-valuemin="0"
+    :aria-valuemax="props.max ?? parentData.max.value"
+  >
+    <div class="progress-bar" :class="computedClasses">
+      <slot>
+        {{ computedLabel }}
+      </slot>
+    </div>
+  </div>
+  <div v-else class="progress-bar" :class="computedClasses" :style="{ width: computedWidth }">
     <slot>
       {{ computedLabel }}
     </slot>
@@ -16,6 +32,7 @@ import type { BProgressBarProps, BProgressBarSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BProgressBarProps>(), {
   animated: false,
+  ariaLabel: undefined,
   label: undefined,
   max: undefined,
   precision: 0,
@@ -29,6 +46,8 @@ const props = useDefaults(_props, 'BProgressBar')
 const computedColor = computed(() => resolvePartColor(props.color, {}))
 defineSlots<BProgressBarSlots>()
 
+// In a stacked BProgress, each bar is its own `.progress` progressbar (v6 `.progress-stacked`);
+// fallthrough attrs go to that `.progress`
 const parentData = inject(progressInjectionKey, null)
 
 const { classes: colorClasses } = useThemeClasses(

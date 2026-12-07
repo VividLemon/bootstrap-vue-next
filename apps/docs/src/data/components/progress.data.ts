@@ -18,6 +18,12 @@ export default {
           default: undefined,
           description: "Enables the animated background. Automatically sets 'striped'.",
         },
+        ariaLabel: {
+          type: 'string',
+          default: undefined,
+          description:
+            'The accessible name of the progressbar (`aria-label`). With several bars in the default slot, name each `BProgressBar` instead',
+        },
         height: {
           type: 'string',
           default: undefined,
@@ -57,7 +63,8 @@ export default {
       emits: {},
       slots: {
         default: {
-          description: 'Content (progress bars) to place in the progress element.',
+          description:
+            'Progress bars. When given, BProgress renders `.progress-stacked` and each BProgressBar is its own `.progress` progressbar',
         },
       } satisfies SlotRecord<keyof BProgressSlots>,
     },
@@ -68,6 +75,12 @@ export default {
           type: 'boolean',
           default: false, // TODO item not in string format
           description: "Enables the animated background. Automatically sets 'striped'.",
+        },
+        ariaLabel: {
+          type: 'string',
+          default: undefined,
+          description:
+            "The bar's accessible name (`aria-label`) when it is one of several bars in a BProgress, where each bar is its own progressbar",
         },
         label: {
           type: 'string',

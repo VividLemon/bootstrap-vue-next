@@ -65,6 +65,11 @@ export const progressInjectionKey: InjectionKey<{
   showProgress: Readonly<Ref<boolean | undefined>>
   showValue: Readonly<Ref<boolean | undefined>>
   striped: Readonly<Ref<boolean | undefined>>
+  /**
+   * Whether the bars come from the default slot (`.progress-stacked`). A function, called while
+   * rendering, because slot presence is not reactive
+   */
+  stacked: () => boolean
 }> = createBvnInjectionKey('progress')
 
 // BListGroup

@@ -1436,6 +1436,7 @@ export type ProgressOptions = Omit<BProgressBarProps, 'label' | 'max' | 'value'>
 
 export interface BProgressBarProps {
   animated?: boolean
+  ariaLabel?: string
   color?: ColorExtendables | null
   label?: string
   max?: Numberish
