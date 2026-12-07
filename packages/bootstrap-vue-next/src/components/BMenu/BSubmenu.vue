@@ -18,6 +18,8 @@
       aria-haspopup="true"
       :aria-expanded="isOpen ? 'true' : 'false'"
       :aria-controls="menuId"
+      @pointerenter="trackPointerType"
+      @pointerdown="trackPointerType"
       @mouseenter="onTriggerEnter"
       @click="onTriggerClick"
       @keydown="onTriggerKeydown"
@@ -225,8 +227,16 @@ const isMovingTowardMenu = (event: MouseEvent) => {
   return !(hasNegative && hasPositive)
 }
 
+// v6 alpha.2 `menu.ts` tracks the pointer type: a touch or pen tap also fires an emulated
+// `mouseenter` before its `click`, so hover-opening there would make the click close it again
+let lastPointerType: string | undefined
+const trackPointerType = (event: PointerEvent) => {
+  lastPointerType = event.pointerType
+}
+
 const onTriggerEnter = () => {
   if (!hoverOpens.value) return
+  if (lastPointerType !== undefined && lastPointerType !== 'mouse') return
   cancelHoverTimer()
   const ms = resolveTriggerDelay(delay.value, 'show')
   if (ms > 0) hoverTimeout = setTimeout(open, ms)
@@ -235,6 +245,7 @@ const onTriggerEnter = () => {
 
 const onLeave = (event: MouseEvent) => {
   if (!hoverOpens.value) return
+  if (lastPointerType !== undefined && lastPointerType !== 'mouse') return
   // Leaving before the show delay ran out cancels the open
   if (!isOpen.value) {
     cancelHoverTimer()
