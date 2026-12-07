@@ -193,6 +193,12 @@ interacted with them (required fields are not shown as invalid on page load). Se
 `novalidate` to replace the browser's native validation bubbles with Bootstrap's styles and
 feedback.
 
+With `validate`, the form also keeps `aria-invalid` in sync for assistive technology, as Bootstrap's
+validation starter script does: `BFormInput`, `BFormTextarea`, `BFormSelect`, `BFormOtp` and
+`BFormRange` get `aria-invalid="true"` when the browser reports them invalid on submit, or when
+they are left or changed while invalid, and lose it as soon as the value becomes valid or the form
+is reset. A control with its own non-null `state` (or `aria-invalid` prop) keeps that instead.
+
 All form controls support a `state` prop, which can be used to set the form control into one
 of three contextual states:
 

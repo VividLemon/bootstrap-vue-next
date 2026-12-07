@@ -279,6 +279,15 @@ export const chipInputKey: InjectionKey<boolean> = createBvnInjectionKey('chipIn
 export const formAdornKey: InjectionKey<boolean> = createBvnInjectionKey('formAdorn')
 export const buttonGroupKey: InjectionKey<boolean> = createBvnInjectionKey('buttonGroup')
 
+/**
+ * Provided by BForm: whether its `validate` is on (controls then track their native validity for
+ * `aria-invalid`), and a counter bumped on every form `reset`
+ */
+export const formValidationKey: InjectionKey<{
+  validate: Readonly<Ref<boolean>>
+  resets: Readonly<Ref<number>>
+}> = createBvnInjectionKey('formValidation')
+
 export type OrchestratorStoreObject = {
   toast: Map<string | symbol, Ref<ToastOrchestratorArrayValue>>
   dialog: Map<string | symbol, Ref<DialogOrchestratorArrayValue>>

@@ -12,7 +12,9 @@
 
 <script setup lang="ts">
 import { useDefaults } from '../../composables/useDefaults'
-import { computed, useTemplateRef } from 'vue'
+import { computed, provide, shallowRef, useTemplateRef } from 'vue'
+import { useEventListener } from '@vueuse/core'
+import { formValidationKey } from '../../utils/keys'
 import { useFormValidate } from '../../composables/useFormValidate'
 import type { BFormProps, BFormSlots } from '../../types'
 
@@ -32,6 +34,17 @@ const computedClasses = computed(() => ({
 }))
 
 const { validateAttr } = useFormValidate(() => props.validate)
+
+// With `validate`, the controls inside keep `aria-invalid` in sync with their native validity
+// (v6 validation starter script); a control's own `state` still wins
+const resets = shallowRef(0)
+useEventListener(element, 'reset', () => {
+  resets.value++
+})
+provide(formValidationKey, {
+  validate: computed(() => props.validate !== false),
+  resets,
+})
 
 defineExpose({
   element,

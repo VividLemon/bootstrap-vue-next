@@ -11,6 +11,7 @@ import {
   type ShallowRef,
 } from 'vue'
 import { useAriaInvalid } from './useAriaInvalid'
+import { useNativeInvalid } from './useNativeInvalid'
 import { useId } from './useId'
 import { useFocus, useToNumber } from '@vueuse/core'
 import type { CommonInputProps } from '../types/FormCommonInputProps'
@@ -34,6 +35,7 @@ export const useFormInput = (
   const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(
     () => props.ariaInvalid,
     computedState,
+    useNativeInvalid(input),
   )
   const { stateClass } = useStateClass(computedState)
 
