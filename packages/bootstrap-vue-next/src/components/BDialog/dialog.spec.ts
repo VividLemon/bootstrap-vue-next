@@ -595,6 +595,18 @@ describe('dialog', () => {
       animations.restore()
     })
 
+    it('keyboard: false on a non-modal dialog keeps it open without the bounce', async () => {
+      const wrapper = await mountOpen({ modal: false, keyboard: false })
+      const dialog = dialogOf(wrapper)
+      const event = pressEscape(dialog)
+      await flush()
+      expect(event.defaultPrevented).toBe(true)
+      expect(dialog.open).toBe(true)
+      expect(dialog.classList.contains('dialog-static')).toBe(false)
+      expect(wrapper.emitted('hide-prevented')).toBeUndefined()
+      expect(wrapper.emitted('hide')).toBeUndefined()
+    })
+
     it('a prevented hide-prevented skips the bounce', async () => {
       const wrapper = mount(BDialog, {
         props: {
@@ -679,6 +691,13 @@ describe('dialog', () => {
       await flush()
       expect(wrapper.emitted('hide')).toBeUndefined()
       expect(wrapper.emitted('hide-prevented')).toBeUndefined()
+    })
+
+    it('backdrop: false renders .dialog-no-backdrop for a transparent ::backdrop', async () => {
+      const wrapper = await mountOpen({ backdrop: false })
+      expect(dialogOf(wrapper).classList.contains('dialog-no-backdrop')).toBe(true)
+      await wrapper.setProps({ backdrop: 'static' })
+      expect(dialogOf(wrapper).classList.contains('dialog-no-backdrop')).toBe(false)
     })
 
     it('a non-modal dialog has no backdrop to click', async () => {

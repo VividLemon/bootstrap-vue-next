@@ -1,0 +1,6 @@
+// `backdrop: false` on a modal dialog: Bootstrap v6 alpha.2's `.dialog-no-backdrop` rule, verbatim.
+// Alpha.1 has no such class; drop this file when the library moves to alpha.2
+.dialog-no-backdrop::backdrop {
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+}

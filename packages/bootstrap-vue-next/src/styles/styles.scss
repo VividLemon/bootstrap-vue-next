@@ -20,6 +20,7 @@
   @include meta.load-css("../components/BAutocomplete/autocomplete");
   @include meta.load-css("../components/BPopover/popover");
   @include meta.load-css("../components/BToast/toast");
+  @include meta.load-css("../components/BDialog/dialog");
   @include meta.load-css("../components/BTimeField/time-field");
   @include meta.load-css("../components/BDateField/date-field");
   @include meta.load-css("../components/BDateField/date-range-field");

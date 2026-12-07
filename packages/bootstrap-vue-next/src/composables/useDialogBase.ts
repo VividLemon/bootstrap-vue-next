@@ -257,7 +257,8 @@ export const useDialogBase = (
   const requestEscape = () => {
     if (options.keyboard()) {
       void hide('esc')
-    } else {
+    } else if (openedAsModal) {
+      // v6 alpha.2 `dialog-base.ts`: a non-modal dialog only prevents the close, no bounce
       bounce('esc')
     }
   }

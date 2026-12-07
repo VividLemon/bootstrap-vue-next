@@ -151,16 +151,16 @@ no focus containment, the page stays usable and scrollable. It is positioned wit
 ## Static backdrop
 
 - `backdrop="static"` keeps the dialog open when the backdrop is clicked; `:backdrop="false"`
-  ignores the click silently.
+  draws no backdrop (`.dialog-no-backdrop`: a transparent `::backdrop`, the page stays inert) and
+  ignores clicks on it.
 - `:keyboard="false"` keeps it open when <kbd>Esc</kbd> is pressed.
 
-A refused close request emits `hide-prevented` (with the `trigger`) and plays a short bounce. Call
-`preventDefault()` on `hide-prevented` to skip the bounce.
+A refused close request on a modal dialog emits `hide-prevented` (with the `trigger`) and plays a
+short bounce. Call `preventDefault()` on `hide-prevented` to skip the bounce. A non-modal dialog
+(`:modal="false"`) with `:keyboard="false"` ignores <kbd>Esc</kbd> without either, as Bootstrap
+does.
 
 <<< DEMO ./demo/DialogStatic.vue
-
-The backdrop itself is always drawn for a modal dialog. To hide it, set
-`--bs-dialog-backdrop-bg: transparent` and `--bs-dialog-backdrop-blur: 0` on the dialog.
 
 ## Forms
 
