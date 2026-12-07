@@ -11,6 +11,10 @@ export const popoverSharedProps = (type: string): PropRecord<keyof BPopoverProps
       clone[key].description = clone[key].description.replace(/\{component\}/g, type)
     }
   }
+  // Bootstrap's defaults: popovers open on click to the right, tooltips on hover / focus on top
+  const isTooltip = type === 'tooltip'
+  if (clone.triggers) clone.triggers.default = isTooltip ? "['hover', 'focus']" : "'click'"
+  if (clone.placement) clone.placement.default = isTooltip ? 'top' : 'right'
   return clone as PropRecord<keyof BPopoverProps>
 }
 
@@ -40,7 +44,7 @@ const sharedProps = {
   },
   delay: {
     type: 'TriggerDelay',
-    default: '() => {show: 100, hide: 300})',
+    default: 0,
     description:
       'Value for the show and hide delay. Applies to both show and hide when specified as a number or string. Use object form to set show and hide delays individually',
   },
