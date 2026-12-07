@@ -102,11 +102,11 @@ const input = useTemplateRef('input')
 // A standalone radio carries its native `aria-invalid`. In a BFormRadioGroup the set is one
 // constraint and the `radiogroup` carries it (ARIA's `radio` role does not support `aria-invalid`)
 const { ariaInvalid: computedAriaInvalid } = useFormCheckInputAriaInvalid(
-  () => ({
+  computed(() => ({
     state: props.state ?? parentData?.state.value ?? null,
     inGroup: parentData !== null,
     groupOwnsValidity: parentData !== null,
-  }),
+  })),
   useNativeInvalid(input),
 )
 

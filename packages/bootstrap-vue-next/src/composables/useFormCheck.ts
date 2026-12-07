@@ -153,18 +153,24 @@ const useFormCheckGroupAttr = (
  * `inGroupOwnsValidity`: a radio in a BFormRadioGroup never carries it (the `radiogroup` does)
  */
 const useFormCheckInputAriaInvalid = (
-  items: () => { state: ValidationState | undefined; inGroup: boolean; groupOwnsValidity: boolean },
+  items: MaybeRef<{
+    state: ValidationState | undefined
+    inGroup: boolean
+    groupOwnsValidity: boolean
+  }>,
   nativeInvalid: MaybeRefOrGetter<boolean | undefined>,
 ) => {
-  const { ariaInvalid } = useAriaInvalid(
-    undefined,
-    () => {
-      const { state, inGroup } = items()
-      // In a group, a group-level `state: false` already marks the group, not each input
-      return inGroup && state === false ? true : state
-    },
-    () => (items().groupOwnsValidity ? undefined : toValue(nativeInvalid)),
+  const resolvedItems = readonly(toRef(items))
+  // In a group, a group-level `state: false` already marks the group, not each input
+  const computedState = computed(() =>
+    resolvedItems.value.inGroup && resolvedItems.value.state === false
+      ? true
+      : resolvedItems.value.state,
   )
+  const computedNativeInvalid = computed(() =>
+    resolvedItems.value.groupOwnsValidity ? undefined : toValue(nativeInvalid),
+  )
+  const { ariaInvalid } = useAriaInvalid(undefined, computedState, computedNativeInvalid)
   return { ariaInvalid }
 }
 

@@ -57,6 +57,6 @@ provide(progressInjectionKey, {
   showProgress: toRef(() => props.showProgress),
   showValue: toRef(() => props.showValue),
   striped: toRef(() => props.striped),
-  stacked: () => !!slots.default,
+  stacked: toRef(() => !!slots.default),
 })
 </script>

@@ -135,11 +135,11 @@ const input = useTemplateRef('input')
 // Each checkbox is its own constraint (`required` means it must be checked), so the input carries
 // its native `aria-invalid`, also inside a group
 const { ariaInvalid: computedAriaInvalid } = useFormCheckInputAriaInvalid(
-  () => ({
+  computed(() => ({
     state: props.state ?? parentData?.state.value ?? null,
     inGroup: parentData !== null,
     groupOwnsValidity: false,
-  }),
+  })),
   useNativeInvalid(input),
 )
 

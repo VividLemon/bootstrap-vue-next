@@ -12,7 +12,7 @@
 
 <script setup lang="ts">
 import { useDefaults } from '../../composables/useDefaults'
-import { computed, provide, shallowRef, useTemplateRef } from 'vue'
+import { computed, provide, readonly, shallowRef, useTemplateRef } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { formValidationKey } from '../../utils/keys'
 import { useFormValidate } from '../../composables/useFormValidate'
@@ -53,7 +53,7 @@ useEventListener(
 )
 provide(formValidationKey, {
   validate: computed(() => props.validate !== false),
-  resets,
+  resets: readonly(resets),
 })
 
 defineExpose({

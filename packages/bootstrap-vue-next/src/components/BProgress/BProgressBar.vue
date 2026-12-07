@@ -1,6 +1,6 @@
 <template>
   <div
-    v-if="parentData?.stacked()"
+    v-if="parentData?.stacked.value"
     class="progress"
     role="progressbar"
     :style="{ width: computedWidth, height: 'auto' }"

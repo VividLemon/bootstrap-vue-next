@@ -1,13 +1,5 @@
 import { useEventListener } from '@vueuse/core'
-import {
-  computed,
-  type ComputedRef,
-  inject,
-  type MaybeRefOrGetter,
-  shallowRef,
-  toValue,
-  watch,
-} from 'vue'
+import { computed, type ComputedRef, inject, type MaybeRef, shallowRef, unref, watch } from 'vue'
 import { formValidationKey } from '../utils/keys'
 
 type ValidatableElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -29,7 +21,7 @@ type ValidatableElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectEle
  * @internal
  */
 export const useNativeInvalid = (
-  element: MaybeRefOrGetter<ValidatableElement | HTMLElement | null | undefined>,
+  element: MaybeRef<ValidatableElement | HTMLElement | null | undefined>,
   { container = false }: { container?: boolean } = {},
 ): ComputedRef<boolean | undefined> => {
   const context = inject(formValidationKey, null)
@@ -37,14 +29,14 @@ export const useNativeInvalid = (
   if (!context) return computed(() => undefined)
 
   const readValidity = () => {
-    const el = toValue(element)
+    const el = unref(element)
     if (!el) return undefined
     if (!container) return !(el as ValidatableElement).validity.valid
     return Array.from(el.querySelectorAll<ValidatableElement>('input, select, textarea')).some(
       (control) => !control.validity.valid,
     )
   }
-  const target = () => (context.validate.value ? toValue(element) : null)
+  const target = computed(() => (context.validate.value ? unref(element) : null))
   // `invalid` does not bubble: a container catches it in the capture phase
   useEventListener(
     target,
