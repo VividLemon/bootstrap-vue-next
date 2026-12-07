@@ -18,7 +18,8 @@ DOM access), so it also works during server-side rendering.
   - `minLength` (default `8`): the length that earns the length point; `minLength + 4` earns another
   - `weights`: points per criterion, merged with the defaults (each `1`): `minLength`,
     `extraLength`, `lowercase`, `uppercase`, `numbers`, `special`, `multipleSpecial`, `longPassword`
-    (16 characters or more)
+    (16 characters or more). `special` counts any punctuation character, symbol or space (as
+    Bootstrap's `strength.ts`); `multipleSpecial` needs two of them
   - `thresholds` (default `[2, 4, 6]`): the highest score for each level as the tuple
     `[weak, fair, good]`, the array Bootstrap documents; anything above `good` is `strong`
   - `scorer`: `(password: string) => number`, replaces the built-in scoring. An empty password

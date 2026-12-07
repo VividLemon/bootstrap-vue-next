@@ -91,4 +91,11 @@ describe('usePasswordStrength', () => {
     options.value = { weights: { lowercase: 3 } }
     expect(score.value).toBe(3)
   })
+
+  it('counts any punctuation, symbol or space as special (v6 alpha.2)', () => {
+    // 'abcd' scores 1 (lowercase); each of these adds `special`, two add `multipleSpecial`
+    expect(usePasswordStrength('abcd€').score.value).toBe(2)
+    expect(usePasswordStrength('abcd ').score.value).toBe(2)
+    expect(usePasswordStrength('abcd_-').score.value).toBe(3)
+  })
 })

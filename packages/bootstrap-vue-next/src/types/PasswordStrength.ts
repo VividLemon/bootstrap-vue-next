@@ -15,9 +15,9 @@ export interface PasswordStrengthWeights {
   uppercase: number
   /** Contains a digit */
   numbers: number
-  /** Contains one of `!@#$%^&*(),.?":{}|<>` */
+  /** Contains a punctuation character, a symbol or a space (Unicode `P` / `S`, or ` `) */
   special: number
-  /** Contains at least two of those special characters */
+  /** Contains at least two of those characters */
   multipleSpecial: number
   /** Length is at least 16 */
   longPassword: number

@@ -26,8 +26,8 @@ const defaultWeights: Readonly<PasswordStrengthWeights> = {
 
 const defaultThresholds: PasswordStrengthThresholds = [2, 4, 6]
 
-const specialChar = /[!@#$%^&*(),.?":{}|<>]/
-const multipleSpecialChars = /[!@#$%^&*(),.?":{}|<>].*[!@#$%^&*(),.?":{}|<>]/
+// v6 alpha.2 `strength.ts` (#43324): any punctuation, symbol or ordinary space is special
+const specialChars = /[ \p{P}\p{S}]/gu
 
 /**
  * Scores a password like Bootstrap v6's `strength.ts` (`_calculateScore`)
@@ -45,8 +45,9 @@ const calculateScore = (password: string, options: Readonly<PasswordStrengthOpti
   if (/[a-z]/.test(password)) score += weights.lowercase
   if (/[A-Z]/.test(password)) score += weights.uppercase
   if (/\d/.test(password)) score += weights.numbers
-  if (specialChar.test(password)) score += weights.special
-  if (multipleSpecialChars.test(password)) score += weights.multipleSpecial
+  const specialCount = password.match(specialChars)?.length ?? 0
+  if (specialCount >= 1) score += weights.special
+  if (specialCount >= 2) score += weights.multipleSpecial
   if (password.length >= 16) score += weights.longPassword
 
   return score

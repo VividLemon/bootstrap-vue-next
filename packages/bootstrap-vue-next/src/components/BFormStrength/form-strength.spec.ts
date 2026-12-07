@@ -49,7 +49,8 @@ describe('form-strength', () => {
     expect(text.attributes('aria-live')).toBe('polite')
     expect(text.text()).toBe('Weak')
     expect(text.attributes('data-bs-strength')).toBe('weak')
-    expect(text.attributes('style')).toContain('--bs-strength-color: var(--bs-danger-fg)')
+    // alpha.2 colors `.strength-text[data-bs-strength]` in CSS: no inline color
+    expect(text.attributes('style')).toBeUndefined()
   })
 
   it('renders an empty text without a level', () => {
