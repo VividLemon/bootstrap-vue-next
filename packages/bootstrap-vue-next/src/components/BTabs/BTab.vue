@@ -6,6 +6,7 @@
     class="tab-pane"
     :class="computedClasses"
     role="tabpanel"
+    tabindex="0"
     :aria-labelledby="computedButtonId"
     v-bind="computedAttrs"
   >
