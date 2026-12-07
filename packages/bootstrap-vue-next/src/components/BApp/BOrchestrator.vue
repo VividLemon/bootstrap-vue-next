@@ -1,18 +1,38 @@
 <template>
   <ConditionalTeleport :to="teleportTo" :disabled="!teleportTo">
     <div class="orchestrator-container" v-bind="$attrs">
-      <div
+      <!-- While a modal dialog is open, the toast containers move into it: the rest of the page
+        sits below the dialog's top layer and is inert (v6 Toasts docs). Teleport moves them
+        without remounting the toasts -->
+      <Teleport
         v-for="(value, key) in positionedItems"
         :key="key"
-        :class="value.class"
-        :style="value.style"
+        :to="value.transitionGroupName && toastTarget ? toastTarget : 'body'"
+        :disabled="!value.transitionGroupName || !toastTarget"
       >
-        <!-- Toasts keep their list transition and its span wrappers. Dialogs, popovers and
+        <div :class="value.class" :style="value.style">
+          <!-- Toasts keep their list transition and its block wrappers (a block, so
+          `.toast-container > :not(:last-child)` spacing applies). Dialogs, popovers and
           tooltips animate themselves, so they render bare. The two branches render the same item:
           keep their <component> tags in sync. A change to one branch only is a bug -->
-        <TransitionGroup v-if="value.transitionGroupName" :name="value.transitionGroupName">
-          <span v-for="item in value.items" :key="item.id">
-            <OrchestratorItem :link="item.fns.link">
+          <TransitionGroup v-if="value.transitionGroupName" :name="value.transitionGroupName">
+            <div v-for="item in value.items" :key="item.id">
+              <OrchestratorItem :link="item.fns.link">
+                <component
+                  :is="item.component"
+                  v-bind="itemProps(key, item)"
+                  :ref="item.fns.setRef"
+                  initial-animation
+                >
+                  <template v-for="(comp, slot) in item.slots" #[slot]="scope" :key="slot">
+                    <component :is="comp" v-bind="scope" />
+                  </template>
+                </component>
+              </OrchestratorItem>
+            </div>
+          </TransitionGroup>
+          <template v-else>
+            <OrchestratorItem v-for="item in value.items" :key="item.id" :link="item.fns.link">
               <component
                 :is="item.component"
                 v-bind="itemProps(key, item)"
@@ -24,31 +44,21 @@
                 </template>
               </component>
             </OrchestratorItem>
-          </span>
-        </TransitionGroup>
-        <template v-else>
-          <OrchestratorItem v-for="item in value.items" :key="item.id" :link="item.fns.link">
-            <component
-              :is="item.component"
-              v-bind="itemProps(key, item)"
-              :ref="item.fns.setRef"
-              initial-animation
-            >
-              <template v-for="(comp, slot) in item.slots" #[slot]="scope" :key="slot">
-                <component :is="comp" v-bind="scope" />
-              </template>
-            </component>
-          </OrchestratorItem>
-        </template>
-      </div>
+          </template>
+        </div>
+      </Teleport>
     </div>
   </ConditionalTeleport>
 </template>
 
 <script setup lang="ts">
-import { computed, inject, type Ref, watch } from 'vue'
+import { computed, inject, nextTick, type Ref, shallowRef, watch } from 'vue'
 import { warn } from '../../utils/console'
-import { orchestratorRegistryKey, type OrchestratorStoreObject } from '../../utils/keys'
+import {
+  dialogStackKey,
+  orchestratorRegistryKey,
+  type OrchestratorStoreObject,
+} from '../../utils/keys'
 import { positionClasses } from '../../utils/positionClasses'
 import type {
   BOrchestratorProps,
@@ -87,6 +97,30 @@ watch(
     orchestratorRegistry?._setToastAppend(value)
   },
   { immediate: true },
+)
+
+// The topmost open modal dialog, if any: the toast containers render inside it, else they would
+// sit below its top layer and be inert
+const dialogStack = inject(dialogStackKey, null)
+const toastTarget = shallowRef<HTMLDialogElement | null>(null)
+const isModal = (el: HTMLDialogElement) => {
+  try {
+    return el.open && el.matches(':modal')
+  } catch {
+    return false
+  }
+}
+watch(
+  () => dialogStack?.stack.value,
+  async (stack) => {
+    // The dialog enters the top layer (`showModal()`) after it joins the stack
+    await nextTick()
+    const open = (stack ?? [])
+      .map((entry) => entry.element.value)
+      .filter((el): el is HTMLDialogElement => !!el && isModal(el))
+    toastTarget.value = open.at(-1) ?? null
+  },
+  { flush: 'post' },
 )
 
 /** The items of one store group, filtered, without an intermediate array per step */

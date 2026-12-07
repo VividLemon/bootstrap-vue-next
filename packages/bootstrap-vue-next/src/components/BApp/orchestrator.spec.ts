@@ -1,8 +1,9 @@
-import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { defineComponent, h, markRaw, ref, shallowReactive } from 'vue'
 import BOrchestrator from './BOrchestrator.vue'
-import { orchestratorRegistryKey } from '../../utils/keys'
+import { dialogStackKey, orchestratorRegistryKey } from '../../utils/keys'
+import { _newDialogStack } from '../../composables/useDialogStack'
 import type {
   DialogOrchestratorArrayValue,
   ToastOrchestratorArrayValue,
@@ -161,7 +162,7 @@ describe('BOrchestrator group containers', () => {
     expect(filtered.find('.orchestrator-container').element.children).toHaveLength(0)
   })
 
-  it('wraps toast items in a span and renders dialog items bare', () => {
+  it('wraps toast items in a block element and renders dialog items bare', () => {
     const registry = buildRegistry({
       dialog: [buildItem<DialogOrchestratorArrayValue>('dialog1', { modelValue: false })],
       toast: [
@@ -172,7 +173,11 @@ describe('BOrchestrator group containers', () => {
       ],
     })
     const wrapper = mountWith(registry)
-    expect(wrapper.findAll('span')).toHaveLength(1)
+    // A block wrapper, so `.toast-container > :not(:last-child)` margin separates the toasts
+    expect(wrapper.findAll('span')).toHaveLength(0)
+    const toast = wrapper.find('[position="top-end"]').element
+    expect(toast.parentElement?.tagName).toBe('DIV')
+    expect(toast.parentElement?.parentElement?.closest('.toast-container')).not.toBeNull()
     expect(wrapper.findAllComponents({ name: 'DummyComponent' })).toHaveLength(2)
   })
 })
@@ -229,5 +234,41 @@ describe('BOrchestrator toast container position classes', () => {
     expect(container.attributes('class')).toBe(
       'bottom-0 start-0 toast-container position-fixed p-3',
     )
+  })
+})
+
+describe('BOrchestrator toasts and an open modal dialog', () => {
+  it('moves the toast containers into the topmost open modal dialog and back', async () => {
+    const dialog = document.createElement('dialog')
+    document.body.appendChild(dialog)
+    // jsdom has no top layer: report the dialog as an open modal one
+    let modal = true
+    Object.defineProperty(dialog, 'open', { get: () => modal })
+    dialog.matches = (selector: string) => selector === ':modal' && modal
+    const stack = _newDialogStack()
+    const registry = buildRegistry({
+      toast: [buildItem<ToastOrchestratorArrayValue>('toast1', { modelValue: false })],
+    })
+    const wrapper = mount(BOrchestrator, {
+      attachTo: document.body,
+      global: { provide: { [orchestratorRegistryKey]: registry, [dialogStackKey]: stack } },
+    })
+    const entry = {
+      id: ref('d'),
+      element: ref(dialog),
+      show: async () => true,
+      hide: async () => true,
+      hideForSwap: () => true,
+    }
+    const { setOpen } = stack.register(entry)
+    setOpen(true)
+    await flushPromises()
+    expect(dialog.querySelector('.toast-container')).not.toBeNull()
+    modal = false
+    setOpen(false)
+    await flushPromises()
+    expect(dialog.querySelector('.toast-container')).toBeNull()
+    expect(wrapper.find('.orchestrator-container .toast-container').exists()).toBe(true)
+    dialog.remove()
   })
 })
