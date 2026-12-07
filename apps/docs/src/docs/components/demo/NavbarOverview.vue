@@ -1,34 +1,24 @@
 <template>
   <!-- #region template -->
-  <BNavbar data-bs-theme="dark" toggleable="lg" :color="{ theme: 'primary' }">
+  <BNavbar data-bs-theme="dark" :expand="false" :color="{ bg: 'primary' }">
     <BNavbarBrand href="#navbar-overview">NavBar</BNavbarBrand>
     <BNavbarToggle target="nav-collapse" />
-    <BCollapse id="nav-collapse" is-nav>
+    <BCollapse id="nav-collapse" class="w-100">
       <BNavbarNav>
+        <BNavItem href="#navbar-overview" active aria-current="page">Home</BNavItem>
         <BNavItem href="#navbar-overview">Link</BNavItem>
         <BNavItem href="#navbar-overview" disabled>Disabled</BNavItem>
-      </BNavbarNav>
-      <!-- Right aligned nav items -->
-      <BNavbarNav class="ms-auto mb-2 mb-lg-0">
-        <BNavItemDropdown text="Lang" placement="bottom-end">
+        <BNavItemDropdown text="Lang">
           <BMenuItem>EN</BMenuItem>
           <BMenuItem>ES</BMenuItem>
           <BMenuItem>RU</BMenuItem>
           <BMenuItem>FA</BMenuItem>
         </BNavItemDropdown>
-        <BNavItemDropdown placement="bottom-end">
-          <!-- Using the 'button-content' slot -->
-          <template #button-content>
-            <em>User</em>
-          </template>
-          <BMenuItem>Profile</BMenuItem>
-          <BMenuItem>Sign Out</BMenuItem>
-        </BNavItemDropdown>
       </BNavbarNav>
-      <BNavForm class="d-flex">
-        <BFormInput class="me-2" placeholder="Search" />
+      <BForm class="hstack gap-2 mb-2" role="search">
+        <BFormInput placeholder="Search" aria-label="Search" />
         <BButton type="submit" variant="outline" :color="{ theme: 'success' }">Search</BButton>
-      </BNavForm>
+      </BForm>
     </BCollapse>
   </BNavbar>
   <!-- #endregion template -->

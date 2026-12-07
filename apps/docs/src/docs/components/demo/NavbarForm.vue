@@ -1,12 +1,12 @@
 <template>
   <!-- #region template -->
-  <BNavbar data-bs-theme="dark" :color="{ theme: 'primary' }">
-    <BNavForm>
-      <BFormInput class="me-sm-2" placeholder="Search" />
-      <BButton variant="outline" :color="{ theme: 'success' }" class="my-2 my-sm-0" type="submit"
-        >Search</BButton
-      >
-    </BNavForm>
+  <BNavbar data-bs-theme="dark" :color="{ bg: 'primary' }">
+    <BNavbarNav>
+      <BNavForm role="search" :form-attrs="{ class: 'hstack gap-2' }">
+        <BFormInput placeholder="Search" aria-label="Search" />
+        <BButton variant="outline" :color="{ theme: 'success' }" type="submit">Search</BButton>
+      </BNavForm>
+    </BNavbarNav>
   </BNavbar>
   <!-- #endregion template -->
 </template>

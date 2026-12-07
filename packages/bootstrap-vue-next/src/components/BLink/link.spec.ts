@@ -506,95 +506,15 @@ describe('link', () => {
 
   // --- collapse/navbar injection ---
 
-  it('calls collapse hide when inside a nav collapse without navbar', async () => {
+  it('does not hide a surrounding collapse on click (auto-close removed)', async () => {
     const hideFn = vi.fn<() => void>()
     const wrapper = mount(BLink, {
       props: { href: '/foo' },
       global: {
         plugins: [router],
         provide: {
-          [collapseInjectionKey as unknown as symbol]: {
-            isNav: ref(true),
-            hide: hideFn,
-          },
-        },
-      },
-    })
-    await wrapper.trigger('click')
-    expect(hideFn).toHaveBeenCalledOnce()
-  })
-
-  it('does not call collapse hide when not in a nav collapse', async () => {
-    const hideFn = vi.fn<() => void>()
-    const wrapper = mount(BLink, {
-      props: { href: '/foo' },
-      global: {
-        plugins: [router],
-        provide: {
-          [collapseInjectionKey as unknown as symbol]: {
-            isNav: ref(false),
-            hide: hideFn,
-          },
-        },
-      },
-    })
-    await wrapper.trigger('click')
-    expect(hideFn).not.toHaveBeenCalled()
-  })
-
-  it('calls collapse hide when inside navbar with noAutoClose false', async () => {
-    const hideFn = vi.fn<() => void>()
-    const wrapper = mount(BLink, {
-      props: { href: '/foo' },
-      global: {
-        plugins: [router],
-        provide: {
-          [collapseInjectionKey as unknown as symbol]: {
-            isNav: ref(true),
-            hide: hideFn,
-          },
-          [navbarInjectionKey as unknown as symbol]: {
-            noAutoClose: ref(false),
-          },
-        },
-      },
-    })
-    await wrapper.trigger('click')
-    expect(hideFn).toHaveBeenCalledOnce()
-  })
-
-  it('does not call collapse hide when inside navbar with noAutoClose true', async () => {
-    const hideFn = vi.fn<() => void>()
-    const wrapper = mount(BLink, {
-      props: { href: '/foo' },
-      global: {
-        plugins: [router],
-        provide: {
-          [collapseInjectionKey as unknown as symbol]: {
-            isNav: ref(true),
-            hide: hideFn,
-          },
-          [navbarInjectionKey as unknown as symbol]: {
-            noAutoClose: ref(true),
-          },
-        },
-      },
-    })
-    await wrapper.trigger('click')
-    expect(hideFn).not.toHaveBeenCalled()
-  })
-
-  it('does not call collapse hide when disabled', async () => {
-    const hideFn = vi.fn<() => void>()
-    const wrapper = mount(BLink, {
-      props: { href: '/foo', disabled: true },
-      global: {
-        plugins: [router],
-        provide: {
-          [collapseInjectionKey as unknown as symbol]: {
-            isNav: ref(true),
-            hide: hideFn,
-          },
+          [collapseInjectionKey as unknown as symbol]: { hide: hideFn },
+          [navbarInjectionKey as unknown as symbol]: { tag: ref('nav') },
         },
       },
     })

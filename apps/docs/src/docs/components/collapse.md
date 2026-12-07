@@ -95,7 +95,7 @@ The following properties are available for the `header` and `footer` and `defaul
 | `id`      | String   | The ID of the collapsible element     |
 
 `BCollapse` also [provides](https://vuejs.org/guide/components/provide-inject.html) the above variables
-to its children as well as the value of the `isNav` prop.
+to its children.
 
 <<< DEMO ./demo/CollapseContent.vue#template{vue-html}
 

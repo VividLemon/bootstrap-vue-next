@@ -1,13 +1,10 @@
 <template>
   <!-- #region template -->
-  <BNavbar data-bs-theme="dark" toggleable="sm" :color="{ theme: 'primary' }">
-    <BNavbarToggle target="nav-text-collapse" />
+  <BNavbar :color="{ bg: '1' }">
     <BNavbarBrand>BootstrapVue</BNavbarBrand>
-    <BCollapse id="nav-text-collapse" is-nav>
-      <BNavbarNav>
-        <BNavText>Navbar text</BNavText>
-      </BNavbarNav>
-    </BCollapse>
+    <BNavbarNav>
+      <BNavText>Navbar text</BNavText>
+    </BNavbarNav>
   </BNavbar>
   <!-- #endregion template -->
 </template>

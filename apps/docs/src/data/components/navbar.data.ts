@@ -38,34 +38,29 @@ export default {
           description:
             'Use the container option to change the layout of the navbar. By default, the navbar is a fluid container. Use \'fluid\' for a full width navbar (`container-fluid`), `true` for a fixed-width container (`container`), or a breakpoint for a navbar that is full width until that breakpoint (`container="md"` renders `md:container`).',
         },
+        expand: {
+          type: 'boolean | Breakpoint',
+          default: true,
+          description:
+            "When the navbar shows its content in a row (and hides `BNavbarToggle`). `true` renders `navbar-expand` (always expanded), a breakpoint renders `{bp}:navbar-expand` (for example `md:navbar-expand`), and `false` renders no class (always collapsed). The breakpoint is a container query on the navbar's own width, not the viewport",
+        },
         fixed: {
           type: "'top' | 'bottom'",
           default: undefined,
           description:
             "Set to 'top' for fixed to the top of the viewport, or 'bottom' for fixed to the bottom of the viewport",
         },
-        print: {
-          type: 'boolean',
-          default: false, // TODO item not in string format
-          description:
-            'Navbars are hidden by default when printing. When this prop is set it will be printed',
-        },
-        noAutoClose: {
-          type: 'boolean',
-          default: false,
-          description: 'Disable auto-closing of the navbar when a child component is clicked',
-        },
         sticky: {
           type: "'top' | 'bottom'",
           default: undefined,
           description:
-            "Set to 'true' to make the navbar stick to the top of the viewport (or parent container that has 'position: relative' set) when scrolled",
+            "Set to 'top' or 'bottom' to make the navbar stick to the top or bottom of the viewport (or of its scrolling parent) when scrolled",
         },
-        toggleable: {
-          type: 'boolean | Breakpoint',
-          default: false, // TODO item not in string format
+        translucent: {
+          type: 'boolean',
+          default: false,
           description:
-            "Set to 'true' for an always collapsed navbar, or to a specific breakpoint at which point the navbar will be expanded: 'sm', 'md', 'lg', 'xl', or '2xl'",
+            'Renders `navbar-translucent`: an 80% opaque background with a backdrop blur, for navbars placed over content (with `fixed` or `sticky`)',
         },
       } satisfies PropRecord<keyof BNavbarProps>,
       slots: {
@@ -79,7 +74,7 @@ export default {
         [defaultPropSectionSymbol]: pick(
           buildCommonProps({
             tag: {
-              default: 'ul',
+              default: 'div',
             },
           }),
           ['tag'],
@@ -153,10 +148,10 @@ export default {
           description: "String to place in the toggle's 'aria-label' attribute",
         },
         target: {
-          type: 'string | readonly string[]',
+          type: 'string',
           default: undefined,
           description:
-            'ID (or array of IDs) of the collapse/sidebar components that should be toggled',
+            'ID of the show/hide component (collapse, drawer, ...) that the toggle opens and closes. Rendered as `aria-controls`; `aria-expanded` follows its state',
         },
       } satisfies PropRecord<keyof BNavbarToggleProps>,
       emits: {
@@ -172,11 +167,11 @@ export default {
       } satisfies EmitRecord<keyof BNavbarToggleEmits>,
       slots: {
         default: {
-          description: 'Alternate content to replace the default Bootstrap hamburger',
+          description: 'Alternate content to replace the default `.navbar-toggler-icon` hamburger',
           scope: {
             expanded: {
               type: 'boolean',
-              description: '`true` if the collapse is expanded, `false` otherwise',
+              description: '`true` if the `target` is shown, `false` otherwise',
             },
           },
         },
