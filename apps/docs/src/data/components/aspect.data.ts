@@ -19,7 +19,8 @@ export default {
         aspect: {
           type: 'string | number',
           default: '1:1',
-          description: 'Aspect ratio of the container, eg: 16/9, 16:9, 16x9, 1.77',
+          description:
+            "Aspect ratio of the container, eg: 16/9, 16:9, 16x9, 1.77, or 'auto'. Renders Bootstrap v6's `.ratio-1x1`, `.ratio-4x3`, `.ratio-16x9`, `.ratio-21x9` or `.ratio-auto` for those ratios, else `.ratio-custom` with `--bs-ratio` inline",
         },
       } satisfies PropRecord<keyof BAspectProps>,
       emits: {},

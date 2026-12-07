@@ -192,9 +192,11 @@ Applies to every component with show/hide (`v-model`, `show()` / `hide()` / `tog
 
 ### BAspect
 
-| Change                | Before (1.x)                 | After                           | Migration | PR   |
-| --------------------- | ---------------------------- | ------------------------------- | --------- | ---- |
-| Content utility class | `.b-aspect-content … mw-100` | `.b-aspect-content … max-w-100` | behavior  | #159 |
+| Change                                             | Before (1.x)                                                                                | After                                                                                                                                                                | Migration                                                      | PR     |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------ |
+| Content utility class                              | `.b-aspect-content … mw-100`                                                                | `.b-aspect-content … max-w-100`                                                                                                                                      | behavior                                                       | #159   |
+| Rebuilt on v6 ratio utilities (CSS `aspect-ratio`) | `div.b-aspect.d-flex` > `div.b-aspect-sizer` (padding-bottom hack) + `div.b-aspect-content` | one element: `.ratio-1x1` / `.ratio-4x3` / `.ratio-16x9` / `.ratio-21x9` / `.ratio-auto`, or `.ratio-custom` + inline `--bs-ratio`; the slot renders directly inside | behavior: update CSS / test selectors that target `.b-aspect*` | #PRNUM |
+| `aspect="auto"`                                    | not supported (fell back to 1:1)                                                            | `.ratio-auto`                                                                                                                                                        | behavior                                                       | #PRNUM |
 
 ### BAvatar / BAvatarGroup
 

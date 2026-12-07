@@ -12,3 +12,18 @@ The aspect prop can be used to specify an arbitrary aspect ratio (i.e. 1.5) or a
 The width will always be 100% of the available width in the parent element/component.
 
 <<< DEMO ./demo/AspectOverview.vue#template{vue-html}
+
+## How it renders
+
+`BAspect` renders one element with Bootstrap v6's ratio utilities, which set CSS `aspect-ratio`
+from `--bs-ratio`. Ratios Bootstrap names get their class (`aspect="16:9"` renders `.ratio-16x9`);
+any other ratio renders `.ratio-custom` with `--bs-ratio` inline (`aspect="3:2"` renders
+`style="--bs-ratio: 3 / 2"`). `aspect="auto"` renders `.ratio-auto`. Content taller than the ratio
+makes the element grow, so the ratio is a minimum height, as before.
+
+You can also use the classes without the component:
+
+```vue-html
+<div class="ratio-16x9">…</div>
+<div class="ratio-custom" style="--bs-ratio: 3 / 2">…</div>
+```
