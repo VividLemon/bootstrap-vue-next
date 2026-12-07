@@ -38,7 +38,7 @@ describe('toast', () => {
     expect($toast.attributes('role')).toEqual('alert')
     expect($toast.attributes('aria-live')).toEqual('assertive')
     expect($toast.attributes('aria-atomic')).toEqual('true')
-    expect($toast.attributes('tabindex')).toEqual('0')
+    expect($toast.attributes('tabindex')).toBeUndefined()
 
     expect($toast.find('.toast-header').exists()).toBe(true)
     const $header = $toast.find('.toast-header')
@@ -95,14 +95,14 @@ describe('toast', () => {
     expect($div.exists()).toBe(true)
   })
 
-  // tabindex
-  it('nested div has tabindex 0', () => {
+  // v6: alerts and toasts don't take focus
+  it('renders no tabindex on the root', () => {
     const wrapper = mount(BToast, {
       props: { modelValue: true },
       slots: { default: 'content' },
     })
     const $div = wrapper.get('div')
-    expect($div.attributes('tabindex')).toBe('0')
+    expect($div.attributes('tabindex')).toBeUndefined()
   })
 
   // ARIA attributes

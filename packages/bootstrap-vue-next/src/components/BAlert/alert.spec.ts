@@ -505,13 +505,13 @@ describe('alert', () => {
     expect($div.classes()).toContain('theme-info')
   })
 
-  // tabindex
-  it('nested div has tabindex 0', () => {
+  // v6: alerts and toasts don't take focus
+  it('renders no tabindex on the root', () => {
     const wrapper = mount(BAlert, {
       props: { modelValue: true },
     })
     const $div = wrapper.get('div')
-    expect($div.attributes('tabindex')).toBe('0')
+    expect($div.attributes('tabindex')).toBeUndefined()
   })
 
   // theme null
