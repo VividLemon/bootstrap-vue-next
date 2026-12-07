@@ -160,6 +160,16 @@ using the `loading-spinner` slot or the entire content of the button with the `l
 Refer to the [`Router support`](/docs/reference/router-links) reference docs for the various
 supported `RouterLink` related props.
 
+## Close button
+
+`BCloseButton` renders Bootstrap's `.btn-close`: an icon-only `<button>` for dismissing dialogs,
+alerts, toasts and other content. It has no text, so it always renders an `aria-label` (default
+`'Close'`; set `aria-label` to describe what it closes). It takes `disabled` and `type` and emits
+`click`. Its icon follows the color mode: inside `data-bs-theme="dark"` it turns light, so there is
+no separate white variant.
+
+<<< DEMO ./demo/ButtonClose.vue#template{vue-html}
+
 ## Accessibility
 
 When the `href` prop is set to `'#'`, `BButton` will render a link (`<a>`) element with attribute

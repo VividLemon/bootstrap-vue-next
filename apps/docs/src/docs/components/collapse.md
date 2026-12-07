@@ -69,6 +69,11 @@ height. When open, the element is as wide as its content (`fit-content`).
 
 <<< DEMO ./demo/CollapseHorizontal.vue
 
+Give the collapse's child element a set width (for example `style="width: 300px"`), as Bootstrap
+does: while the width animates, content with no width of its own reflows at every frame. A
+`min-height` on the wrapper (as in the demo) only keeps the surrounding layout from jumping and is not
+required.
+
 ## Trigger multiple collapse elements
 
 A single trigger can toggle several `BCollapse` components: pass `useComponentToggle` an array of

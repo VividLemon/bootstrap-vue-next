@@ -154,7 +154,8 @@ export default {
         size: {
           type: 'DialogSize',
           default: undefined,
-          description: "Sets the dialog's width and renders `.dialog-<size>`",
+          description:
+            "Sets the dialog's width and renders `.dialog-<size>`: `'sm'` (280px), `'lg'` (800px), `'xl'` (1140px) or `'2xl'` (1440px). Unset, the dialog is 500px wide",
         },
         slide: {
           type: 'DialogSlide',

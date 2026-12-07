@@ -44,6 +44,17 @@ You can place toasts in static placements, and with more control by using them d
 
 <<< DEMO ./demo/ToastStatic.vue
 
+## Toasts and open dialogs
+
+A modal `BDialog` lives in the browser's top layer, and the rest of the page sits below it and is
+inert, whatever its `z-index`. Toasts created with `useToast()` handle this for you: while a modal
+dialog is open, the orchestrator renders its toast containers inside the topmost one, so new
+toasts appear above the dialog and their close buttons work. They move back when the dialog
+closes.
+
+A `BToast` you place in a template does not move. To show one over an open dialog, render it (or
+its `.toast-container`) inside the dialog, as the Bootstrap v6 Toasts docs advise.
+
 ## Auto-dismissing Toasts
 
 To create a `BToast` that dismisses automatically after a specified duration, set the `model-value` prop to the number of **milliseconds** you want the `BToast` to remain visible. By default, the timer updates on every browser frame via `requestAnimationFrame` (roughly every 16 ms). To throttle updates for example to once per second—set the `interval` prop to `1000` (or any millisecond value). Timed Toasts automatically pause when hovered over with a mouse, but you can disable this behavior using the `no-hover-pause` prop. Ensure that the `model-value` is an integer representing milliseconds. Any change to the `model-value` will reset the timer.

@@ -6,7 +6,7 @@
     "name": "BootstrapVueNext",
     "url": "https://github.com/bootstrap-vue-next/bootstrap-vue-next"
   },
-  "homepage": "https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/migration-guide",
+  "homepage": "https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/migration-data/",
   "repository": "https://github.com/bootstrap-vue-next/bootstrap-vue-next",
   "license": "MIT",
   "keywords": ["bootstrap-vue", "bootstrap-vue-next", "vue", "migration"]

@@ -277,6 +277,13 @@ based on the natural width of their content. A responsive `align-h` on `<BRow>` 
 
 <<< DEMO ./demo/ColVariableWidth.vue#template{vue-html}
 
+### Column wrapping
+
+If more than 12 columns are placed within a single row, each group of extra columns wraps onto a
+new line as one unit.
+
+<<< DEMO ./demo/ColWrapping.vue#template{vue-html}
+
 ## Responsive classes
 
 Bootstrap's grid includes six tiers of predefined classes for building complex responsive layouts.
@@ -404,6 +411,13 @@ You can control the number of columns at each breakpoint level via the keys of t
 renders `row-cols-1 sm:row-cols-2 md:row-cols-4 lg:row-cols-6`:
 
 <<< DEMO ./demo/RowColResponsive.vue#template{vue-html}
+
+Row columns combine with [gutters](#gutters): `gutter-x` sets the space between the columns and
+`gutter-y` the space between the rows they wrap onto (here `row-cols-2 md:row-cols-4 gx-3 gy-3`).
+Put the content inside each `<BCol>`: the gutter is the column's padding, so a background or border
+on the `<BCol>` itself would cover it.
+
+<<< DEMO ./demo/RowColGutters.vue#template{vue-html}
 
 ## Gutters
 

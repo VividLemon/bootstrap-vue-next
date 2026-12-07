@@ -11,6 +11,7 @@ match:
   - migration guide
   - Vue 3
   - Bootstrap 5
+  - Bootstrap 6
 tags:
   - migration
   - overview
@@ -40,11 +41,11 @@ Overview of the major BootstrapVue to BootstrapVueNext migration themes, prerequ
 
 ## Breaking Change
 
-`BootstrapVueNext` is an entirely new implementation of [BootstrapVue](https://bootstrap-vue.github.io/bootstrap-vue/) based on [Vue 3](https://vuejs.org/) and [Bootstrap 5](https://getbootstrap.com/). Therefore, you should not expect this to be a drop-in replacement. Where possible compatibility has been maintained, but providing a clean developer experience when working with `Vue 3`, `Bootstrap 5` and this library is a higher priority.
+`BootstrapVueNext` is an entirely new implementation of [BootstrapVue](https://bootstrap-vue.github.io/bootstrap-vue/) based on [Vue 3](https://vuejs.org/) and [Bootstrap 6](https://getbootstrap.com/docs/6.0/). Therefore, you should not expect this to be a drop-in replacement. Where possible compatibility has been maintained, but providing a clean developer experience when working with `Vue 3`, `Bootstrap 6` and this library is a higher priority.
 
 You should start by familiarizing yourself with the [Vue 3 Migration Guide](https://v3-migration.vuejs.org/), especially
 the [breaking changes](https://v3-migration.vuejs.org/breaking-changes/) section and the
-[Bootstrap 5 migration guide](https://getbootstrap.com/docs/5.3/migration/#v530). While there are
+[Bootstrap 5](https://getbootstrap.com/docs/5.3/migration/#v530) and [Bootstrap 6](https://getbootstrap.com/docs/6.0/migration/) migration guides (BootstrapVue used Bootstrap 4). While there are
 some places where this library will insulate you from the changes to the underlying libraries,
 a general familiarity with the changes in the core dependencies will serve you well.
 

@@ -4,3 +4,8 @@
   background-color: transparent !important;
   backdrop-filter: none !important;
 }
+
+// `size: '2xl'`: alpha.2's `.dialog-2xl`, verbatim (alpha.1 stops at `xl`)
+.dialog-2xl {
+  --bs-dialog-width: 1440px;
+}

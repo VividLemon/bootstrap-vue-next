@@ -36,6 +36,13 @@ like a progress bar over the slide's interval. Labels are 1-based (`Slide 1`).
 
 <<< DEMO ./demo/CarouselOverlay.vue#template{vue-html}
 
+### Dark variant
+
+Bootstrap v6 has no `.carousel-dark` class: set `data-bs-theme="dark"` on the carousel (or an
+ancestor) and its controls and indicators switch to the dark color mode, for light slides.
+
+<<< DEMO ./demo/CarouselDark.vue#template{vue-html}
+
 ### Crossfade
 
 `fade` stacks the slides and crossfades the active one (`.carousel-fade`). Non-active slides are
@@ -116,6 +123,11 @@ The `controls` slot replaces the control bar. It receives `prev`, `next`, `to`, 
 `togglePlay`, `playing`, `index`, `count`, `canPrev` and `canNext`.
 
 <<< DEMO ./demo/CarouselCustomControls.vue#template{vue-html}
+
+The slot can also rearrange the built-in pieces, here with the indicators stacked above centered
+previous / next buttons:
+
+<<< DEMO ./demo/CarouselStackedControls.vue#template{vue-html}
 
 ## Exposed methods
 
