@@ -39,6 +39,18 @@ describe('aria-invalid from native validation in a BForm with validate', () => {
     expect(document.getElementById('pick')?.getAttribute('aria-invalid')).toBe('true')
   })
 
+  it('runs validation on submit of a novalidate form', async () => {
+    const wrapper = mount(BForm, {
+      props: { validate: true, novalidate: true },
+      slots: { default: () => [h(BFormInput, { id: 'name', required: true })] },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    wrapper.element.dispatchEvent(new Event('submit', { cancelable: true }))
+    await flushPromises()
+    expect(input().getAttribute('aria-invalid')).toBe('true')
+  })
+
   it('marks on blur while invalid and clears on input once fixed', async () => {
     await mountForm(true)
     input().dispatchEvent(new Event('blur'))

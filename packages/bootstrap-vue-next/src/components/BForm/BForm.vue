@@ -41,6 +41,16 @@ const resets = shallowRef(0)
 useEventListener(element, 'reset', () => {
   resets.value++
 })
+// With `novalidate` the browser skips validation on submit, so no `invalid` events reach the
+// controls. Run it like the v6 starter script's `form.checkValidity()`; the submit is not blocked
+useEventListener(
+  element,
+  'submit',
+  () => {
+    if (props.validate !== false && props.novalidate) element.value?.checkValidity()
+  },
+  { capture: true },
+)
 provide(formValidationKey, {
   validate: computed(() => props.validate !== false),
   resets,
