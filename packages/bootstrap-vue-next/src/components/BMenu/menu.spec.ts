@@ -296,6 +296,64 @@ describe('menu', () => {
     })
   })
 
+  describe('teleported tab order', () => {
+    const setup = async () => {
+      const target = document.createElement('div')
+      target.id = 'menu-tab-target'
+      document.body.appendChild(target)
+      const wrapper = mountMenu({ teleportTo: '#menu-tab-target', modelValue: true })
+      await flush()
+      const stops = Array.from(target.querySelectorAll<HTMLElement>('.menu-item:not(:disabled)'))
+      // jsdom has no layout: report every element as rendered
+      stops.forEach((el) => {
+        el.getClientRects = () => [new DOMRect(0, 0, 10, 10)] as unknown as DOMRectList
+      })
+      return { wrapper, target, stops, toggle: wrapper.get('#m').element as HTMLElement }
+    }
+    const tab = (el: HTMLElement, shiftKey = false) => {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Tab',
+        shiftKey,
+        bubbles: true,
+        cancelable: true,
+      })
+      el.dispatchEvent(event)
+      return event
+    }
+
+    it('moves Tab from the open toggle into the teleported menu', async () => {
+      const { target, stops, toggle } = await setup()
+      toggle.focus()
+      expect(tab(toggle).defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(stops[0])
+      target.remove()
+    })
+
+    it('moves Shift+Tab from the first item back to the toggle', async () => {
+      const { target, stops, toggle } = await setup()
+      stops[0]!.focus()
+      expect(tab(stops[0]!, true).defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(toggle)
+      target.remove()
+    })
+
+    it('hands Tab from the last item back to the toggle without preventing it', async () => {
+      const { target, stops, toggle } = await setup()
+      stops.at(-1)!.focus()
+      expect(tab(stops.at(-1)!).defaultPrevented).toBe(false)
+      expect(document.activeElement).toBe(toggle)
+      target.remove()
+    })
+
+    it('leaves Tab alone when the menu is in place', async () => {
+      const wrapper = mountMenu({ modelValue: true })
+      await flush()
+      const toggle = wrapper.get('#m').element as HTMLElement
+      toggle.focus()
+      expect(tab(toggle).defaultPrevented).toBe(false)
+    })
+  })
+
   describe('disabled guard', () => {
     it('disables the toggle', () => {
       const wrapper = mountMenu({ disabled: true })

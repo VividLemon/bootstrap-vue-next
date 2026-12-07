@@ -28,7 +28,7 @@
       :style="floatingStyles"
       :data-bs-placement="finalPlacement"
       :data-bs-display="isStatic ? 'static' : undefined"
-      @keydown="onKeydown"
+      @keydown="onMenuKeydown"
     >
       <slot v-if="contentShowing" v-bind="sharedSlots" />
     </div>
@@ -259,6 +259,45 @@ const { onKeydown } = useMenuKeyboard({
   focused: closeUnrelated,
 })
 
+// A teleported menu is out of the toggle's place in the tab order. A port of v6 alpha.2
+// `_handlePortaledTab`: Tab from the toggle enters the menu, Shift+Tab from its first tab stop
+// goes back to the toggle, and Tab from its last one continues from the toggle's place
+const SELECTOR_TAB_STOPS =
+  ':is(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]):not(:disabled, .disabled)'
+const onPortaledTab = (event: KeyboardEvent) => {
+  const menu = menuElement.value
+  const toggleEl = toggleElement.value
+  if (event.key !== 'Tab' || event.defaultPrevented) return
+  if (!props.teleportTo || !visible.value || !menu || !toggleEl) return
+  const stops = Array.from(menu.querySelectorAll<HTMLElement>(SELECTOR_TAB_STOPS)).filter(
+    (el) =>
+      (el.tabIndex >= 0 || (el.isContentEditable && !el.hasAttribute('tabindex'))) &&
+      !el.closest('[inert]') &&
+      el.getClientRects().length > 0,
+  )
+  const first = stops[0]
+  if (event.target === toggleEl && !event.shiftKey && first) {
+    event.preventDefault()
+    first.focus()
+    return
+  }
+  if (event.shiftKey && event.target === first) {
+    event.preventDefault()
+    toggleEl.focus()
+  } else if (!event.shiftKey && event.target === stops.at(-1)) {
+    // No preventDefault: the browser moves on from the toggle in the page's tab order
+    toggleEl.focus()
+  }
+}
+const onToggleKeydown = (event: KeyboardEvent) => {
+  onPortaledTab(event)
+  return onKeydown(event)
+}
+const onMenuKeydown = (event: KeyboardEvent) => {
+  onPortaledTab(event)
+  return onKeydown(event)
+}
+
 // `role: 'menu'` (or `'menubar'`) in `menuAttrs` opts into ARIA menu semantics: the toggle gets
 // `aria-haspopup`, the items take menu item roles and the submenus `role="menu"`
 const isAriaMenu = computed(
@@ -284,7 +323,7 @@ const toggleProps = computed<BMenuToggleProps>(() => ({
   'aria-controls': menuId.value,
   ...(isAriaMenu.value ? { 'aria-haspopup': 'menu' as const } : {}),
   onClick: onToggleClick,
-  onKeydown: onKeydown,
+  onKeydown: onToggleKeydown,
 }))
 
 const sharedSlots = computed<ShowHideSlotsData>(() => ({
