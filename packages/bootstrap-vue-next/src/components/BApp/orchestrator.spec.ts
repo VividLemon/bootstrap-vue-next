@@ -177,6 +177,7 @@ describe('BOrchestrator group containers', () => {
     expect(wrapper.findAll('span')).toHaveLength(0)
     const toast = wrapper.find('[position="top-end"]').element
     expect(toast.parentElement?.tagName).toBe('DIV')
+    expect(toast.parentElement?.classList.contains('b-orchestrated-toast')).toBe(true)
     expect(toast.parentElement?.parentElement?.closest('.toast-container')).not.toBeNull()
     expect(wrapper.findAllComponents({ name: 'DummyComponent' })).toHaveLength(2)
   })

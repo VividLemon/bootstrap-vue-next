@@ -11,12 +11,12 @@
         :disabled="!value.transitionGroupName || !toastTarget"
       >
         <div :class="value.class" :style="value.style">
-          <!-- Toasts keep their list transition and its block wrappers (a block, so
-          `.toast-container > :not(:last-child)` spacing applies). Dialogs, popovers and
-          tooltips animate themselves, so they render bare. The two branches render the same item:
-          keep their <component> tags in sync. A change to one branch only is a bug -->
+          <!-- Toasts keep their list transition and a block wrapper each (`.b-orchestrated-toast`,
+          spaced like Bootstrap's `.toast-container` children, see `_toast.scss`). Dialogs, popovers
+          and tooltips animate themselves, so they render bare. The two branches render the same
+          item: keep their <component> tags in sync. A change to one branch only is a bug -->
           <TransitionGroup v-if="value.transitionGroupName" :name="value.transitionGroupName">
-            <div v-for="item in value.items" :key="item.id">
+            <div v-for="item in value.items" :key="item.id" class="b-orchestrated-toast">
               <OrchestratorItem :link="item.fns.link">
                 <component
                   :is="item.component"

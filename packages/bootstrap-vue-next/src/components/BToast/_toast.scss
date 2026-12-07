@@ -6,6 +6,13 @@
   margin: var(--bs-toast-padding-x) var(--bs-toast-padding-x) auto;
 }
 
+// Orchestrated toasts sit in a wrapper each. Bootstrap's `.toast-container > :not(:last-child)`
+// margin reads `--bs-toast-spacing`, which only `.toast` declares, so it resolves to 0 on the
+// wrapper: repeat it with Bootstrap's default as the fallback
+.toast-container > .b-orchestrated-toast:not(:last-child) {
+  margin-bottom: var(--bs-toast-spacing, 1.5rem);
+}
+
 // Orchestrated toasts: the toast fades itself in and out (`.show`), the list only animates
 // the position of the remaining toasts
 .b-list-move,
