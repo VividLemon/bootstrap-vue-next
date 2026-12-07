@@ -9,7 +9,8 @@
     :aria-pressed="isToggle ? pressedValue : null"
     :autocomplete="isToggle ? 'off' : null"
     :disabled="isButton ? props.disabled : null"
-    :href="props.href"
+    :href="isDisabledAnchor ? undefined : props.href"
+    :tabindex="isDisabledAnchor ? '-1' : undefined"
     :rel="computedLink ? props.rel : null"
     :role="nonStandardTag || computedLink ? 'button' : null"
     :target="computedLink ? props.target : null"
@@ -101,8 +102,11 @@ const isBLink = computed(() => props.to !== undefined)
 const nonStandardTag = computed(() => (props.href !== undefined ? false : !isButton.value))
 
 const linkProps = computed(() => (isBLink.value ? computedLinkProps.value : []))
+// A disabled link button drops its `href` and leaves the tab order, as `BLink` and Bootstrap's
+// disabled link buttons do
+const isDisabledAnchor = computed(() => !!props.disabled && !isBLink.value && !!props.href)
 const computedAriaDisabled = computed(() => {
-  if (props.href === '#' && props.disabled) return true
+  if (isDisabledAnchor.value) return true
 
   return nonStandardTag.value ? props.disabled : null
 })
