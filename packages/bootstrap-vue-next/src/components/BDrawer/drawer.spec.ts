@@ -266,20 +266,25 @@ describe('drawer', () => {
       expect(wrapper.emitted('shown')).toHaveLength(1)
     })
 
-    it('closes at once with .hiding and emits hidden after the slide-out', async () => {
+    it('adds .hiding and keeps the drawer open until the slide-out ended', async () => {
       const wrapper = mountDrawer({ modelValue: true })
       await flush()
       await animations.finishAll()
       const dialog = dialogOf(wrapper)
+      const close = vi.spyOn(dialog, 'close')
       await wrapper.setProps({ modelValue: false })
       await flush()
-      expect(dialog.open).toBe(false)
       expect(dialog.classList.contains('hiding')).toBe(true)
-      expect(document.documentElement.classList.contains('dialog-open')).toBe(false)
+      expect(dialog.open).toBe(true)
+      expect(close).not.toHaveBeenCalled()
       expect(wrapper.emitted('hidden')).toBeUndefined()
+
       await animations.finishAll()
+      expect(close).toHaveBeenCalledTimes(1)
+      expect(dialog.open).toBe(false)
       expect(dialog.classList.contains('hiding')).toBe(false)
       expect(wrapper.emitted('hidden')).toHaveLength(1)
+      expect(document.documentElement.classList.contains('dialog-open')).toBe(false)
     })
 
     it.each([

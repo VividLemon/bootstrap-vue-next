@@ -104,9 +104,9 @@ const readInline = (): boolean => {
 }
 
 // Bootstrap v6 Drawer is a native `<dialog>` on the same base as Dialog. It is modal unless it
-// keeps the page scrollable without a backdrop (`drawer.ts`, `_getShowOptions`). With the
-// 6.0.0-alpha.1 CSS a closed drawer still slides out (`.drawer` keeps its transition when not
-// `[open]`), so it is closed at once instead of after the exit transition
+// keeps the page scrollable without a backdrop (`drawer.ts`, `_getShowOptions`). As with Dialog,
+// `close()` waits for the exit transition: `.hiding` slides the drawer out and fades its
+// `::backdrop` while it is still open
 const {
   visible,
   isActive,
@@ -126,7 +126,7 @@ const {
     backdrop: () => props.backdrop,
     keyboard: () => props.keyboard,
     noTransition: () => props.noTransition,
-    deferClose: false,
+    deferClose: true,
     // Drawer has no trigger events of its own: every trigger is read from the `hide` event
     triggerEvent: () => undefined,
     // An inline drawer can't open as a drawer (Bootstrap v6 alpha.2 `_canShow`)
