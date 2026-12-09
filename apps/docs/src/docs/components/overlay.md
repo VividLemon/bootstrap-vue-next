@@ -50,8 +50,13 @@ prop. When a value is provided for `bg-css`, `color.bg` is ignored.
 
 ### Fade transition
 
-By default, the overlay uses Bootstrap's fade transition when showing or hiding. You can disable the
-fade transition via adding the `no-transition` prop to `BOverlay`.
+By default, the overlay uses Bootstrap's `.fade` / `.show` transition when showing or hiding. Its
+duration and timing follow the `--bs-transition-fade-duration` / `--bs-transition-fade-timing`
+tokens, and it is skipped under `prefers-reduced-motion: reduce`. An overlay whose `show` prop is
+initially `true` is rendered at once, without a fade. The `shown` and `hidden` events fire once the
+transition has ended; the overlay is removed from the document after `hidden`.
+
+You can disable the fade transition via adding the `no-transition` prop to `BOverlay`.
 
 <<< DEMO ./demo/OverlayNoFade.vue
 

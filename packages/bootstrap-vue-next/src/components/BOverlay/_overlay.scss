@@ -1,0 +1,7 @@
+// Bootstrap v6 `.fade` has no entry style, so an overlay mounted with `.fade.show` would appear
+// at full opacity. `@starting-style` fades it in from 0, as v6 does for toasts and tab panes.
+.b-overlay.fade.show {
+  @starting-style {
+    opacity: 0;
+  }
+}
