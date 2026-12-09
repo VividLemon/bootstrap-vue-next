@@ -256,7 +256,7 @@ Bootstrap v6 lets CSS own all motion: JavaScript toggles a state class (`.show`,
 - **Remove the `collapsed` / `not-collapsed` trigger classes.**
 - Done: `useCssTransition` and the split `useShowHide` (native core + `useLegacyShowHide` for components not yet migrated); `noTransition` rename; `transProps` removed; trigger classes removed; `BCollapse` migrated; `ARIA_VISIBILITY.md` rewritten.
 - To adopt the native path, a component passes `{transition: () => run()}` to `useShowHide` and binds `{show: visible, '<comp>-instant': props.noTransition || instant}`. See the composable's JSDoc and `ARIA_VISIBILITY.md`.
-- `BAlert`, `BToast` (#167), `BPopover` / `BTooltip` (#184) and `BOverlay` (#PRNUM) are on the native path. Only `BOffcanvas` and `BDropdown` / `BNavItemDropdown` remain on `useLegacyShowHide`; delete it once Drawer (G1 step 3) and Menu (G2) replace them.
+- `BAlert`, `BToast` (#167), `BPopover` / `BTooltip` (#184) and `BOverlay` (#233) are on the native path. Only `BOffcanvas` and `BDropdown` / `BNavItemDropdown` remain on `useLegacyShowHide`; delete it once Drawer (G1 step 3) and Menu (G2) replace them.
 - v6 alpha.1 has no `collapse-instant` class: `BCollapse` `noTransition` uses the `transition-none` utility. Because 6.0.0-alpha.1 emits `.fade` and `.collapse` transitions outside any layer, `BCollapse` also sets `--bs-transition-collapse-duration: 0s` inline while instant. **Alpha.2 fixes both** ([twbs/bootstrap#43403](https://github.com/twbs/bootstrap/pull/43403)): it adds `.collapse-instant` and moves the collapse transition into `@layer components`. When the library moves to alpha.2, render `collapse-instant` for `noTransition` and drop the inline workaround.
 - `shown` / `hidden` now fire when the CSS transition ends; an interrupted transition never fires its `shown` / `hidden`. Migration notes must say so.
 - In-scope components: `BCollapse` (+ `vBToggle`), `BAlert`, `BToast`, `BPopover` / `BTooltip`, `BTabs`. `BAccordionItem` renders `BCollapse` and changes with it.
@@ -414,7 +414,7 @@ These map to components Bootstrap marks "New" in v6 and need large structural ch
 ### BOverlay
 
 - **Now:** `noFade` → `noTransition`; `spinner*` colors → `spinnerColor`.
-- **Done (#PRNUM):** native path. `useShowHide` (driven by the `show` prop as a one-way model) + `useCssTransition`; v6 `.fade` + `.show` on the overlay element, `@starting-style` for the fade-in of a freshly mounted overlay (v6 `.fade` has no entry style), no `.fade` with `noTransition` (v6 has no `fade-instant`, and the unlayered `.fade` transition beats the layered `transition-none`). Emits only `shown` / `hidden` (no cancelable `show` / `hide`: the overlay is not dismissable). `useFadeTransition` / `useTransitions.ts` removed (no other users).
+- **Done (#233):** native path. `useShowHide` (driven by the `show` prop as a one-way model) + `useCssTransition`; v6 `.fade` + `.show` on the overlay element, `@starting-style` for the fade-in of a freshly mounted overlay (v6 `.fade` has no entry style), no `.fade` with `noTransition` (v6 has no `fade-instant`, and the unlayered `.fade` transition beats the layered `transition-none`). Emits only `shown` / `hidden` (no cancelable `show` / `hide`: the overlay is not dismissable). `useFadeTransition` / `useTransitions.ts` removed (no other users).
 
 ### BAvatar / BAvatarGroup
 

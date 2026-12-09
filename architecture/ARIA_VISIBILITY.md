@@ -15,7 +15,7 @@ During the migration there are two paths:
 
 Both paths share `useShowHideRegistration` (app registry + trigger registry + `aria-expanded`), so ARIA behavior is identical on both.
 
-`useLegacyShowHide.ts` is marked `@deprecated` and must be deleted once the last component has moved to the native path. BOrchestrator uses Vue `<TransitionGroup>` directly to move the remaining items (BCarousel no longer does: it is a v6 scroll-snap carousel, and BOverlay is on the native path since #PRNUM, which removed `useFadeTransition` / `useTransitions.ts`).
+`useLegacyShowHide.ts` is marked `@deprecated` and must be deleted once the last component has moved to the native path. BOrchestrator uses Vue `<TransitionGroup>` directly to move the remaining items (BCarousel no longer does: it is a v6 scroll-snap carousel, and BOverlay is on the native path since #233, which removed `useFadeTransition` / `useTransitions.ts`).
 
 ## Files
 
