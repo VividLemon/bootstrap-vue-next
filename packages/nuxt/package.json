@@ -83,7 +83,7 @@
     "vite-plus": "catalog:",
     "vitest": "catalog:",
     "vue": "3.5.45",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.4.0"
   },
   "peerDependencies": {
     "bootstrap-vue-next": "workspace:^"
