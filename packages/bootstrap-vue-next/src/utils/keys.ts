@@ -220,6 +220,15 @@ export interface MenuLevelSubmenu {
 
 export const navbarInjectionKey: InjectionKey<{
   tag?: Readonly<Ref<string>>
+  /**
+   * The id of the drawer that `BNavbarToggle` opens when it has no `target`: the last drawer
+   * registered in this navbar, else `defaultDrawerId`
+   */
+  drawerId?: Readonly<Ref<string>>
+  /** The id a drawer inside this navbar takes when it has no `id`, so the server renders it too */
+  defaultDrawerId?: Readonly<Ref<string>>
+  /** Registers a drawer inside this navbar. Returns the function that unregisters it */
+  registerDrawer?: (id: Readonly<Ref<string>>) => () => void
 }> = createBvnInjectionKey('navbar')
 
 export const breadcrumbGlobalIndexKey = `${genericBvnPrefix}global_breadcrumb`

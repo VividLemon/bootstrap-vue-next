@@ -837,6 +837,12 @@ export interface BNavbarNavProps {
   tag?: string
 }
 
+/**
+ * A `BDrawer` with the navbar defaults: a plain `.drawer` (no `responsive`), never lazy,
+ * `placement` `'end'`
+ */
+export type BNavbarDrawerProps = Omit<BDrawerProps, 'lazy' | 'responsive' | 'unmountLazy'>
+
 export interface BNavbarToggleProps {
   disabled?: boolean
   label?: string

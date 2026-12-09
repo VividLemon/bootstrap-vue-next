@@ -598,6 +598,8 @@ export type BNavItemMenuSlots = {
   default?: (props: ShowHideSlotsData) => any
 }
 
+export type BNavbarDrawerSlots = BDrawerSlots
+
 export type BNavbarToggleSlots = {
   default?: (props: { expanded: boolean }) => any
 }
