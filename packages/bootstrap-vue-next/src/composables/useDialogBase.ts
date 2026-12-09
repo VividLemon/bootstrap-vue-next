@@ -36,6 +36,15 @@ const setScrollLock = (el: HTMLDialogElement, locked: boolean) => {
   )
 }
 
+const matchesModal = (el: HTMLDialogElement) => {
+  try {
+    return el.matches(':modal')
+  } catch {
+    // An engine without `:modal`
+    return false
+  }
+}
+
 export interface UseDialogBaseOptions {
   /** Open with `showModal()` (top layer, `::backdrop`, inert page) instead of `show()` */
   modal: () => boolean
@@ -77,8 +86,6 @@ export interface UseDialogBaseReturn extends Omit<UseShowHideReturn, 'hide'> {
   isHiding: ComputedRef<boolean>
   /** The component's `-static` class applies: a refused close request is bouncing */
   bouncing: Readonly<Ref<boolean>>
-  /** `'none'` while Escape must not close the dialog, for the native `closedby` attribute */
-  closedby: ComputedRef<'none' | undefined>
   /**
    * Hides the dialog at once with trigger `'swap'` (no trigger event, `-instant` class), for the
    * v6 swap. Returns whether the hide was carried out: `false` when `hide` was prevented or the
@@ -126,18 +133,61 @@ export const useDialogBase = (
   /** Whether the element is open through `showModal()`. Props may change while it is open */
   let openedAsModal = false
 
+  /**
+   * The native `closedby` while open, as v6 alpha.2 `dialog-base.ts`: `closerequest` lets close
+   * requests (Escape, Android back) reach a modal dialog that `keyboard` allows, so an author's
+   * `closedby="any"` can't light-dismiss it past the exit transition; `none` blocks them where
+   * Escape must not close it, also the second Escape that `cancel` can't prevent
+   */
+  const closedByFor = (modal: boolean) => (modal && options.keyboard() ? 'closerequest' : 'none')
+  /**
+   * The author's own `closedby` while ours is applied (`null`: there was none), restored on close.
+   * `undefined` while ours isn't applied
+   */
+  let authorClosedBy: string | null | undefined
+  const applyClosedBy = (el: HTMLDialogElement, modal: boolean) => {
+    if (authorClosedBy === undefined) authorClosedBy = el.getAttribute('closedby')
+    el.setAttribute('closedby', closedByFor(modal))
+  }
+  const restoreClosedBy = (el: HTMLDialogElement) => {
+    if (authorClosedBy === undefined) return
+    if (authorClosedBy === null) el.removeAttribute('closedby')
+    else el.setAttribute('closedby', authorClosedBy)
+    authorClosedBy = undefined
+  }
+  watch(options.keyboard, () => {
+    const el = element.value
+    if (el?.open && authorClosedBy !== undefined)
+      el.setAttribute('closedby', closedByFor(openedAsModal))
+  })
+
+  /** Undoes what opening applied, once the element is closed */
+  const releaseOpenState = (el: HTMLDialogElement) => {
+    openedAsModal = false
+    setScrollLock(el, false)
+    restoreClosedBy(el)
+  }
+
   const closeElement = () => {
     const el = element.value
     if (!el) return
     if (el.open) el.close()
-    openedAsModal = false
-    setScrollLock(el, false)
+    releaseOpenState(el)
+  }
+
+  /** Applies what an open element needs: `closedby` and the scroll lock */
+  const adoptOpenElement = (el: HTMLDialogElement, modal: boolean) => {
+    openedAsModal = modal
+    if (authorClosedBy === undefined) applyClosedBy(el, modal)
+    if (options.lockScroll()) setScrollLock(el, true)
   }
 
   const openElement = () => {
     const el = element.value
     if (!el || el.open) return
     const modal = options.modal()
+    // Set before opening, as v6: the close requests of the new top-layer element follow it
+    applyClosedBy(el, modal)
     // Alpha.2 hides a closed `.dialog` with `display: none` and animates the entry from
     // `@starting-style`, so the opened dialog already computes visible when the browser picks the
     // element to focus (alpha.1 needed an inline `visibility: visible` here)
@@ -149,11 +199,11 @@ export const useDialogBase = (
       }
     } catch (error) {
       // `showModal()` throws on an element that is not in the document
+      restoreClosedBy(el)
       warn('useDialogBase', 'The dialog could not be opened.', error)
       return
     }
-    openedAsModal = modal
-    if (options.lockScroll()) setScrollLock(el, true)
+    adoptOpenElement(el, modal)
   }
 
   /** Invalidates the callback of an older change that is still waiting */
@@ -245,7 +295,10 @@ export const useDialogBase = (
   /** Set while an Escape `keydown` was handled, so the `cancel` it may cause is not handled too */
   let escapeHandled = false
   useEventListener(element, 'keydown', (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || event.defaultPrevented || !element.value?.open) return
+    const el = element.value
+    if (event.key !== 'Escape' || event.defaultPrevented || !el?.open) return
+    // A key press in a `<dialog>` inside this one is that dialog's (v6 alpha.2)
+    if (event.target instanceof Element && event.target.closest('dialog') !== el) return
     // Also keeps the browser from closing the dialog itself. A second Escape without user
     // activation in between cannot be cancelled through the `cancel` event alone. This runs while
     // the element is still open in its exit transition too, so the key press never reaches a
@@ -267,15 +320,29 @@ export const useDialogBase = (
     requestEscape()
   })
 
-  // Only a click that starts and ends on the backdrop counts, not a drag out of the dialog
+  // The browser targets a click on the `::backdrop` at the dialog itself, and so a click on the
+  // dialog's own border: only a point outside its box is the backdrop (v6 alpha.2)
+  const isOnBackdrop = (event: MouseEvent) => {
+    const el = element.value
+    if (!el || event.target !== el) return false
+    const { left, right, top, bottom } = el.getBoundingClientRect()
+    const { clientX: x, clientY: y } = event
+    return x < left || x >= right || y < top || y >= bottom
+  }
+  // Only a primary-button click that starts and ends on the backdrop counts, not a drag out of
+  // the dialog, a cancelled touch or a click without a pointer (`el.click()`, `detail` 0)
   let pointerDownOnBackdrop = false
   useEventListener(element, 'pointerdown', (event: PointerEvent) => {
-    pointerDownOnBackdrop = event.target === element.value
+    pointerDownOnBackdrop = event.button === 0 && isOnBackdrop(event)
+  })
+  useEventListener(element, 'pointercancel', () => {
+    pointerDownOnBackdrop = false
   })
   useEventListener(element, 'click', (event: MouseEvent) => {
-    const onBackdrop = pointerDownOnBackdrop && event.target === element.value
+    const startedOnBackdrop = pointerDownOnBackdrop
     pointerDownOnBackdrop = false
-    if (!onBackdrop || !openedAsModal || !isShowingState()) return
+    if (!startedOnBackdrop || !event.detail || !isOnBackdrop(event)) return
+    if (!openedAsModal || !isShowingState()) return
     const backdrop = options.backdrop()
     if (backdrop === false) return
     if (backdrop === 'static') {
@@ -296,23 +363,35 @@ export const useDialogBase = (
   })
 
   // The browser closed the dialog itself. The `close` event of our own `close()` arrives here
-  // too, after the state already left `showing` / `shown`, or after the dialog was reopened
+  // too, after the state already left `showing` / `shown`, or after the dialog was reopened: a
+  // stale `close` must not release a reopened dialog
   useEventListener(element, 'close', (event: Event) => {
     const el = element.value
     if (!el || event.target !== el || el.open) return
-    setScrollLock(el, false)
-    openedAsModal = false
+    releaseOpenState(el)
     if (!isShowingState()) return
     returnValue.value = el.returnValue || undefined
     void syncHidden('native')
+  })
+
+  // The page opened the `<dialog>` itself (`showModal()`, an invoker `command="show-modal"`):
+  // take it over as a show, so its state, Escape and backdrop work (v6 alpha.2 `toggle` handler).
+  // Our own opening and closing also fire `toggle`, while the state is not `hidden` or the
+  // element is closed again
+  useEventListener(element, 'toggle', (event: Event) => {
+    const el = element.value
+    if (!el || event.target !== el || !el.open || state.value !== 'hidden') return
+    adoptOpenElement(el, matchesModal(el))
+    void showHide.show().then(() => {
+      // A prevented show closes it again
+      if (state.value === 'hidden' && el.open) closeElement()
+    })
   })
 
   onBeforeUnmount(() => {
     generation++
     closeElement()
   })
-
-  const closedby = computed(() => (options.keyboard() ? undefined : ('none' as const)))
 
   return {
     ...showHide,
@@ -321,7 +400,6 @@ export const useDialogBase = (
     isInstant,
     isHiding,
     bouncing,
-    closedby,
     hideForSwap,
   }
 }

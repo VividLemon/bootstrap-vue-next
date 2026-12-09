@@ -80,9 +80,10 @@ drawer has none. To make the backdrop transparent, set `--bs-drawer-backdrop-bg`
 
 `backdrop="static"` and `:keyboard="false"` keep the drawer open when the backdrop is clicked or
 <kbd>Esc</kbd> is pressed. The drawer bounces (`.drawer-static`) and emits the cancelable
-`hide-prevented` event (call `preventDefault()` on it to skip the bounce). With `keyboard` off the
-drawer also renders `closedby="none"`, so browsers that support it don't close it on other close
-requests either.
+`hide-prevented` event (call `preventDefault()` on it to skip the bounce). While open, the drawer
+sets the native `closedby` as Bootstrap does: `none` with `keyboard` off (or on a non-modal drawer),
+so browsers that support it don't close it on other close requests either, and `closerequest`
+otherwise. A `closedby` of your own is restored when the drawer closes.
 
 <<< DEMO ./demo/DrawerStatic.vue
 

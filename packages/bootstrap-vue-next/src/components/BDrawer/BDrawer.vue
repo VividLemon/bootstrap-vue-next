@@ -5,7 +5,6 @@
     :class="computedClasses"
     :role="isPresentation ? 'presentation' : undefined"
     :aria-labelledby="!props.noHeader && !isPresentation ? `${computedId}-label` : undefined"
-    v-bind="nativeAttrs"
   >
     <template v-if="contentShowing || isInline || navbar">
       <div v-if="!props.noHeader" ref="header" class="drawer-header" v-bind="props.headerAttrs">
@@ -126,35 +125,25 @@ const readInline = (): boolean => {
 // keeps the page scrollable without a backdrop (`drawer.ts`, `_getShowOptions`). As with Dialog,
 // `close()` waits for the exit transition: `.hiding` slides the drawer out and fades its
 // `::backdrop` while it is still open
-const {
-  visible,
-  isActive,
-  isInstant,
-  isHiding,
-  bouncing,
-  closedby,
-  contentShowing,
-  show,
-  hide,
-  toggle,
-} = useDialogBase(
-  { modelValue, props, emit: emit as EmitFn, element, id: computedId },
-  {
-    modal: () => props.backdrop !== false || !props.scroll,
-    lockScroll: () => !props.scroll,
-    backdrop: () => props.backdrop,
-    keyboard: () => props.keyboard,
-    noTransition: () => props.noTransition,
-    deferClose: true,
-    // Drawer has no trigger events of its own: every trigger is read from the `hide` event
-    triggerEvent: () => undefined,
-    // An inline drawer can't open as a drawer (Bootstrap v6 alpha.2 `_canShow`)
-    beforeShowCommit: () => {
-      isInline.value = readInline()
-      return !isInline.value
+const { visible, isActive, isInstant, isHiding, bouncing, contentShowing, show, hide, toggle } =
+  useDialogBase(
+    { modelValue, props, emit: emit as EmitFn, element, id: computedId },
+    {
+      modal: () => props.backdrop !== false || !props.scroll,
+      lockScroll: () => !props.scroll,
+      backdrop: () => props.backdrop,
+      keyboard: () => props.keyboard,
+      noTransition: () => props.noTransition,
+      deferClose: true,
+      // Drawer has no trigger events of its own: every trigger is read from the `hide` event
+      triggerEvent: () => undefined,
+      // An inline drawer can't open as a drawer (Bootstrap v6 alpha.2 `_canShow`)
+      beforeShowCommit: () => {
+        isInline.value = readInline()
+        return !isInline.value
+      },
     },
-  },
-)
+  )
 
 /**
  * Inline and closed (after any exit transition): the dialog semantics are dropped. A drawer that
@@ -230,9 +219,6 @@ const computedClasses = computed(() => [
     'drawer-static': bouncing.value,
   },
 ])
-
-// `closedby` is not in Vue's `<dialog>` attribute types yet
-const nativeAttrs = computed(() => ({ closedby: closedby.value }))
 
 const close = () => {
   void hide('close')

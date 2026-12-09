@@ -162,6 +162,14 @@ does.
 
 <<< DEMO ./demo/DialogStatic.vue
 
+While it is open, the dialog sets the native
+[`closedby`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog#closedby)
+attribute, as Bootstrap does: `closerequest` on a modal dialog that <kbd>Esc</kbd> closes, `none`
+otherwise. So browsers that support it pass close requests other than a key press (the Android back
+gesture, assistive technology) through the same checks, and never light-dismiss the dialog past its
+exit transition. A `closedby` you set on the dialog applies while it is closed and is restored when
+it closes.
+
 ## Forms
 
 A `<form method="dialog">` inside the dialog closes it on submit. The dialog hides with trigger
@@ -243,6 +251,13 @@ For anything else, `header-attrs`, `title-attrs`, `body-attrs` and `footer-attrs
 their part (`class` and `style` are merged), for example
 `:title-attrs="{ class: 'visually-hidden' }"`. `header-close` configures the close button:
 `{ label, attrs }`.
+
+### Dark dialog
+
+Set `data-bs-theme="dark"` on the dialog to render it, and everything inside it, in the dark color
+mode.
+
+<<< DEMO ./demo/DialogDark.vue
 
 ### Custom rendering with slots
 
@@ -331,6 +346,14 @@ attribute, or else the first focusable element.
 
 To focus a built-in button, set `focus` to `'close'` (the header close button), or to `'ok'` /
 `'cancel'` (the `<BDialogActions>` buttons).
+
+Keep a visible close button in the dialog. When the dialog confirms a destructive action, focus the
+safer choice, such as Cancel, so a stray <kbd>Enter</kbd> doesn't carry the action out:
+
+<<< DEMO ./demo/DialogDestructiveFocus.vue
+
+For long content, focus the title instead, so reading starts at the top:
+`:title-attrs="{ tabindex: -1, autofocus: true }"`.
 
 ### Keyboard navigation
 
