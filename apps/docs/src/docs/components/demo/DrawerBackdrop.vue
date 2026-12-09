@@ -1,8 +1,10 @@
 <template>
   <div class="d-flex flex-wrap gap-2">
-    <BButton @click="open(true, false)">Default</BButton>
-    <BButton @click="open(true, true)">Page scrolling</BButton>
-    <BButton @click="open(false, true)">Page scrolling, no backdrop (non-modal)</BButton>
+    <BButton @click="open({ withBackdrop: true, withScroll: false })">Default</BButton>
+    <BButton @click="open({ withBackdrop: true, withScroll: true })">Page scrolling</BButton>
+    <BButton @click="open({ withBackdrop: false, withScroll: true })"
+      >Page scrolling, no backdrop (non-modal)</BButton
+    >
   </div>
 
   <BDrawer v-model="show" :backdrop="backdrop" :scroll="scroll" title="Backdrop and scrolling">
@@ -17,7 +19,7 @@ const show = ref(false)
 const backdrop = ref(true)
 const scroll = ref(false)
 
-const open = (withBackdrop: boolean, withScroll: boolean) => {
+const open = ({ withBackdrop, withScroll }: { withBackdrop: boolean; withScroll: boolean }) => {
   backdrop.value = withBackdrop
   scroll.value = withScroll
   show.value = true
