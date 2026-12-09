@@ -3,7 +3,7 @@
   <BNavbar data-bs-theme="dark" :expand="false" :color="{ bg: 'primary' }">
     <BNavbarBrand href="#navbar-offcanvas">NavBar</BNavbarBrand>
     <BNavbarToggle target="nav-offcanvas" />
-    <BOffcanvas id="nav-offcanvas" title="Offcanvas" placement="end" teleport-disabled>
+    <BDrawer id="nav-offcanvas" title="Drawer" placement="end">
       <BNavbarNav>
         <BNavItem href="#navbar-offcanvas">Link</BNavItem>
         <BNavItem href="#navbar-offcanvas" disabled>Disabled</BNavItem>
@@ -29,7 +29,7 @@
         <BFormInput class="me-2" placeholder="Search" />
         <BButton type="submit" variant="outline" :color="{ theme: 'success' }">Search</BButton>
       </BNavForm>
-    </BOffcanvas>
+    </BDrawer>
   </BNavbar>
   <!-- #endregion template -->
 </template>

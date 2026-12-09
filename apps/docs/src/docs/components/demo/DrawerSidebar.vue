@@ -1,11 +1,11 @@
 <template>
   <BContainer fluid="2xl">
-    <BRow class="d-md-none"
+    <BRow class="md:d-none"
       ><BCol>
         <BButton
           variant="link"
           class="text-decoration-none"
-          aria-controls="offcanvas-toc"
+          aria-controls="drawer-toc"
           :aria-expanded="tocVisible ? 'true' : 'false'"
           @click="showToc"
           >&lt; Table of Contents</BButton
@@ -15,7 +15,7 @@
           <BButton
             variant="link"
             class="text-decoration-none"
-            aria-controls="offcanvas-otp"
+            aria-controls="drawer-otp"
             :aria-expanded="otpVisible ? 'true' : 'false'"
             @click="showOtp"
             >On this page &gt;</BButton
@@ -25,8 +25,8 @@
     >
     <BRow>
       <BCol :cols="{ md: 2 }" class="scrollable-column">
-        <BOffcanvas
-          id="offcanvas-toc"
+        <BDrawer
+          id="drawer-toc"
           v-model="tocVisible"
           title="Table of Contents"
           placement="start"
@@ -40,7 +40,7 @@
               <li>A very large entry in table of contents</li>
             </ul>
           </ul>
-        </BOffcanvas>
+        </BDrawer>
       </BCol>
       <BCol :cols="{ md: 8 }">
         Lorem ipsum odor amet, consectetuer adipiscing elit. Pellentesque imperdiet libero litora
@@ -78,8 +78,8 @@
         praesent duis odio sagittis metus montes interdum.
       </BCol>
       <BCol :cols="{ md: 2 }" class="scrollable-column">
-        <BOffcanvas
-          id="offcanvas-otp"
+        <BDrawer
+          id="drawer-otp"
           v-model="otpVisible"
           title="On this page"
           placement="end"
@@ -91,7 +91,7 @@
             </li>
             <li>A very large entry in on this page</li>
           </ul>
-        </BOffcanvas>
+        </BDrawer>
       </BCol>
     </BRow>
   </BContainer>
@@ -104,7 +104,7 @@ const otpVisible = ref(false)
 const tocVisible = ref(false)
 
 // This example uses buttons to show the hidden sidebars, but you could also use a menu item or any other
-//  UX element that can change the state of the model value for the BOffcanvas
+//  UX element that can change the state of the model value for the BDrawer
 const showOtp = () => {
   otpVisible.value = true
 }

@@ -133,7 +133,7 @@ Place the content that the toggle shows and hides after it, inside the navbar, a
 
 `BNavbarToggle` components are left-aligned by default, but should they follow a sibling element like `BNavbarBrand`, they'll automatically be aligned to the far right. Reversing your markup will reverse the placement of the toggler.
 
-`target` also accepts any other show/hide component id (`BCollapse`, `BOffcanvas`, `BModal`, …), including one outside the navbar. Clicking a link does not close the target; to close it on navigation, call its `hide()` (for example from `router.afterEach`, or with [`useComponentToggle`](/docs/composables/useComponentToggle)).
+`target` also accepts any other show/hide component id (`BCollapse`, `BDrawer`, `BDialog`, …), including one outside the navbar. Clicking a link does not close the target; to close it on navigation, call its `hide()` (for example from `router.afterEach`, or with [`useComponentToggle`](/docs/composables/useComponentToggle)).
 
 ### Custom navbar toggle
 
@@ -141,16 +141,18 @@ You can supply your own toggle content (such as an icon) via the scoped default 
 
 <<< DEMO ./demo/NavbarToggle.vue
 
-### Offcanvas
+### Drawer
 
-The toggle can also open an offcanvas drawer placed inside the navbar. Keep it inside the navbar with `teleport-disabled`.
+Transform your expanding and collapsing navbar into a drawer by placing a [`BDrawer`](./drawer) inside it and pointing `BNavbarToggle` at it.
+
+In the example below, `:expand="false"` keeps the navbar collapsed into the drawer at every width.
 
 <<< DEMO ./demo/NavbarOffcanvas.vue
 
 ## See also
 
 - `BCollapse` component
-- `BOffcanvas` component
+- `BDrawer` component
 - `useComponentToggle` composable
 - [Container queries](/docs/reference/container-queries)
 - `BNav` documentation for additional components and sub-component aliases

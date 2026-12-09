@@ -65,6 +65,7 @@ import type { BadgeVariant } from './BadgeTypes'
 import type { CarouselEnds } from './CarouselTypes'
 import type { PlaceholderAnimation, PlaceholderSize } from './PlaceholderTypes'
 import type { DialogSize, DialogSlide } from './DialogTypes'
+import type { DrawerPlacement } from './DrawerTypes'
 import type { MenuAutoClose, MenuOffset } from './MenuTypes'
 import type { TriggerDelay, Triggers } from './Triggers'
 import type { ButtonType } from './ButtonType'
@@ -858,35 +859,34 @@ export interface CloseButtonOptions {
   attrs?: Readonly<AttrsValue>
 }
 
-export interface BOffcanvasProps extends TeleporterProps, ShowHideProps {
-  headerClose?: Omit<CloseButtonOptions, 'content'>
-  noBackdrop?: boolean
-  backdropFirst?: boolean
+export interface BDrawerProps extends ShowHideProps {
+  /**
+   * `true` closes on a backdrop click, `'static'` bounces instead. `false` ignores the click, and
+   * with `scroll` opens a non-modal drawer
+   */
+  backdrop?: boolean | 'static'
   bodyAttrs?: Readonly<AttrsValue>
-  bodyClass?: ClassValue
-  bodyScrolling?: boolean
-  focus?:
-    | 'close'
-    | boolean
-    | string
-    | Readonly<ComponentPublicInstance>
-    | Readonly<HTMLElement>
-    | null
-  footerClass?: string
+  /** Autofocus the header close button */
+  focus?: 'close'
+  footerAttrs?: Readonly<AttrsValue>
   headerAttrs?: Readonly<AttrsValue>
-  headerClass?: string
+  headerClose?: Pick<CloseButtonOptions, 'label' | 'attrs'>
   id?: string
+  /** Escape closes the drawer. `false` bounces instead */
+  keyboard?: boolean
   modelValue?: boolean
-  noCloseOnBackdrop?: boolean
-  noCloseOnEsc?: boolean
   noHeader?: boolean
-  noTrap?: boolean
   noHeaderClose?: boolean
-  placement?: Placement
-  shadow?: Size | boolean
-  title?: string
+  placement?: DrawerPlacement
+  /** Below this breakpoint it is a drawer; at and above it, its content renders inline */
   responsive?: Breakpoint
-  width?: string
+  /** Keep the page scrollable while open. Without `backdrop`, the drawer is non-modal */
+  scroll?: boolean
+  /** Flush to the edge, without inset or radius (`.drawer-sheet`) */
+  sheet?: boolean
+  title?: string
+  titleAttrs?: Readonly<AttrsValue>
+  translucent?: boolean
 }
 
 export interface BOverlayProps extends RadiusElementExtendables {

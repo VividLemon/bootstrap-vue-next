@@ -115,18 +115,16 @@
     </ClientOnly>
     <BContainer fluid class="container-lg mt-3 my-md-4 bd-layout">
       <aside class="bd-sidebar">
-        <ClientOnly>
-          <BOffcanvas
-            id="sidebar-menu"
-            v-model="sidebar"
-            responsive="lg"
-            :title="isMigrationPage ? 'Browse migrations' : 'Browse docs'"
-            header-class="d-flex offcanvas-hidden-width"
-            class="h-100 border-0"
-          >
-            <component :is="sidebarNavigationComponent" />
-          </BOffcanvas>
-        </ClientOnly>
+        <BDrawer
+          id="sidebar-menu"
+          v-model="sidebar"
+          responsive="lg"
+          :title="isMigrationPage ? 'Browse migrations' : 'Browse docs'"
+          :body-attrs="{ class: 'flex-column' }"
+          class="bd-drawer h-100"
+        >
+          <component :is="sidebarNavigationComponent" />
+        </BDrawer>
       </aside>
       <main class="bd-main">
         <BRow v-if="page.isNotFound">
@@ -148,20 +146,18 @@
         <BRow v-else>
           <div class="bd-content">
             <aside class="otp-sidebar">
-              <ClientOnly>
-                <BOffcanvas
-                  id="otp-menu"
-                  v-model="onThisPage"
-                  responsive="lg"
-                  placement="end"
-                  title="On this page"
-                  class="h-100 border-0"
-                  header-class="pb-0 d-flex offcanvas-hidden-width"
-                  body-class="py-2"
-                >
-                  <PageContents ref="toc" :contents="contents" :active-id="activeId" />
-                </BOffcanvas>
-              </ClientOnly>
+              <BDrawer
+                id="otp-menu"
+                v-model="onThisPage"
+                responsive="lg"
+                placement="end"
+                title="On this page"
+                class="bd-drawer h-100"
+                :header-attrs="{ class: 'pb-0' }"
+                :body-attrs="{ class: 'flex-column py-2' }"
+              >
+                <PageContents ref="toc" :contents="contents" :active-id="activeId" />
+              </BDrawer>
             </aside>
             <div class="doc-content-wrapper">
               <BButton
@@ -219,8 +215,8 @@ const { page } = useData()
 const route = useRoute()
 
 const content = useTemplateRef<ComponentPublicInstance<HTMLElement>>('content')
-// The "On this page" nav. It moves into a teleported offcanvas on small screens, so spy on the
-// rendered nav itself rather than on the aside
+// The "On this page" nav. It moves into a drawer on small screens, so spy on the rendered nav
+// itself rather than on the aside
 const target = useTemplateRef<ComponentPublicInstance>('toc')
 
 // Headings and elements for the "On this page" navigation:
@@ -712,7 +708,7 @@ watch(
   }
 
   // Sidebar.
-  .offcanvas {
+  .bd-drawer {
     box-shadow:
       0 0.5rem 1rem rgba(0, 0, 0, 0.15),
       inset 0 -1px 0 rgba(255, 255, 255, 0.15);
@@ -770,18 +766,6 @@ watch(
       padding-left: 0.25rem;
       margin-left: -0.25rem;
       overflow-y: auto;
-
-      .offcanvas {
-        transition: none !important;
-        transform: none;
-        position: relative !important;
-
-        .offcanvas-header {
-          .btn-close {
-            display: none;
-          }
-        }
-      }
     }
 
     .bd-main {
@@ -823,15 +807,8 @@ watch(
     min-width: 12.5rem;
   }
 
-  .offcanvas.offcanvas-start,
-  .offcanvas-lg.offcanvas-start,
-  .offcanvas.offcanvas-end,
-  .offcanvas-lg.offcanvas-end {
-    @media (min-width: 1024px) {
-      width: 12.5rem !important;
-    }
-
-    @media (max-width: 991px) {
+  .bd-drawer {
+    @media (max-width: 1023.98px) {
       .bd-links-nav {
         -moz-column-count: 2;
         column-count: 2;
@@ -841,10 +818,8 @@ watch(
     }
   }
 
-  .offcanvas.offcanvas-end {
-    @media (max-width: 991px) {
-      max-width: 15rem;
-    }
+  .bd-drawer.drawer-end {
+    --bs-drawer-width: 15rem;
   }
 }
 
@@ -884,12 +859,6 @@ watch(
   .custom-block.info code,
   .custom-block.note code {
     color: var(--bs-code-color);
-  }
-}
-
-@media (min-width: 1024px) {
-  .offcanvas-header.offcanvas-hidden-width .btn-close {
-    display: none !important;
   }
 }
 

@@ -80,12 +80,7 @@ const skipped = new Set<ComponentType>(['BOrchestrator'])
 
 // Real mismatches, not yet fixed. These run with `it.fails`, so a fix turns them red until the
 // entry is removed
-const knownIssues: Partial<Record<ComponentType, string>> = {
-  // Vue can't hydrate a Teleport to `body`: body holds other server-rendered content, so the
-  // teleported nodes have no known start. Vue's SSR guide says to teleport to a dedicated
-  // container instead. The Nuxt module sets `#teleports`, so only other SSR setups see this
-  BOffcanvas: "default `teleportTo: 'body'`",
-}
+const knownIssues: Partial<Record<ComponentType, string>> = {}
 
 const hydrate = async (render: () => VNode) => {
   const Root = defineComponent({ render })

@@ -27,9 +27,9 @@ const mappedComponents: ComponentMap = {
   showHideProps: [
     'BCollapse',
     'BDialog',
+    'BDrawer',
     'BMenu',
     'BNavItemMenu',
-    'BOffcanvas',
     'BPopover',
     'BToast',
     'BTooltip',
@@ -44,14 +44,13 @@ const migrationMap: MigrationMap = {
   lazy: { oldProp: 'lazy', components: ['BAccordion', 'BAccordionItem', 'showHideProps'] },
   modelValue: { oldProp: 'visible', components: ['showHideProps'] },
   noTransition: { oldProp: 'skip-animation', components: ['showHideProps'] },
-  noBackdrop: { oldProp: 'hide-backdrop', components: ['BOffcanvas'] },
   noEllipsis: { oldProp: 'hide-ellipsis', components: ['BPagination'] },
   noGotoEndButtons: { oldProp: 'hide-goto-end-buttons', components: ['BPagination'] },
   noHeader: {
     oldProp: 'hide-header',
-    components: ['BDialog', 'BOffcanvas', 'BPlaceholderCard', 'BPlaceholderTable'],
+    components: ['BDialog', 'BDrawer', 'BPlaceholderCard', 'BPlaceholderTable'],
   },
-  noHeaderClose: { oldProp: 'hide-header-close', components: ['BDialog', 'BOffcanvas'] },
+  noHeaderClose: { oldProp: 'hide-header-close', components: ['BDialog', 'BDrawer'] },
   show: { oldProp: '', components: ['showHideProps'] },
   unmountLazy: {
     oldProp: 'lazy',
@@ -62,13 +61,7 @@ const migrationMap: MigrationMap = {
 
 const combinedProps = {
   ...showHideProps,
-  ...pick(buildCommonProps(), [
-    'noBackdrop',
-    'noEllipsis',
-    'noGotoEndButtons',
-    'noHeader',
-    'noHeaderClose',
-  ]),
+  ...pick(buildCommonProps(), ['noEllipsis', 'noGotoEndButtons', 'noHeader', 'noHeaderClose']),
 }
 
 const mapComponents = (key: string) =>
