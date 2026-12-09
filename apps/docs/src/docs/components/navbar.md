@@ -90,9 +90,25 @@ Navbars may contain bits of text with the help of `BNavText`. This component adj
 
 ### `BNavItemMenu`
 
-`BNavItemMenu` renders a `.nav-link` toggle and a [`BMenu`](./menu.md) menu; see the [nav docs](./nav.md#menus).
+`BNavItemMenu` renders Bootstrap's navbar menu markup: an `li.nav-item` holding a `button.nav-link` toggle and a [`BMenu`](./menu.md) `.menu`. It takes `BMenu`'s props, slots and events (see the [nav docs](./nav.md#menus)), so items, headers, dividers and [submenus](./menu.md#submenus) work the same way. Use `placement="bottom-end"` for a menu at the end of the navbar.
 
-<<< DEMO ./demo/NavbarItemDropdown.vue#template{vue-html}
+<<< DEMO ./demo/NavbarItemMenu.vue#template{vue-html}
+
+Positioning is the same as for any other menu: Floating UI places it against the toggle, whether the navbar is expanded or collapsed into a drawer. Bootstrap 6's Menu docs say Floating UI isn't used in navbars, but its 6.0.0-alpha.2 JavaScript positions navbar menus like any other menu and has no navbar exception, so `BNavItemMenu` does the same. Set `display="static"` to turn positioning off and lay the menu out yourself.
+
+Inside a drawer:
+
+- The menu stays inside the drawer's `<dialog>` (don't set `teleport-to`): an open drawer is in the browser's top layer, and a menu moved out of it would render behind the drawer.
+- Below 576px, Bootstrap's CSS keeps a menu that contains submenus in the drawer's flow, so it scrolls with the drawer body, and shows its submenus in place.
+- Choosing a menu item closes the menu, not the drawer. To close the drawer when the user navigates, call its `hide()` (see [`BNavbarToggle`](#bnavbartoggle)).
+
+#### Dark menus
+
+Menus follow the navbar's color mode. In a navbar with `data-bs-theme="dark"`, the menu inherits it and renders dark too, with no extra attribute:
+
+<<< DEMO ./demo/NavbarItemMenuDark.vue#template{vue-html}
+
+To use a dark menu in a light navbar, put `data-bs-theme="dark"` on the `BNavItemMenu` (it falls through to the `li.nav-item` that wraps the toggle and the menu).
 
 ### `BNavForm`
 

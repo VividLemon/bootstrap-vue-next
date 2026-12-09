@@ -93,7 +93,7 @@ When there is no room, the menu flips to the opposite side, then tries the other
 
 - `reference` positions the menu against another element instead of the toggle: an id, a selector, an element or a component, as on `BPopover`.
 - `strategy="fixed"` uses fixed positioning, which escapes `overflow: hidden` ancestors without moving the menu in the DOM.
-- `display="static"` turns positioning off, for menus laid out by their container (for example inside an expanded navbar drawer).
+- `display="static"` turns positioning off, for menus laid out by their container. Bootstrap 6's own JavaScript positions menus in navbars too, so a navbar does not need it.
 - `floating-middleware` replaces the default Floating UI middleware (`offset`, `flip`, `shift`) with your own list.
 - The exposed `update()` method recomputes the position of an open menu.
 
