@@ -24,6 +24,8 @@
     "container",
     "css",
     "datepicker",
+    "dialog",
+    "drawer",
     "dropdown",
     "file input",
     "form",
@@ -31,6 +33,7 @@
     "input group",
     "link",
     "list group",
+    "menu",
     "modal",
     "nav",
     "navbar",
@@ -156,7 +159,6 @@
     "test:ci": "run-s test:lint:ci test:unit:ci"
   },
   "dependencies": {
-    "@floating-ui/core": "^1.8.0",
     "@floating-ui/vue": "^2.0.1",
     "@vueuse/core": "~15.0.0",
     "reka-ui": "^2.11.0"

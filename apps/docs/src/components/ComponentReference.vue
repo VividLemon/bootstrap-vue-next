@@ -318,7 +318,7 @@ const props = defineProps<{ data: ComponentReference }>()
  *
  * Examples:
  *   {BButton: {...}, BCloseButton: {...}} → BButton
- *   {BFormTags: {...}, BFormTag: {...}} → BFormTags
+ *   {BFormChips: {...}, BChip: {...}} → BFormChips
  *   {BTabs: {...}, BTab: {...}} → BTabs
  */
 const deriveBaseDirectory = (): string | undefined => {

@@ -569,4 +569,4 @@ Answered by the maintainer on 2026-11-03. Where an answer differs from the propo
 3. **`BNavItemMenu`** replacing `BNavItemDropdown` (+ nav docs). Unblocks G3.
 4. **`BCombobox`** on reka-ui + removal of `BAutocomplete` (types, SCSS, docs, demos). Separate PR because it touches forms docs.
 5. **Nav overflow** on `BNav` (registration, `useNavOverflow`, overflow menu) + docs. Depends on 1–3.
-6. **Dependency cleanup** after G4 lands: recheck `@floating-ui/core`. `reka-ui` and `@internationalized/date` stay (2026-11-20).
+6. **Dependency cleanup** (done in #232: `@floating-ui/core` removed) after G4 lands: recheck `@floating-ui/core`. `reka-ui` and `@internationalized/date` stay (2026-11-20).

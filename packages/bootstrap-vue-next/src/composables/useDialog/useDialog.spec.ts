@@ -78,7 +78,7 @@ describe('useDialog', () => {
       setup() {
         const { create } = useDialog()
 
-        // Standard BModal props should still work
+        // Standard BDialog props should still work
         const modal = create({
           title: 'Test Modal',
           body: 'Test body content',
@@ -107,7 +107,7 @@ describe('useDialog', () => {
     expect(wrapper.exists()).toBe(true)
   })
 
-  it('create method accepts both BModal props and custom props together', async () => {
+  it('create method accepts both BDialog props and custom props together', async () => {
     const CustomModal = defineComponent({
       name: 'CustomModalWithDefaults',
       props: {
