@@ -8,6 +8,7 @@ export interface TabType {
   active: boolean
   buttonId: string
   disabled: boolean
+  hash?: boolean
   titleComponent?: Slot
   titleItemAttrs?: Readonly<AttrsValue>
   titleLinkAttrs?: Readonly<AttrsValue>

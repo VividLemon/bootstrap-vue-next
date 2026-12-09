@@ -58,6 +58,7 @@ import type { BTabsEmits, BTabsProps, BTabsSlots, TabType } from '../../types'
 import type { AttrsValue } from '../../types/AnyValuedAttributes'
 import { tabsInjectionKey } from '../../utils/keys'
 import { useDefaults } from '../../composables/useDefaults'
+import { useHashTarget } from '../../composables/useHashTarget'
 import { getSafeDocument, sortSlotElementsByPosition } from '../../utils/dom'
 import { flattenFragments } from '../../utils/flattenFragments'
 import BTab from './BTab.vue'
@@ -72,6 +73,7 @@ const _props = withDefaults(defineProps<Omit<BTabsProps, 'modelValue' | 'activeI
   contentAttrs: undefined,
   end: false,
   fill: false,
+  hash: false,
   id: undefined,
   inactiveNavLinkAttrs: undefined,
   inactiveTabAttrs: undefined,
@@ -479,6 +481,22 @@ const sortTabs = () => {
     activeIndex.value = tabs.value.findIndex((t) => t.id === activeId.value)
   }
 }
+
+// Bootstrap v6 `data-bs-hash`: activate the tab whose pane id is the URL fragment, on `BTabs`
+// (`hash`, every pane) or per `BTab`. Goes through the model, so `activate-tab` can cancel it.
+// Never writes the URL
+const findHashTab = (id: string) =>
+  tabs.value.find((t) => t.id === id && !t.disabled && (props.hash || t.hash))
+useHashTarget({
+  enabled: () => props.hash || tabsInternal.value.some((t) => t.value.hash),
+  matches: (id) => findHashTab(id) !== undefined,
+  getAnchor: (id) => getSafeDocument()?.getElementById(findHashTab(id)?.buttonId ?? ''),
+  open: async (id) => {
+    activeId.value = id
+    await nextTick()
+    return activeId.value === id
+  },
+})
 
 const unregisterTab = (id: string) => {
   tabsInternal.value = tabsInternal.value.filter((t) => t.value.internalId !== id)

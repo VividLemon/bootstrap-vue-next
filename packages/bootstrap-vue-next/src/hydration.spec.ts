@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { type Component, createSSRApp, defineComponent, h, type VNode } from 'vue'
+import { type Component, createSSRApp, defineComponent, h, nextTick, type VNode } from 'vue'
 import { renderToString, type SSRContext } from 'vue/server-renderer'
 import * as Components from './components'
 import { componentsWithExternalPath, type ComponentType } from './types/BootstrapVueOptions'
@@ -152,6 +152,30 @@ describe('hydration with default props', () => {
       expect(await hydrationWarningsFor(name)).toEqual([])
     },
   )
+})
+
+describe('hydration with a URL hash', () => {
+  afterEach(() => window.history.replaceState(null, '', '#'))
+
+  it('BTabs / BCollapse `hash` hydrate without a mismatch, then open the hash target', async () => {
+    window.history.replaceState(null, '', '#two')
+    const { client, warnings } = await hydrate(() =>
+      h('div', [
+        h(Components.BTabs, { hash: true }, () => [
+          h(Components.BTab, { id: 'one', title: 'One' }, content),
+          h(Components.BTab, { id: 'two', title: 'Two' }, content),
+        ]),
+        h(Components.BCollapse, { id: 'two-details', hash: true, noTransition: true }, content),
+      ]),
+    )
+    apps.push(client)
+    expect(hydrationWarnings(warnings)).toEqual([])
+    // The hash is read after mount: the first client render matched the server, then it opens
+    await nextTick()
+    await nextTick()
+    expect(document.getElementById('two')?.classList.contains('active')).toBe(true)
+    expect(document.getElementById('one')?.classList.contains('active')).toBe(false)
+  })
 })
 
 /** Hydrates the component's case and returns the hydration warnings it produced */

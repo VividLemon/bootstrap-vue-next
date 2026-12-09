@@ -39,6 +39,7 @@ defineOptions({
 const _props = withDefaults(defineProps<Omit<BTabProps, 'active'>>(), {
   buttonId: undefined,
   disabled: false,
+  hash: false,
   id: undefined,
   lazy: undefined,
   unmountLazy: undefined,
@@ -83,6 +84,7 @@ function updateTab() {
           active: activeModel.value,
           buttonId: computedButtonId.value,
           disabled: props.disabled,
+          hash: props.hash,
           title: props.title,
           titleComponent: slots.title,
           titleItemAttrs: props.titleItemAttrs,

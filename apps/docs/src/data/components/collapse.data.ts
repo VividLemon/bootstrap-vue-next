@@ -40,6 +40,12 @@ export default {
       props: {
         ...showHideProps,
         ...pick(buildCommonProps(), ['id', 'tag']),
+        hash: {
+          type: 'boolean',
+          default: false,
+          description:
+            "Bootstrap's `data-bs-hash`: after mount and on `hashchange`, shows the collapse when the URL fragment is its `id` (through `show()`, so the `show` event can cancel it). Never writes the URL or hides",
+        },
         horizontal: {
           type: 'boolean',
           default: false, // TODO item not in string format

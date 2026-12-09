@@ -21,12 +21,15 @@ import { collapseInjectionKey } from '../../utils/keys'
 import type { BCollapseEmits, BCollapseProps, BCollapseSlots, ShowHideSlotsData } from '../../types'
 import { useShowHide } from '../../composables/useShowHide'
 import { useCssTransition } from '../../composables/useCssTransition'
+import { useHashTarget } from '../../composables/useHashTarget'
+import { getSafeDocument } from '../../utils/dom'
 
 defineOptions({
   inheritAttrs: false,
 })
 
 const _props = withDefaults(defineProps<Omit<BCollapseProps, 'modelValue'>>(), {
+  hash: false,
   horizontal: false,
   id: undefined,
   initialAnimation: false,
@@ -57,6 +60,16 @@ const { visible, isActive, instant, contentShowing, show, hide, toggle } = useSh
   { modelValue, props, emit: emit as EmitFn, element, id: computedId },
   { transition: () => run() },
 )
+
+// Bootstrap v6 `data-bs-hash`: show when the URL fragment is this collapse's id. Goes through
+// `show()`, so a cancelled `show` event keeps it closed. Never writes the URL
+useHashTarget({
+  enabled: () => props.hash,
+  matches: (id) => id === computedId.value,
+  getAnchor: (id) =>
+    getSafeDocument()?.querySelector<HTMLElement>(`[aria-controls~="${CSS.escape(id)}"]`),
+  open: async () => visible.value || (await show()) === true,
+})
 
 const isInstant = computed(() => props.noTransition || instant.value)
 
