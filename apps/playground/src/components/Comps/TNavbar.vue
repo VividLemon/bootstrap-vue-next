@@ -49,6 +49,35 @@
       </BNavbarNav>
     </BNavbar>
 
+    <!-- Menus in an expanded navbar, light and dark: Floating UI positions them, no teleport -->
+    <BNavbar
+      v-for="theme in ['light', 'dark']"
+      :key="theme"
+      :data-bs-theme="theme"
+      :color="{ bg: theme === 'dark' ? 'black' : '1' }"
+    >
+      <BNavbarBrand href="#">Menus ({{ theme }})</BNavbarBrand>
+      <BNavbarNav>
+        <BNavItem href="#" active aria-current="page">Home</BNavItem>
+        <BNavItemMenu :id="`navbar-menu-${theme}`" text="Menu">
+          <BMenuItem href="#">Action</BMenuItem>
+          <BMenuItem href="#">Another action</BMenuItem>
+          <BSubmenu text="More">
+            <BMenuItem href="#">Nested</BMenuItem>
+            <BMenuItem href="#">Nested 2</BMenuItem>
+          </BSubmenu>
+          <BMenuDivider />
+          <BMenuItem href="#">Something else here</BMenuItem>
+        </BNavItemMenu>
+      </BNavbarNav>
+      <BNavbarNav class="ms-auto">
+        <BNavItemMenu :id="`navbar-user-${theme}`" text="User" placement="bottom-end">
+          <BMenuItem href="#">Profile</BMenuItem>
+          <BMenuItem href="#">Sign out</BMenuItem>
+        </BNavItemMenu>
+      </BNavbarNav>
+    </BNavbar>
+
     <BNavbar translucent data-bs-theme="dark" :color="{ bg: 'primary' }">
       <BNavbarBrand href="#">Translucent</BNavbarBrand>
       <BNavbarNav>

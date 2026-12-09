@@ -2,6 +2,8 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { h, nextTick } from 'vue'
 import BNav from './BNav.vue'
+import BNavbar from '../BNavbar/BNavbar.vue'
+import BNavbarNav from '../BNavbar/BNavbarNav.vue'
 import BNavItemMenu from './BNavItemMenu.vue'
 import BMenu from '../BMenu/BMenu.vue'
 import BMenuItem from '../BMenu/BMenuItem.vue'
@@ -235,6 +237,48 @@ describe('nav-item-menu', () => {
       await wrapper.setProps({ modelValue: false })
       await flush()
       expect(wrapper.get('#sub').element.parentElement?.classList.contains('show')).toBe(false)
+    })
+  })
+
+  // v6 alpha.2 `menu.ts` has no navbar exception: Floating UI positions navbar menus in both the
+  // expanded and the collapsed (drawer) layout, and the menu stays next to its toggle
+  describe('inside a navbar', () => {
+    const mountInNavbar = (props: Record<string, unknown> = {}) =>
+      mount(BNavbar, {
+        props: { expand: 'md' },
+        attrs: { 'data-bs-theme': 'dark' },
+        slots: {
+          default: () =>
+            h(BNavbarNav, null, () =>
+              h(BNavItemMenu, { id: 'n', text: 'Nav', ...props }, { default: items }),
+            ),
+        },
+        attachTo: document.body,
+      })
+
+    it('renders nav.navbar > ul.navbar-nav > li.nav-item > button.nav-link + .menu', () => {
+      const wrapper = mountInNavbar()
+      const li = wrapper.get('nav.navbar ul.navbar-nav > li.nav-item')
+      expect(li.get(':scope > button.nav-link').attributes('aria-controls')).toBe('n-menu')
+      expect(li.get(':scope > .menu').attributes('id')).toBe('n-menu')
+      expect(li.find('[data-bs-theme]').exists()).toBe(false)
+    })
+
+    it('positions the menu with Floating UI, not static display', async () => {
+      const wrapper = mountInNavbar({ modelValue: true })
+      await flush()
+      const menu = wrapper.get('.menu')
+      expect(menu.attributes('data-bs-display')).toBeUndefined()
+      expect(menu.attributes('data-bs-placement')).toBe('bottom-start')
+      expect((menu.element as HTMLElement).style.position).toBe('absolute')
+    })
+
+    it('keeps display="static" as an opt-out', async () => {
+      const wrapper = mountInNavbar({ modelValue: true, display: 'static' })
+      await flush()
+      const menu = wrapper.get('.menu')
+      expect(menu.attributes('data-bs-display')).toBe('static')
+      expect(menu.attributes('data-bs-placement')).toBeUndefined()
     })
   })
 })
