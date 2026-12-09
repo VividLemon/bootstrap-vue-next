@@ -1,6 +1,6 @@
 ---
 title: Navbar
-description: 'The component `BNavbar` is a wrapper that positions branding, navigation, and other elements into a concise header. Its `expand` prop switches the layout between a row and a collapsed toggle based on the navbar\'s own width.'
+description: "The component `BNavbar` is a wrapper that positions branding, navigation, and other elements into a concise header. Its `expand` prop switches the layout between a row and a collapsed toggle based on the navbar's own width."
 ---
 
 <<< DEMO ./demo/NavbarOverview.vue#template{vue-html}
@@ -42,7 +42,8 @@ Notes:
 Navbars come with built-in support for a handful of sub-components. Choose from the following as needed:
 
 - `BNavbarBrand` for your company, product, or project name.
-- `BNavbarToggle` to open and close the navbar's collapsible content.
+- `BNavbarToggle` to open and close the navbar's drawer (or other collapsible content).
+- `BNavbarDrawer` (or a `BDrawer`) for the content that collapses into a drawer while the navbar is collapsed and shows inline once it is expanded. See [Responsive drawer](#responsive-drawer).
 - `BNavbarNav` for a full-height and lightweight navigation (including support for menus). The following sub-components inside `BNavbarNav` are supported:
   - `BNavItem` for link (and router-link) action items
   - `BNavItemMenu` for nav menus
@@ -124,32 +125,85 @@ Input Groups work as well:
 
 The `expand` prop controls when the navbar lays its content out in a row:
 
-| `expand`         | Class                | Layout                                                    |
-| ---------------- | -------------------- | --------------------------------------------------------- |
-| `true` (default) | `navbar-expand`      | Always expanded: `BNavbarNav` is a row, toggles hidden    |
-| `'sm'` … `'2xl'` | `{bp}:navbar-expand` | Expanded once the navbar is at least that breakpoint wide |
-| `false`          | —                    | Always collapsed: `BNavbarNav` is a column                |
+| `expand`         | Class                | Layout                                                                     |
+| ---------------- | -------------------- | -------------------------------------------------------------------------- |
+| `true` (default) | `navbar-expand`      | Always expanded: `BNavbarNav` is a row, toggles hidden, the drawer inline  |
+| `'sm'` … `'2xl'` | `{bp}:navbar-expand` | Expanded once the navbar is at least that breakpoint wide                  |
+| `false`          | —                    | Always collapsed: `BNavbarNav` is a column, the drawer opens from a toggle |
 
-Breakpoints are **container queries on the navbar's own width**, not media queries on the viewport: `.navbar` sets `container-type: inline-size`. `expand="md"` expands when the navbar itself is at least 768px wide, so a navbar inside a narrow sidebar stays collapsed even on a wide screen. Both navbars below use `expand="md"`; the second one is 400px wide and stays collapsed:
+Breakpoints are **container queries on the navbar's own width**, not media queries on the viewport: `.navbar` sets `container-type: inline-size`. `expand="md"` expands when the navbar itself is at least 768px wide, so a navbar inside a narrow sidebar stays collapsed even on a wide screen. Both navbars below use `expand="md"` with a [drawer](#responsive-drawer); the second one is 400px wide, so it stays collapsed and shows the toggle:
 
 <<< DEMO ./demo/NavbarExpand.vue#template{vue-html}
 
 Notes:
 
 - Because of `container-type: inline-size`, the navbar's width cannot come from its content. Don't place it in a shrink-to-fit parent (an `inline-flex` box, a float, or an absolutely positioned box without a width); it would collapse to zero width. `fixed` and `sticky` navbars are fine.
-- Bootstrap 6.0.0-alpha.1 applies the expanded row layout only to a `.container` or `.container-fluid` child. With a breakpoint `container` (for example `container="md"`, which renders `md:container`), the inner container keeps wrapping when expanded.
+- Bootstrap 6.0.0-alpha.2 applies the expanded row layout only to a `.container` or `.container-fluid` child. With a breakpoint `container` (for example `container="md"`, which renders `md:container`), the inner container keeps wrapping when expanded.
+
+## Responsive drawer
+
+In Bootstrap v6 the collapsible part of a navbar is a [drawer](./drawer): a native `<dialog class="drawer">` placed inside the navbar. While the navbar is collapsed, `BNavbarToggle` opens it as a drawer. Once the navbar is expanded, Bootstrap's CSS shows the closed drawer inline in the navbar (static, no header) and hides the toggle. The switch is pure CSS (the navbar's container query), so it renders the same on the server and needs no breakpoint in JavaScript.
+
+### `BNavbarDrawer`
+
+`BNavbarDrawer` is a `BDrawer` with the navbar defaults: a plain `.drawer` (no `responsive`), its content always rendered (no `lazy`, so the expanded navbar shows it, also in server-rendered HTML), and `placement` `'end'`. Without an `id`, it takes the navbar's drawer id, so a `BNavbarToggle` without `target` opens it:
+
+<<< DEMO ./demo/NavbarDrawer.vue#template{vue-html}
+
+All other `BDrawer` props, events, slots and exposed methods work the same (`title`, `placement`, `backdrop`, `v-model`, the `footer` slot, ...).
+
+### With `BDrawer`
+
+A `BDrawer` placed directly inside `BNavbar` gets the same navbar behavior: its content renders eagerly (`lazy` is ignored inside a navbar), and it registers with the navbar, so a `BNavbarToggle` without `target` opens it. When the drawer has its own `id`, set the toggle's `target` to it as well: the toggle renders before the drawer, so only `target` puts the right `aria-controls` in the server-rendered HTML.
+
+<<< DEMO ./demo/NavbarOffcanvas.vue#template{vue-html}
+
+Notes:
+
+- Use a plain drawer inside a navbar: don't set `responsive`. A responsive drawer (`md:drawer`) switches on the **viewport** width, while the navbar expands on **its own** width; the two would disagree.
+- The drawer must be a descendant of the navbar for Bootstrap's CSS to apply. `BDrawer` is a native `<dialog>` in the browser's top layer and is never teleported, so this is always the case.
+- While the navbar is expanded, the drawer can't be opened (`show-prevented`), and it renders `role="presentation"` instead of the dialog semantics.
+- When the navbar becomes expanded while the drawer is open (the window or the navbar's parent got wider), the drawer is hidden with trigger `'resize'`, as Bootstrap does: it watches the navbar with a `ResizeObserver`. If you prevent that `hide` event, the drawer stays open and keeps its dialog semantics (Bootstrap v6 alpha.2 does the same); Bootstrap's expanded-navbar CSS still lays it out inline without its header, so prefer letting it close.
+
+### Closing on navigation
+
+Clicking a link in the drawer doesn't close it (Bootstrap v6 relies on the page load). In a single-page app, close it yourself: bind `v-model` and set it to `false` when a link is clicked,
+
+<<< DEMO ./demo/NavbarDrawerClose.vue#template{vue-html}
+
+or after every route change:
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const drawerOpen = ref(false)
+const stop = useRouter().afterEach(() => {
+  drawerOpen.value = false
+})
+onBeforeUnmount(stop)
+</script>
+
+<template>
+  <BNavbar expand="md">
+    <BNavbarToggle />
+    <BNavbarDrawer v-model="drawerOpen" title="Menu">…</BNavbarDrawer>
+  </BNavbar>
+</template>
+```
+
+[`useComponentToggle`](/docs/composables/useComponentToggle) with the drawer's id works too (`useComponentToggle('my-drawer').hide()`).
 
 ## `BNavbarToggle`
 
-`BNavbarToggle` renders Bootstrap's `.btn-icon.navbar-toggler` button with the `.navbar-toggler-icon` hamburger. Set `target` to the id of the show/hide component it opens and closes. The toggle renders `aria-controls` with that id and `aria-expanded` with its state (also in server-rendered HTML), and hides itself once the navbar is expanded.
-
-Place the content that the toggle shows and hides after it, inside the navbar, and set `:expand="false"` so the toggle is always shown:
-
-<<< DEMO ./demo/NavbarOverview.vue#template{vue-html}
+`BNavbarToggle` renders Bootstrap's `.btn-icon.navbar-toggler` button with the `.navbar-toggler-icon` hamburger. Inside a navbar it opens and closes the navbar's [drawer](#responsive-drawer) without any props. Set `target` to the id of another show/hide component (`BCollapse`, `BDrawer`, `BDialog`, …), including one outside the navbar. The toggle renders `aria-controls` with that id and `aria-expanded` with its state (also in server-rendered HTML), and hides itself once the navbar is expanded.
 
 `BNavbarToggle` components are left-aligned by default, but should they follow a sibling element like `BNavbarBrand`, they'll automatically be aligned to the far right. Reversing your markup will reverse the placement of the toggler.
 
-`target` also accepts any other show/hide component id (`BCollapse`, `BDrawer`, `BDialog`, …), including one outside the navbar. Clicking a link does not close the target; to close it on navigation, call its `hide()` (for example from `router.afterEach`, or with [`useComponentToggle`](/docs/composables/useComponentToggle)).
+A `BCollapse` also works as the toggled content, but Bootstrap's CSS doesn't show a collapse inline when the navbar expands; set `:expand="false"` so the toggle is always shown:
+
+<<< DEMO ./demo/NavbarOverview.vue#template{vue-html}
 
 ### Custom navbar toggle
 
@@ -157,18 +211,10 @@ You can supply your own toggle content (such as an icon) via the scoped default 
 
 <<< DEMO ./demo/NavbarToggle.vue
 
-### Drawer
-
-Transform your expanding and collapsing navbar into a drawer by placing a [`BDrawer`](./drawer) inside it and pointing `BNavbarToggle` at it.
-
-In the example below, `:expand="false"` keeps the navbar collapsed into the drawer at every width.
-
-<<< DEMO ./demo/NavbarOffcanvas.vue
-
 ## See also
 
+- [`BDrawer`](./drawer) component
 - `BCollapse` component
-- `BDrawer` component
 - `useComponentToggle` composable
 - [Container queries](/docs/reference/container-queries)
 - `BNav` documentation for additional components and sub-component aliases
