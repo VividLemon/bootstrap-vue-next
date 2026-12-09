@@ -4,16 +4,30 @@ import { getSafeWindow } from '../utils/dom'
 const SELECTOR_ITEMS = '.menu-item:not(.disabled):not(:disabled)'
 
 /**
+ * Whether submenus in this menu stack in place of their parent (Bootstrap v6 alpha.2
+ * `_usesStackedSubmenus`): its CSS sets `--bs-menu-stack-submenus: 1` below `sm` and on a menu that
+ * scrolls (`[data-bs-menu-stacked]`)
+ *
+ * @internal
+ */
+export const usesStackedSubmenus = (menu: Element | null | undefined): boolean =>
+  !!menu &&
+  getSafeWindow()?.getComputedStyle(menu).getPropertyValue('--bs-menu-stack-submenus').trim() ===
+    '1'
+
+/**
  * The navigable items of a menu: its direct `.menu-item` children and the triggers of its direct
- * `.submenu`s, skipping disabled and hidden ones (Bootstrap v6 `_getItemsInMenu`)
+ * `.submenu`s, skipping disabled and hidden ones (Bootstrap v6 `_getItemsInMenu`). When submenus
+ * stack, a submenu's Back item (`.menu-back > .menu-item`) is one of them
  *
  * @internal
  */
 export const getMenuItems = (menu: Element): HTMLElement[] => {
   const win = getSafeWindow()
+  const back = usesStackedSubmenus(menu) ? `, :scope > .menu-back > ${SELECTOR_ITEMS}` : ''
   return Array.from(
     menu.querySelectorAll<HTMLElement>(
-      `:scope > ${SELECTOR_ITEMS}, :scope > .submenu > ${SELECTOR_ITEMS}`,
+      `:scope > ${SELECTOR_ITEMS}, :scope > .submenu > ${SELECTOR_ITEMS}${back}`,
     ),
   ).filter((el) => {
     const style = win?.getComputedStyle(el)
@@ -60,12 +74,20 @@ export const focusMenuItem = (menu: Element, event: KeyboardEvent): HTMLElement 
 }
 
 /**
- * Arrow keys are left alone in inputs, textareas and contenteditable hosts
+ * Arrow keys are left alone in inputs, selects, textareas and contenteditable hosts
  *
  * @internal
  */
-export const isTextInput = (target: HTMLElement): boolean =>
-  /input|textarea/i.test(target.tagName) || target.isContentEditable
+export const isFormControl = (target: HTMLElement): boolean =>
+  target.matches('input, select, textarea') || target.isContentEditable
+
+/**
+ * Keys pressed while an IME composes text belong to the IME (Bootstrap v6 alpha.2)
+ *
+ * @internal
+ */
+export const isComposing = (event: KeyboardEvent): boolean =>
+  event.isComposing || event.keyCode === 229
 
 export interface UseMenuKeyboardOptions {
   toggle: Readonly<Ref<HTMLElement | null>>
@@ -85,7 +107,9 @@ export interface UseMenuKeyboardOptions {
  *   last (↑) item, inside the list there is no wrap
  * - Home / End go to the first / last item (inside the menu only, as v6 alpha.2)
  * - Escape closes the menu and returns focus to the toggle, also with `autoClose: false`
- * - Arrow keys are left alone in inputs, textareas and contenteditable hosts
+ * - ↑ / ↓ / Home / End only act on the toggle and on `.menu-item`s, never in inputs, selects,
+ *   textareas or contenteditable hosts (v6 alpha.2)
+ * - Keys are ignored while an IME composes text (`isComposing`, `keyCode` 229)
  *
  * Keys inside a submenu, and the keys that open one, are handled by `BSubmenu`, which stops them
  * here.
@@ -107,13 +131,17 @@ export const useMenuKeyboard = ({
 
   const onKeydown = async (event: KeyboardEvent) => {
     const target = event.target as HTMLElement | null
-    if (!target) return
-    const isInput = isTextInput(target)
+    if (!target || isComposing(event)) return
     const isEscape = event.key === 'Escape'
     const isUpOrDown = event.key === 'ArrowUp' || event.key === 'ArrowDown'
     const isHomeOrEnd = event.key === 'Home' || event.key === 'End'
     if (!isUpOrDown && !isEscape && !isHomeOrEnd) return
-    if (isInput && !isEscape) return
+    if (
+      !isEscape &&
+      (isFormControl(target) || (target !== toggle.value && !target.matches('.menu-item')))
+    ) {
+      return
+    }
 
     if (isHomeOrEnd) {
       const menuEl = menu.value

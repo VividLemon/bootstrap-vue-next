@@ -275,6 +275,11 @@ export interface BMenuItemProps extends Omit<BLinkProps, 'color'> {
 }
 
 export interface BSubmenuProps {
+  /**
+   * Label of the Back item that closes the submenu when submenus stack (below `sm`, or in a
+   * scrolling menu). Default: `'Back'`
+   */
+  backText?: string
   /** Overrides the menu's `submenuDelay` for this submenu */
   delay?: TriggerDelay
   disabled?: boolean
@@ -1484,13 +1489,19 @@ export interface BMenuProps extends ShowHideProps {
   color?: ColorExtendables | null
   disabled?: boolean
   display?: 'dynamic' | 'static'
-  /** Replaces the default middleware (`offset`, `flip`, `shift`) */
+  /** Replaces the default middleware (`offset`, `flip`, `shift`, `size`) */
   floatingMiddleware?: readonly Middleware[]
   id?: string
   menuAttrs?: Readonly<AttrsValue>
   modelValue?: boolean
   noFlip?: boolean
   noShift?: boolean
+  /**
+   * Turns off sizing: by default the menu is limited to the space left in its boundary
+   * (`--bs-menu-available-width` / `--bs-menu-available-height`), so long labels wrap and a menu
+   * taller than that space scrolls
+   */
+  noSize?: boolean
   offset?: MenuOffset
   placement?: FloatingPlacement
   /** The element to position against (an id, selector, element or component). Default: the toggle */

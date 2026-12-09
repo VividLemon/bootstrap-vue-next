@@ -54,6 +54,7 @@ const _props = withDefaults(defineProps<Omit<BNavItemMenuProps, 'modelValue'>>()
   noTransition: false,
   noFlip: false,
   noShift: false,
+  noSize: false,
   offset: 2,
   placement: 'bottom-start',
   reference: undefined,

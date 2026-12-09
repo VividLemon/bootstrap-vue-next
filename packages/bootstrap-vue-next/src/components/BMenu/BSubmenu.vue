@@ -38,6 +38,18 @@
       @mouseenter="cancelHoverTimer"
       @keydown="onMenuKeydown"
     >
+      <!-- v6 alpha.2 adds the Back item while the submenu is open; its CSS shows it only when
+      submenus stack -->
+      <div v-if="isOpen" class="menu-back" :role="menuData?.ariaMenu.value ? 'none' : undefined">
+        <button
+          type="button"
+          class="menu-item"
+          :role="menuData?.ariaMenu.value ? 'menuitem' : undefined"
+          @click.stop="onBackClick"
+        >
+          <slot name="back-content">{{ props.backText }}</slot>
+        </button>
+      </div>
       <slot />
     </div>
   </div>
@@ -66,7 +78,13 @@ import {
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import { useTextDirection } from '@vueuse/core'
-import { focusMenuItem, getMenuItems, isTextInput } from '../../composables/useMenuKeyboard'
+import {
+  focusMenuItem,
+  getMenuItems,
+  isComposing,
+  isFormControl,
+  usesStackedSubmenus,
+} from '../../composables/useMenuKeyboard'
 import { useMenuLevel } from '../../composables/useMenuLevel'
 import { resolveTriggerDelay, resolveTriggers } from '../../utils/triggers'
 import { menuInjectionKey, menuLevelInjectionKey, type MenuLevelSubmenu } from '../../utils/keys'
@@ -78,6 +96,7 @@ defineOptions({
 })
 
 const _props = withDefaults(defineProps<BSubmenuProps>(), {
+  backText: 'Back',
   delay: undefined,
   disabled: false,
   id: undefined,
@@ -100,6 +119,11 @@ const triggerElement = useTemplateRef<HTMLElement>('trigger')
 const menuElement = useTemplateRef<HTMLElement>('menu')
 
 const isOpen = shallowRef(false)
+
+// Below `sm`, or in a menu that scrolls, a submenu replaces its parent in place (v6 alpha.2
+// `--bs-menu-stack-submenus`): hover does nothing, a click opens it even when only hover is a
+// trigger, and its Back item (or Escape / ←) returns to the parent
+const isStacked = () => usesStackedSubmenus(wrapperElement.value?.closest('.menu'))
 // The page's direction (`<html dir>`, as v6's `isRTL()`), kept current while mounted
 const textDirection = useTextDirection({ observe: true })
 const rtl = computed(() => textDirection.value === 'rtl')
@@ -237,7 +261,7 @@ const trackPointerType = (event: PointerEvent) => {
 }
 
 const onTriggerEnter = () => {
-  if (!hoverOpens.value) return
+  if (!hoverOpens.value || isStacked()) return
   if (lastPointerType !== undefined && lastPointerType !== 'mouse') return
   cancelHoverTimer()
   const ms = resolveTriggerDelay(delay.value, 'show')
@@ -246,7 +270,7 @@ const onTriggerEnter = () => {
 }
 
 const onLeave = (event: MouseEvent) => {
-  if (!hoverOpens.value) return
+  if (!hoverOpens.value || isStacked()) return
   if (lastPointerType !== undefined && lastPointerType !== 'mouse') return
   // Leaving before the show delay ran out cancels the open
   if (!isOpen.value) {
@@ -258,39 +282,60 @@ const onLeave = (event: MouseEvent) => {
   hoverTimeout = setTimeout(close, resolveTriggerDelay(delay.value, 'hide'))
 }
 
-// The click does not reach the menu's auto-close
-const onTriggerClick = (event: MouseEvent) => {
-  if (!clickOpens.value) return
-  event.preventDefault()
-  event.stopPropagation()
-  if (isOpen.value) close()
-  else open()
+// Focuses the first item of the open submenu: the Back item when submenus stack, otherwise the
+// first item after it (v6 alpha.2)
+const focusFirstItem = async () => {
+  await nextTick()
+  const menu = menuElement.value
+  if (!isOpen.value || !menu) return
+  getMenuItems(menu)[0]?.focus()
 }
 
-const focusTrigger = () => {
+// The click does not reach the menu's auto-close
+const onTriggerClick = (event: MouseEvent) => {
+  const stacked = isStacked()
+  if (!clickOpens.value && !(stacked && hoverOpens.value)) return
+  event.preventDefault()
+  event.stopPropagation()
+  if (isOpen.value) {
+    close()
+    return
+  }
+  open()
+  if (stacked) void focusFirstItem()
+}
+
+// A stacked submenu hides its trigger while open, so focus waits for the render that shows it
+const focusTrigger = async () => {
+  await nextTick()
   triggerElement.value?.focus()
 }
 
+const onBackClick = () => {
+  close()
+  void focusTrigger()
+}
+
 // Enter, Space and → (← in RTL) open the submenu and focus its first item
-const onTriggerKeydown = async (event: KeyboardEvent) => {
+const onTriggerKeydown = (event: KeyboardEvent) => {
+  if (isComposing(event)) return
   const enterKey = rtl.value ? 'ArrowLeft' : 'ArrowRight'
   if (event.key !== 'Enter' && event.key !== ' ' && event.key !== enterKey) return
   event.preventDefault()
   event.stopPropagation()
   open()
-  await nextTick()
-  if (!isOpen.value || !menuElement.value) return
-  getMenuItems(menuElement.value)[0]?.focus()
+  void focusFirstItem()
 }
 
 // Keys inside the submenu stay here: ↑ / ↓ / Home / End move along its items, and ← (→ in RTL)
 // or Escape close it and return focus to its trigger
 const onMenuKeydown = (event: KeyboardEvent) => {
+  if (isComposing(event)) return
   const target = event.target as HTMLElement
   const exitKey = rtl.value ? 'ArrowRight' : 'ArrowLeft'
   const isMove = ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)
   if (!isMove && event.key !== exitKey && event.key !== 'Escape') return
-  if (isTextInput(target) && event.key !== 'Escape') return
+  if (event.key !== 'Escape' && (isFormControl(target) || !target.matches('.menu-item'))) return
   event.preventDefault()
   event.stopPropagation()
   if (isMove) {
@@ -300,7 +345,7 @@ const onMenuKeydown = (event: KeyboardEvent) => {
     return
   }
   close()
-  focusTrigger()
+  void focusTrigger()
 }
 
 defineExpose({
