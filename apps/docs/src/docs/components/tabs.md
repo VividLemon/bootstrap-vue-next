@@ -196,6 +196,23 @@ One can also make all tab's lazy by setting the `lazy` prop on the parent `<BTab
 
 <<< DEMO ./demo/TabsLazyAll.vue#template{vue-html}
 
+## Activating a tab from the URL hash
+
+Set the `hash` prop on `<BTabs>` to activate the tab whose pane `id` is the URL fragment (`#…`),
+like Bootstrap's `data-bs-hash`. To opt in only some panes, set `hash` on those `<BTab>` instead.
+
+- The fragment is read after mount and again on every `hashchange` (a link click, back / forward).
+  The server render and the first client render never read it, so there is no hydration mismatch.
+- It goes through `v-model`: the model updates, and `activate-tab` can still cancel it. Disabled
+  tabs are skipped.
+- It only reads the URL. Activating a tab (by click, keyboard or `v-model`) never changes the
+  fragment, and a fragment that names nothing leaves the active tab as it is.
+- The tab button is scrolled into view first, then the pane once it is active.
+
+Give each pane an explicit `id`, so the links stay stable.
+
+<<< DEMO ./demo/TabsHash.vue#template{vue-html}
+
 ## Keyboard navigation
 
 Keyboard navigation is enabled by default for ARIA compliance with tablists when a tab button has

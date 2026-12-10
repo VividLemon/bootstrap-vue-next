@@ -64,6 +64,12 @@ export default {
           description:
             'Proportionately fills horizontal space with nav items, with varying widths.',
         },
+        hash: {
+          type: 'boolean',
+          default: false,
+          description:
+            "Bootstrap's `data-bs-hash` for every pane: after mount and on `hashchange`, activates the tab whose pane `id` is the URL fragment (through the model, so `activate-tab` can cancel it). Never writes the URL",
+        },
         inactiveNavLinkAttrs: {
           type: 'Readonly<AttrsValue>',
           default: undefined,
@@ -210,6 +216,12 @@ export default {
           default: undefined,
           description:
             "Use a specific ID for this tab's tab control button. If not provided, one will automatically be generated",
+        },
+        hash: {
+          type: 'boolean',
+          default: false,
+          description:
+            "Bootstrap's `data-bs-hash` for this pane only: activates the tab when the URL fragment is the pane's `id`. Never writes the URL",
         },
         noBody: {
           type: 'boolean',

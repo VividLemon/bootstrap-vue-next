@@ -1020,6 +1020,8 @@ export interface BTabProps {
   active?: boolean
   buttonId?: string
   disabled?: boolean
+  /** Bootstrap `data-bs-hash`: activate this tab when the URL fragment is the pane's `id` */
+  hash?: boolean
   id?: string
   lazy?: boolean
   unmountLazy?: boolean
@@ -1038,6 +1040,8 @@ export interface BTabsProps {
   contentAttrs?: Readonly<AttrsValue>
   end?: boolean
   fill?: boolean
+  /** Bootstrap `data-bs-hash` for every pane: activate the tab whose pane `id` is the URL fragment */
+  hash?: boolean
   id?: string
   index?: number
   inactiveNavLinkAttrs?: Readonly<AttrsValue>
@@ -1060,6 +1064,8 @@ export interface BTabsProps {
 }
 
 export interface BCollapseProps extends ShowHideProps {
+  /** Bootstrap `data-bs-hash`: show when the URL fragment is the collapse's `id` */
+  hash?: boolean
   horizontal?: boolean
   id?: string
   modelValue?: boolean
