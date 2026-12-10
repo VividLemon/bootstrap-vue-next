@@ -178,6 +178,7 @@ const tabs = computed(() => {
         internalId: `premount-${index}`, // temporary id for the tab
         buttonId: tab.props?.buttonId,
         disabled: tab.props?.disabled,
+        hash: tab.props?.hash,
         title: tab.props?.title,
         titleComponent: (tab.children as { title: unknown })?.title,
         titleItemAttrs: tab.props?.titleItemAttrs,
