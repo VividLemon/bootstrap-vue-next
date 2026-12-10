@@ -69,6 +69,14 @@ By default a submenu opens when its trigger is hovered or clicked. Set `submenu-
 
 <<< DEMO ./demo/MenuSubmenuTrigger.vue#template{vue-html}
 
+### Stacked submenus
+
+Below the `sm` breakpoint, and in a menu that scrolls (`scrollable`, or a menu [sized](#sizing-and-scrolling) to less than its content), there is no room for a submenu beside its parent, so it replaces the parent in place. Its first item is then a Back item (`.menu-back` > `button.menu-item`) that returns to the parent menu, and opening the submenu moves focus to it. <kbd>Esc</kbd> and <kbd>Left</kbd> also go back. Hovering does nothing in this layout, and a click opens even a submenu whose triggers are hover only.
+
+The layout comes from Bootstrap's CSS: it sets `--bs-menu-stack-submenus: 1` on such menus (and `data-bs-menu-stacked` on a menu that scrolls), and `BSubmenu` reads it. The Back item is only shown in this layout. Its label is `back-text` (`'Back'` by default) or the `back-content` slot; set it once for all submenus through the `BSubmenu` component defaults (see [Internationalization](#internationalization)):
+
+<<< DEMO ./demo/MenuSubmenuBack.vue#template{vue-html}
+
 ## Placement
 
 `placement` takes a [Floating UI placement](https://floating-ui.com/docs/computePosition#placement): `top`, `bottom`, `left` or `right`, optionally with `-start` or `-end` (for example `bottom-end` or `right-start`). The default is `bottom-start`.
@@ -136,11 +144,25 @@ Moving focus out of the menu with <kbd>Tab</kbd> also closes it (except with `fa
 
 `hide` and `hidden` carry what closed the menu in `event.trigger`: `'click-outside'`, `'click-inside'`, `'item'`, `'esc'`, `'tab'`, `'toggle'`, `'disabled'`, or the value passed to `hide()`.
 
-## Translucent and scrollable
+## Sizing and scrolling
 
-`translucent` gives the menu a translucent background; `scrollable` limits its height so long menus scroll. The maximum height can also be set with the `--bs-menu-max-height` CSS variable.
+An open menu is limited to the space left in its `boundary`: Floating UI's `size` step writes it to the `--bs-menu-available-width` and `--bs-menu-available-height` CSS variables, which Bootstrap's CSS uses as the menu's maximum width and height. Long labels wrap instead of overflowing the page, and a menu taller than the space it has gets `data-bs-menu-constrained` and scrolls (and then [stacks its submenus](#stacked-submenus)). `no-size` turns this off, like `no-flip` and `no-shift` do for flipping and shifting.
+
+<<< DEMO ./demo/MenuLongContent.vue#template{vue-html}
+
+`scrollable` caps the menu at a fixed height (`80dvh`, or the `--bs-menu-max-height` CSS variable) and always makes it scroll, whatever the room around it; sizing still applies on top, so the smaller of the two limits wins. `translucent` gives the menu a translucent background.
 
 <<< DEMO ./demo/MenuTranslucentScrollable.vue#template{vue-html}
+
+## Dark menus
+
+Bootstrap v6 has no `.menu-dark` class: menus follow the color mode. Set `data-bs-theme="dark"` on the menu through `menu-attrs`, or on any ancestor of the toggle and the menu, for a dark menu on a light page (a [teleported](#teleporting) menu only inherits the attribute from ancestors of its new place):
+
+<<< DEMO ./demo/MenuDark.vue#template{vue-html}
+
+## CSS variables
+
+Bootstrap styles the menu with CSS variables you can override on `.menu` (or through `menu-attrs`' `style`), for example `--bs-menu-bg`, `--bs-menu-color`, `--bs-menu-min-width`, `--bs-menu-max-height`, `--bs-menu-item-hover-bg` and `--bs-menu-item-active-bg`. The item focused from the keyboard (`:focus-visible`) uses `--bs-menu-item-focus-color` and `--bs-menu-item-focus-bg`, a high-contrast pair that follows the color mode; in forced-colors mode it uses the system highlight colors instead. `--bs-menu-available-width` and `--bs-menu-available-height` are written by the component while the menu is open (see [Sizing and scrolling](#sizing-and-scrolling)).
 
 ## Styling the toggle
 
@@ -198,7 +220,7 @@ For registering other elements as triggers (with [`useComponentToggle`](/docs/co
 | <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> | Move through the menu's controls in order; leaving the menu closes it                                     |
 | <kbd>Enter</kbd> / <kbd>Space</kbd>   | Activate the focused item, or open the focused submenu and focus its first item                           |
 
-Arrow keys keep their native behavior in inputs and text areas. Disabled and hidden items are skipped, and the arrow keys move through one menu level at a time: moving away from an open submenu's trigger closes it.
+The arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> only act on the toggle and on menu items: they keep their native behavior in inputs, selects, text areas, contenteditable elements and other content in the menu. Keys pressed while an input method (IME) is composing text are left to it. Disabled and hidden items are skipped, and the arrow keys move through one menu level at a time: moving away from an open submenu's trigger closes it. In [stacked submenus](#stacked-submenus) the Back item is the first item of the submenu.
 
 ## See also
 

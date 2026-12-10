@@ -253,6 +253,48 @@ describe('menu', () => {
       expect(fn).toHaveBeenCalled()
     })
 
+    it('writes the available size while shown and clears it after hidden', async () => {
+      const wrapper = mountMenu({ modelValue: true })
+      await flush(5)
+      const style = (wrapper.get('.menu').element as HTMLElement).style
+      expect(style.getPropertyValue('--bs-menu-available-width')).toMatch(/^\d+px$/)
+      expect(style.getPropertyValue('--bs-menu-available-height')).toMatch(/^\d+px$/)
+      await wrapper.setProps({ modelValue: false })
+      await flush(5)
+      expect(style.getPropertyValue('--bs-menu-available-width')).toBe('')
+      expect(style.getPropertyValue('--bs-menu-available-height')).toBe('')
+    })
+
+    it('does not size with noSize', async () => {
+      const wrapper = mountMenu({ modelValue: true, noSize: true })
+      await flush(5)
+      const style = (wrapper.get('.menu').element as HTMLElement).style
+      expect(style.getPropertyValue('--bs-menu-available-height')).toBe('')
+    })
+
+    it('marks a menu that overflows constrained, and a scrolling menu stacked', async () => {
+      const wrapper = mountMenu({ modelValue: false })
+      const menu = wrapper.get('.menu').element as HTMLElement
+      Object.defineProperty(menu, 'scrollHeight', { configurable: true, value: 500 })
+      Object.defineProperty(menu, 'clientHeight', { configurable: true, value: 200 })
+      await wrapper.setProps({ modelValue: true })
+      await flush(5)
+      expect(menu.hasAttribute('data-bs-menu-constrained')).toBe(true)
+      await wrapper.setProps({ modelValue: false })
+      await flush(5)
+      expect(menu.hasAttribute('data-bs-menu-constrained')).toBe(false)
+      expect(menu.hasAttribute('data-bs-menu-stacked')).toBe(false)
+    })
+
+    it('marks a menu stacked when it scrolls', async () => {
+      const wrapper = mountMenu({ modelValue: false, menuAttrs: { style: 'overflow-y: auto' } })
+      await wrapper.setProps({ modelValue: true })
+      await flush(5)
+      const menu = wrapper.get('.menu').element as HTMLElement
+      expect(menu.hasAttribute('data-bs-menu-stacked')).toBe(true)
+      expect(menu.hasAttribute('data-bs-menu-constrained')).toBe(false)
+    })
+
     it('skips positioning with display static', async () => {
       const wrapper = mountMenu({ modelValue: true, display: 'static' })
       await flush(5)
@@ -591,6 +633,59 @@ describe('menu', () => {
       ;(input.element as HTMLElement).focus()
       await input.trigger('keydown', { key: 'ArrowDown' })
       expect(document.activeElement).toBe(input.element)
+    })
+
+    it.each(['select', 'textarea'])('leaves arrow keys alone in a %s', async (tag) => {
+      const wrapper = mountMenu({ modelValue: true }, { default: () => h(tag, { id: 'ctl' }) })
+      await flush()
+      const control = wrapper.get('#ctl')
+      ;(control.element as HTMLElement).focus()
+      for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End']) {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+        control.element.dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(false)
+      }
+      expect(document.activeElement).toBe(control.element)
+    })
+
+    it('moves only from the toggle and from menu items, not other focusable content', async () => {
+      const wrapper = mountMenu(
+        { modelValue: true },
+        {
+          default: () => [h(BMenuItem, null, () => 'One'), h('a', { id: 'other', href: '#' }, 'x')],
+        },
+      )
+      await flush()
+      const other = wrapper.get('#other').element as HTMLElement
+      other.focus()
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        bubbles: true,
+        cancelable: true,
+      })
+      other.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+      expect(document.activeElement).toBe(other)
+    })
+
+    it.each([
+      ['isComposing', { isComposing: true }],
+      ['keyCode 229', { keyCode: 229 }],
+    ])('ignores keys during IME composition (%s)', async (_, init) => {
+      const wrapper = mountMenu()
+      const toggle = wrapper.get('#m').element
+      toggle.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, ...init }),
+      )
+      await flush()
+      expect(wrapper.get('.menu').classes()).not.toContain('show')
+      await wrapper.setProps({ modelValue: true })
+      await flush()
+      const item = wrapper.findAll('.menu-item')[0].element as HTMLElement
+      item.focus()
+      item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, ...init }))
+      await flush()
+      expect(wrapper.get('.menu').classes()).toContain('show')
     })
 
     it('does not open a disabled menu with the arrow keys', async () => {

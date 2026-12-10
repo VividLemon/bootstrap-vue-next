@@ -133,6 +133,12 @@ export default {
     },
     BSubmenu: {
       props: {
+        backText: {
+          type: 'string',
+          default: 'Back',
+          description:
+            'Label of the Back item that closes the submenu when submenus stack (below the `sm` breakpoint, or in a menu that scrolls). The `back-content` slot takes precedence',
+        },
         delay: {
           type: 'TriggerDelay',
           default: undefined,
@@ -168,6 +174,9 @@ export default {
       } satisfies PropRecord<keyof BSubmenuProps>,
       emits: {},
       slots: {
+        'back-content': {
+          description: 'Content of the Back item shown when submenus stack. Replaces `back-text`',
+        },
         'button-content': {
           description: 'Content of the trigger. Replaces `text`',
         },

@@ -32,7 +32,7 @@ export const menuProps = {
     type: 'Middleware[]',
     default: undefined,
     description:
-      "Replaces the default Floating UI middleware (`offset`, `flip` with Bootstrap's fallback order, `shift`) with your own list",
+      "Replaces the default Floating UI middleware (`offset`, `flip` with Bootstrap's fallback order, `shift`, `size`) with your own list",
   },
   menuAttrs: {
     type: 'Readonly<AttrsValue>',
@@ -49,6 +49,12 @@ export const menuProps = {
     type: 'boolean',
     default: false,
     description: 'Turns off shifting the menu to stay inside the boundary',
+  },
+  noSize: {
+    type: 'boolean',
+    default: false,
+    description:
+      'Turns off sizing the menu to the space left in the boundary (`--bs-menu-available-width` / `--bs-menu-available-height`), which wraps long labels and scrolls a menu that does not fit',
   },
   offset: {
     type: 'OffsetOptions | string',
@@ -76,7 +82,8 @@ export const menuProps = {
   scrollable: {
     type: 'boolean',
     default: false,
-    description: 'Limits the menu height (`.menu-scrollable`) so long menus scroll',
+    description:
+      'Limits the menu height to `80dvh` (`.menu-scrollable`, or `--bs-menu-max-height`) and makes it scroll, which also stacks its submenus',
   },
   strategy: {
     type: "'absolute' | 'fixed'",

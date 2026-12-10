@@ -44,6 +44,7 @@ import {
   offset as offsetMiddleware,
   type Placement,
   shift,
+  size,
   useFloating,
 } from '@floating-ui/vue'
 import {
@@ -68,10 +69,10 @@ import { useId } from '../../composables/useId'
 import { resolvePartColor } from '../../composables/useThemeClasses'
 import { useCssTransition } from '../../composables/useCssTransition'
 import { useShowHide } from '../../composables/useShowHide'
-import { useMenuKeyboard } from '../../composables/useMenuKeyboard'
+import { useMenuKeyboard, usesStackedSubmenus } from '../../composables/useMenuKeyboard'
 import { useMenuLevel } from '../../composables/useMenuLevel'
 import { menuInjectionKey } from '../../utils/keys'
-import { getSafeDocument } from '../../utils/dom'
+import { getSafeDocument, getSafeWindow } from '../../utils/dom'
 import { noop } from '../../utils/functions'
 import { getElement } from '../../utils/getElement'
 import { getMenuFallbackPlacements, isBoundary, isRootBoundary } from '../../utils/floatingUi'
@@ -105,6 +106,7 @@ const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
   noTransition: false,
   noFlip: false,
   noShift: false,
+  noSize: false,
   offset: 2,
   placement: 'bottom-start',
   reference: undefined,
@@ -153,10 +155,9 @@ const { visible, isActive, instant, contentShowing, show, hide, toggle } = useSh
   },
 )
 
-// Positioning (a port of v6 `menu.ts` on Floating UI): `offset`, `flip` with v6's fallback map and
-// `fallbackStrategy: 'initialPlacement'`, and `shift`. `transform: false` writes `left` / `top`
-// (v6's CSS animates `transform`); the final placement goes to `data-bs-placement` for v6's
-// `transform-origin` rules
+// Positioning (a port of v6 alpha.2 `menu.ts` on Floating UI): `offset`, `flip` with v6's fallback
+// map, `shift` and `size`. `transform: false` writes `left` / `top` (v6's CSS animates
+// `transform`); the final placement goes to `data-bs-placement` for v6's `transform-origin` rules
 const activeBreakpoint = useBreakpoints(breakpointWidths).active()
 const computedPlacement = computed<Placement>(() => {
   let value = props.placement
@@ -200,15 +201,61 @@ const floatingMiddleware = computed<readonly Middleware[]>(() => {
       flip({
         ...overflow,
         fallbackPlacements: getMenuFallbackPlacements(computedPlacement.value),
-        // When no placement fits, keep the initial one. Overflow below can be scrolled to;
-        // overflow above the scroll origin can never be reached
-        fallbackStrategy: 'initialPlacement',
       }),
     )
   }
   if (!props.noShift) middleware.push(shift(overflow))
+  if (!props.noSize) {
+    // v6 alpha.2: the space left in the boundary goes to `--bs-menu-available-width` /
+    // `--bs-menu-available-height`, which v6's CSS uses as `max-width` / `max-height`
+    middleware.push(
+      size({
+        ...overflow,
+        apply: ({ availableWidth, availableHeight, elements }) => {
+          const menu = menuElement.value
+          if (!menu || elements.floating !== menu || !visible.value) return
+          if (getSafeWindow()?.getComputedStyle(menu).position === 'static') return
+          menu.style.setProperty(
+            '--bs-menu-available-width',
+            `${Math.max(0, Math.floor(availableWidth))}px`,
+          )
+          menu.style.setProperty(
+            '--bs-menu-available-height',
+            `${Math.max(0, Math.floor(availableHeight))}px`,
+          )
+          syncLayout()
+        },
+      }),
+    )
+  }
   return middleware
 })
+
+// v6 alpha.2 `_syncSubmenuLayout`: `[data-bs-menu-constrained]` makes a menu that no longer fits
+// scroll, and a menu that scrolls stacks its submenus (`[data-bs-menu-stacked]`), since a
+// scrolling box would clip them. The attributes are not in the template, so renders keep them
+const syncLayout = () => {
+  const menu = menuElement.value
+  const win = getSafeWindow()
+  if (!menu || !win) return
+  const overflows = menu.scrollHeight > menu.clientHeight
+  if (!menu.querySelector(':scope > .submenu.show')) {
+    menu.toggleAttribute('data-bs-menu-constrained', overflows)
+  } else if (usesStackedSubmenus(menu) && overflows) {
+    // An open stacked submenu can need more room than its parent
+    menu.setAttribute('data-bs-menu-constrained', '')
+  }
+  const { overflowX, overflowY } = win.getComputedStyle(menu)
+  menu.toggleAttribute('data-bs-menu-stacked', overflowX !== 'visible' || overflowY !== 'visible')
+}
+const clearLayout = () => {
+  const menu = menuElement.value
+  if (!menu) return
+  menu.style.removeProperty('--bs-menu-available-width')
+  menu.style.removeProperty('--bs-menu-available-height')
+  menu.removeAttribute('data-bs-menu-constrained')
+  menu.removeAttribute('data-bs-menu-stacked')
+}
 
 // Floating UI only gets the reference while the menu shows, so a closed menu is never positioned
 const {
@@ -245,6 +292,7 @@ const reset = () => {
   stopAutoUpdate?.()
   stopAutoUpdate = undefined
   positioning.value = false
+  clearLayout()
 }
 onBeforeUnmount(reset)
 
@@ -356,6 +404,7 @@ const removeTouchWorkaround = () => {
 }
 
 const onShowStarted = () => {
+  syncLayout()
   start()
   toggleElement.value?.focus({ focusVisible: false } as FocusOptions)
   addTouchWorkaround()

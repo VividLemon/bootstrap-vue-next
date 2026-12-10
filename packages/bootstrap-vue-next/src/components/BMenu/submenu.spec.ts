@@ -1,5 +1,5 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { h, nextTick } from 'vue'
 import BMenu from './BMenu.vue'
 import BMenuItem from './BMenuItem.vue'
@@ -446,6 +446,172 @@ describe('submenu', () => {
       expect(focused()).toBe('Other')
       expect(isOpen(wrapper, 'a')).toBe(false)
     })
+  })
+
+  describe('stacked submenus', () => {
+    // v6 alpha.2's CSS sets this below `sm` and on a scrolling menu (`[data-bs-menu-stacked]`)
+    let style: HTMLStyleElement
+    beforeEach(() => {
+      style = document.createElement('style')
+      style.textContent = '.menu { --bs-menu-stack-submenus: 1; }'
+      document.head.append(style)
+    })
+    afterEach(() => {
+      style.remove()
+    })
+
+    it('renders a Back item first in the open submenu', async () => {
+      const wrapper = mountMenu()
+      await flush()
+      expect(wrapper.find('#a-menu .menu-back').exists()).toBe(false)
+      await wrapper.get('#a').trigger('click')
+      await flush()
+      const back = wrapper.get('#a-menu').element.firstElementChild!
+      expect(back.className).toBe('menu-back')
+      const button = back.firstElementChild as HTMLElement
+      expect(button.tagName).toBe('BUTTON')
+      expect(button.className).toBe('menu-item')
+      expect(button.getAttribute('type')).toBe('button')
+      expect(button.textContent).toBe('Back')
+    })
+
+    it('takes the Back label from backText or the back-content slot', async () => {
+      const wrapper = mountMenu({}, () => [
+        h(BSubmenu, { id: 's', text: 'S', backText: 'Zurück' }, () => [
+          h(BMenuItem, null, () => 'x'),
+        ]),
+        h(
+          BSubmenu,
+          { id: 't', text: 'T' },
+          { default: () => [h(BMenuItem, null, () => 'y')], 'back-content': () => '‹ Up' },
+        ),
+      ])
+      await flush()
+      await wrapper.get('#s').trigger('click')
+      await flush()
+      expect(wrapper.get('#s-menu .menu-back .menu-item').text()).toBe('Zurück')
+      await wrapper.get('#t').trigger('click')
+      await flush()
+      expect(wrapper.get('#t-menu .menu-back .menu-item').text()).toBe('‹ Up')
+    })
+
+    it('focuses the Back item when a click opens it', async () => {
+      const wrapper = mountMenu()
+      await flush()
+      await wrapper.get('#a').trigger('click')
+      await flush()
+      expect(document.activeElement).toBe(wrapper.get('#a-menu .menu-back .menu-item').element)
+    })
+
+    it('focuses the Back item when the keyboard opens it, and moves on to the items', async () => {
+      const wrapper = mountMenu()
+      await flush()
+      await wrapper.get('#a').trigger('keydown', { key: 'ArrowRight' })
+      await flush()
+      expect(focused()).toBe('Back')
+      pressOnFocused('ArrowDown')
+      expect(focused()).toBe('A1')
+      pressOnFocused('Home')
+      expect(focused()).toBe('Back')
+    })
+
+    it('Back closes only the submenu, without closing the menu, and focuses the trigger', async () => {
+      const wrapper = mountMenu()
+      await flush()
+      await wrapper.get('#a').trigger('click')
+      await flush()
+      await wrapper.get('#a-menu .menu-back .menu-item').trigger('click')
+      await flush()
+      expect(isOpen(wrapper, 'a')).toBe(false)
+      expect(wrapper.find('#a-menu .menu-back').exists()).toBe(false)
+      expect(wrapper.get('#m-menu').classes()).toContain('show')
+      expect(document.activeElement).toBe(wrapper.get('#a').element)
+    })
+
+    it.each(['ArrowLeft', 'Escape'])('%s closes the stacked submenu', async (key) => {
+      const wrapper = mountMenu()
+      await flush()
+      await wrapper.get('#a').trigger('click')
+      await flush()
+      pressOnFocused(key)
+      await flush()
+      expect(isOpen(wrapper, 'a')).toBe(false)
+      expect(document.activeElement).toBe(wrapper.get('#a').element)
+      expect(wrapper.get('#m-menu').classes()).toContain('show')
+    })
+
+    it('ignores hover', async () => {
+      const wrapper = mountMenu()
+      await wrapper.get('#a').trigger('mouseenter')
+      await flush()
+      expect(isOpen(wrapper, 'a')).toBe(false)
+    })
+
+    it('opens a hover-only submenu on click', async () => {
+      const wrapper = mountMenu({ submenuTriggers: ['hover'], autoClose: false })
+      await flush()
+      await wrapper.get('#a').trigger('click')
+      await flush()
+      expect(isOpen(wrapper, 'a')).toBe(true)
+    })
+
+    it('gives the Back item the menuitem role in an ARIA menu', async () => {
+      const wrapper = mountMenu({ menuAttrs: { role: 'menu' } })
+      await flush()
+      await wrapper.get('#a').trigger('click')
+      await flush()
+      expect(wrapper.get('#a-menu .menu-back').attributes('role')).toBe('none')
+      expect(wrapper.get('#a-menu .menu-back .menu-item').attributes('role')).toBe('menuitem')
+    })
+  })
+
+  describe('keyboard input', () => {
+    it.each([
+      ['isComposing', { isComposing: true }],
+      ['keyCode 229', { keyCode: 229 }],
+    ])('ignores keys during IME composition (%s)', async (_, init) => {
+      const wrapper = mountMenu()
+      await flush()
+      const trigger = wrapper.get('#a').element as HTMLElement
+      trigger.focus()
+      trigger.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, ...init }),
+      )
+      await flush()
+      expect(isOpen(wrapper, 'a')).toBe(false)
+      await wrapper.get('#a').trigger('keydown', { key: 'ArrowRight' })
+      await flush()
+      pressOnFocused('ArrowDown')
+      expect(focused()).toBe('A2')
+      ;(document.activeElement as HTMLElement).dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, ...init }),
+      )
+      await flush()
+      expect(isOpen(wrapper, 'a')).toBe(true)
+    })
+
+    it.each(['input', 'select', 'textarea'])(
+      'leaves ArrowLeft and ArrowDown alone in a %s in a submenu',
+      async (tag) => {
+        const wrapper = mountMenu({}, () => [
+          h(BSubmenu, { id: 'a', text: 'More' }, () => [
+            h(BMenuItem, null, () => 'A1'),
+            h(tag, { id: 'control' }),
+          ]),
+        ])
+        await flush()
+        await wrapper.get('#a').trigger('click')
+        await flush()
+        const control = wrapper.get('#control').element as HTMLElement
+        control.focus()
+        for (const key of ['ArrowLeft', 'ArrowDown', 'Home']) {
+          control.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+          await flush()
+          expect(document.activeElement).toBe(control)
+          expect(isOpen(wrapper, 'a')).toBe(true)
+        }
+      },
+    )
   })
 
   describe('ARIA menu', () => {

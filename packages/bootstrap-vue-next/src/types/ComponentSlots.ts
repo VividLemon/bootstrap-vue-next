@@ -66,6 +66,8 @@ export type BMenuHeaderSlots = {
   default?: (props: Record<string, never>) => any
 }
 export type BSubmenuSlots = {
+  /** Content of the Back item shown when submenus stack. Default: `backText` */
+  'back-content'?: (props: Record<string, never>) => any
   /** Content of the trigger. Default: `text` */
   'button-content'?: (props: Record<string, never>) => any
   /** Content of the nested menu */
