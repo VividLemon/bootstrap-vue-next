@@ -75,9 +75,10 @@ const pressEscape = (el: Element) => {
   return event
 }
 
-const clickBackdrop = (el: Element) => {
-  el.dispatchEvent(new Event('pointerdown', { bubbles: true }))
-  el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+/** A primary-button pointer click (`detail` 1); happy-dom puts the dialog's box at 0×0, so any point is outside it */
+const clickBackdrop = (el: Element, init: MouseEventInit = {}) => {
+  el.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, ...init }))
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, ...init }))
 }
 
 enableAutoUnmount(afterEach)
@@ -577,7 +578,7 @@ describe('dialog', () => {
       expect(wrapper.emitted('hide-prevented')).toHaveLength(1)
     })
 
-    it('keyboard: false bounces instead and renders closedby="none"', async () => {
+    it('keyboard: false bounces instead and sets closedby="none" while open', async () => {
       const animations = installFakeAnimations()
       const wrapper = mountDialog({ modelValue: true, keyboard: false })
       await flush()
@@ -651,6 +652,14 @@ describe('dialog', () => {
       await flush()
       expect(wrapper.emitted('cancel')).toBeUndefined()
     })
+
+    it("leaves Escape in a <dialog> of the page's own inside it to that dialog", async () => {
+      const wrapper = await mountOpen({}, { default: () => h('dialog', { open: true }, 'inner') })
+      const event = pressEscape(wrapper.get('.dialog-body > dialog').element)
+      await flush()
+      expect(event.defaultPrevented).toBe(false)
+      expect(wrapper.emitted('hide')).toBeUndefined()
+    })
   })
 
   describe('backdrop', () => {
@@ -704,6 +713,38 @@ describe('dialog', () => {
     it('a non-modal dialog has no backdrop to click', async () => {
       const wrapper = await mountOpen({ modal: false })
       clickBackdrop(dialogOf(wrapper))
+      await flush()
+      expect(wrapper.emitted('hide')).toBeUndefined()
+    })
+
+    it("a click on the dialog's own border (inside its box) does nothing", async () => {
+      const wrapper = await mountOpen()
+      const dialog = dialogOf(wrapper)
+      vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue(new DOMRect(10, 10, 100, 100))
+      clickBackdrop(dialog, { clientX: 10, clientY: 50 })
+      await flush()
+      expect(wrapper.emitted('hide')).toBeUndefined()
+      clickBackdrop(dialog, { clientX: 9, clientY: 50 })
+      await flush()
+      expect(events(wrapper, 'hidden')[0]?.trigger).toBe('backdrop')
+    })
+
+    it('a click without a pointer (el.click(), detail 0) does nothing', async () => {
+      const wrapper = await mountOpen()
+      const dialog = dialogOf(wrapper)
+      dialog.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }))
+      dialog.click()
+      await flush()
+      expect(wrapper.emitted('hide')).toBeUndefined()
+    })
+
+    it('a cancelled pointer or another button does nothing', async () => {
+      const wrapper = await mountOpen()
+      const dialog = dialogOf(wrapper)
+      dialog.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }))
+      dialog.dispatchEvent(new Event('pointercancel', { bubbles: true }))
+      dialog.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+      clickBackdrop(dialog, { button: 2 })
       await flush()
       expect(wrapper.emitted('hide')).toBeUndefined()
     })
@@ -764,6 +805,130 @@ describe('dialog', () => {
       await flush()
       expect(event.defaultPrevented).toBe(false)
       expect(wrapper.emitted('hide')).toBeUndefined()
+    })
+  })
+
+  describe('closedby', () => {
+    it('is closerequest while a modal dialog is open, and gone again once closed', async () => {
+      const wrapper = await mountOpen()
+      const dialog = dialogOf(wrapper)
+      expect(dialog.getAttribute('closedby')).toBe('closerequest')
+      await wrapper.setProps({ modelValue: false })
+      await flush()
+      expect(dialog.hasAttribute('closedby')).toBe(false)
+    })
+
+    it('is none while open with keyboard: false or as a non-modal dialog', async () => {
+      const wrapper = await mountOpen({ keyboard: false })
+      expect(dialogOf(wrapper).getAttribute('closedby')).toBe('none')
+      const nonModal = await mountOpen({ modal: false })
+      expect(dialogOf(nonModal).getAttribute('closedby')).toBe('none')
+    })
+
+    it('follows keyboard while open', async () => {
+      const wrapper = await mountOpen()
+      await wrapper.setProps({ keyboard: false })
+      expect(dialogOf(wrapper).getAttribute('closedby')).toBe('none')
+      await wrapper.setProps({ keyboard: true })
+      expect(dialogOf(wrapper).getAttribute('closedby')).toBe('closerequest')
+    })
+
+    it("replaces the author's own closedby while open and restores it on close", async () => {
+      const wrapper = mount(BDialog, {
+        props: { noTransition: true },
+        attrs: { closedby: 'any' },
+        attachTo: document.body,
+      })
+      const dialog = dialogOf(wrapper)
+      expect(dialog.getAttribute('closedby')).toBe('any')
+      await wrapper.setProps({ modelValue: true })
+      await flush()
+      expect(dialog.getAttribute('closedby')).toBe('closerequest')
+      await wrapper.setProps({ modelValue: false })
+      await flush()
+      expect(dialog.getAttribute('closedby')).toBe('any')
+    })
+
+    it("restores the author's closedby when the browser closes the dialog or it unmounts", async () => {
+      const wrapper = mount(BDialog, {
+        props: { modelValue: true, noTransition: true },
+        attrs: { closedby: 'any' },
+        attachTo: document.body,
+      })
+      await flush()
+      const dialog = dialogOf(wrapper)
+      dialog.close()
+      await flush()
+      expect(dialog.getAttribute('closedby')).toBe('any')
+      // The parent takes the emitted `false`, then opens it again
+      await wrapper.setProps({ modelValue: false })
+      await wrapper.setProps({ modelValue: true })
+      await flush()
+      expect(dialog.getAttribute('closedby')).toBe('closerequest')
+      wrapper.unmount()
+      expect(dialog.getAttribute('closedby')).toBe('any')
+    })
+  })
+
+  describe('opened by the page', () => {
+    it('takes over a <dialog> the page opened itself (showModal(), command="show-modal")', async () => {
+      const wrapper = mountDialog({ noTransition: true })
+      await flush()
+      const dialog = dialogOf(wrapper)
+      dialog.showModal()
+      dialog.dispatchEvent(new Event('toggle'))
+      await flush()
+      expect(order(wrapper)).toEqual(['show', 'shown'])
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([true])
+      expect(dialog.hasAttribute('closedby')).toBe(true)
+      expect(document.documentElement.classList.contains('dialog-open')).toBe(true)
+      pressEscape(dialog)
+      await flush()
+      expect(events(wrapper, 'hidden')[0]?.trigger).toBe('esc')
+      expect(dialog.open).toBe(false)
+      expect(document.documentElement.classList.contains('dialog-open')).toBe(false)
+    })
+
+    it('closes it again when the show is prevented', async () => {
+      const wrapper = mountDialog({
+        noTransition: true,
+        onShow: (event: BvTriggerableEvent) => event.preventDefault(),
+      })
+      await flush()
+      const dialog = dialogOf(wrapper)
+      dialog.showModal()
+      dialog.dispatchEvent(new Event('toggle'))
+      await flush()
+      expect(dialog.open).toBe(false)
+      expect(wrapper.emitted('shown')).toBeUndefined()
+      expect(document.documentElement.classList.contains('dialog-open')).toBe(false)
+    })
+
+    it('ignores the toggle events of its own opening and closing', async () => {
+      const wrapper = await mountOpen()
+      const dialog = dialogOf(wrapper)
+      dialog.dispatchEvent(new Event('toggle'))
+      await wrapper.setProps({ modelValue: false })
+      await flush()
+      dialog.dispatchEvent(new Event('toggle'))
+      await flush()
+      expect(wrapper.emitted('show')).toHaveLength(1)
+      expect(dialog.open).toBe(false)
+    })
+
+    it('a stale close event of an earlier opening does not release a reopened dialog', async () => {
+      const wrapper = await mountOpen()
+      const dialog = dialogOf(wrapper)
+      await wrapper.setProps({ modelValue: false })
+      await flush()
+      await wrapper.setProps({ modelValue: true })
+      await flush()
+      dialog.dispatchEvent(new Event('close'))
+      await flush()
+      expect(dialog.open).toBe(true)
+      expect(wrapper.emitted('hidden')).toHaveLength(1)
+      expect(dialog.getAttribute('closedby')).toBe('closerequest')
+      expect(document.documentElement.classList.contains('dialog-open')).toBe(true)
     })
   })
 })

@@ -5,7 +5,6 @@
     class="dialog"
     :class="computedClasses"
     :aria-labelledby="!props.noHeader ? `${computedId}-label` : undefined"
-    v-bind="nativeAttrs"
   >
     <template v-if="contentShowing">
       <div
@@ -119,7 +118,6 @@ const {
   isInstant,
   isHiding,
   bouncing,
-  closedby,
   contentShowing,
   returnValue,
   show,
@@ -172,9 +170,6 @@ const computedClasses = computed(() => ({
   'dialog-static': bouncing.value,
   'dialog-swap-in': swap.swappingIn.value,
 }))
-
-// `closedby` is not in Vue's `<dialog>` attribute types yet
-const nativeAttrs = computed(() => ({ closedby: closedby.value }))
 
 const { classes: headerColorClasses } = useThemeClasses(computed(() => props.headerColor ?? {}))
 const { classes: bodyColorClasses } = useThemeClasses(computed(() => props.bodyColor ?? {}))

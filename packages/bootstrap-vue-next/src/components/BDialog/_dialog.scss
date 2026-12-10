@@ -1,0 +1,20 @@
+// Bootstrap 6.0.0-alpha.2 (`scss/_dialog.scss`): the dialog's entry state in `@starting-style`
+// (`.dialog[open]:not(.dialog-instant)`, specificity 0,3,0) loses to its open state
+// (`.dialog:not(.dialog-instant)[open]:not(.hiding)`, 0,4,0), so a dialog opens without its fade
+// or slide. Restate the entry state one class stronger than the open state, so it wins whatever
+// order the two stylesheets load in. Without `visibility: hidden`: Chromium picks the element to
+// focus during `showModal()`, and finds nothing focusable in a dialog that computes hidden.
+// Remove once Bootstrap fixes it
+@starting-style {
+  .dialog.dialog:not(.dialog-instant)[open]:not(.hiding) {
+    opacity: 0;
+
+    &.dialog-slide-down {
+      transform: translateY(-3rem);
+    }
+
+    &.dialog-slide-up {
+      transform: translateY(3rem);
+    }
+  }
+}

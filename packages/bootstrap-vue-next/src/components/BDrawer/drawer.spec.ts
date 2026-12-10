@@ -90,9 +90,10 @@ const pressEscape = (el: Element) => {
   return event
 }
 
-const clickBackdrop = (el: Element) => {
-  el.dispatchEvent(new Event('pointerdown', { bubbles: true }))
-  el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+/** A primary-button pointer click (`detail` 1); happy-dom puts the dialog's box at 0×0, so any point is outside it */
+const clickBackdrop = (el: Element, init: MouseEventInit = {}) => {
+  el.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, ...init }))
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, ...init }))
 }
 
 const touch = (el: Element, type: string, x: number, y: number) => {

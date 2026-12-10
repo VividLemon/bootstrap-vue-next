@@ -88,7 +88,7 @@ export default {
           type: 'boolean',
           default: true,
           description:
-            'Whether <kbd>Esc</kbd> hides the drawer (trigger `\'esc\'`). When `false`, the drawer refuses with a short bounce, emits `hide-prevented` and renders `closedby="none"`',
+            "Whether <kbd>Esc</kbd> hides the drawer (trigger `'esc'`). When `false`, the drawer refuses with a short bounce and emits `hide-prevented`. While open, the native `closedby` is `closerequest` on a modal drawer that <kbd>Esc</kbd> closes and `none` otherwise; a `closedby` attribute of your own is restored on close",
         },
         modelValue: {
           type: 'boolean',
