@@ -21,6 +21,12 @@ export default {
           'size',
           'state',
         ]),
+        badgeSpace: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Leaves room inside the input for a password manager badge (`.otp-badge-space`)',
+        },
         connected: {
           type: 'boolean',
           default: false,
@@ -49,6 +55,12 @@ export default {
           default: "''",
           description: 'The current code as a single string',
         },
+        pasteTransformer: {
+          type: '(text: string) => string',
+          default: undefined,
+          description:
+            'Rewrites pasted text before it is sanitized for `type` and limited to `length`, for example to uppercase it. Runs on paste only',
+        },
         separator: {
           type: 'string',
           default: '·',
@@ -58,13 +70,13 @@ export default {
           type: "'numeric' | 'alphanumeric' | 'alpha'",
           default: 'numeric',
           description:
-            'Restricts accepted characters and sets the `inputmode` and `pattern` of the input',
+            'Restricts accepted characters and sets the default `inputmode` and `pattern` of the input. A `minlength` attribute raises the pattern minimum; `inputmode`, `pattern` and `spellcheck` attributes override the defaults',
         },
         wrapperAttrs: {
           type: 'Readonly<AttrsValue>',
           default: undefined,
           description:
-            'Attributes for the `.otp` wrapper. Other attributes (including `class`) go to the input, so `autocomplete` can be overridden',
+            'Attributes for the `.otp` wrapper. Other attributes (including `class`) go to the input, so `autocomplete` can be overridden, and a `placeholder` draws one character per empty slot',
         },
       } satisfies PropRecord<keyof BFormOtpProps>,
       emits: {

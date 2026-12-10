@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import BFormOtp from './BFormOtp.vue'
@@ -303,6 +303,220 @@ describe('form-otp', () => {
       await paste(w, '123')
       expect(w.emitted('update:modelValue')).toBeUndefined()
       w.unmount()
+    })
+  })
+
+  describe('Bootstrap 6.0.0-alpha.2 behavior', () => {
+    const input = (w: ReturnType<typeof mount>) => field(w).element as HTMLInputElement
+    const mountFocused = async (props: Record<string, unknown> = {}) => {
+      const w = mount(BFormOtp, { attachTo: document.body, props })
+      input(w).focus()
+      await nextTick()
+      return w
+    }
+    const fire = (el: HTMLElement, event: Event, init: Record<string, unknown> = {}) => {
+      for (const [key, value] of Object.entries(init)) Object.defineProperty(event, key, { value })
+      el.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    const cancelable = (type: string) => new Event(type, { cancelable: true, bubbles: true })
+    const beforeInput = (el: HTMLElement, inputType: string, data: string | null = null) =>
+      fire(el, new InputEvent('beforeinput', { inputType, data, cancelable: true }))
+    const paste = (el: HTMLElement, text: string) =>
+      fire(el, cancelable('paste'), { clipboardData: { getData: () => text } })
+    const selection = (w: ReturnType<typeof mount>) => [
+      input(w).selectionStart,
+      input(w).selectionEnd,
+    ]
+    const rtl = { wrapperAttrs: { style: 'direction: rtl' } }
+
+    it('badgeSpace adds .otp-badge-space', () => {
+      expect(mount(BFormOtp, { props: { badgeSpace: true } }).classes()).toContain(
+        'otp-badge-space',
+      )
+    })
+
+    it('draws the placeholder one character per slot until a character is entered', async () => {
+      const w = mount(BFormOtp, { attrs: { placeholder: '0000' } })
+      expect(slots(w).map((s) => s.text())).toEqual(['0', '0', '0', '0', '', ''])
+      await w.setProps({ modelValue: '1' })
+      expect(slots(w).map((s) => s.text())).toEqual(['1', '', '', '', '', ''])
+    })
+
+    it.each([
+      [{}, 'false', '[0-9]*'],
+      [{ spellcheck: 'true' }, 'true', '[0-9]*'],
+      [{ minlength: '4' }, 'false', '[0-9]{4,}'],
+      [{ minlength: 4, pattern: '[0-9]{6}' }, 'false', '[0-9]{6}'],
+    ])('attrs %o give spellcheck %s and pattern %s', (attrs, spellcheck, pattern) => {
+      const el = field(mount(BFormOtp, { attrs }))
+      expect(el.attributes('spellcheck')).toBe(spellcheck)
+      expect(el.attributes('pattern')).toBe(pattern)
+    })
+
+    it('marks slots in a multi-slot selection with .otp-slot-selected', async () => {
+      const w = await mountFocused({ modelValue: '123456' })
+      const selected = async (start: number, end: number) => {
+        input(w).setSelectionRange(start, end)
+        document.dispatchEvent(new Event('selectionchange'))
+        await nextTick()
+        return slots(w).map((s) => s.classes('otp-slot-selected'))
+      }
+      expect(await selected(1, 4)).toEqual([false, true, true, true, false, false])
+      expect(await selected(1, 2)).not.toContain(true)
+    })
+
+    describe('native editing (keeps undo)', () => {
+      it('leaves valid characters and deletes to the browser, blocks disallowed ones', async () => {
+        const el = input(await mountFocused({ modelValue: '1234' }))
+        expect(beforeInput(el, 'insertText', '3')).toBe(false)
+        expect(beforeInput(el, 'deleteContentBackward')).toBe(false)
+        expect(beforeInput(el, 'deleteContentForward')).toBe(false)
+        expect(beforeInput(el, 'insertText', 'a')).toBe(true)
+      })
+
+      it('selects the filled slot under a collapsed caret so typing overwrites it', async () => {
+        const w = await mountFocused({ modelValue: '1234' })
+        input(w).setSelectionRange(1, 1)
+        beforeInput(input(w), 'insertText', '9')
+        expect(selection(w)).toEqual([1, 2])
+      })
+
+      it('syncs the model and moves to the next slot after a native insert', async () => {
+        const w = await mountFocused({ modelValue: '1234' })
+        input(w).value = '19234'
+        input(w).setSelectionRange(2, 2)
+        input(w).dispatchEvent(new InputEvent('input', { inputType: 'insertText', data: '9' }))
+        expect(w.emitted('update:modelValue')?.at(-1)).toEqual(['19234'])
+        expect(selection(w)).toEqual([2, 3])
+      })
+
+      it('waits for compositionend while an IME is composing', async () => {
+        const w = await mountFocused({ type: 'alpha' })
+        expect(
+          fire(
+            input(w),
+            new InputEvent('beforeinput', {
+              data: 'a',
+              inputType: 'insertText',
+              isComposing: true,
+              cancelable: true,
+            }),
+          ),
+        ).toBe(false)
+        input(w).value = 'ab'
+        input(w).dispatchEvent(new InputEvent('input', { isComposing: true }))
+        expect(w.emitted('update:modelValue')).toBeUndefined()
+        input(w).dispatchEvent(new CompositionEvent('compositionend'))
+        expect(w.emitted('update:modelValue')?.at(-1)).toEqual(['ab'])
+      })
+    })
+
+    describe('paste', () => {
+      afterEach(() => {
+        delete (document as { execCommand?: unknown }).execCommand
+      })
+
+      it('inserts through execCommand while focused, so Ctrl+Z undoes it', async () => {
+        const execCommand = vi.fn<(command: string, ui: boolean, value: string) => boolean>(
+          () => true,
+        )
+        Object.defineProperty(document, 'execCommand', { value: execCommand, configurable: true })
+        const el = input(await mountFocused())
+        expect(paste(el, '12-34-56')).toBe(true)
+        expect(execCommand).toHaveBeenCalledWith('insertText', false, '123456')
+      })
+
+      it('falls back to setRangeText, and leaves a clean paste to the browser', async () => {
+        const w = await mountFocused()
+        expect(paste(input(w), '123')).toBe(false)
+        expect(paste(input(w), '12 34')).toBe(true)
+        expect(w.emitted('update:modelValue')?.at(-1)).toEqual(['1234'])
+      })
+
+      it('runs pasteTransformer before sanitizing', () => {
+        const w = mount(BFormOtp, {
+          props: { pasteTransformer: (t: string) => t.replace(/O/g, '0') },
+        })
+        paste(input(w), '1O2O3O')
+        expect(w.emitted('update:modelValue')?.at(-1)).toEqual(['102030'])
+      })
+
+      it('ignores paste when readonly or inside a disabled fieldset', () => {
+        const readonly = mount(BFormOtp, { props: { readonly: true } })
+        const inFieldset = mount(BFormOtp)
+        vi.spyOn(input(inFieldset), 'matches').mockImplementation((s) => s === ':disabled')
+        for (const w of [readonly, inFieldset]) {
+          expect(paste(input(w), '12-34')).toBe(false)
+          expect(w.emitted('update:modelValue')).toBeUndefined()
+        }
+      })
+    })
+
+    it('keeps the bound value on form reset (Vue mirrors it into the value attribute)', async () => {
+      const form = document.createElement('form')
+      const w = mount(BFormOtp, { attachTo: form, props: { modelValue: '12' } })
+      form.reset()
+      await new Promise((resolve) => setTimeout(resolve))
+      expect(input(w).value).toBe('12')
+      expect(w.emitted('update:modelValue')).toBeUndefined()
+    })
+
+    it.each([
+      ['ArrowRight', [1, 2]],
+      ['ArrowLeft', [3, 4]],
+    ])('RTL: %s follows the visual slot order', async (key, expected) => {
+      const w = await mountFocused({ modelValue: '1234', ...rtl })
+      input(w).setSelectionRange(2, 3)
+      expect(fire(input(w), new KeyboardEvent('keydown', { key, cancelable: true }))).toBe(true)
+      expect(selection(w)).toEqual(expected)
+    })
+
+    it('leaves arrow keys to the browser in LTR', async () => {
+      const el = input(await mountFocused({ modelValue: '1234' }))
+      expect(fire(el, new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true }))).toBe(
+        false,
+      )
+    })
+
+    describe('pointer', () => {
+      const layout = (w: ReturnType<typeof mount>, left: (i: number) => number) => {
+        slots(w).forEach((s, i) => {
+          const rect = { left: left(i), right: left(i) + 10 } as DOMRect
+          vi.spyOn(s.element, 'getBoundingClientRect').mockReturnValue(rect)
+        })
+      }
+      const pointer = (el: HTMLElement, type: string, init: Record<string, unknown>) =>
+        fire(el, cancelable(type), { button: 0, pointerType: 'mouse', ...init })
+
+      it('leaves a tap to the browser and places the caret after the click', async () => {
+        const w = await mountFocused({ modelValue: '123456' })
+        layout(w, (i) => i * 10)
+        expect(pointer(input(w), 'pointerdown', { pointerType: 'touch', clientX: 25 })).toBe(false)
+        pointer(input(w), 'click', { clientX: 25 })
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+        expect(selection(w)).toEqual([2, 3])
+      })
+
+      it('ignores a secondary button', async () => {
+        const w = await mountFocused({ modelValue: '123456' })
+        layout(w, (i) => i * 10)
+        expect(pointer(input(w), 'pointerdown', { button: 2, clientX: 25 })).toBe(false)
+      })
+
+      it('maps the pointer to slots from the right in RTL', async () => {
+        const w = await mountFocused({ modelValue: '123456', ...rtl })
+        layout(w, (i) => 50 - i * 10)
+        pointer(input(w), 'pointerdown', { clientX: 35 })
+        expect(selection(w)).toEqual([2, 3])
+      })
+    })
+
+    it('focus() selects the first empty slot when already focused', async () => {
+      const w = await mountFocused({ modelValue: '12' })
+      input(w).setSelectionRange(0, 1)
+      ;(w.vm as unknown as { focus: () => void }).focus()
+      expect(selection(w)).toEqual([2, 2])
     })
   })
 

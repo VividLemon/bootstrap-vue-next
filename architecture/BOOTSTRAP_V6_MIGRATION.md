@@ -471,8 +471,9 @@ Released 2026-11-23. **The library moved to alpha.2 in [#230](https://github.com
 - Grid ([#43282](https://github.com/twbs/bootstrap/pull/43282)): gutters are the row `gap`; the components only emit `gx-*` / `gy-*` / `g-0`, so only the docs changed.
 - `BFormChips`: alpha.2 removed `.chip-input` (chip input merged into the editable Combobox, [#43300](https://github.com/twbs/bootstrap/pull/43300)). `BFormChips` renders `.combobox-control` instead (same structure: chips + `.form-ghost`, focus, disabled and validation styles; variables `--bs-combobox-control-*`), still a standalone chips field with no listbox. G2 `BCombobox` can build the editable combobox on the same control or replace it.
 - Every `--bs-*` variable and class the library emits was diffed against alpha.2: besides the above, nothing it uses was removed. Five variables referenced in library SCSS / docs exist in neither alpha (`--bs-border-radius`, `--bs-secondary`, `--bs-transition-duration`, `--bs-body-color`, `--bs-breadcrumb-divider` as a token): v5 leftovers, listed as follow-ups.
+- `BFormOtp`: the alpha.2 OTP input changes are ported ([#236](https://github.com/VividLemon/bootstrap-vue-next/pull/236)): native editing with undo, readonly / disabled, IME, RTL, touch, `.otp-slot-selected`, per-slot placeholder, `minlength` pattern, `spellcheck`, `badgeSpace`, `pasteTransformer`. Form reset is left to Vue (a bound value is mirrored into the `value` attribute, so a reset keeps it).
 
-**Alpha.2 features not ported yet** (follow-ups): menu sizing and stacked submenus, OTP input additions (readonly / disabled, Delete like Backspace, no events when nothing is removed, `.otp-badge-space`, placeholder), `data-bs-hash` (tabs / collapse hash sync), dialog `closedby`, the chip input → editable Combobox (G2 `BCombobox`).
+**Alpha.2 features not ported yet** (follow-ups): menu sizing and stacked submenus, `data-bs-hash` (tabs / collapse hash sync), dialog `closedby`, the chip input → editable Combobox (G2 `BCombobox`).
 
 ## Cleanup and verification (end of the current migration)
 

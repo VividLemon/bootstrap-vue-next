@@ -6,7 +6,8 @@
       autocomplete="one-time-code"
       :maxlength="computedLength"
       :inputmode="typeConfig.inputmode"
-      :pattern="typeConfig.pattern"
+      :pattern="computedPattern"
+      spellcheck="false"
       v-bind="$attrs"
       type="text"
       class="otp-input"
@@ -20,15 +21,19 @@
       :aria-required="props.required || undefined"
       :aria-invalid="computedAriaInvalid"
       @input="onInput"
+      @compositionend="onInput()"
       @beforeinput="onBeforeInput"
+      @keydown="onKeydown"
       @paste="onPaste"
       @pointerdown="onPointerDown"
+      @pointercancel="onPointerCancel"
+      @click="onClick"
       @focus="onFocus"
       @blur="onBlur"
       @keyup="syncCaret"
       @select="syncCaret"
     />
-    <div class="otp-slots" aria-hidden="true">
+    <div ref="slotsContainer" class="otp-slots" aria-hidden="true">
       <template v-for="item in items" :key="item.key">
         <div
           v-if="item.type === 'slot'"
@@ -38,6 +43,11 @@
             {
               'otp-slot-filled': !!computedValue[item.index],
               'otp-slot-active': focused && item.index === activeIndex,
+              'otp-slot-selected':
+                focused &&
+                selectionEnd - selectionStart > 1 &&
+                item.index >= selectionStart &&
+                item.index < selectionEnd,
             },
           ]"
         >
@@ -51,7 +61,7 @@
 
 <script setup lang="ts">
 import { useGroupMerged } from '../../composables/useGroup'
-import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onMounted, ref, useAttrs, useTemplateRef } from 'vue'
 import { useEventListener, useToNumber } from '@vueuse/core'
 import type { BFormOtpEmits, BFormOtpProps, OtpType } from '../../types'
 import { useDefaults } from '../../composables/useDefaults'
@@ -82,6 +92,7 @@ const _props = withDefaults(defineProps<Omit<BFormOtpProps, 'modelValue'>>(), {
   ariaInvalid: undefined,
   ariaLabel: undefined,
   autofocus: false,
+  badgeSpace: false,
   connected: false,
   disabled: false,
   form: undefined,
@@ -90,6 +101,7 @@ const _props = withDefaults(defineProps<Omit<BFormOtpProps, 'modelValue'>>(), {
   length: lengthDefault,
   mask: false,
   name: undefined,
+  pasteTransformer: undefined,
   readonly: false,
   required: false,
   separator: '·',
@@ -103,7 +115,9 @@ const emit = defineEmits<BFormOtpEmits>()
 
 const modelValue = defineModel<string | null>({ default: '' })
 
+const attrs = useAttrs()
 const input = useTemplateRef<HTMLInputElement>('input')
+const slotsContainer = useTemplateRef<HTMLElement>('slotsContainer')
 const slotElements = new Map<number, HTMLElement>()
 const setSlotRef = (el: unknown, index: number) => {
   if (el instanceof HTMLElement) slotElements.set(index, el)
@@ -115,6 +129,14 @@ const computedId = useId(() => props.id, 'form-otp')
 const lengthNumber = useToNumber(() => props.length, { nanToZero: true, method: 'parseInt' })
 const computedLength = computed(() => (lengthNumber.value > 0 ? lengthNumber.value : lengthDefault))
 const typeConfig = computed(() => typeConfigs[props.type] ?? typeConfigs.numeric)
+
+// A `minlength` attribute raises the pattern's minimum (Chromium checks the pattern after a
+// formatted paste even when it skips `minlength`); an author `pattern` attribute still wins
+const computedPattern = computed(() => {
+  const minLength = Number.parseInt(String(attrs.minlength ?? attrs.minLength ?? ''), 10)
+  const { pattern } = typeConfig.value
+  return minLength > 0 ? `${pattern.slice(0, -1)}{${minLength},}` : pattern
+})
 
 const sanitize = (value: string) =>
   value.replace(typeConfig.value.filter, '').slice(0, computedLength.value)
@@ -135,6 +157,7 @@ const computedClasses = computed(() => [
   'otp-rendered',
   stateClass.value,
   {
+    'otp-badge-space': props.badgeSpace,
     'otp-connected': props.connected,
     [`otp-${props.size}`]: !!props.size,
   },
@@ -162,18 +185,35 @@ const items = computed(() => {
 })
 
 const focused = ref(false)
-const caret = ref(0)
-const activeIndex = computed(() => Math.min(caret.value, computedLength.value - 1))
+const selectionStart = ref(0)
+const selectionEnd = ref(0)
+const activeIndex = computed(() => Math.min(selectionStart.value, computedLength.value - 1))
+// The native `placeholder` attribute draws one character per slot while the value is empty
+const placeholder = computed(() => {
+  const value = attrs.placeholder
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : ''
+})
 const slotText = (index: number) => {
   const char = computedValue.value[index] ?? ''
-  return char && props.mask ? maskCharacter : char
+  if (!char) return computedValue.value ? '' : (placeholder.value[index] ?? '')
+  return props.mask ? maskCharacter : char
 }
 
 // Tracks whether focus came from a pointer, so the clicked slot is respected
 let pointerActive = false
 let pointerIndex = 0
+// A touch tap places the caret on the following `click`, after the browser places its own
+let touchPointer = false
 
-const firstEmptyIndex = () => Math.min(computedValue.value.length, computedLength.value - 1)
+const firstEmptyIndex = () =>
+  Math.min(input.value?.value.length ?? computedValue.value.length, computedLength.value - 1)
+
+const isActive = (el: HTMLInputElement) => getSafeDocument()?.activeElement === el
+// `:disabled` also matches an input inside `<fieldset disabled>`
+const isDisabledElement = (el: HTMLInputElement) => isDisabled.value || el.matches(':disabled')
+const isEditable = (el: HTMLInputElement) => !el.readOnly && !isDisabledElement(el)
+const isRtl = () =>
+  !!slotsContainer.value && getComputedStyle(slotsContainer.value).direction === 'rtl'
 
 // A filled slot is represented as a selection so the next keystroke overwrites
 // it; an empty slot gets a collapsed caret.
@@ -183,13 +223,14 @@ const selectSlot = (index: number) => {
   const clamped = Math.max(0, Math.min(index, computedLength.value - 1))
   const end = clamped < el.value.length ? clamped + 1 : clamped
   el.setSelectionRange(clamped, end)
-  caret.value = clamped
+  syncCaret()
 }
 
 const syncCaret = () => {
   const el = input.value
   if (!el) return
-  caret.value = el.selectionStart ?? el.value.length
+  selectionStart.value = el.selectionStart ?? el.value.length
+  selectionEnd.value = el.selectionEnd ?? selectionStart.value
 }
 
 const commit = (value: string) => {
@@ -200,63 +241,68 @@ const commit = (value: string) => {
   if (changed && value.length === computedLength.value) emit('complete', value)
 }
 
-const onInput = () => {
+// Typing, deleting, undo / redo, autofill and IME all edit the input natively (so the
+// browser keeps its undo history); this syncs the model and moves the active slot.
+const onInput = (event?: Event) => {
   const el = input.value
-  if (!el) return
-  const sanitized = sanitize(el.value)
-  if (getSafeDocument()?.activeElement === el) {
-    el.value = sanitized
-    selectSlot(Math.min(sanitized.length, computedLength.value - 1))
+  if (!el || (event as InputEvent | undefined)?.isComposing) return
+  const { value, selectionStart: caret } = el
+  const sanitized = sanitize(value)
+  if (sanitized !== value) el.value = sanitized
+
+  if (isActive(el)) {
+    const inputType = (event as InputEvent | undefined)?.inputType
+    if (inputType === 'insertText' || inputType?.startsWith('delete')) {
+      selectSlot(sanitize(value.slice(0, caret ?? sanitized.length)).length)
+    } else if (!inputType || inputType === 'insertReplacementText') {
+      selectSlot(firstEmptyIndex())
+    } else {
+      syncCaret()
+    }
   }
+
   commit(sanitized)
-  el.value = sanitized
 }
 
-// Overwrite in place on single keystrokes instead of inserting and shifting the value
 const onBeforeInput = (event: Event) => {
   const el = input.value
-  const { inputType, data } = event as InputEvent
-  if (!el || props.readonly) return
+  const { inputType, data, isComposing } = event as InputEvent
+  if (!el || inputType !== 'insertText' || isComposing || data?.length !== 1 || !isEditable(el))
+    return
 
-  if (inputType === 'insertText' && data && data.length === 1) {
+  if (!sanitize(data)) {
     event.preventDefault()
-    const char = sanitize(data)
-    if (!char) return
-    const index = Math.min(el.selectionStart ?? 0, computedLength.value - 1)
-    const chars = [...el.value]
-    chars[index] = char
-    const next = chars.join('').slice(0, computedLength.value)
-    el.value = next
-    selectSlot(index + 1)
-    commit(next)
     return
   }
 
-  if (inputType === 'deleteContentBackward') {
-    event.preventDefault()
-    const start = el.selectionStart ?? 0
-    const end = el.selectionEnd ?? start
-    const chars = [...el.value]
-    let target = start
-    if (end > start) {
-      chars.splice(start, end - start)
-    } else if (start > 0) {
-      chars.splice(start - 1, 1)
-      target = start - 1
-    }
-    const next = chars.join('')
-    el.value = next
-    selectSlot(target)
-    commit(next)
-  }
+  // Let the browser replace the selection so edits keep native undo and input events
+  if (el.selectionStart === el.selectionEnd) selectSlot(el.selectionStart ?? 0)
+}
+
+// The visible slots run right to left in RTL, even when the code reads left to right
+const onKeydown = (event: KeyboardEvent) => {
+  const el = input.value
+  const { key } = event
+  const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+  if (!el || event.defaultPrevented || event.isComposing || modified) return
+  if ((key !== 'ArrowLeft' && key !== 'ArrowRight') || !isRtl()) return
+
+  const start = el.selectionStart ?? 0
+  const end = el.selectionEnd ?? start
+  const isMovingRight = key === 'ArrowRight'
+  const index = end - start > 1 ? (isMovingRight ? start : end) : start + (isMovingRight ? -1 : 1)
+
+  event.preventDefault()
+  selectSlot(Math.min(index, firstEmptyIndex()))
 }
 
 const onPaste = (event: ClipboardEvent) => {
   const el = input.value
   const pasted = event.clipboardData?.getData('text')
-  if (!el || !pasted || props.readonly) return
+  if (!el || !pasted || !isEditable(el)) return
 
-  const sanitized = sanitize(pasted)
+  const transformed = props.pasteTransformer?.(pasted) ?? pasted
+  const sanitized = sanitize(transformed)
   // Sanitize before applying the length limit; the browser would otherwise cut
   // the raw clipboard text and drop valid characters that follow separators.
   let start = el.selectionStart ?? el.value.length
@@ -267,35 +313,63 @@ const onPaste = (event: ClipboardEvent) => {
   }
   const inserted = sanitized.slice(0, computedLength.value - el.value.length + end - start)
 
+  // Nothing to fix up: let the browser paste natively
+  if (start === el.selectionStart && end === el.selectionEnd && inserted === pasted) return
+
   event.preventDefault()
   if (!inserted) return
+
+  if (isActive(el)) {
+    el.setSelectionRange(start, end)
+    // The browser's editing command keeps this paste in its undo history
+    if (el.ownerDocument.execCommand?.('insertText', false, inserted)) return
+  }
   el.setRangeText(inserted, start, end, 'end')
-  selectSlot(Math.min(el.value.length, computedLength.value - 1))
-  commit(el.value)
+  el.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste', data: inserted }))
 }
 
 const slotIndexFromPoint = (x: number) => {
+  const rtl = isRtl()
   const last = computedLength.value - 1
   for (let i = 0; i <= last; i++) {
     const rect = slotElements.get(i)?.getBoundingClientRect()
-    if (!rect || x <= rect.right || i === last) return i
+    if (!rect || (rtl ? x >= rect.left : x <= rect.right) || i === last) return i
   }
   return last
 }
 
 const onPointerDown = (event: PointerEvent) => {
   const el = input.value
-  if (!el || isDisabled.value) return
+  if (!el || event.button !== 0 || isDisabledElement(el)) return
+  touchPointer = event.pointerType === 'touch'
   // The caret cannot land past the first empty slot
   const target = Math.min(slotIndexFromPoint(event.clientX), firstEmptyIndex())
-  if (getSafeDocument()?.activeElement === el) {
-    event.preventDefault()
-    selectSlot(target)
+  if (isActive(el)) {
+    // A touch places the caret on `click`; a long press is left to the browser
+    if (!touchPointer) {
+      event.preventDefault()
+      selectSlot(target)
+    }
     return
   }
   // Let the browser focus natively (raises the mobile keyboard); position on focus
   pointerActive = true
   pointerIndex = target
+}
+
+const onPointerCancel = () => {
+  touchPointer = false
+}
+
+// WebKit reports a mouse click after a tap and updates the caret after the click
+const onClick = (event: MouseEvent) => {
+  if (!touchPointer) return
+  touchPointer = false
+  const index = slotIndexFromPoint(event.clientX)
+  requestAnimationFrame(() => {
+    const el = input.value
+    if (el && isActive(el)) selectSlot(Math.min(index, firstEmptyIndex()))
+  })
 }
 
 const onFocus = () => {
@@ -328,7 +402,10 @@ defineExpose({
   },
   element: input,
   focus: () => {
-    if (!isDisabled.value) input.value?.focus()
+    const el = input.value
+    if (!el || isDisabled.value) return
+    el.focus()
+    selectSlot(firstEmptyIndex())
   },
 })
 </script>
