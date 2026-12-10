@@ -1,34 +1,15 @@
 <template>
   <!-- #region template -->
-  <BNavbar data-bs-theme="dark" :expand="false" :color="{ bg: 'primary' }">
-    <BNavbarBrand href="#navbar-offcanvas">NavBar</BNavbarBrand>
-    <BNavbarToggle target="nav-offcanvas" />
-    <BDrawer id="nav-offcanvas" title="Drawer" placement="end">
-      <BNavbarNav>
-        <BNavItem href="#navbar-offcanvas">Link</BNavItem>
-        <BNavItem href="#navbar-offcanvas" disabled>Disabled</BNavItem>
+  <BNavbar data-bs-theme="dark" expand="lg" :color="{ bg: 'primary' }">
+    <BNavbarBrand href="#with-bdrawer">Navbar</BNavbarBrand>
+    <BNavbarToggle target="navbar-bdrawer" />
+    <BDrawer id="navbar-bdrawer" title="Menu" placement="start">
+      <BNavbarNav class="me-auto">
+        <BNavItem href="#with-bdrawer" active aria-current="page">Home</BNavItem>
+        <BNavItem href="#with-bdrawer">Link</BNavItem>
+        <BNavItem href="#with-bdrawer" disabled>Disabled</BNavItem>
       </BNavbarNav>
-      <!-- Right aligned nav items -->
-      <BNavbarNav class="ms-auto mb-2">
-        <BNavItemMenu text="Lang" placement="bottom-end">
-          <BMenuItem>EN</BMenuItem>
-          <BMenuItem>ES</BMenuItem>
-          <BMenuItem>RU</BMenuItem>
-          <BMenuItem>FA</BMenuItem>
-        </BNavItemMenu>
-        <BNavItemMenu placement="bottom-end">
-          <!-- Using the 'button-content' slot -->
-          <template #button-content>
-            <em>User</em>
-          </template>
-          <BMenuItem>Profile</BMenuItem>
-          <BMenuItem>Sign Out</BMenuItem>
-        </BNavItemMenu>
-      </BNavbarNav>
-      <BNavForm class="d-flex">
-        <BFormInput class="me-2" placeholder="Search" />
-        <BButton type="submit" variant="outline" :color="{ theme: 'success' }">Search</BButton>
-      </BNavForm>
+      <span class="navbar-text">Signed in as Ada</span>
     </BDrawer>
   </BNavbar>
   <!-- #endregion template -->

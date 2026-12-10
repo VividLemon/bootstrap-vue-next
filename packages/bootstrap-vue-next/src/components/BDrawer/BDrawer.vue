@@ -3,11 +3,11 @@
     :id="computedId"
     ref="element"
     :class="computedClasses"
-    :role="isInline ? 'presentation' : undefined"
-    :aria-labelledby="!props.noHeader && !isInline ? `${computedId}-label` : undefined"
+    :role="isPresentation ? 'presentation' : undefined"
+    :aria-labelledby="!props.noHeader && !isPresentation ? `${computedId}-label` : undefined"
     v-bind="nativeAttrs"
   >
-    <template v-if="contentShowing || isInline">
+    <template v-if="contentShowing || isInline || navbar">
       <div v-if="!props.noHeader" ref="header" class="drawer-header" v-bind="props.headerAttrs">
         <slot name="header" v-bind="sharedSlots">
           <h5 :id="`${computedId}-label`" class="drawer-title" v-bind="props.titleAttrs">
@@ -38,14 +38,16 @@
 </template>
 
 <script setup lang="ts">
-import { useEventListener, useSwipe, type UseSwipeDirection } from '@vueuse/core'
+import { useEventListener, useResizeObserver, useSwipe, type UseSwipeDirection } from '@vueuse/core'
 import {
   computed,
   type EmitFn,
+  inject,
   nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
+  shallowRef,
   useTemplateRef,
   watch,
 } from 'vue'
@@ -54,6 +56,7 @@ import BCloseButton from '../BButton/BCloseButton.vue'
 import { useDefaults } from '../../composables/useDefaults'
 import { useDialogBase } from '../../composables/useDialogBase'
 import { useId } from '../../composables/useId'
+import { navbarInjectionKey } from '../../utils/keys'
 
 const _props = withDefaults(defineProps<Omit<BDrawerProps, 'modelValue'>>(), {
   backdrop: true,
@@ -84,22 +87,38 @@ const props = useDefaults(_props, 'BDrawer')
 const emit = defineEmits<BDrawerEmits>()
 const slots = defineSlots<BDrawerSlots>()
 
-const computedId = useId(() => props.id, 'drawer')
+/**
+ * Inside `BNavbar`: the navbar's expand rules show the closed drawer inline, so its content renders
+ * eagerly (also on the server, whatever `lazy` says), a drawer without `id` takes the navbar's
+ * drawer id (the one `BNavbarToggle` opens without `target`), and it registers with the navbar
+ */
+const navbar = inject(navbarInjectionKey, null)
+
+const computedId = useId(() => props.id || navbar?.defaultDrawerId?.value, 'drawer')
+navbar?.registerDrawer?.(computedId)
+onBeforeUnmount(() => navbar?.unregisterDrawer?.(computedId))
 const modelValue = defineModel<Exclude<BDrawerProps['modelValue'], undefined>>({ default: false })
 
 const element = useTemplateRef<HTMLDialogElement | null>('element')
 const header = useTemplateRef<HTMLElement | null>('header')
 
 /**
- * A responsive drawer at or above its breakpoint: the v6 CSS renders it inline (static, always
- * visible, header hidden). Read from the computed `position`, as Bootstrap v6 does, so the CSS
- * stays the only source of the breakpoint. `false` on the server and until mounted, so SSR and
- * hydration render the same markup
+ * The `.navbar` around the drawer, found on mount as Bootstrap v6 does (`closest('.navbar')`), so a
+ * drawer in a plain `<nav class="navbar">` behaves the same
+ */
+const navbarElement = shallowRef<HTMLElement | null>(null)
+
+/**
+ * A responsive drawer at or above its breakpoint, or a drawer in an expanded navbar: the v6 CSS
+ * renders it inline (static, always visible, header hidden). Read from the computed `position`,
+ * as Bootstrap v6 does, so the CSS stays the only source of the breakpoint (and of the navbar's
+ * container query). `false` on the server and until mounted, so SSR and hydration render the same
+ * markup
  */
 const isInline = ref(false)
 const readInline = (): boolean => {
   const el = element.value
-  if (props.responsive === undefined || !el) return false
+  if (!el || (props.responsive === undefined && !navbarElement.value)) return false
   return el.ownerDocument.defaultView?.getComputedStyle(el).position !== 'fixed'
 }
 
@@ -137,20 +156,39 @@ const {
   },
 )
 
-/** Bootstrap v6 hides an open drawer once it is no longer `position: fixed` (window `resize`) */
+/**
+ * Inline and closed (after any exit transition): the dialog semantics are dropped. A drawer that
+ * stays open after the app prevented the `resize` hide keeps them, as Bootstrap v6 alpha.2 does
+ * (`syncInlineSemantics`). Whether its header shows is the CSS's call: alpha.2 keeps it for an
+ * open responsive drawer and hides it in an expanded navbar
+ */
+const isPresentation = computed(() => isInline.value && !isActive.value)
+
+/**
+ * Bootstrap v6 hides an open drawer once it is no longer `position: fixed`: on a window `resize`
+ * for a responsive drawer, and when its navbar resizes (the navbar expands by its own width)
+ */
 const syncInline = () => {
   isInline.value = readInline()
   if (isInline.value && visible.value) void hide('resize')
 }
 let resizeFrame: number | undefined
-useEventListener('resize', () => {
-  if (props.responsive === undefined || resizeFrame !== undefined) return
+const scheduleSync = () => {
+  if (resizeFrame !== undefined) return
   resizeFrame = requestAnimationFrame(() => {
     resizeFrame = undefined
     syncInline()
   })
+}
+useEventListener('resize', () => {
+  if (props.responsive === undefined && !navbarElement.value) return
+  scheduleSync()
 })
-onMounted(syncInline)
+useResizeObserver(navbarElement, scheduleSync)
+onMounted(() => {
+  navbarElement.value = element.value?.parentElement?.closest<HTMLElement>('.navbar') ?? null
+  syncInline()
+})
 onBeforeUnmount(() => {
   if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame)
 })

@@ -1,6 +1,8 @@
 import type {
+  BDrawerProps,
   BNavbarBrandProps,
   BNavbarBrandSlots,
+  BNavbarDrawerProps,
   BNavbarNavProps,
   BNavbarNavSlots,
   BNavbarProps,
@@ -16,9 +18,35 @@ import {
   type PropRecord,
   type SlotRecord,
 } from '../../types'
-import { pick } from '../../utils/objectUtils'
+import { omit, pick } from '../../utils/objectUtils'
+import drawerData from './drawer.data'
 import { buildCommonProps } from '../../utils/commonProps'
 import { linkProps, linkTo } from '../../utils/linkProps'
+
+/** `BNavbarDrawer` is a `BDrawer` with the navbar defaults: its reference, without the props it drops */
+const navbarDrawer = () => {
+  const BDrawer = drawerData.load().BDrawer!
+  const props = omit(BDrawer.props as PropRecord<keyof BDrawerProps>, [
+    'lazy',
+    'responsive',
+    'unmountLazy',
+  ])
+  return {
+    ...BDrawer,
+    props: {
+      ...props,
+      id: {
+        ...props.id,
+        description:
+          "The id of the drawer element. Inside `BNavbar` it defaults to the navbar's drawer id, which a `BNavbarToggle` without `target` opens (also in server-rendered HTML)",
+      },
+      placement: {
+        ...props.placement,
+        default: 'end',
+      },
+    } satisfies PropRecord<keyof BNavbarDrawerProps>,
+  }
+}
 
 export default {
   load: (): ComponentReference => ({
@@ -132,6 +160,7 @@ export default {
         },
       } satisfies SlotRecord<keyof BNavbarNavSlots>,
     },
+    BNavbarDrawer: navbarDrawer(),
     BNavbarToggle: {
       props: {
         ...pick(
@@ -151,7 +180,7 @@ export default {
           type: 'string',
           default: undefined,
           description:
-            'ID of the show/hide component (collapse, drawer, ...) that the toggle opens and closes. Rendered as `aria-controls`; `aria-expanded` follows its state',
+            'ID of the show/hide component (drawer, collapse, ...) that the toggle opens and closes. Rendered as `aria-controls`; `aria-expanded` follows its state. Inside `BNavbar`, it defaults to the drawer in that navbar (`BNavbarDrawer`, or a `BDrawer`)',
         },
       } satisfies PropRecord<keyof BNavbarToggleProps>,
       emits: {

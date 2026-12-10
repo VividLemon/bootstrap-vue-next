@@ -5,7 +5,7 @@
 - v6 Navbar has **no JavaScript of its own**. The collapsible region is a Drawer (`<dialog class="drawer">`), not a Collapse. The v5 `.navbar-collapse`, `.navbar-expand-{bp}`, `.navbar-light` / `.navbar-dark` and `.navbar-nav-scroll` classes are gone from 6.0.0-alpha.1.
 - Expansion is `.navbar-expand` (always) or `.{bp}:navbar-expand`, and it is a **container query**: `.navbar` sets `container-type: inline-size`, so the navbar expands based on its own width, not the viewport. No class means "always collapsed into the drawer".
 - When expanded, v6 CSS forces any `[class*=drawer]` descendant inline (static, visible, no header). So the responsive switch is pure CSS: no JS breakpoint detection, no hydration mismatch. The Drawer JS only closes an open drawer when the navbar becomes expanded (`ResizeObserver` on `.closest('.navbar')`).
-- Proposal: keep the four components, redesign them to v6 markup. `toggleable` becomes `expand`; `print` is removed (dead class); add `translucent`; `BNavbarToggle` renders `btn-icon navbar-toggler`, gets `aria-controls` / `aria-expanded`; the responsive region is the G1 Drawer component placed inside the navbar. `BCollapse isNav` is removed. `noAutoClose` stays as a small additive, rewired to the drawer.
+- Proposal: keep the four components, redesign them to v6 markup. `toggleable` becomes `expand`; `print` is removed (dead class); add `translucent`; `BNavbarToggle` renders `btn-icon navbar-toggler`, gets `aria-controls` / `aria-expanded`; the responsive region is the G1 Drawer component placed inside the navbar. `BCollapse isNav` is removed. ~~`noAutoClose` stays as a small additive, rewired to the drawer.~~ Superseded by Q3 = B: `noAutoClose` and auto-close are removed.
 - No third-party deps. No new public composable (container-query helpers belong to G6).
 
 ## Sources read
@@ -137,7 +137,7 @@ Docs (`navbar.md`) still describe v5: `<BCollapse is-nav>`, `navbar-nav-scroll`,
 | `fixed`             | keep                                      | `'top' \| 'bottom'` → `fixed-top` / `fixed-bottom` (exist in v6).                                                                                          |
 | `sticky`            | keep                                      | `'top' \| 'bottom'` → `sticky-top` / `sticky-bottom`. Responsive `{bp}:sticky-top` reachable via `class`; no prop change.                                  |
 | `print`             | **remove**                                | Emits `d-print`, which never existed. v6 alpha.1 ships no print utilities; navbars are not hidden when printing.                                           |
-| `noAutoClose`       | keep (small additive)                     | Rewired to the drawer. See Q3.                                                                                                                             |
+| `noAutoClose`       | ~~keep (small additive)~~ **remove**      | Q3 = B: removed in #226, with the link-click auto-close. Docs show a `v-model` / `router.afterEach` recipe.                                                |
 | `color`             | keep (`{ theme, bg, fg }` object)         | `color.theme` tints brand / active link / navbar-text links via `--bs-theme-fg`; it does **not** color the background (`color.bg` does). Docs must say so. |
 | _new_ `translucent` | add (v6 equivalent)                       | `.navbar-translucent`. Same name as `BToast` / `BCard` `translucent`.                                                                                      |
 | Slot `default`      | keep                                      |                                                                                                                                                            |
@@ -262,6 +262,8 @@ No exposed methods on `BNavbar`; open/close goes through the Drawer's `v-model` 
 
 ### Auto-close (`noAutoClose`)
 
+> Superseded by Q3 = B: there is no auto-close. The proposal below is kept for the record; the navbar context only wires `BNavbarToggle` to the drawer (PR B).
+
 - `BNavbar` provides its context; the Drawer (G1), when it finds a navbar context, provides a "nav drawer" context `{hide}`.
 - `BLink` (and the G2 menu item) inject it and call `hide()` on click unless `noAutoClose`. When the navbar is expanded the drawer is closed, so `hide()` is a no-op.
 - Replaces the `collapseInjectionKey.isNav` path.
@@ -311,7 +313,7 @@ No exposed methods on `BNavbar`; open/close goes through the Drawer's `v-model` 
 | D4  | It registers in the show/hide registry by `id` (toggle via `BNavbarToggle`, `v-b-toggle`, `useComponentToggle`), on the native transition path, adding `.hiding` during the exit.                                        |
 | D5  | When inside `.navbar` (inject `navbarInjectionKey`, or `closest('.navbar')` on mount) it observes the navbar and hides itself when open and `getComputedStyle(el).position !== 'fixed'` (port of `_initResizeObserver`). |
 | D6  | Inside a navbar it uses a plain `.drawer`; its `responsive` (`md:drawer`, viewport) prop is documented as not for navbars.                                                                                               |
-| D7  | It provides a context with `hide()` for auto-close (consumed by `BLink` / menu items), honoring the navbar's `noAutoClose`.                                                                                              |
+| D7  | ~~It provides a context with `hide()` for auto-close (consumed by `BLink` / menu items), honoring the navbar's `noAutoClose`.~~ Dropped by Q3 = B (no auto-close).                                                       |
 | D8  | Opening one drawer hides another open drawer (v6 data API behavior), or at least the navbar case works with a single drawer.                                                                                             |
 | D9  | Focus returns to the trigger (`BNavbarToggle`) after `hidden`.                                                                                                                                                           |
 
@@ -321,7 +323,7 @@ No exposed methods on `BNavbar`; open/close goes through the Drawer's `v-model` 
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | M1  | `BNavItemDropdown` (or its successor) renders `<li class="nav-item"><button class="nav-link" aria-expanded>…</button><div class="menu">…</div></li>` and works inside `BNavbarNav`. |
 | M2  | A menu inside an open drawer is not moved out of the `<dialog>` (top layer); teleport/container default stays off there.                                                            |
-| M3  | Menu items close the menu and then the nav drawer (auto-close, D7) on activation, unless `noAutoClose`.                                                                             |
+| M3  | ~~Menu items close the menu and then the nav drawer (auto-close, D7) on activation, unless `noAutoClose`.~~ Dropped by Q3 = B: menu items close only their menu.                    |
 | M4  | Nav overflow inside an expanded navbar is G2's call; G3 assumes it is optional and not used in the collapsed (drawer, column) state.                                                |
 
 ### Decided here for others
@@ -416,8 +418,8 @@ Answered by the maintainer on 2026-11-03. Where an answer differs from the propo
 ## Implementation split
 
 1. **PR A — Navbar core** (independent of G1/G2): `expand` + class mapping, `translucent`, remove `print`, `BNavbarToggle` v6 markup + `aria-controls` / `aria-expanded` + `target: string`, remove `BCollapse isNav` and the `collapseInjectionKey.isNav` close path, data/spec updates. Demos temporarily keep `BOffcanvas` (no teleport) for the drawer.
-2. **PR B — Navbar + Drawer integration** (after G1's Drawer PR): navbar context consumed by the Drawer (no teleport, eager content, resize auto-hide), auto-close via the drawer context in `BLink`, docs rewrite and demos with `BDrawer`.
-3. **PR C — Navbar + Menu** (after G2): `BNavItemDropdown` successor in `BNavbarNav`, menu-item auto-close, demo updates.
+2. **PR B — Navbar + Drawer integration** (after G1's Drawer PR): navbar context consumed by the Drawer (no teleport, eager content, resize auto-hide via a `ResizeObserver` on the navbar), the context also wires `BNavbarToggle` without `target` to the navbar's drawer, the convenience `BNavbarDrawer` (Q1 = C), docs rewrite and demos with `BDrawer` / `BNavbarDrawer`. **No auto-close** (Q3 = B; #226 already removed `noAutoClose` and the `BLink` / `BMenuItem` close path): the docs show a `v-model` / `router.afterEach` recipe instead.
+3. **PR C — Navbar + Menu** (after G2): `BNavItemDropdown` successor (`BNavItemMenu`) in `BNavbarNav`, demo updates. No menu-item auto-close of the drawer (Q3 = B).
 4. ~~Cross-cutting (Q5-A): `vBColorMode` `getSSRProps`, any time.~~ Moot: #195 removed `vBColorMode` (use `data-bs-theme`).
 
 Checks per AGENTS.md: library `test:lint`, `test:unit:ci`, `build`; `pnpm --filter docs run type-check`; playground type-check; manual check of `md:navbar-expand` at different navbar widths and the drawer exit animation inside a navbar.

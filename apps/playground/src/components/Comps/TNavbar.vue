@@ -43,10 +43,55 @@
       :style="{ maxWidth: width }"
     >
       <BNavbarBrand href="#">md, {{ width }}</BNavbarBrand>
-      <BNavbarNav>
-        <BNavItem href="#" active aria-current="page">Home</BNavItem>
-        <BNavItem href="#">Features</BNavItem>
-      </BNavbarNav>
+      <BNavbarToggle />
+      <BNavbarDrawer :title="`md, ${width}`">
+        <BNavbarNav>
+          <BNavItem href="#" active aria-current="page">Home</BNavItem>
+          <BNavItem href="#">Features</BNavItem>
+        </BNavbarNav>
+      </BNavbarDrawer>
+    </BNavbar>
+
+    <!-- Resize the navbar with the drawer open: it closes once the navbar expands -->
+    <div class="hstack gap-3 flex-wrap">
+      <label class="hstack gap-2">
+        Navbar width
+        <input v-model.number="resizableWidth" type="range" min="300" max="1000" step="50" />
+        {{ resizableWidth }}px
+      </label>
+      <BFormCheckbox v-model="preventResizeHide">Prevent the resize hide</BFormCheckbox>
+      <span>Drawer open: {{ resizableOpen }}</span>
+    </div>
+    <BNavbar
+      id="resizable-navbar"
+      expand="md"
+      :color="{ bg: '2' }"
+      :style="{ width: `${resizableWidth}px` }"
+    >
+      <BNavbarBrand href="#">Resizable</BNavbarBrand>
+      <BNavbarToggle />
+      <BNavbarDrawer v-model="resizableOpen" title="Resizable" @hide="onResizableHide">
+        <BNavbarNav class="me-auto">
+          <BNavItem href="#" active aria-current="page">Home</BNavItem>
+          <BNavItem href="#" @click="resizableOpen = false">Closes on click</BNavItem>
+        </BNavbarNav>
+        <BForm class="hstack gap-2" role="search" @submit.prevent>
+          <BFormInput type="search" placeholder="Search" aria-label="Search" />
+          <BButton type="submit">Search</BButton>
+        </BForm>
+      </BNavbarDrawer>
+    </BNavbar>
+
+    <!-- A BDrawer with its own id, toggled through `target` -->
+    <BNavbar expand="lg" data-bs-theme="dark" :color="{ bg: 'black' }">
+      <BNavbarBrand href="#">BDrawer, lg</BNavbarBrand>
+      <BNavbarToggle target="playground-navbar-bdrawer" />
+      <BDrawer id="playground-navbar-bdrawer" title="BDrawer" placement="start">
+        <BNavbarNav>
+          <BNavItem href="#">Home</BNavItem>
+          <BNavItem href="#">Features</BNavItem>
+        </BNavbarNav>
+      </BDrawer>
     </BNavbar>
 
     <!-- Menus in an expanded navbar, light and dark: Floating UI positions them, no teleport -->
@@ -86,3 +131,15 @@
     </BNavbar>
   </div>
 </template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import type { BvTriggerableEvent } from 'bootstrap-vue-next'
+
+const resizableWidth = ref(500)
+const resizableOpen = ref(false)
+const preventResizeHide = ref(false)
+const onResizableHide = (event: BvTriggerableEvent) => {
+  if (preventResizeHide.value && event.trigger === 'resize') event.preventDefault()
+}
+</script>

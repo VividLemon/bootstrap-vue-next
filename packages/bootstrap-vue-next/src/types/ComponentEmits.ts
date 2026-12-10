@@ -146,6 +146,8 @@ export type BNavItemEmits = {
   click: [value: MouseEvent]
 }
 
+export type BNavbarDrawerEmits = BDrawerEmits
+
 export type BNavbarToggleEmits = {
   click: [value: MouseEvent]
 }

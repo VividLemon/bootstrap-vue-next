@@ -64,6 +64,7 @@ const renders: Partial<Record<ComponentType, Render>> = {
   BNavText: inside(Components.BNav),
   BNavbarBrand: inside(Components.BNavbar),
   BNavbarNav: inside(Components.BNavbar),
+  BNavbarDrawer: inside(Components.BNavbar),
   BNavbarToggle: inside(Components.BNavbar),
   BProgressBar: inside(Components.BProgress),
   BTab: inside(Components.BTabs),

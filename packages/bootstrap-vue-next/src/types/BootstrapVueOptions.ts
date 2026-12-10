@@ -96,6 +96,7 @@ export const componentsWithExternalPath = {
   BNavbar: '/components/BNavbar',
   BNavbarBrand: '/components/BNavbar',
   BNavbarNav: '/components/BNavbar',
+  BNavbarDrawer: '/components/BNavbar',
   BNavbarToggle: '/components/BNavbar',
   BDrawer: '/components/BDrawer',
   BFormOtp: '/components/BFormOtp',
@@ -221,6 +222,7 @@ type UnmappedComponentProps<BFormSelectOption = any, BTableLite = any, BTable = 
   BNavbar: ComponentProps.BNavbarProps
   BNavbarBrand: ComponentProps.BNavbarBrandProps
   BNavbarNav: ComponentProps.BNavbarNavProps
+  BNavbarDrawer: ComponentProps.BNavbarDrawerProps
   BNavbarToggle: ComponentProps.BNavbarToggleProps
   BDrawer: ComponentProps.BDrawerProps
   BOrchestrator: ComponentProps.BAppProps
