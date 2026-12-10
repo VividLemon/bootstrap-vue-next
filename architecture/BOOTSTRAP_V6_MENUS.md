@@ -1,6 +1,6 @@
 # Bootstrap v6 Menus (G2): Menu, Combobox, Nav overflow
 
-**Status 2026-12-05: step 1 (Menu core) merged (#212); step 2 (Submenus) merged (#222); step 3 (`BNavItemMenu`) implemented, PR open.** `BMenu`, `BMenuItem`, `BMenuHeader`, `BMenuText`, `BMenuDivider` replace the `BDropdown*` family, and `BSubmenu` adds nested menus; steps 3–6 are open. What step 1 decided where this plan was silent, or did differently:
+**Status 2026-12-05: step 1 (Menu core) merged (#212); step 2 (Submenus) merged (#222); step 3 (`BNavItemMenu`) implemented, PR open. 2026-12-09: step 4 (`BCombobox`) implemented, PR open.** `BMenu`, `BMenuItem`, `BMenuHeader`, `BMenuText`, `BMenuDivider` replace the `BDropdown*` family, and `BSubmenu` adds nested menus; steps 3–6 are open. What step 1 decided where this plan was silent, or did differently:
 
 - **Split mode removed (2026-12-03).** Bootstrap (v4, v5 and v6) has no split feature: a split button is markup, a `.btn-group` holding a button and a menu toggle with `.menu-toggle-split`. The `split*` props, `split-click`, `toggleText` and the `#split-toggle` slot were bootstrap-vue's `BDropdown` API, and they made `BMenu` mirror `BButton`'s API and render its own `.btn-group` (which then took no attrs). `BMenu` is now only an activator plus a floating menu: a split button is `BButtonGroup` > `BButton` + `BMenu` whose `#activator` renders the `.menu-toggle-split` toggle. Inside a group `BMenu` already renders the toggle and `.menu` as direct children, so the `ConditionalWrapper` and the group injection in `BMenu` went too.
 - **Toggle content slot keeps `button-content` (2026-12-03).** The 1.x name stays instead of `toggle`, which BAutocomplete already uses for a slot that replaces its toggle (BMenu's replacing slot is `activator`); the default toggle is a button in both BMenu and BNavItemDropdown.
@@ -280,6 +280,8 @@ None public. Internals: a `useMenuKeyboard` inside `src/composables/`, not expor
 
 ## Combobox
 
+> **Revised 2026-12-09:** Bootstrap 6.0.0-alpha.2 rewrote the Combobox (editable input by default, chips for `multiple`, free entry). The overview below describes alpha.1's button combobox, which stays as `BCombobox`'s `button` mode. The decisions are under [Answers](#questions-for-the-maintainer) ("Revised 2026-12-09") and the component docs (`apps/docs/src/docs/components/combobox.md`).
+
 ### v6 overview
 
 ```html
@@ -551,8 +553,8 @@ Answered by the maintainer on 2026-11-03. Where an answer differs from the propo
 
 - **Q1 — A. Rename to Menu:** `BMenu`, `BMenuItem`, `BMenuHeader`, `BMenuText`, `BMenuDivider`, `BSubmenu`, `BNavItemMenu`; the `BDropdown*` names are deleted with no aliases. This follows the cross-group naming rule: redesigned components take their v6 names (`BDialog`, `BDrawer`, `BFormField`, …).
 - **Q6 — A. In place by default.** Menus render next to their toggle (as v6), positioned by Floating UI; `teleportTo` stays opt-in, with a docs warning that a teleported menu renders below an open native dialog. This is the shared popup mechanism for every floating popup in the new components: G4's Datepicker reuses it (vanilla-calendar-pro mounted inline inside a library-owned popup).
-- **Q7 — A. `BCombobox` as v6 (select-only).** Free-text users go to `BFormInput` + `BFormDatalist`, tag input to Chips (G4).
-- **Q8 — A. Small additives:** `v-model:search` and `filter?: false | fn`, so custom and async filtering work.
+- **Q7 — A. `BCombobox` as v6 (select-only).** Free-text users go to `BFormInput` + `BFormDatalist`, tag input to Chips (G4). **Superseded 2026-12-09** (below): v6 alpha.2 made the editable input its main Combobox.
+- **Q8 — A. Small additives:** `v-model:search` and `filter?: false | fn`, so custom and async filtering work. Implemented as `v-model:query`: a `search` model would collide with v6's boolean `search` option (the button combobox's search input).
 - **Q10 — B. Separate `BNavOverflow` wrapper component around a `BNav`** (mirrors v6's `.nav-overflow` wrapper; `BNav` itself stays simple). Item registration and measuring still work as proposed, but the wrapper owns them; rework the "Proposed API (feature on `BNav`)" section into a `BNavOverflow` API at implementation.
 - **Q2 — B.** `placement: MenuPlacement` (string) plus optional `responsivePlacement?: Responsive<MenuPlacement>` that overrides per breakpoint.
 - **Q3 — B. Fragment root.** `BMenu` / `BCombobox` render the toggle and the `.menu` with no wrapper (exact v6 markup, including inside `.btn-group` / `.input-group`); `inheritAttrs: false`, fallthrough attrs go to the toggle; `wrapperAttrs` and `noWrapper` are removed. Split mode: decide at implementation whether `.btn-group` is rendered by the component or left to the user, and note that there is no stable `$el`.
@@ -561,13 +563,18 @@ Answered by the maintainer on 2026-11-03. Where an answer differs from the propo
 - **Q9 — A.** `BCombobox` accepts `BFormSelect`-style `{label, options}` groups and renders a `.menu-header` per group.
 - **Q11 — A.** No nav overflow in `BTabs` in the first pass; revisit after `BNavOverflow` lands.
 - **Q12 — A.** `useNavOverflow` stays internal for now.
-- **Revised 2026-11-20 — Combobox on reka-ui.** `BCombobox` uses reka-ui's `Combobox*` primitives underneath; its public API, markup and model types follow v6 as decided above (Q3, Q7, Q8, Q9). reka-ui stays a dependency.
+- **Revised 2026-11-20 — Combobox on reka-ui.** `BCombobox` uses reka-ui's `Combobox*` primitives underneath; its public API, markup and model types follow v6 as decided above (Q3, Q7, Q8, Q9). reka-ui stays a dependency. **Superseded 2026-12-09** (below).
+- **Revised 2026-12-09 — Combobox after Bootstrap 6.0.0-alpha.2** (twbs/bootstrap#43300 merged the chip input into an editable Combobox; the library is on alpha.2 since #230). Answered by the maintainer, all recommendation A:
+  1. **Both v6 modes.** The editable input (`.combobox` > `input.form-control.combobox-input`, `role="combobox"`, `aria-activedescendant`, focus stays in the input) is the default; `button` renders the button combobox (`button.combobox-toggle`, `search`, `"N selected"`, real focus on the options). Free entry follows v6: `allowCustom`, `separator` (default `null`), `createOnBlur` (default `false`), `maxItems`. This replaces Q7.
+  2. **Chips shared with `BFormChips`, which is retired later.** `multiple` (editable) renders chips in `.combobox-control` with a `.form-ghost.combobox-input`. The chip selection and keyboard moved into an internal `useChipField` composable that `BFormChips` and `BCombobox` share; a later PR removes `BFormChips` in favor of `<BCombobox multiple allow-custom>`. `BCombobox` uses v6's defaults, not `BFormChips`' (`separator: ','`, `createOnBlur: true`, `maxChips`).
+  3. **Built on `BMenu`, not reka-ui.** `BCombobox` renders a `BMenu` (its `#activator` slot, positioning, show/hide on the native path, auto-close, teleport and Tab handling) instead of reka-ui's `Combobox*`, as v6's `Combobox` builds on `Menu`. reka-ui stays for the date components only. This replaces the 2026-11-20 revision.
+  4. **Model type.** The model is a value of `options` (inferred as in `BFormSelect`), widened by `string` only when `allowCustom` may be `true` (`AllowCustom` type parameter).
 
 ## Implementation split
 
 1. **Menu core** (`BMenu`, `BMenuItem`, `BMenuHeader`, `BMenuText`, `BMenuDivider`): native transition path on the show/hide machine (S1 in [`BOOTSTRAP_V6_SHOW_HIDE_STATE_MACHINE.md`](./BOOTSTRAP_V6_SHOW_HIDE_STATE_MACHINE.md)) with its `disabled` guard, so a disabled menu can't be opened by `show()`, `v-model` or an injected `show`, and closes when it becomes disabled (bootstrap-vue-next#3373, D8), Floating UI port (`transform: false`, `data-bs-placement`, flip map), keyboard and auto-close ports, split, groups injection, part attrs, specs; remove `BDropdown*`, the `.dropdown-toggle-no-caret` CSS and `resolveBootstrapCaret`; `filterEvent` selector; exports, `BootstrapVueOptions`, docs data, page and demos, playground, docs site UI.
 2. **Submenus** (`BSubmenu`): hover intent, safe triangle, nested positioning, ←/→ keys. Implemented, PR open.
 3. **`BNavItemMenu`** replacing `BNavItemDropdown` (+ nav docs). Unblocks G3.
-4. **`BCombobox`** on reka-ui + removal of `BAutocomplete` (types, SCSS, docs, demos). Separate PR because it touches forms docs.
+4. **`BCombobox`** (both v6 modes, on `BMenu`) + removal of `BAutocomplete` (types, SCSS, docs, demos), and `useChipField` shared with `BFormChips` (revised 2026-12-09). Implemented, PR open.
 5. **Nav overflow** on `BNav` (registration, `useNavOverflow`, overflow menu) + docs. Depends on 1–3.
 6. **Dependency cleanup** (done in #232: `@floating-ui/core` removed) after G4 lands: recheck `@floating-ui/core`. `reka-ui` and `@internationalized/date` stay (2026-11-20).

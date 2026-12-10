@@ -41,16 +41,21 @@ link its label to the chip input's text input.
 
 ## Keyboard and selection
 
-| Key                                                     | Action                                                                              |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| <kbd>Enter</kbd> / separator                            | Adds the typed text                                                                 |
-| <kbd>Backspace</kbd> in an empty input                  | Selects and focuses the last chip; press it again to remove the chip                |
-| <kbd>←</kbd> at the start of the input                  | Selects the last chip                                                               |
-| <kbd>←</kbd> / <kbd>→</kbd> on a chip                   | Moves the selection (<kbd>Shift</kbd> extends it); → past the end focuses the input |
-| <kbd>Home</kbd> / <kbd>End</kbd> on a chip              | First chip / back to the input                                                      |
-| <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>A</kbd> on a chip | Selects every chip                                                                  |
-| <kbd>Backspace</kbd> / <kbd>Delete</kbd> on a chip      | Removes the selected chips                                                          |
-| <kbd>Escape</kbd>                                       | Clears the selection (and the input)                                                |
+| Key                                                             | Action                                                                                            |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| <kbd>Enter</kbd> / separator                                    | Adds the typed text                                                                               |
+| <kbd>Backspace</kbd> / <kbd>Delete</kbd> in an empty input      | Selects and focuses the last chip; press it again to remove the chip                              |
+| <kbd>←</kbd> at the start of the input (<kbd>→</kbd> in RTL)    | Selects the last chip (<kbd>Shift</kbd> adds it to the selection)                                 |
+| <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>A</kbd> in an empty input | Selects every chip                                                                                |
+| <kbd>←</kbd> / <kbd>→</kbd> on a chip                           | Moves the selection (<kbd>Shift</kbd> selects the range from the anchor); past the end, the input |
+| <kbd>Home</kbd> / <kbd>Shift</kbd> + <kbd>End</kbd> on a chip   | Selects the first chip / extends the selection to the last                                        |
+| <kbd>End</kbd> / <kbd>Escape</kbd> on a chip                    | Clears the selection and returns to the input                                                     |
+| <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>A</kbd> on a chip         | Selects every chip                                                                                |
+| <kbd>Backspace</kbd> / <kbd>Delete</kbd> on a chip              | Removes the selected chips                                                                        |
+| <kbd>Escape</kbd> in the input                                  | Clears the input                                                                                  |
+
+The keys follow Bootstrap 6.0.0-alpha.2's editable Combobox, which `BCombobox` with `multiple`
+shares.
 
 Click selects a chip, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>-click toggles one and <kbd>Shift</kbd>-click
 selects a range. Selected chips get `.active` and `aria-pressed="true"`; the `select` event reports

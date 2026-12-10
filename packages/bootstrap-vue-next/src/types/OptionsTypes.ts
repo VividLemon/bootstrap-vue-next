@@ -30,6 +30,14 @@ export type OptionsValues<T extends readonly unknown[]> = T extends readonly (in
   ? ExtractItemValue<Item>
   : unknown
 
+/**
+ * The `BCombobox` model value: a value of `options`, widened by `string` when `allowCustom` may be
+ * `true` (custom entries are the typed text)
+ */
+export type ComboboxValue<T extends readonly unknown[], AllowCustom extends boolean> =
+  | OptionsValues<T>
+  | (AllowCustom extends false ? never : string)
+
 /** Which keys of each option object hold its text, value and disabled flag */
 export interface OptionFields {
   text?: string

@@ -17,7 +17,6 @@ export const componentsWithExternalPath = {
   BAccordionItem: '/components/BAccordion',
   BAlert: '/components/BAlert',
   BApp: '/components/BApp',
-  BAutocomplete: '/components/BAutocomplete',
   BAvatar: '/components/BAvatar',
   BAvatarGroup: '/components/BAvatar',
   BBadge: '/components/BBadge',
@@ -41,6 +40,7 @@ export const componentsWithExternalPath = {
   BCarouselSlide: '/components/BCarousel',
   BCol: '/components/BContainer',
   BCollapse: '/components/BCollapse',
+  BCombobox: '/components/BCombobox',
   BContainer: '/components/BContainer',
   BDateField: '/components/BDateField',
   BDatePicker: '/components/BDatePicker',
@@ -181,7 +181,6 @@ export interface BootstrapVueOptions {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type UnmappedComponentProps<BFormSelectOption = any, BTableLite = any, BTable = any> = {
   BAspect: ComponentProps.BAspectProps
-  BAutocomplete: ComponentProps.BAutocompleteProps
   BLink: ComponentProps.BLinkProps
   BAccordion: ComponentProps.BAccordionProps
   BApp: ComponentProps.BAppProps
@@ -237,6 +236,7 @@ type UnmappedComponentProps<BFormSelectOption = any, BTableLite = any, BTable = 
   BTab: ComponentProps.BTabProps
   BTabs: ComponentProps.BTabsProps
   BCollapse: ComponentProps.BCollapseProps
+  BCombobox: ComponentProps.BComboboxProps
   BContainer: ComponentProps.BContainerProps
   BSpinner: ComponentProps.BSpinnerProps
   BStepper: ComponentProps.BStepperProps

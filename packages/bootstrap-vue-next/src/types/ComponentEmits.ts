@@ -5,7 +5,7 @@ import type {
   TableHeadClickedEventObject,
   TableRowEvent,
 } from './TableTypes'
-import type { AcceptableValue, DateValue, TimeValue } from 'reka-ui'
+import type { DateValue, TimeValue } from 'reka-ui'
 import type { PasswordStrengthChange } from './PasswordStrength'
 
 export interface showHideEmits {
@@ -21,11 +21,15 @@ export interface showHideEmits {
 
 export type BCollapseEmits = showHideEmits
 
-export interface BAutocompleteEmits {
-  blur: [event: FocusEvent]
-  change: [value: AcceptableValue | AcceptableValue[] | undefined]
-  clear: []
-  focus: [event: FocusEvent]
+export interface BComboboxEmits<Value = unknown> extends showHideEmits {
+  /** Before a value is added. Cancelable */
+  add: [value: Value, event: BvEvent]
+  /** After the model changed, with the new model value */
+  change: [value: Value | Value[] | null]
+  /** Before a value is removed. Cancelable */
+  remove: [value: Value, event: BvEvent]
+  /** The selected chips changed (`multiple`), with their labels */
+  select: [labels: string[]]
 }
 
 export type BMenuEmits = showHideEmits

@@ -31,8 +31,8 @@ import type { RadioOption, RadioValue } from './RadioTypes'
 import type { PasswordStrength, PasswordStrengthOptions } from './PasswordStrength'
 import type { FormRangeTick } from './FormRangeTypes'
 import type {
+  ComboboxOption,
   ComplexSelectOptionRaw,
-  SelectOption,
   SelectOptionRaw,
   SelectValue,
 } from './SelectTypes'
@@ -92,7 +92,7 @@ import type { PopoverPlacement } from './PopoverPlacement'
 import type { InputType } from './InputType'
 import type { BvnComponentProps } from './BootstrapVueOptions'
 import type { OrchestratorArrayValue } from './ComponentOrchestratorTypes'
-import type { AcceptableValue, DateRange, DateValue, TimeValue } from 'reka-ui'
+import type { DateRange, DateValue, TimeValue } from 'reka-ui'
 
 type Matcher = (date: DateValue) => boolean
 type TimeRange = { start: TimeValue | undefined; end: TimeValue | undefined }
@@ -163,40 +163,67 @@ export type LinkOpacityProps = Pick<BLinkProps, 'opacity'>
 export type LinkIconProps = Pick<BLinkProps, 'icon'>
 export type LinkThemeProps = Pick<BLinkProps, 'color'>
 
-export interface BAutocompleteProps {
+/**
+ * The model value is inferred from `Options`, as `BFormSelect`'s; `AllowCustom` widens it by
+ * `string` when `allowCustom` may be `true`
+ */
+export interface BComboboxProps<
+  Options extends readonly (object | string | number | boolean)[] = readonly (
+    | object
+    | string
+    | number
+    | boolean
+  )[],
+  AllowCustom extends boolean = boolean,
+> {
+  /** Accept typed values that match no option (Enter, `separator`, `createOnBlur`). Editable only */
+  allowCustom?: AllowCustom & boolean
   ariaInvalid?: AriaInvalid
-  autocomplete?: string
   autofocus?: boolean
-  by?: string | ((a: unknown, b: unknown) => boolean)
-  dir?: 'ltr' | 'rtl'
+  boundary?: Boundary | RootBoundary
+  /** Renders the button combobox (`button.combobox-toggle`) instead of the editable input */
+  button?: boolean
+  /** With `allowCustom`, adds the typed text when the input loses focus */
+  createOnBlur?: boolean
   disabled?: boolean
-  disabledField?: string
-  filterFunction?: (options: SelectOption[], searchTerm: string) => SelectOption[]
+  /** The chip dismiss button's label, followed by the option text */
+  dismissLabel?: string
+  fields?: GroupedOptionFields
+  /**
+   * Which options match the query. `false` shows every option (filter them yourself, e.g. on a
+   * server, through `v-model:query`). Default: a case-insensitive match on the text and description
+   */
+  filter?: false | ((option: ComboboxOption, query: string) => boolean)
   form?: string
-  formatter?: (val: string, evt: Event) => string
   id?: string
-  lazyFormatter?: boolean
-  modelValue?: AcceptableValue | AcceptableValue[]
+  /** Attributes for the editable input */
+  inputAttrs?: Readonly<AttrsValue>
+  /** The most values `multiple` accepts */
+  maxItems?: number | null
+  menuAttrs?: Readonly<AttrsValue>
+  modelValue?: unknown
   multiple?: boolean
+  /** The value text of a button combobox with more than one value, and the editable status text */
+  multipleText?: (count: number) => string
   name?: string
-  noClearButton?: boolean
-  noToggle?: boolean
-  open?: boolean
-  openOnFocus?: boolean
-  options?: readonly (object | string | number | boolean)[]
+  noResultsText?: string
+  noTransition?: boolean
+  offset?: MenuOffset
+  options?: Options
   placeholder?: string
-  plaintext?: boolean
-  readonly?: boolean
+  placement?: FloatingPlacement
   required?: boolean
-  resetSearchTermOnBlur?: boolean
-  resetSearchTermOnSelect?: boolean
-  search?: string
+  /** Adds a search input to the menu of a button combobox */
+  search?: boolean
+  searchAttrs?: Readonly<AttrsValue>
+  /** Ignores diacritics when filtering (`é` matches `e`) */
+  searchNormalize?: boolean
+  searchPlaceholder?: string
+  /** With `allowCustom`, splits typed and pasted text into several values */
+  separator?: string | null
   size?: Size
   state?: ValidationState
-  tags?: boolean
-  teleportTo?: string | HTMLElement
-  textField?: string
-  valueField?: string
+  teleportTo?: BMenuProps['teleportTo']
 }
 
 export type OtpType = 'numeric' | 'alphanumeric' | 'alpha'
