@@ -66,23 +66,15 @@
 
 <script setup lang="ts">
 import { useGroupMerged } from '../../composables/useGroup'
-import {
-  computed,
-  nextTick,
-  onMounted,
-  provide,
-  readonly,
-  ref,
-  shallowRef,
-  useTemplateRef,
-} from 'vue'
-import type { BFormChipsEmits, BFormChipsProps, BFormChipsSlots, ChipProps } from '../../types'
+import { computed, nextTick, onMounted, provide, ref, useTemplateRef } from 'vue'
+import type { BFormChipsEmits, BFormChipsProps, BFormChipsSlots } from '../../types'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import { useAriaInvalid } from '../../composables/useAriaInvalid'
 import { useStateClass } from '../../composables/useStateClass'
 import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
 import { chipInputKey } from '../../utils/keys'
+import { useChipField } from '../../composables/useChipField'
 import { BvEvent } from '../../utils'
 import BChip from './BChip.vue'
 
@@ -130,68 +122,15 @@ const computedColor = computed(() => resolvePartColor(props.color, {}))
 const { classes: colorClasses } = useThemeClasses(() => ({ theme: computedColor.value.theme }))
 const rootClasses = computed(() => [colorClasses.value, { disabled: isDisabled.value }])
 
-// Selection by index, so duplicate values stay distinguishable
-const selected = shallowRef<ReadonlySet<number>>(new Set())
-let anchor: number | null = null
-
-const sortedSelection = () => [...selected.value].sort((a, b) => a - b)
-
-const setSelection = (next: ReadonlySet<number>) => {
-  selected.value = next
-  emit(
-    'select',
-    sortedSelection().map((i) => modelValue.value[i] ?? ''),
-  )
-}
-
-const clearSelection = () => {
-  anchor = null
-  if (selected.value.size === 0) return
-  setSelection(new Set())
-}
-
-const selectChip = (
-  index: number,
-  {
-    addToSelection = false,
-    rangeSelect = false,
-  }: { addToSelection?: boolean; rangeSelect?: boolean } = {},
-) => {
-  if (index < 0 || index >= modelValue.value.length) return
-  if (rangeSelect && anchor !== null) {
-    const next = new Set(addToSelection ? selected.value : [])
-    for (let i = Math.min(anchor, index); i <= Math.max(anchor, index); i++) next.add(i)
-    setSelection(next)
-  } else if (addToSelection) {
-    const next = new Set(selected.value)
-    if (next.has(index)) {
-      next.delete(index)
-    } else {
-      next.add(index)
-      anchor = index
-    }
-    setSelection(next)
-  } else {
-    anchor = index
-    setSelection(new Set([index]))
-  }
-}
-
-// Chips are found by `data-bs-chip-value`, which `chipProps` puts on every chip (the default BChip
-// and a `chip` slot alike), the way Bootstrap's own chip input finds its chips. Document order is
-// model order, and a custom chip may sit inside a wrapper
-const chipElements = (): HTMLElement[] =>
-  root.value ? [...root.value.querySelectorAll<HTMLElement>('[data-bs-chip-value]')] : []
-
-const chipProps = (index: number): ChipProps => ({
-  'data-bs-chip-value': modelValue.value[index] ?? '',
-  tabindex: 0,
-  'aria-pressed': selected.value.has(index) ? 'true' : undefined,
+const chipField = useChipField({
+  root,
+  input,
+  labels: () => modelValue.value,
+  disabled: () => isDisabled.value,
+  removeIndices: (indices) => removeIndices(indices),
+  onSelect: (values) => emit('select', values),
 })
-
-const focusChip = (index: number) => {
-  chipElements()[index]?.focus()
-}
+const { selected, chipProps, chipElements, clearSelection } = chipField
 
 const focus = () => {
   input.value?.focus()
@@ -226,7 +165,7 @@ const addAll = (values: readonly string[]): boolean => {
 
 const add = (value: string): boolean => addAll([value])
 
-const removeIndices = (indices: readonly number[]): boolean => {
+const removeIndices = (indices: readonly number[]): ReadonlySet<number> => {
   const removed = new Set<number>()
   for (const index of indices) {
     const value = modelValue.value[index]
@@ -235,20 +174,11 @@ const removeIndices = (indices: readonly number[]): boolean => {
     emit('remove', value, event)
     if (!event.defaultPrevented) removed.add(index)
   }
-  if (removed.size === 0) return false
-  modelValue.value = modelValue.value.filter((_, i) => !removed.has(i))
-  // Shift the remaining selection past the removed chips
-  const shift = (i: number) => i - [...removed].filter((r) => r < i).length
-  const next = new Set<number>()
-  for (const i of selected.value) if (!removed.has(i)) next.add(shift(i))
-  anchor = anchor === null || removed.has(anchor) ? null : shift(anchor)
-  if (next.size !== selected.value.size || [...next].some((i) => !selected.value.has(i))) {
-    setSelection(next)
-  }
-  return true
+  if (removed.size > 0) modelValue.value = modelValue.value.filter((_, i) => !removed.has(i))
+  return removed
 }
 
-const removeAt = (index: number): boolean => removeIndices([index])
+const removeAt = (index: number): boolean => chipField.remove([index])
 
 const onDismiss = (index: number) => {
   removeAt(index)
@@ -260,40 +190,11 @@ const remove = (value: string): boolean => {
   return index === -1 ? false : removeAt(index)
 }
 
-const removeSelected = () => {
-  removeIndices([...selected.value])
-  clearSelection()
-  focus()
-}
+const removeSelected = () => chipField.removeSelected()
 
 const clear = () => {
   modelValue.value = []
-  selected.value = new Set()
-  anchor = null
-}
-
-const selectionApi = {
-  add: (index: number) => {
-    if (index < 0 || index >= modelValue.value.length || selected.value.has(index)) return
-    setSelection(new Set([...selected.value, index]))
-  },
-  remove: (index: number) => {
-    if (!selected.value.has(index)) return
-    const next = new Set(selected.value)
-    next.delete(index)
-    if (anchor === index) anchor = null
-    setSelection(next)
-  },
-  set: (indices: readonly number[]) => {
-    anchor = null
-    setSelection(new Set(indices.filter((i) => i >= 0 && i < modelValue.value.length)))
-  },
-  setAll: () => {
-    setSelection(new Set(modelValue.value.map((_, i) => i)))
-  },
-  clear: clearSelection,
-  has: (index: number) => selected.value.has(index),
-  selectedItems: readonly(computed(() => sortedSelection().map((i) => modelValue.value[i] ?? ''))),
+  chipField.reset()
 }
 
 const createFromInput = () => {
@@ -329,103 +230,21 @@ const onInputBlur = (event: FocusEvent) => {
 }
 
 const onInputKeydown = (event: KeyboardEvent) => {
-  const el = input.value
-  if (!el) return
-  const last = modelValue.value.length - 1
-  switch (event.key) {
-    case 'Enter':
-      event.preventDefault()
-      createFromInput()
-      break
-    case 'Backspace':
-    case 'Delete':
-      if (el.value === '' && last >= 0) {
-        event.preventDefault()
-        selectChip(last)
-        focusChip(last)
-      }
-      break
-    case 'ArrowLeft':
-      if (el.selectionStart === 0 && el.selectionEnd === 0 && last >= 0) {
-        event.preventDefault()
-        selectChip(last, event.shiftKey ? { addToSelection: true } : {})
-        focusChip(last)
-      }
-      break
-    case 'Escape':
-      inputValue.value = ''
-      clearSelection()
-      el.blur()
-      break
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    createFromInput()
+    return
   }
-}
-
-const chipIndexOf = (target: EventTarget | null): number =>
-  target instanceof Node ? chipElements().findIndex((el) => el.contains(target)) : -1
-
-const navigate = (index: number, direction: -1 | 1, shiftKey: boolean) => {
-  const target = index + direction
-  if (target >= 0 && target < modelValue.value.length) {
-    selectChip(target, shiftKey ? { addToSelection: true, rangeSelect: true } : {})
-    focusChip(target)
-  } else if (direction > 0) {
+  if (event.key === 'Escape') {
+    inputValue.value = ''
     clearSelection()
-    focus()
+    input.value?.blur()
+    return
   }
+  chipField.onInputKeydown(event)
 }
 
-const onChipKeydown = (event: KeyboardEvent) => {
-  if (event.target === input.value) return
-  const index = chipIndexOf(event.target)
-  if (index === -1) return
-  switch (event.key) {
-    case 'Backspace':
-    case 'Delete': {
-      event.preventDefault()
-      if (selected.value.size === 0 || isDisabled.value) return
-      const nextIndex = Math.min(index, modelValue.value.length - selected.value.size - 1)
-      removeSelected()
-      nextTick(() => {
-        const remaining = modelValue.value.length
-        if (remaining > 0) {
-          const focusIndex = Math.max(0, Math.min(nextIndex, remaining - 1))
-          focusChip(focusIndex)
-          selectChip(focusIndex)
-        }
-      })
-      break
-    }
-    case 'ArrowLeft':
-      event.preventDefault()
-      navigate(index, -1, event.shiftKey)
-      break
-    case 'ArrowRight':
-      event.preventDefault()
-      navigate(index, 1, event.shiftKey)
-      break
-    case 'Home':
-      event.preventDefault()
-      selectChip(0, event.shiftKey ? { rangeSelect: true } : {})
-      focusChip(0)
-      break
-    case 'End':
-      event.preventDefault()
-      clearSelection()
-      focus()
-      break
-    case 'a':
-      if (event.metaKey || event.ctrlKey) {
-        event.preventDefault()
-        selectionApi.setAll()
-      }
-      break
-    case 'Escape':
-      event.preventDefault()
-      clearSelection()
-      focus()
-      break
-  }
-}
+const onChipKeydown = (event: KeyboardEvent) => chipField.onChipKeydown(event)
 
 const onRootClick = (event: MouseEvent) => {
   if (isDisabled.value) return
@@ -434,13 +253,7 @@ const onRootClick = (event: MouseEvent) => {
     focus()
     return
   }
-  const target = event.target as Element
-  if (target.closest('.chip-dismiss')) return
-  const index = chipIndexOf(target)
-  if (index === -1) return
-  event.preventDefault()
-  selectChip(index, { addToSelection: event.metaKey || event.ctrlKey, rangeSelect: event.shiftKey })
-  focusChip(index)
+  chipField.onChipClick(event)
 }
 
 onMounted(() => {
@@ -455,6 +268,6 @@ defineExpose({
   focus,
   remove,
   removeSelected,
-  selection: selectionApi,
+  selection: chipField.selection,
 })
 </script>
