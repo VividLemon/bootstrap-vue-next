@@ -79,6 +79,21 @@ target ids, or a space-separated string of them.
 
 <<< DEMO ./demo/CollapseMultiple.vue
 
+## Opening from the URL hash
+
+Set the `hash` prop to show the collapse when the URL fragment (`#…`) is its `id`, like Bootstrap's
+`data-bs-hash`.
+
+- The fragment is read after mount and again on every `hashchange` (a link click, back / forward).
+  The server render and the first client render never read it, so there is no hydration mismatch.
+- It opens through `show()`: `v-model` updates, and the `show` event can still cancel it.
+- It only opens. It never hides the collapse when the fragment moves away, and showing or hiding
+  the collapse never changes the URL.
+- The trigger (the element whose `aria-controls` names the collapse) is scrolled into view first,
+  then the collapse once it is open.
+
+<<< DEMO ./demo/CollapseHash.vue#template{vue-html}
+
 ## Slots
 
 The `header` and `footer` slots can be used to create custom toggles for your collapsible content. The default slot is
