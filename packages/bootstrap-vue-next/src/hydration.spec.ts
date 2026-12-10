@@ -154,14 +154,36 @@ describe('hydration with default props', () => {
   )
 })
 
+// Props that render a component in its shown state on the server, where it differs from the
+// default render, and an element that only the shown state renders
+const shownCases: Partial<
+  Record<ComponentType, { props: Record<string, unknown>; selector: string }>
+> = {
+  BOverlay: { props: { show: true }, selector: '.b-overlay.show' },
+}
+
+describe('hydration while shown', () => {
+  it.each(Object.keys(shownCases) as ComponentType[])(
+    '%s hydrates without a mismatch',
+    async (name) => {
+      const { props, selector } = shownCases[name]!
+      expect(await hydrationWarningsFor(name, props)).toEqual([])
+      expect(document.querySelector(selector)).not.toBeNull()
+    },
+  )
+})
+
 /** Hydrates the component's case and returns the hydration warnings it produced */
-async function hydrationWarningsFor(name: ComponentType) {
+async function hydrationWarningsFor(
+  name: ComponentType,
+  props: Record<string, unknown> | null = null,
+) {
   const component = (Components as unknown as Record<string, Component | undefined>)[name]
   if (!component) throw new Error(`${name} is not exported from ./components`)
 
   const render = renders[name]
   const { client, warnings } = await hydrate(() =>
-    render ? render(component) : h(component, null, content),
+    render ? render(component) : h(component, props, content),
   )
   apps.push(client)
   return hydrationWarnings(warnings)

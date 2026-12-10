@@ -42,7 +42,8 @@ export default {
         noTransition: {
           type: 'boolean',
           default: false,
-          description: 'Disables the fade transition of the overlay',
+          description:
+            'Disables the fade transition of the overlay: the `fade` class is left off, so it shows and hides at once',
         },
         noSpinner: {
           type: 'boolean',
@@ -68,7 +69,8 @@ export default {
         show: {
           type: 'boolean',
           default: false,
-          description: 'When set, shows the overlay',
+          description:
+            'When set, shows the overlay. Initially `true` renders it at once (also on the server); later changes fade it in and out',
         },
         spinner: {
           type: 'OverlaySpinnerOptions',
@@ -107,11 +109,13 @@ export default {
           },
         },
         hidden: {
-          description: 'Emitted when the overlay has been hidden',
+          description:
+            'Emitted when the overlay has been hidden, after its fade-out transition ended and it was removed. Not emitted when a show interrupts the fade-out',
           args: {},
         },
         shown: {
-          description: 'Emitted when the overlay has been shown',
+          description:
+            'Emitted when the overlay has been shown, after its fade-in transition ended. Also emitted after mount when `show` is initially `true`. Not emitted when a hide interrupts the fade-in',
           args: {},
         },
       } satisfies EmitRecord<keyof BOverlayEmits>,
