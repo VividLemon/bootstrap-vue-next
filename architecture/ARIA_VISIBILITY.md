@@ -8,14 +8,14 @@ With Bootstrap v6 the system is being moved to Bootstrap's **native transition**
 
 During the migration there are two paths:
 
-| Path               | Composables                              | Components                                                                               |
-| ------------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Native (v6)        | `useShowHide` + `useCssTransition`       | BCollapse, BAlert, BToast, BPopover / BTooltip, BDialog (through `useDialogBase`), BMenu |
-| Legacy (to delete) | `useLegacyShowHide` + Vue `<Transition>` | BOffcanvas (deferred); BDropdown is replaced by the native `BMenu` (G2 step 1)           |
+| Path               | Composables                              | Components                                                                                         |
+| ------------------ | ---------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Native (v6)        | `useShowHide` + `useCssTransition`       | BCollapse, BAlert, BToast, BPopover / BTooltip, BDialog (through `useDialogBase`), BMenu, BOverlay |
+| Legacy (to delete) | `useLegacyShowHide` + Vue `<Transition>` | BOffcanvas (deferred); BDropdown is replaced by the native `BMenu` (G2 step 1)                     |
 
 Both paths share `useShowHideRegistration` (app registry + trigger registry + `aria-expanded`), so ARIA behavior is identical on both.
 
-`useLegacyShowHide.ts` is marked `@deprecated` and must be deleted once the last component has moved to the native path. BOverlay (`useFadeTransition` in `useTransitions.ts`) and BOrchestrator use Vue `<Transition>` directly (BCarousel no longer does: it is a v6 scroll-snap carousel) and are migrated with their own components.
+`useLegacyShowHide.ts` is marked `@deprecated` and must be deleted once the last component has moved to the native path. BOrchestrator uses Vue `<TransitionGroup>` directly to move the remaining items (BCarousel no longer does: it is a v6 scroll-snap carousel, and BOverlay is on the native path since #233, which removed `useFadeTransition` / `useTransitions.ts`).
 
 ## Files
 

@@ -1,7 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import BOverlay from './BOverlay.vue'
-import { Transition as BTransition, nextTick } from 'vue'
 import BSpinner from '../BSpinner/BSpinner.vue'
 
 describe('overlay', () => {
@@ -45,438 +44,387 @@ describe('overlay', () => {
     expect(wrapper.text()).toBe('foobar')
   })
 
-  it('has child BTransition', () => {
-    const wrapper = mount(BOverlay)
-    const $transition = wrapper.findComponent(BTransition)
-    expect($transition.exists()).toBe(true)
-  })
-
-  it('child BTransition has child div when prop show true', () => {
+  it('renders the overlay when prop show true', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.find('div')
+    const $div = wrapper.find('.b-overlay')
     expect($div.exists()).toBe(true)
   })
 
-  it('child BTransition does not have child div when prop show false', () => {
+  it('does not render the overlay when prop show false', () => {
     const wrapper = mount(BOverlay, {
       props: { show: false },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.find('div')
+    const $div = wrapper.find('.b-overlay')
     expect($div.exists()).toBe(false)
   })
 
-  it('child BTransition child is tag overlayTag', () => {
+  it('overlay is tag overlayTag', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, overlayTag: 'small' },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $small = $transition.find('small')
+    const $small = wrapper.find('small')
     expect($small.exists()).toBe(true)
   })
 
-  it('child BTransition child is tag overlayTag has static class b-overlay', () => {
+  it('overlay is tag overlayTag has static class b-overlay', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, overlayTag: 'small' },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $small = $transition.get('small')
+    const $small = wrapper.get('small')
     expect($small.classes()).toContain('b-overlay')
   })
 
-  it('child BTransition child div has static class b-overlay', () => {
+  it('overlay has static class b-overlay', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.classes()).toContain('b-overlay')
   })
 
-  it('child BTransition child div has class position-fixed when prop noWrap true and prop fixed true', () => {
+  it('overlay has class position-fixed when prop noWrap true and prop fixed true', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, noWrap: true, fixed: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.classes()).toContain('position-fixed')
   })
 
-  it('child BTransition child div does not have class position-fixed when prop noWrap false and prop fixed true', () => {
+  it('overlay does not have class position-fixed when prop noWrap false and prop fixed true', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, noWrap: false, fixed: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.classes()).not.toContain('position-fixed')
   })
 
-  it('child BTransition child div does not have class position-fixed when prop noWrap true and prop fixed false', () => {
+  it('overlay does not have class position-fixed when prop noWrap true and prop fixed false', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, noWrap: true, fixed: false },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.classes()).not.toContain('position-fixed')
   })
 
-  it('child BTransition child div does not have class position-fixed when prop noWrap false and prop fixed false', () => {
+  it('overlay does not have class position-fixed when prop noWrap false and prop fixed false', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, noWrap: false, fixed: false },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.classes()).not.toContain('position-fixed')
   })
 
-  it('child BTransition child div has class position-absolute when prop noWrap false', () => {
+  it('overlay has class position-absolute when prop noWrap false', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, noWrap: false },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.classes()).toContain('position-absolute')
   })
 
-  it('child BTransition child div has class position-absolute when prop fixed false', () => {
+  it('overlay has class position-absolute when prop fixed false', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, fixed: false },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.classes()).toContain('position-absolute')
   })
 
-  it('child BTransition child div has class position-absolute when prop fixed true and prop noWrap false', () => {
+  it('overlay has class position-absolute when prop fixed true and prop noWrap false', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, noWrap: false, fixed: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.classes()).toContain('position-absolute')
   })
 
-  it('child BTransition child div has class position-absolute when prop fixed false and prop noWrap true', () => {
+  it('overlay has class position-absolute when prop fixed false and prop noWrap true', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, noWrap: true, fixed: false },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.classes()).toContain('position-absolute')
   })
 
-  it('child BTransition child div does not have class position-absolute when prop noWrap true and prop fixed true', () => {
+  it('overlay does not have class position-absolute when prop noWrap true and prop fixed true', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, noWrap: true, fixed: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.classes()).not.toContain('position-absolute')
   })
 
-  it('child BTransition child div has style z-index: 10; by default', () => {
+  it('overlay has style z-index: 10; by default', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.attributes('style')).toContain('z-index: 10;')
   })
 
-  it('child BTransition child div has style z-index: 5; when prop zIndex is 5', () => {
+  it('overlay has style z-index: 5; when prop zIndex is 5', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, zIndex: 5 },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.attributes('style')).toContain('z-index: 5;')
   })
 
-  it('child BTransition child div has style z-index: 5; when prop zIndex is string 5', () => {
+  it('overlay has style z-index: 5; when prop zIndex is string 5', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, zIndex: '5' },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.attributes('style')).toContain('z-index: 5;')
   })
 
-  it('child BTransition child div has style z-index: 10; when prop zIndex is 0', () => {
+  it('overlay has style z-index: 10; when prop zIndex is 0', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, zIndex: 0 },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.attributes('style')).toContain('z-index: 10;')
   })
 
-  it('child BTransition child div has static style top: 0px;', () => {
+  it('overlay has static style top: 0px;', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.attributes('style')).toContain('top: 0px;')
   })
 
-  it('child BTransition child div has static style bottom: 0px;', () => {
+  it('overlay has static style bottom: 0px;', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.attributes('style')).toContain('bottom: 0px;')
   })
 
-  it('child BTransition child div has static style left: 0px;', () => {
+  it('overlay has static style left: 0px;', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.attributes('style')).toContain('left: 0px;')
   })
 
-  it('child BTransition child div has static style right: 0px;', () => {
+  it('overlay has static style right: 0px;', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     expect($div.attributes('style')).toContain('right: 0px;')
   })
 
-  it('emits click when BTransition child div is clicked', async () => {
+  it('emits click when the overlay is clicked', async () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     await $div.trigger('click')
     expect(wrapper.emitted()).toHaveProperty('click')
   })
 
-  it('click event value is instanceof MouseEvent when BTransition child div', async () => {
+  it('click event value is instanceof MouseEvent when the overlay is clicked', async () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     await $div.trigger('click')
     const emitted = wrapper.emitted('click') ?? []
     expect(emitted[0][0] instanceof MouseEvent).toBe(true)
   })
 
-  it('child BTransition child div has further child div', async () => {
+  it('overlay has further child div', async () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.find('div')
     expect($second.exists()).toBe(true)
   })
 
-  it('child BTransition child div first child div has class position-absolute', async () => {
+  it('overlay first child div has class position-absolute', async () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.classes()).toContain('position-absolute')
   })
 
-  it('child BTransition child div first child div has class rounded when prop rounded true', async () => {
+  it('overlay first child div has class rounded when prop rounded true', async () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, rounded: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.classes()).toContain('rounded')
   })
 
-  it('child BTransition child div first child div does not have any rounded* class when prop rounded false', async () => {
+  it('overlay first child div does not have any rounded* class when prop rounded false', async () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, rounded: false },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.classes().find((str) => str.startsWith('rounded'))).toBeUndefined()
   })
 
-  it('child BTransition child div first child div has class bg-{bg} when prop bg', async () => {
+  it('overlay first child div has class bg-{bg} when prop bg', async () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, color: { bg: 'info' } },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.classes()).toContain('bg-info')
   })
 
-  it('child BTransition child div first child div has class bg-body by default', async () => {
+  it('overlay first child div has class bg-body by default', async () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.classes()).toContain('bg-body')
   })
 
-  it('child BTransition child div first child div has class bg-body when bgColor empty string', async () => {
+  it('overlay first child div has class bg-body when bgColor empty string', async () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, bgCss: '' },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.classes()).toContain('bg-body')
   })
 
-  it('child BTransition child div first child div does not have class bg-{bg} when prop bg but also prop bgColor', async () => {
+  it('overlay first child div does not have class bg-{bg} when prop bg but also prop bgColor', async () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, bgCss: 'red', color: { bg: 'info' } },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.classes()).not.toContain('bg-info')
   })
 
   //
-  it('child BTransition child div first child div has static style top: 0px;', () => {
+  it('overlay first child div has static style top: 0px;', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.attributes('style')).toContain('top: 0px;')
   })
 
-  it('child BTransition child div first child div has static style bottom: 0px;', () => {
+  it('overlay first child div has static style bottom: 0px;', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.attributes('style')).toContain('bottom: 0px;')
   })
 
-  it('child BTransition child div first child div has static style left: 0px;', () => {
+  it('overlay first child div has static style left: 0px;', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.attributes('style')).toContain('left: 0px;')
   })
 
-  it('child BTransition child div first child div has static style right: 0px;', () => {
+  it('overlay first child div has static style right: 0px;', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.attributes('style')).toContain('right: 0px;')
   })
 
-  it('child BTransition child div first child div has style opacity: 0.85; by defaault', () => {
+  it('overlay first child div has style opacity: 0.85; by defaault', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.attributes('style')).toContain('opacity: 0.85;')
   })
 
-  it('child BTransition child div first child div has style opacity: {num}; when prop opacity', () => {
+  it('overlay first child div has style opacity: {num}; when prop opacity', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, opacity: 0.5 },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.attributes('style')).toContain('opacity: 0.5;')
   })
 
-  it('child BTransition child div first child div has style background-color: {type}; prop bgColor', () => {
+  it('overlay first child div has style background-color: {type}; prop bgColor', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, bgCss: 'red' },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.attributes('style')).toContain('background-color: red;')
   })
 
-  it('child BTransition child div first child div does not have style background-color when prop bgColor is empty string', () => {
+  it('overlay first child div does not have style background-color when prop bgColor is empty string', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, bgCss: '' },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.attributes('style')).not.toContain('background-color')
   })
 
-  it('child BTransition child div first child div does not have style background-color by default', () => {
+  it('overlay first child div does not have style background-color by default', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.attributes('style')).not.toContain('background-color')
   })
 
-  it('child BTransition child div first child div does not have style backdrop-filter when blur is empty string', () => {
+  it('overlay first child div does not have style backdrop-filter when blur is empty string', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, blur: '' },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.attributes('style')).not.toBe('backdrop-filter')
   })
 
-  it('child BTransition child div has second child div', () => {
+  it('overlay has second child div', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const [, $third] = $div.findAll('div')
     expect($third.exists()).toBe(true)
   })
 
-  it('child BTransition child div second child div has static class position-absolute', () => {
+  it('overlay second child div has static class position-absolute', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const [, $third] = $div.findAll('div')
     expect($third.classes()).toContain('position-absolute')
   })
 
-  it('child BTransition child div second child div has position styles when prop noCenter', () => {
+  it('overlay second child div has position styles when prop noCenter', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, noCenter: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const [, $third] = $div.findAll('div')
     expect($third.attributes('style')).toContain('top: 0px;')
     expect($third.attributes('style')).toContain('bottom: 0px;')
@@ -484,25 +432,23 @@ describe('overlay', () => {
     expect($third.attributes('style')).toContain('right: 0px;')
   })
 
-  it('child BTransition child div second child div has custom position styles when prop noCenter false', () => {
+  it('overlay second child div has custom position styles when prop noCenter false', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, noCenter: false },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const [, $third] = $div.findAll('div')
     expect($third.attributes('style')).toContain('top: 50%;')
     expect($third.attributes('style')).toContain('left: 50%;')
     expect($third.attributes('style')).toContain('transform: translateX(-50%) translateY(-50%);')
   })
 
-  it('child BTransition child div second child div renders slot overlay', () => {
+  it('overlay second child div renders slot overlay', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
       slots: { overlay: 'foobar' },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const [, $third] = $div.findAll('div')
     expect($third.text()).toBe('foobar')
   })
@@ -515,67 +461,61 @@ describe('overlay', () => {
     expect(wrapper.text()).toBe('defaultoverlay')
   })
 
-  it('child BTransition child div second child div renders a BSpinner by default', () => {
+  it('overlay second child div renders a BSpinner by default', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const [, $third] = $div.findAll('div')
     const $spinner = $third.findComponent(BSpinner)
     expect($spinner.exists()).toBe(true)
   })
 
-  it('child BTransition child div second child div BSpinner is given prop type to be prop spinnerType', () => {
+  it('overlay second child div BSpinner is given prop type to be prop spinnerType', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, spinner: { type: 'grow' } },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const [, $third] = $div.findAll('div')
     const $spinner = $third.getComponent(BSpinner)
     expect($spinner.props('type')).toBe('grow')
   })
 
-  it('child BTransition child div second child div BSpinner is given prop theme', () => {
+  it('overlay second child div BSpinner is given prop theme', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, spinner: { color: { theme: 'danger' } } },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const [, $third] = $div.findAll('div')
     const $spinner = $third.getComponent(BSpinner)
     expect($spinner.props('color')?.theme).toBe('danger')
   })
 
-  it('child BTransition child div second child div BSpinner is given prop small', () => {
+  it('overlay second child div BSpinner is given prop small', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, spinner: { small: true } },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const [, $third] = $div.findAll('div')
     const $spinner = $third.getComponent(BSpinner)
     expect($spinner.props('small')).toBe(true)
   })
 
-  it('child BTransition child div second child div does not render BSpinner when prop noSpinner', () => {
+  it('overlay second child div does not render BSpinner when prop noSpinner', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, noSpinner: true },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const [, $third] = $div.findAll('div')
     const $spinner = $third.findComponent(BSpinner)
     expect($spinner.exists()).toBe(false)
   })
 
-  it('child BTransition child div second child div renders BSpinner when noSpinner is false', () => {
+  it('overlay second child div renders BSpinner when noSpinner is false', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, noSpinner: false },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const [, $third] = $div.findAll('div')
     const $spinner = $third.findComponent(BSpinner)
     expect($spinner.exists()).toBe(true)
@@ -595,71 +535,122 @@ describe('overlay', () => {
     expect(wrapper.classes()).toContain('b-overlay-wrap')
   })
 
-  it('child BTransition child div first child div has class rounded-top when prop roundedTop is true', () => {
+  it('overlay first child div has class rounded-top when prop roundedTop is true', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, roundedSides: { top: true } },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.classes()).toContain('rounded-top')
   })
 
-  it('child BTransition child div first child div has class rounded-bottom when prop roundedBottom is true', () => {
+  it('overlay first child div has class rounded-bottom when prop roundedBottom is true', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, roundedSides: { bottom: true } },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.classes()).toContain('rounded-bottom')
   })
 
-  it('child BTransition child div first child div has class rounded-start when prop roundedStart is true', () => {
+  it('overlay first child div has class rounded-start when prop roundedStart is true', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, roundedSides: { start: true } },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.classes()).toContain('rounded-start')
   })
 
-  it('child BTransition child div first child div has class rounded-end when prop roundedEnd is true', () => {
+  it('overlay first child div has class rounded-end when prop roundedEnd is true', () => {
     const wrapper = mount(BOverlay, {
       props: { show: true, roundedSides: { end: true } },
     })
-    const $transition = wrapper.getComponent(BTransition)
-    const $div = $transition.get('div')
+    const $div = wrapper.get('.b-overlay')
     const $second = $div.get('div')
     expect($second.classes()).toContain('rounded-end')
   })
 
-  it('emits shown after overlay enters', async () => {
-    const wrapper = mount(BOverlay, {
-      props: { show: true },
+  describe('native show / hide', () => {
+    it('renders an initially shown overlay at once, with class show and without class fade', () => {
+      const wrapper = mount(BOverlay, { props: { show: true } })
+      const $overlay = wrapper.get('.b-overlay')
+      expect($overlay.classes()).toContain('show')
+      expect($overlay.classes()).not.toContain('fade')
     })
-    const $t = wrapper.getComponent(BTransition)
-    // Transition after-enter hooks are not triggered in the test environment without CSS animations,
-    // so we invoke the onAfterEnter prop directly via the internal vnode to simulate transition completion
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const onAfterEnter = ($t as any).vm.$.vnode?.props?.onAfterEnter as (() => void) | undefined
-    onAfterEnter?.()
-    await nextTick()
-    expect(wrapper.emitted('shown')).toHaveLength(1)
-  })
 
-  it('emits hidden after overlay leaves', async () => {
-    const wrapper = mount(BOverlay, {
-      props: { show: true },
+    it('emits shown after mount when initially shown, and adds class fade', async () => {
+      const wrapper = mount(BOverlay, { props: { show: true } })
+      await vi.waitFor(() => expect(wrapper.emitted('shown')).toHaveLength(1))
+      expect(wrapper.get('.b-overlay').classes()).toEqual(expect.arrayContaining(['fade', 'show']))
     })
-    const $t = wrapper.getComponent(BTransition)
-    // Transition after-leave hooks are not triggered in the test environment without CSS animations,
-    // so we invoke the onAfterLeave prop directly via the internal vnode to simulate transition completion
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const onAfterLeave = ($t as any).vm.$.vnode?.props?.onAfterLeave as (() => void) | undefined
-    onAfterLeave?.()
-    await nextTick()
-    expect(wrapper.emitted('hidden')).toHaveLength(1)
+
+    it('does not emit shown or hidden when never shown', async () => {
+      const wrapper = mount(BOverlay)
+      await new Promise((resolve) => setTimeout(resolve, 30))
+      expect(wrapper.emitted('shown')).toBeUndefined()
+      expect(wrapper.emitted('hidden')).toBeUndefined()
+    })
+
+    it('mounts the overlay with classes fade and show when shown, then emits shown', async () => {
+      const wrapper = mount(BOverlay)
+      await wrapper.setProps({ show: true })
+      const $overlay = wrapper.get('.b-overlay')
+      expect($overlay.classes()).toEqual(expect.arrayContaining(['fade', 'show']))
+      expect(wrapper.attributes('aria-busy')).toBe('true')
+      await vi.waitFor(() => expect(wrapper.emitted('shown')).toHaveLength(1))
+    })
+
+    it('removes class show on hide, then unmounts after hidden', async () => {
+      const wrapper = mount(BOverlay, { props: { show: true } })
+      await vi.waitFor(() => expect(wrapper.emitted('shown')).toBeDefined())
+      await wrapper.setProps({ show: false })
+      expect(wrapper.attributes('aria-busy')).toBeUndefined()
+      const $overlay = wrapper.get('.b-overlay')
+      expect($overlay.classes()).toContain('fade')
+      expect($overlay.classes()).not.toContain('show')
+      await vi.waitFor(() => expect(wrapper.emitted('hidden')).toHaveLength(1))
+      expect(wrapper.find('.b-overlay').exists()).toBe(false)
+    })
+
+    it('never has class fade with prop noTransition', async () => {
+      const wrapper = mount(BOverlay, { props: { noTransition: true } })
+      await wrapper.setProps({ show: true })
+      expect(wrapper.get('.b-overlay').classes()).not.toContain('fade')
+      await vi.waitFor(() => expect(wrapper.emitted('shown')).toHaveLength(1))
+      expect(wrapper.get('.b-overlay').classes()).not.toContain('fade')
+      await wrapper.setProps({ show: false })
+      await vi.waitFor(() => expect(wrapper.emitted('hidden')).toHaveLength(1))
+      expect(wrapper.find('.b-overlay').exists()).toBe(false)
+    })
+
+    it('a show during the fade-out keeps the overlay and emits no hidden', async () => {
+      const wrapper = mount(BOverlay, { props: { show: true } })
+      await vi.waitFor(() => expect(wrapper.emitted('shown')).toHaveLength(1))
+      await wrapper.setProps({ show: false })
+      await wrapper.setProps({ show: true })
+      await vi.waitFor(() => expect(wrapper.emitted('shown')).toHaveLength(2))
+      expect(wrapper.emitted('hidden')).toBeUndefined()
+      expect(wrapper.get('.b-overlay').classes()).toContain('show')
+    })
+
+    it('fades the overlay itself with prop noWrap', async () => {
+      const wrapper = mount(BOverlay, { props: { noWrap: true } })
+      await wrapper.setProps({ show: true })
+      expect(wrapper.find('.b-overlay-wrap').exists()).toBe(false)
+      expect(wrapper.get('.b-overlay').classes()).toEqual(expect.arrayContaining(['fade', 'show']))
+      await vi.waitFor(() => expect(wrapper.emitted('shown')).toHaveLength(1))
+    })
+
+    it('emits shown and hidden without a payload', async () => {
+      const wrapper = mount(BOverlay, { props: { show: true } })
+      await vi.waitFor(() => expect(wrapper.emitted('shown')).toBeDefined())
+      await wrapper.setProps({ show: false })
+      await vi.waitFor(() => expect(wrapper.emitted('hidden')).toBeDefined())
+      expect(wrapper.emitted('shown')?.[0]).toEqual([])
+      expect(wrapper.emitted('hidden')?.[0]).toEqual([])
+      expect(Object.keys(wrapper.emitted())).not.toContain('show')
+      expect(Object.keys(wrapper.emitted())).not.toContain('hide')
+    })
   })
 })

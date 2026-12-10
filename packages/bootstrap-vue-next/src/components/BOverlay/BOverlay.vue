@@ -6,41 +6,36 @@
     :skip="props.noWrap"
   >
     <slot />
-    <Transition
-      v-bind="fadeTransitions"
-      enter-to-class="show"
-      name="fade"
-      @after-enter="emit('shown')"
-      @after-leave="emit('hidden')"
+    <component
+      :is="props.overlayTag"
+      v-if="isActive"
+      ref="element"
+      class="b-overlay"
+      :class="overlayClasses"
+      :style="overlayStyles"
+      @click="emit('click', $event)"
     >
-      <component
-        :is="props.overlayTag"
-        v-if="props.show"
-        class="b-overlay"
-        :class="overlayClasses"
-        :style="overlayStyles"
-        @click="emit('click', $event)"
-      >
-        <div class="position-absolute" :class="blurClasses" :style="blurStyles" />
+      <div class="position-absolute" :class="blurClasses" :style="blurStyles" />
 
-        <div class="position-absolute" :style="spinWrapperStyles">
-          <slot name="overlay" v-bind="spinnerAttrs">
-            <BSpinner v-if="!props.noSpinner" v-bind="spinnerAttrs" />
-          </slot>
-        </div>
-      </component>
-    </Transition>
+      <div class="position-absolute" :style="spinWrapperStyles">
+        <slot name="overlay" v-bind="spinnerAttrs">
+          <BSpinner v-if="!props.noSpinner" v-bind="spinnerAttrs" />
+        </slot>
+      </div>
+    </component>
   </ConditionalWrapper>
 </template>
 
 <script setup lang="ts">
 import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
-import { computed } from 'vue'
+import { computed, type EmitFn, useTemplateRef } from 'vue'
 import { useDefaults } from '../../composables/useDefaults'
 import BSpinner from '../BSpinner/BSpinner.vue'
 import ConditionalWrapper from '../ConditionalWrapper.vue'
 import { useRadiusElementClasses } from '../../composables/useRadiusElementClasses'
-import { useFadeTransition } from '../../composables/useTransitions'
+import { useCssTransition } from '../../composables/useCssTransition'
+import { useId } from '../../composables/useId'
+import { useShowHide } from '../../composables/useShowHide'
 import type { BOverlayEmits, BOverlayProps, BOverlaySlots } from '../../types'
 
 const _props = withDefaults(defineProps<BOverlayProps>(), {
@@ -70,7 +65,36 @@ defineSlots<BOverlaySlots>()
 
 const positionStyles = { top: 0, left: 0, bottom: 0, right: 0 } as const
 
-const { transitionProps: fadeTransitions } = useFadeTransition(() => !props.noTransition)
+const element = useTemplateRef<HTMLElement | null>('element')
+const computedId = useId(undefined, 'overlay')
+
+// `useShowHide` takes its requests from a model. The overlay has no `v-model`: its model is the
+// `show` prop, read-only. Initially `true` renders the overlay at once (also on the server),
+// later changes fade it in and out. Nothing but `show` can show or hide an overlay, so the
+// composable's write-back always matches the prop and has nothing to do
+const showModel = computed({
+  get: () => props.show,
+  set: () => {},
+})
+
+// Bootstrap v6 fades with `.fade` + `.show` and waits for the transition before `shown` /
+// `hidden`. The overlay emits only those two: it is not dismissable, so it has no cancelable
+// `show` / `hide`
+const { run } = useCssTransition(element)
+// `isActive`: mounted from the start of a show until `hidden`, so the fade-out can run
+const { visible, isActive, instant } = useShowHide(
+  {
+    modelValue: showModel,
+    props: {},
+    emit: ((name: string) => {
+      if (name === 'shown') emit('shown')
+      else if (name === 'hidden') emit('hidden')
+    }) as EmitFn,
+    element,
+    id: computedId,
+  },
+  { transition: () => run() },
+)
 
 const { classes: radiusElementClasses } = useRadiusElementClasses(
   computed(() => ({
@@ -93,6 +117,10 @@ const overlayStyles = computed(() => ({
 }))
 
 const overlayClasses = computed(() => ({
+  // v6 has no `fade-instant`: `noTransition` (and the first render of an initially shown
+  // overlay) leaves `.fade` off, so nothing transitions
+  fade: !props.noTransition && !instant.value,
+  show: visible.value,
   'position-absolute': !props.noWrap || !props.fixed,
   'position-fixed': props.noWrap && props.fixed,
 }))
