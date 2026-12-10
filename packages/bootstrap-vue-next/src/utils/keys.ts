@@ -227,8 +227,10 @@ export const navbarInjectionKey: InjectionKey<{
   drawerId?: Readonly<Ref<string>>
   /** The id a drawer inside this navbar takes when it has no `id`, so the server renders it too */
   defaultDrawerId?: Readonly<Ref<string>>
-  /** Registers a drawer inside this navbar. Returns the function that unregisters it */
-  registerDrawer?: (id: Readonly<Ref<string>>) => () => void
+  /** Registers a drawer inside this navbar by its id ref, which is also its identity */
+  registerDrawer?: (id: Readonly<Ref<string>>) => void
+  /** Unregisters a drawer registered with `registerDrawer` (the same id ref) */
+  unregisterDrawer?: (id: Readonly<Ref<string>>) => void
 }> = createBvnInjectionKey('navbar')
 
 export const breadcrumbGlobalIndexKey = `${genericBvnPrefix}global_breadcrumb`
