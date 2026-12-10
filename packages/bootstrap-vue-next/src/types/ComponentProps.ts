@@ -205,6 +205,7 @@ export interface BFormOtpProps {
   ariaInvalid?: AriaInvalid
   ariaLabel?: string
   autofocus?: boolean
+  badgeSpace?: boolean
   connected?: boolean
   disabled?: boolean
   form?: string
@@ -214,6 +215,7 @@ export interface BFormOtpProps {
   mask?: boolean
   modelValue?: string | null
   name?: string
+  pasteTransformer?: (text: string) => string
   readonly?: boolean
   required?: boolean
   separator?: string

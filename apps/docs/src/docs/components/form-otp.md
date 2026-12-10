@@ -14,7 +14,15 @@ overridden; use `wrapper-attrs` for the `.otp` wrapper.
 
 ### `v-model` Support
 
-The `v-model` binds to a single `string` containing the whole code. Separators are visual only and are never part of the value.
+The `v-model` binds to a single `string` containing the whole code. Separators are visual only and are never part of the value. As with any `v-model` control, a native form `reset` keeps the current value (Vue mirrors the bound value into the `value` attribute that a reset restores); set the model to `''` or call `clear()` instead.
+
+## With a form label
+
+Give the field a visible label and connect any help text through `aria-describedby`. `BFormField` passes both `id` and `aria-describedby` through its slot props. The default `pattern` (`[0-9]*` for `numeric`) accepts a short code, so set a `pattern` with the exact length (or a `minlength`) together with `required` when the browser should block submitting an incomplete code.
+
+<<< DEMO ./demo/FormOtpLabel.vue#template{vue-html}
+
+The input gets `inputmode`, `pattern` and `spellcheck="false"` from `type` unless you set those attributes yourself. A `minlength` attribute raises the minimum of the default pattern (`minlength="4"` gives `[0-9]{4,}`), because Chromium checks the pattern after a formatted paste even when it skips `minlength`.
 
 ## Input length
 
@@ -37,6 +45,16 @@ Use `type` to control the accepted characters, the mobile keyboard (`inputmode`)
 Use `groups` to split slots into groups, and `separator` to change the text rendered between them (default `·`). The last group size repeats until `length` is filled. Use `connected` to merge the slot borders.
 
 <<< DEMO ./demo/FormOtpGroups.vue#template{vue-html}
+
+A `placeholder` attribute (for example `placeholder="000000"`) draws one character in each empty slot while the field is empty.
+
+Password managers can draw a badge inside the end of the input. Set `badge-space` to add `.otp-badge-space`, which leaves room for it so it doesn't cover the last slot.
+
+## Paste transformer
+
+Pasted text is sanitized for `type` (separators, spaces and other disallowed characters are dropped) before it is limited to `length`. Use `paste-transformer` to rewrite the clipboard text first, for example to uppercase it or fix characters that are easy to confuse. It runs on paste only, not on typing or autofill.
+
+<<< DEMO ./demo/FormOtpPasteTransformer.vue
 
 ## Masked input
 
@@ -64,9 +82,13 @@ Set the `disabled` prop to prevent user interaction, or the `readonly` prop to p
 
 ## Complete event
 
-The `complete` event is emitted with the code string when the value reaches `length`.
+The `complete` event is emitted with the code string when the value reaches `length`. It fires once per full code, and again for the same code once the value has been shortened or cleared.
 
 <<< DEMO ./demo/FormOtpComplete.vue
+
+::: warning Keep codes out of logs
+Treat a one-time code like a password: it grants access until it expires. Don't log it (including `console.log` in a `complete` handler), don't send it to analytics or error trackers, and don't keep it in storage after it has been verified.
+:::
 
 ## Accessibility
 
@@ -74,13 +96,16 @@ The slots are `aria-hidden`; assistive technology interacts with the single inpu
 
 ### Keyboard Interactions
 
-The input uses native text-input behavior, with overwrite-in-place typing:
+Editing is left to the browser, so undo and redo (<kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Y</kbd>) work, including for a paste:
 
 - Typing a character replaces the character in the active slot and advances
-- <kbd>Backspace</kbd> removes the previous character (or the selection)
-- <kbd>ArrowLeft</kbd> / <kbd>ArrowRight</kbd> / <kbd>Home</kbd> / <kbd>End</kbd> move the caret
-- <kbd>Ctrl</kbd> + <kbd>V</kbd> pastes; the clipboard is sanitized first, then limited to `length`
+- <kbd>Backspace</kbd> removes the character in the active slot (or the previous one when the slot is empty); <kbd>Delete</kbd> removes the selected character. Later characters move back one slot. Nothing happens, and no event fires, when there is nothing to remove
+- <kbd>ArrowLeft</kbd> / <kbd>ArrowRight</kbd> / <kbd>Home</kbd> / <kbd>End</kbd> move the caret. In a right-to-left layout the arrow keys follow the slots on screen
+- <kbd>Ctrl</kbd> + <kbd>V</kbd> pastes; the clipboard goes through `paste-transformer`, is sanitized, then limited to `length`
+- Input method (IME) composition updates the value once the composition ends
+
+`readonly` keeps the caret and selection but blocks typing and paste; `disabled` (also through a disabled `fieldset` or `BFormGroup`) blocks all interaction. On touch screens a tap focuses the input natively, so the on-screen keyboard opens, and then moves the caret to the tapped slot.
 
 ## Exposed methods
 
-`focus()`, `blur()`, `clear()` (clears the value and focuses), and `element` (the underlying input).
+`focus()` (focuses and selects the first empty slot), `blur()`, `clear()` (clears the value and focuses), and `element` (the underlying input).

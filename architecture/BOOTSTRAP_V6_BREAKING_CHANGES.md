@@ -602,6 +602,9 @@ Applies to every component with show/hide (`v-model`, `show()` / `hide()` / `tog
 | Styles                                       | library `_form-otp.scss`                                                                | Bootstrap v6 `.otp` CSS                                                    | behavior                                               | #200 |
 | Dependency                                   | reka-ui `PinInputRoot` / `PinInputInput`                                                | none                                                                       | behavior                                               | #200 |
 | Author attributes win over the type defaults | `pattern` / `inputmode` / `maxlength` attributes were overridden by the `type` defaults | the attributes win                                                         | behavior                                               | #230 |
+| Native editing (alpha.2)                     | typing, Backspace and paste were rewritten in JS, so Ctrl+Z did not undo them           | the browser edits the input; undo / redo work; no event if nothing removed | behavior                                               | #236 |
+| `spellcheck` default (alpha.2)               | not set                                                                                 | `spellcheck="false"` unless set as an attribute                            | behavior                                               | #236 |
+| `placeholder` attribute (alpha.2)            | reached only the hidden input                                                           | also drawn one character per empty slot                                    | behavior                                               | #236 |
 
 ### BFormRadio
 
