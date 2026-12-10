@@ -28,7 +28,7 @@
 
 <script setup lang="ts">
 import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
-import { computed, type EmitFn, ref, useTemplateRef, watch } from 'vue'
+import { computed, type EmitFn, useTemplateRef } from 'vue'
 import { useDefaults } from '../../composables/useDefaults'
 import BSpinner from '../BSpinner/BSpinner.vue'
 import ConditionalWrapper from '../ConditionalWrapper.vue'
@@ -68,15 +68,14 @@ const positionStyles = { top: 0, left: 0, bottom: 0, right: 0 } as const
 const element = useTemplateRef<HTMLElement | null>('element')
 const computedId = useId(undefined, 'overlay')
 
-// The `show` prop drives the overlay like a one-way `v-model`: initially shown renders at once
-// (also on the server), later changes fade in and out
-const modelValue = ref(props.show)
-watch(
-  () => props.show,
-  (value) => {
-    modelValue.value = value
-  },
-)
+// `useShowHide` takes its requests from a model. The overlay has no `v-model`: its model is the
+// `show` prop, read-only. Initially `true` renders the overlay at once (also on the server),
+// later changes fade it in and out. Nothing but `show` can show or hide an overlay, so the
+// composable's write-back always matches the prop and has nothing to do
+const showModel = computed({
+  get: () => props.show,
+  set: () => {},
+})
 
 // Bootstrap v6 fades with `.fade` + `.show` and waits for the transition before `shown` /
 // `hidden`. The overlay emits only those two: it is not dismissable, so it has no cancelable
@@ -85,7 +84,7 @@ const { run } = useCssTransition(element)
 // `isActive`: mounted from the start of a show until `hidden`, so the fade-out can run
 const { visible, isActive, instant } = useShowHide(
   {
-    modelValue,
+    modelValue: showModel,
     props: {},
     emit: ((name: string) => {
       if (name === 'shown') emit('shown')
