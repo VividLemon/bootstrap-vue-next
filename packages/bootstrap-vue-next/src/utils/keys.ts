@@ -51,10 +51,6 @@ export const tabsInjectionKey: InjectionKey<{
   noTransition: Readonly<Ref<boolean>>
   registerTab: (tab: ComputedRef<TabType>) => void
   unregisterTab: (internalId: string) => void
-  /** Activates the tab through `activate-tab`. `false` when refused */
-  activateTab: (internalId: string) => boolean
-  /** Moves away from the tab when it is active. `false` when refused */
-  deactivateTab: (internalId: string) => boolean
   activeTabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
   inactiveTabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
   tabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>

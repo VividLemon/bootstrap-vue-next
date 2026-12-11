@@ -2,33 +2,30 @@
   <BContainer fluid>
     <BRow>
       <BCol>
-        <BTabs ref="firstTabs" v-model="tabId" small>
-          <BTab title="First" disabled>
+        <BTabs v-model="tabId" small>
+          <BTab id="first-1" title="First" disabled>
             <p>I'm the first tab</p>
           </BTab>
-          <BTab title="Second">
+          <BTab id="first-2" title="Second">
             <p>I'm the second tab</p>
           </BTab>
-          <BTab title="Third" disabled>
+          <BTab id="first-3" title="Third" disabled>
             <p>I'm a disabled tab!</p>
           </BTab>
-          <BTab title="Fourth" disabled>
+          <BTab id="first-4" title="Fourth" disabled>
             <p>I'm a disabled tab!</p>
           </BTab>
-          <BTab title="Fifth">
+          <BTab id="first-5" title="Fifth">
             <p>I'm the fifth tab</p>
           </BTab>
-          <BTab title="Sixth" :disabled="true">
+          <BTab id="first-6" title="Sixth" :disabled="true">
             <p>I'm a disabled tab!</p>
           </BTab>
         </BTabs>
 
         <div class="text-center">
           <BButtonGroup class="mt-2">
-            <BButton @click="firstTabs?.first()">First</BButton>
-            <BButton @click="firstTabs?.prev()">Previous</BButton>
-            <BButton @click="firstTabs?.next()">Next</BButton>
-            <BButton @click="firstTabs?.last()">Last</BButton>
+            <BButton v-for="n in 6" :key="n" @click="tabId = `first-${n}`">{{ n }}</BButton>
           </BButtonGroup>
 
           <div class="text-body-secondary">Current Tab: {{ tabId }}</div>
@@ -40,7 +37,7 @@
       <BCol>
         <h4 class="my-3">Tabs with custom title</h4>
         <BTabs>
-          <BTab active>
+          <BTab>
             <template #title>
               <BSpinner type="grow" small />I'm
               <i>custom</i>
@@ -59,8 +56,6 @@
     <BRow>
       <BCol>
         <div class="border m-3">
-          {{ activeBool }}
-          <BFormCheckbox v-model="activeBool">ac</BFormCheckbox>
           <ParentComp>
             <ChildComp
               v-for="tab in tabs"
@@ -71,7 +66,7 @@
             />
             <ChildComp :title="tabs[0]?.title" :content="tabs[0]?.content" />
             <BTab :title="test" @click="log"> test </BTab>
-            <BTab v-model:active="activeBool" title="ac" button-id="ac-button"> ac </BTab>
+            <BTab title="ac" button-id="ac-button"> ac </BTab>
             <BTab
               title="test1"
               lazy-once
@@ -145,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineComponent, h, ref, useTemplateRef } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import { BTab, BTabs } from 'bootstrap-vue-next/components/BTabs'
 
 const ChildComp = defineComponent({
@@ -186,15 +181,13 @@ const LoggerComp = defineComponent({
   },
 })
 
-const firstTabs = useTemplateRef('firstTabs')
 const tabId = ref<string>()
 const activeId = ref('a4')
 const tabs = ref([
   { uuid: 1, title: '1', content: '1', attrs: {} },
-  { uuid: 2, title: '2', content: '2', attrs: { active: true } },
+  { uuid: 2, title: '2', content: '2', attrs: {} },
 ])
 const test = ref('test')
-const activeBool = ref(false)
 const tab3Id = ref<string>()
 // `l2` is selected before the tabs exist; they come after a second
 const lateId = ref<string>('l2')
@@ -230,6 +223,6 @@ setTimeout(() => {
 }, 4000)
 setTimeout(() => {
   // console.log('add')
-  tabs.value.push({ uuid: 4, title: '4', content: '4', attrs: { active: true } })
+  tabs.value.push({ uuid: 4, title: '4', content: '4', attrs: {} })
 }, 6000)
 </script>

@@ -26,18 +26,6 @@ function createMockParentData(overrides: Record<string, unknown> = {}) {
       const idx = registeredTabs.findIndex((t) => t.value.internalId === id)
       if (idx !== -1) registeredTabs.splice(idx, 1)
     },
-    claimPremountIds: () => undefined,
-    activateTab: (internalId: string) => {
-      const tab = registeredTabs.find((t) => t.value.internalId === internalId)
-      if (!tab) return false
-      activeId.value = tab.value.id
-      return true
-    },
-    deactivateTab: (internalId: string) => {
-      const tab = registeredTabs.find((t) => t.value.internalId === internalId)
-      if (tab?.value.id === activeId.value) activeId.value = undefined
-      return true
-    },
     registeredTabs,
     ...overrides,
   }
@@ -249,16 +237,6 @@ describe('tab', () => {
   })
 
   // --- Expose ---
-
-  it('exposes activate method', () => {
-    const wrapper = mount(BTab)
-    expect(typeof wrapper.vm.activate).toBe('function')
-  })
-
-  it('exposes deactivate method', () => {
-    const wrapper = mount(BTab)
-    expect(typeof wrapper.vm.deactivate).toBe('function')
-  })
 
   // --- Integration: Active/show classes when used with BTabs ---
 

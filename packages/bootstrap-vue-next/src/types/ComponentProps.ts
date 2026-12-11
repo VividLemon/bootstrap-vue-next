@@ -1030,7 +1030,6 @@ export interface BProgressProps extends Omit<BProgressBarProps, 'label'> {
 }
 
 export interface BTabProps {
-  active?: boolean
   buttonId?: string
   disabled?: boolean
   /** Bootstrap `data-bs-hash`: activate this tab when the URL fragment is the pane's `id` */

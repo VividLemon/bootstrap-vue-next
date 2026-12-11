@@ -39,10 +39,15 @@ Migration notes for BTabs from BootstrapVue to BootstrapVueNext.
 `align` prop now takes values from [`AlignmentJustifyContent`](/docs/types#alignment): `start`, `center`, `end`, `between`, `around`, and `evenly`
 
 The primary `v-model` reflects the `id` of the active tab (a tab without an `id` gets a generated
-one, which the model emits). There is no index model: `v-model:index` was removed in v6. Give
-your tabs ids and bind `v-model` instead, and use the exposed `next()` / `prev()` / `first()` /
-`last()` methods of `BTabs` for positional control (they replace BootstrapVue's `nextTab()`,
-`previousTab()`, `firstTab()` and `lastTab()`). See
+one, which the model emits), and it is the one way to select a tab. Removed in v6:
+
+- `v-model:index`: give your tabs ids and bind `v-model`.
+- `BTab` `active` / `v-model:active` and the exposed `activate()` / `deactivate()`: set the `BTabs`
+  `v-model` to the tab's `id`, and compare it with the tab's `id` to know whether it is active.
+- BootstrapVue's `nextTab()` / `previousTab()` / `firstTab()` / `lastTab()` have no replacement:
+  keep the tab ids in your own list and set `v-model` from it.
+
+See
 [programmatically activating and deactivating tabs](/docs/components/tabs#programmatically-activating-and-deactivating-tabs)
 for details.
 

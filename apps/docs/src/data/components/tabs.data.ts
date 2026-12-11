@@ -1,14 +1,7 @@
-import type {
-  BTabProps,
-  BTabsEmits,
-  BTabsExposes,
-  BTabsProps,
-  BTabsSlots,
-} from 'bootstrap-vue-next'
+import type { BTabProps, BTabsEmits, BTabsProps, BTabsSlots } from 'bootstrap-vue-next'
 import {
   type ComponentReference,
   type EmitRecord,
-  type ExposedRecord,
   type PropRecord,
   type SlotRecord,
   StyleKind,
@@ -96,7 +89,7 @@ export default {
           type: 'string',
           default: undefined,
           description:
-            'The `id` of the active tab (`v-model`). A tab without an `id` gets a generated one, which the model emits. With no value, an unknown id or a disabled tab, the first enabled tab is shown (a `BTab` with `active` set wins). An id set before any tab exists is kept until the tabs come',
+            'The `id` of the active tab (`v-model`). A tab without an `id` gets a generated one, which the model emits. With no value, an unknown id or a disabled tab, the first enabled tab is shown. An id set before any tab exists is kept until the tabs come',
         },
         navAttrs: {
           type: 'Readonly<AttrsValue>',
@@ -172,7 +165,7 @@ export default {
         },
         'activate-tab': {
           description:
-            'Emitted before BTabs activates a tab itself (click, keyboard, the exposed methods, `BTab` `active` / `activate()` after mount, the URL hash). Cancelable. A `v-model` change from the parent and the fallback to the first enabled tab do not emit it',
+            'Emitted before BTabs activates a tab itself (click, keyboard, the URL hash). Cancelable. A `v-model` change from the parent and the fallback to the first enabled tab do not emit it',
           args: {
             value: {
               type: '{newTabId: string; prevTabId: string; newTabIndex: number; prevTabIndex: number; event: BvEvent}',
@@ -196,33 +189,13 @@ export default {
           description: 'Additional tab buttons without content, placed before content tab buttons.',
         },
       } satisfies SlotRecord<keyof BTabsSlots>,
-      exposed: {
-        next: {
-          type: '() => boolean',
-          description:
-            'Activates the next enabled tab (through `activate-tab`). Returns `false` when no tab was activated',
-        },
-        prev: {
-          type: '() => boolean',
-          description:
-            'Activates the previous enabled tab. Returns `false` when no tab was activated',
-        },
-        first: {
-          type: '() => boolean',
-          description: 'Activates the first enabled tab. Returns `false` when no tab was activated',
-        },
-        last: {
-          type: '() => boolean',
-          description: 'Activates the last enabled tab. Returns `false` when no tab was activated',
-        },
-      } satisfies ExposedRecord<keyof BTabsExposes>,
     },
     BTab: {
       styleSpec: { kind: StyleKind.OverrideClass, value: '.tab-pane' },
       sourcePath: '/BTabs/BTab.vue',
       props: {
         ...pick(showHideProps, ['lazy', 'unmountLazy']),
-        ...pick(buildCommonProps(), ['active', 'disabled', 'id', 'tag', 'title']),
+        ...pick(buildCommonProps(), ['disabled', 'id', 'tag', 'title']),
         buttonId: {
           type: 'string',
           default: undefined,
@@ -254,18 +227,6 @@ export default {
             "Attributes to apply to the tab's control button (`.nav-link`). `class` and `style` merge with the component's own",
         },
       } satisfies PropRecord<keyof BTabProps>,
-      exposed: {
-        activate: {
-          type: '() => void',
-          description:
-            'Activates the tab (through the `BTabs` `activate-tab` event). When refused, the `active` model goes back to `false`',
-        },
-        deactivate: {
-          type: '() => void',
-          description:
-            'Deactivates the tab: the first other enabled tab becomes active. When refused, the `active` model goes back to `true`',
-        },
-      } satisfies ExposedRecord,
     },
   }),
 }

@@ -52,7 +52,7 @@ import {
 } from 'vue'
 import { BvEvent } from '../../utils/classes'
 import { useAlignment } from '../../composables/useAlignment'
-import type { BTabsEmits, BTabsExposes, BTabsProps, BTabsSlots, TabType } from '../../types'
+import type { BTabsEmits, BTabsProps, BTabsSlots, TabType } from '../../types'
 import type { AttrsValue } from '../../types/AnyValuedAttributes'
 import { tabsInjectionKey } from '../../utils/keys'
 import { useDefaults } from '../../composables/useDefaults'
@@ -97,23 +97,12 @@ const modelValue = defineModel<BTabsProps['modelValue']>({
   default: undefined,
 })
 
-// Changes at once, while a parent's `v-model` only sends a new value back on its next render
-const selectedId = ref(modelValue.value)
-watch(modelValue, (id) => {
-  selectedId.value = id
-})
-const select = (id: string | undefined) => {
-  selectedId.value = id
-  modelValue.value = id
-}
-
 // The tabs, in the order they registered (their `BTab` was created)
 const tabsInternal = shallowRef<readonly ComputedRef<TabType>[]>([])
 const registered = () => tabsInternal.value.map((tab) => tab.value)
 const isMounted = ref(false)
 
-const firstEnabledId = (except?: string) =>
-  registered().find((tab) => !tab.disabled && tab.id !== except)?.id
+const firstEnabledId = () => registered().find((tab) => !tab.disabled)?.id
 
 /**
  * The active tab: the `v-model` tab when it is enabled, else the first enabled tab. An id that no tab
@@ -122,17 +111,19 @@ const firstEnabledId = (except?: string) =>
  */
 const activeId = computed(() => {
   const list = registered()
-  const named = list.find((tab) => tab.id === selectedId.value)
+  const named = list.find((tab) => tab.id === modelValue.value)
   if (named) return named.disabled ? firstEnabledId() : named.id
-  if (selectedId.value !== undefined && (list.length === 0 || !isMounted.value)) {
-    return selectedId.value
+  if (modelValue.value !== undefined && (list.length === 0 || !isMounted.value)) {
+    return modelValue.value
   }
   return firstEnabledId()
 })
 
 // The model follows the active tab, so a generated id or a fallback reaches the parent
 const syncModel = () => {
-  if (activeId.value !== undefined && activeId.value !== selectedId.value) select(activeId.value)
+  if (activeId.value !== undefined && activeId.value !== modelValue.value) {
+    modelValue.value = activeId.value
+  }
 }
 watch(activeId, syncModel)
 
@@ -184,8 +175,7 @@ const navTabsClasses = computed(() => ({
 }))
 
 /**
- * Activates a tab on a request BTabs handles (click, keyboard, `next()` / `prev()`, BTab
- * `activate()`, the URL hash): emits the cancelable `activate-tab`, then writes the model. `false`
+ * Activates a tab on a request BTabs handles (click, keyboard, the URL hash): emits the cancelable `activate-tab`, then writes the model. `false`
  * when the tab is missing or disabled, or the event was prevented
  */
 const requestActivate = (id: string | undefined): boolean => {
@@ -202,34 +192,22 @@ const requestActivate = (id: string | undefined): boolean => {
     event,
   })
   if (event.defaultPrevented) return false
-  select(tab.id)
+  modelValue.value = tab.id
   return true
 }
 
-// --- Positional control ---
+// --- Keyboard ---
 
-/** The first enabled tab from `start` in `direction`, or -1 */
-const findEnabledIndex = (start: number, direction: 1 | -1) => {
-  const list = tabs.value
-  for (
-    let i = Math.max(0, Math.min(start, list.length - 1));
-    i >= 0 && i < list.length;
-    i += direction
-  ) {
-    if (!list[i]?.disabled) return i
-  }
-  return -1
+/**
+ * The enabled tab `step` buttons away from the active one, in the order the buttons are shown (the
+ * tablist the user is moving through), stopping at the ends. `step` beyond the list goes to the
+ * first / last enabled tab
+ */
+const enabledFrom = (step: number) => {
+  const enabled = tabs.value.filter((tab) => !tab.disabled)
+  const current = enabled.findIndex((tab) => tab.active)
+  return enabled[Math.max(0, Math.min(enabled.length - 1, current + step))]
 }
-const activeIndex = () => tabs.value.findIndex((tab) => tab.active)
-const activateIndex = (index: number) => requestActivate(tabs.value[index]?.id)
-
-const next = () => activateIndex(findEnabledIndex(activeIndex() + 1, 1))
-const prev = () => {
-  const current = activeIndex()
-  return activateIndex(current === -1 ? findEnabledIndex(0, 1) : findEnabledIndex(current - 1, -1))
-}
-const first = () => activateIndex(findEnabledIndex(0, 1))
-const last = () => activateIndex(findEnabledIndex(tabs.value.length - 1, -1))
 
 const handleClick = (event: Readonly<MouseEvent>, index: number) => {
   const tab = tabs.value[index]
@@ -248,10 +226,7 @@ const keynav = (e: Event, direction: number) => {
   if (tabs.value.length <= 0 || props.noKeyNav) return
   e.preventDefault()
   e.stopPropagation()
-  if (direction <= -999) first()
-  else if (direction >= 999) last()
-  else if (direction > 0) next()
-  else prev()
+  requestActivate(enabledFrom(direction)?.id)
   nextTick(() => {
     const tab = tabs.value.find((t) => t.active)
     if (tab) getSafeDocument()?.getElementById(tab.buttonId)?.focus()
@@ -279,9 +254,6 @@ useHashTarget({
   },
 })
 
-const internalIdOf = (internalId: string) =>
-  registered().find((tab) => tab.internalId === internalId)
-
 provide(tabsInjectionKey, {
   lazy: toRef(() => props.lazy),
   card: toRef(() => props.card),
@@ -296,22 +268,5 @@ provide(tabsInjectionKey, {
   unregisterTab: (internalId) => {
     tabsInternal.value = tabsInternal.value.filter((t) => t.value.internalId !== internalId)
   },
-  activateTab: (internalId) => {
-    const tab = internalIdOf(internalId)
-    if (!tab || tab.disabled) return false
-    // Before mount (a BTab with `active`) there is nothing to ask: it is the initial selection
-    if (!isMounted.value) {
-      select(tab.id)
-      return true
-    }
-    return requestActivate(tab.id)
-  },
-  deactivateTab: (internalId) => {
-    const tab = internalIdOf(internalId)
-    if (!tab || tab.id !== activeId.value) return true
-    return requestActivate(firstEnabledId(tab.id))
-  },
 })
-
-defineExpose({ next, prev, first, last } satisfies BTabsExposes)
 </script>

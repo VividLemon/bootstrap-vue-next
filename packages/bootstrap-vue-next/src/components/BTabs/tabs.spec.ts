@@ -624,14 +624,13 @@ describe('tabs', () => {
     expect(wrapper.vm.id).toBe('i2')
   })
 
-  it('selects an id-less tab through `active` alongside id-bearing siblings (#2773)', async () => {
-    // Regression for #2773: with mixed ids, the id-less target fell back to the first tab
+  it('emits the generated id of an id-less first tab alongside id-bearing siblings', async () => {
     const TestComponent = {
       template: `
         <BTabs v-model="activeId">
           <BTab title="Tab 1">Content 1</BTab>
           <BTab id="explicit-tab" title="Tab 2">Content 2</BTab>
-          <BTab title="Tab 3" active>Content 3</BTab>
+          <BTab title="Tab 3">Content 3</BTab>
         </BTabs>
       `,
       data() {
@@ -645,12 +644,8 @@ describe('tabs', () => {
     await nextTick()
 
     const buttons = wrapper.findAll('button')
-    expect(buttons.length).toBe(3)
-    expect(buttons[0].classes()).not.toContain('active')
-    expect(buttons[1].classes()).not.toContain('active')
-    expect(buttons[2].classes()).toContain('active')
-    // The model holds the generated id of the third pane
-    expect(wrapper.vm.activeId).toBe(wrapper.findAll('.tab-pane')[2].attributes('id'))
+    expect(buttons[0].classes()).toContain('active')
+    expect(wrapper.vm.activeId).toBe(wrapper.findAll('.tab-pane')[0].attributes('id'))
   })
 
   it('selects an explicitly-ID-ed tab by v-model alongside ID-less siblings', async () => {
@@ -1240,21 +1235,6 @@ describe('tabs', () => {
     expect(buttons[0].classes()).toContain('active')
   })
 
-  it('tab with active prop is active on mount', async () => {
-    const wrapper = mount(BTabs, {
-      slots: {
-        default: () => [
-          h(BTab, { id: 'tab-1', title: 'First' }, () => 'one'),
-          h(BTab, { id: 'tab-2', title: 'Second', active: true }, () => 'two'),
-        ],
-      },
-    })
-    await nextTick()
-    const buttons = wrapper.findAll('button')
-    expect(buttons[0].classes()).not.toContain('active')
-    expect(buttons[1].classes()).toContain('active')
-  })
-
   // --- v-model (activeId) ---
 
   it('selects tab by v-model (id)', async () => {
@@ -1580,7 +1560,7 @@ describe('tabs', () => {
       expect(activePanes(wrapper)).toEqual(['a'])
     })
 
-    it('exposes next(), prev(), first() and last(), which skip disabled tabs', async () => {
+    it('moves through the buttons as shown with the keyboard, skipping disabled tabs', async () => {
       const wrapper = mount(BTabs, {
         attachTo: document.body,
         slots: {
@@ -1593,45 +1573,50 @@ describe('tabs', () => {
         },
       })
       await settle()
-      const vm = wrapper.vm as unknown as Record<'next' | 'prev' | 'first' | 'last', () => void>
-      vm.next()
-      await settle()
+      const press = async (key: string) => {
+        await wrapper.get('.nav-link.active').trigger('keydown', { key })
+        await settle()
+      }
+      await press('ArrowRight')
       expect(activePanes(wrapper)).toEqual(['c'])
-      vm.last()
-      await settle()
+      await press('End')
       expect(activePanes(wrapper)).toEqual(['d'])
-      vm.next()
-      await settle()
+      await press('ArrowRight')
       expect(activePanes(wrapper)).toEqual(['d'])
-      vm.prev()
-      await settle()
-      expect(activePanes(wrapper)).toEqual(['c'])
-      vm.prev()
-      await settle()
+      await press('ArrowLeft')
+      await press('ArrowLeft')
       expect(activePanes(wrapper)).toEqual(['a'])
-      vm.last()
-      await settle()
-      vm.first()
-      await settle()
+      await press('End')
+      await press('Home')
       expect(activePanes(wrapper)).toEqual(['a'])
+      expect(document.activeElement?.textContent?.trim()).toBe('a')
+      // c, d, c, a, d, a: staying on the last tab emits nothing
       expect(wrapper.emitted('activate-tab')).toHaveLength(6)
+    })
+
+    it('exposes no methods: positional control is the keyboard, selection is the `v-model`', () => {
+      const wrapper = mount(BTabs)
+      for (const name of ['next', 'prev', 'first', 'last']) {
+        expect((wrapper.vm as unknown as Record<string, unknown>)[name]).toBeUndefined()
+      }
+      const tab = mount(BTab)
+      for (const name of ['activate', 'deactivate']) {
+        expect((tab.vm as unknown as Record<string, unknown>)[name]).toBeUndefined()
+      }
     })
 
     it('renders the active pane on the first client render, without ids', async () => {
       const wrapper = mount(BTabs, {
         slots: {
-          default: () => [
-            h(BTab, { title: 'A' }, () => 'A'),
-            h(BTab, { title: 'B', active: true }, () => 'B'),
-          ],
+          default: () => [h(BTab, { title: 'A' }, () => 'A'), h(BTab, { title: 'B' }, () => 'B')],
         },
       })
-      // no ticks: the very first render
+      // the very first render has the active pane; the buttons come once the tabs registered
+      expect(activePanes(wrapper)).toEqual(['A'])
       await nextTick()
-      expect(activePanes(wrapper)).toEqual(['B'])
-      expect(activeButtons(wrapper)).toEqual(['B'])
-      const pane = wrapper.findAll('.tab-pane')[1]!
-      const button = wrapper.findAll('.nav-link')[1]!
+      expect(activeButtons(wrapper)).toEqual(['A'])
+      const pane = wrapper.findAll('.tab-pane')[0]!
+      const button = wrapper.findAll('.nav-link')[0]!
       expect(button.attributes('aria-controls')).toBe(pane.attributes('id'))
       expect(pane.attributes('aria-labelledby')).toBe(button.attributes('id'))
     })
@@ -1671,28 +1656,6 @@ describe('tabs', () => {
       await settle()
       expect(warn).not.toHaveBeenCalled()
       warn.mockRestore()
-    })
-
-    it('BTab `activate()` goes through `activate-tab` and stays inactive when cancelled', async () => {
-      const tabRef = ref<{ activate: () => void } | null>(null)
-      const wrapper = mount(BTabs, {
-        attachTo: document.body,
-        attrs: {
-          'onActivate-tab': (payload: { event: { preventDefault: () => void } }) =>
-            payload.event.preventDefault(),
-        },
-        slots: {
-          default: () => [
-            h(BTab, { id: 'a', title: 'a' }, () => 'a'),
-            h(BTab, { id: 'b', title: 'b', ref: tabRef }, () => 'b'),
-          ],
-        },
-      })
-      await settle()
-      tabRef.value!.activate()
-      await settle()
-      expect(activePanes(wrapper)).toEqual(['a'])
-      expect(wrapper.findAllComponents(BTab)[1]!.emitted('update:active')?.at(-1)).toEqual([false])
     })
 
     it('keeps the content of the initially active lazy tab after it is left', async () => {

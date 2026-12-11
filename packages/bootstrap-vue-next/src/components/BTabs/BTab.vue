@@ -2,7 +2,6 @@
   <component
     :is="props.tag"
     :id="computedId"
-    ref="el"
     class="tab-pane"
     :class="computedClasses"
     role="tabpanel"
@@ -15,16 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  computed,
-  inject,
-  mergeProps,
-  onUnmounted,
-  ref,
-  useAttrs,
-  useTemplateRef,
-  watch,
-} from 'vue'
+import { computed, inject, mergeProps, onUnmounted, ref, useAttrs, watch } from 'vue'
 import { useId } from '../../composables/useId'
 import { useDefaults } from '../../composables/useDefaults'
 import type { TabType } from '../../types/Tab'
@@ -36,7 +26,7 @@ defineOptions({
   inheritAttrs: false,
 })
 
-const _props = withDefaults(defineProps<Omit<BTabProps, 'active'>>(), {
+const _props = withDefaults(defineProps<BTabProps>(), {
   buttonId: undefined,
   disabled: false,
   hash: false,
@@ -53,10 +43,6 @@ const props = useDefaults(_props, 'BTab')
 const slots = defineSlots<BTabSlots>()
 const attrs = useAttrs()
 
-const activeModel = defineModel<Exclude<BTabProps['active'], undefined>>('active', {
-  default: false,
-})
-
 const parentData = inject(tabsInjectionKey, null)
 
 const internalId = useId('', 'tabpane')
@@ -64,7 +50,6 @@ const computedId = computed(() => props.id ?? internalId.value)
 const computedButtonId = useId(() => props.buttonId, 'tab')
 
 const lazyRenderCompleted = ref(false)
-const el = useTemplateRef('el')
 
 const processedAttrs = computed(() => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -79,7 +64,6 @@ if (parentData) {
         ({
           internalId: internalId.value,
           id: computedId.value,
-          active: activeModel.value,
           buttonId: computedButtonId.value,
           disabled: props.disabled,
           hash: props.hash,
@@ -88,11 +72,9 @@ if (parentData) {
           titleItemAttrs: props.titleItemAttrs,
           titleLinkAttrs: props.titleLinkAttrs,
           onClick: attrs.onClick,
-          el,
         }) as TabType,
     ),
   )
-  if (activeModel.value) parentData.activateTab(internalId.value)
 }
 
 onUnmounted(() => {
@@ -121,21 +103,6 @@ watch(
   { immediate: true },
 )
 
-watch(isActive, (active) => {
-  activeModel.value = active
-})
-
-// `v-model:active` and `activate()` / `deactivate()` go through BTabs (and its `activate-tab`); a
-// refused change puts the model back
-watch(activeModel, (active) => {
-  if (!parentData || active === isActive.value) return
-  const accepted =
-    active && !props.disabled
-      ? parentData.activateTab(internalId.value)
-      : !active && parentData.deactivateTab(internalId.value)
-  if (!accepted) activeModel.value = isActive.value
-})
-
 // v6 fades a pane in from `.active` alone (CSS `@starting-style`); `.tab-pane-instant` opts out
 const computedClasses = computed(() => ({
   active: isActive.value,
@@ -152,13 +119,4 @@ const computedAttrs = computed(() =>
     processedAttrs.value,
   ),
 )
-
-defineExpose({
-  activate: () => {
-    activeModel.value = true
-  },
-  deactivate: () => {
-    activeModel.value = false
-  },
-})
 </script>

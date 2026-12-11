@@ -1,7 +1,7 @@
 <template>
   <!-- #region template -->
   <BTabs>
-    <BTab active>
+    <BTab>
       <template #title>
         <BSpinner type="grow" small />
         I'm <i>custom</i> <strong>title</strong>
