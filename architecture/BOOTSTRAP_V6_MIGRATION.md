@@ -296,7 +296,7 @@ Decided 2026-11-24 ([#183](https://github.com/VividLemon/bootstrap-vue-next/pull
 
 - Check whether a slot was passed in the **template**: `v-if="slots.footer"`. The template runs on every render, so it is always current. Never call a slot just to see whether it renders something (the removed `isEmptySlot`): that renders it twice, needs the slot's scope, and counts a `v-if` comment as content. A user drops an optional wrapper by leaving the slot out (`<template v-if="…" #footer>`).
 - Slots are not reactive, so never read them in a `computed` (`computed(() => !!slots.badge)` never updates). Split such a computed: the reactive part stays a `computed`, and the template combines it with `slots.x` (or use a plain function called from the template).
-- `useHasSlot` (internal, from #183) is a stopgap for script code that still depends on a slot. **It is removed before v100** (see [Cleanup](#cleanup-and-verification-end-of-the-current-migration)).
+- `useHasSlot` (internal, from #183) was a stopgap for script code that depended on a slot. It has been removed (see [Cleanup](#cleanup-and-verification-end-of-the-current-migration)); do not bring it back.
 
 ## Component decisions (in scope)
 
@@ -479,11 +479,11 @@ Released 2026-11-23. **The library moved to alpha.2 in [#230](https://github.com
 
 - **Audit slot scopes against the slot props rule** ([Slot props for elements the component controls](#slot-props-for-elements-the-component-controls)), once the open component PRs have merged (doing it earlier would conflict with them). For every slot: does it render an element the component controls? Then its bindable attributes go under a typed `props` object, never flat, with state and functions next to it; content-only slots get none. Work through the candidates listed in the rule, check slots added after this note, and record each scope change in the ledger.
 
-- **Remove `useHasSlot` before v100** ([Slot presence checks](#slot-presence-checks)). Its remaining users after #183:
+- ~~**Remove `useHasSlot` before v100**~~ ([Slot presence checks](#slot-presence-checks)): done. Its users after #183:
   - ~~`BAvatar`~~: done in the G5 avatar rewrite ([#190](https://github.com/VividLemon/bootstrap-vue-next/pull/190)). The pure v6 avatar (Q4 C in `BOOTSTRAP_V6_DISPLAY.md`) has no badge, so it checks no slot and no longer uses `useHasSlot`.
-  - `BOffcanvas` (header-close attrs): goes away with it when G1 step 3 replaces it with `BDrawer`, which checks slots in its template (`BOOTSTRAP_V6_OVERLAYS.md`).
-  - `BFormCheckbox` / `BFormRadio` (`hasOwnLabel`, the label target and the form-check class objects): have `useFormCheckClasses` / `useFormCheckLabelClasses` take the slot flag from the template (or return functions), then drop `useHasSlot`.
-  - Then delete `src/composables/useHasSlot.ts` and its spec.
+  - ~~`BOffcanvas`~~ (header-close attrs): removed with it in G1 step 3 ([#228](https://github.com/VividLemon/bootstrap-vue-next/pull/228)); `BDrawer` checks slots in its template.
+  - ~~`BFormCheckbox` / `BFormRadio`~~ (`hasOwnLabel`, the form-check wrapper classes): `useFormCheckClasses` now returns a function the template calls with `!!slots.default`, and the label condition is checked in the template. `useFormCheckLabelClasses` never read the slot. No markup change.
+  - ~~Then delete `src/composables/useHasSlot.ts` and its spec~~: deleted. It was never exported or documented.
 
 - Sweep library SCSS for CSS variables missing from v6 (e.g. `--bs-border-radius*`, `--bs-transition-duration`) and replace them with v6 tokens.
 - Check the `RadiusElement` scale against v6: `rounded-lg` now matches the default `rounded` radius.

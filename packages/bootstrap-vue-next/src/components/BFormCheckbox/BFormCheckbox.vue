@@ -2,7 +2,10 @@
   <component
     :is="resolvedProps.button ? 'label' : 'div'"
     v-bind="props.wrapperAttrs"
-    :class="computedWrapperClasses"
+    :class="[
+      resolvedProps.button ? labelClasses : wrapperClasses(!!slots.default),
+      processedAttrs.wrapperClass,
+    ]"
   >
     <ConditionalWrapper :skip="!isSwitch" :class="[switchClasses, isSwitch && colorClasses]">
       <input
@@ -34,9 +37,11 @@
       />
     </ConditionalWrapper>
     <slot v-if="resolvedProps.button" />
-    <!-- With a description, v6 wraps the label and its `.form-text` in `.form-field-content` -->
+    <!-- Plain mode without a default slot renders no label. Slots are checked here, not in script,
+      so the check follows a slot added or removed after mount. With a description, v6 wraps the
+      label and its `.form-text` in `.form-field-content` -->
     <ConditionalWrapper
-      v-else-if="hasOwnLabel"
+      v-else-if="slots.default || !resolvedProps.plain"
       :skip="!(slots.description || props.description)"
       class="form-field-content"
     >
@@ -64,7 +69,6 @@ import {
 } from '../../composables/useFormCheck'
 import { checkboxGroupKey } from '../../utils/keys'
 import ConditionalWrapper from '../ConditionalWrapper.vue'
-import { useHasSlot } from '../../composables/useHasSlot'
 import { useNativeInvalid } from '../../composables/useNativeInvalid'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
@@ -146,8 +150,6 @@ const { focused } = useFocus(input, {
   initialValue: props.autofocus,
 })
 
-const hasDefaultSlot = useHasSlot(slots, 'default')
-
 // True default values for props that are undefined to support inheritance
 const propDefaults = {
   plain: false,
@@ -173,10 +175,6 @@ const resolvedProps = computed(() => ({
     parentData?.buttonColor.value ?? propDefaults.buttonColor,
   ),
 }))
-
-// Shorthand for template usage
-const resolvedPlain = computed(() => resolvedProps.value.plain)
-const hasOwnLabel = computed(() => hasDefaultSlot.value || !resolvedPlain.value)
 
 const localValue = computed({
   get: () => (parentData ? parentData.modelValue.value : modelValue.value),
@@ -208,15 +206,10 @@ const isSwitch = computed(
 const classesObject = computed(() => ({
   ...resolvedProps.value,
   type: 'check' as const,
-  hasDefaultSlot: hasDefaultSlot.value,
   card: props.card,
 }))
 const { classes: wrapperClasses } = useFormCheckClasses(classesObject)
 const { classes: labelClasses } = useFormCheckLabelClasses(classesObject)
-const computedWrapperClasses = computed(() => [
-  resolvedProps.value.button ? labelClasses.value : wrapperClasses.value,
-  processedAttrs.value.wrapperClass,
-])
 const { classes: inputClasses } = useFormCheckInputClasses(classesObject)
 const { classes: switchClasses } = useFormCheckSwitchClasses(classesObject)
 
