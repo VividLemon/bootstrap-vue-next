@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { ref } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import BFormCheckbox from './BFormCheckbox.vue'
 import BFormCheckboxGroup from './BFormCheckboxGroup.vue'
 import { checkboxGroupKey } from '../../utils/keys'
@@ -1712,5 +1712,76 @@ describe('form-checkbox', () => {
   it('renders aria-invalid on a standalone checkbox with state false, not on one in a group', () => {
     const wrapper = mount(BFormCheckbox, { props: { state: false }, slots: { default: 'x' } })
     expect(wrapper.get('input').attributes('aria-invalid')).toBe('true')
+  })
+
+  // Slots are not reactive: the slot checks must run during render to follow a parent that adds or
+  // removes the default slot after mount (`<template v-if="…" #default>`)
+  describe('default slot added or removed after mount', () => {
+    const Parent = defineComponent({
+      props: {
+        show: { type: Boolean, default: false },
+        plain: { type: Boolean, default: false },
+        button: { type: Boolean, default: false },
+        card: { type: Boolean, default: false },
+        inGroup: { type: Boolean, default: false },
+      },
+      setup(props) {
+        return () => {
+          const check = h(
+            BFormCheckbox,
+            { plain: props.plain, button: props.button, card: props.card, value: 'a' },
+            props.show ? { default: () => 'Label' } : {},
+          )
+          return props.inGroup ? h(BFormCheckboxGroup, null, { default: () => check }) : check
+        }
+      },
+    })
+    const root = (wrapper: ReturnType<typeof mount>) => wrapper.findComponent(BFormCheckbox)
+
+    it('adds and removes .form-field and .form-field-card with the slot', async () => {
+      const wrapper = mount(Parent, { props: { card: true } })
+      expect(root(wrapper).classes()).toEqual([])
+      await wrapper.setProps({ show: true })
+      expect(root(wrapper).classes()).toEqual(['form-field', 'form-field-card'])
+      expect(root(wrapper).get('label').text()).toBe('Label')
+      await wrapper.setProps({ show: false })
+      expect(root(wrapper).classes()).toEqual([])
+      expect(root(wrapper).get('label').text()).toBe('')
+    })
+
+    it('starts with the slot and drops .form-field when it is removed', async () => {
+      const wrapper = mount(Parent, { props: { show: true } })
+      expect(root(wrapper).classes()).toEqual(['form-field'])
+      await wrapper.setProps({ show: false })
+      expect(root(wrapper).classes()).toEqual([])
+    })
+
+    it('adds and removes the label in plain mode', async () => {
+      const wrapper = mount(Parent, { props: { plain: true } })
+      expect(root(wrapper).find('label').exists()).toBe(false)
+      await wrapper.setProps({ show: true })
+      expect(root(wrapper).get('label').text()).toBe('Label')
+      expect(root(wrapper).classes()).toEqual([])
+      await wrapper.setProps({ show: false })
+      expect(root(wrapper).find('label').exists()).toBe(false)
+    })
+
+    it('keeps button mode classes when the slot changes', async () => {
+      const wrapper = mount(Parent, { props: { button: true } })
+      const before = root(wrapper).classes()
+      expect(before).toContain('btn-check')
+      await wrapper.setProps({ show: true })
+      expect(root(wrapper).classes()).toEqual(before)
+      expect(root(wrapper).text()).toBe('Label')
+    })
+
+    it('follows the slot inside a group', async () => {
+      const wrapper = mount(Parent, { props: { inGroup: true } })
+      expect(root(wrapper).classes()).toEqual([])
+      await wrapper.setProps({ show: true })
+      expect(root(wrapper).classes()).toEqual(['form-field'])
+      await wrapper.setProps({ show: false })
+      expect(root(wrapper).classes()).toEqual([])
+    })
   })
 })

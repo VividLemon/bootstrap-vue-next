@@ -1,5 +1,8 @@
 <template>
-  <component :is="resolvedProps.button ? 'label' : 'div'" :class="computedWrapperClasses">
+  <component
+    :is="resolvedProps.button ? 'label' : 'div'"
+    :class="resolvedProps.button ? labelClasses : wrapperClasses(!!slots.default)"
+  >
     <input
       :id="computedId"
       v-bind="$attrs"
@@ -23,9 +26,11 @@
       :aria-invalid="resolvedProps.button ? undefined : computedAriaInvalid"
     />
     <slot v-if="resolvedProps.button" />
-    <!-- With a description, v6 wraps the label and its `.form-text` in `.form-field-content` -->
+    <!-- Plain mode without a default slot renders no label. Slots are checked here, not in script,
+      so the check follows a slot added or removed after mount. With a description, v6 wraps the
+      label and its `.form-text` in `.form-field-content` -->
     <ConditionalWrapper
-      v-else-if="hasOwnLabel"
+      v-else-if="slots.default || !resolvedProps.plain"
       :skip="!(slots.description || props.description)"
       class="form-field-content"
     >
@@ -51,7 +56,6 @@ import {
   useFormCheckInputClasses,
   useFormCheckLabelClasses,
 } from '../../composables/useFormCheck'
-import { useHasSlot } from '../../composables/useHasSlot'
 import { useNativeInvalid } from '../../composables/useNativeInvalid'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
@@ -114,8 +118,6 @@ const { focused } = useFocus(input, {
   initialValue: props.autofocus,
 })
 
-const hasDefaultSlot = useHasSlot(slots, 'default')
-
 // True default values for props that are undefined to support inheritance
 const propDefaults = {
   plain: false,
@@ -140,10 +142,6 @@ const resolvedProps = computed(() => ({
   ),
 }))
 
-// Shorthand for template usage
-const resolvedPlain = computed(() => resolvedProps.value.plain)
-const hasOwnLabel = computed(() => hasDefaultSlot.value || !resolvedPlain.value)
-
 const localValue = computed({
   get: () => (parentData ? parentData.modelValue.value : modelValue.value),
   set: (newValue) => {
@@ -163,14 +161,10 @@ const computedRequired = computed(
 const classesObject = computed(() => ({
   ...resolvedProps.value,
   type: 'radio' as const,
-  hasDefaultSlot: hasDefaultSlot.value,
   card: props.card,
 }))
 const { classes: wrapperClasses } = useFormCheckClasses(classesObject)
 const { classes: labelClasses } = useFormCheckLabelClasses(classesObject)
-const computedWrapperClasses = computed(() =>
-  resolvedProps.value.button ? labelClasses.value : wrapperClasses.value,
-)
 const { classes: inputClasses } = useFormCheckInputClasses(classesObject)
 
 defineExpose({

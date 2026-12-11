@@ -10,23 +10,31 @@ import type { ValidationState } from '../types/CommonTypes'
 interface ClassesItemsInput {
   plain?: boolean
   button?: boolean
-  hasDefaultSlot?: boolean
   card?: boolean
 }
 
 /**
  * Classes for the `.form-field` wrapper that lays out a check/radio/switch next to its label.
  * Button mode has no wrapper (the `<label class="btn btn-check">` is the root).
+ *
+ * The wrapper also depends on whether the default slot was passed. Slots are not reactive, so
+ * `classes` is a function the template calls during render with `!!slots.default`: the slot check
+ * then runs on every render and follows a slot that appears or disappears after mount.
  */
 const useFormCheckClasses = (items: MaybeRef<ClassesItemsInput>) => {
-  const classes = computed(() => {
+  const canBeField = computed(() => {
     const resolvedItems = toValue(items)
-    const field = !resolvedItems.plain && !resolvedItems.button && !!resolvedItems.hasDefaultSlot
+    return !resolvedItems.plain && !resolvedItems.button
+  })
+  const card = computed(() => !!toValue(items).card)
+
+  const classes = (hasDefaultSlot: boolean) => {
+    const field = canBeField.value && hasDefaultSlot
     return {
       'form-field': field,
-      'form-field-card': field && !!resolvedItems.card,
+      'form-field-card': field && card.value,
     }
-  })
+  }
 
   return { classes }
 }
