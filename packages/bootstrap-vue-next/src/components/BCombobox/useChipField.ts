@@ -1,6 +1,6 @@
 import { computed, nextTick, readonly, type Ref, shallowRef } from 'vue'
-import { getSafeWindow } from '../utils/dom'
-import type { ChipProps } from '../types'
+import { getSafeWindow } from '../../utils/dom'
+import type { ChipProps } from '../../types'
 
 export interface UseChipFieldOptions {
   /** The `.combobox-control` element that holds the chips and the input */
@@ -24,8 +24,8 @@ export interface UseChipFieldOptions {
 }
 
 /**
- * Chip selection and the chip keyboard for a chips field: `BFormChips` and `BCombobox` with
- * `multiple`. A port of Bootstrap v6 alpha.2 `combobox.ts` (its chip half, formerly `chips.ts`).
+ * Chip selection and the chip keyboard of `BCombobox` with `multiple`. A port of Bootstrap v6
+ * alpha.2 `combobox.ts` (its chip half, formerly `chips.ts`). Kept apart from the SFC for size.
  *
  * Chips are selected by index, so duplicate values stay distinguishable. They are found by
  * `data-bs-chip-value`, which `chipProps` puts on every chip, in document order (= model order).

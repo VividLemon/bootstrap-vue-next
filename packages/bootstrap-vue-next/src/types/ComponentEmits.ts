@@ -132,12 +132,6 @@ export type BChipEmits = {
   remove: [value: string, event: MouseEvent]
 }
 
-export type BFormChipsEmits = {
-  add: [value: string, event: BvEvent]
-  remove: [value: string, event: BvEvent]
-  select: [values: string[]]
-}
-
 export type BLinkEmits = {
   click: [value: MouseEvent]
 }

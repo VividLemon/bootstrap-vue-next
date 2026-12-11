@@ -753,28 +753,6 @@ export interface BChipProps {
   value?: string
 }
 
-export interface BFormChipsProps {
-  allowDuplicates?: boolean
-  ariaInvalid?: AriaInvalid
-  autofocus?: boolean
-  chipAttrs?: (value: string, index: number) => Readonly<AttrsValue> | undefined
-  color?: Pick<ColorExtendables, 'theme'> | null
-  createOnBlur?: boolean
-  disabled?: boolean
-  dismissLabel?: string
-  dismissible?: boolean
-  form?: string
-  id?: string
-  inputAttrs?: Readonly<AttrsValue>
-  maxChips?: number | null
-  modelValue?: string[]
-  name?: string
-  placeholder?: string
-  required?: boolean
-  separator?: string | null
-  state?: ValidationState
-}
-
 export interface BFormTextareaProps extends CommonInputProps {
   noResize?: boolean
   rows?: Numberish

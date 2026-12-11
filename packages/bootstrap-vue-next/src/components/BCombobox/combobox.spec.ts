@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 import BCombobox from './BCombobox.vue'
 import type { BvEvent } from '../../utils'
 
@@ -300,6 +300,122 @@ describe('combobox', () => {
       expect(document.querySelector('[role=status].visually-hidden')?.textContent).toBe(
         '1 selected',
       )
+    })
+  })
+
+  describe('chip keyboard and selection', () => {
+    // A controlled model, like `v-model`: the parent writes back what the component emits
+    const mountChips = (values: string[], slots: Record<string, unknown> = {}) => {
+      const w = mountCombobox(
+        {
+          multiple: true,
+          allowCustom: true,
+          options: [],
+          modelValue: values,
+          'onUpdate:modelValue': (v: string[]) => w.setProps({ modelValue: v }),
+        },
+        slots,
+      )
+      return w
+    }
+    const chips = () => [...document.querySelectorAll<HTMLElement>('[data-bs-chip-value]')]
+    const active = () => chips().map((c) => c.getAttribute('aria-pressed') === 'true')
+
+    it('← at the start of the input selects the last chip; ← / Shift+→ / End', async () => {
+      const w = mountChips(['a', 'b', 'c'])
+      editor().focus()
+      await w.get('#cb').trigger('keydown', { key: 'ArrowLeft' })
+      expect(active()).toEqual([false, false, true])
+      expect(document.activeElement).toBe(chips()[2])
+      chips()[2]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+      await nextTick()
+      expect(active()).toEqual([false, true, false])
+      chips()[1]?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true, bubbles: true }),
+      )
+      await nextTick()
+      expect(active()).toEqual([false, true, true])
+      chips()[2]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+      await nextTick()
+      expect(active()).toEqual([false, false, false])
+      expect(document.activeElement).toBe(editor())
+    })
+
+    it('Home, Shift+End, Ctrl+A and Escape', async () => {
+      const w = mountChips(['a', 'b', 'c'])
+      editor().focus()
+      await w.get('#cb').trigger('keydown', { key: 'Backspace' })
+      const key = (el: HTMLElement | undefined, init: KeyboardEventInit) =>
+        el?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ...init }))
+      key(chips()[2], { key: 'Home' })
+      await nextTick()
+      expect(active()).toEqual([true, false, false])
+      key(chips()[0], { key: 'End', shiftKey: true })
+      await nextTick()
+      expect(active()).toEqual([true, true, true])
+      key(chips()[2], { key: 'Escape' })
+      await nextTick()
+      expect(active()).toEqual([false, false, false])
+      key(editor(), { key: 'a', ctrlKey: true })
+      await nextTick()
+      expect(active()).toEqual([true, true, true])
+      expect(w.emitted('select')?.at(-1)).toEqual([['a', 'b', 'c']])
+    })
+
+    it('click selects, Ctrl-click toggles, Shift-click selects a range', async () => {
+      mountChips(['a', 'b', 'c', 'd'])
+      chips()[1]?.click()
+      await nextTick()
+      expect(active()).toEqual([false, true, false, false])
+      chips()[3]?.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }))
+      await nextTick()
+      expect(active()).toEqual([false, true, false, true])
+      chips()[2]?.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))
+      await nextTick()
+      expect(active()).toEqual([false, false, true, true])
+    })
+
+    it('Delete removes every selected chip in one change, and the selection follows', async () => {
+      const w = mountChips(['a', 'b', 'c'])
+      editor().focus()
+      await w.get('#cb').trigger('keydown', { key: 'a', ctrlKey: true })
+      chips()[2]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }))
+      await flush()
+      expect(w.emitted('update:modelValue')).toHaveLength(1)
+      expect(w.props('modelValue')).toEqual([])
+      expect(document.activeElement).toBe(editor())
+    })
+
+    it('finds a custom chip in the chip slot by its props, inside a wrapper', async () => {
+      const w = mountChips(['a', 'b'], {
+        chip: (scope: { option: { text: string }; props: Record<string, unknown> }) =>
+          h('div', { class: 'wrap' }, [
+            h('span', { ...scope.props, class: 'custom' }, scope.option.text),
+          ]),
+      })
+      editor().focus()
+      await w.get('#cb').trigger('keydown', { key: 'ArrowLeft' })
+      const custom = [...document.querySelectorAll<HTMLElement>('.custom')]
+      expect(document.activeElement).toBe(custom[1])
+      expect(custom[1]?.getAttribute('aria-pressed')).toBe('true')
+    })
+
+    it('a prevented remove keeps the chip', async () => {
+      const w = mountCombobox({
+        multiple: true,
+        modelValue: ['us', 'uk'],
+        onRemove: (_: unknown, event: BvEvent) => event.preventDefault(),
+      })
+      await w.get('.chip-dismiss').trigger('click')
+      expect(w.emitted('remove')).toHaveLength(1)
+      expect(w.emitted('update:modelValue')).toBeUndefined()
+    })
+
+    it('a disabled combobox disables the chips and their dismiss buttons', () => {
+      mountCombobox({ multiple: true, modelValue: ['us'], disabled: true })
+      expect(document.querySelector('.combobox-control')?.classList).toContain('disabled')
+      expect(document.querySelector<HTMLButtonElement>('.chip-dismiss')?.disabled).toBe(true)
+      expect(editor().disabled).toBe(true)
     })
   })
 

@@ -536,7 +536,7 @@ export type BFormSpinbuttonSlots = {
 }
 
 /**
- * Props for the element a `BFormChips` `chip` slot renders. Bind them with `v-bind="props"` on
+ * Props for the element a `BCombobox` `chip` slot renders. Bind them with `v-bind="props"` on
  * that one element: `data-bs-chip-value` (keyboard navigation and clicks find the chip by it),
  * `tabindex` and `aria-pressed`.
  */
@@ -552,18 +552,6 @@ export type BChipSlots = {
   icon?: (props: Record<string, never>) => any
   /** Bind `props` on the image: `<img v-bind="props" src="...">` */
   img?: (props: { props: { class: string } }) => any
-}
-
-export type BFormChipsSlots = {
-  /** Bind `props` on the chip element: `<BChip v-bind="props">` */
-  chip?: (props: {
-    value: string
-    index: number
-    selected: boolean
-    remove: () => boolean
-    props: ChipProps
-  }) => any
-  'dismiss-icon'?: (props: { value: string; index: number }) => any
 }
 
 export type BLinkSlots = {
