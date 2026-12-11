@@ -164,7 +164,6 @@
     "reka-ui": "^2.11.0"
   },
   "devDependencies": {
-    "@internationalized/date": "^3.12.4",
     "@tsconfig/node24": "^24.0.6",
     "@types/node": "^24.13.4",
     "@vitejs/plugin-vue": "^6.0.11",
@@ -181,6 +180,7 @@
     "typescript": "^6.0.3",
     "unplugin-dts": "^1.1.2",
     "unplugin-vue-components": "^32.1.0",
+    "vanilla-calendar-pro": "^3.4.0",
     "vite": "catalog:",
     "vite-plugin-vue-devtools": "^8.2.1",
     "vite-plus": "catalog:",
@@ -189,15 +189,12 @@
     "vue-tsc": "^3.4.0"
   },
   "peerDependencies": {
-    "@internationalized/date": "*",
     "bootstrap": "^6.0.0-alpha.2",
+    "vanilla-calendar-pro": "^3.4.0",
     "vue": "^3.5.13",
     "vue-router": "*"
   },
   "peerDependenciesMeta": {
-    "@internationalized/date": {
-      "optional": true
-    },
     "vue-router": {
       "optional": true
     }

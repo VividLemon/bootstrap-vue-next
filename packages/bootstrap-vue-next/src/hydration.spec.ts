@@ -264,6 +264,46 @@ describe('hydration while shown', () => {
   )
 })
 
+describe('hydration of BDatepicker with a value', () => {
+  // Without `locale` the server renders ISO dates, and the browser formats them after mounting
+  it.each([
+    [{ modelValue: '2026-03-05' }, '2026-03-05', '3/5/2026'],
+    [{ modelValue: '2026-03-05', locale: 'en-US' }, '3/5/2026', '3/5/2026'],
+    [
+      {
+        modelValue: ['2026-03-05', '2026-03-09'],
+        selectionMode: 'multiple-ranged',
+        locale: 'en-US',
+      },
+      '3/5/2026 – 3/9/2026',
+      '3/5/2026 – 3/9/2026',
+    ],
+  ])('%o renders the value on the server and hydrates', async (props, server, client) => {
+    const {
+      client: app,
+      warnings,
+      html,
+    } = await hydrate(() => h(Components.BDatepicker, { id: 'dp', ...props }))
+    apps.push(app)
+    expect(html).toContain(`value="${server}"`)
+    expect(hydrationWarnings(warnings)).toEqual([])
+    await nextTick()
+    expect((document.getElementById('dp') as HTMLInputElement).value).toBe(
+      props.locale ? client : new Date(2026, 2, 5).toLocaleDateString(),
+    )
+    expect(document.querySelector('#dp-menu [data-vc="calendar"]')).not.toBeNull()
+  })
+
+  it('inline renders without a mismatch', async () => {
+    const { client, warnings } = await hydrate(() =>
+      h(Components.BDatepicker, { inline: true, modelValue: '2026-03-05', name: 'date' }),
+    )
+    apps.push(client)
+    expect(hydrationWarnings(warnings)).toEqual([])
+    expect(document.querySelector('.b-datepicker-inline [data-vc="calendar"]')).not.toBeNull()
+  })
+})
+
 /** Hydrates the component's case and returns the hydration warnings it produced */
 async function hydrationWarningsFor(
   name: ComponentType,
