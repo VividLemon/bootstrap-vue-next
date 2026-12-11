@@ -2,7 +2,7 @@
   <BContainer fluid>
     <BRow>
       <BCol>
-        <BTabs v-model:index="tabIndex" small>
+        <BTabs ref="firstTabs" v-model="tabId" small>
           <BTab title="First" disabled>
             <p>I'm the first tab</p>
           </BTab>
@@ -25,21 +25,13 @@
 
         <div class="text-center">
           <BButtonGroup class="mt-2">
-            <BButton @click="tabIndex--">Previous</BButton>
-            <BButton @click="tabIndex++">Next</BButton>
-          </BButtonGroup>
-          <BButtonGroup class="mt-2">
-            <BButton @click="tabIndex = 0">0</BButton>
-            <BButton @click="tabIndex = 1">1</BButton>
-            <BButton @click="tabIndex = 2">2</BButton>
-            <BButton @click="tabIndex = 3">3</BButton>
-            <BButton @click="tabIndex = 4">4</BButton>
-            <BButton @click="tabIndex = 5">5</BButton>
-            <BButton @click="tabIndex = 6">6</BButton>
-            <BButton @click="tabIndex = 7">7</BButton>
+            <BButton @click="firstTabs?.first()">First</BButton>
+            <BButton @click="firstTabs?.prev()">Previous</BButton>
+            <BButton @click="firstTabs?.next()">Next</BButton>
+            <BButton @click="firstTabs?.last()">Last</BButton>
           </BButtonGroup>
 
-          <div class="text-body-secondary">Current Tab: {{ tabIndex }}</div>
+          <div class="text-body-secondary">Current Tab: {{ tabId }}</div>
         </div>
       </BCol>
     </BRow>
@@ -94,7 +86,7 @@
     </BRow>
     <BRow>
       <BCol>
-        <BTabs v-model:active-id="activeId" v-model:index="tabIndex2">
+        <BTabs v-model="activeId">
           <BTab id="a1" title="a1">a1</BTab>
           <BTab id="a2" title="a2">a2</BTab>
           <BTab id="a3" title="a3">a3</BTab>
@@ -110,13 +102,6 @@
         <BButton @click="activeId = 'a3'">a3</BButton>
         <BButton @click="activeId = 'a4'">a4</BButton>
       </BCol>
-      <BCol :cols="{ xs: 'auto' }">
-        index: {{ tabIndex2 }}
-        <BButton @click="tabIndex2 = 0">0</BButton>
-        <BButton @click="tabIndex2 = 1">1</BButton>
-        <BButton @click="tabIndex2 = 2">2</BButton>
-        <BButton @click="tabIndex2 = 3">3</BButton>
-      </BCol>
     </BRow>
     <BRow>
       <BCol>
@@ -128,7 +113,7 @@
         </BTabs>
       </BCol>
       <BCol>
-        <BTabs v-model:active-id="tab3Id" v-model:index="tab3Index">
+        <BTabs v-model="tab3Id">
           <BTab v-for="t in tab3" :key="t.title" :title="t.title">{{ t.content }}</BTab>
         </BTabs>
         <BButton
@@ -142,14 +127,25 @@
           @click="tab3.push({ title: 't' + (tab3.length + 1), content: 't' + (tab3.length + 1) })"
           >+</BButton
         >
-        {{ tab3Index }} {{ tab3Id }}
+        {{ tab3Id }}
+      </BCol>
+    </BRow>
+    <BRow>
+      <BCol>
+        <h4 class="my-3">Tabs added later (#2776)</h4>
+        <BTabs v-model="lateId">
+          <BTab v-for="t in lateTabs" :id="t" :key="t" :title="t">{{ t }}</BTab>
+          <template #empty>Loading…</template>
+        </BTabs>
+        <BButton @click="lateTabs = lateTabs.length ? [] : ['l1', 'l2', 'l3']">Toggle tabs</BButton>
+        {{ lateId }}
       </BCol>
     </BRow>
   </BContainer>
 </template>
 
 <script setup lang="ts">
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h, ref, useTemplateRef } from 'vue'
 import { BTab, BTabs } from 'bootstrap-vue-next/components/BTabs'
 
 const ChildComp = defineComponent({
@@ -190,8 +186,8 @@ const LoggerComp = defineComponent({
   },
 })
 
-const tabIndex = ref(1)
-const tabIndex2 = ref(2)
+const firstTabs = useTemplateRef('firstTabs')
+const tabId = ref<string>()
 const activeId = ref('a4')
 const tabs = ref([
   { uuid: 1, title: '1', content: '1', attrs: {} },
@@ -199,8 +195,13 @@ const tabs = ref([
 ])
 const test = ref('test')
 const activeBool = ref(false)
-const tab3Index = ref(0)
-const tab3Id = ref()
+const tab3Id = ref<string>()
+// `l2` is selected before the tabs exist; they come after a second
+const lateId = ref<string>('l2')
+const lateTabs = ref<string[]>([])
+setTimeout(() => {
+  lateTabs.value = ['l1', 'l2', 'l3']
+}, 1000)
 const tab3 = ref([
   { title: 't1', content: 't1' },
   { title: 't2', content: 't2' },

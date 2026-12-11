@@ -17,6 +17,7 @@
 <script setup lang="ts">
 import {
   computed,
+  getCurrentInstance,
   inject,
   mergeProps,
   onUnmounted,
@@ -59,10 +60,15 @@ const activeModel = defineModel<Exclude<BTabProps['active'], undefined>>('active
 
 const parentData = inject(tabsInjectionKey, null)
 
-const localId = ref(props.id)
+// Before mount BTabs has already generated the ids of a tab its slot passes directly (it renders the
+// nav before the panes); the tab adopts them so the nav and the pane match from the first paint
+const premountIds = parentData?.claimPremountIds(getCurrentInstance()?.parent ?? null)
 const internalId = useId('', 'tabpane')
-const computedId = computed(() => props.id ?? localId.value ?? internalId.value)
-const computedButtonId = useId(() => props.buttonId, 'tab')
+const generatedButtonId = useId(undefined, 'tab')
+const computedId = computed(() => props.id ?? premountIds?.id ?? internalId.value)
+const computedButtonId = computed(
+  () => props.buttonId ?? premountIds?.buttonId ?? generatedButtonId.value,
+)
 
 const lazyRenderCompleted = ref(false)
 const el = useTemplateRef('el')
@@ -73,9 +79,8 @@ const processedAttrs = computed(() => {
   return tabAttrs
 })
 
-function updateTab() {
-  if (!parentData) return
-  const newId = parentData.registerTab(
+if (parentData) {
+  parentData.registerTab(
     computed(
       () =>
         ({
@@ -94,16 +99,7 @@ function updateTab() {
         }) as TabType,
     ),
   )
-  if (newId !== localId.value) {
-    localId.value = newId
-  }
-}
-
-if (parentData) {
-  updateTab()
-  if (activeModel.value) {
-    parentData.activateTab(internalId.value)
-  }
+  if (activeModel.value) parentData.activateTab(internalId.value)
 }
 
 onUnmounted(() => {
@@ -123,29 +119,28 @@ const showSlot = computed(
     (computedLazy.value && !props.unmountLazy && lazyRenderCompleted.value),
 )
 
-watch(showSlot, (shown) => {
-  if (shown && !lazyRenderCompleted.value) lazyRenderCompleted.value = true
-})
+// `immediate`: a tab active from the first render has rendered too, and keeps its content
+watch(
+  showSlot,
+  (shown) => {
+    if (shown && !lazyRenderCompleted.value) lazyRenderCompleted.value = true
+  },
+  { immediate: true },
+)
 
 watch(isActive, (active) => {
   activeModel.value = active
 })
 
+// `v-model:active` and `activate()` / `deactivate()` go through BTabs (and its `activate-tab`); a
+// refused change puts the model back
 watch(activeModel, (active) => {
-  if (props.disabled) {
-    activeModel.value = false
-    return
-  }
-  if (!parentData) return
-  if (!active) {
-    if (isActive.value) {
-      parentData.activateTab(undefined)
-    }
-    return
-  }
-  if (!isActive.value) {
-    parentData.activateTab(internalId.value)
-  }
+  if (!parentData || active === isActive.value) return
+  const accepted =
+    active && !props.disabled
+      ? parentData.activateTab(internalId.value)
+      : !active && parentData.deactivateTab(internalId.value)
+  if (!accepted) activeModel.value = isActive.value
 })
 
 // v6 fades a pane in from `.active` alone (CSS `@starting-style`); `.tab-pane-instant` opts out

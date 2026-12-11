@@ -240,32 +240,47 @@ browser navigation with TAB key.
 
 ## Programmatically activating and deactivating tabs
 
-Use the `<BTabs>` `v-model` to control which tab is active by setting the `v-model` to the index
-(zero-based) of the tab to be shown (see example below).
+The `<BTabs>` `v-model` holds the `id` of the active tab. Set it to a tab's `id` to activate that
+tab. A `<BTab>` without an `id` gets a generated one, and the `v-model` emits it, so give each tab
+an explicit `id` when you want to set the model yourself.
+
+- With no `v-model` value (or one that names a disabled tab), the first `<BTab>` with `active` set
+  is shown, otherwise the first enabled tab.
+- A `v-model` value that names a tab which does not exist yet is kept until the tabs arrive, as
+  long as there are no tabs at all (for example tabs loaded asynchronously). Once there are tabs, an
+  unknown id keeps the current tab.
+- When the active tab is removed or disabled, the first enabled tab becomes active.
+- Adding, removing or reordering other tabs never changes the active tab.
+
+There is no index model. To move by position, use the methods `<BTabs>` exposes through a template
+ref: `next()`, `prev()`, `first()` and `last()`. They skip disabled tabs, go through the
+`activate-tab` event, and return `false` when no tab was activated.
 
 Alternatively, you can use the boolean model named `active` on each `<BTab>` to activate
 the tab, or to detect if a particular tab is active.
 
-Each `<BTab>`instance also exposes to activate or deactivate the tab. The
-methods are`.activate()`and`.deactivate()`, respectively. If activation or deactivation fails
-(i.e. a tab is disabled or no tab is available to move activation to), then the currently active tab
-will remain active and the method will return `false`. You will need a reference to the `<BTab>` in
-order to use these methods.
+Each `<BTab>` instance also exposes `.activate()` and `.deactivate()`. Deactivating the active tab
+activates the first other enabled tab. When the change is refused (the tab is disabled, there is no
+other tab to move to, or `activate-tab` was prevented), the active tab stays as it is and the tab's
+`active` model goes back to its previous value. You will need a reference to the `<BTab>` in order
+to use these methods.
 
 ## Preventing a `<BTab>` from being activated
 
 To prevent a tab from activating, simply set the `disabled` prop on the `<BTab>` component.
 
 Alternatively, you can listen for the `activate-tab` event, which provides an option to prevent the
-tab from activating. The `activate-tab` event now emits a single payload object with the following
-properties:
+tab from activating. It is emitted when a tab is activated by a click, the keyboard, a `v-model`
+change from outside, the exposed methods, `<BTab>` `active` / `activate()`, or the URL hash. It is
+not emitted when the active tab only moves to another position, nor when `<BTabs>` falls back to
+the first enabled tab. Its single payload object has the following properties:
 
 - `newTabId`: The id of the tab that is going to be activated
 - `prevTabId`: The id of the currently active tab
-- `newTabIndex`: The index of the tab that is going to be activated
-- `prevTabIndex`: The index of the currently active tab
-- `event`: The `BvEvent` object. Call `bvEvent.preventDefault()` to prevent `newTabIndex` from
-  being activated
+- `newTabIndex`: The position of the tab that is going to be activated (informational)
+- `prevTabIndex`: The position of the currently active tab (informational, `-1` when there is none)
+- `event`: The `BvEvent` object. Call `bvEvent.preventDefault()` to prevent the tab from being
+  activated. When the change came from the `v-model`, the model goes back to the previous tab
 
 For accessibility reasons, when using the `activate-tab` event to prevent a tab from activating, you
 should provide some means of notification to the user as to why the tab is not able to be activated.
@@ -274,7 +289,7 @@ It is recommended to use the `disabled` attribute on the `<BTab>` component inst
 
 ## Advanced examples
 
-### External controls using `v-model`
+### External controls using `v-model` and exposed methods
 
 <<< DEMO ./demo/TabsModelControl.vue
 
@@ -282,7 +297,7 @@ It is recommended to use the `disabled` attribute on the `<BTab>` component inst
 
 <<< DEMO ./demo/TabsActiveModelControl.vue
 
-### External controls using exposed methods
+### External controls using `BTab` exposed methods
 
 You can control individual tabs programmatically using template ref methods. See the [Component Reference Exposed section](#comp-reference-btab-exposed) for details.
 

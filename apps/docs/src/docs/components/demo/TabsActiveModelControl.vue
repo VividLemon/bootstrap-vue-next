@@ -2,7 +2,7 @@
   <div>
     <!-- Tabs with card integration -->
     <BCard no-body>
-      <BTabs v-model:index="tabIndex" v-model="tabId" small card>
+      <BTabs v-model="tabId" small card>
         <BTab id="tab-general" v-model:active="general" title="General"
           >I'm the first fading tab</BTab
         >
@@ -26,7 +26,7 @@
         <BButton @click="info = true">Info</BButton>
       </BButtonGroup>
 
-      <div class="fg-2 mt-2">Current Tab: index = {{ tabIndex }}, id = {{ tabId }}</div>
+      <div class="fg-2 mt-2">Current Tab: id = {{ tabId }}</div>
     </div>
   </div>
 </template>
@@ -34,8 +34,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-const tabIndex = ref(0)
-const tabId = ref(undefined)
+const tabId = ref<string>()
 
 const general = ref(true)
 const editProfile = ref(false)

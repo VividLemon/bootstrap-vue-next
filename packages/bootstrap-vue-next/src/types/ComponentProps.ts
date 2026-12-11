@@ -1056,11 +1056,11 @@ export interface BTabsProps {
   /** Bootstrap `data-bs-hash` for every pane: activate the tab whose pane `id` is the URL fragment */
   hash?: boolean
   id?: string
-  index?: number
   inactiveNavLinkAttrs?: Readonly<AttrsValue>
   inactiveTabAttrs?: Readonly<AttrsValue>
   justified?: boolean
   lazy?: boolean
+  /** The `id` of the active tab (generated for a tab without one) */
   modelValue?: string
   navAttrs?: Readonly<AttrsValue>
   navLinkAttrs?: Readonly<AttrsValue>

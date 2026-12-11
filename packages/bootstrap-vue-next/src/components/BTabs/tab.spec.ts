@@ -21,21 +21,22 @@ function createMockParentData(overrides: Record<string, unknown> = {}) {
     activeId,
     registerTab: (tab: ComputedRef<TabType>) => {
       registeredTabs.push(tab)
-      return tab.value.id
     },
     unregisterTab: (id: string) => {
       const idx = registeredTabs.findIndex((t) => t.value.internalId === id)
       if (idx !== -1) registeredTabs.splice(idx, 1)
     },
-    activateTab: (internalId: string | undefined) => {
-      if (internalId === undefined) {
-        activeId.value = undefined
-        return
-      }
+    claimPremountIds: () => undefined,
+    activateTab: (internalId: string) => {
       const tab = registeredTabs.find((t) => t.value.internalId === internalId)
-      if (tab) {
-        activeId.value = tab.value.id
-      }
+      if (!tab) return false
+      activeId.value = tab.value.id
+      return true
+    },
+    deactivateTab: (internalId: string) => {
+      const tab = registeredTabs.find((t) => t.value.internalId === internalId)
+      if (tab?.value.id === activeId.value) activeId.value = undefined
+      return true
     },
     registeredTabs,
     ...overrides,

@@ -2,7 +2,7 @@
   <div>
     <!-- Tabs with card integration -->
     <BCard no-body>
-      <BTabs v-model:index="tabIndex" v-model="tabId" small card>
+      <BTabs v-model="tabId" small card>
         <BTab id="tab-general" ref="tabGeneral" title="General">I'm the first fading tab</BTab>
         <BTab id="tab-edit-profile" ref="tabEditProfile" title="Edit profile">
           I'm the second tab
@@ -22,7 +22,7 @@
         <BButton @click="tabInfo?.activate()">Info</BButton>
       </BButtonGroup>
 
-      <div class="fg-2 mt-2">Current Tab: index = {{ tabIndex }}, id = {{ tabId }}</div>
+      <div class="fg-2 mt-2">Current Tab: id = {{ tabId }}</div>
     </div>
   </div>
 </template>
@@ -33,8 +33,7 @@ import { ref, useTemplateRef } from 'vue'
 //  and use the full path to improve tree shaking
 import { BTab } from 'bootstrap-vue-next/components/BTabs'
 
-const tabIndex = ref(0)
-const tabId = ref(undefined)
+const tabId = ref<string>()
 
 const tabGeneral = useTemplateRef('tabGeneral')
 const tabEditProfile = useTemplateRef('tabEditProfile')

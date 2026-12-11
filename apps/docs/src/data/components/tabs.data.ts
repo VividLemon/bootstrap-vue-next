@@ -1,4 +1,10 @@
-import type { BTabProps, BTabsEmits, BTabsProps, BTabsSlots } from 'bootstrap-vue-next'
+import type {
+  BTabProps,
+  BTabsEmits,
+  BTabsExposes,
+  BTabsProps,
+  BTabsSlots,
+} from 'bootstrap-vue-next'
 import {
   type ComponentReference,
   type EmitRecord,
@@ -17,12 +23,6 @@ export default {
       sourcePath: '/BTabs/BTabs.vue',
       props: {
         ...pick(buildCommonProps(), ['id', 'tag']),
-        index: {
-          type: 'number',
-          default: -1, // TODO item not in string format
-          description:
-            'Sets the zero-based index of the active tab. The `modelValue` (tab ID) takes priority over `index`.',
-        },
         activeNavLinkAttrs: {
           type: 'Readonly<AttrsValue>',
           default: undefined,
@@ -95,7 +95,8 @@ export default {
         modelValue: {
           type: 'string',
           default: undefined,
-          description: 'Sets the ID of the active tab.',
+          description:
+            'The `id` of the active tab (`v-model`). A tab without an `id` gets a generated one, which the model emits. With no value, the first tab with `active` set, else the first enabled tab, is shown',
         },
         navAttrs: {
           type: 'Readonly<AttrsValue>',
@@ -169,27 +170,18 @@ export default {
             },
           },
         },
-        'update:index': {
-          description:
-            'Emitted when the active tab changes, providing the zero-based index of the active tab.',
-          args: {
-            value: {
-              type: 'number',
-              description: 'The zero-based index of the currently active tab.',
-            },
-          },
-        },
         'activate-tab': {
-          description: 'Emitted before a tab is shown or activated. Cancelable.',
+          description:
+            'Emitted before a tab is activated by a click, the keyboard, a `v-model` change from outside, the exposed methods, `BTab` `active` / `activate()` or the URL hash. Cancelable. Not emitted when the active tab only changes position, nor when BTabs falls back to the first enabled tab',
           args: {
             value: {
               type: '{newTabId: string; prevTabId: string; newTabIndex: number; prevTabIndex: number; event: BvEvent}',
               description:
-                'Object payload with the activating tab id/index, previous tab id/index, and the cancelable BvEvent.',
+                'Object payload with the activating tab id, the previous tab id, their positions (informational; `-1` when there is no previous tab) and the cancelable BvEvent.',
             },
           },
         },
-      } satisfies EmitRecord<keyof BTabsEmits | 'update:index' | 'update:model-value'>,
+      } satisfies EmitRecord<keyof BTabsEmits | 'update:model-value'>,
       slots: {
         default: {
           description: 'Content (tabs) for the tabs element.',
@@ -204,6 +196,26 @@ export default {
           description: 'Additional tab buttons without content, placed before content tab buttons.',
         },
       } satisfies SlotRecord<keyof BTabsSlots>,
+      exposed: {
+        next: {
+          type: '() => boolean',
+          description:
+            'Activates the next enabled tab (through `activate-tab`). Returns `false` when no tab was activated',
+        },
+        prev: {
+          type: '() => boolean',
+          description:
+            'Activates the previous enabled tab. Returns `false` when no tab was activated',
+        },
+        first: {
+          type: '() => boolean',
+          description: 'Activates the first enabled tab. Returns `false` when no tab was activated',
+        },
+        last: {
+          type: '() => boolean',
+          description: 'Activates the last enabled tab. Returns `false` when no tab was activated',
+        },
+      } satisfies ExposedRecord<keyof BTabsExposes>,
     },
     BTab: {
       styleSpec: { kind: StyleKind.OverrideClass, value: '.tab-pane' },
@@ -245,11 +257,13 @@ export default {
       exposed: {
         activate: {
           type: '() => void',
-          description: 'Activates the tab',
+          description:
+            'Activates the tab (through the `BTabs` `activate-tab` event). When refused, the `active` model goes back to `false`',
         },
         deactivate: {
           type: '() => void',
-          description: 'Deactivates the tab',
+          description:
+            'Deactivates the tab: the first other enabled tab becomes active. When refused, the `active` model goes back to `true`',
         },
       } satisfies ExposedRecord,
     },
