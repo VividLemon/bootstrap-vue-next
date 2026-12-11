@@ -2,15 +2,12 @@
 import type { AvatarImgProps } from './AvatarTypes'
 import type { DrawerPlacement } from './DrawerTypes'
 import type { CarouselControlsSlotProps } from './CarouselTypes'
-import type { ValidationState } from './CommonTypes'
 import type { LiteralUnion } from './LiteralUnion'
-import type { SelectOption } from './SelectTypes'
-import type { Size } from './Size'
+import type { ComboboxOption, SelectOption } from './SelectTypes'
 import type { SpinnerType } from './SpinnerType'
 import type { BSpinnerProps } from './ComponentProps'
 import type { TableField } from './TableTypes'
 import type { DateRange, DateValue, SegmentPart, TimeValue } from 'reka-ui'
-import type { StringAriaInvalid } from './AriaInvalid'
 import type { ComponentPublicInstance } from 'vue'
 
 type TimeRange = { start: TimeValue | undefined; end: TimeValue | undefined }
@@ -158,36 +155,25 @@ export type BAccordionItemSlots = {
   title?: (props: { open: boolean }) => any
 }
 
-export type BAutocompleteSlots = {
-  default?: (props: Record<string, never>) => any
-  empty?: (props: Record<string, never>) => any
-  option?: (props: SelectOption) => any
-  'option-indicator'?: (props: Record<string, never>) => any
-  tags?: (props: {
-    selected: SelectOption[]
-    remove: (option: SelectOption) => void
-    pendingDelete: boolean
+export type BComboboxSlots<Value = unknown> = {
+  /** Replaces the dismiss icon of the default chips */
+  'dismiss-icon'?: (props: { option: ComboboxOption<Value>; index: number }) => any
+  /** A chip of `multiple` (editable). Bind `props` on the chip element: `<BChip v-bind="props">` */
+  chip?: (props: {
+    option: ComboboxOption<Value>
+    index: number
+    selected: boolean
+    remove: () => boolean
+    props: ChipProps
   }) => any
-  toggle?: (props: { isOpen: boolean; disabled: boolean }) => any
-  'toggle-icon'?: (props: { isOpen: boolean }) => any
-  input?: (props: {
-    id: string
-    disabled: boolean
-    form: string | undefined
-    placeholder: string | undefined
-    readonly: boolean
-    required: true | undefined
-    autocomplete: string | undefined
-    searchTerm: string
-    plaintext: boolean
-    size: Size | undefined
-    state: ValidationState | undefined
-    'aria-invalid': StringAriaInvalid | undefined
-    'aria-required': true | undefined
-    onBlur: (event: FocusEvent) => void
-    onFocus: (event: FocusEvent) => void
-    onKeydown: (event: KeyboardEvent) => void
-  }) => any
+  /** The caret of the button combobox */
+  caret?: (props: Record<string, never>) => any
+  /** Shown in the menu when no option matches the query */
+  'no-results'?: (props: { query: string }) => any
+  /** The content of an option: its text, or text and description */
+  option?: (props: { option: ComboboxOption<Value>; selected: boolean; active: boolean }) => any
+  /** The value text of the button combobox */
+  value?: (props: { selected: ComboboxOption<Value>[] }) => any
 }
 
 export type BAccordionSlots = {
@@ -550,7 +536,7 @@ export type BFormSpinbuttonSlots = {
 }
 
 /**
- * Props for the element a `BFormChips` `chip` slot renders. Bind them with `v-bind="props"` on
+ * Props for the element a `BCombobox` `chip` slot renders. Bind them with `v-bind="props"` on
  * that one element: `data-bs-chip-value` (keyboard navigation and clicks find the chip by it),
  * `tabindex` and `aria-pressed`.
  */
@@ -566,18 +552,6 @@ export type BChipSlots = {
   icon?: (props: Record<string, never>) => any
   /** Bind `props` on the image: `<img v-bind="props" src="...">` */
   img?: (props: { props: { class: string } }) => any
-}
-
-export type BFormChipsSlots = {
-  /** Bind `props` on the chip element: `<BChip v-bind="props">` */
-  chip?: (props: {
-    value: string
-    index: number
-    selected: boolean
-    remove: () => boolean
-    props: ChipProps
-  }) => any
-  'dismiss-icon'?: (props: { value: string; index: number }) => any
 }
 
 export type BLinkSlots = {

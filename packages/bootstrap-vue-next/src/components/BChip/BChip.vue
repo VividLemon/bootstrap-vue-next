@@ -60,7 +60,7 @@ const props = useDefaults(_props, 'BChip')
 const emit = defineEmits<BChipEmits>()
 const slots = defineSlots<BChipSlots>()
 
-// Inside BFormChips the chip itself handles the keyboard, so its dismiss button leaves the tab order
+// Inside a BCombobox chip field the chip itself handles the keyboard, so its dismiss button leaves the tab order
 const inChipInput = inject(chipInputKey, false)
 
 const computedColor = computed(() => resolvePartColor(props.color, {}))

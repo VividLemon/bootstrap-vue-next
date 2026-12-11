@@ -423,7 +423,7 @@ These map to components Bootstrap marks "New" in v6 and need large structural ch
 ### BFormTags → Chips
 
 - **Now:** `tag*` / `addButton*` colors → `tagColor` / `addButtonColor`.
-- **Done (G4, [#201](https://github.com/VividLemon/bootstrap-vue-next/pull/201)):** replaced by `BFormChips` / `BChip` (v6 Chips markup, `chipAttrs`, `inputAttrs`).
+- **Done (G4, [#201](https://github.com/VividLemon/bootstrap-vue-next/pull/201)):** replaced by `BFormChips` / `BChip` (v6 Chips markup, `chipAttrs`, `inputAttrs`). #240 then removed `BFormChips` in favor of `<BCombobox multiple allow-custom>` (alpha.2 merged the chip input into the Combobox); `BChip` stays.
 
 ### BStepper (new)
 
@@ -469,11 +469,11 @@ Released 2026-11-23. **The library moved to alpha.2 in [#230](https://github.com
 - `BFormStrength`: no inline text color (alpha.2 colors `.strength-text[data-bs-strength]`); `usePasswordStrength` counts any punctuation, symbol or space as special ([#43324](https://github.com/twbs/bootstrap/pull/43324)).
 - `BDialog`: a closed `.dialog` is `display: none` and the entry animates from `@starting-style` ([#43188](https://github.com/twbs/bootstrap/pull/43188)), so `revealForFocus` was removed (focus on open checked in Chromium). [#43418](https://github.com/twbs/bootstrap/pull/43418) compared with `useDialogBase`: dismissal during entry, scroll lock release on native close / unmount, file-picker `cancel` and the start-and-end backdrop click were already handled; focus restore after a swap is unverified.
 - Grid ([#43282](https://github.com/twbs/bootstrap/pull/43282)): gutters are the row `gap`; the components only emit `gx-*` / `gy-*` / `g-0`, so only the docs changed.
-- `BFormChips`: alpha.2 removed `.chip-input` (chip input merged into the editable Combobox, [#43300](https://github.com/twbs/bootstrap/pull/43300)). `BFormChips` renders `.combobox-control` instead (same structure: chips + `.form-ghost`, focus, disabled and validation styles; variables `--bs-combobox-control-*`), still a standalone chips field with no listbox. G2 `BCombobox` can build the editable combobox on the same control or replace it.
+- `BFormChips`: alpha.2 removed `.chip-input` (chip input merged into the editable Combobox, [#43300](https://github.com/twbs/bootstrap/pull/43300)). `BFormChips` renders `.combobox-control` instead (same structure: chips + `.form-ghost`, focus, disabled and validation styles; variables `--bs-combobox-control-*`), still a standalone chips field with no listbox. G2 `BCombobox` (#240) builds the editable combobox on the same control and **removes `BFormChips`**: use `<BCombobox multiple allow-custom>`.
 - Every `--bs-*` variable and class the library emits was diffed against alpha.2: besides the above, nothing it uses was removed. Five variables referenced in library SCSS / docs exist in neither alpha (`--bs-border-radius`, `--bs-secondary`, `--bs-transition-duration`, `--bs-body-color`, `--bs-breadcrumb-divider` as a token): v5 leftovers, listed as follow-ups.
 - `BFormOtp`: the alpha.2 OTP input changes are ported ([#236](https://github.com/VividLemon/bootstrap-vue-next/pull/236)): native editing with undo, readonly / disabled, IME, RTL, touch, `.otp-slot-selected`, per-slot placeholder, `minlength` pattern, `spellcheck`, `badgeSpace`, `pasteTransformer`. Form reset is left to Vue (a bound value is mirrored into the `value` attribute, so a reset keeps it).
 
-**Alpha.2 features not ported yet** (follow-ups): menu sizing and stacked submenus, `data-bs-hash` (tabs / collapse hash sync), dialog `closedby`, the chip input → editable Combobox (G2 `BCombobox`).
+**Alpha.2 features not ported yet** (follow-ups): menu sizing and stacked submenus, `data-bs-hash` (tabs / collapse hash sync), dialog `closedby`. The chip input → editable Combobox is ported by G2 `BCombobox` (#240).
 
 ## Cleanup and verification (end of the current migration)
 
