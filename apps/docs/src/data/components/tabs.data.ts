@@ -96,7 +96,7 @@ export default {
           type: 'string',
           default: undefined,
           description:
-            'The `id` of the active tab (`v-model`). A tab without an `id` gets a generated one, which the model emits. With no value, the first tab with `active` set, else the first enabled tab, is shown',
+            'The `id` of the active tab (`v-model`). A tab without an `id` gets a generated one, which the model emits. With no value, an unknown id or a disabled tab, the first enabled tab is shown (a `BTab` with `active` set wins). An id set before any tab exists is kept until the tabs come',
         },
         navAttrs: {
           type: 'Readonly<AttrsValue>',
@@ -172,7 +172,7 @@ export default {
         },
         'activate-tab': {
           description:
-            'Emitted before a tab is activated by a click, the keyboard, a `v-model` change from outside, the exposed methods, `BTab` `active` / `activate()` or the URL hash. Cancelable. Not emitted when the active tab only changes position, nor when BTabs falls back to the first enabled tab',
+            'Emitted before BTabs activates a tab itself (click, keyboard, the exposed methods, `BTab` `active` / `activate()` after mount, the URL hash). Cancelable. A `v-model` change from the parent and the fallback to the first enabled tab do not emit it',
           args: {
             value: {
               type: '{newTabId: string; prevTabId: string; newTabIndex: number; prevTabIndex: number; event: BvEvent}',

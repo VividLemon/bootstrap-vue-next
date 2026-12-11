@@ -1,6 +1,6 @@
 <template>
   <component :is="props.tag" :id="props.id" class="tabs" :class="computedClasses">
-    <BTabsTabContent v-if="props.end" v-bind="tabContentProps" @vue:updated="sortTabs">
+    <BTabsTabContent v-if="props.end" v-bind="tabContentProps">
       <slot />
       <template #empty>
         <slot name="empty" />
@@ -28,7 +28,7 @@
         <slot name="tabs-end" />
       </ul>
     </div>
-    <BTabsTabContent v-if="!props.end" v-bind="tabContentProps" @vue:updated="sortTabs">
+    <BTabsTabContent v-if="!props.end" v-bind="tabContentProps">
       <slot />
       <template #empty>
         <slot name="empty" />
@@ -39,7 +39,6 @@
 
 <script setup lang="ts">
 import {
-  type ComponentInternalInstance,
   computed,
   type ComputedRef,
   mergeProps,
@@ -48,22 +47,17 @@ import {
   provide,
   ref,
   shallowRef,
-  Text,
   toRef,
-  type VNode,
   watch,
 } from 'vue'
 import { BvEvent } from '../../utils/classes'
 import { useAlignment } from '../../composables/useAlignment'
-import { useId } from '../../composables/useId'
 import type { BTabsEmits, BTabsExposes, BTabsProps, BTabsSlots, TabType } from '../../types'
 import type { AttrsValue } from '../../types/AnyValuedAttributes'
 import { tabsInjectionKey } from '../../utils/keys'
 import { useDefaults } from '../../composables/useDefaults'
 import { useHashTarget } from '../../composables/useHashTarget'
-import { getSafeDocument, sortSlotElementsByPosition } from '../../utils/dom'
-import { getSlotChildren } from '../../utils/slotChildren'
-import BTab from './BTab.vue'
+import { getSafeDocument } from '../../utils/dom'
 import BTabsTabContent from '../BTabsTabContent.vue'
 import BTabsNavItems from '../BTabsNavItems.vue'
 
@@ -96,93 +90,51 @@ const _props = withDefaults(defineProps<Omit<BTabsProps, 'modelValue'>>(), {
 })
 const props = useDefaults(_props, 'BTabs')
 const emit = defineEmits<BTabsEmits>()
-const slots = defineSlots<BTabsSlots>()
+defineSlots<BTabsSlots>()
 
-/**
- * The id of the active tab: the one source of truth for selection. A tab without an `id` gets a
- * generated one, and the model emits it
- */
-const activeId = defineModel<BTabsProps['modelValue']>({
+/** The `id` of the active tab. A tab without an `id` has a generated one, which the model emits */
+const modelValue = defineModel<BTabsProps['modelValue']>({
   default: undefined,
 })
-// The selection that was made (a click, the model, a fallback...). It changes at once, while a
-// parent's `v-model` only sends the value back on its next render; the model watcher below takes a
-// change from outside into it. Until the first choice (`settled`), the selection is the initial one
-// worked out from the slot (`selected`)
-const chosen = ref<string | undefined>(activeId.value)
-const settled = ref(false)
 
-// The registered tabs, in DOM order once mounted
+// Changes at once, while a parent's `v-model` only sends a new value back on its next render
+const selectedId = ref(modelValue.value)
+watch(modelValue, (id) => {
+  selectedId.value = id
+})
+const select = (id: string | undefined) => {
+  selectedId.value = id
+  modelValue.value = id
+}
+
+// The tabs, in the order they registered (their `BTab` was created)
 const tabsInternal = shallowRef<readonly ComputedRef<TabType>[]>([])
 const registered = () => tabsInternal.value.map((tab) => tab.value)
 const isMounted = ref(false)
 
-const isOn = (value: unknown) => value !== undefined && value !== false
-/** A prop of a slot vnode, written camelCase or kebab-case */
-const vnodeProp = (vnode: VNode, name: string): unknown => {
-  const vnodeProps = vnode.props ?? {}
-  if (name in vnodeProps) return vnodeProps[name]
-  return vnodeProps[name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`)]
-}
+const firstEnabledId = (except?: string) =>
+  registered().find((tab) => !tab.disabled && tab.id !== except)?.id
 
-/*
- * Before mount. On the server and in the first client render, the nav renders before the panes, so
- * no tab has registered yet when it does. The tabs the default slot passes directly are read during
- * that render (BTabs' own render reads `showEmpty` first), so the nav, the pane ids and the active
- * tab are right from the first paint. A direct BTab adopts the ids generated for it
- * (`claimPremountIds`). Tabs that a wrapper component renders only show up in the nav once they
- * register. After mount the slot is never read here: the registered tabs are the truth.
+/**
+ * The active tab: the `v-model` tab when it is enabled, else the first enabled tab. An id that no tab
+ * has is kept while there are no tabs (they may come later, #2776) and before mount (its tab may
+ * register later in the same render)
  */
-const premountBaseId = useId(undefined, 'tabs')
-const premount = computed(() => {
-  if (isMounted.value) return { tabs: [], hasContent: false }
-  const nodes = getSlotChildren(slots.default?.({}))
-  return {
-    hasContent: nodes.some((node) => node.type !== Text || String(node.children ?? '').trim()),
-    tabs: nodes
-      .filter((node) => node.type === BTab)
-      .map((vnode, index) => ({
-        vnode,
-        id:
-          (vnodeProp(vnode, 'id') as string | undefined) ?? `${premountBaseId.value}-pane-${index}`,
-        buttonId:
-          (vnodeProp(vnode, 'buttonId') as string | undefined) ??
-          `${premountBaseId.value}-button-${index}`,
-        disabled: isOn(vnodeProp(vnode, 'disabled')),
-        active: isOn(vnodeProp(vnode, 'active')),
-      })),
+const activeId = computed(() => {
+  const list = registered()
+  const named = list.find((tab) => tab.id === selectedId.value)
+  if (named) return named.disabled ? firstEnabledId() : named.id
+  if (selectedId.value !== undefined && (list.length === 0 || !isMounted.value)) {
+    return selectedId.value
   }
-})
-let premountCursor = 0
-
-// The first active tab: a direct BTab with `active`, else the `v-model` tab, else the first enabled
-// one. A `v-model` that names no direct tab is kept: a wrapped tab may register with it, and with no
-// tabs at all it waits for them (#2776)
-const initialId = computed(() => {
-  const list = premount.value.tabs
-  const enabled = list.filter((tab) => !tab.disabled)
-  const named = list.find((tab) => tab.id === chosen.value)
-  const initial =
-    enabled.find((tab) => tab.active) ??
-    (named && !named.disabled ? named : undefined) ??
-    (chosen.value === undefined || named ? enabled[0] : undefined)
-  return initial?.id ?? chosen.value
+  return firstEnabledId()
 })
 
-/** The active tab id */
-const selected = computed(() => (settled.value ? chosen.value : initialId.value))
-
-/** Takes a selection without writing the model (it came from the model) */
-const adopt = (id: string | undefined) => {
-  chosen.value = id
-  settled.value = true
+// The model follows the active tab, so a generated id or a fallback reaches the parent
+const syncModel = () => {
+  if (activeId.value !== undefined && activeId.value !== selectedId.value) select(activeId.value)
 }
-/** Selects a tab and writes the model */
-const select = (id: string | undefined) => {
-  adopt(id)
-  // `useModel` skips a value it already holds or last emitted
-  activeId.value = id
-}
+watch(activeId, syncModel)
 
 // Attributes for a tab's `.nav-link` button. `class` and `style` from every source merge
 const getNavLinkAttrs = (active: boolean, titleLinkAttrs: Readonly<AttrsValue> | undefined) =>
@@ -192,52 +144,21 @@ const getNavLinkAttrs = (active: boolean, titleLinkAttrs: Readonly<AttrsValue> |
     titleLinkAttrs ?? {},
   )
 
-const tabs = computed(() => {
-  if (!isMounted.value && tabsInternal.value.length === 0) {
-    return premount.value.tabs.map((tab, index) => {
-      const active = tab.id === selected.value
-      const titleLinkAttrs = vnodeProp(tab.vnode, 'titleLinkAttrs') as
-        | Readonly<AttrsValue>
-        | undefined
-      return {
-        id: tab.id,
-        internalId: `premount-${index}`,
-        buttonId: tab.buttonId,
-        disabled: tab.disabled,
-        hash: isOn(vnodeProp(tab.vnode, 'hash')),
-        title: vnodeProp(tab.vnode, 'title') as string | undefined,
-        titleComponent: (tab.vnode.children as { title?: unknown } | null)?.title,
-        titleItemAttrs: vnodeProp(tab.vnode, 'titleItemAttrs') as Readonly<AttrsValue> | undefined,
-        titleLinkAttrs,
-        onClick: vnodeProp(tab.vnode, 'onClick') as ((event: Event) => void) | undefined,
-        active,
-        navLinkAttrs: getNavLinkAttrs(active, titleLinkAttrs),
-      }
-    })
-  }
-  return registered().map((tab) => {
-    const active = tab.id === selected.value
-    return {
-      ...tab,
-      active,
-      navLinkAttrs: getNavLinkAttrs(active, tab.titleLinkAttrs),
-    }
-  })
-})
-
-// Passed to BTabsNavItems as a function, so the tabs are read in that component's render, not in
-// BTabs' render (see BTabsNavItems)
-const getTabs = () => tabs.value
-
-const showEmpty = computed(() =>
-  isMounted.value || tabsInternal.value.length > 0
-    ? tabs.value.length === 0
-    : !premount.value.hasContent,
+const tabs = computed(() =>
+  registered().map((tab) => {
+    const active = tab.id === activeId.value
+    return { ...tab, active, navLinkAttrs: getNavLinkAttrs(active, tab.titleLinkAttrs) }
+  }),
 )
+
+// Passed as functions, so the tabs are read in those components' renders, after the tabs registered,
+// not in BTabs' render (see BTabsNavItems)
+const getTabs = () => tabs.value
+const isEmpty = () => tabsInternal.value.length === 0
 
 const tabContentProps = computed(() => ({
   contentAttrs: props.contentAttrs,
-  showEmpty: showEmpty.value,
+  isEmpty,
   card: props.card,
 }))
 
@@ -262,80 +183,27 @@ const navTabsClasses = computed(() => ({
   small: props.small,
 }))
 
-// --- Selection ---
-
-const isEnabledTab = (id: string | undefined) =>
-  id !== undefined && registered().some((tab) => tab.id === id && !tab.disabled)
-const firstEnabledId = (except?: string) =>
-  registered().find((tab) => !tab.disabled && tab.id !== except)?.id
-
-/** Emits the cancelable `activate-tab`. `false` when a listener prevented it */
-const emitActivateTab = (newTabId: string | undefined, prevTabId: string | undefined) => {
+/**
+ * Activates a tab on a request BTabs handles (click, keyboard, `next()` / `prev()`, BTab
+ * `activate()`, the URL hash): emits the cancelable `activate-tab`, then writes the model. `false`
+ * when the tab is missing or disabled, or the event was prevented
+ */
+const requestActivate = (id: string | undefined): boolean => {
+  const tab = registered().find((t) => t.id === id)
+  if (!tab || tab.disabled) return false
+  if (tab.id === activeId.value) return true
   const list = tabs.value
   const event = new BvEvent('activate-tab', { cancelable: true })
   emit('activate-tab', {
-    newTabId: newTabId as string,
-    prevTabId: prevTabId as string,
-    newTabIndex: list.findIndex((tab) => tab.id === newTabId),
-    prevTabIndex: list.findIndex((tab) => tab.id === prevTabId),
+    newTabId: tab.id,
+    prevTabId: activeId.value as string,
+    newTabIndex: list.findIndex((t) => t.id === tab.id),
+    prevTabIndex: list.findIndex((t) => t.id === activeId.value),
     event,
   })
-  return !event.defaultPrevented
-}
-
-/**
- * Activates a tab on request (click, keyboard, `next()` / `prev()`, BTab `activate()`, the URL
- * hash): emits `activate-tab` first and writes the model only when it is not prevented
- */
-const requestActivate = (id: string | undefined): boolean => {
-  if (id === undefined || !isEnabledTab(id)) return false
-  if (id === selected.value) return true
-  if (!emitActivateTab(id, selected.value)) return false
-  select(id)
+  if (event.defaultPrevented) return false
+  select(tab.id)
   return true
-}
-
-/** With tabs and no enabled active one, the first enabled tab becomes active (no `activate-tab`) */
-const ensureActive = () => {
-  if (tabsInternal.value.length === 0 || isEnabledTab(selected.value)) return
-  const id = firstEnabledId()
-  if (id !== undefined) select(id)
-}
-
-const activeIsValid = computed(
-  () => tabsInternal.value.length === 0 || isEnabledTab(selected.value),
-)
-
-// After mount. A `v-model` change from outside goes through `activate-tab` (cancel restores the
-// previous tab); an unknown or disabled id keeps the previous tab. A list change that leaves no
-// enabled active tab (removed, disabled, tabs added to an empty list) falls back to the first enabled
-// tab. Positions shifting emit nothing. Runs after render, so a tab added in the same tick as the
-// `v-model` that names it has registered
-const watchSelection = () => {
-  watch(
-    activeId,
-    (id) => {
-      if (id === selected.value) return
-      if (tabsInternal.value.length === 0) {
-        // No tabs yet: keep the id until they come (#2776)
-        adopt(id)
-        return
-      }
-      if (isEnabledTab(id) && emitActivateTab(id, selected.value)) {
-        adopt(id)
-        return
-      }
-      select(isEnabledTab(selected.value) ? selected.value : firstEnabledId())
-    },
-    { flush: 'post' },
-  )
-  watch(
-    activeIsValid,
-    (valid) => {
-      if (!valid) ensureActive()
-    },
-    { flush: 'post' },
-  )
 }
 
 // --- Positional control ---
@@ -352,22 +220,16 @@ const findEnabledIndex = (start: number, direction: 1 | -1) => {
   }
   return -1
 }
-const activeIndex = () => tabs.value.findIndex((tab) => tab.id === selected.value)
+const activeIndex = () => tabs.value.findIndex((tab) => tab.active)
 const activateIndex = (index: number) => requestActivate(tabs.value[index]?.id)
 
 const next = () => activateIndex(findEnabledIndex(activeIndex() + 1, 1))
 const prev = () => {
   const current = activeIndex()
-  return activateIndex(findEnabledIndex(current === -1 ? 0 : current - 1, current === -1 ? 1 : -1))
+  return activateIndex(current === -1 ? findEnabledIndex(0, 1) : findEnabledIndex(current - 1, -1))
 }
 const first = () => activateIndex(findEnabledIndex(0, 1))
 const last = () => activateIndex(findEnabledIndex(tabs.value.length - 1, -1))
-
-const focusActiveButton = () =>
-  nextTick(() => {
-    const tab = tabs.value.find((t) => t.id === selected.value)
-    if (tab?.buttonId) getSafeDocument()?.getElementById(tab.buttonId)?.focus()
-  })
 
 const handleClick = (event: Readonly<MouseEvent>, index: number) => {
   const tab = tabs.value[index]
@@ -375,9 +237,7 @@ const handleClick = (event: Readonly<MouseEvent>, index: number) => {
   if (typeof tab.onClick === 'function') {
     tab.onClick(event)
     if (event.defaultPrevented) {
-      getSafeDocument()
-        ?.getElementById(tab.buttonId ?? '')
-        ?.blur()
+      getSafeDocument()?.getElementById(tab.buttonId)?.blur()
       return
     }
   }
@@ -392,47 +252,15 @@ const keynav = (e: Event, direction: number) => {
   else if (direction >= 999) last()
   else if (direction > 0) next()
   else prev()
-  focusActiveButton()
-}
-
-// --- Registration ---
-
-const sortTabs = () => {
-  const sorted = [...tabsInternal.value].sort((a, b) =>
-    sortSlotElementsByPosition(a.value.el.value, b.value.el.value),
-  )
-  if (sorted.some((tab, index) => tab !== tabsInternal.value[index])) tabsInternal.value = sorted
-}
-
-const registerTab = (tab: ComputedRef<TabType>) => {
-  if (tabsInternal.value.some((t) => t.value.internalId === tab.value.internalId)) return
-  tabsInternal.value = [...tabsInternal.value, tab]
-  if (isMounted.value) {
-    nextTick(sortTabs)
-  } else if (selected.value === undefined && !tab.value.disabled) {
-    // A wrapped tab, with no direct tab to pick from before mount
-    select(tab.value.id)
-  }
-}
-
-const unregisterTab = (internalId: string) => {
-  tabsInternal.value = tabsInternal.value.filter((t) => t.value.internalId !== internalId)
-}
-
-/** The ids generated before mount for the n-th direct BTab (its parent is our tab content) */
-const claimPremountIds = (parent: ComponentInternalInstance | null) => {
-  if (isMounted.value || parent?.type !== BTabsTabContent) return undefined
-  const tab = premount.value.tabs[premountCursor++]
-  return tab && { id: tab.id, buttonId: tab.buttonId }
+  nextTick(() => {
+    const tab = tabs.value.find((t) => t.active)
+    if (tab) getSafeDocument()?.getElementById(tab.buttonId)?.focus()
+  })
 }
 
 onMounted(() => {
-  // Writes the initial selection to the model (the server never emits it)
-  if (!settled.value) select(selected.value)
   isMounted.value = true
-  sortTabs()
-  ensureActive()
-  watchSelection()
+  syncModel()
 })
 
 // Bootstrap v6 `data-bs-hash`: activate the tab whose pane id is the URL fragment, on `BTabs`
@@ -447,9 +275,12 @@ useHashTarget({
   open: async (id) => {
     const accepted = requestActivate(id)
     await nextTick()
-    return accepted && selected.value === id
+    return accepted && activeId.value === id
   },
 })
+
+const internalIdOf = (internalId: string) =>
+  registered().find((tab) => tab.internalId === internalId)
 
 provide(tabsInjectionKey, {
   lazy: toRef(() => props.lazy),
@@ -458,13 +289,17 @@ provide(tabsInjectionKey, {
   activeTabAttrs: toRef(() => props.activeTabAttrs),
   inactiveTabAttrs: toRef(() => props.inactiveTabAttrs),
   tabAttrs: toRef(() => props.tabAttrs),
-  registerTab,
-  unregisterTab,
-  claimPremountIds,
-  activeId: selected,
+  activeId,
+  registerTab: (tab) => {
+    tabsInternal.value = [...tabsInternal.value, tab]
+  },
+  unregisterTab: (internalId) => {
+    tabsInternal.value = tabsInternal.value.filter((t) => t.value.internalId !== internalId)
+  },
   activateTab: (internalId) => {
-    const tab = registered().find((t) => t.internalId === internalId)
+    const tab = internalIdOf(internalId)
     if (!tab || tab.disabled) return false
+    // Before mount (a BTab with `active`) there is nothing to ask: it is the initial selection
     if (!isMounted.value) {
       select(tab.id)
       return true
@@ -472,8 +307,8 @@ provide(tabsInjectionKey, {
     return requestActivate(tab.id)
   },
   deactivateTab: (internalId) => {
-    const tab = registered().find((t) => t.internalId === internalId)
-    if (!tab || tab.id !== selected.value) return true
+    const tab = internalIdOf(internalId)
+    if (!tab || tab.id !== activeId.value) return true
     return requestActivate(firstEnabledId(tab.id))
   },
 })

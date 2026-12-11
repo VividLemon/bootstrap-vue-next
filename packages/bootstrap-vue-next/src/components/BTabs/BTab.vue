@@ -17,7 +17,6 @@
 <script setup lang="ts">
 import {
   computed,
-  getCurrentInstance,
   inject,
   mergeProps,
   onUnmounted,
@@ -60,15 +59,9 @@ const activeModel = defineModel<Exclude<BTabProps['active'], undefined>>('active
 
 const parentData = inject(tabsInjectionKey, null)
 
-// Before mount BTabs has already generated the ids of a tab its slot passes directly (it renders the
-// nav before the panes); the tab adopts them so the nav and the pane match from the first paint
-const premountIds = parentData?.claimPremountIds(getCurrentInstance()?.parent ?? null)
 const internalId = useId('', 'tabpane')
-const generatedButtonId = useId(undefined, 'tab')
-const computedId = computed(() => props.id ?? premountIds?.id ?? internalId.value)
-const computedButtonId = computed(
-  () => props.buttonId ?? premountIds?.buttonId ?? generatedButtonId.value,
-)
+const computedId = computed(() => props.id ?? internalId.value)
+const computedButtonId = useId(() => props.buttonId, 'tab')
 
 const lazyRenderCompleted = ref(false)
 const el = useTemplateRef('el')

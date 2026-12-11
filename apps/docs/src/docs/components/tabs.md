@@ -244,13 +244,21 @@ The `<BTabs>` `v-model` holds the `id` of the active tab. Set it to a tab's `id`
 tab. A `<BTab>` without an `id` gets a generated one, and the `v-model` emits it, so give each tab
 an explicit `id` when you want to set the model yourself.
 
-- With no `v-model` value (or one that names a disabled tab), the first `<BTab>` with `active` set
-  is shown, otherwise the first enabled tab.
-- A `v-model` value that names a tab which does not exist yet is kept until the tabs arrive, as
-  long as there are no tabs at all (for example tabs loaded asynchronously). Once there are tabs, an
-  unknown id keeps the current tab.
+- With no `v-model` value, or one that names a disabled tab, the first enabled tab is shown. A
+  `<BTab>` with `active` set is shown instead.
+- A `v-model` value that no tab has is kept while there are no tabs at all (for example tabs loaded
+  asynchronously), and its tab is shown when it arrives. Once there are tabs, an unknown id shows the
+  first enabled tab.
 - When the active tab is removed or disabled, the first enabled tab becomes active.
-- Adding, removing or reordering other tabs never changes the active tab.
+- The `v-model` follows the active tab: a generated id or a fallback is emitted.
+
+The tab buttons are listed in the order the `<BTab>` components were created. A tab added before
+existing ones (for example with `unshift` on a `v-for` list) gets its button at the end; reordering
+a list does not reorder the buttons.
+
+With server-side rendering, the server renders the tab panes, with the active one shown, and the
+tab buttons render once the tabs exist on the client. To make a tab other than the first one active
+on the server, set it through `v-model` rather than `<BTab>` `active`.
 
 There is no index model. To move by position, use the methods `<BTabs>` exposes through a template
 ref: `next()`, `prev()`, `first()` and `last()`. They skip disabled tabs, go through the
@@ -270,17 +278,17 @@ to use these methods.
 To prevent a tab from activating, simply set the `disabled` prop on the `<BTab>` component.
 
 Alternatively, you can listen for the `activate-tab` event, which provides an option to prevent the
-tab from activating. It is emitted when a tab is activated by a click, the keyboard, a `v-model`
-change from outside, the exposed methods, `<BTab>` `active` / `activate()`, or the URL hash. It is
-not emitted when the active tab only moves to another position, nor when `<BTabs>` falls back to
-the first enabled tab. Its single payload object has the following properties:
+tab from activating. It is emitted when `<BTabs>` itself activates a tab: a click, the keyboard,
+the exposed methods, `<BTab>` `active` / `activate()` after mount, or the URL hash. A `v-model`
+change from the parent is applied as it is, without the event, and so is the fallback to the first
+enabled tab. Its single payload object has the following properties:
 
 - `newTabId`: The id of the tab that is going to be activated
 - `prevTabId`: The id of the currently active tab
 - `newTabIndex`: The position of the tab that is going to be activated (informational)
 - `prevTabIndex`: The position of the currently active tab (informational, `-1` when there is none)
 - `event`: The `BvEvent` object. Call `bvEvent.preventDefault()` to prevent the tab from being
-  activated. When the change came from the `v-model`, the model goes back to the previous tab
+  activated
 
 For accessibility reasons, when using the `activate-tab` event to prevent a tab from activating, you
 should provide some means of notification to the user as to why the tab is not able to be activated.

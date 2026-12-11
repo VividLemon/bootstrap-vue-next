@@ -51,10 +51,6 @@ export const tabsInjectionKey: InjectionKey<{
   noTransition: Readonly<Ref<boolean>>
   registerTab: (tab: ComputedRef<TabType>) => void
   unregisterTab: (internalId: string) => void
-  /** The ids BTabs generated before mount for a BTab whose parent instance is `parent` */
-  claimPremountIds: (
-    parent: ComponentInternalInstance | null,
-  ) => { id: string; buttonId: string } | undefined
   /** Activates the tab through `activate-tab`. `false` when refused */
   activateTab: (internalId: string) => boolean
   /** Moves away from the tab when it is active. `false` when refused */

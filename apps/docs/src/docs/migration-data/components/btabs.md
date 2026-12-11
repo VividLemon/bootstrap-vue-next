@@ -50,7 +50,11 @@ The `changed` event on `BTabs` is deprecated.
 
 `activate-tab` now emits a single payload object (`{newTabId, prevTabId, newTabIndex, prevTabIndex, event}`)
 instead of positional arguments. The ids are what matter; the indexes are informational. It is no
-longer emitted when the active tab only changes position (tabs added or removed before it).
+longer emitted when the active tab only changes position (tabs added or removed before it), nor for
+a `v-model` change from the parent.
+
+The tab buttons are listed in the order the `BTab` components were created: a tab inserted before
+existing ones gets its button at the end.
 
 ## Migration Notes
 

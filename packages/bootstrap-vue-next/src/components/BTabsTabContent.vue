@@ -1,25 +1,36 @@
 <template>
-  <div class="tab-content" v-bind="contentAttrs">
+  <div class="tab-content" v-bind="props.contentAttrs">
     <slot />
-    <div v-if="showEmpty" key="bv-empty-tab" class="tab-pane active" :class="{ 'card-body': card }">
-      <slot name="empty" />
-    </div>
+    <EmptyPane />
   </div>
 </template>
 
 <script setup lang="ts">
+import { h } from 'vue'
 import type { AttrsValue } from '../types/AnyValuedAttributes'
 
-defineProps<{
+const props = defineProps<{
   contentAttrs: Readonly<AttrsValue> | undefined
-  showEmpty: boolean
+  /** Read in the empty pane's own render, after the tabs before it registered */
+  isEmpty: () => boolean
   card: boolean
 }>()
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-defineSlots<{
+const slots = defineSlots<{
   default?: (props: Record<string, never>) => any
   empty?: (props: Record<string, never>) => any
 }>()
 /* eslint-enable @typescript-eslint/no-explicit-any */
+
+// Its own component, so it renders after the panes: on the server and in the first client render
+// the tabs have registered by then
+const EmptyPane = () =>
+  props.isEmpty()
+    ? h(
+        'div',
+        { key: 'bv-empty-tab', class: ['tab-pane', 'active', { 'card-body': props.card }] },
+        slots.empty?.({}),
+      )
+    : null
 </script>

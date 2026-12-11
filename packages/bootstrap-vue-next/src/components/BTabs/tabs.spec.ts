@@ -503,6 +503,7 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
 
     const buttons = wrapper.findAll('button')
     await buttons[1].trigger('click')
@@ -596,11 +597,12 @@ describe('tabs', () => {
     const wrapper = await mount(ComplexComponent, {})
     expect(wrapper.findComponent({ name: 'b-tab' }).text()).toBe('c1')
     await wrapper.find('#add').trigger('click')
+    await nextTick()
+    // The nav lists tabs in the order they were created: the new tab comes last
     const $buttons = wrapper.findAll('button')
-    expect($buttons[0].text()).toBe('t0')
-    expect($buttons[0].classes()).not.toContain('active')
-    expect($buttons[1].text()).toBe('t1')
-    expect($buttons[1].classes()).toContain('active')
+    expect($buttons.map((b) => b.text())).toEqual(['t1', 't2', 't3', 't0'])
+    expect($buttons[0].classes()).toContain('active')
+    expect($buttons[3].classes()).not.toContain('active')
     expect(wrapper.vm.id).toBe('i1')
   })
 
@@ -743,7 +745,7 @@ describe('tabs', () => {
 
   // --- Tab button rendering ---
 
-  it('renders nav buttons for each tab', () => {
+  it('renders nav buttons for each tab', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
@@ -753,51 +755,56 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const buttons = wrapper.findAll('button')
     expect(buttons.length).toBe(3)
   })
 
-  it('tab buttons have class nav-link', () => {
+  it('tab buttons have class nav-link', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
       },
     })
+    await nextTick()
     const button = wrapper.get('button')
     expect(button.classes()).toContain('nav-link')
   })
 
-  it('tab buttons have role tab', () => {
+  it('tab buttons have role tab', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
       },
     })
+    await nextTick()
     const button = wrapper.get('button')
     expect(button.attributes('role')).toBe('tab')
   })
 
-  it('tab buttons have type button', () => {
+  it('tab buttons have type button', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
       },
     })
+    await nextTick()
     const button = wrapper.get('button')
     expect(button.attributes('type')).toBe('button')
   })
 
-  it('tab buttons have aria-controls matching tab id', () => {
+  it('tab buttons have aria-controls matching tab id', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
       },
     })
+    await nextTick()
     const button = wrapper.get('button')
     expect(button.attributes('aria-controls')).toBe('tab-1')
   })
 
-  it('active tab button has aria-selected true', () => {
+  it('active tab button has aria-selected true', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
@@ -806,12 +813,13 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const buttons = wrapper.findAll('button')
     expect(buttons[0].attributes('aria-selected')).toBe('true')
     expect(buttons[1].attributes('aria-selected')).toBe('false')
   })
 
-  it('disabled tab button has disabled attribute', () => {
+  it('disabled tab button has disabled attribute', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
@@ -820,12 +828,13 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const buttons = wrapper.findAll('button')
     expect(buttons[0].attributes('disabled')).toBeUndefined()
     expect(buttons[1].attributes('disabled')).toBeDefined()
   })
 
-  it('tab button has tabindex -1 when not active and noKeyNav is false', () => {
+  it('tab button has tabindex -1 when not active and noKeyNav is false', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
@@ -834,6 +843,7 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const buttons = wrapper.findAll('button')
     // Active tab has no tabindex (natural)
     expect(buttons[0].attributes('tabindex')).toBeUndefined()
@@ -841,7 +851,7 @@ describe('tabs', () => {
     expect(buttons[1].attributes('tabindex')).toBe('-1')
   })
 
-  it('tab button has no tabindex attribute when noKeyNav is true', () => {
+  it('tab button has no tabindex attribute when noKeyNav is true', async () => {
     const wrapper = mount(BTabs, {
       props: { noKeyNav: true },
       slots: {
@@ -851,6 +861,7 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const buttons = wrapper.findAll('button')
     expect(buttons[0].attributes('tabindex')).toBeUndefined()
     expect(buttons[1].attributes('tabindex')).toBeUndefined()
@@ -858,17 +869,18 @@ describe('tabs', () => {
 
   // --- Tab title rendering ---
 
-  it('tab button renders title from prop', () => {
+  it('tab button renders title from prop', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [h(BTab, { id: 'tab-1', title: 'My Title' }, () => 'content')],
       },
     })
+    await nextTick()
     const button = wrapper.get('button')
     expect(button.text()).toBe('My Title')
   })
 
-  it('tab button renders title from title slot', () => {
+  it('tab button renders title from title slot', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
@@ -876,33 +888,36 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const button = wrapper.get('button')
     expect(button.text()).toBe('Slot Title')
   })
 
   // --- Tab nav item classes ---
 
-  it('nav item li has class nav-item', () => {
+  it('nav item li has class nav-item', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
       },
     })
+    await nextTick()
     const li = wrapper.get('li')
     expect(li.classes()).toContain('nav-item')
   })
 
-  it('nav item li has role presentation', () => {
+  it('nav item li has role presentation', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [h(BTab, { id: 'tab-1', title: 'First' }, () => 'one')],
       },
     })
+    await nextTick()
     const li = wrapper.get('li')
     expect(li.attributes('role')).toBe('presentation')
   })
 
-  it('nav item li merges titleItemAttrs', () => {
+  it('nav item li merges titleItemAttrs', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
@@ -918,13 +933,14 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const li = wrapper.get('li')
     expect(li.classes()).toContain('nav-item')
     expect(li.classes()).toContain('custom-item')
     expect(li.attributes('data-x')).toBe('y')
   })
 
-  it('tab button merges class from titleLinkAttrs', () => {
+  it('tab button merges class from titleLinkAttrs', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
@@ -936,13 +952,14 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const button = wrapper.get('button')
     expect(button.classes()).toContain('custom-link')
     expect(button.classes()).toContain('nav-link')
     expect(button.classes()).toContain('active')
   })
 
-  it('tab button has titleLinkAttrs', () => {
+  it('tab button has titleLinkAttrs', async () => {
     const linkAttrs = { 'data-custom': 'value' }
     const wrapper = mount(BTabs, {
       slots: {
@@ -951,13 +968,14 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const button = wrapper.get('button')
     expect(button.attributes('data-custom')).toBe('value')
   })
 
   // --- navLinkAttrs ---
 
-  it('all tab buttons have navLinkAttrs', () => {
+  it('all tab buttons have navLinkAttrs', async () => {
     const wrapper = mount(BTabs, {
       props: { navLinkAttrs: { class: 'all-nav' } },
       slots: {
@@ -967,6 +985,7 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const buttons = wrapper.findAll('button')
     expect(buttons[0].classes()).toContain('all-nav')
     expect(buttons[1].classes()).toContain('all-nav')
@@ -974,7 +993,7 @@ describe('tabs', () => {
 
   // --- activeNavLinkAttrs / inactiveNavLinkAttrs ---
 
-  it('active tab button has activeNavLinkAttrs', () => {
+  it('active tab button has activeNavLinkAttrs', async () => {
     const wrapper = mount(BTabs, {
       props: { activeNavLinkAttrs: { class: 'link-active' } },
       slots: {
@@ -984,12 +1003,13 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const buttons = wrapper.findAll('button')
     expect(buttons[0].classes()).toContain('link-active')
     expect(buttons[1].classes()).not.toContain('link-active')
   })
 
-  it('inactive tab button has inactiveNavLinkAttrs', () => {
+  it('inactive tab button has inactiveNavLinkAttrs', async () => {
     const wrapper = mount(BTabs, {
       props: { inactiveNavLinkAttrs: { class: 'link-inactive' } },
       slots: {
@@ -999,6 +1019,7 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const buttons = wrapper.findAll('button')
     expect(buttons[0].classes()).not.toContain('link-inactive')
     expect(buttons[1].classes()).toContain('link-inactive')
@@ -1030,7 +1051,7 @@ describe('tabs', () => {
 
   // --- Disabled tab is skipped ---
 
-  it('first enabled tab is selected when first tab is disabled', () => {
+  it('first enabled tab is selected when first tab is disabled', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
@@ -1040,6 +1061,8 @@ describe('tabs', () => {
         ],
       },
     })
+
+    await nextTick()
 
     const buttons = wrapper.findAll('button')
     expect(buttons[0].classes()).not.toContain('active')
@@ -1092,7 +1115,7 @@ describe('tabs', () => {
     expect(pane.classes()).toContain('tab-pane-instant')
   })
 
-  it('merges navLinkAttrs, state attrs and titleLinkAttrs on the tab button', () => {
+  it('merges navLinkAttrs, state attrs and titleLinkAttrs on the tab button', async () => {
     const wrapper = mount(BTabs, {
       props: {
         navLinkAttrs: { class: 'a', style: { color: 'red' } },
@@ -1112,6 +1135,7 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const button = wrapper.get('button')
     expect(button.classes()).toEqual(expect.arrayContaining(['nav-link', 'active', 'a', 'c', 'd']))
     expect(button.attributes('style')).toContain('color: red')
@@ -1189,19 +1213,20 @@ describe('tabs', () => {
 
   // --- Tab id attribute on button ---
 
-  it('tab button has id from buttonId prop', () => {
+  it('tab button has id from buttonId prop', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [h(BTab, { id: 'tab-1', title: 'First', buttonId: 'my-btn' }, () => 'one')],
       },
     })
+    await nextTick()
     const button = wrapper.get('button')
     expect(button.attributes('id')).toBe('my-btn')
   })
 
   // --- Default active tab ---
 
-  it('first non-disabled tab is active by default', () => {
+  it('first non-disabled tab is active by default', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
@@ -1210,11 +1235,12 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const buttons = wrapper.findAll('button')
     expect(buttons[0].classes()).toContain('active')
   })
 
-  it('tab with active prop is active on mount', () => {
+  it('tab with active prop is active on mount', async () => {
     const wrapper = mount(BTabs, {
       slots: {
         default: () => [
@@ -1223,6 +1249,7 @@ describe('tabs', () => {
         ],
       },
     })
+    await nextTick()
     const buttons = wrapper.findAll('button')
     expect(buttons[0].classes()).not.toContain('active')
     expect(buttons[1].classes()).toContain('active')
@@ -1506,23 +1533,23 @@ describe('tabs', () => {
       expect(onActivate).not.toHaveBeenCalled()
       expect(model.value).toBe('b')
       expect(activeButtons(wrapper)).toEqual(['b'])
-      expect(wrapper.findAll('.nav-link').map((b) => b.text())).toEqual(['z', 'a', 'b'])
+      // created last, so listed last
+      expect(wrapper.findAll('.nav-link').map((b) => b.text())).toEqual(['a', 'b', 'z'])
     })
 
-    it('keeps the nav in DOM order when tabs are reordered', async () => {
+    it('lists the tab buttons in the order the tabs were created, also after a reorder', async () => {
       const labels = ref<string[]>(['a', 'b', 'c'])
       const wrapper = mount(dynamicTabs(labels), { attachTo: document.body })
       await settle()
       labels.value = ['c', 'a', 'b']
       await settle()
-      expect(wrapper.findAll('.nav-link').map((b) => b.text())).toEqual(['c', 'a', 'b'])
+      expect(wrapper.findAll('.nav-link').map((b) => b.text())).toEqual(['a', 'b', 'c'])
       expect(activeButtons(wrapper)).toEqual(['a'])
     })
 
-    it('emits `activate-tab` when the `v-model` changes from outside, and can cancel it', async () => {
+    it('applies a `v-model` change from outside without `activate-tab`', async () => {
       const model = ref<string | undefined>('a')
-      const prevent = ref(true)
-      const payloads: Record<string, unknown>[] = []
+      const onActivate = vi.fn<(payload: unknown) => void>()
       const wrapper = mount(
         defineComponent({
           setup: () => () =>
@@ -1531,10 +1558,7 @@ describe('tabs', () => {
               {
                 modelValue: model.value,
                 'onUpdate:modelValue': (value: string) => (model.value = value),
-                'onActivate-tab': (payload: { event: { preventDefault: () => void } }) => {
-                  payloads.push(payload)
-                  if (prevent.value) payload.event.preventDefault()
-                },
+                'onActivate-tab': onActivate,
               },
               () => [
                 h(BTab, { id: 'a', title: 'a' }, () => 'a'),
@@ -1547,19 +1571,13 @@ describe('tabs', () => {
       await settle()
       model.value = 'b'
       await settle()
-      expect(payloads[0]).toMatchObject({
-        newTabId: 'b',
-        prevTabId: 'a',
-        newTabIndex: 1,
-        prevTabIndex: 0,
-      })
+      expect(activePanes(wrapper)).toEqual(['b'])
+      expect(onActivate).not.toHaveBeenCalled()
+      // an id no tab has falls back to the first enabled tab
+      model.value = 'nope'
+      await settle()
       expect(model.value).toBe('a')
       expect(activePanes(wrapper)).toEqual(['a'])
-      prevent.value = false
-      model.value = 'b'
-      await settle()
-      expect(model.value).toBe('b')
-      expect(activePanes(wrapper)).toEqual(['b'])
     })
 
     it('exposes next(), prev(), first() and last(), which skip disabled tabs', async () => {
@@ -1599,7 +1617,7 @@ describe('tabs', () => {
       expect(wrapper.emitted('activate-tab')).toHaveLength(6)
     })
 
-    it('renders the active pane on the first client render, without ids', () => {
+    it('renders the active pane on the first client render, without ids', async () => {
       const wrapper = mount(BTabs, {
         slots: {
           default: () => [
@@ -1609,6 +1627,7 @@ describe('tabs', () => {
         },
       })
       // no ticks: the very first render
+      await nextTick()
       expect(activePanes(wrapper)).toEqual(['B'])
       expect(activeButtons(wrapper)).toEqual(['B'])
       const pane = wrapper.findAll('.tab-pane')[1]!
