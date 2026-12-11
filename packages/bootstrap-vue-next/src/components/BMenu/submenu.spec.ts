@@ -540,6 +540,65 @@ describe('submenu', () => {
       expect(wrapper.get('#m-menu').classes()).toContain('show')
     })
 
+    // v6 alpha.2 hides the trigger of an open stacked submenu
+    // (`.submenu.show:has(> .menu.show) > .menu-item`), and a browser does not focus a hidden
+    // element; happy-dom does, so the focus spy below refuses it as a browser would. Focusing
+    // the trigger before Vue un-hides it would lose focus, and the next Escape would reach a
+    // surrounding dialog (a navbar drawer) instead of closing the menu
+    describe('with the trigger hidden while open', () => {
+      let hide: HTMLStyleElement
+      beforeEach(() => {
+        hide = document.createElement('style')
+        hide.textContent = '.submenu.show > .menu-item { display: none; }'
+        document.head.append(hide)
+        const focus = HTMLElement.prototype.focus
+        vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (
+          this: HTMLElement,
+          options?: FocusOptions,
+        ) {
+          if (getComputedStyle(this).display === 'none') return
+          focus.call(this, options)
+        })
+      })
+      afterEach(() => {
+        hide.remove()
+        vi.restoreAllMocks()
+      })
+
+      it.each([
+        ['Escape', () => pressOnFocused('Escape')],
+        ['ArrowLeft', () => pressOnFocused('ArrowLeft')],
+        ['Back', () => (document.activeElement as HTMLElement).click()],
+      ])(
+        '%s focuses the trigger once it shows, and the next Escape closes only the menu',
+        async (_, exit) => {
+          // The keydown listener on the body stands in for a dialog around the menu
+          const outerEscapes = vi.fn<() => void>()
+          const onOuterKeydown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') outerEscapes()
+          }
+          document.body.addEventListener('keydown', onOuterKeydown)
+          try {
+            const wrapper = mountMenu()
+            await flush()
+            await wrapper.get('#a').trigger('click')
+            await flush()
+            expect(focused()).toBe('Back')
+            exit()
+            await flush()
+            expect(isOpen(wrapper, 'a')).toBe(false)
+            expect(document.activeElement).toBe(wrapper.get('#a').element)
+            pressOnFocused('Escape')
+            await flush()
+            expect(wrapper.get('#m-menu').classes()).not.toContain('show')
+            expect(outerEscapes).not.toHaveBeenCalled()
+          } finally {
+            document.body.removeEventListener('keydown', onOuterKeydown)
+          }
+        },
+      )
+    })
+
     it('ignores hover', async () => {
       const wrapper = mountMenu()
       await wrapper.get('#a').trigger('mouseenter')
