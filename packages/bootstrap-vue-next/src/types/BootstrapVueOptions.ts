@@ -42,10 +42,7 @@ export const componentsWithExternalPath = {
   BCol: '/components/BContainer',
   BCollapse: '/components/BCollapse',
   BContainer: '/components/BContainer',
-  BDateField: '/components/BDateField',
-  BDatePicker: '/components/BDatePicker',
-  BDateRangeField: '/components/BDateField',
-  BDateRangePicker: '/components/BDatePicker',
+  BDatepicker: '/components/BDatepicker',
   BDialog: '/components/BDialog',
   BDialogActions: '/components/BDialog',
   BForm: '/components/BForm',
@@ -129,8 +126,6 @@ export const componentsWithExternalPath = {
   BThead: '/components/BTable',
   BTfoot: '/components/BTable',
   BTr: '/components/BTable',
-  BTimeField: '/components/BTimeField',
-  BTimeRangeField: '/components/BDateField',
 } as const satisfies Record<ComponentType, string>
 export const componentNames = Object.freeze(
   Object.keys(componentsWithExternalPath) as ComponentType[],
@@ -293,13 +288,8 @@ type UnmappedComponentProps<BFormSelectOption = any, BTableLite = any, BTable = 
   BNavItemMenu: ComponentProps.BNavItemMenuProps
   BRow: ComponentProps.BRowProps
   BInput: ComponentProps.BFormInputProps
-  BTimeField: ComponentProps.BTimeFieldProps
   BFormOtp: ComponentProps.BFormOtpProps
-  BDateField: ComponentProps.BDateFieldProps
-  BDatePicker: ComponentProps.BDatePickerProps
-  BDateRangeField: ComponentProps.BDateRangeFieldProps
-  BDateRangePicker: ComponentProps.BDateRangePickerProps
-  BTimeRangeField: ComponentProps.BTimeRangeFieldProps
+  BDatepicker: ComponentProps.BDatepickerProps
   showHide: ComponentProps.ShowHideProps
 }
 

@@ -84,6 +84,13 @@ export type {
   PasswordStrengthWeights,
 } from './PasswordStrength'
 export type { FormRangeTick } from './FormRangeTypes'
+export type {
+  DatepickerDate,
+  DatepickerDateFormat,
+  DatepickerSelectionMode,
+  DatepickerValue,
+  DatepickerVcpOptions,
+} from './DatepickerTypes'
 export type { ScrollspySection, UseScrollspyOptions } from './Scrollspy'
 export type { ComponentToggleTriggerProps } from './ComponentToggle'
 export type { LinkTarget } from './LinkTarget'
