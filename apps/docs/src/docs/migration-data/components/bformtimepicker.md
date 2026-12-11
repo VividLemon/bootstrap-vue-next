@@ -1,16 +1,14 @@
 ---
 id: bformtimepicker
-title: BFormTimePicker Migration
-description: '`BFormTimePicker` is currently experimental and does not yet have stable migration guidance.'
+title: BFormTimepicker Migration
+description: 'BootstrapVueNext has no time picker: use a native `<BFormInput type="time">`.'
 category: components
 components:
-  - BFormTimePicker
   - BFormTimepicker
+  - BFormTimePicker
 match:
-  - BFormTimePicker
   - BFormTimepicker
-  - experimental
-  - migration-tbd
+  - BFormTimePicker
 tags:
   - migration
   - components
@@ -19,35 +17,35 @@ safeRewrite: false
 migrationType: component-migration
 introducedIn: bootstrap-vue-next
 manualReviewRequired: true
-confidence: medium
+confidence: high
 ---
 
-# BFormTimePicker Migration
+# BFormTimepicker Migration
 
 ## Summary
 
-`BFormTimePicker` is currently experimental and does not yet have stable migration guidance.
+BootstrapVueNext has no time picker: use a native `<BFormInput type="time">`.
 
 ## Affected APIs
 
-- BFormTimePicker
 - BFormTimepicker
+- BFormTimePicker
 
 ## Breaking Change
 
-Treat this entry as a placeholder instead of a finalized migration recipe.
-
-This component is currently experimental, is not fully documented, and is still subject to change. Because of that, the migration path from BootstrapVue's timepicker APIs is not yet settled.
+Bootstrap 6 has no time picker, and BootstrapVueNext removed its `BTimeField` / `BTimeRangeField`. A native time input gives the browser's own picker, and its value is the same `HH:mm` (or `HH:mm:ss` with `step`) string.
 
 ## Migration Notes
 
-- Migration guidance for this experimental area is still being defined.
-- Review release notes and current component docs before attempting automated rewrites here.
+- `<b-form-timepicker v-model="time">` → `<BFormInput v-model="time" type="time">`.
+- `show-seconds` → `step="1"`; `hour12` and `locale` follow the browser.
+- A time range takes two inputs.
 
 ## Safe Automatic Rewrite
 
-No. Migration guidance for this experimental area is not stable enough for automated transformation.
+No. The props, model and slots differ, so each usage needs review.
 
 ## Related Migrations
 
-- None
+- [btime](/docs/migration-data/components/btime)
+- [bformdatepicker](/docs/migration-data/components/bformdatepicker)

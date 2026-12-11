@@ -92,11 +92,14 @@ import type { PopoverPlacement } from './PopoverPlacement'
 import type { InputType } from './InputType'
 import type { BvnComponentProps } from './BootstrapVueOptions'
 import type { OrchestratorArrayValue } from './ComponentOrchestratorTypes'
-import type { AcceptableValue, DateRange, DateValue, TimeValue } from 'reka-ui'
-
-type Matcher = (date: DateValue) => boolean
-type TimeRange = { start: TimeValue | undefined; end: TimeValue | undefined }
-type WeekDayFormat = 'narrow' | 'short' | 'long'
+import type { AcceptableValue } from 'reka-ui'
+import type {
+  DatepickerDate,
+  DatepickerDateFormat,
+  DatepickerSelectionMode,
+  DatepickerValue,
+  DatepickerVcpOptions,
+} from './DatepickerTypes'
 
 export interface BAppProps {
   defaults?: Partial<
@@ -1725,215 +1728,52 @@ export interface BFormGroupProps {
   labelAttrs?: Readonly<AttrsValue>
 }
 
-export interface BTimeFieldProps {
-  defaultPlaceholder?: TimeValue
-  defaultValue?: TimeValue
-  dir?: 'ltr' | 'rtl'
+export interface BDatepickerProps<Mode extends DatepickerSelectionMode = DatepickerSelectionMode> {
+  ariaInvalid?: AriaInvalid
+  /** Renders a button trigger (`.btn-outline`) that shows the formatted dates, instead of an input */
+  button?: boolean
+  /** How the trigger shows a date: `Intl.DateTimeFormat` options or a function */
+  dateFormat?: DatepickerDateFormat
+  /** The latest date that can be picked */
+  dateMax?: DatepickerDate
+  /** The earliest date that can be picked */
+  dateMin?: DatepickerDate
   disabled?: boolean
-  granularity?: 'hour' | 'minute' | 'second'
-  hideTimeZone?: boolean
-  hourCycle?: 12 | 24
+  /**
+   * Dates that can't be picked (vanilla-calendar-pro `disableDates`): ISO dates, `Date`s,
+   * timestamps, or `'YYYY-MM-DD:YYYY-MM-DD'` ranges
+   */
+  disabledDates?: readonly DatepickerDate[]
+  /** Weekdays that can't be picked, `0` (Sunday) to `6` */
+  disabledWeekdays?: readonly (0 | 1 | 2 | 3 | 4 | 5 | 6)[]
+  /** Months shown side by side, 1 to 12. A popup shows one below 576px */
+  displayMonthsCount?: number
+  /** The first day of the week, `0` (Sunday) to `6`. Default: `1` (Monday) */
+  firstWeekday?: 0 | 1 | 2 | 3 | 4 | 5 | 6
+  form?: string
   id?: string
+  /** Renders the calendar in place, with no trigger or popup */
+  inline?: boolean
+  /** A BCP 47 locale for the calendar and the trigger text. Default: the browser's */
   locale?: string
-  maxValue?: TimeValue
-  minValue?: TimeValue
-  modelValue?: TimeValue | null
+  modelValue?: DatepickerValue<Mode>
+  /** Submits the dates with a form, as a hidden input (ISO dates joined with `,`) */
   name?: string
-  placeholder?: TimeValue
-  readonly?: boolean
-  required?: boolean
-  size?: Size
-  state?: ValidationState
-  step?: {
-    year?: number
-    month?: number
-    day?: number
-    hour?: number
-    minute?: number
-    second?: number
-    millisecond?: number
-  }
-  stepSnapping?: boolean
-}
-
-export interface BDateFieldProps {
-  defaultPlaceholder?: DateValue
-  defaultValue?: DateValue
-  dir?: 'ltr' | 'rtl'
-  disabled?: boolean
-  granularity?: 'day' | 'hour' | 'minute' | 'second'
-  hideTimeZone?: boolean
-  hourCycle?: 12 | 24
-  id?: string
-  isDateUnavailable?: Matcher
-  locale?: string
-  maxValue?: DateValue
-  minValue?: DateValue
-  modelValue?: DateValue | null
-  name?: string
-  placeholder?: DateValue
-  readonly?: boolean
-  required?: boolean
-  size?: Size
-  state?: ValidationState
-  step?: {
-    year?: number
-    month?: number
-    day?: number
-    hour?: number
-    minute?: number
-    second?: number
-    millisecond?: number
-  }
-}
-
-export interface BDateRangeFieldProps {
-  defaultPlaceholder?: DateValue
-  defaultValue?: DateRange
-  dir?: 'ltr' | 'rtl'
-  disabled?: boolean
-  granularity?: 'day' | 'hour' | 'minute' | 'second'
-  hideTimeZone?: boolean
-  hourCycle?: 12 | 24
-  id?: string
-  isDateUnavailable?: Matcher
-  locale?: string
-  maxValue?: DateValue
-  minValue?: DateValue
-  modelValue?: DateRange | null
-  name?: string
-  placeholder?: DateValue
-  readonly?: boolean
-  required?: boolean
-  size?: Size
-  state?: ValidationState
-  step?: {
-    year?: number
-    month?: number
-    day?: number
-    hour?: number
-    minute?: number
-    second?: number
-    millisecond?: number
-  }
-}
-
-export interface BTimeRangeFieldProps {
-  defaultPlaceholder?: TimeValue
-  defaultValue?: TimeRange
-  dir?: 'ltr' | 'rtl'
-  disabled?: boolean
-  granularity?: 'hour' | 'minute' | 'second'
-  hideTimeZone?: boolean
-  hourCycle?: 12 | 24
-  id?: string
-  isTimeUnavailable?: Matcher
-  locale?: string
-  maxValue?: TimeValue
-  minValue?: TimeValue
-  modelValue?: TimeRange | null
-  name?: string
-  placeholder?: TimeValue
-  readonly?: boolean
-  required?: boolean
-  size?: Size
-  state?: ValidationState
-  step?: {
-    year?: number
-    month?: number
-    day?: number
-    hour?: number
-    minute?: number
-    second?: number
-    millisecond?: number
-  }
-  stepSnapping?: boolean
-}
-
-export interface BDatePickerProps {
-  closeOnSelect?: boolean
-  defaultOpen?: boolean
-  defaultPlaceholder?: DateValue
-  defaultValue?: DateValue
-  dir?: 'ltr' | 'rtl'
-  disabled?: boolean
-  fixedWeeks?: boolean
-  granularity?: 'day' | 'hour' | 'minute' | 'second'
-  hideTimeZone?: boolean
-  hourCycle?: 12 | 24
-  id?: string
-  isDateDisabled?: Matcher
-  isDateUnavailable?: Matcher
-  locale?: string
-  maxValue?: DateValue
-  minValue?: DateValue
-  modal?: boolean
-  modelValue?: DateValue | null
-  name?: string
-  numberOfMonths?: number
+  noTransition?: boolean
+  /** Whether the popup is open (`v-model:open`) */
   open?: boolean
-  pagedNavigation?: boolean
-  placeholder?: DateValue
-  preventDeselect?: boolean
+  placeholder?: string
+  placement?: FloatingPlacement
+  /** Announced after the first date of a range is picked */
+  rangeEndMessage?: string
+  /** Shows the value without letting the popup open */
   readonly?: boolean
   required?: boolean
+  /** `single`, `multiple`, or `multiple-ranged` (a range) */
+  selectionMode?: Mode
   size?: Size
   state?: ValidationState
-  step?: {
-    year?: number
-    month?: number
-    day?: number
-    hour?: number
-    minute?: number
-    second?: number
-    millisecond?: number
-  }
-  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
-  weekdayFormat?: WeekDayFormat
-}
-
-export interface BDateRangePickerProps {
-  allowNonContiguousRanges?: boolean
-  closeOnSelect?: boolean
-  defaultOpen?: boolean
-  defaultPlaceholder?: DateValue
-  defaultValue?: DateRange
-  dir?: 'ltr' | 'rtl'
-  disabled?: boolean
-  fixedDate?: 'start' | 'end'
-  fixedWeeks?: boolean
-  granularity?: 'day' | 'hour' | 'minute' | 'second'
-  hideTimeZone?: boolean
-  hourCycle?: 12 | 24
-  id?: string
-  isDateDisabled?: Matcher
-  isDateHighlightable?: Matcher
-  isDateUnavailable?: Matcher
-  locale?: string
-  maxValue?: DateValue
-  maximumDays?: number
-  minValue?: DateValue
-  modal?: boolean
-  modelValue?: DateRange | null
-  name?: string
-  numberOfMonths?: number
-  open?: boolean
-  pagedNavigation?: boolean
-  placeholder?: DateValue
-  preventDeselect?: boolean
-  readonly?: boolean
-  required?: boolean
-  size?: Size
-  state?: ValidationState
-  step?: {
-    year?: number
-    month?: number
-    day?: number
-    hour?: number
-    minute?: number
-    second?: number
-    millisecond?: number
-  }
-  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
-  weekdayFormat?: WeekDayFormat
+  teleportTo?: string | HTMLElement
+  /** Other vanilla-calendar-pro options, passed as they are (v6 `vcpOptions`) */
+  vcpOptions?: Readonly<DatepickerVcpOptions>
 }
