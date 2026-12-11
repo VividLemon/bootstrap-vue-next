@@ -19,8 +19,9 @@ as you type. It positions its `.menu` with [`BMenu`](/docs/components/menu).
   and bind its slot `props` (the label's `for` and the description), or pass `aria-label`.
   Fallthrough attributes go to the input.
 
-`BCombobox` replaces `BAutocomplete`. Bootstrap 6.0.0-alpha.2 also merged its chip input into the
-Combobox: `multiple` shows the values as chips.
+`BCombobox` replaces `BAutocomplete` and `BFormChips`: Bootstrap 6.0.0-alpha.2 merged its chip
+input into the Combobox, and `multiple` shows the values as chips (see
+[Migrating from `BFormChips`](#migrating-from-bformchips)).
 
 ## Options
 
@@ -63,6 +64,42 @@ that matches an option's value or text selects that option instead. The menu is 
 - With `allow-custom`, the `v-model` type widens by `string`.
 
 <<< DEMO ./demo/ComboboxFreeEntry.vue
+
+## Migrating from `BFormChips`
+
+`BFormChips` is removed. A chips field without a list is `<BCombobox multiple allow-custom>`:
+
+```vue-html
+<!-- Before -->
+<BFormChips v-model="tags" :max-chips="5" placeholder="Add a tag" />
+<!-- After: same separator and blur behavior as before -->
+<BCombobox
+  v-model="tags"
+  multiple
+  allow-custom
+  separator=","
+  create-on-blur
+  :max-items="5"
+  placeholder="Add a tag"
+/>
+```
+
+| `BFormChips`                                                               | `BCombobox`                                                                                 |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `max-chips`                                                                | `max-items`                                                                                 |
+| `separator` (default `','`)                                                | `separator` (default `null`: commas stay part of a value)                                   |
+| `create-on-blur` (default `true`)                                          | `create-on-blur` (default `false`)                                                          |
+| `allow-duplicates`                                                         | removed: a value is added once (typing it again does nothing)                               |
+| `dismissible`, `chip-attrs`, `color`                                       | removed: render the chips yourself in the `chip` slot (`<BChip v-bind="props" :color="…">`) |
+| `input-attrs`, `name`, `required`, `state`, `dismiss-label`, `placeholder` | unchanged                                                                                   |
+| `add` / `remove` (`(value, BvEvent)`), `select`                            | unchanged                                                                                   |
+| `chip` slot `{value, index, selected, remove, props}`                      | `{option, index, selected, remove, props}` (`option.value`, `option.text`)                  |
+| `dismiss-icon` slot `{value, index}`                                       | `{option, index}`                                                                           |
+| exposed `add`, `remove`, `clear`, `focus`, `blur`                          | unchanged (`add` needs `allow-custom` for new values)                                       |
+| exposed `removeSelected`, `selection`, `element`                           | removed                                                                                     |
+
+The chips are no longer in the tab order (<kbd>Tab</kbd> goes to the input; the arrow keys and
+<kbd>Backspace</kbd> reach the chips), as in Bootstrap's Combobox.
 
 ## Keyboard
 

@@ -281,7 +281,7 @@ export const defaultsKey: InjectionKey<Ref<Partial<BvnComponentProps>>> =
   createBvnRegistryInjectionKey('defaults')
 
 export const inputGroupKey: InjectionKey<boolean> = createBvnInjectionKey('inputGroup')
-/** Provided by BFormChips: chips inside it take their dismiss buttons out of the tab order */
+/** Provided by BCombobox (`multiple`): its chips take their dismiss buttons out of the tab order */
 export const chipInputKey: InjectionKey<boolean> = createBvnInjectionKey('chipInput')
 
 /** Provided by BFormAdorn: inner controls render `.form-ghost` instead of `.form-control` */

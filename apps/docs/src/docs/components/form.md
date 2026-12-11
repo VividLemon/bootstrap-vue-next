@@ -95,7 +95,7 @@ See also:
 - [`BFormCheckbox`](/docs/components/form-checkbox) Checkbox Inputs
 - [`BFormFile`](/docs/components/form-file) File Input
 - [`BFormSpinbutton`](/docs/components/form-spinbutton) Numerical range spinbutton input
-- [`BFormChips`](/docs/components/form-chips) Chip input for a list of values
+- [`BCombobox`](/docs/components/combobox) Searchable select, chips (`multiple`) and free entry
 - [`BFormRating`](/docs/components/form-rating) Custom rating form input and display
 - [`BButton`](/docs/components/button) Buttons
 - [`BFormField`](/docs/components/form-field) Form Input wrapper to generate form-groups that

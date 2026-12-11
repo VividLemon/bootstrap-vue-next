@@ -10,11 +10,13 @@
           invalid-feedback="You must provide at least 3 tags and no more than 8"
           description="Tags must be 3 to 5 characters in length and all lower case."
         >
-          <BFormChips
+          <BCombobox
             v-bind="props"
             v-model="value"
+            multiple
+            allow-custom
+            create-on-blur
             :state="tagsState"
-            :color="{ theme: 'warning' }"
             separator=" "
             name="tag-names"
             @add="onAdd"

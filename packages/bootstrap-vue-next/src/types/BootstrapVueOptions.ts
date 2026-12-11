@@ -66,8 +66,7 @@ export const componentsWithExternalPath = {
   BFormSelectOptionGroup: '/components/BFormSelect',
   BFormSpinbutton: '/components/BFormSpinbutton',
   BFormStrength: '/components/BFormStrength',
-  BChip: '/components/BFormChips',
-  BFormChips: '/components/BFormChips',
+  BChip: '/components/BChip',
   BFormText: '/components/BForm',
   BFormTextarea: '/components/BFormTextarea',
   BFormValidFeedback: '/components/BForm',
@@ -203,7 +202,6 @@ type UnmappedComponentProps<BFormSelectOption = any, BTableLite = any, BTable = 
   BFormSpinbutton: ComponentProps.BFormSpinbuttonProps
   BFormStrength: ComponentProps.BFormStrengthProps
   BChip: ComponentProps.BChipProps
-  BFormChips: ComponentProps.BFormChipsProps
   BFormTextarea: ComponentProps.BFormTextareaProps
   BInputGroup: ComponentProps.BInputGroupProps
   BInputGroupText: ComponentProps.BInputGroupTextProps
