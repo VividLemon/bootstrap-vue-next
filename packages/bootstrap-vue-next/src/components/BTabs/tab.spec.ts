@@ -21,21 +21,10 @@ function createMockParentData(overrides: Record<string, unknown> = {}) {
     activeId,
     registerTab: (tab: ComputedRef<TabType>) => {
       registeredTabs.push(tab)
-      return tab.value.id
     },
     unregisterTab: (id: string) => {
       const idx = registeredTabs.findIndex((t) => t.value.internalId === id)
       if (idx !== -1) registeredTabs.splice(idx, 1)
-    },
-    activateTab: (internalId: string | undefined) => {
-      if (internalId === undefined) {
-        activeId.value = undefined
-        return
-      }
-      const tab = registeredTabs.find((t) => t.value.internalId === internalId)
-      if (tab) {
-        activeId.value = tab.value.id
-      }
     },
     registeredTabs,
     ...overrides,
@@ -248,16 +237,6 @@ describe('tab', () => {
   })
 
   // --- Expose ---
-
-  it('exposes activate method', () => {
-    const wrapper = mount(BTab)
-    expect(typeof wrapper.vm.activate).toBe('function')
-  })
-
-  it('exposes deactivate method', () => {
-    const wrapper = mount(BTab)
-    expect(typeof wrapper.vm.deactivate).toBe('function')
-  })
 
   // --- Integration: Active/show classes when used with BTabs ---
 

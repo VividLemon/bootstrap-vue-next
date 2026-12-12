@@ -56,7 +56,7 @@ describe('BTabs hash', () => {
     await flush()
     expect(activePane(wrapper)).toBe('three')
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['three'])
-    expect(wrapper.emitted('update:index')?.at(-1)).toEqual([2])
+    expect(wrapper.emitted('update:index')).toBeUndefined()
   })
 
   it('ignores the hash without the prop', async () => {

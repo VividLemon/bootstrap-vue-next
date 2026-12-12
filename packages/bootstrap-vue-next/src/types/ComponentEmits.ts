@@ -167,8 +167,6 @@ export type BTabsEmits = {
     obj: {
       newTabId: string
       prevTabId: string
-      newTabIndex: number
-      prevTabIndex: number
       event: BvEvent
     },
   ]

@@ -2,44 +2,33 @@
   <BContainer fluid>
     <BRow>
       <BCol>
-        <BTabs v-model:index="tabIndex" small>
-          <BTab title="First" disabled>
+        <BTabs v-model="tabId" small>
+          <BTab id="first-1" title="First" disabled>
             <p>I'm the first tab</p>
           </BTab>
-          <BTab title="Second">
+          <BTab id="first-2" title="Second">
             <p>I'm the second tab</p>
           </BTab>
-          <BTab title="Third" disabled>
+          <BTab id="first-3" title="Third" disabled>
             <p>I'm a disabled tab!</p>
           </BTab>
-          <BTab title="Fourth" disabled>
+          <BTab id="first-4" title="Fourth" disabled>
             <p>I'm a disabled tab!</p>
           </BTab>
-          <BTab title="Fifth">
+          <BTab id="first-5" title="Fifth">
             <p>I'm the fifth tab</p>
           </BTab>
-          <BTab title="Sixth" :disabled="true">
+          <BTab id="first-6" title="Sixth" :disabled="true">
             <p>I'm a disabled tab!</p>
           </BTab>
         </BTabs>
 
         <div class="text-center">
           <BButtonGroup class="mt-2">
-            <BButton @click="tabIndex--">Previous</BButton>
-            <BButton @click="tabIndex++">Next</BButton>
-          </BButtonGroup>
-          <BButtonGroup class="mt-2">
-            <BButton @click="tabIndex = 0">0</BButton>
-            <BButton @click="tabIndex = 1">1</BButton>
-            <BButton @click="tabIndex = 2">2</BButton>
-            <BButton @click="tabIndex = 3">3</BButton>
-            <BButton @click="tabIndex = 4">4</BButton>
-            <BButton @click="tabIndex = 5">5</BButton>
-            <BButton @click="tabIndex = 6">6</BButton>
-            <BButton @click="tabIndex = 7">7</BButton>
+            <BButton v-for="n in 6" :key="n" @click="tabId = `first-${n}`">{{ n }}</BButton>
           </BButtonGroup>
 
-          <div class="text-body-secondary">Current Tab: {{ tabIndex }}</div>
+          <div class="text-body-secondary">Current Tab: {{ tabId }}</div>
         </div>
       </BCol>
     </BRow>
@@ -48,7 +37,7 @@
       <BCol>
         <h4 class="my-3">Tabs with custom title</h4>
         <BTabs>
-          <BTab active>
+          <BTab>
             <template #title>
               <BSpinner type="grow" small />I'm
               <i>custom</i>
@@ -67,8 +56,6 @@
     <BRow>
       <BCol>
         <div class="border m-3">
-          {{ activeBool }}
-          <BFormCheckbox v-model="activeBool">ac</BFormCheckbox>
           <ParentComp>
             <ChildComp
               v-for="tab in tabs"
@@ -79,7 +66,7 @@
             />
             <ChildComp :title="tabs[0]?.title" :content="tabs[0]?.content" />
             <BTab :title="test" @click="log"> test </BTab>
-            <BTab v-model:active="activeBool" title="ac" button-id="ac-button"> ac </BTab>
+            <BTab title="ac" button-id="ac-button"> ac </BTab>
             <BTab
               title="test1"
               lazy-once
@@ -94,7 +81,7 @@
     </BRow>
     <BRow>
       <BCol>
-        <BTabs v-model:active-id="activeId" v-model:index="tabIndex2">
+        <BTabs v-model="activeId">
           <BTab id="a1" title="a1">a1</BTab>
           <BTab id="a2" title="a2">a2</BTab>
           <BTab id="a3" title="a3">a3</BTab>
@@ -110,13 +97,6 @@
         <BButton @click="activeId = 'a3'">a3</BButton>
         <BButton @click="activeId = 'a4'">a4</BButton>
       </BCol>
-      <BCol :cols="{ xs: 'auto' }">
-        index: {{ tabIndex2 }}
-        <BButton @click="tabIndex2 = 0">0</BButton>
-        <BButton @click="tabIndex2 = 1">1</BButton>
-        <BButton @click="tabIndex2 = 2">2</BButton>
-        <BButton @click="tabIndex2 = 3">3</BButton>
-      </BCol>
     </BRow>
     <BRow>
       <BCol>
@@ -128,7 +108,7 @@
         </BTabs>
       </BCol>
       <BCol>
-        <BTabs v-model:active-id="tab3Id" v-model:index="tab3Index">
+        <BTabs v-model="tab3Id">
           <BTab v-for="t in tab3" :key="t.title" :title="t.title">{{ t.content }}</BTab>
         </BTabs>
         <BButton
@@ -142,7 +122,18 @@
           @click="tab3.push({ title: 't' + (tab3.length + 1), content: 't' + (tab3.length + 1) })"
           >+</BButton
         >
-        {{ tab3Index }} {{ tab3Id }}
+        {{ tab3Id }}
+      </BCol>
+    </BRow>
+    <BRow>
+      <BCol>
+        <h4 class="my-3">Tabs added later (#2776)</h4>
+        <BTabs v-model="lateId">
+          <BTab v-for="t in lateTabs" :id="t" :key="t" :title="t">{{ t }}</BTab>
+          <template #empty>Loading…</template>
+        </BTabs>
+        <BButton @click="lateTabs = lateTabs.length ? [] : ['l1', 'l2', 'l3']">Toggle tabs</BButton>
+        {{ lateId }}
       </BCol>
     </BRow>
   </BContainer>
@@ -190,17 +181,20 @@ const LoggerComp = defineComponent({
   },
 })
 
-const tabIndex = ref(1)
-const tabIndex2 = ref(2)
+const tabId = ref<string>()
 const activeId = ref('a4')
 const tabs = ref([
   { uuid: 1, title: '1', content: '1', attrs: {} },
-  { uuid: 2, title: '2', content: '2', attrs: { active: true } },
+  { uuid: 2, title: '2', content: '2', attrs: {} },
 ])
 const test = ref('test')
-const activeBool = ref(false)
-const tab3Index = ref(0)
-const tab3Id = ref()
+const tab3Id = ref<string>()
+// `l2` is selected before the tabs exist; they come after a second
+const lateId = ref<string>('l2')
+const lateTabs = ref<string[]>([])
+setTimeout(() => {
+  lateTabs.value = ['l1', 'l2', 'l3']
+}, 1000)
 const tab3 = ref([
   { title: 't1', content: 't1' },
   { title: 't2', content: 't2' },
@@ -229,6 +223,6 @@ setTimeout(() => {
 }, 4000)
 setTimeout(() => {
   // console.log('add')
-  tabs.value.push({ uuid: 4, title: '4', content: '4', attrs: { active: true } })
+  tabs.value.push({ uuid: 4, title: '4', content: '4', attrs: {} })
 }, 6000)
 </script>

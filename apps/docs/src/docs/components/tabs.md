@@ -240,32 +240,42 @@ browser navigation with TAB key.
 
 ## Programmatically activating and deactivating tabs
 
-Use the `<BTabs>` `v-model` to control which tab is active by setting the `v-model` to the index
-(zero-based) of the tab to be shown (see example below).
+The `<BTabs>` `v-model` holds the `id` of the active tab, and it is the one way to choose a tab: set
+it to a tab's `id` to activate that tab, and compare it with a tab's `id` to know whether that tab
+is active. A `<BTab>` without an `id` gets a generated one, and the `v-model` emits it, so give each
+tab an explicit `id` when you want to set the model yourself.
 
-Alternatively, you can use the boolean model named `active` on each `<BTab>` to activate
-the tab, or to detect if a particular tab is active.
+- With no `v-model` value, or one that names a disabled tab, the first enabled tab is shown.
+- A `v-model` value that no tab has is kept while there are no tabs at all (for example tabs loaded
+  asynchronously), and its tab is shown when it arrives. Once there are tabs, an unknown id shows the
+  first enabled tab.
+- When the active tab is removed or disabled, the first enabled tab becomes active.
+- The `v-model` follows the active tab: a generated id or a fallback is emitted.
 
-Each `<BTab>`instance also exposes to activate or deactivate the tab. The
-methods are`.activate()`and`.deactivate()`, respectively. If activation or deactivation fails
-(i.e. a tab is disabled or no tab is available to move activation to), then the currently active tab
-will remain active and the method will return `false`. You will need a reference to the `<BTab>` in
-order to use these methods.
+There is no index model, and neither `<BTabs>` nor `<BTab>` exposes methods to activate tabs. To
+build "previous" / "next" controls, keep the tab ids in your own list and set the `v-model` from it
+(see the example below). The keyboard moves through the tab buttons as they are shown.
+
+The tab buttons are listed in the order the `<BTab>` components were created. A tab added before
+existing ones (for example with `unshift` on a `v-for` list) gets its button at the end; reordering
+a list does not reorder the buttons.
+
+With server-side rendering, the server renders the tab panes, with the active one shown, and the
+tab buttons render once the tabs exist on the client.
 
 ## Preventing a `<BTab>` from being activated
 
 To prevent a tab from activating, simply set the `disabled` prop on the `<BTab>` component.
 
 Alternatively, you can listen for the `activate-tab` event, which provides an option to prevent the
-tab from activating. The `activate-tab` event now emits a single payload object with the following
-properties:
+tab from activating. It is emitted when `<BTabs>` itself activates a tab: a click, the keyboard, or
+the URL hash. A `v-model` change from the parent is applied as it is, without the event, and so is
+the fallback to the first enabled tab. Its single payload object has the following properties:
 
 - `newTabId`: The id of the tab that is going to be activated
 - `prevTabId`: The id of the currently active tab
-- `newTabIndex`: The index of the tab that is going to be activated
-- `prevTabIndex`: The index of the currently active tab
-- `event`: The `BvEvent` object. Call `bvEvent.preventDefault()` to prevent `newTabIndex` from
-  being activated
+- `event`: The `BvEvent` object. Call `bvEvent.preventDefault()` to prevent the tab from being
+  activated
 
 For accessibility reasons, when using the `activate-tab` event to prevent a tab from activating, you
 should provide some means of notification to the user as to why the tab is not able to be activated.
@@ -277,16 +287,6 @@ It is recommended to use the `disabled` attribute on the `<BTab>` component inst
 ### External controls using `v-model`
 
 <<< DEMO ./demo/TabsModelControl.vue
-
-### External controls using `active` model
-
-<<< DEMO ./demo/TabsActiveModelControl.vue
-
-### External controls using exposed methods
-
-You can control individual tabs programmatically using template ref methods. See the [Component Reference Exposed section](#comp-reference-btab-exposed) for details.
-
-<<< DEMO ./demo/TabsExposedMethodControl.vue
 
 ### Dynamic tabs + tabs-end slot
 
