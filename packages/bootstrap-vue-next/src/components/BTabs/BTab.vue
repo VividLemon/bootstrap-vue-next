@@ -57,29 +57,26 @@ const processedAttrs = computed(() => {
   return tabAttrs
 })
 
-if (parentData) {
-  parentData.registerTab(
-    computed(
-      () =>
-        ({
-          internalId: internalId.value,
-          id: computedId.value,
-          buttonId: computedButtonId.value,
-          disabled: props.disabled,
-          hash: props.hash,
-          title: props.title,
-          titleComponent: slots.title,
-          titleItemAttrs: props.titleItemAttrs,
-          titleLinkAttrs: props.titleLinkAttrs,
-          onClick: attrs.onClick,
-        }) as TabType,
-    ),
-  )
-}
+parentData?.registerTab(
+  computed(
+    () =>
+      ({
+        internalId: internalId.value,
+        id: computedId.value,
+        buttonId: computedButtonId.value,
+        disabled: props.disabled,
+        hash: props.hash,
+        title: props.title,
+        titleComponent: slots.title,
+        titleItemAttrs: props.titleItemAttrs,
+        titleLinkAttrs: props.titleLinkAttrs,
+        onClick: attrs.onClick,
+      }) as TabType,
+  ),
+)
 
 onUnmounted(() => {
-  if (!parentData) return
-  parentData.unregisterTab(internalId.value)
+  parentData?.unregisterTab(internalId.value)
 })
 
 const isActive = computed(() => parentData?.activeId.value === computedId.value)

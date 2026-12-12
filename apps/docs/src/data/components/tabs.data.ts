@@ -168,9 +168,9 @@ export default {
             'Emitted before BTabs activates a tab itself (click, keyboard, the URL hash). Cancelable. A `v-model` change from the parent and the fallback to the first enabled tab do not emit it',
           args: {
             value: {
-              type: '{newTabId: string; prevTabId: string; newTabIndex: number; prevTabIndex: number; event: BvEvent}',
+              type: '{newTabId: string; prevTabId: string; event: BvEvent}',
               description:
-                'Object payload with the activating tab id, the previous tab id, their positions (informational; `-1` when there is no previous tab) and the cancelable BvEvent.',
+                'Object payload with the activating tab id, the previous tab id and the cancelable BvEvent.',
             },
           },
         },

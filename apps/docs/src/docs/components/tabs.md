@@ -274,8 +274,6 @@ the fallback to the first enabled tab. Its single payload object has the followi
 
 - `newTabId`: The id of the tab that is going to be activated
 - `prevTabId`: The id of the currently active tab
-- `newTabIndex`: The position of the tab that is going to be activated (informational)
-- `prevTabIndex`: The position of the currently active tab (informational, `-1` when there is none)
 - `event`: The `BvEvent` object. Call `bvEvent.preventDefault()` to prevent the tab from being
   activated
 

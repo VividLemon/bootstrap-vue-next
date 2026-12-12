@@ -512,8 +512,6 @@ describe('tabs', () => {
     expect(payload).toEqual({
       newTabId: 'second',
       prevTabId: 'first',
-      newTabIndex: 1,
-      prevTabIndex: 0,
       event: expect.any(Object),
     })
   })

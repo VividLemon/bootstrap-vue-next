@@ -39,7 +39,7 @@ That is the whole list: **one existing component** (`BCarousel`) and one planned
 
 Index-shaped data outside models (not v-models, listed for completeness):
 
-- `BTabs` `activate-tab` payload: `newTabId`, `prevTabId`, `newTabIndex`, `prevTabIndex`.
+- `BTabs` `activate-tab` payload: `newTabId`, `prevTabId` (the index fields were removed in #244).
 - `BCarousel` `slide` / `slid` events (`BvCarouselEvent.from` / `.to`) and exposed `slideTo(index)`.
 
 ### Not in scope: number models that aren't child positions

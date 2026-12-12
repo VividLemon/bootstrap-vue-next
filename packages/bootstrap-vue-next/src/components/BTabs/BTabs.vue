@@ -182,13 +182,10 @@ const requestActivate = (id: string | undefined): boolean => {
   const tab = registered().find((t) => t.id === id)
   if (!tab || tab.disabled) return false
   if (tab.id === activeId.value) return true
-  const list = tabs.value
   const event = new BvEvent('activate-tab', { cancelable: true })
   emit('activate-tab', {
     newTabId: tab.id,
     prevTabId: activeId.value as string,
-    newTabIndex: list.findIndex((t) => t.id === tab.id),
-    prevTabIndex: list.findIndex((t) => t.id === activeId.value),
     event,
   })
   if (event.defaultPrevented) return false
