@@ -86,10 +86,10 @@ export default {
           description: 'Lazily renders tab contents when shown.',
         },
         modelValue: {
-          type: 'string',
+          type: 'SelectionKey',
           default: undefined,
           description:
-            'The `id` of the active tab (`v-model`). A tab without an `id` gets a generated one, which the model emits. With no value, an unknown id or a disabled tab, the first enabled tab is shown. An id set before any tab exists is kept until the tabs come',
+            "The active tab's key (`v-model`): its `value`, else its `id` (a tab without either gets a generated id, which the model emits). Compared with `===`. With no value, an unknown key or a disabled tab, the first enabled tab is shown. A key set before any tab exists is kept until the tabs come. When the active tab's key changes, the model follows it",
         },
         navAttrs: {
           type: 'Readonly<AttrsValue>',
@@ -155,11 +155,11 @@ export default {
       } satisfies PropRecord<keyof BTabsProps>,
       emits: {
         'update:model-value': {
-          description: 'Emitted when the active tab changes, providing the ID of the active tab.', // TODO similar content to BAlert/update:model-value (similar purpose)
+          description: "Emitted when the active tab changes, providing the active tab's key.",
           args: {
             value: {
-              type: 'string',
-              description: 'The ID of the currently active tab.',
+              type: 'SelectionKey',
+              description: "The active tab's `value`, else its `id`.",
             },
           },
         },
@@ -168,9 +168,9 @@ export default {
             'Emitted before BTabs activates a tab itself (click, keyboard, the URL hash). Cancelable. A `v-model` change from the parent and the fallback to the first enabled tab do not emit it',
           args: {
             value: {
-              type: '{newTabId: string; prevTabId: string; event: BvEvent}',
+              type: '{newValue: SelectionKey; prevValue: SelectionKey | undefined; event: BvEvent}',
               description:
-                'Object payload with the activating tab id, the previous tab id and the cancelable BvEvent.',
+                "Object payload with the activating tab's key, the previous tab's key (`undefined` when no tab was active) and the cancelable BvEvent. A key is the tab's `value`, else its `id`.",
             },
           },
         },
@@ -213,6 +213,12 @@ export default {
           default: false,
           description:
             "When the parent b-tabs has the 'card' prop set, do not render a card-body wrapper",
+        },
+        value: {
+          type: 'SelectionKey',
+          default: undefined,
+          description:
+            "The key the BTabs `v-model` holds when this tab is active (`string | number`, compared with `===`). Without it, the tab's `id` is the key. Unique within its BTabs; it never becomes a DOM id, so ARIA and the URL hash keep using `id`",
         },
         titleItemAttrs: {
           type: 'Readonly<AttrsValue>',

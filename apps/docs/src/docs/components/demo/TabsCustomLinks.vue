@@ -3,11 +3,12 @@
     <BTabs v-model="activeTab" card>
       <BTab
         v-for="tab in tabs"
-        :id="tab.id"
-        :key="tab.id"
+        :key="tab.value"
+        :value="tab.value"
         :title="tab.title"
         :title-link-attrs="{
-          class: tab.id === activeTab ? ['bg-primary', 'fg-contrast-primary'] : ['bg-1', 'fg-info'],
+          class:
+            tab.value === activeTab ? ['bg-primary', 'fg-contrast-primary'] : ['bg-1', 'fg-info'],
         }"
       >
         {{ tab.content }}
@@ -20,10 +21,10 @@
 import { ref } from 'vue'
 
 const tabs = [
-  { id: 'custom-link-tab-1', title: 'Tab 1', content: 'Tab contents 1' },
-  { id: 'custom-link-tab-2', title: 'Tab 2', content: 'Tab contents 2' },
-  { id: 'custom-link-tab-3', title: 'Tab 3', content: 'Tab contents 3' },
+  { value: 'tab-1', title: 'Tab 1', content: 'Tab contents 1' },
+  { value: 'tab-2', title: 'Tab 2', content: 'Tab contents 2' },
+  { value: 'tab-3', title: 'Tab 3', content: 'Tab contents 3' },
 ]
 
-const activeTab = ref(tabs[0]!.id)
+const activeTab = ref(tabs[0]!.value)
 </script>

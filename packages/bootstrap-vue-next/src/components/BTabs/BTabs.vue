@@ -52,12 +52,13 @@ import {
 } from 'vue'
 import { BvEvent } from '../../utils/classes'
 import { useAlignment } from '../../composables/useAlignment'
-import type { BTabsEmits, BTabsProps, BTabsSlots, TabType } from '../../types'
+import type { BTabsEmits, BTabsProps, BTabsSlots, SelectionKey, TabType } from '../../types'
 import type { AttrsValue } from '../../types/AnyValuedAttributes'
 import { tabsInjectionKey } from '../../utils/keys'
 import { useDefaults } from '../../composables/useDefaults'
 import { useHashTarget } from '../../composables/useHashTarget'
 import { getSafeDocument } from '../../utils/dom'
+import { warn } from '../../utils/console'
 import BTabsTabContent from '../BTabsTabContent.vue'
 import BTabsNavItems from '../BTabsNavItems.vue'
 
@@ -92,7 +93,7 @@ const props = useDefaults(_props, 'BTabs')
 const emit = defineEmits<BTabsEmits>()
 defineSlots<BTabsSlots>()
 
-/** The `id` of the active tab. A tab without an `id` has a generated one, which the model emits */
+/** The active tab's key: its `value`, else its `id` (generated for a tab without one) */
 const modelValue = defineModel<BTabsProps['modelValue']>({
   default: undefined,
 })
@@ -102,30 +103,58 @@ const tabsInternal = shallowRef<readonly ComputedRef<TabType>[]>([])
 const registered = () => tabsInternal.value.map((tab) => tab.value)
 const isMounted = ref(false)
 
-const firstEnabledId = () => registered().find((tab) => !tab.disabled)?.id
+// The first registered tab with the key wins (duplicates are warned about below)
+const findByKey = (key: SelectionKey | undefined) =>
+  key === undefined ? undefined : registered().find((tab) => tab.value === key)
+const firstEnabled = () => registered().find((tab) => !tab.disabled)
 
 /**
- * The active tab: the `v-model` tab when it is enabled, else the first enabled tab. An id that no tab
- * has is kept while there are no tabs (they may come later, #2776) and before mount (its tab may
- * register later in the same render)
+ * The active tab is tracked by `internalId`, so it stays active when its `value` or `id` changes (the
+ * model then follows the new key). Set from the model, and at once on an activation BTabs makes (a
+ * parent's `v-model` only sends the new value back on its next render)
  */
-const activeId = computed(() => {
-  const list = registered()
-  const named = list.find((tab) => tab.id === modelValue.value)
-  if (named) return named.disabled ? firstEnabledId() : named.id
-  if (modelValue.value !== undefined && (list.length === 0 || !isMounted.value)) {
-    return modelValue.value
-  }
-  return firstEnabledId()
+const trackedInternalId = ref<string | undefined>()
+watch(modelValue, (key) => {
+  trackedInternalId.value = findByKey(key)?.internalId
 })
 
-// The model follows the active tab, so a generated id or a fallback reaches the parent
+/**
+ * The active tab: the tracked tab, else the `v-model` tab, when enabled; otherwise the first enabled
+ * tab. A key that no tab has leaves no tab active while there are no tabs (they may come later,
+ * #2776) and before mount (its tab may register later in the same render)
+ */
+const activeTab = computed(() => {
+  const list = registered()
+  const chosen =
+    list.find((tab) => tab.internalId === trackedInternalId.value) ?? findByKey(modelValue.value)
+  if (chosen) return chosen.disabled ? firstEnabled() : chosen
+  if (modelValue.value !== undefined && (list.length === 0 || !isMounted.value)) return undefined
+  return firstEnabled()
+})
+const activeInternalId = computed(() => activeTab.value?.internalId)
+watch(activeInternalId, (internalId) => {
+  if (internalId !== undefined) trackedInternalId.value = internalId
+})
+
+// The model follows the active tab, so a generated id, a changed key or a fallback reaches the parent
 const syncModel = () => {
-  if (activeId.value !== undefined && activeId.value !== modelValue.value) {
-    modelValue.value = activeId.value
-  }
+  const key = activeTab.value?.value
+  if (key !== undefined && key !== modelValue.value) modelValue.value = key
 }
-watch(activeId, syncModel)
+watch(() => activeTab.value?.value, syncModel)
+
+// Keys must be unique within a BTabs
+watch(
+  () => registered().map((tab) => tab.value),
+  (keys) => {
+    const duplicates = [...new Set(keys.filter((key, i) => keys.indexOf(key) !== i))]
+    if (duplicates.length === 0) return
+    warn(
+      'BTabs',
+      `Duplicate tab keys ${JSON.stringify(duplicates)}: a tab's \`value\` (else its \`id\`) must be unique within its BTabs. The first tab with the key is selected`,
+    )
+  },
+)
 
 // Attributes for a tab's `.nav-link` button. `class` and `style` from every source merge
 const getNavLinkAttrs = (active: boolean, titleLinkAttrs: Readonly<AttrsValue> | undefined) =>
@@ -137,7 +166,7 @@ const getNavLinkAttrs = (active: boolean, titleLinkAttrs: Readonly<AttrsValue> |
 
 const tabs = computed(() =>
   registered().map((tab) => {
-    const active = tab.id === activeId.value
+    const active = tab.internalId === activeInternalId.value
     return { ...tab, active, navLinkAttrs: getNavLinkAttrs(active, tab.titleLinkAttrs) }
   }),
 )
@@ -178,18 +207,15 @@ const navTabsClasses = computed(() => ({
  * Activates a tab on a request BTabs handles (click, keyboard, the URL hash): emits the cancelable `activate-tab`, then writes the model. `false`
  * when the tab is missing or disabled, or the event was prevented
  */
-const requestActivate = (id: string | undefined): boolean => {
-  const tab = registered().find((t) => t.id === id)
+const requestActivate = (tab: Readonly<TabType> | undefined): boolean => {
   if (!tab || tab.disabled) return false
-  if (tab.id === activeId.value) return true
+  const prev = activeTab.value
+  if (tab.internalId === prev?.internalId) return true
   const event = new BvEvent('activate-tab', { cancelable: true })
-  emit('activate-tab', {
-    newTabId: tab.id,
-    prevTabId: activeId.value as string,
-    event,
-  })
+  emit('activate-tab', { newValue: tab.value, prevValue: prev?.value, event })
   if (event.defaultPrevented) return false
-  modelValue.value = tab.id
+  trackedInternalId.value = tab.internalId
+  modelValue.value = tab.value
   return true
 }
 
@@ -216,14 +242,14 @@ const handleClick = (event: Readonly<MouseEvent>, index: number) => {
       return
     }
   }
-  requestActivate(tab.id)
+  requestActivate(tab)
 }
 
 const keynav = (e: Event, direction: number) => {
   if (tabs.value.length <= 0 || props.noKeyNav) return
   e.preventDefault()
   e.stopPropagation()
-  requestActivate(enabledFrom(direction)?.id)
+  requestActivate(enabledFrom(direction))
   nextTick(() => {
     const tab = tabs.value.find((t) => t.active)
     if (tab) getSafeDocument()?.getElementById(tab.buttonId)?.focus()
@@ -245,9 +271,10 @@ useHashTarget({
   matches: (id) => findHashTab(id) !== undefined,
   getAnchor: (id) => getSafeDocument()?.getElementById(findHashTab(id)?.buttonId ?? ''),
   open: async (id) => {
-    const accepted = requestActivate(id)
+    const tab = findHashTab(id)
+    const accepted = requestActivate(tab)
     await nextTick()
-    return accepted && activeId.value === id
+    return accepted && activeInternalId.value === tab?.internalId
   },
 })
 
@@ -258,7 +285,7 @@ provide(tabsInjectionKey, {
   activeTabAttrs: toRef(() => props.activeTabAttrs),
   inactiveTabAttrs: toRef(() => props.inactiveTabAttrs),
   tabAttrs: toRef(() => props.tabAttrs),
-  activeId,
+  activeInternalId,
   registerTab: (tab) => {
     tabsInternal.value = [...tabsInternal.value, tab]
   },

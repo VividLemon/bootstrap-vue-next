@@ -3,29 +3,29 @@
     <BRow>
       <BCol>
         <BTabs v-model="tabId" small>
-          <BTab id="first-1" title="First" disabled>
+          <BTab :value="1" title="First" disabled>
             <p>I'm the first tab</p>
           </BTab>
-          <BTab id="first-2" title="Second">
+          <BTab :value="2" title="Second">
             <p>I'm the second tab</p>
           </BTab>
-          <BTab id="first-3" title="Third" disabled>
+          <BTab :value="3" title="Third" disabled>
             <p>I'm a disabled tab!</p>
           </BTab>
-          <BTab id="first-4" title="Fourth" disabled>
+          <BTab :value="4" title="Fourth" disabled>
             <p>I'm a disabled tab!</p>
           </BTab>
-          <BTab id="first-5" title="Fifth">
+          <BTab :value="5" title="Fifth">
             <p>I'm the fifth tab</p>
           </BTab>
-          <BTab id="first-6" title="Sixth" :disabled="true">
+          <BTab :value="6" title="Sixth" :disabled="true">
             <p>I'm a disabled tab!</p>
           </BTab>
         </BTabs>
 
         <div class="text-center">
           <BButtonGroup class="mt-2">
-            <BButton v-for="n in 6" :key="n" @click="tabId = `first-${n}`">{{ n }}</BButton>
+            <BButton v-for="n in 6" :key="n" @click="tabId = n">{{ n }}</BButton>
           </BButtonGroup>
 
           <div class="text-body-secondary">Current Tab: {{ tabId }}</div>
@@ -181,7 +181,7 @@ const LoggerComp = defineComponent({
   },
 })
 
-const tabId = ref<string>()
+const tabId = ref<string | number>()
 const activeId = ref('a4')
 const tabs = ref([
   { uuid: 1, title: '1', content: '1', attrs: {} },

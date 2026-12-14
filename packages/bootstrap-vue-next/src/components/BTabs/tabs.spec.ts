@@ -510,8 +510,8 @@ describe('tabs', () => {
 
     const payload = wrapper.emitted('activate-tab')?.[0]?.[0]
     expect(payload).toEqual({
-      newTabId: 'second',
-      prevTabId: 'first',
+      newValue: 'second',
+      prevValue: 'first',
       event: expect.any(Object),
     })
   })
@@ -1328,7 +1328,7 @@ describe('tabs', () => {
 
   // --- Id-only selection (ID_BASED_V_MODELS) ---
 
-  describe('id-only selection', () => {
+  describe('selection by key (`value`, else `id`)', () => {
     const settle = async () => {
       for (let i = 0; i < 4; i++) await nextTick()
     }
@@ -1590,6 +1590,111 @@ describe('tabs', () => {
       expect(document.activeElement?.textContent?.trim()).toBe('a')
       // c, d, c, a, d, a: staying on the last tab emits nothing
       expect(wrapper.emitted('activate-tab')).toHaveLength(6)
+    })
+
+    it('selects by `value` and emits it, keeping DOM ids separate', async () => {
+      const model = ref<string | number | undefined>(2)
+      const wrapper = mount(
+        defineComponent({
+          setup: () => () =>
+            h(
+              BTabs,
+              {
+                modelValue: model.value,
+                'onUpdate:modelValue': (v: string | number | undefined) => (model.value = v),
+              },
+              () => [
+                h(BTab, { id: 'pane-one', value: 1, title: 'one' }, () => 'one'),
+                h(BTab, { id: 'pane-two', value: 2, title: 'two' }, () => 'two'),
+                h(BTab, { value: 'three', title: 'three' }, () => 'three'),
+              ],
+            ),
+        }),
+      )
+      await settle()
+      expect(activePanes(wrapper)).toEqual(['two'])
+      expect(wrapper.find('.tab-pane.active').attributes('id')).toBe('pane-two')
+      // a tab id is not a key when the tab has a `value`
+      model.value = 'pane-one'
+      await settle()
+      expect(activePanes(wrapper)).toEqual(['one'])
+      expect(model.value).toBe(1)
+      const tabs = wrapper.findComponent(BTabs)
+      await wrapper.findAll('.nav-link')[2]!.trigger('click')
+      await settle()
+      expect(model.value).toBe('three')
+      expect(tabs.emitted('activate-tab')?.at(-1)?.[0]).toMatchObject({
+        newValue: 'three',
+        prevValue: 1,
+      })
+      // ARIA pairs stay on the DOM ids
+      const button = wrapper.findAll('.nav-link')[0]!
+      expect(button.attributes('aria-controls')).toBe('pane-one')
+    })
+
+    it('falls back to the `id` for a tab without `value`', async () => {
+      const wrapper = mount(BTabs, {
+        props: { modelValue: 'b' },
+        slots: {
+          default: () => [
+            h(BTab, { id: 'a', title: 'a' }, () => 'a'),
+            h(BTab, { id: 'b', title: 'b' }, () => 'b'),
+          ],
+        },
+      })
+      await settle()
+      expect(activePanes(wrapper)).toEqual(['b'])
+      await wrapper.findAll('.nav-link')[0]!.trigger('click')
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['a'])
+    })
+
+    it('keeps the active tab and emits its new key when its `value` changes', async () => {
+      const key = ref('first')
+      const model = ref<string | number | undefined>('first')
+      const wrapper = mount(
+        defineComponent({
+          setup: () => () =>
+            h(
+              BTabs,
+              {
+                modelValue: model.value,
+                'onUpdate:modelValue': (v: string | number | undefined) => (model.value = v),
+              },
+              () => [
+                h(BTab, { value: 'zero', title: 'zero' }, () => 'zero'),
+                h(BTab, { value: key.value, title: 'keyed' }, () => 'keyed'),
+              ],
+            ),
+        }),
+      )
+      await settle()
+      expect(activePanes(wrapper)).toEqual(['keyed'])
+      key.value = 'renamed'
+      await settle()
+      expect(activePanes(wrapper)).toEqual(['keyed'])
+      expect(model.value).toBe('renamed')
+      expect(wrapper.findComponent(BTabs).emitted('activate-tab')).toBeUndefined()
+    })
+
+    it('warns about duplicate keys and selects the first tab with the key', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const wrapper = mount(BTabs, {
+        props: { modelValue: 'b' },
+        slots: {
+          default: () => [
+            h(BTab, { id: 'a', title: 'a' }, () => 'a'),
+            h(BTab, { value: 'b', title: 'b1' }, () => 'b1'),
+            h(BTab, { id: 'b', title: 'b2' }, () => 'b2'),
+          ],
+        },
+      })
+      await settle()
+      expect(activePanes(wrapper)).toEqual(['b1'])
+      expect(warn).toHaveBeenCalledWith(
+        '[BootstrapVueNext:BTabs]',
+        expect.stringContaining('Duplicate tab keys ["b"]'),
+      )
+      warn.mockRestore()
     })
 
     it('exposes no methods: positional control is the keyboard, selection is the `v-model`', () => {

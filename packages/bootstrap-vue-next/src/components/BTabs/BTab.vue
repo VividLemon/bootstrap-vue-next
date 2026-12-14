@@ -38,6 +38,7 @@ const _props = withDefaults(defineProps<BTabProps>(), {
   title: undefined,
   titleItemAttrs: undefined,
   titleLinkAttrs: undefined,
+  value: undefined,
 })
 const props = useDefaults(_props, 'BTab')
 const slots = defineSlots<BTabSlots>()
@@ -63,6 +64,7 @@ parentData?.registerTab(
       ({
         internalId: internalId.value,
         id: computedId.value,
+        value: props.value ?? computedId.value,
         buttonId: computedButtonId.value,
         disabled: props.disabled,
         hash: props.hash,
@@ -79,7 +81,7 @@ onUnmounted(() => {
   parentData?.unregisterTab(internalId.value)
 })
 
-const isActive = computed(() => parentData?.activeId.value === computedId.value)
+const isActive = computed(() => parentData?.activeInternalId.value === internalId.value)
 
 const computedLazy = computed(() => !!(parentData?.lazy.value || props.lazy))
 

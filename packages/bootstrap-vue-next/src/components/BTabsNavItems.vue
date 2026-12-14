@@ -1,7 +1,7 @@
 <template>
   <li
     v-for="(tab, idx) in props.tabs()"
-    :key="tab.id ?? tab.internalId"
+    :key="tab.internalId"
     class="nav-item"
     role="presentation"
     v-bind="tab.titleItemAttrs"

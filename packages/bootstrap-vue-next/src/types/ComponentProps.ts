@@ -93,6 +93,7 @@ import type { InputType } from './InputType'
 import type { BvnComponentProps } from './BootstrapVueOptions'
 import type { OrchestratorArrayValue } from './ComponentOrchestratorTypes'
 import type { AcceptableValue, DateRange, DateValue, TimeValue } from 'reka-ui'
+import type { SelectionKey } from './Tab'
 
 type Matcher = (date: DateValue) => boolean
 type TimeRange = { start: TimeValue | undefined; end: TimeValue | undefined }
@@ -1042,6 +1043,11 @@ export interface BTabProps {
   title?: string
   titleItemAttrs?: Readonly<AttrsValue>
   titleLinkAttrs?: Readonly<AttrsValue>
+  /**
+   * The key the BTabs `v-model` holds when this tab is active. Without it, the tab's `id` (explicit or
+   * generated). Unique within its BTabs
+   */
+  value?: SelectionKey
 }
 
 export interface BTabsProps {
@@ -1059,8 +1065,8 @@ export interface BTabsProps {
   inactiveTabAttrs?: Readonly<AttrsValue>
   justified?: boolean
   lazy?: boolean
-  /** The `id` of the active tab (generated for a tab without one) */
-  modelValue?: string
+  /** The active tab's `value`, else its `id` (generated for a tab without one) */
+  modelValue?: SelectionKey
   navAttrs?: Readonly<AttrsValue>
   navLinkAttrs?: Readonly<AttrsValue>
   navWrapperAttrs?: Readonly<AttrsValue>

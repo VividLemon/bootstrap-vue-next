@@ -240,20 +240,27 @@ browser navigation with TAB key.
 
 ## Programmatically activating and deactivating tabs
 
-The `<BTabs>` `v-model` holds the `id` of the active tab, and it is the one way to choose a tab: set
-it to a tab's `id` to activate that tab, and compare it with a tab's `id` to know whether that tab
-is active. A `<BTab>` without an `id` gets a generated one, and the `v-model` emits it, so give each
-tab an explicit `id` when you want to set the model yourself.
+The `<BTabs>` `v-model` holds the active tab's key, and it is the one way to choose a tab: set it to
+a tab's key to activate that tab, and compare it with a tab's key to know whether that tab is
+active. The key is the tab's `value` prop (a `string` or `number`, compared with `===`), else its
+`id`. A `<BTab>` with neither gets a generated id, and the `v-model` emits it, so give each tab a
+`value` when you want to set the model yourself.
+
+`value` only has to be unique within its `<BTabs>`, while an `id` must be unique in the page. The
+`value` never becomes a DOM id: the pane `id`, the button `id`, `aria-controls` / `aria-labelledby`
+and the [URL hash](#activating-a-tab-from-the-url-hash) keep using `id`. When two tabs have the same key, the first one is
+selected and a warning is logged in development.
 
 - With no `v-model` value, or one that names a disabled tab, the first enabled tab is shown.
 - A `v-model` value that no tab has is kept while there are no tabs at all (for example tabs loaded
-  asynchronously), and its tab is shown when it arrives. Once there are tabs, an unknown id shows the
-  first enabled tab.
+  asynchronously), and its tab is shown when it arrives. Once there are tabs, an unknown key shows
+  the first enabled tab.
 - When the active tab is removed or disabled, the first enabled tab becomes active.
-- The `v-model` follows the active tab: a generated id or a fallback is emitted.
+- The `v-model` follows the active tab: a generated id or a fallback is emitted, and when the active
+  tab's `value` (or `id`) changes, the tab stays active and the model emits its new key.
 
 There is no index model, and neither `<BTabs>` nor `<BTab>` exposes methods to activate tabs. To
-build "previous" / "next" controls, keep the tab ids in your own list and set the `v-model` from it
+build "previous" / "next" controls, keep the tab values in your own list and set the `v-model` from it
 (see the example below). The keyboard moves through the tab buttons as they are shown.
 
 The tab buttons are listed in the order the `<BTab>` components were created. A tab added before
@@ -272,8 +279,8 @@ tab from activating. It is emitted when `<BTabs>` itself activates a tab: a clic
 the URL hash. A `v-model` change from the parent is applied as it is, without the event, and so is
 the fallback to the first enabled tab. Its single payload object has the following properties:
 
-- `newTabId`: The id of the tab that is going to be activated
-- `prevTabId`: The id of the currently active tab
+- `newValue`: The key of the tab that is going to be activated
+- `prevValue`: The key of the currently active tab (`undefined` when no tab is active)
 - `event`: The `BvEvent` object. Call `bvEvent.preventDefault()` to prevent the tab from being
   activated
 

@@ -9,7 +9,7 @@ import type { TabType } from '../../types/Tab'
 // Helper to create a mock parent injection for standalone BTab tests
 function createMockParentData(overrides: Record<string, unknown> = {}) {
   const registeredTabs: ComputedRef<TabType>[] = []
-  const activeId = ref<string | undefined>(undefined)
+  const activeInternalId = ref<string | undefined>(undefined)
 
   return {
     lazy: ref(false),
@@ -18,7 +18,7 @@ function createMockParentData(overrides: Record<string, unknown> = {}) {
     activeTabAttrs: ref(undefined),
     inactiveTabAttrs: ref(undefined),
     tabAttrs: ref(undefined),
-    activeId,
+    activeInternalId,
     registerTab: (tab: ComputedRef<TabType>) => {
       registeredTabs.push(tab)
     },

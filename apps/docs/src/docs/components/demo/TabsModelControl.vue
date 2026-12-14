@@ -5,8 +5,8 @@
       <BTabs v-model="activeTab" small card>
         <BTab
           v-for="tab in tabs"
-          :id="tab.id"
-          :key="tab.id"
+          :value="tab.value"
+          :key="tab.value"
           :title="tab.title"
           :disabled="tab.disabled"
         >
@@ -24,9 +24,9 @@
       <BButtonGroup class="mt-2 ms-2">
         <BButton
           v-for="tab in tabs"
-          :key="tab.id"
+          :key="tab.value"
           :disabled="tab.disabled"
-          @click="activeTab = tab.id"
+          @click="activeTab = tab.value"
         >
           {{ tab.title }}
         </BButton>
@@ -41,19 +41,19 @@
 import { ref } from 'vue'
 
 const tabs = [
-  { id: 'tab-general', title: 'General', content: "I'm the first tab" },
-  { id: 'tab-edit-profile', title: 'Edit profile', content: "I'm the second tab" },
-  { id: 'tab-premium', title: 'Premium Plan', content: 'Sibzamini!', disabled: true },
-  { id: 'tab-info', title: 'Info', content: "I'm the last tab" },
+  { value: 'general', title: 'General', content: "I'm the first tab" },
+  { value: 'edit-profile', title: 'Edit profile', content: "I'm the second tab" },
+  { value: 'premium', title: 'Premium Plan', content: 'Sibzamini!', disabled: true },
+  { value: 'info', title: 'Info', content: "I'm the last tab" },
 ]
 
-const activeTab = ref(tabs[0]!.id)
+const activeTab = ref(tabs[0]!.value)
 
 // Your own list decides what "next" means: skip disabled tabs, stop at the ends
 const move = (step: 1 | -1) => {
   const enabled = tabs.filter((tab) => !tab.disabled)
-  const index = enabled.findIndex((tab) => tab.id === activeTab.value)
+  const index = enabled.findIndex((tab) => tab.value === activeTab.value)
   const next = enabled[Math.min(enabled.length - 1, Math.max(0, index + step))]
-  if (next) activeTab.value = next.id
+  if (next) activeTab.value = next.value
 }
 </script>

@@ -54,7 +54,8 @@ export const tabsInjectionKey: InjectionKey<{
   activeTabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
   inactiveTabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
   tabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
-  activeId: Readonly<Ref<string | undefined>>
+  /** `internalId` of the active tab */
+  activeInternalId: Readonly<Ref<string | undefined>>
 }> = createBvnInjectionKey('tabs')
 
 // BProgress
