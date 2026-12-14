@@ -249,7 +249,7 @@ active. The key is the tab's `value` prop (a `string` or `number`, compared with
 `value` only has to be unique within its `<BTabs>`, while an `id` must be unique in the page. The
 `value` never becomes a DOM id: the pane `id`, the button `id`, `aria-controls` / `aria-labelledby`
 and the [URL hash](#activating-a-tab-from-the-url-hash) keep using `id`. When two tabs have the same key, the first one is
-selected and a warning is logged in development.
+selected.
 
 - With no `v-model` value, or one that names a disabled tab, the first enabled tab is shown.
 - A `v-model` value that no tab has is kept while there are no tabs at all (for example tabs loaded
@@ -280,7 +280,7 @@ the URL hash. A `v-model` change from the parent is applied as it is, without th
 the fallback to the first enabled tab. Its single payload object has the following properties:
 
 - `newValue`: The key of the tab that is going to be activated
-- `prevValue`: The key of the currently active tab (`undefined` when no tab is active)
+- `prevValue`: The key of the currently active tab (`null` when no tab is active)
 - `event`: The `BvEvent` object. Call `bvEvent.preventDefault()` to prevent the tab from being
   activated
 

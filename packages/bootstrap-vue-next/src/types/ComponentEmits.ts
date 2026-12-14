@@ -167,7 +167,7 @@ export type BTabsEmits = {
   'activate-tab': [
     obj: {
       newValue: SelectionKey
-      prevValue: SelectionKey | undefined
+      prevValue: SelectionKey | null
       event: BvEvent
     },
   ]

@@ -1676,8 +1676,7 @@ describe('tabs', () => {
       expect(wrapper.findComponent(BTabs).emitted('activate-tab')).toBeUndefined()
     })
 
-    it('warns about duplicate keys and selects the first tab with the key', async () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    it('selects the first registered tab when two tabs share a key', async () => {
       const wrapper = mount(BTabs, {
         props: { modelValue: 'b' },
         slots: {
@@ -1690,11 +1689,6 @@ describe('tabs', () => {
       })
       await settle()
       expect(activePanes(wrapper)).toEqual(['b1'])
-      expect(warn).toHaveBeenCalledWith(
-        '[BootstrapVueNext:BTabs]',
-        expect.stringContaining('Duplicate tab keys ["b"]'),
-      )
-      warn.mockRestore()
     })
 
     it('exposes no methods: positional control is the keyboard, selection is the `v-model`', () => {

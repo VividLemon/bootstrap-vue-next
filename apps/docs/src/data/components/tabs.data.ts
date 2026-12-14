@@ -168,9 +168,9 @@ export default {
             'Emitted before BTabs activates a tab itself (click, keyboard, the URL hash). Cancelable. A `v-model` change from the parent and the fallback to the first enabled tab do not emit it',
           args: {
             value: {
-              type: '{newValue: SelectionKey; prevValue: SelectionKey | undefined; event: BvEvent}',
+              type: '{newValue: SelectionKey; prevValue: SelectionKey | null; event: BvEvent}',
               description:
-                "Object payload with the activating tab's key, the previous tab's key (`undefined` when no tab was active) and the cancelable BvEvent. A key is the tab's `value`, else its `id`.",
+                "Object payload with the activating tab's key, the previous tab's key (`null` when no tab was active) and the cancelable BvEvent. A key is the tab's `value`, else its `id`.",
             },
           },
         },
@@ -218,7 +218,7 @@ export default {
           type: 'SelectionKey',
           default: undefined,
           description:
-            "The key the BTabs `v-model` holds when this tab is active (`string | number`, compared with `===`). Without it, the tab's `id` is the key. Unique within its BTabs; it never becomes a DOM id, so ARIA and the URL hash keep using `id`",
+            "The key the BTabs `v-model` holds when this tab is active (`string | number`, compared with `===`). Without it, the tab's `id` is the key. Unique within its BTabs",
         },
         titleItemAttrs: {
           type: 'Readonly<AttrsValue>',

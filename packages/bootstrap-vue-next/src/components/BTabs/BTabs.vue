@@ -58,7 +58,6 @@ import { tabsInjectionKey } from '../../utils/keys'
 import { useDefaults } from '../../composables/useDefaults'
 import { useHashTarget } from '../../composables/useHashTarget'
 import { getSafeDocument } from '../../utils/dom'
-import { warn } from '../../utils/console'
 import BTabsTabContent from '../BTabsTabContent.vue'
 import BTabsNavItems from '../BTabsNavItems.vue'
 
@@ -103,7 +102,7 @@ const tabsInternal = shallowRef<readonly ComputedRef<TabType>[]>([])
 const registered = () => tabsInternal.value.map((tab) => tab.value)
 const isMounted = ref(false)
 
-// The first registered tab with the key wins (duplicates are warned about below)
+// The first registered tab with the key wins
 const findByKey = (key: SelectionKey | undefined) =>
   key === undefined ? undefined : registered().find((tab) => tab.value === key)
 const firstEnabled = () => registered().find((tab) => !tab.disabled)
@@ -142,19 +141,6 @@ const syncModel = () => {
   if (key !== undefined && key !== modelValue.value) modelValue.value = key
 }
 watch(() => activeTab.value?.value, syncModel)
-
-// Keys must be unique within a BTabs
-watch(
-  () => registered().map((tab) => tab.value),
-  (keys) => {
-    const duplicates = [...new Set(keys.filter((key, i) => keys.indexOf(key) !== i))]
-    if (duplicates.length === 0) return
-    warn(
-      'BTabs',
-      `Duplicate tab keys ${JSON.stringify(duplicates)}: a tab's \`value\` (else its \`id\`) must be unique within its BTabs. The first tab with the key is selected`,
-    )
-  },
-)
 
 // Attributes for a tab's `.nav-link` button. `class` and `style` from every source merge
 const getNavLinkAttrs = (active: boolean, titleLinkAttrs: Readonly<AttrsValue> | undefined) =>
@@ -212,7 +198,7 @@ const requestActivate = (tab: Readonly<TabType> | undefined): boolean => {
   const prev = activeTab.value
   if (tab.internalId === prev?.internalId) return true
   const event = new BvEvent('activate-tab', { cancelable: true })
-  emit('activate-tab', { newValue: tab.value, prevValue: prev?.value, event })
+  emit('activate-tab', { newValue: tab.value, prevValue: prev?.value ?? null, event })
   if (event.defaultPrevented) return false
   trackedInternalId.value = tab.internalId
   modelValue.value = tab.value

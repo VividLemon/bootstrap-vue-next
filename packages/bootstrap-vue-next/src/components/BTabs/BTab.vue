@@ -47,7 +47,7 @@ const attrs = useAttrs()
 const parentData = inject(tabsInjectionKey, null)
 
 const internalId = useId('', 'tabpane')
-const computedId = computed(() => props.id ?? internalId.value)
+const computedId = useId(() => props.id, 'tabpane')
 const computedButtonId = useId(() => props.buttonId, 'tab')
 
 const lazyRenderCompleted = ref(false)
