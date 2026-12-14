@@ -242,7 +242,7 @@ browser navigation with TAB key.
 
 The `<BTabs>` `v-model` holds the active tab's key, and it is the one way to choose a tab: set it to
 a tab's key to activate that tab, and compare it with a tab's key to know whether that tab is
-active. The key is the tab's `value` prop (a `string` or `number`, compared with `===`), else its
+active. The key is the tab's `value` prop (a `string` or `number`), else its
 `id`. A `<BTab>` with neither gets a generated id, and the `v-model` emits it, so give each tab a
 `value` when you want to set the model yourself.
 
@@ -256,8 +256,9 @@ selected.
   asynchronously), and its tab is shown when it arrives. Once there are tabs, an unknown key shows
   the first enabled tab.
 - When the active tab is removed or disabled, the first enabled tab becomes active.
-- The `v-model` follows the active tab: a generated id or a fallback is emitted, and when the active
-  tab's `value` (or `id`) changes, the tab stays active and the model emits its new key.
+- The `v-model` follows the active tab: a generated id or a fallback is emitted. Changing the active
+  tab's `value` (or `id`) leaves the model with a key no tab has, so the first enabled tab becomes
+  active; update the `v-model` along with the key if that tab should stay active.
 
 There is no index model, and neither `<BTabs>` nor `<BTab>` exposes methods to activate tabs. To
 build "previous" / "next" controls, keep the tab values in your own list and set the `v-model` from it

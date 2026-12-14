@@ -89,7 +89,7 @@ export default {
           type: 'SelectionKey',
           default: undefined,
           description:
-            "The active tab's key (`v-model`): its `value`, else its `id` (a tab without either gets a generated id, which the model emits). Compared with `===`. With no value, an unknown key or a disabled tab, the first enabled tab is shown. A key set before any tab exists is kept until the tabs come. When the active tab's key changes, the model follows it",
+            "The active tab's key (`v-model`): its `value`, else its `id` (a tab without either gets a generated id, which the model emits). With no value, an unknown key or a disabled tab, the first enabled tab is shown. A key set before any tab exists is kept until the tabs come",
         },
         navAttrs: {
           type: 'Readonly<AttrsValue>',
@@ -218,7 +218,7 @@ export default {
           type: 'SelectionKey',
           default: undefined,
           description:
-            "The key the BTabs `v-model` holds when this tab is active (`string | number`, compared with `===`). Without it, the tab's `id` is the key. Unique within its BTabs",
+            "The key the BTabs `v-model` holds when this tab is active (`string | number`). Without it, the tab's `id` is the key. Unique within its BTabs",
         },
         titleItemAttrs: {
           type: 'Readonly<AttrsValue>',

@@ -108,34 +108,20 @@ const findByKey = (key: SelectionKey | undefined) =>
 const firstEnabled = () => registered().find((tab) => !tab.disabled)
 
 /**
- * The active tab is tracked by `internalId`, so it stays active when its `value` or `id` changes (the
- * model then follows the new key). Set from the model, and at once on an activation BTabs makes (a
- * parent's `v-model` only sends the new value back on its next render)
- */
-const trackedInternalId = ref<string | undefined>()
-watch(modelValue, (key) => {
-  trackedInternalId.value = findByKey(key)?.internalId
-})
-
-/**
- * The active tab: the tracked tab, else the `v-model` tab, when enabled; otherwise the first enabled
- * tab. A key that no tab has leaves no tab active while there are no tabs (they may come later,
- * #2776) and before mount (its tab may register later in the same render)
+ * The active tab: the `v-model` tab when it is enabled, else the first enabled tab. A key that no tab
+ * has leaves no tab active while there are no tabs (they may come later, #2776) and before mount (its
+ * tab may register later in the same render)
  */
 const activeTab = computed(() => {
   const list = registered()
-  const chosen =
-    list.find((tab) => tab.internalId === trackedInternalId.value) ?? findByKey(modelValue.value)
-  if (chosen) return chosen.disabled ? firstEnabled() : chosen
+  const named = findByKey(modelValue.value)
+  if (named) return named.disabled ? firstEnabled() : named
   if (modelValue.value !== undefined && (list.length === 0 || !isMounted.value)) return undefined
   return firstEnabled()
 })
 const activeInternalId = computed(() => activeTab.value?.internalId)
-watch(activeInternalId, (internalId) => {
-  if (internalId !== undefined) trackedInternalId.value = internalId
-})
 
-// The model follows the active tab, so a generated id, a changed key or a fallback reaches the parent
+// The model follows the active tab, so a generated id or a fallback reaches the parent
 const syncModel = () => {
   const key = activeTab.value?.value
   if (key !== undefined && key !== modelValue.value) modelValue.value = key
@@ -200,7 +186,6 @@ const requestActivate = (tab: Readonly<TabType> | undefined): boolean => {
   const event = new BvEvent('activate-tab', { cancelable: true })
   emit('activate-tab', { newValue: tab.value, prevValue: prev?.value ?? null, event })
   if (event.defaultPrevented) return false
-  trackedInternalId.value = tab.internalId
   modelValue.value = tab.value
   return true
 }

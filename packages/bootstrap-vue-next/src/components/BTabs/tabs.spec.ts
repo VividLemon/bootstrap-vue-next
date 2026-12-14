@@ -1648,7 +1648,7 @@ describe('tabs', () => {
       expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['a'])
     })
 
-    it('keeps the active tab and emits its new key when its `value` changes', async () => {
+    it('treats a changed key on the active tab like an unknown key: the first enabled tab', async () => {
       const key = ref('first')
       const model = ref<string | number | undefined>('first')
       const wrapper = mount(
@@ -1671,8 +1671,8 @@ describe('tabs', () => {
       expect(activePanes(wrapper)).toEqual(['keyed'])
       key.value = 'renamed'
       await settle()
-      expect(activePanes(wrapper)).toEqual(['keyed'])
-      expect(model.value).toBe('renamed')
+      expect(activePanes(wrapper)).toEqual(['zero'])
+      expect(model.value).toBe('zero')
       expect(wrapper.findComponent(BTabs).emitted('activate-tab')).toBeUndefined()
     })
 
