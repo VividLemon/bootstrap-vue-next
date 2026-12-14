@@ -56,7 +56,7 @@ describe('BTabs hash', () => {
     await flush()
     expect(activePane(wrapper)).toBe('three')
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['three'])
-    expect(wrapper.emitted('update:index')?.at(-1)).toEqual([2])
+    expect(wrapper.emitted('update:index')).toBeUndefined()
   })
 
   it('ignores the hash without the prop', async () => {
@@ -110,13 +110,33 @@ describe('BTabs hash', () => {
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['two'])
   })
 
+  it('matches the pane id, not the `value`, and emits the tab key', async () => {
+    setHash('#pane-two')
+    const wrapper = mount(BTabs, {
+      attachTo: document.body,
+      props: { hash: true },
+      slots: {
+        default: () => [
+          h(BTab, { id: 'pane-one', value: 'one', title: 'One' }, () => 'A'),
+          h(BTab, { id: 'pane-two', value: 'two', title: 'Two' }, () => 'B'),
+        ],
+      },
+    })
+    await flush()
+    expect(activePane(wrapper)).toBe('pane-two')
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['two'])
+    changeHash('#one')
+    await flush()
+    expect(activePane(wrapper)).toBe('pane-two')
+  })
+
   it('a cancelled activate-tab keeps the current tab', async () => {
     const wrapper = mount(BTabs, {
       attachTo: document.body,
       props: {
         hash: true,
-        'onActivate-tab': (e: { event: BvEvent; newTabId: string }) => {
-          if (e.newTabId === 'two') e.event.preventDefault()
+        'onActivate-tab': (e: { event: BvEvent; newValue: string | number }) => {
+          if (e.newValue === 'two') e.event.preventDefault()
         },
       },
       slots: {

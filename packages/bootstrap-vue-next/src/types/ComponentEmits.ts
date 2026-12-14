@@ -7,6 +7,7 @@ import type {
 } from './TableTypes'
 import type { AcceptableValue, DateValue, TimeValue } from 'reka-ui'
 import type { PasswordStrengthChange } from './PasswordStrength'
+import type { SelectionKey } from './Tab'
 
 export interface showHideEmits {
   hide: [value: BvTriggerableEvent]
@@ -165,10 +166,8 @@ export type BPaginationEmits = {
 export type BTabsEmits = {
   'activate-tab': [
     obj: {
-      newTabId: string
-      prevTabId: string
-      newTabIndex: number
-      prevTabIndex: number
+      newValue: SelectionKey
+      prevValue: SelectionKey | null
       event: BvEvent
     },
   ]

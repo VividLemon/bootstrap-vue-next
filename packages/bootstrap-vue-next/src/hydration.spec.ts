@@ -116,7 +116,7 @@ const hydrate = async (render: () => VNode) => {
   } finally {
     errorSpy.mockRestore()
   }
-  return { client, warnings }
+  return { client, warnings, html }
 }
 
 const apps: { unmount: () => void }[] = []
@@ -177,6 +177,72 @@ describe('hydration with a URL hash', () => {
     expect(document.getElementById('two')?.classList.contains('active')).toBe(true)
     expect(document.getElementById('one')?.classList.contains('active')).toBe(false)
   })
+})
+
+describe('BTabs first paint', () => {
+  /** The server HTML, parsed */
+  const parse = (html: string) => {
+    const template = document.createElement('template')
+    template.innerHTML = html
+    return template.content
+  }
+  const texts = (root: ParentNode, selector: string) =>
+    [...root.querySelectorAll(selector)].map((node) => node.textContent?.trim())
+
+  const WrappedTab = defineComponent({
+    props: { title: { type: String, default: '' } },
+    setup:
+      (props, { slots }) =>
+      () =>
+        h(Components.BTab, { title: props.title }, slots),
+  })
+
+  it.each([
+    [
+      'no ids, no model',
+      {},
+      () => [
+        h(Components.BTab, { title: 'A' }, () => 'A'),
+        h(Components.BTab, { title: 'B' }, () => 'B'),
+      ],
+      'A',
+    ],
+    [
+      '`v-model` names the second tab',
+      { modelValue: 'b' },
+      () => [
+        h(Components.BTab, { id: 'a', title: 'A' }, () => 'A'),
+        h(Components.BTab, { id: 'b', title: 'B' }, () => 'B'),
+      ],
+      'B',
+    ],
+    [
+      'wrapped tabs',
+      {},
+      () => [h(WrappedTab, { title: 'A' }, () => 'A'), h(WrappedTab, { title: 'B' }, () => 'B')],
+      'A',
+    ],
+  ] as const)(
+    '%s: the server renders the active pane, and it hydrates without a mismatch',
+    async (_, props, tabs, active) => {
+      const { client, warnings, html } = await hydrate(() => h(Components.BTabs, props, tabs))
+      apps.push(client)
+      expect(hydrationWarnings(warnings)).toEqual([])
+      // The server renders the panes (the active one, no empty pane); the tab buttons need the tabs
+      // to have registered, so they come with the client
+      const server = parse(html)
+      expect(texts(server, '.tab-pane.active')).toEqual([active])
+      expect(server.querySelectorAll('.tab-pane')).toHaveLength(2)
+      await nextTick()
+      await nextTick()
+      expect(texts(document, '.tab-pane.active')).toEqual([active])
+      expect(texts(document, '.nav-link.active')).toEqual([active])
+      for (const button of document.querySelectorAll('.nav-link')) {
+        const pane = document.getElementById(button.getAttribute('aria-controls') ?? '')
+        expect(pane?.getAttribute('aria-labelledby')).toBe(button.id)
+      }
+    },
+  )
 })
 
 // Props that render a component in its shown state on the server, where it differs from the

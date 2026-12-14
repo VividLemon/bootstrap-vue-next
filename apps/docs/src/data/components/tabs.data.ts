@@ -2,7 +2,6 @@ import type { BTabProps, BTabsEmits, BTabsProps, BTabsSlots } from 'bootstrap-vu
 import {
   type ComponentReference,
   type EmitRecord,
-  type ExposedRecord,
   type PropRecord,
   type SlotRecord,
   StyleKind,
@@ -17,12 +16,6 @@ export default {
       sourcePath: '/BTabs/BTabs.vue',
       props: {
         ...pick(buildCommonProps(), ['id', 'tag']),
-        index: {
-          type: 'number',
-          default: -1, // TODO item not in string format
-          description:
-            'Sets the zero-based index of the active tab. The `modelValue` (tab ID) takes priority over `index`.',
-        },
         activeNavLinkAttrs: {
           type: 'Readonly<AttrsValue>',
           default: undefined,
@@ -93,9 +86,10 @@ export default {
           description: 'Lazily renders tab contents when shown.',
         },
         modelValue: {
-          type: 'string',
+          type: 'SelectionKey',
           default: undefined,
-          description: 'Sets the ID of the active tab.',
+          description:
+            "The active tab's key (`v-model`): its `value`, else its `id` (a tab without either gets a generated id, which the model emits). With no value, an unknown key or a disabled tab, the first enabled tab is shown. A key set before any tab exists is kept until the tabs come",
         },
         navAttrs: {
           type: 'Readonly<AttrsValue>',
@@ -161,35 +155,26 @@ export default {
       } satisfies PropRecord<keyof BTabsProps>,
       emits: {
         'update:model-value': {
-          description: 'Emitted when the active tab changes, providing the ID of the active tab.', // TODO similar content to BAlert/update:model-value (similar purpose)
+          description: "Emitted when the active tab changes, providing the active tab's key.",
           args: {
             value: {
-              type: 'string',
-              description: 'The ID of the currently active tab.',
-            },
-          },
-        },
-        'update:index': {
-          description:
-            'Emitted when the active tab changes, providing the zero-based index of the active tab.',
-          args: {
-            value: {
-              type: 'number',
-              description: 'The zero-based index of the currently active tab.',
+              type: 'SelectionKey',
+              description: "The active tab's `value`, else its `id`.",
             },
           },
         },
         'activate-tab': {
-          description: 'Emitted before a tab is shown or activated. Cancelable.',
+          description:
+            'Emitted before BTabs activates a tab itself (click, keyboard, the URL hash). Cancelable. A `v-model` change from the parent and the fallback to the first enabled tab do not emit it',
           args: {
             value: {
-              type: '{newTabId: string; prevTabId: string; newTabIndex: number; prevTabIndex: number; event: BvEvent}',
+              type: '{newValue: SelectionKey; prevValue: SelectionKey | null; event: BvEvent}',
               description:
-                'Object payload with the activating tab id/index, previous tab id/index, and the cancelable BvEvent.',
+                "Object payload with the activating tab's key, the previous tab's key (`null` when no tab was active) and the cancelable BvEvent. A key is the tab's `value`, else its `id`.",
             },
           },
         },
-      } satisfies EmitRecord<keyof BTabsEmits | 'update:index' | 'update:model-value'>,
+      } satisfies EmitRecord<keyof BTabsEmits | 'update:model-value'>,
       slots: {
         default: {
           description: 'Content (tabs) for the tabs element.',
@@ -210,7 +195,7 @@ export default {
       sourcePath: '/BTabs/BTab.vue',
       props: {
         ...pick(showHideProps, ['lazy', 'unmountLazy']),
-        ...pick(buildCommonProps(), ['active', 'disabled', 'id', 'tag', 'title']),
+        ...pick(buildCommonProps(), ['disabled', 'id', 'tag', 'title']),
         buttonId: {
           type: 'string',
           default: undefined,
@@ -229,6 +214,12 @@ export default {
           description:
             "When the parent b-tabs has the 'card' prop set, do not render a card-body wrapper",
         },
+        value: {
+          type: 'SelectionKey',
+          default: undefined,
+          description:
+            "The key the BTabs `v-model` holds when this tab is active (`string | number`). Without it, the tab's `id` is the key. Unique within its BTabs",
+        },
         titleItemAttrs: {
           type: 'Readonly<AttrsValue>',
           default: undefined,
@@ -242,16 +233,6 @@ export default {
             "Attributes to apply to the tab's control button (`.nav-link`). `class` and `style` merge with the component's own",
         },
       } satisfies PropRecord<keyof BTabProps>,
-      exposed: {
-        activate: {
-          type: '() => void',
-          description: 'Activates the tab',
-        },
-        deactivate: {
-          type: '() => void',
-          description: 'Deactivates the tab',
-        },
-      } satisfies ExposedRecord,
     },
   }),
 }

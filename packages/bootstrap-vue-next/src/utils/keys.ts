@@ -49,13 +49,13 @@ export const tabsInjectionKey: InjectionKey<{
   lazy: Readonly<Ref<boolean>>
   card: Readonly<Ref<boolean>>
   noTransition: Readonly<Ref<boolean>>
-  registerTab: (tab: ComputedRef<TabType>) => string
-  unregisterTab: (id: string) => void
-  activateTab: (id: string | undefined) => void
+  registerTab: (tab: ComputedRef<TabType>) => void
+  unregisterTab: (internalId: string) => void
   activeTabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
   inactiveTabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
   tabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
-  activeId: Readonly<Ref<string | undefined>>
+  /** `internalId` of the active tab */
+  activeInternalId: Readonly<Ref<string | undefined>>
 }> = createBvnInjectionKey('tabs')
 
 // BProgress

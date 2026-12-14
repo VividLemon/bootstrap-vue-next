@@ -23,7 +23,7 @@ Every `defineModel` in `packages/bootstrap-vue-next/src` was checked (there are 
 
 | Component    | Models today                                                                             | Change                                                                                                                                                                                                                                                                                         | Status                                                                          |
 | ------------ | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `BTabs`      | `v-model` (`string`, active tab id) + `v-model:index` (`number`, default `-1`)           | Remove `index` and `BTabsProps.index`; drive selection internally from `activeId` instead of `activeIndex`; remove the pre-mount `selectedTabHasExplicitId` / delayed-selection path that exists only to translate an initial index into an id. `BTab` `active` (per-tab boolean model) stays. | To do                                                                           |
+| `BTabs`      | `v-model` (`string`, active tab id) + `v-model:index` (`number`, default `-1`)           | Remove `index` and `BTabsProps.index`; drive selection internally from `activeId` instead of `activeIndex`; remove the pre-mount `selectedTabHasExplicitId` / delayed-selection path that exists only to translate an initial index into an id. `BTab` `active` (per-tab boolean model) stays. | Done in [#244](https://github.com/VividLemon/bootstrap-vue-next/pull/244)       |
 | `BAccordion` | `v-model` (`string \| string[]`, open item ids) + `v-model:index` (`number \| number[]`) | Remove `index`; remove the id ↔ index translation in `sortAccordionItems`.                                                                                                                                                                                                                     | Already decided in the v6 Display research (G5 Q2); lands with the v6 Accordion |
 
 `BTabs` usages to update: `v-model:index` in docs demos `TabsModelControl.vue`, `TabsActiveModelControl.vue`, `TabsExposedMethodControl.vue`, `TabsCustomLinks.vue`, playground `TTabs.vue`, `tabs.spec.ts`, `tabs.data.ts`, `tabs.md`, and the `btabs.md` migration page (which currently tells users to use `v-model:index`). `BAccordion`: `accordion.spec.ts`, `accordion.data.ts`, `accordion.md`.
@@ -39,7 +39,7 @@ That is the whole list: **one existing component** (`BCarousel`) and one planned
 
 Index-shaped data outside models (not v-models, listed for completeness):
 
-- `BTabs` `activate-tab` payload: `newTabId`, `prevTabId`, `newTabIndex`, `prevTabIndex`.
+- `BTabs` `activate-tab` payload: `newTabId`, `prevTabId` (the index fields were removed in #244).
 - `BCarousel` `slide` / `slid` events (`BvCarouselEvent.from` / `.to`) and exposed `slideTo(index)`.
 
 ### Not in scope: number models that aren't child positions
@@ -94,7 +94,7 @@ Answered by the maintainer on 2026-11-09.
 
 ## Implementation split
 
-1. **`BTabs` id-only model** (independent of the new-components work; ready to start, #168 has merged into `bootstrap-v6`): remove `index`, refactor selection onto `activeId`, update specs, `tabs.data.ts`, demos, playground, `tabs.md` and the `btabs.md` migration notes.
+1. **`BTabs` id-only model** (independent of the new-components work; ready to start, #168 has merged into `bootstrap-v6`): remove `index`, refactor selection onto `activeId`, update specs, `tabs.data.ts`, demos, playground, `tabs.md` and the `btabs.md` migration notes. Done in [#244](https://github.com/VividLemon/bootstrap-vue-next/pull/244). BTabs exposes no positional methods after all: the nav lists tabs in registration order (no sorting), so "next" is only defined for the user's own list of ids; `BTab` `active` / `activate()` / `deactivate()` were removed too, leaving `v-model` as the one way to select.
 2. **`BAccordion`**: with the v6 Accordion rewrite (G5), already decided.
 3. **`BCarousel`**: with the v6 Carousel rewrite (G5); update `carousel.data.ts` ("The index of the currently active slide") and the migration notes.
 4. **`BStepper`**: built per Q2 in its G5 PR.

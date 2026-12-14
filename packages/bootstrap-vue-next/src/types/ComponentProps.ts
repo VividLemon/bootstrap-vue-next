@@ -93,6 +93,7 @@ import type { InputType } from './InputType'
 import type { BvnComponentProps } from './BootstrapVueOptions'
 import type { OrchestratorArrayValue } from './ComponentOrchestratorTypes'
 import type { AcceptableValue, DateRange, DateValue, TimeValue } from 'reka-ui'
+import type { SelectionKey } from './Tab'
 
 type Matcher = (date: DateValue) => boolean
 type TimeRange = { start: TimeValue | undefined; end: TimeValue | undefined }
@@ -1030,7 +1031,6 @@ export interface BProgressProps extends Omit<BProgressBarProps, 'label'> {
 }
 
 export interface BTabProps {
-  active?: boolean
   buttonId?: string
   disabled?: boolean
   /** Bootstrap `data-bs-hash`: activate this tab when the URL fragment is the pane's `id` */
@@ -1043,6 +1043,11 @@ export interface BTabProps {
   title?: string
   titleItemAttrs?: Readonly<AttrsValue>
   titleLinkAttrs?: Readonly<AttrsValue>
+  /**
+   * The key the BTabs `v-model` holds when this tab is active. Without it, the tab's `id` (explicit or
+   * generated). Unique within its BTabs
+   */
+  value?: SelectionKey
 }
 
 export interface BTabsProps {
@@ -1056,12 +1061,12 @@ export interface BTabsProps {
   /** Bootstrap `data-bs-hash` for every pane: activate the tab whose pane `id` is the URL fragment */
   hash?: boolean
   id?: string
-  index?: number
   inactiveNavLinkAttrs?: Readonly<AttrsValue>
   inactiveTabAttrs?: Readonly<AttrsValue>
   justified?: boolean
   lazy?: boolean
-  modelValue?: string
+  /** The active tab's `value`, else its `id` (generated for a tab without one) */
+  modelValue?: SelectionKey
   navAttrs?: Readonly<AttrsValue>
   navLinkAttrs?: Readonly<AttrsValue>
   navWrapperAttrs?: Readonly<AttrsValue>
