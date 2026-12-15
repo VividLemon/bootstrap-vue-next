@@ -184,6 +184,21 @@ describe('datepicker', () => {
     })
   })
 
+  describe('vcpOptions', () => {
+    it('overrides the component defaults', () => {
+      const wrapper = mountPicker({ vcpOptions: { selectedTheme: 'dark' } })
+      expect(wrapper.find('[data-vc="calendar"]').attributes('data-vc-theme')).toBe('dark')
+    })
+
+    it('cannot override the keys the component owns', () => {
+      const wrapper = mountPicker({
+        modelValue: '2026-03-10',
+        vcpOptions: { dateMin: '2026-03-15' } as never,
+      })
+      expect(day(wrapper, '2026-03-12').attributes('disabled')).toBeUndefined()
+    })
+  })
+
   describe('selection', () => {
     it('single: emits the date and closes', async () => {
       const wrapper = mountPicker({ modelValue: '2026-03-10' })

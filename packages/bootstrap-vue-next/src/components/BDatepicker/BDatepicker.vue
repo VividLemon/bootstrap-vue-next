@@ -1,4 +1,9 @@
 <template>
+  <!-- Three independent pieces. The hidden input carries the value in form submissions, only when
+  `name` is set (the visible trigger is read-only and shows formatted text, not ISO dates). Then
+  either `inline`, the calendar rendered in place with no popup (v6 `data-bs-inline`), or, by
+  default, a BMenu popup opened by a trigger. The trigger is the `activator` slot if given, else a
+  button (`button` prop), else a read-only input -->
   <input
     v-if="uiProps.name"
     type="hidden"
@@ -110,6 +115,7 @@ import { useId } from '../../composables/useId'
 import { formatIsoDates, parseIsoDate, toIsoDate } from '../../utils/date'
 import { getSafeDocument } from '../../utils/dom'
 import { formAdornKey } from '../../utils/keys'
+import { breakpointWidths } from '../../utils/responsive'
 import type { BvTriggerableEvent } from '../../utils'
 import type {
   BDatepickerEmits,
@@ -154,8 +160,9 @@ const _props = withDefaults(defineProps<Omit<BDatepickerProps<Mode>, 'modelValue
   vcpOptions: undefined,
 })
 const props = useDefaults(_props, 'BDatepicker')
-// The template reads the props through a non-generic view: with `selectionMode?: Mode`, vue-tsc
-// types `props` in the template as `unknown`
+// The template reads the props through `uiProps`, the same object typed without the `Mode`
+// generic. In a generic component vue-tsc types the template's `props` as `unknown`, so every
+// `props.x` there is an error. The script sees the right types and keeps using `props`
 const uiProps = props as Readonly<Omit<BDatepickerProps, 'modelValue' | 'open'>>
 const emit = defineEmits<BDatepickerEmits<Mode>>()
 defineSlots<BDatepickerSlots>()
@@ -167,6 +174,9 @@ const modelValue = defineModel<DatepickerValue<NoInfer<Mode>>>({
 const open = defineModel<boolean>('open', { default: false })
 
 const computedId = useId(() => props.id, 'datepicker')
+// `selectionMode` reads as `Mode | undefined`: the `'single' as never` default above gives the
+// prop its runtime default but not a type that rules out `undefined`. This narrows it once, for
+// everything below
 const mode = computed(() => (props.selectionMode ?? 'single') as DatepickerSelectionMode)
 const menu = useTemplateRef('menu')
 const host = useTemplateRef<HTMLElement>('host')
@@ -191,10 +201,14 @@ const displayText = computed(() =>
 const pendingRange = ref(false)
 const rangeStatus = computed(() => (pendingRange.value ? props.rangeEndMessage : ''))
 
-// v6 shows one month below 576px when a popup would show several
-const isNarrow = useMediaQuery('(width < 576px)')
+// v6 shows one month below the `sm` breakpoint (576px) when a popup would show several
+const isNarrow = useMediaQuery(`(width < ${breakpointWidths.sm}px)`)
 const displayMonthsCount = computed(() => {
-  const count = Math.min(12, Math.max(1, Math.trunc(Number(props.displayMonthsCount)) || 1))
+  // A whole number from 1 to 12 (VCP's range); `NaN` (an unparsable value) falls back to 1
+  const count = Math.min(
+    12,
+    Math.max(1, Number.parseInt(String(props.displayMonthsCount), 10) || 1),
+  )
   return count > 1 && !props.inline && isNarrow.value ? 1 : count
 })
 
@@ -241,7 +255,12 @@ const menuAttrs = computed(() => ({
 const calendarOptions = computed<Options>(() => {
   const count = displayMonthsCount.value
   return {
+    // Defaults that `vcpOptions` may override
+    selectedTheme: 'system',
+    themeAttrDetect: '[data-bs-theme]',
     ...props.vcpOptions,
+    // The keys the component owns come last, so `vcpOptions` can't override them (its type leaves
+    // them out, this also holds for untyped callers)
     // vanilla-calendar-pro v3.4+ ships optional features as extensions. Like v6, only `months`,
     // which `displayMonthsCount` needs
     extensions: [months],
@@ -251,8 +270,6 @@ const calendarOptions = computed<Options>(() => {
     firstWeekday: props.firstWeekday,
     locale: props.locale || 'default',
     selectionDatesMode: mode.value,
-    selectedTheme: 'system',
-    themeAttrDetect: '[data-bs-theme]',
     // VCP's own defaults, so that unsetting a prop resets it
     dateMin: (props.dateMin ?? '1970-01-01') as DateAny,
     dateMax: (props.dateMax ?? '2470-12-31') as DateAny,
@@ -328,7 +345,8 @@ const createCalendar = () => {
   const doc = getSafeDocument()
   if (!host.value || !doc) return
   // VCP's `destroy()` replaces its element with a clone of the original, so it gets an element of
-  // its own inside `host`, never one Vue renders (as v6 renders VCP into a popup it creates)
+  // its own inside `host`, never one Vue renders (as v6 renders VCP into a popup it creates).
+  // `destroyCalendar` removes it, on unmount and before each re-create
   const element = doc.createElement('div')
   host.value.append(element)
   calendar = new Calendar(element, {
