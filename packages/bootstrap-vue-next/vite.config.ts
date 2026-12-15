@@ -110,7 +110,7 @@ export default defineConfig({
       // Keep runtime dependencies out of the bundle so consumers' bundlers can dedupe them.
       // Everything matched here must be listed in "dependencies" (or be a required peer like vue
       // and vanilla-calendar-pro).
-      external: ['vue', /^@vueuse\//, /^@floating-ui\//, 'reka-ui', 'vanilla-calendar-pro'],
+      external: ['vue', /^@vueuse\//, /^@floating-ui\//, 'vanilla-calendar-pro'],
       output: {
         assetFileNames: `bootstrap-vue-next.[ext]`, //without this, it generates build/styles.css
       },
