@@ -1,0 +1,17 @@
+// `BDatepicker` mounts vanilla-calendar-pro inline inside a `BMenu`. v6 strips the popup chrome
+// from inline calendars (`[data-vc=calendar]:not([data-vc-input])`), so the `.menu` supplies the
+// border, background and radius; this gives it the v6 datepicker popup's padding and shadow.
+.b-datepicker-menu {
+  --bs-menu-padding-x: 1rem;
+  --bs-menu-padding-y: 1rem;
+  --bs-menu-box-shadow: var(--bs-box-shadow);
+
+  // `.menu` breaks long words anywhere, which would split month names
+  overflow-wrap: normal;
+}
+
+// v6 alpha.2 keeps the popup's `z-index: var(--bs-datepicker-zindex)` on inline calendars, which
+// are `position: relative`, so an inline calendar covers any menu or popup that opens over it
+.b-datepicker-inline [data-vc="calendar"] {
+  z-index: auto;
+}

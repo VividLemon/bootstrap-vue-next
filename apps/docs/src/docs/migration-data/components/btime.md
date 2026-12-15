@@ -1,14 +1,12 @@
 ---
 id: btime
 title: BTime Migration
-description: '`BTime` is currently experimental and does not yet have stable migration guidance.'
+description: 'BootstrapVueNext has no time picker: use a native `<BFormInput type="time">`.'
 category: components
 components:
   - BTime
 match:
   - BTime
-  - experimental
-  - migration-tbd
 tags:
   - migration
   - components
@@ -17,14 +15,14 @@ safeRewrite: false
 migrationType: component-migration
 introducedIn: bootstrap-vue-next
 manualReviewRequired: true
-confidence: medium
+confidence: high
 ---
 
 # BTime Migration
 
 ## Summary
 
-`BTime` is currently experimental and does not yet have stable migration guidance.
+BootstrapVueNext has no time picker: use a native `<BFormInput type="time">`.
 
 ## Affected APIs
 
@@ -32,19 +30,17 @@ confidence: medium
 
 ## Breaking Change
 
-Treat this entry as a placeholder instead of a finalized migration recipe.
-
-This component is currently experimental, is not fully documented, and is still subject to change. Because of that, the migration path from BootstrapVue's time APIs is not yet settled.
+Bootstrap 6 has no time picker, and BootstrapVueNext removed its `BTimeField` / `BTimeRangeField`. A native time input gives the browser's own picker, and its value is the same `HH:mm` (or `HH:mm:ss` with `step`) string.
 
 ## Migration Notes
 
-- Migration guidance for this experimental area is still being defined.
-- Review release notes and current component docs before attempting automated rewrites here.
+- `<b-time v-model="time">` → `<BFormInput v-model="time" type="time">`.
+- `show-seconds` → `step="1"`; `hour12` and `locale` follow the browser.
 
 ## Safe Automatic Rewrite
 
-No. Migration guidance for this experimental area is not stable enough for automated transformation.
+No. The props, model and slots differ, so each usage needs review.
 
 ## Related Migrations
 
-- None
+- [bformtimepicker](/docs/migration-data/components/bformtimepicker)

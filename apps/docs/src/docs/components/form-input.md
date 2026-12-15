@@ -12,6 +12,9 @@ description: 'Create various type inputs such as: `text`, `password`, `number`, 
 For a range slider, use [`BFormRange`](/docs/components/form-range): `type="range"` is no longer
 supported by `BFormInput`.
 
+For a calendar popup, date ranges or several dates, use [`BDatepicker`](/docs/components/datepicker).
+There is no time picker component: use `type="time"` (two inputs for a range).
+
 <<< DEMO ./demo/FormInputTypes.vue
 
 If the `type` prop is set to an input type that is not supported (see above), a `text` input will be rendered and a console warning will be issued.

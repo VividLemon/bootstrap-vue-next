@@ -5,7 +5,8 @@ import type {
   TableHeadClickedEventObject,
   TableRowEvent,
 } from './TableTypes'
-import type { AcceptableValue, DateValue, TimeValue } from 'reka-ui'
+import type { AcceptableValue } from 'reka-ui'
+import type { DatepickerSelectionMode, DatepickerValue } from './DatepickerTypes'
 import type { PasswordStrengthChange } from './PasswordStrength'
 import type { SelectionKey } from './Tab'
 
@@ -175,27 +176,9 @@ export type BTabsEmits = {
 
 export type BTooltipEmits = BPopoverEmits
 
-export type BTimeFieldEmits = {
-  'update:placeholder': [value: TimeValue]
-}
-
-export type BDateFieldEmits = {
-  'update:placeholder': [value: DateValue]
-}
-
-export type BDateRangeFieldEmits = {
-  'update:placeholder': [value: DateValue]
-}
-
-export type BTimeRangeFieldEmits = {
-  'update:placeholder': [value: TimeValue]
-}
-
-export type BDatePickerEmits = {
-  'update:placeholder': [value: DateValue]
-}
-
-export type BDateRangePickerEmits = {
-  'update:placeholder': [value: DateValue]
-  'update:startValue': [value: DateValue | undefined]
+export interface BDatepickerEmits<
+  Mode extends DatepickerSelectionMode = DatepickerSelectionMode,
+> extends showHideEmits {
+  /** The user picked dates: one date, or both ends of a range (v6 `change.bs.datepicker`) */
+  change: [value: DatepickerValue<Mode>]
 }
