@@ -571,6 +571,15 @@ export type BNavItemMenuSlots = {
   default?: (props: ShowHideSlotsData) => any
 }
 
+export type BNavOverflowSlots = {
+  /** The `BNav` (or `BNavbarNav`) whose items overflow */
+  default?: (props: Record<string, never>) => any
+  /** Content of the More toggle, replacing the icon and `moreText` */
+  'button-content'?: (props: { overflowCount: number }) => any
+  /** Icon of the More toggle. Default: three dots */
+  'more-icon'?: (props: Record<string, never>) => any
+}
+
 export type BNavbarDrawerSlots = BDrawerSlots
 
 export type BNavbarToggleSlots = {

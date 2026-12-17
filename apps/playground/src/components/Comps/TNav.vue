@@ -48,9 +48,60 @@
         </BNav>
       </BCol>
     </BRow>
+    <BRow>
+      <BCol>
+        <h4 class="m-2">Nav overflow (resize the box)</h4>
+        <p>{{ overflowInfo }}</p>
+      </BCol>
+    </BRow>
+    <BRow>
+      <BCol>
+        <div id="nav-overflow-box" class="border p-2" style="resize: horizontal; overflow: auto">
+          <BNavOverflow :threshold="1" @overflow="overflowInfo = $event">
+            <BNav pills>
+              <BNavItem active keep>Home</BNavItem>
+              <BNavItem>Dashboard</BNavItem>
+              <BNavItemMenu text="Products">
+                <BMenuItem href="#laptops">Laptops</BMenuItem>
+                <BSubmenu text="Phones">
+                  <BMenuItem href="#iphone">iPhone</BMenuItem>
+                  <BMenuItem href="#android">Android</BMenuItem>
+                </BSubmenu>
+                <BMenuItem href="#tablets">Tablets</BMenuItem>
+              </BNavItemMenu>
+              <BNavItem>Services</BNavItem>
+              <BNavItem disabled>Disabled</BNavItem>
+              <BNavItem @click="consoleLog('analytics')">Analytics</BNavItem>
+              <BNavItem>Reports</BNavItem>
+              <BNavItem>Settings</BNavItem>
+            </BNav>
+          </BNavOverflow>
+        </div>
+      </BCol>
+    </BRow>
+    <BRow>
+      <BCol>
+        <h4 class="m-2">Nav overflow in a navbar</h4>
+        <BNavbar expand>
+          <BNavbarBrand href="#">Brand</BNavbarBrand>
+          <BNavOverflow more-text="" icon-placement="end">
+            <BNavbarNav>
+              <BNavItem active>Home</BNavItem>
+              <BNavItem>Features</BNavItem>
+              <BNavItem>Pricing</BNavItem>
+              <BNavItem>About</BNavItem>
+              <BNavItem>Contact</BNavItem>
+            </BNavbarNav>
+          </BNavOverflow>
+        </BNavbar>
+      </BCol>
+    </BRow>
   </BContainer>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
+
+const overflowInfo = ref<{ overflowCount: number; visibleCount: number }>()
 const consoleLog = (...args: unknown[]) => console.log(...args)
 </script>
