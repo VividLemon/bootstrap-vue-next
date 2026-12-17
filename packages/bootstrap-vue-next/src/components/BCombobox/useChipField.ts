@@ -1,4 +1,13 @@
-import { computed, nextTick, readonly, type Ref, shallowRef } from 'vue'
+import {
+  computed,
+  type MaybeRef,
+  type MaybeRefOrGetter,
+  nextTick,
+  readonly,
+  type Ref,
+  shallowRef,
+  toValue,
+} from 'vue'
 import { getSafeWindow } from '../../utils/dom'
 import type { ChipProps } from '../../types'
 
@@ -7,9 +16,10 @@ export interface UseChipFieldOptions {
   root: Readonly<Ref<HTMLElement | null>>
   /** The text input (`.form-ghost`) */
   input: Readonly<Ref<HTMLInputElement | null>>
-  /** The chip labels, in model order */
-  labels: () => readonly string[]
-  disabled: () => boolean
+  /** The chip labels, in model order (pass a `ComputedRef`) */
+  labels: MaybeRef<readonly string[]>
+  /** Whether the field is disabled: no chip selection, keyboard or removal */
+  disabled: MaybeRefOrGetter<boolean>
   /**
    * Removes the chips at these indices (cancelable per chip) and commits the model once. Returns
    * the indices that were removed
@@ -55,11 +65,11 @@ export const useChipField = ({
   let anchor: number | null = null
 
   const sortedSelection = () => [...selected.value].sort((a, b) => a - b)
-  const count = () => labels().length
+  const count = () => toValue(labels).length
 
   const setSelection = (next: ReadonlySet<number>) => {
     selected.value = next
-    onSelect?.(sortedSelection().map((i) => labels()[i] ?? ''))
+    onSelect?.(sortedSelection().map((i) => toValue(labels)[i] ?? ''))
   }
 
   const clearSelection = () => {
@@ -98,14 +108,14 @@ export const useChipField = ({
   const selectAll = () => {
     if (count() === 0) return
     anchor ??= 0
-    setSelection(new Set(labels().map((_, i) => i)))
+    setSelection(new Set(toValue(labels).map((_, i) => i)))
   }
 
   const chipElements = (): HTMLElement[] =>
     root.value ? [...root.value.querySelectorAll<HTMLElement>('[data-bs-chip-value]')] : []
 
   const chipProps = (index: number): ChipProps => ({
-    'data-bs-chip-value': labels()[index] ?? '',
+    'data-bs-chip-value': toValue(labels)[index] ?? '',
     tabindex: chipTabindex,
     'aria-pressed': selected.value.has(index) ? 'true' : undefined,
   })
@@ -159,7 +169,7 @@ export const useChipField = ({
    */
   const onInputKeydown = (event: KeyboardEvent): boolean => {
     const el = input.value
-    if (!el || isComposing(event) || disabled()) return false
+    if (!el || isComposing(event) || toValue(disabled)) return false
     const last = count() - 1
     if (last < 0) return false
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'a') {
@@ -196,7 +206,7 @@ export const useChipField = ({
       case 'Backspace':
       case 'Delete': {
         event.preventDefault()
-        if (disabled()) return
+        if (toValue(disabled)) return
         if (!selected.value.has(index)) selectChip(index)
         const nextIndex = Math.min(index, count() - selected.value.size - 1)
         removeSelected()
@@ -255,7 +265,7 @@ export const useChipField = ({
     const target = event.target as Element
     const index = chipIndexOf(target)
     if (index === -1) return false
-    if (disabled() || target.closest('.chip-dismiss')) return true
+    if (toValue(disabled) || target.closest('.chip-dismiss')) return true
     event.preventDefault()
     selectChip(index, {
       addToSelection: event.metaKey || event.ctrlKey,
@@ -284,7 +294,7 @@ export const useChipField = ({
     setAll: selectAll,
     clear: clearSelection,
     has: (index: number) => selected.value.has(index),
-    selectedItems: readonly(computed(() => sortedSelection().map((i) => labels()[i] ?? ''))),
+    selectedItems: readonly(computed(() => sortedSelection().map((i) => toValue(labels)[i] ?? ''))),
   }
 
   return {

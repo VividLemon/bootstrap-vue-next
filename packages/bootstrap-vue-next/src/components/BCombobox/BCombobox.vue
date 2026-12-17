@@ -568,8 +568,8 @@ const removeIndices = (indices: readonly number[]): ReadonlySet<number> => {
 const chipField = useChipField({
   root: anchor,
   input,
-  labels: () => selectedOptions.value.map((option) => option.text),
-  disabled: () => isDisabled.value,
+  labels: computed(() => selectedOptions.value.map((option) => option.text)),
+  disabled: isDisabled,
   removeIndices,
   onSelect: (labels) => emit('select', labels),
   chipTabindex: -1,
