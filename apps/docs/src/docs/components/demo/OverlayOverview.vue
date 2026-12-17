@@ -1,5 +1,5 @@
 <template>
-  <BOverlay :show="show" rounded="sm">
+  <BOverlay :show="show" :rounded="7">
     <BCard title="Card with overlay" :aria-hidden="show ? 'true' : null">
       <BCardText>Laborum consequat non elit enim exercitation cillum.</BCardText>
       <BCardText>Click the button to toggle the overlay:</BCardText>

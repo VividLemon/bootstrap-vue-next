@@ -17,7 +17,7 @@
             <BCol
               v-if="globalData && component.sourcePath !== null"
               :cols="{ xs: 4 }"
-              class="text-md-right"
+              class="md:text-end"
             >
               <ViewSourceButton
                 :href="
@@ -38,7 +38,7 @@
                 </li>
               </ul>
             </BCol>
-            <BCol :cols="{ xs: 4 }" class="text-md-right"
+            <BCol :cols="{ xs: 4 }" class="md:text-end"
               ><StyleExtension :name="component.component" :style-spec="component.styleSpec" />
             </BCol>
           </BRow>

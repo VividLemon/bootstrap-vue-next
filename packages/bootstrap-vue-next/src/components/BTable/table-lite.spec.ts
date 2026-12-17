@@ -1095,12 +1095,12 @@ describe('btablelite', () => {
         props: {
           items: [{ a: 1 }],
           footClone: true,
-          tfoot: { color: { theme: 'dark' }, attrs: { class: 'custom-tfoot' } },
+          tfoot: { color: { theme: 'inverse' }, attrs: { class: 'custom-tfoot' } },
         },
       })
       const $tfoot = wrapper.get('tfoot')
       expect($tfoot.classes()).toContain('custom-tfoot')
-      expect($tfoot.classes()).toContain('theme-dark')
+      expect($tfoot.classes()).toContain('theme-inverse')
     })
 
     it('falls back to theadAttrs for tfoot when tfootAttrs is not set', () => {

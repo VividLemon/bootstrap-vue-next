@@ -23,7 +23,7 @@
           StackBlitz
         </BButton>
       </div>
-      <BCardBody class="bg-body-tertiary">
+      <BCardBody class="bg-1">
         <slot name="html" />
       </BCardBody>
     </template>

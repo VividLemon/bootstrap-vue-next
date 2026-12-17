@@ -147,19 +147,19 @@ const styledSelectOptions = [
   {
     value: 'physician',
     text: 'Physician',
-    class: 'bg-light',
+    class: 'bg-3',
     'data-role': 'medical',
   },
   {
     value: 'pharmacist',
     text: 'Pharmacist',
-    class: 'bg-primary text-white fw-bold',
+    class: 'bg-primary fg-contrast-primary fw-bold',
     'data-role': 'medical',
   },
   {
     value: 'patient',
     text: 'Patient',
-    class: 'text-muted',
+    class: 'fg-secondary',
     'data-role': 'user',
   },
   {

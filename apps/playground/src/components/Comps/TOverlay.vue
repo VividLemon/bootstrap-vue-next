@@ -2,7 +2,7 @@
   <BContainer fluid>
     <BRow>
       <BCol>
-        <BOverlay :show="showOverlay" rounded="sm">
+        <BOverlay :show="showOverlay" :rounded="7">
           <BCard title="Card with overlay" :aria-hidden="showOverlay ? true : null">
             <BCardText>Laborum consequat non elit enim exercitation cillum.</BCardText>
             <BCardText>Click the button to toggle the overlay:</BCardText>
