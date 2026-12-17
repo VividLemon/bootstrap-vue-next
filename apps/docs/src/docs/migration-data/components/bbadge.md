@@ -37,6 +37,7 @@ Badges no longer have the automatic focus or hover styles that Bootstrap 4 appli
 ## Migration Notes
 
 - Extracted from the canonical BootstrapVue → BootstrapVueNext migration guide.
+- Bootstrap v6 (no code change): `.badge` is now `display: inline-flex` with a `gap` (`--bs-badge-gap`, 0.375em), and its radius is `--bs-radius-7`. Remove spacing utilities you added between a badge's icon and text, or set `--bs-badge-gap`.
 
 ## Safe Automatic Rewrite
 

@@ -45,7 +45,7 @@ npm i unplugin-icons unplugin-vue-components @vue/compiler-sfc -D
 
 :::
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 // vite.config.js/ts
@@ -77,7 +77,7 @@ With `autoInstall: true` using any icon set in your app will automatically impor
 
 If you are using TypeScript you will want to add the `unplugin-icons/types/vue` to the `compilerOptions.types` array. While there, you should also make sure you included the `components.d.ts` in the `include` array:
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```json
 // tsconfig.json
@@ -93,7 +93,7 @@ If you are using TypeScript you will want to add the `unplugin-icons/types/vue` 
 
 Then to include an icon, follow the format `i-{collection}-{icon-name}` in your template, where the collection is the id on <https://icon-sets.iconify.design/>. For example, to include `0-circle` in your app, simply use the component `IBi0Circle`, no import is needed. As stated, you can use any icon from any icon set.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```vue-html
 <IBi0Circle />
@@ -132,7 +132,7 @@ npm i unplugin-icons @vue/compiler-sfc @iconify-json/bi -D
 
 :::
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 // vite.config.js/ts
@@ -155,7 +155,7 @@ export default defineConfig({
 
 Using this method, you will need to manually import each icon:
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```vue
 <template>

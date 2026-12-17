@@ -24,7 +24,7 @@ $clear-icon-size: 1em !default;
   .clear-icon {
     width: $clear-icon-size;
     height: $clear-icon-size;
-    transition: transform var(--bs-transition-duration) ease;
+    transition: transform var(--bs-transition-fade-duration) ease;
     color: var(--bs-fg-body);
     fill: currentColor;
   }
