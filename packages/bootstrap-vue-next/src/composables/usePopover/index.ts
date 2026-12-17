@@ -1,7 +1,9 @@
-import { computed, inject, type MaybeRef, onScopeDispose, ref, type Ref } from 'vue'
+import { computed, inject, type MaybeRef, onScopeDispose, type Ref, shallowRef } from 'vue'
 import { orchestratorRegistryKey, type OrchestratorStoreObject } from '../../utils/keys'
 import type {
   ComponentController,
+  ControllerKey,
+  OrchestratorItemHandle,
   PopoverOrchestratorArrayValue,
   PopoverOrchestratorCreateOptions,
   PopoverOrchestratorCreateParamBase,
@@ -10,7 +12,16 @@ import type {
   TooltipOrchestratorCreateParamBase,
 } from '../../types'
 import { BPopover, BTooltip } from '../../components'
-import { buildController, getOrchestratorControllerId } from '../orchestratorShared'
+import { buildController, getOrchestratorControllerId, toItemHandle } from '../orchestratorShared'
+
+/** What `usePopover().get(id)` and `usePopover().list()` return */
+export type PopoverHandle =
+  | (OrchestratorItemHandle<PopoverOrchestratorArrayValue['props']> & {
+      readonly tooltip: false
+    })
+  | (OrchestratorItemHandle<TooltipOrchestratorArrayValue['props']> & {
+      readonly tooltip: true
+    })
 
 export const usePopover = () => {
   const orchestratorRegistry = inject(orchestratorRegistryKey, null)
@@ -54,7 +65,9 @@ export const usePopover = () => {
       throw new Error('The BApp component must be mounted to use the popover controller')
 
     const { component = tooltip ? BTooltip : BPopover, slots, ...createOptions } = options
-    const resolvedProps = ref(obj)
+    // Shallow: the caller's object is read as it is, not turned into a deep reactive proxy. A
+    // `ref` passed in is used as is, so it binds both ways
+    const resolvedProps = shallowRef(obj)
     const type = tooltip ? 'tooltip' : 'popover'
     const pickedItems = store.value[type]
     const { htmlAttributeId, storeId } = getOrchestratorControllerId(resolvedProps.value.id)
@@ -108,11 +121,38 @@ export const usePopover = () => {
     return create(obj, false, options)
   }
 
+  const toHandle = (
+    id: ControllerKey,
+    item: Ref<PopoverOrchestratorArrayValue> | Ref<TooltipOrchestratorArrayValue>,
+    isTooltip: boolean,
+  ): PopoverHandle => Object.assign(toItemHandle(id, item), { tooltip: isTooltip }) as PopoverHandle
+
+  /**
+   * Finds a popover or tooltip made with `popover()`, `tooltip()` or `create()`
+   * @returns a read-only handle, `null` when there is none
+   */
+  const get = (id: ControllerKey): PopoverHandle | null => {
+    const popoverItem = store.value.popover.get(id)
+    if (popoverItem) return toHandle(id, popoverItem, false)
+    const tooltipItem = store.value.tooltip.get(id)
+    return tooltipItem ? toHandle(id, tooltipItem, true) : null
+  }
+
+  /**
+   * Every popover, then every tooltip, made through the composable and not destroyed yet, in
+   * creation order. Reactive when called in an effect
+   */
+  const list = (): PopoverHandle[] => [
+    ...Array.from(store.value.popover, ([id, item]) => toHandle(id, item, false)),
+    ...Array.from(store.value.tooltip, ([id, item]) => toHandle(id, item, true)),
+  ]
+
   return {
     _isOrchestratorInstalled,
     create,
     popover,
     tooltip,
-    store,
+    get,
+    list,
   }
 }

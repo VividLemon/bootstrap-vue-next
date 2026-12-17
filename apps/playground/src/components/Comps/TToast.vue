@@ -21,8 +21,8 @@ import { computed, h, onMounted, onUnmounted, ref, watchEffect } from 'vue'
 import type { ThemeColor, ToastOrchestratorCreateParamBase } from 'bootstrap-vue-next'
 import { useToast } from 'bootstrap-vue-next/composables/useToast'
 
-const { create, store } = useToast()
-const toastCount = computed(() => store.value.toast.size)
+const { create, list } = useToast()
+const toastCount = computed(() => list().length)
 
 const body = ref<ToastOrchestratorCreateParamBase['body']>('foo')
 const firstRef = ref<ToastOrchestratorCreateParamBase>({

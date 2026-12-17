@@ -123,12 +123,12 @@ describe('useToast', () => {
 
   it('keeps instances in the store after hide and removes them only on destroy', async () => {
     let toastRef: ReturnType<ReturnType<typeof useToast>['create']> | undefined
-    let toastStore: ReturnType<typeof useToast>['store'] | undefined
+    let toastGet: ReturnType<typeof useToast>['get'] | undefined
     const toastId = 'lifecycle-toast'
     const TestComponent = defineComponent({
       setup() {
-        const { create, store } = useToast()
-        toastStore = store
+        const { create, get } = useToast()
+        toastGet = get
         toastRef = create({ id: toastId, title: 'Lifecycle Toast' })
         return () => h('div')
       },
@@ -137,14 +137,14 @@ describe('useToast', () => {
     mount(BApp, { slots: { default: () => h(TestComponent) } })
     await nextTick()
 
-    expect(toastStore?.value.toast.has(toastId)).toBe(true)
+    expect(toastGet?.(toastId)).not.toBeNull()
 
     toastRef?.hide()
     await nextTick()
-    expect(toastStore?.value.toast.has(toastId)).toBe(true)
+    expect(toastGet?.(toastId)).not.toBeNull()
 
     await toastRef?.destroy()
-    expect(toastStore?.value.toast.has(toastId)).toBe(false)
+    expect(toastGet?.(toastId)).toBeNull()
   })
 
   describe('hide', () => {
@@ -567,7 +567,7 @@ describe('useToast', () => {
       })
       await new Promise((resolve) => setTimeout(resolve, 20))
       expect(disposed).toBe(true)
-      expect(toast?.store.value.toast.size).toBe(0)
+      expect(toast?.list()).toHaveLength(0)
 
       showOrchestrator.value = true
       await nextTick()

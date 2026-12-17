@@ -47,6 +47,12 @@ The second argument is read once: `create(props, { component, slots, resolveOnHi
 
 <<< DEMO ./demo/UseToastReactive.vue
 
+Pass a `ref` to keep it in step both ways: changing the ref (replacing its value or editing it in
+place) updates the toast, and `controller.set()` writes back into it. A plain object is read as
+passed, without being made reactive. A `reactive()` object is read until the first change made from
+inside (`controller.set()`, the toast closing), which replaces the value the composable reads; after
+that, changes to the `reactive()` object are no longer picked up, so prefer a `ref`.
+
 ### Advanced usage
 
 Using props can work for most situations, but it leaves some finer control to be desired. For instance, you can add HTML to any `slot` value. This can either be an imported SFC or an inline render function. For reactivity, you must use a getter function.
@@ -84,6 +90,22 @@ becomes visible, and its `show()` promise resolves with the `trigger` you passed
 
 Hiding a toast does not remove it from the orchestrator store, see
 [Lifecycle and disposal](#lifecycle-and-disposal).
+
+## Finding toasts
+
+The orchestrator's store is not part of the API. To read the toasts made with `create()`, use:
+
+- `get: (id: ControllerKey) => ToastHandle | null`
+
+  The toast created with this `id`, or `null`
+
+- `list: () => ToastHandle[]`
+
+  Every toast created through the composable and not destroyed yet, in creation order. It is
+  reactive when called in an effect, for example `computed(() => list().length)`
+
+A `ToastHandle` is a read-only view: `{ id, props, show(), hide(trigger?) }`. Writing to `props`
+does nothing (Vue warns in development); change a toast with its controller's `set()`.
 
 ## Lifecycle and disposal
 
