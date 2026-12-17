@@ -293,9 +293,7 @@ export const useChipField = ({
     setAll: selectAll,
     clear: clearSelection,
     has: (index: number) => selected.value.has(index),
-    selectedItems: readonly(
-      computed(() => sortedSelection.value.map((i) => toValue(labels)[i] ?? '')),
-    ),
+    selectedItems: computed(() => sortedSelection.value.map((i) => toValue(labels)[i] ?? '')),
   }
 
   return {
