@@ -10,12 +10,22 @@
           play-pause
           autoplay
           :interval="8000"
-          @slid="lastEvent = `slid ${$event.from} → ${$event.to}`"
+          @slid="lastEvent = `slid ${$event.prevValue} → ${$event.newValue}`"
         >
-          <BCarouselSlide :interval="2000" img-src="https://picsum.photos/1024/480/?image=13" />
-          <BCarouselSlide :interval="4000" img-src="https://picsum.photos/1024/480/?image=14" />
-          <BCarouselSlide img-src="https://picsum.photos/1024/480/?image=15" />
+          <BCarouselSlide
+            v-for="photo in photos"
+            :key="photo.value"
+            :value="photo.value"
+            :interval="photo.interval"
+            :img-src="photo.src"
+          />
         </BCarousel>
+        <div class="d-flex gap-2 mt-2">
+          <BButton size="sm" @click="modelValue = 'lake'">v-model = 'lake'</BButton>
+          <BButton size="sm" @click="addFirst"
+            >Insert a slide first (stays on the model slide)</BButton
+          >
+        </div>
       </BCol>
     </BRow>
     <BRow class="mb-4">
@@ -30,12 +40,16 @@
       <BCol>
         <BCarousel
           controls
+          indicators
           ends="stop"
           :style="{ '--bs-carousel-items': 3, '--bs-carousel-items-gap': '1rem' }"
         >
-          <BCarouselSlide v-for="n in 7" :key="n">
-            <div class="p-5 text-center bg-2 rounded">Slide {{ n }}</div>
-          </BCarouselSlide>
+          <!-- `<template v-for>`: the indicators count the registered slides -->
+          <template v-for="n in 7" :key="n">
+            <BCarouselSlide>
+              <div class="p-5 text-center bg-2 rounded">Slide {{ n }}</div>
+            </BCarouselSlide>
+          </template>
         </BCarousel>
       </BCol>
     </BRow>
@@ -44,7 +58,26 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { SelectionKey } from 'bootstrap-vue-next'
 
-const modelValue = ref(0)
+const photos = ref([
+  { value: 'city', interval: 2000, src: 'https://picsum.photos/1024/480/?image=13' },
+  { value: 'coast', interval: 4000, src: 'https://picsum.photos/1024/480/?image=14' },
+  { value: 'lake', interval: undefined, src: 'https://picsum.photos/1024/480/?image=15' },
+])
+let added = 0
+const addFirst = () => {
+  added++
+  photos.value = [
+    {
+      value: `new-${added}`,
+      interval: undefined,
+      src: `https://picsum.photos/1024/480/?image=${20 + added}`,
+    },
+    ...photos.value,
+  ]
+}
+
+const modelValue = ref<SelectionKey>('coast')
 const lastEvent = ref('')
 </script>
