@@ -20,16 +20,29 @@ const fruit = ref<string | null>(null)
 const query = ref('')
 const results = ref<string[]>(fruits)
 
-// Stands in for a request to a server
-const search = (text: string) =>
-  new Promise<string[]>((resolve) =>
-    setTimeout(
+// Stands in for `fetch(url, { signal })`: a request that rejects when it is aborted
+const search = (text: string, signal: AbortSignal) =>
+  new Promise<string[]>((resolve, reject) => {
+    const timer = setTimeout(
       () => resolve(fruits.filter((f) => f.toLowerCase().startsWith(text.toLowerCase()))),
-      200,
-    ),
-  )
+      // A random delay, so responses can come back out of order
+      100 + Math.random() * 300,
+    )
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer)
+      reject(signal.reason)
+    })
+  })
 
-watch(query, async (text) => {
-  results.value = await search(text)
+watch(query, async (text, _old, onCleanup) => {
+  // A newer query aborts the request in flight, so a slow, stale response never overwrites a
+  // newer one
+  const controller = new AbortController()
+  onCleanup(() => controller.abort())
+  try {
+    results.value = await search(text, controller.signal)
+  } catch (error) {
+    if (!controller.signal.aborted) throw error
+  }
 })
 </script>

@@ -125,7 +125,9 @@ selects a range. IME composition takes precedence over these keys.
 Options match when their text or description contains the query, ignoring case.
 `search-normalize` also ignores diacritics. Pass a `filter` function to match differently, or
 `:filter="false"` to show every option and filter them yourself: `v-model:query` has the typed
-text, so you can load options from a server.
+text, so you can load options from a server. Abort the previous request when the query changes
+(the watcher's cleanup in the demo), so a slow response for an old query can't replace newer
+results.
 
 <<< DEMO ./demo/ComboboxAsync.vue
 
