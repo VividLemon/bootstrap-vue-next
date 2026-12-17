@@ -3,7 +3,7 @@
   <BOverlay
     show
     :spinner="{ color: { theme: 'primary' }, type: 'grow', small: true }"
-    rounded="sm"
+    :rounded="7"
     style="max-width: 320px"
   >
     <BCard title="Card with spinner style" aria-hidden="true">

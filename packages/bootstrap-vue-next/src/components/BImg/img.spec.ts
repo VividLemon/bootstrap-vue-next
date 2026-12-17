@@ -539,8 +539,9 @@ describe('img', () => {
     { name: 'rounded is circle', props: { rounded: 'circle' }, expected: 'rounded-circle' },
     { name: 'rounded is pill', props: { rounded: 'pill' }, expected: 'rounded-pill' },
     { name: 'rounded is none', props: { rounded: 'none' }, expected: 'rounded-0' },
-    { name: 'rounded is sm', props: { rounded: 'sm' }, expected: 'rounded-1' },
-    { name: 'rounded is lg', props: { rounded: 'lg' }, expected: 'rounded-5' },
+    { name: 'rounded is 3', props: { rounded: 3 }, expected: 'rounded-3' },
+    { name: 'rounded is 9', props: { rounded: '9' }, expected: 'rounded-9' },
+    { name: 'rounded is the number 0', props: { rounded: 0 }, expected: 'rounded-0' },
     { name: 'roundedTop is true', props: { roundedSides: { top: true } }, expected: 'rounded-top' },
     {
       name: 'roundedBottom is true',

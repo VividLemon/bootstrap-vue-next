@@ -25,7 +25,7 @@
         :color="{ bg: bg }"
         :opacity="opacity"
         :blur="blur"
-        rounded="sm"
+        :rounded="7"
       >
         <BCard title="Card with overlay" aria-hidden="true">
           <BCardText>

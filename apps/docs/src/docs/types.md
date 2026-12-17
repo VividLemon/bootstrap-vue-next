@@ -539,16 +539,9 @@ type RadioValue =
 <BCard class="bg-1">
 
 ```ts
-type RadiusNumber = 0 | 1 | 2 | 3 | 4 | 5
-type RadiusElement =
-  | 'circle'
-  | 'pill'
-  | 'none'
-  | 'sm'
-  | 'md'
-  | 'lg'
-  | RadiusNumber
-  | `${RadiusNumber}`
+// Bootstrap v6 radius steps, rendered as `rounded-<n>` (`--bs-radius-0` to `--bs-radius-9`)
+type RadiusNumber = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+type RadiusElement = 'circle' | 'pill' | 'none' | RadiusNumber | `${RadiusNumber}`
 ```
 
 </BCard>

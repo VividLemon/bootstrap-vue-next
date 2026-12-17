@@ -281,7 +281,7 @@ const commonProps = () =>
       type: 'RadiusSides',
       default: undefined,
       description:
-        'Per-side rounding: `top`, `bottom`, `start` and `end` keys each take the same values as `rounded` and render `rounded-<side>-*` classes, for example `:rounded-sides="{ top: \'lg\' }"`',
+        'Per-side rounding: `top`, `bottom`, `start` and `end` keys each take the same values as `rounded` and render `rounded-<side>-*` classes, for example `:rounded-sides="{ top: 7 }"`',
     },
     size: {
       type: 'Size',
