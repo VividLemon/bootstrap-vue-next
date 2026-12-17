@@ -345,16 +345,11 @@ describe('tooltip', () => {
   })
 
   describe('content div', () => {
-    it('has b-floating-size class', () => {
+    it('has overflow-auto class and no b-floating-size class', () => {
       const wrapper = mount(BTooltip, { props: { modelValue: true } })
-      const $div = wrapper.find('.b-floating-size')
+      const $div = wrapper.find('.overflow-auto')
       expect($div.exists()).toBe(true)
-    })
-
-    it('has overflow-auto class', () => {
-      const wrapper = mount(BTooltip, { props: { modelValue: true } })
-      const $div = wrapper.find('.b-floating-size')
-      expect($div.classes()).toContain('overflow-auto')
+      expect($div.classes()).not.toContain('b-floating-size')
     })
   })
 

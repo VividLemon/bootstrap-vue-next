@@ -259,13 +259,13 @@ describe('popover', () => {
     wrapper.unmount()
   })
 
-  it('content div has class b-floating-size', () => {
+  it('content div has class overflow-auto and no b-floating-size class', () => {
     const wrapper = mount(BPopover, {
       props: { modelValue: true },
     })
-    const $div = wrapper.find('.b-floating-size')
+    const $div = wrapper.find('.overflow-auto')
     expect($div.exists()).toBe(true)
-    expect($div.classes()).toContain('overflow-auto')
+    expect($div.classes()).not.toContain('b-floating-size')
   })
 
   describe('tooltip mode', () => {
@@ -586,14 +586,15 @@ describe('popover', () => {
   })
 
   describe('noSize prop', () => {
-    it('b-floating-size class is always present on content div regardless of noSize', () => {
+    it('leaves the content div without max sizes when noSize', () => {
       const wrapper = mount(BPopover, {
         props: { modelValue: true, noSize: true },
       })
-      // b-floating-size is a static class on the content div;
-      // noSize controls whether the sizeMiddleware is included, not this class
-      const $div = wrapper.find('.b-floating-size')
+      // noSize drops the size middleware, so nothing writes max-height / max-width
+      const $div = wrapper.find('.overflow-auto')
       expect($div.exists()).toBe(true)
+      expect(($div.element as HTMLElement).style.maxHeight).toBe('')
+      expect(($div.element as HTMLElement).style.maxWidth).toBe('')
     })
   })
 

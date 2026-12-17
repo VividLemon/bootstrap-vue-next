@@ -21,7 +21,7 @@
         :style="arrowStyle"
         data-popper-arrow
       />
-      <div ref="content" class="overflow-auto b-floating-size" :style="sizeStyles">
+      <div ref="content" class="overflow-auto" :style="sizeStyles">
         <template v-if="props.title || slots.title">
           <div
             class="position-sticky top-0"
@@ -245,13 +245,13 @@ const floatingMiddleware = computed<readonly Middleware[]>(() => {
         padding: props.boundaryPadding,
         apply({ availableWidth, availableHeight }) {
           sizeStyles.value = {
-            '--bv-floating-max-height':
+            maxHeight:
               availableHeight >= (content.value?.scrollHeight ?? 0)
                 ? undefined
                 : availableHeight
                   ? `${Math.max(0, availableHeight)}px`
                   : undefined,
-            '--bv-floating-max-width':
+            maxWidth:
               availableWidth >= (content.value?.scrollWidth ?? 0)
                 ? undefined
                 : availableWidth
