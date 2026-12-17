@@ -28,7 +28,7 @@
             <BButton v-for="n in 6" :key="n" @click="tabId = n">{{ n }}</BButton>
           </BButtonGroup>
 
-          <div class="text-body-secondary">Current Tab: {{ tabId }}</div>
+          <div class="fg-2">Current Tab: {{ tabId }}</div>
         </div>
       </BCol>
     </BRow>

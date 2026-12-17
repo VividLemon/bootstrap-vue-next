@@ -40,7 +40,7 @@
           <label for="input-strings">Fruits (string[])</label>
           <BFormInput id="input-strings" list="list-strings" />
           <BFormDatalist id="list-strings" :options="stringOptions" />
-          <small class="text-body-secondary">Options: {{ stringOptions }}</small>
+          <small class="fg-2">Options: {{ stringOptions }}</small>
         </div>
       </BCol></BRow
     >
@@ -53,7 +53,7 @@
           <label for="input-objects">Users (object with value/text)</label>
           <BFormInput id="input-objects" list="list-objects" />
           <BFormDatalist id="list-objects" :options="objectOptions" />
-          <small class="text-body-secondary">Options: {{ objectOptions }}</small>
+          <small class="fg-2">Options: {{ objectOptions }}</small>
         </div>
       </BCol></BRow
     >
@@ -70,7 +70,7 @@
             :options="customFieldOptions"
             :fields="{ value: 'code', text: 'label', disabled: 'unavailable' }"
           />
-          <small class="text-body-secondary">Options: {{ customFieldOptions }}</small>
+          <small class="fg-2">Options: {{ customFieldOptions }}</small>
         </div>
       </BCol></BRow
     >
@@ -83,7 +83,7 @@
           <label for="input-mixed">Mixed (strings + objects)</label>
           <BFormInput id="input-mixed" list="list-mixed" />
           <BFormDatalist id="list-mixed" :options="mixedOptions" />
-          <small class="text-body-secondary">Options: {{ mixedOptions }}</small>
+          <small class="fg-2">Options: {{ mixedOptions }}</small>
         </div>
       </BCol></BRow
     >

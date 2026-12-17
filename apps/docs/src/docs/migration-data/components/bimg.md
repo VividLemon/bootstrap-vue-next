@@ -51,6 +51,7 @@ Lazy loading is now achieved through the native `loading` attribute rather than 
 
 - Extracted from the canonical BootstrapVue → BootstrapVueNext migration guide.
 - Review related migrations for shared prop, event, and slot changes.
+- Bootstrap v6 (no code change): the radius scale changed. `rounded` (`true`) is now 0.5rem, and the `.rounded-*` classes span `0`–`9` with smaller steps (`rounded-1` is 0.125rem, `rounded-5` equals the default). `rounded="sm"` renders `rounded-1` and `rounded="lg"` renders `rounded-5`, which now looks the same as the default `rounded`. The same applies to every component with `rounded` / `rounded-sides` (`BOverlay`, and `BCardImg` through `BImg`). Use a number (`:rounded="3"`) to pick an exact step.
 
 ## Safe Automatic Rewrite
 

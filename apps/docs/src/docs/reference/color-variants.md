@@ -42,7 +42,7 @@ The built-in themes (type `ThemeColor`) are:
 
 The v5 `light` and `dark` colors no longer exist. Use `secondary` or `inverse`, or a neutral layer value (see below) such as `:color="{ bg: '1', fg: 'body' }"`.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
   <div class="d-flex flex-wrap gap-2">
     <span class="theme-primary badge">primary</span>
     <span class="theme-accent badge">accent</span>
@@ -242,7 +242,7 @@ To make TypeScript accept the new name in `theme` keys, augment the `ThemeColors
 [Registering custom themes](/docs/components/button#custom-themes) for the full example.
 
 <style lang="scss">
-.bg-body-tertiary [class^="border"] {
+.bg-1 [class^="border"] {
   display: inline-block;
   width: 5rem;
   height: 5rem;
