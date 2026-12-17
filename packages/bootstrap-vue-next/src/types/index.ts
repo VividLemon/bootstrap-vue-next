@@ -69,6 +69,7 @@ export type * from './BreakpointProps'
 export type { ButtonType } from './ButtonType'
 export type { CheckboxOption, CheckboxOptionRaw, CheckboxValue } from './CheckboxTypes'
 export type {
+  ComboboxOption,
   ComplexSelectOption,
   ComplexSelectOptionRaw,
   SelectValue,
@@ -147,5 +148,6 @@ export type {
   ExtractItemValue,
   GroupedOptionFields,
   OptionFields,
+  ComboboxValue,
   OptionsValues,
 } from './OptionsTypes'
