@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { type Component, createSSRApp, defineComponent, h, nextTick, type VNode } from 'vue'
+import {
+  type Component,
+  createSSRApp,
+  defineComponent,
+  Fragment,
+  h,
+  nextTick,
+  type VNode,
+} from 'vue'
 import { renderToString, type SSRContext } from 'vue/server-renderer'
 import * as Components from './components'
 import { componentsWithExternalPath, type ComponentType } from './types/BootstrapVueOptions'
@@ -270,6 +278,49 @@ describe('BTabs first paint', () => {
       }
     },
   )
+})
+
+describe('value-keyed first paint', () => {
+  it('BCarousel renders the `v-model` slide and its indicator, and hydrates without a mismatch', async () => {
+    const { client, warnings, html } = await hydrate(() =>
+      h(Components.BCarousel, { modelValue: 'c', indicators: true }, () =>
+        // Nested fragments, as `<template v-for>` compiles
+        h(
+          Fragment,
+          null,
+          ['a', 'b', 'c'].map((value) =>
+            h(Fragment, { key: value }, [h(Components.BCarouselSlide, { value }, () => value)]),
+          ),
+        ),
+      ),
+    )
+    apps.push(client)
+    expect(hydrationWarnings(warnings)).toEqual([])
+    const server = document.createElement('template')
+    server.innerHTML = html
+    expect(server.content.querySelector('.carousel-item.active')?.textContent).toBe('c')
+    expect(server.content.querySelectorAll('.carousel-indicators button')).toHaveLength(3)
+    expect(
+      server.content
+        .querySelector('.carousel-indicators button[aria-current="true"]')
+        ?.getAttribute('aria-label'),
+    ).toBe('Slide 3')
+    await nextTick()
+    expect(document.querySelector('.carousel-item.active')?.textContent).toBe('c')
+  })
+
+  it('BAccordion opens the `v-model` item by `value`, and hydrates without a mismatch', async () => {
+    const { client, warnings, html } = await hydrate(() =>
+      h(Components.BAccordion, { modelValue: 2 }, () => [
+        h(Components.BAccordionItem, { value: 1, title: 'One' }, () => 'One'),
+        h(Components.BAccordionItem, { value: 2, title: 'Two' }, () => 'Two'),
+      ]),
+    )
+    apps.push(client)
+    expect(hydrationWarnings(warnings)).toEqual([])
+    expect(html.match(/<details[^>]* open/g)).toHaveLength(1)
+    expect(document.querySelector('details[open] summary')?.textContent).toContain('Two')
+  })
 })
 
 // Props that render a component in its shown state on the server, where it differs from the

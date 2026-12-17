@@ -44,6 +44,7 @@ const _props = withDefaults(defineProps<Omit<BAccordionItemProps, 'modelValue'>>
   lazy: false,
   noTransition: false,
   title: undefined,
+  value: undefined,
 })
 const props = useDefaults(_props, 'BAccordionItem')
 const emit = defineEmits<BAccordionItemEmits>()
@@ -57,8 +58,8 @@ const parentData = inject(accordionInjectionKey, null)
 
 const computedId = useId(() => props.id, 'accordion_item')
 
-// Open state in the parent accordion, by this item's id
-const parentItem = parentData?.bindItem(computedId)
+// Open state in the parent accordion, by this item's key: its `value`, else its id
+const parentItem = parentData?.bindItem(computed(() => props.value ?? computedId.value))
 
 if (parentItem) {
   // Synchronous during setup, so the server renders the same `open` attribute as the client
