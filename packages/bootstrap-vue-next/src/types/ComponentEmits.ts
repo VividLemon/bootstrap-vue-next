@@ -145,6 +145,11 @@ export type BNavItemEmits = {
   click: [value: MouseEvent]
 }
 
+export type BNavOverflowEmits = {
+  /** The set of overflowed items changed */
+  overflow: [value: { overflowCount: number; visibleCount: number }]
+}
+
 export type BNavbarDrawerEmits = BDrawerEmits
 
 export type BNavbarToggleEmits = {

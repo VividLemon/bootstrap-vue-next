@@ -179,6 +179,33 @@ describe('hydration with a URL hash', () => {
   })
 })
 
+describe('BNavOverflow first paint', () => {
+  it('renders no overflow on the server, hydrates without a mismatch, then measures', async () => {
+    const { client, warnings, html } = await hydrate(() =>
+      h(Components.BNavOverflow, null, () =>
+        h(Components.BNav, { pills: true }, () => [
+          h(Components.BNavItem, { active: true, keep: true }, () => 'Home'),
+          h(Components.BNavItem, null, () => 'Two'),
+          h(Components.BNavItemMenu, { text: 'Menu' }, () =>
+            h(Components.BMenuItem, null, () => 'Item'),
+          ),
+        ]),
+      ),
+    )
+    apps.push(client)
+    expect(hydrationWarnings(warnings)).toEqual([])
+    // v6's CSS hides the nav until `.nav-overflow-initialized`, so the server shows no item in a
+    // state the client has not measured
+    expect(html).toContain('class="nav-overflow"')
+    expect(html).not.toContain('nav-overflow-initialized')
+    expect(html).not.toContain('data-bs-nav-overflow')
+    expect(html).toContain('nav-item nav-overflow-item d-none')
+    await nextTick()
+    await nextTick()
+    expect(document.querySelector('.nav-overflow')?.classList).toContain('nav-overflow-initialized')
+  })
+})
+
 describe('BTabs first paint', () => {
   /** The server HTML, parsed */
   const parse = (html: string) => {
