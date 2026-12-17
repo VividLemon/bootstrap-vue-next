@@ -14,6 +14,9 @@ match:
   - 'rounded="bottom"'
   - 'rounded="left"'
   - 'rounded="right"'
+  - 'rounded="sm"'
+  - 'rounded="md"'
+  - 'rounded="lg"'
   - rounded-top
   - rounded-bottom
   - rounded-start
@@ -35,6 +38,9 @@ manualReviewRequired: false
 deprecated:
   - 'rounded="left"'
   - 'rounded="right"'
+  - 'rounded="sm"'
+  - 'rounded="md"'
+  - 'rounded="lg"'
 related:
   - bavatar
   - bimg
@@ -65,6 +71,8 @@ props each takes a [`RadiusElement`](/docs/types#radiuselement) value to specify
 is rounded. The edge specific props such as `rounded-top` override the `rounded` prop for that edge.
 
 This takes the place of `top`, `bottom`, `left`, and `right` values for the `rounded` prop.
+
+Bootstrap v6: `RadiusElement` follows v6's numeric radius scale. The `sm`, `md` and `lg` values are removed; use `true` (the default radius, step `5`), a step from `0` to `9`, `circle`, `pill` or `none`. See the [BImg migration](/docs/migration-data/components/bimg) for the size mapping.
 
 ## Migration Notes
 

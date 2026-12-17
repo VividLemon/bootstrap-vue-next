@@ -44,10 +44,12 @@ You can use prop `thumbnail` to give an image a rounded light border appearance.
 
 `BImg` renders without rounding by default. You can change the rounding by setting the prop
 `rounded` to any of the values of [`RadiusElement`](/docs/types#radiuselement).
-When set to `true` (or the empty string `''`), it uses the Bootstrap default of medium rounding.
-When set to `circle`, it uses a border radius of 50%, resulting in a circle.
+When set to `true` (or the empty string `''`), it uses the Bootstrap default radius (`rounded`, the same as step `5`).
+A number from `0` to `9` picks a step of Bootstrap's radius scale (`rounded-0` to `rounded-9`, `--bs-radius-0` to `--bs-radius-9`);
+a step can be a number or a string, so `rounded="7"` and `:rounded="7"` are the same. `none` is the same as `0`.
+When set to `circle`, it uses a border radius of 50%, resulting in a circle, and `pill` gives fully rounded ends.
 Rounding specific edges is accomplished via the `rounded-sides` prop, an object with `top`, `bottom`,
-`start` and `end` keys (for example `:rounded-sides="{ top: 'lg' }"`). See the [migration knowledge base](/docs/migration-data/props/rounded-radius-element) for differences
+`start` and `end` keys (for example `:rounded-sides="{ top: 7 }"`). See the [migration knowledge base](/docs/migration-data/props/rounded-radius-element) for differences
 from `bootstrap-vue`
 
 <<< DEMO ./demo/ImageRounded.vue
