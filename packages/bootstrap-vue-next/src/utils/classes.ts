@@ -1,3 +1,5 @@
+import type { SelectionKey } from '../types/Tab'
+
 /**
  * Items that are omitted from the BvEventInit constructor arg
  */
@@ -98,23 +100,25 @@ export class BvTriggerableEvent extends BvEvent {
 }
 
 export class BvCarouselEvent extends BvEvent {
-  readonly from: number
-  readonly to: number
+  /** The key of the slide the carousel goes to: its `value`, else its index */
+  readonly newValue: SelectionKey
+  /** The key of the slide the carousel leaves, `null` when no slide was active */
+  readonly prevValue: SelectionKey | null
   readonly direction: 'left' | 'right'
 
   constructor(
     eventType: string,
     eventInit: Partial<Omit<BvEvent, BvEventConstructorOmittables>> & {
-      from: number
-      to: number
+      newValue: SelectionKey
+      prevValue: SelectionKey | null
       direction: 'left' | 'right'
     },
   ) {
     super(eventType, eventInit)
     Object.assign(this, BvEvent.Defaults, eventInit, { eventType })
-    const { from, direction, to } = eventInit
-    this.from = from
-    this.to = to
+    const { newValue, prevValue, direction } = eventInit
+    this.newValue = newValue
+    this.prevValue = prevValue
     this.direction = direction
   }
 

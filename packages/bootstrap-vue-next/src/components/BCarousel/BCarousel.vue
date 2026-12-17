@@ -12,71 +12,73 @@
     <div ref="viewport" class="carousel-inner" tabindex="0" @pointerdown="engine.onPointerdown">
       <slot />
     </div>
-    <slot name="controls" v-bind="controlsSlotProps">
-      <div
-        v-if="hasBar"
-        :class="
-          props.overlay
-            ? 'carousel-overlay-controls'
-            : 'd-flex justify-content-between align-items-center'
-        "
-      >
+    <AfterSlides>
+      <slot name="controls" v-bind="controlsSlotProps">
         <div
-          v-if="props.indicators"
-          class="carousel-indicators"
-          :aria-label="props.labelIndicators"
+          v-if="hasBar"
+          :class="
+            props.overlay
+              ? 'carousel-overlay-controls'
+              : 'd-flex justify-content-between align-items-center'
+          "
         >
-          <button
-            v-for="i in slideCount"
-            :key="i"
-            type="button"
-            :data-bs-target="`#${computedId}`"
-            :class="{ active: i - 1 === activeIndex }"
-            :aria-current="i - 1 === activeIndex ? 'true' : undefined"
-            :aria-label="`${props.indicatorsButtonLabel} ${i}`"
-            @click="onIndicator(i - 1)"
-          />
-        </div>
-        <span v-else />
-        <div v-if="props.playPause || props.controls" class="d-flex gap-1">
-          <button
-            v-if="props.playPause"
-            type="button"
-            class="btn-icon btn-sm carousel-control-play-pause"
-            :class="[buttonClasses, { paused: !engine.playing.value }]"
-            :aria-label="engine.playing.value ? props.pauseLabel : props.playLabel"
-            @click="engine.togglePlay"
+          <div
+            v-if="props.indicators"
+            class="carousel-indicators"
+            :aria-label="props.labelIndicators"
           >
-            <span class="carousel-icon-pause" aria-hidden="true" />
-            <span class="carousel-icon-play" aria-hidden="true" />
-          </button>
-          <template v-if="props.controls">
             <button
-              ref="prev"
+              v-for="i in slideCount"
+              :key="i"
               type="button"
-              class="btn-icon btn-sm"
-              :class="buttonClasses"
-              :disabled="!engine.canPrev.value || undefined"
-              @click="onControl(engine.prev)"
-            >
-              <span class="carousel-icon-prev" aria-hidden="true" />
-              <span class="visually-hidden">{{ props.controlsPrevText }}</span>
-            </button>
+              :data-bs-target="`#${computedId}`"
+              :class="{ active: i - 1 === renderedIndex }"
+              :aria-current="i - 1 === renderedIndex ? 'true' : undefined"
+              :aria-label="`${props.indicatorsButtonLabel} ${i}`"
+              @click="onIndicator(i - 1)"
+            />
+          </div>
+          <span v-else />
+          <div v-if="props.playPause || props.controls" class="d-flex gap-1">
             <button
-              ref="next"
+              v-if="props.playPause"
               type="button"
-              class="btn-icon btn-sm"
-              :class="buttonClasses"
-              :disabled="!engine.canNext.value || undefined"
-              @click="onControl(engine.next)"
+              class="btn-icon btn-sm carousel-control-play-pause"
+              :class="[buttonClasses, { paused: !engine.playing.value }]"
+              :aria-label="engine.playing.value ? props.pauseLabel : props.playLabel"
+              @click="engine.togglePlay"
             >
-              <span class="carousel-icon-next" aria-hidden="true" />
-              <span class="visually-hidden">{{ props.controlsNextText }}</span>
+              <span class="carousel-icon-pause" aria-hidden="true" />
+              <span class="carousel-icon-play" aria-hidden="true" />
             </button>
-          </template>
+            <template v-if="props.controls">
+              <button
+                ref="prev"
+                type="button"
+                class="btn-icon btn-sm"
+                :class="buttonClasses"
+                :disabled="!engine.canPrev.value || undefined"
+                @click="onControl(engine.prev)"
+              >
+                <span class="carousel-icon-prev" aria-hidden="true" />
+                <span class="visually-hidden">{{ props.controlsPrevText }}</span>
+              </button>
+              <button
+                ref="next"
+                type="button"
+                class="btn-icon btn-sm"
+                :class="buttonClasses"
+                :disabled="!engine.canNext.value || undefined"
+                @click="onControl(engine.next)"
+              >
+                <span class="carousel-icon-next" aria-hidden="true" />
+                <span class="visually-hidden">{{ props.controlsNextText }}</span>
+              </button>
+            </template>
+          </div>
         </div>
-      </div>
-    </slot>
+      </slot>
+    </AfterSlides>
   </div>
 </template>
 
@@ -84,27 +86,27 @@
 import {
   computed,
   type CSSProperties,
+  type FunctionalComponent,
   nextTick,
+  onMounted,
+  onUpdated,
   provide,
-  readonly,
   ref,
-  type Ref,
   shallowRef,
   useTemplateRef,
   watch,
-  onUpdated,
 } from 'vue'
 import { BvCarouselEvent } from '../../utils/classes'
 import { useId } from '../../composables/useId'
 import { useDefaults } from '../../composables/useDefaults'
-import { getSlotElements } from '../../utils/getSlotElements'
-import { carouselInjectionKey } from '../../utils/keys'
+import { carouselInjectionKey, type CarouselSlideRegistration } from '../../utils/keys'
 import { sortSlotElementsByPosition } from '../../utils/dom'
 import type {
   BCarouselEmits,
   BCarouselProps,
   BCarouselSlots,
   CarouselControlsSlotProps,
+  SelectionKey,
 } from '../../types'
 import { type CarouselSlideDetail, useCarouselEngine } from './useCarouselEngine'
 
@@ -132,9 +134,10 @@ const _props = withDefaults(defineProps<Omit<BCarouselProps, 'modelValue'>>(), {
 })
 const props = useDefaults(_props, 'BCarousel')
 const emit = defineEmits<BCarouselEmits>()
-const slots = defineSlots<BCarouselSlots>()
+defineSlots<BCarouselSlots>()
 
-const modelValue = defineModel<Exclude<BCarouselProps['modelValue'], undefined>>({ default: 0 })
+/** The active slide's key: its `value`, else its index */
+const modelValue = defineModel<BCarouselProps['modelValue']>({ default: undefined })
 
 const computedId = useId(() => props.id, 'carousel')
 
@@ -143,11 +146,48 @@ const viewport = useTemplateRef<HTMLElement>('viewport')
 const prevControl = useTemplateRef<HTMLElement>('prev')
 const nextControl = useTemplateRef<HTMLElement>('next')
 
-// Counted from the slot vnodes so server and client render the same indicators
-const slideCount = computed(() => getSlotElements(slots.default, 'BCarouselSlide').length)
+// The slides, in render order during setup and in DOM order after updates
+const slides = shallowRef<readonly CarouselSlideRegistration[]>([])
+const sortSlides = () => {
+  const sorted = slides.value.toSorted((a, b) => sortSlotElementsByPosition(a.el.value, b.el.value))
+  if (sorted.some((slide, i) => slide !== slides.value[i])) slides.value = sorted
+}
+onUpdated(sortSlides)
+
+const slideCount = computed(() => slides.value.length)
+// Each slide's key: its `value`, else its index. The first slide with a key wins
+const keys = computed<readonly SelectionKey[]>(() =>
+  slides.value.map((slide, index) => slide.value.value ?? index),
+)
+const indexOfKey = (key: SelectionKey | undefined) =>
+  key === undefined ? -1 : keys.value.indexOf(key)
 
 /** The slide the carousel rests on. The model follows it; the model drives navigation */
-const activeIndex = ref(modelValue.value)
+const activeIndex = ref(0)
+const isMounted = ref(false)
+/**
+ * The index rendered as active. Before mount (on the server and in the first client render) the
+ * slides are still registering: the slide with the model's key, else the first slide
+ */
+const renderedIndex = computed(() => {
+  if (isMounted.value) return activeIndex.value
+  return modelValue.value === undefined ? 0 : indexOfKey(modelValue.value)
+})
+
+// The model follows the active slide, so a fallback (the first slide, an index key) reaches the parent
+const syncModel = () => {
+  const key = keys.value[activeIndex.value]
+  if (key !== undefined && key !== modelValue.value) modelValue.value = key
+}
+
+// The slides have registered: rest on the model's slide, else the first one. Runs before the
+// engine's own `onMounted`, which scrolls to it
+onMounted(() => {
+  const index = indexOfKey(modelValue.value)
+  if (index !== -1) activeIndex.value = index
+  isMounted.value = true
+  syncModel()
+})
 
 const buildEvent = (type: 'slide' | 'slid', detail: CarouselSlideDetail) =>
   new BvCarouselEvent(type, {
@@ -156,8 +196,8 @@ const buildEvent = (type: 'slide' | 'slid', detail: CarouselSlideDetail) =>
     target: root.value,
     relatedTarget: detail.relatedTarget,
     direction: detail.direction,
-    from: detail.from,
-    to: detail.to,
+    newValue: keys.value[detail.to] ?? detail.to,
+    prevValue: keys.value[detail.from] ?? null,
   })
 
 const engine = useCarouselEngine({
@@ -186,14 +226,26 @@ const engine = useCarouselEngine({
   },
 })
 
-watch(activeIndex, (value) => {
-  if (modelValue.value !== value) modelValue.value = value
+// Synchronous, so a model watcher still pending (from the mount, say) sees the new key, not a stale one
+watch(activeIndex, syncModel, { flush: 'sync' })
+watch(modelValue, (key) => {
+  if (!isMounted.value) return
+  const index = indexOfKey(key)
+  if (index === activeIndex.value) return
+  // An unknown key, or a change that is prevented or impossible, reverts the model to the active slide
+  const result = index === -1 ? 'invalid' : engine.to(index)
+  if (result === 'prevented' || result === 'invalid') syncModel()
 })
-watch(modelValue, (value) => {
-  if (value === activeIndex.value) return
-  const result = engine.to(value)
-  // A prevented or impossible change caused by `v-model` reverts the model
-  if (result === 'prevented' || result === 'invalid') modelValue.value = activeIndex.value
+// Slides were added, removed, reordered or given new keys: rest on the model's slide without a
+// transition, else stay at the same position. Changing the active slide's key makes the model's key
+// unknown, so the carousel stays put and the model gets the new key
+watch(keys, () => {
+  if (!isMounted.value) return
+  const index = indexOfKey(modelValue.value)
+  if (index !== -1) activeIndex.value = index
+  else if (activeIndex.value >= slideCount.value)
+    activeIndex.value = Math.max(slideCount.value - 1, 0)
+  syncModel()
 })
 
 watch(
@@ -229,39 +281,34 @@ const onIndicator = (index: number) => {
   engine.to(index)
 }
 
-// Slides register to learn their index: render order during setup, DOM order after updates
-// Each slide's template ref is both its identity and its element
-type CarouselItem = Readonly<Ref<HTMLElement | null>>
-const items = shallowRef<readonly CarouselItem[]>([])
-const sortItems = () => {
-  const sorted = items.value.toSorted((a, b) => sortSlotElementsByPosition(a.value, b.value))
-  if (sorted.some((item, i) => item !== items.value[i])) items.value = sorted
-}
-onUpdated(sortItems)
-
-// Re-observe once the slides or the layout mode changed and the new DOM is rendered. `items` also
+// Re-observe once the slides or the layout mode changed and the new DOM is rendered. `slides` also
 // changes when keyed slides are swapped for the same number of new ones
 watch(
-  () => [items.value, slideCount.value, props.fade] as const,
-  (_, [, , wasFade]) =>
+  () => [slides.value, props.fade] as const,
+  () =>
     nextTick(() => {
-      // Fade stacks the slides; out of it, the track starts at slide 0. Scroll to the active
-      // slide first, or the observer would see slide 0 and overwrite the model
-      if (wasFade && !props.fade) engine.syncScroll()
+      // Scroll to the active slide first: out of fade (which stacks the slides) the track starts at
+      // slide 0, and slides added or removed before it shift it. Otherwise the observer would see
+      // another slide and overwrite the model
+      engine.syncScroll()
       engine.refresh()
     }),
 )
 
 provide(carouselInjectionKey, {
-  activeIndex: readonly(activeIndex),
-  register: (el) => {
-    items.value = [...items.value, el]
+  register: (slide) => {
+    slides.value = [...slides.value, slide]
   },
-  unregister: (el) => {
-    items.value = items.value.filter((item) => item !== el)
+  unregister: (slide) => {
+    slides.value = slides.value.filter((item) => item !== slide)
   },
-  indexOf: (el) => items.value.indexOf(el),
+  // Before mount, the slides before this one have registered: enough to find the first slide with a key
+  isActive: (slide) => slides.value.indexOf(slide) === renderedIndex.value,
 })
+
+// Renders its slot after the slides before it, on the server and in the first client render, so the
+// indicators count the slides that registered
+const AfterSlides: FunctionalComponent = (_, { slots }) => slots.default?.()
 
 const controlsSlotProps = computed<CarouselControlsSlotProps>(() => ({
   prev: () => onControl(engine.prev),
@@ -271,7 +318,7 @@ const controlsSlotProps = computed<CarouselControlsSlotProps>(() => ({
   pause: engine.pause,
   togglePlay: engine.togglePlay,
   playing: engine.playing.value,
-  index: activeIndex.value,
+  index: renderedIndex.value,
   count: slideCount.value,
   canPrev: engine.canPrev.value,
   canNext: engine.canNext.value,
@@ -280,8 +327,10 @@ const controlsSlotProps = computed<CarouselControlsSlotProps>(() => ({
 defineExpose({
   next: engine.next,
   prev: engine.prev,
-  to: (index: number) => {
-    engine.to(index)
+  /** Goes to the slide with this key. Does nothing for an unknown key */
+  to: (key: SelectionKey) => {
+    const index = indexOfKey(key)
+    if (index !== -1) engine.to(index)
   },
   cycle: () => engine.setPlaying(true),
   pause: engine.pause,
