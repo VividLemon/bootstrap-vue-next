@@ -64,12 +64,11 @@ export const useChipField = ({
   const selected = shallowRef<ReadonlySet<number>>(new Set())
   let anchor: number | null = null
 
-  const sortedSelection = () => [...selected.value].sort((a, b) => a - b)
-  const count = () => toValue(labels).length
+  const sortedSelection = computed(() => [...selected.value].sort((a, b) => a - b))
 
   const setSelection = (next: ReadonlySet<number>) => {
     selected.value = next
-    onSelect?.(sortedSelection().map((i) => toValue(labels)[i] ?? ''))
+    onSelect?.(sortedSelection.value.map((i) => toValue(labels)[i] ?? ''))
   }
 
   const clearSelection = () => {
@@ -85,7 +84,7 @@ export const useChipField = ({
       rangeSelect = false,
     }: { addToSelection?: boolean; rangeSelect?: boolean } = {},
   ) => {
-    if (index < 0 || index >= count()) return
+    if (index < 0 || index >= toValue(labels).length) return
     if (rangeSelect && anchor !== null) {
       const next = new Set(addToSelection ? selected.value : [])
       for (let i = Math.min(anchor, index); i <= Math.max(anchor, index); i++) next.add(i)
@@ -106,7 +105,7 @@ export const useChipField = ({
   }
 
   const selectAll = () => {
-    if (count() === 0) return
+    if (toValue(labels).length === 0) return
     anchor ??= 0
     setSelection(new Set(toValue(labels).map((_, i) => i)))
   }
@@ -170,7 +169,7 @@ export const useChipField = ({
   const onInputKeydown = (event: KeyboardEvent): boolean => {
     const el = input.value
     if (!el || isComposing(event) || toValue(disabled)) return false
-    const last = count() - 1
+    const last = toValue(labels).length - 1
     if (last < 0) return false
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'a') {
       if (el.value) return false
@@ -208,10 +207,10 @@ export const useChipField = ({
         event.preventDefault()
         if (toValue(disabled)) return
         if (!selected.value.has(index)) selectChip(index)
-        const nextIndex = Math.min(index, count() - selected.value.size - 1)
+        const nextIndex = Math.min(index, toValue(labels).length - selected.value.size - 1)
         removeSelected()
         void nextTick(() => {
-          const remaining = count()
+          const remaining = toValue(labels).length
           if (remaining > 0 && nextIndex >= 0) {
             const focusIndex = Math.min(nextIndex, remaining - 1)
             focusChip(focusIndex)
@@ -225,7 +224,7 @@ export const useChipField = ({
         event.preventDefault()
         const forward = (event.key === 'ArrowRight') !== isRtl(input.value)
         const target = index + (forward ? 1 : -1)
-        if (target >= count()) {
+        if (target >= toValue(labels).length) {
           clearSelection()
           focusInput()
         } else {
@@ -243,8 +242,8 @@ export const useChipField = ({
       case 'End':
         event.preventDefault()
         if (event.shiftKey) {
-          selectChip(count() - 1, { rangeSelect: true })
-          focusChip(count() - 1)
+          selectChip(toValue(labels).length - 1, { rangeSelect: true })
+          focusChip(toValue(labels).length - 1)
         } else {
           clearSelection()
           focusInput()
@@ -277,7 +276,7 @@ export const useChipField = ({
 
   const selection = {
     add: (index: number) => {
-      if (index < 0 || index >= count() || selected.value.has(index)) return
+      if (index < 0 || index >= toValue(labels).length || selected.value.has(index)) return
       setSelection(new Set([...selected.value, index]))
     },
     remove: (index: number) => {
@@ -289,12 +288,14 @@ export const useChipField = ({
     },
     set: (indices: readonly number[]) => {
       anchor = null
-      setSelection(new Set(indices.filter((i) => i >= 0 && i < count())))
+      setSelection(new Set(indices.filter((i) => i >= 0 && i < toValue(labels).length)))
     },
     setAll: selectAll,
     clear: clearSelection,
     has: (index: number) => selected.value.has(index),
-    selectedItems: readonly(computed(() => sortedSelection().map((i) => toValue(labels)[i] ?? ''))),
+    selectedItems: readonly(
+      computed(() => sortedSelection.value.map((i) => toValue(labels)[i] ?? '')),
+    ),
   }
 
   return {
