@@ -1,4 +1,4 @@
-import { computed, inject, type MaybeRef, onScopeDispose, type Ref, ref } from 'vue'
+import { computed, inject, type MaybeRef, onScopeDispose, type Ref, shallowRef } from 'vue'
 import {
   dialogInjectionKey,
   dialogStackKey,
@@ -113,7 +113,9 @@ export const useDialog = () => {
     const itemSlots = Object.fromEntries(
       Object.entries(withFooter).filter(([, slot]) => slot !== undefined),
     )
-    const resolvedProps = ref(obj)
+    // Shallow: the caller's object is read as it is, not turned into a deep reactive proxy. A
+    // `ref` passed in is used as is, so it binds both ways
+    const resolvedProps = shallowRef(obj)
     const dialogItems = store.value.dialog
     const { htmlAttributeId, storeId } = getOrchestratorControllerId(resolvedProps.value.id)
 

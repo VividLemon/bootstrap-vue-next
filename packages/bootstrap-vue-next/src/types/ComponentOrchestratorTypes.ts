@@ -98,6 +98,21 @@ export type PromiseWithController<
 }
 
 /**
+ * An item made with `create()`, as `useToast().get()` / `list()` and `usePopover().get()` /
+ * `list()` return it. A read-only view: change an item through its controller's `set()`
+ */
+export interface OrchestratorItemHandle<Props> {
+  /** The id the item was created with, or the symbol it was given when it had none */
+  readonly id: ControllerKey
+  /** The item's current props, read-only (writes warn in development). Reactive when read in an effect */
+  readonly props: Readonly<Props>
+  /** Shows the item */
+  show: () => void
+  /** Hides the item with `trigger` */
+  hide: (trigger?: string) => void
+}
+
+/**
  * The show/hide component an orchestrated item renders, as its controller sees it. The first
  * component using `useShowHide` inside the item connects itself.
  *
