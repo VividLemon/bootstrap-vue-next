@@ -1,5 +1,4 @@
 import type { Boundary, Placement, RootBoundary } from '@floating-ui/vue'
-export { autoUpdate } from '@floating-ui/vue'
 
 export const resolveBootstrapPlacement = (placement: Placement): string => {
   const [_placement] = placement.split('-')

@@ -1,6 +1,6 @@
 # Bootstrap v6 Menus (G2): Menu, Combobox, Nav overflow
 
-**Status 2026-12-05: step 1 (Menu core) merged (#212); step 2 (Submenus) merged (#222); step 3 (`BNavItemMenu`) implemented, PR open. 2026-12-09: step 4 (`BCombobox`) implemented, PR open.** `BMenu`, `BMenuItem`, `BMenuHeader`, `BMenuText`, `BMenuDivider` replace the `BDropdown*` family, and `BSubmenu` adds nested menus; steps 3–6 are open. What step 1 decided where this plan was silent, or did differently:
+**Status 2026-12-17: steps 1–4 merged (Menu core #212, Submenus #222, `BNavItemMenu` #227, alpha.2 port #235, `BCombobox` #240); step 6 (cleanup) PR open (#245); step 5 (Nav overflow) in progress.** `BMenu`, `BMenuItem`, `BMenuHeader`, `BMenuText`, `BMenuDivider` replace the `BDropdown*` family, and `BSubmenu` adds nested menus. What step 1 decided where this plan was silent, or did differently:
 
 - **Split mode removed (2026-12-03).** Bootstrap (v4, v5 and v6) has no split feature: a split button is markup, a `.btn-group` holding a button and a menu toggle with `.menu-toggle-split`. The `split*` props, `split-click`, `toggleText` and the `#split-toggle` slot were bootstrap-vue's `BDropdown` API, and they made `BMenu` mirror `BButton`'s API and render its own `.btn-group` (which then took no attrs). `BMenu` is now only an activator plus a floating menu: a split button is `BButtonGroup` > `BButton` + `BMenu` whose `#activator` renders the `.menu-toggle-split` toggle. Inside a group `BMenu` already renders the toggle and `.menu` as direct children, so the `ConditionalWrapper` and the group injection in `BMenu` went too.
 - **Toggle content slot keeps `button-content` (2026-12-03).** The 1.x name stays instead of `toggle`, which BAutocomplete already uses for a slot that replaces its toggle (BMenu's replacing slot is `activator`); the default toggle is a button in both BMenu and BNavItemDropdown.
@@ -15,7 +15,7 @@
 - **`BNavItemDropdown`** keeps its name until step 3, but renders on `BMenu`: `li.nav-item` (+ `.show`) > `button.nav-link` (through the `#activator` slot) + `.menu`, with `BMenuProps`.
 - **`useScrollspy`** marks the element whose `aria-controls` is the link's `.menu` (G6 may rework it with the scrollspy rewrite, #195).
 - **SSR:** Vue renders the unset style binding as `style=""` on the menu; harmless.
-- Not done in step 1: the `b-floating-size` cleanup and the `@floating-ui/core` check (step 6).
+- Not done in step 1: the `b-floating-size` cleanup and the `@floating-ui/core` check (step 6; both done, see step 6 below).
 
 Step 2 (Submenus) decided:
 
@@ -276,7 +276,7 @@ None public. Internals: a `useMenuKeyboard` inside `src/composables/`, not expor
 - `utils/filterEvent.ts`: `.dropdown-menu` → `.menu`. `useScrollspy`: `.dropdown` / `.dropdown-toggle` → the v6 menu wrapper (G6 owns Scrollspy; see Cross-group).
 - `utils/keys.ts`: `dropdownInjectionKey` → `menuInjectionKey`, adding `registerSubmenu` and `autoClose`.
 - `BootstrapVueOptions.ts`: rename the component entries and props map; remove `BDropdownItemButton`, `BDropdownGroup`, `BDropdownForm`.
-- Remove `.dropdown-toggle-no-caret` from `styles.scss`, and `b-floating-size` from menus if it is no longer used by the popover. `BDatePicker` / `BDateRangePicker` stop using `dropdown-menu` when G4 replaces them.
+- Remove `.dropdown-toggle-no-caret` from `styles.scss` (done in #212), and `b-floating-size` (done in step 6: the popover writes `max-height` / `max-width` inline). `BDatePicker` / `BDateRangePicker` stop using `dropdown-menu` when G4 replaces them.
 
 ## Combobox
 
@@ -577,4 +577,4 @@ Answered by the maintainer on 2026-11-03. Where an answer differs from the propo
 3. **`BNavItemMenu`** replacing `BNavItemDropdown` (+ nav docs). Unblocks G3.
 4. **`BCombobox`** (both v6 modes, on `BMenu`) + removal of `BAutocomplete` and `BFormChips` (types, SCSS, docs, demos, playground) (revised 2026-12-09 / 2026-12-10). Implemented, PR open (#240).
 5. **Nav overflow** on `BNav` (registration, `useNavOverflow`, overflow menu) + docs. Depends on 1–3.
-6. **Dependency cleanup** (done in #232: `@floating-ui/core` removed) after G4 lands: recheck `@floating-ui/core`. `@internationalized/date` is removed with the old date components (#243); `reka-ui` goes after #240 removes `BAutocomplete` (revised 2026-12-10).
+6. **Dependency cleanup.** Done (#245, 2026-12-17). `@floating-ui/core` was already removed in #232 (it stays only as `@floating-ui/dom`'s transitive dependency; `external` matches `/^@floating-ui\//`); `@internationalized/date` and `reka-ui` went with #243 / #240, so the runtime dependencies are `@floating-ui/vue` and `@vueuse/core` and `bun install` leaves `bun.lock` unchanged. #245 removed the last `b-floating-size` use: menus never used it after #212 (#235's `size` middleware writes `--bs-menu-available-width` / `-height`), and `BPopover` / `BTooltip` now write `max-height` / `max-width` inline from their own `size` middleware instead of `--bv-floating-max-*` read by a `.b-floating-size` rule, so the class and its CSS are gone (ledger row under BPopover). Also removed: the unused `autoUpdate` re-export in `utils/floatingUi.ts`. No `dropdown-*` classes, `BDropdown*` code, `dropdownInjectionKey` or `resolveBootstrapCaret` remained in the library, Nuxt module or playground (the docs keep them only in the 1.x migration pages).

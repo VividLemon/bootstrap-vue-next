@@ -59,9 +59,4 @@
   .no-transition {
     transition: none !important;
   }
-
-  .b-floating-size {
-    max-height: var(--bv-floating-max-height, none);
-    max-width: var(--bv-floating-max-width, none);
-  }
 }
