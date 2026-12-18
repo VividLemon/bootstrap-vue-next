@@ -27,12 +27,18 @@ import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import type { BCarouselSlideProps, BCarouselSlideSlots } from '../../types'
 
-const _props = withDefaults(defineProps<BCarouselSlideProps>(), {
+/** @internal Set by BCarousel's slide track: the slide's position in the slot. Not for users */
+interface BCarouselSlideInternalProps {
+  renderIndex?: number
+}
+
+const _props = withDefaults(defineProps<BCarouselSlideProps & BCarouselSlideInternalProps>(), {
   id: undefined,
   imgAlt: undefined,
   imgSrc: undefined,
   imgSrcset: undefined,
   interval: undefined,
+  renderIndex: undefined,
   value: undefined,
 })
 const props = useDefaults(_props, 'BCarouselSlide')
@@ -44,6 +50,7 @@ const parentData = inject(carouselInjectionKey, null)
 const slide = {
   el: useTemplateRef<HTMLElement>('el'),
   value: toRef(() => props.value),
+  renderIndex: toRef(() => _props.renderIndex),
 }
 parentData?.register(slide)
 onBeforeUnmount(() => parentData?.unregister(slide))
