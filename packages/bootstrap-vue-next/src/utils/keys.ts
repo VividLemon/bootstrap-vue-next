@@ -47,6 +47,8 @@ export const carouselInjectionKey: InjectionKey<{
 export interface CarouselSlideRegistration {
   readonly el: Readonly<Ref<HTMLElement | null>>
   readonly value: Readonly<Ref<SelectionKey | undefined>>
+  /** The slide's position in the slot, from the slide track; `undefined` for a wrapped slide */
+  readonly renderIndex: Readonly<Ref<number | undefined>>
 }
 
 // BTabs

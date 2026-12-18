@@ -759,6 +759,113 @@ describe('carousel', () => {
       expect(wrapper.findAll('.carousel-indicators button')).toHaveLength(2)
     })
 
+    it('orders slides by their slot position after a reorder (render function slot)', async () => {
+      const values = ref(['a', 'b', 'c'])
+      const model = ref<string | number | undefined>('a')
+      const wrapper = mount(
+        defineComponent(
+          () => () =>
+            h(
+              BCarousel,
+              { modelValue: model.value, 'onUpdate:modelValue': (v) => (model.value = v) },
+              {
+                default: () =>
+                  values.value.map((value) =>
+                    h(BCarouselSlide, { key: value, id: `o-${value}`, value }),
+                  ),
+              },
+            ),
+        ),
+      )
+      await nextTick()
+      values.value = ['c', 'b', 'a']
+      await nextTick()
+      await nextTick()
+      // The model slide moved to the end: the carousel follows it there
+      expect(wrapper.findAll('.carousel-item').map((s) => s.attributes('id'))).toEqual([
+        'o-c',
+        'o-b',
+        'o-a',
+      ])
+      expect(activeSlide(wrapper)).toBe(2)
+      expect(model.value).toBe('a')
+      // Index keys follow the slot order too
+      const vm = wrapper.findComponent(BCarousel).vm as unknown as { to: (k: string) => void }
+      vm.to('c')
+      await nextTick()
+      expect(activeSlide(wrapper)).toBe(0)
+    })
+
+    it('orders slides in nested fragments by slot position', async () => {
+      const order = ref([0, 1, 2])
+      const wrapper = mount(
+        defineComponent(
+          () => () =>
+            h(
+              BCarousel,
+              { modelValue: 2 },
+              {
+                default: () => [
+                  h(
+                    Fragment,
+                    null,
+                    order.value.map((i) =>
+                      h(Fragment, { key: i }, [h(BCarouselSlide, { id: `n${i}` }, () => `${i}`)]),
+                    ),
+                  ),
+                ],
+              },
+            ),
+        ),
+      )
+      await nextTick()
+      expect(wrapper.findAll('.carousel-item')[2]?.classes()).toContain('active')
+      order.value = [2, 0, 1]
+      await nextTick()
+      await nextTick()
+      // Index key 2 is the slide now in the third position
+      expect(wrapper.findAll('.carousel-item.active').map((s) => s.attributes('id'))).toEqual([
+        'n1',
+      ])
+    })
+
+    it('a wrapped slide falls back to DOM order', async () => {
+      const Wrapped = defineComponent({
+        props: { id: { type: String, required: true } },
+        setup: (props) => () => h(BCarouselSlide, { id: props.id, value: props.id }),
+      })
+      const first = ref(true)
+      const wrapper = mount(
+        defineComponent(
+          () => () =>
+            h(
+              BCarousel,
+              { modelValue: 'w2', indicators: true },
+              {
+                default: () => [
+                  first.value ? h(Wrapped, { key: 'w1', id: 'w1' }) : null,
+                  h(BCarouselSlide, { key: 'd', id: 'd', value: 'd' }),
+                  h(Wrapped, { key: 'w2', id: 'w2' }),
+                ],
+              },
+            ),
+        ),
+      )
+      await nextTick()
+      expect(wrapper.findAll('.carousel-indicators button')).toHaveLength(3)
+      expect(activeSlide(wrapper)).toBe(2)
+      first.value = false
+      await nextTick()
+      await nextTick()
+      expect(wrapper.findAll('.carousel-indicators button')).toHaveLength(2)
+      expect(activeSlide(wrapper)).toBe(1)
+    })
+
+    it('does not render the internal render index as an attribute', () => {
+      const wrapper = mount(BCarousel, { slots: { default: () => slides(2) } })
+      expect(wrapper.html()).not.toMatch(/render-?index/i)
+    })
+
     it('updates the indicators when slides are added and removed', async () => {
       const count = ref(2)
       const wrapper = mount(
