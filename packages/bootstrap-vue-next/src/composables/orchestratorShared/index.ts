@@ -15,6 +15,7 @@ import type {
   OrchestratorArrayValue,
   OrchestratorCreateOptions,
   OrchestratorItemConnection,
+  OrchestratorItemHandle,
   OrchestratorItemLink,
   OrchestratorShowOptions,
   PromiseWithController,
@@ -357,6 +358,34 @@ export const buildController = <
   }
 }
 
+/**
+ * The read-only view of a store item that `get(id)` and `list()` hand out. The props are wrapped
+ * in `readonly`: the item's computed caches them, and `BOrchestrator` renders that same object
+ */
+export const toItemHandle = <TItem extends Ref<OrchestratorArrayValue>>(
+  id: ControllerKey,
+  item: TItem,
+): OrchestratorItemHandle<TItem['value']['props']> => ({
+  id,
+  get props() {
+    return readonly(item.value.props) as TItem['value']['props']
+  },
+  show: () => {
+    item.value.fns.show()
+  },
+  hide: (trigger) => {
+    item.value.fns.hide(trigger)
+  },
+})
+
+/** The orchestrator store as consumers see it: `useOrchestratorRegistry().store` */
+export type ReadonlyOrchestratorStoreObject = {
+  readonly [K in keyof OrchestratorStoreObject]: ReadonlyMap<
+    ControllerKey,
+    Readonly<OrchestratorStoreObject[K] extends Map<ControllerKey, infer I> ? I : never>
+  >
+}
+
 export const _newOrchestratorRegistry = (): {
   store: Readonly<Ref<OrchestratorStoreObject>>
   _isToastAppend: Readonly<Ref<boolean>>
@@ -388,15 +417,26 @@ export const _newOrchestratorRegistry = (): {
   }
 }
 
-export const useOrchestratorRegistry = () => {
-  const orchestratorRegistry = inject(orchestratorRegistryKey, null)
+type OrchestratorRegistry = ReturnType<typeof _newOrchestratorRegistry>
 
-  if (orchestratorRegistry) {
-    return orchestratorRegistry
+/**
+ * The orchestrator registry: the one provided above, or a new one provided here. Its `store` is
+ * read-only (writes warn in development); items are changed through the controllers `create()`
+ * returns
+ */
+export const useOrchestratorRegistry = (): Omit<OrchestratorRegistry, 'store'> & {
+  store: Readonly<Ref<ReadonlyOrchestratorStoreObject>>
+} => {
+  let orchestratorRegistry: OrchestratorRegistry | null = inject(orchestratorRegistryKey, null)
+
+  if (!orchestratorRegistry) {
+    orchestratorRegistry = _newOrchestratorRegistry()
+    provide(orchestratorRegistryKey, orchestratorRegistry)
   }
-  const newOrchestratorRegistry = _newOrchestratorRegistry()
-  provide(orchestratorRegistryKey, newOrchestratorRegistry)
-  return newOrchestratorRegistry
+  return {
+    ...orchestratorRegistry,
+    store: readonly(orchestratorRegistry.store) as Readonly<Ref<ReadonlyOrchestratorStoreObject>>,
+  }
 }
 
 export const getOrchestratorControllerId = (propId: string | undefined) => {
