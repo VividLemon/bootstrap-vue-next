@@ -27,7 +27,7 @@ export default {
           type: 'boolean',
           default: false,
           description:
-            'Items stay open when another item opens ("always open"). Items then get no shared `name` and `v-model` is an array of ids',
+            'Items stay open when another item opens ("always open"). Items then get no shared `name` and `v-model` is an array of keys',
         },
         gap: {
           type: 'boolean',
@@ -49,7 +49,7 @@ export default {
           type: 'AccordionModelValue<Free>',
           default: undefined,
           description:
-            'Id of the open item, or an array of open item ids when `free` is set. `undefined` when no item is open. Typed from `free`: `free` (`true`) types it `readonly string[]`, no `free` types it `string`, and `:free` bound to a `boolean` accepts either. Without `free`, an array opens only its first id and is emitted back as that id',
+            'The key of the open item (its `value`, else its `id`), or an array of open item keys when `free` is set. `undefined` when no item is open. Typed from `free`: `free` (`true`) types it `readonly SelectionKey[]`, no `free` types it `SelectionKey`, and `:free` bound to a `boolean` accepts either. Without `free`, an array opens only its first key and is emitted back as that key',
         },
         name: {
           type: 'string',
@@ -74,8 +74,9 @@ export default {
           description: 'Emitted when the open item(s) change',
           args: {
             value: {
-              type: 'string | readonly string[] | undefined',
-              description: 'Id of the open item, or the open item ids when `free` is set',
+              type: 'SelectionKey | readonly SelectionKey[] | undefined',
+              description:
+                'Key of the open item, or the open item keys when `free` is set. A key is the item `value`, else its `id`',
             },
           },
         },
@@ -104,7 +105,7 @@ export default {
           type: 'string',
           default: undefined,
           description:
-            'Id of the `<details>` element and the key of the item in the parent `v-model`. Generated when not set',
+            'Id of the `<details>` element, and the key of the item in the parent `v-model` when it has no `value`. Generated when not set',
         },
         lazy: {
           type: 'boolean',
@@ -126,6 +127,12 @@ export default {
           type: 'string',
           default: undefined,
           description: 'Text of the `<summary>` header',
+        },
+        value: {
+          type: 'SelectionKey',
+          default: undefined,
+          description:
+            "The key the BAccordion `v-model` holds when this item is open. Without it, the item's `id` (explicit or generated). Unique within its BAccordion",
         },
       } satisfies PropRecord<keyof BAccordionItemProps>,
       emits: {

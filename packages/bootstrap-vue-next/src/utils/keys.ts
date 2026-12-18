@@ -6,7 +6,7 @@ import type {
   Ref,
   ShallowRef,
 } from 'vue'
-import type { TabType } from '../types/Tab'
+import type { SelectionKey, TabType } from '../types/Tab'
 import type { AttrsValue } from '../types/AnyValuedAttributes'
 import type { Numberish, ValidationState } from '../types/CommonTypes'
 import type { Size } from '../types/Size'
@@ -37,12 +37,17 @@ const createBvnRegistryInjectionKey = (name: string) =>
 
 // BCarousel
 export const carouselInjectionKey: InjectionKey<{
-  activeIndex: Readonly<Ref<number>>
-  // Each slide registers its template ref, which is also its identity (the element is null in setup)
-  register: (el: Readonly<Ref<HTMLElement | null>>) => void
-  unregister: (el: Readonly<Ref<HTMLElement | null>>) => void
-  indexOf: (el: Readonly<Ref<HTMLElement | null>>) => number
+  // Each slide registers an object that is its identity: its template ref (null in setup) and its
+  // `value`
+  register: (slide: CarouselSlideRegistration) => void
+  unregister: (slide: CarouselSlideRegistration) => void
+  isActive: (slide: CarouselSlideRegistration) => boolean
 }> = createBvnInjectionKey('carousel')
+
+export interface CarouselSlideRegistration {
+  readonly el: Readonly<Ref<HTMLElement | null>>
+  readonly value: Readonly<Ref<SelectionKey | undefined>>
+}
 
 // BTabs
 export const tabsInjectionKey: InjectionKey<{
@@ -99,8 +104,8 @@ export const avatarGroupInjectionKey: InjectionKey<{
 export const accordionInjectionKey: InjectionKey<{
   name: Readonly<Ref<string | undefined>>
   lazy: Readonly<Ref<boolean>>
-  /** Binds an item by its id: whether the accordion has it open, and a way to open or close it */
-  bindItem: (id: Readonly<Ref<string>>) => {
+  /** Binds an item by its key: whether the accordion has it open, and a way to open or close it */
+  bindItem: (key: Readonly<Ref<SelectionKey>>) => {
     open: Readonly<Ref<boolean>>
     setOpen: (open: boolean) => void
   }

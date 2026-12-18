@@ -255,10 +255,13 @@ export interface BFormOtpProps {
   wrapperAttrs?: Readonly<AttrsValue>
 }
 
-/** The `v-model` of `BAccordion`: an array of open ids when `free` is `true`, else one open id */
+/**
+ * The `v-model` of `BAccordion`: the keys of the open items (each item's `value`, else its `id`). An
+ * array when `free` is `true`, else one key
+ */
 export type AccordionModelValue<Free extends boolean = boolean> = Free extends true
-  ? readonly string[]
-  : string
+  ? readonly SelectionKey[]
+  : SelectionKey
 
 export interface BAccordionProps<Free extends boolean = boolean> {
   color?: Pick<ColorExtendables, 'theme'> | null
@@ -281,6 +284,11 @@ export interface BAccordionItemProps {
   modelValue?: boolean
   noTransition?: boolean
   title?: string
+  /**
+   * The key the BAccordion `v-model` holds when this item is open. Without it, the item's `id`
+   * (explicit or generated). Unique within its BAccordion
+   */
+  value?: SelectionKey
 }
 
 export type BMenuDividerProps = Record<string, never>
@@ -1307,7 +1315,8 @@ export interface BCarouselProps {
   interval?: number
   keyboard?: boolean
   labelIndicators?: string
-  modelValue?: number
+  /** The active slide's key: its `value`, else its index */
+  modelValue?: SelectionKey
   noTransition?: boolean
   overlay?: boolean
   pause?: 'hover' | false
@@ -1322,6 +1331,11 @@ export interface BCarouselSlideProps {
   imgSrc?: string
   imgSrcset?: string | readonly string[]
   interval?: number
+  /**
+   * The key the BCarousel `v-model` holds when this slide is active. Without it, the slide's index.
+   * Unique within its BCarousel
+   */
+  value?: SelectionKey
 }
 
 export interface BTransitionProps {
