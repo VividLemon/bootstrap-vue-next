@@ -75,6 +75,7 @@
       "version": "1.5.1",
       "dependencies": {
         "@floating-ui/vue": "^2.0.1",
+        "@skirtle/vue-vnode-utils": "^0.3.0",
         "@vueuse/core": "~15.0.0",
       },
       "devDependencies": {
@@ -788,6 +789,8 @@
     "@sindresorhus/is": ["@sindresorhus/is@7.2.0", "", {}, "sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw=="],
 
     "@sindresorhus/merge-streams": ["@sindresorhus/merge-streams@4.0.0", "", {}, "sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ=="],
+
+    "@skirtle/vue-vnode-utils": ["@skirtle/vue-vnode-utils@0.3.0", "", { "peerDependencies": { "vue": "^3.2.0" } }, "sha512-OXQk2m3UNn4xOUlm1LcnwRzfF0+BF4B+det0SQhp/KOtfG+qbsHA63cfuEAqBvEyUNGB7z3evxWCzQdsVK8kwQ=="],
 
     "@speed-highlight/core": ["@speed-highlight/core@1.2.24", "", {}, "sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw=="],
 
