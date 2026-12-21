@@ -513,6 +513,16 @@ describe('form-select-base', () => {
     expect(receivedProps?.value).toBe('a')
   })
 
+  it('option scoped slot applies to options inside groups', () => {
+    const wrapper = mount(BFormSelectBase, {
+      props: {
+        options: [{ label: 'Group', options: [{ value: 'a', text: 'A' }] }],
+      },
+      slots: { option: (scope: Record<string, unknown>) => `custom ${scope.text}` },
+    })
+    expect(wrapper.get('optgroup > option').text()).toBe('custom A')
+  })
+
   it('renders all three slots in correct order', () => {
     const wrapper = mount(BFormSelectBase, {
       props: { options: ['middle'] },

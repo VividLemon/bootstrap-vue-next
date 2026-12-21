@@ -20,8 +20,14 @@
         :label="option.label"
         :options="option.options"
         :fields="props.fields"
-      />
-      <BFormSelectOption v-else v-bind="option">
+      >
+        <template #option="slotProps">
+          <slot name="option" v-bind="slotProps">
+            {{ slotProps.text }}
+          </slot>
+        </template>
+      </BFormSelectOptionGroup>
+      <BFormSelectOption v-else v-bind="toOptionAttrs(option)">
         <slot name="option" v-bind="option">
           {{ option.text }}
         </slot>
@@ -43,7 +49,7 @@ import { useFocus, useToNumber } from '@vueuse/core'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import { useStateClass } from '../../composables/useStateClass'
-import { useFormSelect, resolveOptionFields } from '../../composables/useFormSelect'
+import { resolveOptionFields, toOptionAttrs, useFormSelect } from '../../composables/useFormSelect'
 import { formSelectKey } from '../../utils/keys'
 
 /**

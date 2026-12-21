@@ -4,7 +4,7 @@
     <BFormSelectOption
       v-for="(option, index) in normalizedOptsWrapper"
       :key="index"
-      v-bind="option"
+      v-bind="toOptionAttrs(option)"
     >
       <slot name="option" v-bind="option">
         {{ 'text' in option ? option.text : '' }}
@@ -21,7 +21,7 @@ import { inputGroupKey } from '../../utils/keys'
 import BFormSelectOption from '../BFormSelect/BFormSelectOption.vue'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
-import { useFormSelect, resolveOptionFields } from '../../composables/useFormSelect'
+import { resolveOptionFields, toOptionAttrs, useFormSelect } from '../../composables/useFormSelect'
 
 /**
  * Base component for BFormDatalist - non-generic implementation using useDefaults.

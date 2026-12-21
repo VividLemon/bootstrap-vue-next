@@ -39,6 +39,9 @@ any other non-array value are rendered as normal options.
 
 <<< FRAGMENT ./demo/OptionsGroups.ts#snippet{ts}
 
+The `option` slot sets the content of every option generated from the `options` prop, including those
+inside groups. The `first` slot renders once, above everything in `options`, not in every group.
+
 ### Option notes
 
 If the initial value of your `v-model` expression does not match any of the options, the

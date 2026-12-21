@@ -16,7 +16,7 @@ import {
 import { pick } from '../../utils/objectUtils'
 import { buildCommonProps } from '../../utils/commonProps'
 
-const optionSlot: SlotRecord = {
+const optionSlot = {
   option: {
     description:
       'Use this slot to have finer control over the content rendered inside each select item',
@@ -35,7 +35,7 @@ const optionSlot: SlotRecord = {
       },
     },
   },
-} as const
+} as const satisfies SlotRecord
 
 export default {
   load: (): ComponentReference => ({
@@ -96,17 +96,17 @@ export default {
         },
       },
       slots: {
-        ...optionSlot,
+        option: {
+          ...optionSlot.option,
+          description:
+            'Content of each `<option>` generated from the `options` prop, including the options inside option groups',
+        },
         default: {
           description: 'Content to place in the form select',
         },
         first: {
           description:
-            "Slot to place options or option groups above options provided via the 'options' prop",
-        },
-        option: {
-          scope: undefined,
-          description: undefined,
+            "Slot to place options or option groups above options provided via the 'options' prop. Rendered once, not in every option group",
         },
       } satisfies SlotRecord<keyof BFormSelectSlots<unknown>>,
       exposed: {
@@ -162,14 +162,10 @@ export default {
       slots: {
         ...optionSlot,
         first: {
-          description: 'Content to place in the form select option group',
-        },
-        default: {
           description: "Slot to place options above options provided via the 'options' prop",
         },
-        option: {
-          scope: undefined,
-          description: undefined,
+        default: {
+          description: "Slot to place options below options provided via the 'options' prop",
         },
       } satisfies SlotRecord<keyof BFormSelectOptionGroupSlots<unknown>>,
     },

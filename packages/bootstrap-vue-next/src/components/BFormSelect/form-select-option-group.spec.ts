@@ -244,6 +244,16 @@ describe('form-select-option-group', () => {
     expect($options[2].text()).toBe('Last')
   })
 
+  it('renders the option slot content', () => {
+    const wrapper = mount(BFormSelectOptionGroup, {
+      props: { options: [{ value: 'a', text: 'A' }, 'b'] },
+      slots: {
+        option: (scope: Record<string, unknown>) => `custom ${scope.text}`,
+      },
+    })
+    expect(wrapper.findAll('option').map((o) => o.text())).toEqual(['custom A', 'custom b'])
+  })
+
   it('option scoped slot receives option data', () => {
     let receivedProps: Record<string, unknown> | undefined
     mount(BFormSelectOptionGroup, {
