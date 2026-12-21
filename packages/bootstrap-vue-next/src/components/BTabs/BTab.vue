@@ -14,7 +14,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, mergeProps, onUnmounted, ref, useAttrs, watch } from 'vue'
+import {
+  computed,
+  inject,
+  mergeProps,
+  onBeforeUpdate,
+  onUnmounted,
+  ref,
+  shallowRef,
+  useAttrs,
+  watch,
+} from 'vue'
 import { useId } from '../../composables/useId'
 import { useDefaults } from '../../composables/useDefaults'
 import type { TabType } from '../../types/Tab'
@@ -58,6 +68,17 @@ const processedAttrs = computed(() => {
   return tabAttrs
 })
 
+// `slots` is not reactive: a parent render can swap, add or remove the title slot (`v-for`, `v-if`,
+// render functions), so it is read again on each update
+const titleSlot = shallowRef(slots.title)
+onBeforeUpdate(() => {
+  titleSlot.value = slots.title
+})
+const hasTitleSlot = computed(() => titleSlot.value !== undefined)
+// BTabs renders this one component for the tab's lifetime, so a new slot function patches the title
+// content instead of remounting it
+const TitleContent = () => titleSlot.value?.({}) ?? []
+
 parentData?.registerTab(
   computed(
     () =>
@@ -69,7 +90,7 @@ parentData?.registerTab(
         disabled: props.disabled,
         hash: props.hash,
         title: props.title,
-        titleComponent: slots.title,
+        titleComponent: hasTitleSlot.value ? TitleContent : undefined,
         titleItemAttrs: props.titleItemAttrs,
         titleLinkAttrs: props.titleLinkAttrs,
         onClick: attrs.onClick,
