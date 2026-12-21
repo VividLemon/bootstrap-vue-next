@@ -250,6 +250,8 @@ export const useTableMapper = <Item>({
     ) {
       const sortCompareValue = unref(pagination.sort.sortCompare)
       const sortNullLastValue = toValue(pagination.sort.sortNullLast)
+      // One collator for the whole sort: `localeCompare` with options resolves one on every comparison
+      const collator = new Intl.Collator(undefined, { numeric: true })
       // Multi-sort
       return mappedItems.sort((a, b) => {
         for (let i = 0; i < sortByItems.length; i++) {
@@ -277,9 +279,7 @@ export const useTableMapper = <Item>({
 
           const comparison = comparer
             ? comparer(a, b, key)
-            : getStringValue(a, key).localeCompare(getStringValue(b, key), undefined, {
-                numeric: true,
-              })
+            : collator.compare(getStringValue(a, key), getStringValue(b, key))
 
           if (comparison !== 0) {
             return order === 'asc' ? comparison : -comparison
