@@ -1,5 +1,5 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, onUnmounted, ref } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import BTabs from './BTabs.vue'
 import BTab from './BTab.vue'
@@ -1771,6 +1771,72 @@ describe('tabs', () => {
       await wrapper.findAll('button')[1]!.trigger('click')
       await settle()
       expect(wrapper.findAll('.lazy').map((n) => n.text())).toEqual(['A', 'B'])
+    })
+  })
+
+  describe('title slot updates', () => {
+    const title = (wrapper: ReturnType<typeof mount>) => wrapper.get('[role="tab"]').text()
+
+    it('updates the label when a v-for item is replaced', async () => {
+      const wrapper = mount({
+        components: { BTabs, BTab },
+        data: () => ({ items: [{ id: 'a', t: 'Old' }] }),
+        template: `
+          <BTabs>
+            <BTab v-for="i in items" :key="i.id"><template #title>{{ i.t }}</template></BTab>
+          </BTabs>`,
+      })
+      await nextTick()
+      expect(title(wrapper)).toBe('Old')
+      await wrapper.setData({ items: [{ id: 'a', t: 'New' }] })
+      expect(title(wrapper)).toBe('New')
+    })
+
+    it('follows a title slot added and removed with v-if', async () => {
+      const wrapper = mount({
+        components: { BTabs, BTab },
+        data: () => ({ custom: false }),
+        template: `
+          <BTabs>
+            <BTab title="Prop"><template v-if="custom" #title>Slot</template></BTab>
+          </BTabs>`,
+      })
+      await nextTick()
+      expect(title(wrapper)).toBe('Prop')
+      await wrapper.setData({ custom: true })
+      expect(title(wrapper)).toBe('Slot')
+      await wrapper.setData({ custom: false })
+      expect(title(wrapper)).toBe('Prop')
+    })
+
+    it('keeps the state of the title content when the slot function changes', async () => {
+      const unmounted = vi.fn<() => void>()
+      const Counter = defineComponent({
+        props: { label: { type: String, required: true } },
+        setup(props) {
+          const count = ref(0)
+          onUnmounted(unmounted)
+          return () => h('span', { onClick: () => count.value++ }, `${props.label} ${count.value}`)
+        },
+      })
+      const label = ref('Old')
+      const renders = vi.fn<() => void>()
+      const wrapper = mount(() => {
+        renders()
+        const text = label.value
+        return h(BTabs, null, () => [
+          h(BTab, { id: 'a' }, { default: () => 'one', title: () => h(Counter, { label: text }) }),
+        ])
+      })
+      await nextTick()
+      await wrapper.get('[role="tab"] span').trigger('click')
+      expect(title(wrapper)).toBe('Old 1')
+      label.value = 'New'
+      await nextTick()
+      expect(title(wrapper)).toBe('New 1')
+      expect(unmounted).not.toHaveBeenCalled()
+      // The refreshed title does not render the parent again
+      expect(renders).toHaveBeenCalledTimes(2)
     })
   })
 })
