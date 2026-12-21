@@ -1,6 +1,6 @@
 <template>
   <!-- #region template -->
-  <BOverlay no-center show rounded="sm">
+  <BOverlay no-center show :rounded="7">
     <template #overlay>
       <BAvatar text="BV" class="position-absolute" style="top: 0; right: 0"
     /></template>

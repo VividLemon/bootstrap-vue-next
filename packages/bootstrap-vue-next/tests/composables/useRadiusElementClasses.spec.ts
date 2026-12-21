@@ -150,61 +150,21 @@ describe('useRadiusElementClasses blackbox test', () => {
     })
   })
 
-  describe('when prop rounded=sm', () => {
-    it('radiusElementClasses contains property rounded-1', () => {
-      const { classes: radiusElementClasses } = useRadiusElementClasses(() => ({
-        rounded: 'sm',
-      }))
-      expect(radiusElementClasses.value).toHaveProperty('rounded-1')
-    })
-
-    it('radiusElementClasses property rounded-1=true', () => {
-      const { classes: radiusElementClasses } = useRadiusElementClasses(() => ({
-        rounded: 'sm',
-      }))
-      expect(radiusElementClasses.value).toHaveProperty('rounded-1')
-    })
-
-    it('radiusElementClasses contains exactly one rounded*=true property', () => {
-      const { classes: radiusElementClasses } = useRadiusElementClasses(() => ({
-        rounded: 'sm',
-      }))
-      expect(findRoundedProperties(radiusElementClasses.value)).toHaveLength(1)
-    })
-  })
-
-  describe('when prop rounded=lg', () => {
-    it('radiusElementClasses contains property rounded-5', () => {
-      const { classes: radiusElementClasses } = useRadiusElementClasses(() => ({
-        rounded: 'lg',
-      }))
-      expect(radiusElementClasses.value).toHaveProperty('rounded-5')
-    })
-
-    it('radiusElementClasses property rounded-5=true', () => {
-      const { classes: radiusElementClasses } = useRadiusElementClasses(() => ({
-        rounded: 'lg',
-      }))
-      expect(radiusElementClasses.value).toHaveProperty('rounded-5')
-    })
-
-    it('radiusElementClasses contains exactly one rounded*=true property', () => {
-      const { classes: radiusElementClasses } = useRadiusElementClasses(() => ({
-        rounded: 'lg',
-      }))
-      expect(findRoundedProperties(radiusElementClasses.value)).toHaveLength(1)
+  describe('when prop rounded="7" (string) or 7 (number)', () => {
+    it.each(['7', 7] as const)('renders only rounded-7 for %j', (rounded) => {
+      const { classes: radiusElementClasses } = useRadiusElementClasses(() => ({ rounded }))
+      expect(radiusElementClasses.value).toEqual({ 'rounded-7': true })
     })
   })
 
   it('radiusElementClasses to be correct when all edge properties are specified', () => {
     const { classes: radiusElementClasses } = useRadiusElementClasses(() => ({
-      roundedSides: { top: 'lg', bottom: 'sm', start: 2, end: '4' },
+      roundedSides: { top: 9, bottom: '3', start: 2, end: '4' },
     }))
 
     expect(radiusElementClasses.value).toEqual({
-      rounded: false,
-      'rounded-top-5': true,
-      'rounded-bottom-1': true,
+      'rounded-top-9': true,
+      'rounded-bottom-3': true,
       'rounded-start-2': true,
       'rounded-end-4': true,
     })

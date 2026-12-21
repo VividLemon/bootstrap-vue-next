@@ -8,7 +8,7 @@ Use this page as a quick reference for shared TypeScript types exposed throughou
 
 ## Alignment
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type AlignmentCommon = 'start' | 'end' | 'center'
@@ -27,7 +27,7 @@ type ContainerPosition = `${ContainerVerticalAlign}-${ContainerHorizontalAlign}`
 
 ## AriaInvalid
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type AriaInvalid = boolean | 'grammar' | 'spelling'
@@ -37,7 +37,7 @@ type AriaInvalid = boolean | 'grammar' | 'spelling'
 
 ## AttrsValue
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type AttrsValue = Record<string, any>
@@ -47,7 +47,7 @@ type AttrsValue = Record<string, any>
 
 ## BadgeVariant
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type BadgeVariant = 'subtle' | 'outline'
@@ -59,7 +59,7 @@ type BadgeVariant = 'subtle' | 'outline'
 
 Applied with a `bg-<value>` class (`bg` keys of `color` props).
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type BgColor =
@@ -84,7 +84,7 @@ type BgColor =
 
 This type is only used for the Toast component.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type BodyProp =
@@ -105,7 +105,7 @@ type BodyProp =
 
 Applied with a `border-<value>` class (`border` keys of `color` props).
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type BorderColor =
@@ -127,7 +127,7 @@ type BorderColor =
 
 This type is only used for the Breadcrumb component.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 interface BreadcrumbItem {
@@ -144,7 +144,7 @@ type BreadcrumbItemRaw = BreadcrumbItem | string
 
 ## Breakpoint
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type Breakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl'
@@ -156,7 +156,7 @@ Bootstrap v6 breakpoint widths: `sm` 576px, `md` 768px, `lg` 1024px, `xl` 1280px
 
 ## ButtonType
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type ButtonType = 'button' | 'submit' | 'reset'
@@ -168,7 +168,7 @@ type ButtonType = 'button' | 'submit' | 'reset'
 
 The button _style_. The color is set separately with the `color` prop's `theme` key (a [`ThemeColor`](#themecolor)).
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type ButtonVariant = 'solid' | 'outline' | 'subtle' | 'text' | 'link'
@@ -180,7 +180,7 @@ The `styled` button class is a separate `BButton` prop and is combined with a bu
 
 ## CheckboxOption
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type CheckboxOption = {
@@ -194,7 +194,7 @@ type CheckboxOption = {
 
 ## CheckboxOptionRaw
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type CheckboxOptionRaw = string | number | (Partial<CheckboxOption> & Record<string, unknown>)
@@ -204,7 +204,7 @@ type CheckboxOptionRaw = string | number | (Partial<CheckboxOption> & Record<str
 
 ## CheckboxValue
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type CheckboxValue =
@@ -221,7 +221,7 @@ type CheckboxValue =
 
 ## ClassValue
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 export type ClassValue = any
@@ -233,7 +233,7 @@ export type ClassValue = any
 
 Shared props of components that can be themed or colored with utilities.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type ColorExtendables = {
@@ -247,7 +247,7 @@ type ColorExtendables = {
 
 ## ColsNumbers
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type ColsBaseNumber = 1 | 2 | 3 | 4 | 5
@@ -283,7 +283,7 @@ export type GridFlow = 'row' | 'column' | 'dense'
 
 ## CombinedPlacement
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type CombinedPlacement = Placement | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'
@@ -293,7 +293,7 @@ type CombinedPlacement = Placement | 'top-start' | 'top-end' | 'bottom-start' | 
 
 ## ContainerPosition
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type ContainerVerticalAlign = Exclude<VerticalAlign, 'baseline' | 'text-top' | 'text-bottom'>
@@ -307,7 +307,7 @@ type ContainerPosition = `${ContainerVerticalAlign}-${ContainerHorizontalAlign}`
 
 Applied with a `fg-<value>` class (`fg` keys of `color` props).
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type FgColor =
@@ -332,7 +332,7 @@ type FgColor =
 
 The documented Bootstrap color opacity utilities, accepted as numbers or numeric strings.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type ColorOpacityNumber = 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100
@@ -343,7 +343,7 @@ type ColorOpacity = ColorOpacityNumber | `${ColorOpacityNumber}`
 
 ## FormValidate
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type FormValidate = boolean | 'valid'
@@ -353,7 +353,7 @@ type FormValidate = boolean | 'valid'
 
 ## InputType
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type InputType =
@@ -378,7 +378,7 @@ type InputType =
 
 ## LinkDecorators
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type LinkOpacity = ColorOpacity
@@ -391,7 +391,7 @@ type UnderlineOffset = UnderlineOffsetNumber | `${UnderlineOffsetNumber}`
 
 ## LinkTarget
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type LinkTarget = '_self' | '_blank' | '_parent' | '_top'
@@ -403,7 +403,7 @@ type LinkTarget = '_self' | '_blank' | '_parent' | '_top'
 
 A single value or a list of values. Color props use it so utilities can be stacked, for example `:color="{ bg: 'success' }"` or `:color="{ bg: ['success', 90] }"`.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type MaybeArray<T> = T | readonly T[]
@@ -413,7 +413,7 @@ type MaybeArray<T> = T | readonly T[]
 
 ## MaybePromise
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type MaybePromise<T> = Promise<T> | T
@@ -423,7 +423,7 @@ type MaybePromise<T> = Promise<T> | T
 
 ## Placement
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type Placement = 'top' | 'bottom' | 'start' | 'end'
@@ -433,7 +433,7 @@ type Placement = 'top' | 'bottom' | 'start' | 'end'
 
 ## Position
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type Position =
@@ -448,7 +448,7 @@ type Position =
 
 ## PopoverPlacement
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type PopoverPlacement = Placement | 'auto' | 'auto-start' | 'auto-end'
@@ -458,7 +458,7 @@ type PopoverPlacement = Placement | 'auto' | 'auto-start' | 'auto-end'
 
 Where `Placement` is defined in [@floating-ui/vue](https://floating-ui.com/) as
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type Placement =
@@ -483,7 +483,7 @@ type Placement =
 Per-breakpoint values for props such as `BCol` `cols` or `BRow` `gutterX`. The keys are the Bootstrap v6
 class prefixes; `xs` means "no prefix". Only the object form is accepted.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type ResponsiveKey = 'xs' | Breakpoint
@@ -496,7 +496,7 @@ type Responsive<T> = Partial<Record<ResponsiveKey, T>>
 
 ## RadioOption
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type RadioOption = {
@@ -510,7 +510,7 @@ type RadioOption = {
 
 ## RadioOptionRaw
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type RadioOptionRaw = string | number | (Partial<RadioOption> & Record<string, unknown>)
@@ -520,7 +520,7 @@ type RadioOptionRaw = string | number | (Partial<RadioOption> & Record<string, u
 
 ## RadioValue
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type RadioValue =
@@ -536,26 +536,19 @@ type RadioValue =
 
 ## RadiusElement
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
-type RadiusNumber = 0 | 1 | 2 | 3 | 4 | 5
-type RadiusElement =
-  | 'circle'
-  | 'pill'
-  | 'none'
-  | 'sm'
-  | 'md'
-  | 'lg'
-  | RadiusNumber
-  | `${RadiusNumber}`
+// Bootstrap v6 radius steps, rendered as `rounded-<n>` (`--bs-radius-0` to `--bs-radius-9`)
+type RadiusNumber = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+type RadiusElement = 'circle' | 'pill' | 'none' | RadiusNumber | `${RadiusNumber}`
 ```
 
 </BCard>
 
 ## RadiusElementExtendables
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type RadiusSides = Partial<Record<'top' | 'bottom' | 'start' | 'end', boolean | RadiusElement>>
@@ -572,7 +565,7 @@ type RadiusElementExtendables = {
 
 A section spied by the [`useScrollspy`](/docs/composables/useScrollspy) composable.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 interface ScrollspySection {
@@ -586,7 +579,7 @@ interface ScrollspySection {
 
 ## SelectValue
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type SelectValue =
@@ -602,7 +595,7 @@ type SelectValue =
 
 ## Size
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type Size = 'sm' | 'md' | 'lg'
@@ -612,7 +605,7 @@ type Size = 'sm' | 'md' | 'lg'
 
 ## PlaceholderAnimation
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type PlaceholderAnimation = 'wave' | 'pulse' | 'glow'
@@ -622,7 +615,7 @@ type PlaceholderAnimation = 'wave' | 'pulse' | 'glow'
 
 ## SpinnerType
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type SpinnerType = 'border' | 'grow'
@@ -632,7 +625,7 @@ type SpinnerType = 'border' | 'grow'
 
 ## TableField
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type TableFieldFormatter<T = any> = (obj: { value: unknown; key: string; item: T }) => string
@@ -683,7 +676,7 @@ type TableFieldRaw<T = Record<string, unknown>> = string | TableField<T>
 
 ## TableItem
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type TableItem<T = Record<string, unknown>> = T & {
@@ -711,7 +704,7 @@ type BTableProvider<T> = (
 
 ## TableSortBy
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type BTableSortByOrder = 'desc' | 'asc' | undefined
@@ -728,7 +721,7 @@ type BTableSortBy<T = any> = {
 
 The theme colors, derived from the keys of the augmentable [`ThemeColors`](#themecolors) interface. Applied with a `theme-<color>` class.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type ThemeColor = keyof ThemeColors
@@ -741,7 +734,7 @@ type ThemeColor = keyof ThemeColors
 
 Interface listing the available theme colors. It can be [augmented](#extending-types) to register custom themes.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 interface ThemeColors {
@@ -760,7 +753,7 @@ interface ThemeColors {
 
 ## TransitionMode
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type TransitionMode = 'in-out' | 'out-in'
@@ -772,7 +765,7 @@ type TransitionMode = 'in-out' | 'out-in'
 
 Options of the [`useScrollspy`](/docs/composables/useScrollspy) composable.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 interface UseScrollspyOptions {
@@ -788,7 +781,7 @@ interface UseScrollspyOptions {
 
 ## VerticalAlign
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type VerticalAlign = 'baseline' | 'top' | 'middle' | 'bottom' | 'text-top' | 'text-bottom'
@@ -807,7 +800,7 @@ You can extend some types to use your own values (e.g. colors, sizes). This requ
 Suppose we want to add a purple theme, an extra button style, and extra-large (xl) sizes.
 We need to create a declaration file in the root of vue project.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 // shims-bootstrap-vue-next.d.ts
@@ -833,7 +826,7 @@ declare module 'bootstrap-vue-next' {
 
 New values can be used now and the type check will be successful:
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```vue-html
 <BButton :color="{ theme: 'purple' }" size="xl">Extra large purple button</BButton>
@@ -847,7 +840,7 @@ New values can be used now and the type check will be successful:
 
 A theme color or a theme modifier. Modifiers stack with a theme, for example `:color="{ theme: ['primary', 'contrast'] }"` renders `theme-primary theme-contrast`.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type ThemeModifier = 'contrast' | 'subtle' | 'muted' | 'border' | 'reset'
@@ -860,7 +853,7 @@ type ThemeValue = ThemeColor | ThemeModifier
 
 The type of `theme` keys. A single theme color or modifier, or an array where an optional theme color comes **first**, followed by modifiers. Two theme colors in one array are rejected by the type checker.
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 type ThemeProp = ThemeValue | readonly [ThemeColor, ...ThemeModifier[]] | readonly ThemeModifier[]
@@ -870,7 +863,7 @@ type ThemeProp = ThemeValue | readonly [ThemeColor, ...ThemeModifier[]] | readon
 
 Arrays written inline in a template are checked directly. An array stored in a variable first must use `as const` or a `ThemeProp` annotation, otherwise TypeScript widens it to `string[]`:
 
-<BCard class="bg-body-tertiary">
+<BCard class="bg-1">
 
 ```ts
 const theme = ['danger', 'subtle'] as const

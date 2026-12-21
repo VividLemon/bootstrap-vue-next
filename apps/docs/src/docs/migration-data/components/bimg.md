@@ -51,6 +51,7 @@ Lazy loading is now achieved through the native `loading` attribute rather than 
 
 - Extracted from the canonical BootstrapVue → BootstrapVueNext migration guide.
 - Review related migrations for shared prop, event, and slot changes.
+- Bootstrap v6: the radius scale changed, and `RadiusElement` follows it. `sm`, `md` and `lg` are removed; `rounded` and each `rounded-sides` key take `true`, `circle`, `pill`, `none` or a step from `0` to `9` (`rounded-0`–`rounded-9`), as a number or a string (`rounded="7"` and `:rounded="7"` are the same). `true` renders the default `rounded` (0.5rem, the same as step `5`). Replace `md` with `true`, and `sm` / `lg` with a number: `3` for v5's small radius (0.25rem), `5` for v5's large radius (0.5rem). This applies to `BImg`, `BCardImg` and `BOverlay`. In v6, `.rounded-1` is 0.125rem, so classes you set yourself also need new numbers (for example `rounded-1` → `rounded-3`).
 
 ## Safe Automatic Rewrite
 

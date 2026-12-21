@@ -4,7 +4,7 @@
 
     <h3 class="mt-3">Basic (Multiple)</h3>
     <BFormFile v-model="files1" multiple />
-    <div class="mt-2 small text-muted">Selected: {{ files1?.length || 0 }} files</div>
+    <div class="mt-2 small fg-secondary">Selected: {{ files1?.length || 0 }} files</div>
 
     <h3 class="mt-4">Invalid State</h3>
     <BFormFile v-model="files2" :state="false" multiple />
@@ -16,7 +16,7 @@
 
     <h3 class="mt-4">Single File</h3>
     <BFormFile v-model="file1" />
-    <div class="mt-2 small text-muted">Selected: {{ file1?.name || 'None' }}</div>
+    <div class="mt-2 small fg-secondary">Selected: {{ file1?.name || 'None' }}</div>
 
     <h3 class="mt-4">With Label</h3>
     <BFormFile v-model="files4" label="Choose files" multiple />
