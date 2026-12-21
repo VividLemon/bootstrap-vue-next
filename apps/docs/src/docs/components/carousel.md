@@ -109,6 +109,9 @@ mount without animation. Without a model, or with a key that no slide has, the c
 first slide (on the current slide once mounted) and emits that slide's key. `value` is only a key:
 slide ids and the indicators do not depend on it.
 
+When the slides change, the carousel rests on the model's slide without a transition or a `slide`
+event. You can add a slide and set the model to its key in the same tick.
+
 <<< DEMO ./demo/CarouselModel.vue
 
 ## Events

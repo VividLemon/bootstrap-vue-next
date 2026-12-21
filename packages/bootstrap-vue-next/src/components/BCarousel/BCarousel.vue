@@ -228,14 +228,20 @@ const engine = useCarouselEngine({
 
 // Synchronous, so a model watcher still pending (from the mount, say) sees the new key, not a stale one
 watch(activeIndex, syncModel, { flush: 'sync' })
-watch(modelValue, (key) => {
-  if (!isMounted.value) return
-  const index = indexOfKey(key)
-  if (index === activeIndex.value) return
-  // An unknown key, or a change that is prevented or impossible, reverts the model to the active slide
-  const result = index === -1 ? 'invalid' : engine.to(index)
-  if (result === 'prevented' || result === 'invalid') syncModel()
-})
+// After the render (`post`), so a key set together with the slides is looked up in the new slides:
+// adding a slide and selecting it in the same tick finds it (the `keys` watcher then rests on it)
+watch(
+  modelValue,
+  (key) => {
+    if (!isMounted.value) return
+    const index = indexOfKey(key)
+    if (index === activeIndex.value) return
+    // An unknown key, or a change that is prevented or impossible, reverts the model to the active slide
+    const result = index === -1 ? 'invalid' : engine.to(index)
+    if (result === 'prevented' || result === 'invalid') syncModel()
+  },
+  { flush: 'post' },
+)
 // Slides were added, removed, reordered or given new keys: rest on the model's slide without a
 // transition, else stay at the same position. Changing the active slide's key makes the model's key
 // unknown, so the carousel stays put and the model gets the new key
