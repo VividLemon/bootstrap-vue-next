@@ -6,12 +6,12 @@ import { computed, type MaybeRefOrGetter, readonly, ref, toRef, watch } from 'vu
  *
  * @param {MaybeRefOrGetter<number>} length the total amount of time to loop through in ms
  * @param {MaybeRefOrGetter<number>} interval how often the interval should refresh. Default 1000
- * @param {Readonly<{immediate?: boolean}>} opts `immediate` starts the countdown right away. Default true
+ * @param {{immediate?: boolean}} intervalOpts opts to pass to the interval fn. Default {}
  */
 export const useCountdown = (
   length: MaybeRefOrGetter<number>,
   interval: number | 'requestAnimationFrame',
-  { immediate = true }: Readonly<{ immediate?: boolean }> = {},
+  intervalOpts: { immediate?: boolean } = {},
 ) => {
   const resolvedLength = readonly(toRef(length))
 
@@ -20,12 +20,11 @@ export const useCountdown = (
   const target = ref(Date.now() + resolvedLength.value)
 
   const { isActive, pause, resume, timestamp } = useTimestamp({
-    // VueUse 15 replaced the `interval`/`immediate` options with a scheduler
+    controls: true,
     scheduler: (cb) =>
       interval === 'requestAnimationFrame'
-        ? useRafFn(cb, { immediate })
-        : useIntervalFn(cb, interval, { immediate }),
-    controls: true,
+        ? useRafFn(cb, intervalOpts)
+        : useIntervalFn(cb, interval, intervalOpts),
     callback: (v) => {
       if (v >= target.value) {
         isPaused.value = false

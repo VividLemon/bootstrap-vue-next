@@ -738,6 +738,71 @@ describe('popover', () => {
       expect(wrapper.emitted('hide')).toBeUndefined()
     })
 
+    const pressKey = (target: EventTarget, key = 'Escape') => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      target.dispatchEvent(event)
+      return event
+    }
+
+    it('ignores keys other than Escape', async () => {
+      const wrapper = mountWithActivator({ modelValue: true })
+      await flush()
+      expect(pressKey(document.body, 'Enter').defaultPrevented).toBe(false)
+      await flush()
+      expect(wrapper.emitted('hide')).toBeUndefined()
+    })
+
+    it('Escape hides a hover-triggered popover while focus is elsewhere', async () => {
+      const wrapper = mountWithActivator({ triggers: 'hover' })
+      await wrapper.get('button').trigger('pointerenter')
+      await flush()
+      expect(wrapper.emitted('shown')).toHaveLength(1)
+      expect(document.activeElement).not.toBe(wrapper.get('button').element)
+      pressKey(document.body)
+      await flush()
+      const hidden = wrapper.emitted('hidden') as [{ trigger: string | null }][]
+      expect(hidden[0]?.[0].trigger).toBe('esc')
+    })
+
+    it('leaves the next Escape to an ancestor (such as a dialog)', async () => {
+      const wrapper = mountWithActivator({ modelValue: true })
+      await flush()
+      const ancestor = vi.fn<(e: KeyboardEvent) => void>()
+      document.body.addEventListener('keydown', ancestor)
+      try {
+        pressKey(wrapper.get('button').element)
+        await flush()
+        expect(wrapper.emitted('hidden')).toHaveLength(1)
+        expect(ancestor).not.toHaveBeenCalled()
+        pressKey(wrapper.get('button').element)
+        expect(ancestor).toHaveBeenCalledTimes(1)
+      } finally {
+        document.body.removeEventListener('keydown', ancestor)
+      }
+    })
+
+    it('stays open when the esc hide is prevented', async () => {
+      const wrapper = mountWithActivator({
+        modelValue: true,
+        onHide: (event: Event & { trigger?: string | null }) => {
+          if (event.trigger === 'esc') event.preventDefault()
+        },
+      })
+      await flush()
+      pressKey(document.body)
+      await flush()
+      expect(wrapper.emitted('hide-prevented')).toHaveLength(1)
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+      expect(wrapper.get('div.popover').classes()).toContain('show')
+    })
+
+    it('stops listening for Escape once unmounted', async () => {
+      const wrapper = mountWithActivator({ modelValue: true })
+      await flush()
+      wrapper.unmount()
+      expect(pressKey(document.body).defaultPrevented).toBe(false)
+    })
+
     it('sets aria-describedby on the slot activator while shown', async () => {
       const wrapper = mountWithActivator()
       const button = wrapper.get('button')

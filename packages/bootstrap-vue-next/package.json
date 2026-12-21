@@ -1,7 +1,7 @@
 {
   "name": "bootstrap-vue-next",
   "displayName": "BootstrapVueNext",
-  "version": "1.3.0",
+  "version": "1.5.1",
   "private": false,
   "description": "Seamless integration of Vue 3, Bootstrap 5, and TypeScript for modern, type-safe UI development",
   "keywords": [
