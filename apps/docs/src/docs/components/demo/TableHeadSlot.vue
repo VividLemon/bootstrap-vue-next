@@ -8,7 +8,7 @@
 
       <!-- A custom formatted header cell for field 'name' -->
       <template #head(name)="data">
-        <span class="fg-info">{{ data.label!.toUpperCase() }}</span>
+        <span class="fg-info">{{ data.label?.toUpperCase() }}</span>
       </template>
 
       <!-- A custom formatted footer cell for field 'name' -->

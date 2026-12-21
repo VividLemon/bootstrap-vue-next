@@ -25,7 +25,8 @@ import { linkProps, linkTo } from '../../utils/linkProps'
 
 /** `BNavbarDrawer` is a `BDrawer` with the navbar defaults: its reference, without the props it drops */
 const navbarDrawer = () => {
-  const BDrawer = drawerData.load().BDrawer!
+  const { BDrawer } = drawerData.load()
+  if (!BDrawer) throw new Error('drawer.data.ts has no BDrawer')
   const props = omit(BDrawer.props as PropRecord<keyof BDrawerProps>, [
     'lazy',
     'responsive',

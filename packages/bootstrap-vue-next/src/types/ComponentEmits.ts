@@ -145,6 +145,11 @@ export type BNavItemEmits = {
   click: [value: MouseEvent]
 }
 
+export type BNavOverflowEmits = {
+  /** Items are in the More menu after a measurement (none: not emitted) */
+  overflow: [value: { overflowCount: number; visibleCount: number }]
+}
+
 export type BNavbarDrawerEmits = BDrawerEmits
 
 export type BNavbarToggleEmits = {

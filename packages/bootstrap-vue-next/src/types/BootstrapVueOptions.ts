@@ -88,6 +88,7 @@ export const componentsWithExternalPath = {
   BNavForm: '/components/BNav',
   BNavItem: '/components/BNav',
   BNavItemMenu: '/components/BNav',
+  BNavOverflow: '/components/BNav',
   BNavText: '/components/BNav',
   BNavbar: '/components/BNavbar',
   BNavbarBrand: '/components/BNavbar',
@@ -284,6 +285,7 @@ type UnmappedComponentProps<BFormSelectOption = any, BTableLite = any, BTable = 
   BFormField: ComponentProps.BFormFieldProps
   BFormGroup: ComponentProps.BFormGroupProps
   BNavItemMenu: ComponentProps.BNavItemMenuProps
+  BNavOverflow: ComponentProps.BNavOverflowProps
   BRow: ComponentProps.BRowProps
   BInput: ComponentProps.BFormInputProps
   BFormOtp: ComponentProps.BFormOtpProps

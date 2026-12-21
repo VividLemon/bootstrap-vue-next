@@ -47,7 +47,7 @@ const tabs = [
   { value: 'info', title: 'Info', content: "I'm the last tab" },
 ]
 
-const activeTab = ref(tabs[0]!.value)
+const activeTab = ref(tabs[0]?.value ?? undefined)
 
 // Your own list decides what "next" means: skip disabled tabs, stop at the ends
 const move = (step: 1 | -1) => {

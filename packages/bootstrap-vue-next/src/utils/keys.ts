@@ -1,4 +1,5 @@
 import type {
+  Component,
   ComponentInternalInstance,
   ComponentPublicInstance,
   ComputedRef,
@@ -217,6 +218,63 @@ export interface MenuLevelSubmenu {
   element: Readonly<Ref<HTMLElement | null>>
   readonly close: () => void
 }
+
+/**
+ * An item of a nav inside `BNavOverflow`, as the overflow knows it: what it needs to measure the
+ * item (its `li`) and to render its copy in the "More" menu while it is overflowed
+ */
+export type NavOverflowEntry = {
+  /** Identity of the item, shared with its copy in the More menu */
+  readonly id: string
+  /** The `li.nav-item` */
+  readonly element: Readonly<Ref<HTMLElement | null>>
+  /** `keep`: never overflowed */
+  readonly keep: boolean
+  /** Focuses the item's `.nav-link` (after the item comes back from the More menu) */
+  readonly focus: () => void
+} & (
+  | {
+      readonly kind: 'item'
+      /** `BMenuItem` props of the copy (the item's link props) */
+      readonly linkProps: Readonly<Record<string, unknown>>
+      readonly onClick: (event: MouseEvent) => void
+      /** Renders the item's default slot (`useSlotComponent`) */
+      readonly content: Component | undefined
+    }
+  | {
+      readonly kind: 'menu'
+      readonly text: string | undefined
+      readonly disabled: boolean
+      /** Render the item's slots (`useSlotComponent`) */
+      readonly buttonContent: Component | undefined
+      readonly content: Component | undefined
+    }
+)
+
+/** `BNavOverflow` to the nav it wraps (`BNav` / `BNavbarNav`), and that nav to its items */
+export interface NavOverflowContext {
+  /**
+   * A nav binds to the overflow during its setup: the More item renders in it and its items register.
+   * Only one nav binds at a time; `false` (and a warning in development) for any other
+   */
+  readonly bindNav: () => boolean
+  /** The bound nav's element, once it is mounted (and when its `tag` changes) */
+  readonly setNav: (element: HTMLElement | null) => void
+  /** The bound nav unmounts: another nav can bind */
+  readonly unbindNav: () => void
+  readonly register: (entry: Readonly<Ref<NavOverflowEntry>>) => void
+  /** Unregisters an item (the same ref) */
+  readonly unregister: (entry: Readonly<Ref<NavOverflowEntry>>) => void
+  /** Whether the item with this id is in the More menu (its `li` is hidden) */
+  readonly isOverflowed: (id: string) => boolean
+}
+
+export const navOverflowInjectionKey: InjectionKey<NavOverflowContext | null> =
+  createBvnInjectionKey('navOverflow')
+
+/** What a nav bound to `BNavOverflow` passes to its items: the same context */
+export const navOverflowItemsInjectionKey: InjectionKey<NavOverflowContext | null> =
+  createBvnInjectionKey('navOverflowItems')
 
 export const navbarInjectionKey: InjectionKey<{
   tag?: Readonly<Ref<string>>

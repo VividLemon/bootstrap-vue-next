@@ -7,6 +7,9 @@ import type {
   BNavItemMenuSlots,
   BNavItemProps,
   BNavItemSlots,
+  BNavOverflowEmits,
+  BNavOverflowProps,
+  BNavOverflowSlots,
   BNavProps,
   BNavSlots,
   BNavTextProps,
@@ -133,6 +136,12 @@ export default {
     BNavItem: {
       props: {
         [defaultPropSectionSymbol]: {
+          keep: {
+            type: 'boolean',
+            default: false,
+            description:
+              'Inside `BNavOverflow`: the item never moves to the More menu (adds `.nav-overflow-keep`)',
+          },
           linkAttrs: {
             type: 'Readonly<AttrsValue>',
             default: undefined,
@@ -173,6 +182,12 @@ export default {
       styleSpec: { kind: StyleKind.OverrideClass, value: '.nav-item' },
       props: {
         ...omit(menuProps, ['color', 'size', 'variant']),
+        keep: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Inside `BNavOverflow`: the item never moves to the More menu (adds `.nav-overflow-keep`)',
+        },
         text: {
           type: 'string',
           default: undefined,
@@ -193,6 +208,93 @@ export default {
         },
       } satisfies SlotRecord<keyof BNavItemMenuSlots>,
       exposed: menuExposed,
+    },
+    BNavOverflow: {
+      styleSpec: { kind: StyleKind.OverrideClass, value: '.nav-overflow' },
+      props: {
+        collapseBelow: {
+          type: 'number | Breakpoint',
+          default: 0,
+          description:
+            'Below this wrapper width, every item except `keep` ones moves to the More menu: pixels, or a breakpoint name (`sm`, `md`, ...). `0` turns it off',
+        },
+        iconPlacement: {
+          type: "'start' | 'end'",
+          default: 'start',
+          description: 'Position of the icon in the More toggle, before or after `more-text`',
+        },
+        menuAttrs: {
+          type: 'Readonly<AttrsValue>',
+          default: undefined,
+          description: 'Attributes for the More menu (`.nav-overflow-menu.menu`)',
+        },
+        menuPlacement: {
+          type: 'Placement',
+          default: 'bottom-end',
+          description: 'Placement of the More menu (Floating UI placement)',
+        },
+        menuStrategy: {
+          type: "'absolute' | 'fixed'",
+          default: 'absolute',
+          description:
+            "Positioning strategy of the More menu. Use `'fixed'` when an ancestor with `overflow` clips it",
+        },
+        moreText: {
+          type: 'string',
+          default: 'More',
+          description:
+            'Text of the More toggle. `\'\'` renders the icon only, named with `aria-label="More"`',
+        },
+        threshold: {
+          type: 'number',
+          default: 0,
+          description: 'Least number of items kept visible before items overflow',
+        },
+        toggleAttrs: {
+          type: 'Readonly<AttrsValue>',
+          default: undefined,
+          description:
+            'Attributes for the More toggle (`button.nav-link.nav-overflow-toggle`), for example an `aria-label`',
+        },
+      } satisfies PropRecord<keyof BNavOverflowProps>,
+      emits: {
+        overflow: {
+          description:
+            'Emitted after every measurement (each resize of the wrapper) that leaves items in the More menu. Not emitted when nothing overflows',
+          args: {
+            value: {
+              type: '{overflowCount: number, visibleCount: number}',
+              description: 'How many items are in the More menu, and how many are visible',
+            },
+          },
+        },
+      } satisfies EmitRecord<keyof BNavOverflowEmits>,
+      slots: {
+        default: {
+          description: 'The `BNav` (or `BNavbarNav`) whose items overflow',
+          scope: {},
+        },
+        'button-content': {
+          description: 'Content of the More toggle. Replaces the icon and `more-text`',
+          scope: {
+            overflowCount: {
+              type: 'number',
+              description: 'How many items are in the More menu',
+            },
+          },
+        },
+        'more-icon': {
+          description: 'Icon of the More toggle. Default: three dots',
+          scope: {},
+        },
+      } satisfies SlotRecord<keyof BNavOverflowSlots>,
+      exposed: {
+        update: {
+          type: '() => void',
+          description:
+            'Measures again. Resizing the wrapper and adding or removing items already do; call it after an item changed width (its text, a web font loading)',
+        },
+      },
     },
     BNavText: {
       styleSpec: { kind: StyleKind.OverrideClass, value: '.navbar-text' },

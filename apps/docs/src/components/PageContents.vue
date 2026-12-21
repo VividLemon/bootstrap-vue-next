@@ -1,8 +1,8 @@
 <template>
   <BNav vertical small class="otp-nav">
     <PageContentsItem
-      v-for="item in contents?.children"
-      :key="item.id!"
+      v-for="(item, index) in contents?.children"
+      :key="item.id ?? index"
       :item="item"
       :active-id="activeId"
     />

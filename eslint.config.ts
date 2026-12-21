@@ -69,6 +69,21 @@ export default defineConfigWithVueTs(
     fileURLToPath(new URL('./vite.config.ts', import.meta.url)),
   )),
 
+  {
+    name: 'bvn/no-non-null-assertion',
+    // `value!` hides a possible null from TypeScript: narrow it, or change the type. Specs may use it.
+    // Here and not in Oxlint, as every package lints with ESLint, which also reads Vue templates
+    files: ['**/*.{vue,ts,mts,tsx}'],
+    ignores: ['**/*.{spec,test}.{ts,tsx}', '**/__tests__/**'],
+    rules: {
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      'vue/no-restricted-syntax': [
+        'error',
+        { selector: 'TSNonNullExpression', message: 'Forbidden non-null assertion.' },
+      ],
+    },
+  },
+
   // Oxfmt formats; no ESLint formatting rules
   skipFormatting,
 )

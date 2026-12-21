@@ -817,12 +817,42 @@ export interface BNavFormProps extends BFormProps {
 }
 
 export interface BNavItemProps extends BLinkProps {
+  /** Inside `BNavOverflow`: the item never moves to the More menu (`.nav-overflow-keep`) */
+  keep?: boolean
   linkAttrs?: Readonly<AttrsValue>
 }
 
 /** A nav item that opens a menu. The toggle is a `button.nav-link`, so `BMenu`'s button styling props don't apply */
 export interface BNavItemMenuProps extends Omit<BMenuProps, 'color' | 'size' | 'variant'> {
+  /** Inside `BNavOverflow`: the item never moves to the More menu (`.nav-overflow-keep`) */
+  keep?: boolean
   /** Attributes for the toggle `button.nav-link`. Fallthrough attributes go to the `li.nav-item` */
+  toggleAttrs?: Readonly<AttrsValue>
+}
+
+/**
+ * Bootstrap v6 Nav overflow (the Priority+ pattern): wraps a `BNav` (or `BNavbarNav`) and moves the
+ * items that don't fit into a "More" menu
+ */
+export interface BNavOverflowProps {
+  /**
+   * Below this wrapper width every item except `keep` ones moves to the More menu: pixels, or a
+   * breakpoint name. `0` turns it off
+   */
+  collapseBelow?: number | Breakpoint
+  /** Position of the icon in the More toggle, before or after `moreText` */
+  iconPlacement?: 'start' | 'end'
+  /** Attributes for the More menu (`.nav-overflow-menu.menu`) */
+  menuAttrs?: Readonly<AttrsValue>
+  /** Placement of the More menu */
+  menuPlacement?: FloatingPlacement
+  /** Positioning strategy of the More menu: `'fixed'` escapes an ancestor that clips it */
+  menuStrategy?: Strategy
+  /** Text of the More toggle. `''` renders the icon only, named `aria-label="More"` */
+  moreText?: string
+  /** Least number of items kept visible before items overflow */
+  threshold?: number
+  /** Attributes for the More toggle (`button.nav-link.nav-overflow-toggle`) */
   toggleAttrs?: Readonly<AttrsValue>
 }
 

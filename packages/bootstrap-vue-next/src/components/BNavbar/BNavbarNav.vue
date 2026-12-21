@@ -1,11 +1,17 @@
 <template>
-  <component :is="props.tag" class="navbar-nav" :class="computedClasses">
+  <component
+    :is="props.tag"
+    ref="element"
+    class="navbar-nav"
+    :class="[computedClasses, { nav: inOverflow }]"
+  >
     <slot />
   </component>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
+import { useNavOverflowNav } from '../../composables/useNavOverflowNav'
 import { useAlignment } from '../../composables/useAlignment'
 import { useDefaults } from '../../composables/useDefaults'
 import type { BNavbarNavProps, BNavbarNavSlots } from '../../types'
@@ -19,6 +25,10 @@ const _props = withDefaults(defineProps<BNavbarNavProps>(), {
 })
 const props = useDefaults(_props, 'BNavbarNav')
 defineSlots<BNavbarNavSlots>()
+
+// Inside `BNavOverflow`: items that don't fit move to a More menu, which it renders at the end
+const element = useTemplateRef<HTMLElement>('element')
+const inOverflow = useNavOverflowNav(element)
 
 const { alignment } = useAlignment(() => props.align)
 
