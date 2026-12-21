@@ -91,22 +91,6 @@ becomes visible, and its `show()` promise resolves with the `trigger` you passed
 Hiding a toast does not remove it from the orchestrator store, see
 [Lifecycle and disposal](#lifecycle-and-disposal).
 
-## Finding toasts
-
-The orchestrator's store is not part of the API. To read the toasts made with `create()`, use:
-
-- `get: (id: ControllerKey) => ToastHandle | null`
-
-  The toast created with this `id`, or `null`
-
-- `list: () => ToastHandle[]`
-
-  Every toast created through the composable and not destroyed yet, in creation order. It is
-  reactive when called in an effect, for example `computed(() => list().length)`
-
-A `ToastHandle` is a read-only view: `{ id, props, show(), hide(trigger?) }`. Writing to `props`
-does nothing (Vue warns in development); change a toast with its controller's `set()`.
-
 ## Lifecycle and disposal
 
 Created toast instances persist until you explicitly dispose them. Hiding a toast does not remove it from the orchestrator store.

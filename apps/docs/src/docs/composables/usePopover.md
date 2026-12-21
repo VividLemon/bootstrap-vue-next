@@ -58,19 +58,6 @@ The `popover` and `tooltip` methods return a controller object with instance met
 - `set: (props: Partial<PopoverOrchestratorParam>) => void`
 - `destroy: () => Promise<void>`
 
-### Finding popovers and tooltips
-
-The orchestrator's store is not part of the API. To read the popovers and tooltips made through
-the composable, use:
-
-- `get: (id: ControllerKey) => PopoverHandle | null`
-- `list: () => PopoverHandle[]`: every popover, then every tooltip, not destroyed yet. Reactive when
-  called in an effect
-
-A `PopoverHandle` is a read-only view: `{ id, tooltip, props, show(), hide(trigger?) }`, where
-`tooltip` is `true` for an item made with `tooltip()`. Change an item with its controller's
-`set()`.
-
 ### Lifecycle
 
 By default, the popover is destroyed when the current scope is exited. You can manually destroy it using the `destroy` method.
