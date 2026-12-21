@@ -16,6 +16,7 @@ import {
   useTemplateRef,
   watch,
 } from 'vue'
+import { unrefElement } from '@vueuse/core'
 import { useDefaults } from '../../composables/useDefaults'
 import { useNavOverflow } from '../../composables/useNavOverflow'
 import { warn } from '../../utils/console'
@@ -47,8 +48,9 @@ const emit = defineEmits<BNavOverflowEmits>()
 const slots = defineSlots<BNavOverflowSlots>()
 
 const wrapper = useTemplateRef<HTMLElement>('wrapper')
-// The bound nav's element ref (read when measuring)
-let navElement: Readonly<Ref<HTMLElement | null>> | null = null
+// The bound nav's element. A `tag` that is a component gives its instance
+const boundNav = shallowRef<{ readonly element: Readonly<Ref<HTMLElement | null>> } | null>(null)
+const nav = computed(() => unrefElement(boundNav.value?.element) ?? null)
 const moreItem = shallowRef<HTMLElement | null>(null)
 const open = shallowRef(false)
 
@@ -71,15 +73,11 @@ const focusedPlace = (): { inMore: boolean; copyOf?: string; inItem?: string } |
 }
 
 const { overflowed, initialized, update } = useNavOverflow(wrapper, {
-  items: () =>
-    entries.value.map((entry) => ({ id: entry.value.id, element: entry.value.element.value })),
-  nav: () => {
-    // A `tag` that is a component gives its instance
-    const nav = navElement?.value as HTMLElement | { $el?: unknown } | null | undefined
-    const el = nav instanceof HTMLElement ? nav : nav?.$el
-    return el instanceof HTMLElement ? el : null
-  },
-  moreItem: () => moreItem.value,
+  items: computed(() =>
+    entries.value.map(({ value: { id, element } }) => ({ id, element: element.value })),
+  ),
+  nav,
+  moreItem,
   threshold: () => props.threshold,
   collapseBelow: () => props.collapseBelow,
   onMeasure: (ids, visibleCount) => {
@@ -103,17 +101,17 @@ const { overflowed, initialized, update } = useNavOverflow(wrapper, {
           toggle()
         } else {
           // Nothing overflows any more and the toggle is gone: the last item takes focus
-          const last = entries.value
-            .map((entry) => entry.value)
-            .filter((entry) => entry.element.value?.isConnected)
+          entries.value
+            .flatMap(({ value: { element, focus: focusItem } }) =>
+              element.value?.isConnected ? [{ element: element.value, focusItem }] : [],
+            )
             .sort((a, b) =>
-              a.element.value!.compareDocumentPosition(b.element.value!) &
-              Node.DOCUMENT_POSITION_FOLLOWING
+              a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING
                 ? -1
                 : 1,
             )
             .at(-1)
-          last?.focus()
+            ?.focusItem()
         }
       }
     })
@@ -141,26 +139,31 @@ const overflowedEntries = computed(() =>
 
 const context: NavOverflowContext = {
   bindNav: (element) => {
-    if (navElement) {
+    if (boundNav.value) {
       warn('BNavOverflow', 'Only the first nav inside it overflows. Wrap each nav in its own.')
       return false
     }
-    navElement = element
+    boundNav.value = { element }
     return true
   },
   unbindNav: (element) => {
-    if (navElement === element) navElement = null
+    if (boundNav.value?.element === element) boundNav.value = null
   },
   register: (entry) => {
     entries.value = [...entries.value, entry]
-    return () => {
-      entries.value = entries.value.filter((e) => e !== entry)
-    }
+  },
+  unregister: (entry) => {
+    entries.value = entries.value.filter((e) => e !== entry)
   },
   isOverflowed: (id) => overflowed.value.includes(id),
   overflowed: overflowedEntries,
   open,
-  moreItem,
+  setOpen: (value) => {
+    open.value = value
+  },
+  setMoreItem: (element) => {
+    moreItem.value = element
+  },
   setCopy: (id, element) => {
     if (element) copies.set(id, element)
     else copies.delete(id)

@@ -1,4 +1,12 @@
-import { computed, type ComputedRef, inject, onBeforeUnmount, type Ref } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  inject,
+  type MaybeRef,
+  onBeforeUnmount,
+  type Ref,
+  toValue,
+} from 'vue'
 import { navOverflowItemsInjectionKey, type NavOverflowEntry } from '../utils/keys'
 import { useId } from './useId'
 
@@ -14,24 +22,23 @@ export type NavOverflowItemData = Omit<NavOverflowEntry, 'id' | 'element' | 'foc
  */
 export const useNavOverflowItem = (
   element: Readonly<Ref<HTMLElement | null>>,
-  data: () => NavOverflowItemData,
+  data: MaybeRef<NavOverflowItemData>,
 ): { overflowed: ComputedRef<boolean> } => {
   const overflow = inject(navOverflowItemsInjectionKey, null)
   const id = useId(undefined, 'nav-overflow-item')
   if (!overflow) return { overflowed: computed(() => false) }
 
-  const unregister = overflow.register(
-    computed(
-      () =>
-        ({
-          ...data(),
-          id: id.value,
-          element,
-          focus: () => element.value?.querySelector<HTMLElement>('.nav-link')?.focus(),
-        }) as NavOverflowEntry,
-    ),
+  const entry = computed(
+    () =>
+      ({
+        ...toValue(data),
+        id: id.value,
+        element,
+        focus: () => element.value?.querySelector<HTMLElement>('.nav-link')?.focus(),
+      }) as NavOverflowEntry,
   )
-  onBeforeUnmount(unregister)
+  overflow.register(entry)
+  onBeforeUnmount(() => overflow.unregister(entry))
 
   return { overflowed: computed(() => overflow.isOverflowed(id.value)) }
 }

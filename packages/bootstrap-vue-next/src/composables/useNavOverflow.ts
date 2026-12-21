@@ -1,4 +1,5 @@
 import {
+  type MaybeRef,
   type MaybeRefOrGetter,
   onBeforeUnmount,
   onMounted,
@@ -24,11 +25,11 @@ export interface NavOverflowMeasured {
 
 export interface UseNavOverflowOptions {
   /** The registered items (any order: they are measured in DOM order) */
-  items: () => readonly NavOverflowMeasured[]
+  items: MaybeRef<readonly NavOverflowMeasured[]>
   /** The `.nav` whose direct `li.nav-item`s overflow */
-  nav: () => HTMLElement | null
+  nav: Readonly<Ref<HTMLElement | null>>
   /** The More `li.nav-overflow-item` */
-  moreItem: () => HTMLElement | null
+  moreItem: Readonly<Ref<HTMLElement | null>>
   threshold: MaybeRefOrGetter<number>
   collapseBelow: MaybeRefOrGetter<number | Breakpoint>
   /** Called after every measurement, before Vue renders its result */
@@ -72,20 +73,19 @@ export const useNavOverflow = (
 
   const measure = (): { ids: string[]; count: number } | undefined => {
     const element = wrapper.value
-    const nav = options.nav()
+    const nav = options.nav.value
     const win = getSafeWindow()
     if (!element || !nav || !win) return undefined
 
     // Only the nav's own items, in DOM order (registration order can differ after `v-if` / `v-for`)
-    const items = options
-      .items()
+    const items = toValue(options.items)
       .filter(
         (item): item is { id: string; element: HTMLElement } => item.element?.parentElement === nav,
       )
       .sort((a, b) =>
         a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
       )
-    const moreItem = options.moreItem()
+    const moreItem = options.moreItem.value
 
     // Measure with everything shown, so widths never depend on the last pass
     const saved = items.map((item) => item.element.getAttribute(NAV_OVERFLOW_ATTRIBUTE))

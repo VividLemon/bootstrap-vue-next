@@ -1,17 +1,24 @@
 import { inject, onBeforeUnmount, provide, type Ref } from 'vue'
-import { navOverflowInjectionKey, navOverflowItemsInjectionKey } from '../utils/keys'
+import {
+  type NavOverflowContext,
+  navOverflowInjectionKey,
+  navOverflowItemsInjectionKey,
+} from '../utils/keys'
 
 /**
  * For `BNav` / `BNavbarNav`: binds the nav to a `BNavOverflow` around it (one nav at a time) and passes the overflow on to the nav's items. A nav nested deeper never binds, and its
- * items don't register. Returns whether this nav is bound, so it renders the More item
+ * items don't register. Returns the overflow when this nav is bound, for the More item
+ * it renders, else `null`
  *
  * @internal
  */
-export const useNavOverflowNav = (element: Readonly<Ref<HTMLElement | null>>): boolean => {
-  const overflow = inject(navOverflowInjectionKey, null)
-  const bound = !!overflow && overflow.bindNav(element)
-  if (bound) onBeforeUnmount(() => overflow.unbindNav(element))
+export const useNavOverflowNav = (
+  element: Readonly<Ref<HTMLElement | null>>,
+): NavOverflowContext | null => {
+  const parent = inject(navOverflowInjectionKey, null)
+  const overflow = parent?.bindNav(element) ? parent : null
+  if (overflow) onBeforeUnmount(() => overflow.unbindNav(element))
   provide(navOverflowInjectionKey, null)
-  provide(navOverflowItemsInjectionKey, bound ? overflow : null)
-  return bound
+  provide(navOverflowItemsInjectionKey, overflow)
+  return overflow
 }

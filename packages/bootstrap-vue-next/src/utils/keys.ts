@@ -260,16 +260,18 @@ export interface NavOverflowContext {
   readonly bindNav: (element: Readonly<Ref<HTMLElement | null>>) => boolean
   /** The bound nav unmounts: another nav can bind */
   readonly unbindNav: (element: Readonly<Ref<HTMLElement | null>>) => void
-  /** Registers an item; returns the function that unregisters it */
-  readonly register: (entry: Readonly<Ref<NavOverflowEntry>>) => () => void
+  readonly register: (entry: Readonly<Ref<NavOverflowEntry>>) => void
+  /** Unregisters an item (the same ref) */
+  readonly unregister: (entry: Readonly<Ref<NavOverflowEntry>>) => void
   /** Whether the item with this id is in the More menu (its `li` is hidden) */
   readonly isOverflowed: (id: string) => boolean
   /** The overflowed items, in nav order: the More menu renders a copy of each */
   readonly overflowed: Readonly<Ref<readonly NavOverflowEntry[]>>
   /** The More menu is open */
-  readonly open: Ref<boolean>
-  /** The More `li.nav-overflow-item`, set by the nav that renders it */
-  readonly moreItem: ShallowRef<HTMLElement | null>
+  readonly open: Readonly<Ref<boolean>>
+  readonly setOpen: (open: boolean) => void
+  /** The More `li.nav-overflow-item` (`null` when it unmounts) */
+  readonly setMoreItem: (element: HTMLElement | null) => void
   /** The element of an item's copy in the More menu (`null` when it unmounts) */
   readonly setCopy: (id: string, element: Element | null) => void
   /** `BNavOverflow`'s props, for the More item */

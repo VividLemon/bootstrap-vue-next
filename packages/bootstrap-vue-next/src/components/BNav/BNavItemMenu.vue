@@ -92,14 +92,17 @@ const menu = useTemplateRef('menu')
 // stands in for the item while it is overflowed. The item's own menu closes first (v6
 // `_resetMenu`) and its content unmounts, so the menu content exists once
 const element = useTemplateRef<HTMLElement>('element')
-const { overflowed } = useNavOverflowItem(element, () => ({
-  kind: 'menu',
-  keep: props.keep,
-  text: props.text,
-  disabled: props.disabled,
-  buttonContent: slots['button-content'],
-  content: slots.default,
-}))
+const { overflowed } = useNavOverflowItem(
+  element,
+  computed(() => ({
+    kind: 'menu',
+    keep: props.keep,
+    text: props.text,
+    disabled: props.disabled,
+    buttonContent: slots['button-content'],
+    content: slots.default,
+  })),
+)
 watch(overflowed, (value) => {
   if (value) modelValue.value = false
 })

@@ -82,15 +82,18 @@ const computedLinkProps = computed(() =>
 // Inside `BNavOverflow`, a `BMenuItem` copy (same link props and content) stands in for the item
 // in the More menu while it is overflowed
 const element = useTemplateRef<HTMLElement>('element')
-const { overflowed } = useNavOverflowItem(element, () => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { id: _, ...linkAttrs } = props.linkAttrs ?? {}
-  return {
-    kind: 'item',
-    keep: props.keep,
-    linkProps: { ...computedLinkProps.value, ...linkAttrs },
-    onClick: (event: MouseEvent) => emit('click', event),
-    content: slots.default,
-  }
-})
+const { overflowed } = useNavOverflowItem(
+  element,
+  computed(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { id: _, ...linkAttrs } = props.linkAttrs ?? {}
+    return {
+      kind: 'item',
+      keep: props.keep,
+      linkProps: { ...computedLinkProps.value, ...linkAttrs },
+      onClick: (event: MouseEvent) => emit('click', event),
+      content: slots.default,
+    }
+  }),
+)
 </script>

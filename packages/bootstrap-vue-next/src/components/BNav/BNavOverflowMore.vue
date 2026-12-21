@@ -5,10 +5,11 @@
     :class="{ 'd-none': !overflowCount, show: overflow.open.value }"
   >
     <BMenu
-      v-model="overflow.open.value"
+      :model-value="overflow.open.value"
       :placement="overflow.props.menuPlacement"
       :strategy="overflow.props.menuStrategy"
       :menu-attrs="computedMenuAttrs"
+      @update:model-value="overflow.setOpen"
     >
       <template #activator="{ props: toggleProps }">
         <button
@@ -16,11 +17,15 @@
           v-bind="mergeProps(computedToggleAttrs, toggleProps)"
           class="nav-link nav-overflow-toggle"
         >
-          <component :is="buttonContent" v-if="overflow.slots['button-content']" />
+          <component
+            :is="overflow.slots['button-content']"
+            v-if="overflow.slots['button-content']"
+            v-bind="{ overflowCount }"
+          />
           <template v-else>
             <span v-if="iconAfter" class="nav-overflow-text">{{ overflow.props.moreText }}</span>
             <span class="nav-overflow-icon">
-              <component :is="moreIcon" v-if="overflow.slots['more-icon']" />
+              <component :is="overflow.slots['more-icon']" v-if="overflow.slots['more-icon']" />
               <svg
                 v-else
                 xmlns="http://www.w3.org/2000/svg"
@@ -69,31 +74,23 @@
 </template>
 
 <script setup lang="ts">
-import {
-  type ComponentPublicInstance,
-  computed,
-  type FunctionalComponent,
-  inject,
-  mergeProps,
-  useTemplateRef,
-  watch,
-} from 'vue'
+import { type ComponentPublicInstance, computed, mergeProps, useTemplateRef, watch } from 'vue'
 import BMenu from '../BMenu/BMenu.vue'
 import BMenuItem from '../BMenu/BMenuItem.vue'
 import BSubmenu from '../BMenu/BSubmenu.vue'
-import { navOverflowItemsInjectionKey } from '../../utils/keys'
+import type { NavOverflowContext } from '../../utils/keys'
 
 // Internal: the More item that the nav bound to `BNavOverflow` renders at its end. v6 markup:
 // `li.nav-item.nav-overflow-item > button.nav-link.nav-overflow-toggle + .nav-overflow-menu.menu`.
 // The menu holds a `BMenuItem` copy of each overflowed `BNavItem` and a `BSubmenu` per overflowed
 // `BNavItemMenu`, re-rendering the item's slots (v6 clones the link and moves the `.menu`)
-const overflow = inject(navOverflowItemsInjectionKey, null)!
+const { overflow } = defineProps<{ overflow: NavOverflowContext }>()
 
 const item = useTemplateRef<HTMLElement>('item')
 watch(
   item,
   (el) => {
-    overflow.moreItem.value = el
+    overflow.setMoreItem(el)
   },
   // `sync`: set before `BNavOverflow`'s `onMounted` measures, which takes this item's width off
   { immediate: true, flush: 'sync' },
@@ -120,8 +117,4 @@ const computedToggleAttrs = computed(() =>
 const computedMenuAttrs = computed(() =>
   mergeProps(overflow.props.menuAttrs ?? {}, { class: 'nav-overflow-menu' }),
 )
-
-const buttonContent: FunctionalComponent = () =>
-  overflow.slots['button-content']?.({ overflowCount: overflowCount.value })
-const moreIcon: FunctionalComponent = () => overflow.slots['more-icon']?.({})
 </script>

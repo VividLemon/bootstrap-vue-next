@@ -1,7 +1,7 @@
 <template>
   <component :is="props.tag" ref="element" class="nav" :class="computedClasses">
     <slot />
-    <BNavOverflowMore v-if="inOverflow" />
+    <BNavOverflowMore v-if="overflow" :overflow="overflow" />
   </component>
 </template>
 
@@ -30,7 +30,7 @@ defineSlots<BNavSlots>()
 
 // Inside `BNavOverflow`: items that don't fit move to a More menu rendered at the end
 const element = useTemplateRef<HTMLElement>('element')
-const inOverflow = useNavOverflowNav(element)
+const overflow = useNavOverflowNav(element)
 
 const { alignment } = useAlignment(() => props.align)
 
