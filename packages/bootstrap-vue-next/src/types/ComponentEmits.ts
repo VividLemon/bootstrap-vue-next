@@ -146,7 +146,7 @@ export type BNavItemEmits = {
 }
 
 export type BNavOverflowEmits = {
-  /** The set of overflowed items changed */
+  /** Items are in the More menu after a measurement (none: not emitted) */
   overflow: [value: { overflowCount: number; visibleCount: number }]
 }
 

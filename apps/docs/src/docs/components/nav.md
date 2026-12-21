@@ -145,7 +145,8 @@ width comes off the space first. Use it for the current page or a call to action
 
 An overflowed `<BNavItemMenu>` closes, and its menu content moves into a submenu of the More menu
 (its `button-content` slot or `text` is the submenu trigger), nested submenus included. The item's
-own menu content is unmounted while it is overflowed, so the content exists once. Its default slot
+own menu content is unmounted while it is overflowed, so the content exists once: state inside
+it (a form field's value, for example) resets when the item moves in or out. Its default slot
 scope is then the More menu's (`hide()` closes the More menu).
 
 <<< DEMO ./demo/NavOverflowMenus.vue#template{vue-html}
@@ -174,8 +175,9 @@ menu.
 `threshold` keeps at least that many items visible (counting from the start, `keep` items
 included), even when they don't fit. `collapse-below` moves every item except `keep` ones into the
 menu while the wrapper is narrower than a width in pixels or a breakpoint (`'md'` is 768px); above
-it, the nav overflows item by item again. The `overflow` event reports `{overflowCount,
-visibleCount}` whenever the set of overflowed items changes.
+it, the nav overflows item by item again. As in Bootstrap, the `overflow` event
+reports `{overflowCount, visibleCount}` after every measurement that leaves items in the menu, so it
+repeats while the wrapper resizes and does not fire when nothing overflows.
 
 <<< DEMO ./demo/NavOverflowCollapse.vue#template{vue-html}
 
@@ -188,8 +190,7 @@ a web font loads), call the exposed `update()`.
 Hidden items are out of the tab order, and the More toggle is in it after the last visible item.
 The More menu works as any [menu](/docs/components/menu#keyboard-navigation): <kbd>↓</kbd> / <kbd>↑</kbd> open
 it and move between the items, <kbd>→</kbd> (<kbd>←</kbd> in RTL) opens a submenu, <kbd>Esc</kbd>
-closes it. When the layout changes, the More menu closes (as in Bootstrap), and focus stays in the
-nav: a focused item that moves into the menu hands focus to the More toggle, and a focused copy
+closes it. Every measurement closes the More menu (as in Bootstrap), and focus stays in the nav: a focused item that moves into the menu hands focus to the More toggle, and a focused copy
 whose item comes back hands focus to that item. Right-to-left pages need nothing else: the More
 item sits at the inline end and the menu aligns to it.
 
@@ -204,10 +205,10 @@ as in Bootstrap, is an empty nav bar until the page hydrates.
 Bootstrap clones the overflowed links and moves the item's `.menu` into the More menu;
 `<BNavOverflow>` re-renders them from the items' props and slots instead, since Vue owns those
 nodes. The More toggle is always rendered by the nav (there is no author-written toggle or
-`[data-bs-overflow-icon]` element: use the `button-content` and `more-icon` slots), the More menu
-only closes when the overflowed items change (Bootstrap closes it on every resize), `collapse-below`
-resolves breakpoint names from the library's breakpoints (not the `--bs-breakpoint-*` CSS
-variables), and `overflow` also fires when no item is left in the menu. Overflow is not available in
+`[data-bs-overflow-icon]` element: use the `button-content` and `more-icon` slots), and
+`collapse-below` resolves breakpoint names from the library's breakpoints (not the `--bs-breakpoint-*` CSS
+variables). A copy of an item without `href` or `to` is a `button`, not a link to `#`. Only one nav
+per `<BNavOverflow>` overflows; a second one logs a warning in development. Overflow is not available in
 `<BTabs>`.
 :::
 

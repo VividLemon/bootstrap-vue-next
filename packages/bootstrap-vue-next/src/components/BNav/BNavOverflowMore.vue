@@ -46,16 +46,16 @@
           <BMenuItem
             v-if="entry.kind === 'item'"
             v-bind="entry.linkProps"
-            :data-nav-overflow-id="entry.id"
+            :ref="(el) => setCopy(entry.id, el)"
             @click="entry.onClick"
           >
             <component :is="entry.content" v-if="entry.content" />
           </BMenuItem>
           <BSubmenu
             v-else
+            :ref="(el) => setCopy(entry.id, el)"
             :text="entry.text"
             :disabled="entry.disabled"
-            :data-nav-overflow-id="entry.id"
           >
             <template v-if="entry.buttonContent" #button-content>
               <component :is="entry.buttonContent" />
@@ -69,7 +69,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, type FunctionalComponent, inject, mergeProps, useTemplateRef, watch } from 'vue'
+import {
+  type ComponentPublicInstance,
+  computed,
+  type FunctionalComponent,
+  inject,
+  mergeProps,
+  useTemplateRef,
+  watch,
+} from 'vue'
 import BMenu from '../BMenu/BMenu.vue'
 import BMenuItem from '../BMenu/BMenuItem.vue'
 import BSubmenu from '../BMenu/BSubmenu.vue'
@@ -87,8 +95,14 @@ watch(
   (el) => {
     overflow.moreItem.value = el
   },
-  { immediate: true },
+  // `sync`: set before `BNavOverflow`'s `onMounted` measures, which takes this item's width off
+  { immediate: true, flush: 'sync' },
 )
+
+const setCopy = (id: string, copy: Element | ComponentPublicInstance | null) => {
+  const el = copy instanceof Element ? copy : copy?.$el
+  overflow.setCopy(id, el instanceof Element ? el : null)
+}
 
 const overflowCount = computed(() => overflow.overflowed.value.length)
 const iconAfter = computed(

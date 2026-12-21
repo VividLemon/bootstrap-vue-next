@@ -260,7 +260,7 @@ export default {
       emits: {
         overflow: {
           description:
-            'Emitted after a measurement changed which items are in the More menu, also when none are left',
+            'Emitted after every measurement (each resize of the wrapper) that leaves items in the More menu. Not emitted when nothing overflows',
           args: {
             value: {
               type: '{overflowCount: number, visibleCount: number}',

@@ -226,7 +226,7 @@ export interface MenuLevelSubmenu {
  * item (its `li`) and to render its copy in the "More" menu while it is overflowed
  */
 export type NavOverflowEntry = {
-  /** Identity of the item, also written on its copy in the More menu */
+  /** Identity of the item, shared with its copy in the More menu */
   readonly id: string
   /** The `li.nav-item` */
   readonly element: Readonly<Ref<HTMLElement | null>>
@@ -255,9 +255,11 @@ export type NavOverflowEntry = {
 export interface NavOverflowContext {
   /**
    * A nav binds itself to the overflow: it renders the More item and its items register.
-   * Only the first nav binds; `false` for any other
+   * Only one nav binds at a time; `false` (and a warning in development) for any other
    */
   readonly bindNav: (element: Readonly<Ref<HTMLElement | null>>) => boolean
+  /** The bound nav unmounts: another nav can bind */
+  readonly unbindNav: (element: Readonly<Ref<HTMLElement | null>>) => void
   /** Registers an item; returns the function that unregisters it */
   readonly register: (entry: Readonly<Ref<NavOverflowEntry>>) => () => void
   /** Whether the item with this id is in the More menu (its `li` is hidden) */
@@ -268,6 +270,8 @@ export interface NavOverflowContext {
   readonly open: Ref<boolean>
   /** The More `li.nav-overflow-item`, set by the nav that renders it */
   readonly moreItem: ShallowRef<HTMLElement | null>
+  /** The element of an item's copy in the More menu (`null` when it unmounts) */
+  readonly setCopy: (id: string, element: Element | null) => void
   /** `BNavOverflow`'s props, for the More item */
   readonly props: Readonly<Required<Omit<BNavOverflowProps, 'collapseBelow' | 'threshold'>>>
   readonly slots: BNavOverflowSlots

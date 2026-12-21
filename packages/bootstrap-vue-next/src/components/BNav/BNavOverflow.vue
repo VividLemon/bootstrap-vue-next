@@ -18,6 +18,7 @@ import {
 } from 'vue'
 import { useDefaults } from '../../composables/useDefaults'
 import { useNavOverflow } from '../../composables/useNavOverflow'
+import { warn } from '../../utils/console'
 import { getSafeDocument } from '../../utils/dom'
 import {
   type NavOverflowContext,
@@ -54,18 +55,16 @@ const open = shallowRef(false)
 const entries = shallowRef<readonly Readonly<Ref<NavOverflowEntry>>[]>([])
 const findEntry = (id: string) => entries.value.find((entry) => entry.value.id === id)?.value
 
+/** The element of each copy in the More menu, by item id */
+const copies = new Map<string, Element>()
+
 /** The element focused before a measurement, as the overflow sees it */
 const focusedPlace = (): { inMore: boolean; copyOf?: string; inItem?: string } | undefined => {
   const active = getSafeDocument()?.activeElement
   if (!active || active === getSafeDocument()?.body) return undefined
   if (moreItem.value?.contains(active)) {
-    // A copy in the More menu: `.nav-overflow-menu > [data-nav-overflow-id]` (a `BMenuItem`), or
-    // `.nav-overflow-menu > .submenu` holding a trigger with it (a `BSubmenu`)
-    const host = active.closest('.nav-overflow-menu > *')
-    const copy = host?.matches('[data-nav-overflow-id]')
-      ? host
-      : host?.querySelector(':scope > [data-nav-overflow-id]')
-    return { inMore: true, copyOf: copy?.getAttribute('data-nav-overflow-id') ?? undefined }
+    const copyOf = [...copies].find(([, copy]) => copy.contains(active))?.[0]
+    return { inMore: true, copyOf }
   }
   const item = entries.value.find((entry) => entry.value.element.value?.contains(active))
   return item ? { inMore: false, inItem: item.value.id } : undefined
@@ -83,12 +82,12 @@ const { overflowed, initialized, update } = useNavOverflow(wrapper, {
   moreItem: () => moreItem.value,
   threshold: () => props.threshold,
   collapseBelow: () => props.collapseBelow,
-  onChange: (ids, visibleCount) => {
-    // Runs before Vue renders the new layout, so focus is still where it was. As v6
-    // `_restoreItems`, a new layout closes the More menu
+  onMeasure: (ids, visibleCount) => {
+    // Runs before Vue renders the new layout, so focus is still where it was. As in v6, every
+    // measurement closes the More menu (`_restoreItems`) and reports what overflows, if anything
     const focus = focusedPlace()
     open.value = false
-    emit('overflow', { overflowCount: ids.length, visibleCount })
+    if (ids.length) emit('overflow', { overflowCount: ids.length, visibleCount })
     if (!focus) return
     // Keep focus in the nav: an item that moved into the More menu hands it to the toggle, and a
     // copy whose item came back hands it to that item
@@ -140,13 +139,17 @@ const overflowedEntries = computed(() =>
   overflowed.value.map((id) => findEntry(id)).filter((entry) => entry !== undefined),
 )
 
-let boundNav = false
 const context: NavOverflowContext = {
   bindNav: (element) => {
-    if (boundNav) return false
-    boundNav = true
+    if (navElement) {
+      warn('BNavOverflow', 'Only the first nav inside it overflows. Wrap each nav in its own.')
+      return false
+    }
     navElement = element
     return true
+  },
+  unbindNav: (element) => {
+    if (navElement === element) navElement = null
   },
   register: (entry) => {
     entries.value = [...entries.value, entry]
@@ -158,6 +161,10 @@ const context: NavOverflowContext = {
   overflowed: overflowedEntries,
   open,
   moreItem,
+  setCopy: (id, element) => {
+    if (element) copies.set(id, element)
+    else copies.delete(id)
+  },
   props: reactive({
     iconPlacement: toRef(() => props.iconPlacement),
     menuAttrs: toRef(() => props.menuAttrs),

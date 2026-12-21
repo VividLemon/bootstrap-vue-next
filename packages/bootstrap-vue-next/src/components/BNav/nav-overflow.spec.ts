@@ -133,6 +133,36 @@ describe('nav-overflow', () => {
       expect(wrapper.findAll('.nav-overflow-item')).toHaveLength(1)
     })
 
+    it('warns about a second nav, which does not bind', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const nav = (label: string) => h(BNav, null, () => h(BNavItem, null, () => label))
+      const wrapper = mount(BNavOverflow, { slots: { default: () => [nav('One'), nav('Two')] } })
+      await flush()
+      expect(wrapper.findAll('.nav-overflow-item')).toHaveLength(1)
+      expect(warn).toHaveBeenCalledOnce()
+      expect(warn.mock.calls[0]?.[0]).toContain('BNavOverflow')
+    })
+
+    it('binds the nav that replaces the bound one', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const tabs = ref(false)
+      const wrapper = mount(BNavOverflow, {
+        slots: {
+          default: () =>
+            h(BNav, { key: String(tabs.value), tabs: tabs.value }, () =>
+              labels.map((label) => h(BNavItem, null, () => label)),
+            ),
+        },
+        attachTo: document.body,
+      })
+      await resize(350)
+      tabs.value = true
+      await flush()
+      expect(wrapper.find('.nav-tabs').exists()).toBe(true)
+      expect(hidden(wrapper)).toEqual(['Three', 'Four', 'Five'])
+      expect(warn).not.toHaveBeenCalled()
+    })
+
     it('BNavbarNav binds and adds .nav', async () => {
       const wrapper = mount(BNavOverflow, {
         slots: {
@@ -284,15 +314,24 @@ describe('nav-overflow', () => {
       expect(hidden(wrapper)).toEqual(['Three', 'Four', 'Five'])
     })
 
-    it('emits overflow when the overflowed items change', async () => {
+    it('emits overflow on every measurement with overflowed items, as v6', async () => {
       const wrapper = mountOverflow()
       await flush()
       expect(wrapper.emitted('overflow')).toBeUndefined()
       await resize(350)
       await resize(340)
-      expect(wrapper.emitted('overflow')).toEqual([[{ overflowCount: 3, visibleCount: 2 }]])
+      const payload = [{ overflowCount: 3, visibleCount: 2 }]
+      expect(wrapper.emitted('overflow')).toEqual([payload, payload])
       await resize(1000)
-      expect(wrapper.emitted('overflow')?.[1]).toEqual([{ overflowCount: 0, visibleCount: 5 }])
+      expect(wrapper.emitted('overflow')).toHaveLength(2)
+    })
+
+    it('counts the More item in the first measurement', async () => {
+      wrapperWidth = 350
+      const wrapper = mountOverflow()
+      await flush()
+      expect(hidden(wrapper)).toEqual(['Three', 'Four', 'Five'])
+      expect(wrapper.emitted('overflow')).toEqual([[{ overflowCount: 3, visibleCount: 2 }]])
     })
   })
 
@@ -427,14 +466,15 @@ describe('nav-overflow', () => {
       expect(props.strategy).toBe('fixed')
     })
 
-    it('a new layout closes the More menu', async () => {
+    it('every measurement closes the More menu, as v6', async () => {
       const wrapper = mountOverflow()
       await flush()
       await resize(350)
       await moreItem(wrapper).get('button').trigger('click')
       await flush()
       expect(moreItem(wrapper).get('button').attributes('aria-expanded')).toBe('true')
-      await resize(250)
+      await resize(340)
+      expect(hidden(wrapper)).toEqual(['Three', 'Four', 'Five'])
       expect(moreItem(wrapper).get('button').attributes('aria-expanded')).toBe('false')
     })
   })
@@ -469,6 +509,32 @@ describe('nav-overflow', () => {
       ;(wrapper.findAll('.nav-overflow-menu > .menu-item')[2]!.element as HTMLElement).focus()
       await resize(450)
       expect(document.activeElement).toBe(moreItem(wrapper).get('button').element)
+    })
+
+    it('a measurement that changes nothing hands focus from the closed menu to the toggle', async () => {
+      const wrapper = mountOverflow({}, () => [
+        ...labels.map((label) => h(BNavItem, null, () => label)),
+        h(BNavItemMenu, { text: 'Menu' }, () => h(BMenuItem, null, () => 'Inner')),
+      ])
+      await resize(350)
+      await moreItem(wrapper).get('button').trigger('click')
+      await flush()
+      ;(wrapper.get('.nav-overflow-menu > .submenu > button').element as HTMLElement).focus()
+      await resize(340)
+      expect(document.activeElement).toBe(moreItem(wrapper).get('button').element)
+    })
+
+    it('a focused submenu copy whose item comes back hands focus to the item', async () => {
+      const wrapper = mountOverflow({}, () => [
+        h(BNavItem, null, () => 'One'),
+        h(BNavItemMenu, { text: 'Menu' }, () => h(BMenuItem, null, () => 'Inner')),
+      ])
+      await resize(190)
+      await moreItem(wrapper).get('button').trigger('click')
+      await flush()
+      ;(wrapper.get('.nav-overflow-menu > .submenu > button').element as HTMLElement).focus()
+      await resize(1000)
+      expect(document.activeElement).toBe(navItems(wrapper)[1]!.get('.nav-link').element)
     })
   })
 })

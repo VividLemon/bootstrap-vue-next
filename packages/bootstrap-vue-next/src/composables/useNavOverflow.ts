@@ -31,8 +31,8 @@ export interface UseNavOverflowOptions {
   moreItem: () => HTMLElement | null
   threshold: MaybeRefOrGetter<number>
   collapseBelow: MaybeRefOrGetter<number | Breakpoint>
-  /** Called after a measurement changed the overflowed ids */
-  onChange?: (ids: readonly string[], visibleCount: number) => void
+  /** Called after every measurement, before Vue renders its result */
+  onMeasure?: (ids: readonly string[], visibleCount: number) => void
 }
 
 export interface UseNavOverflowReturn {
@@ -150,10 +150,8 @@ export const useNavOverflow = (
   const update = () => {
     const result = measure()
     if (!result) return
-    if (!sameIds(result.ids, overflowed.value)) {
-      overflowed.value = result.ids
-      options.onChange?.(result.ids, result.count - result.ids.length)
-    }
+    if (!sameIds(result.ids, overflowed.value)) overflowed.value = result.ids
+    options.onMeasure?.(result.ids, result.count - result.ids.length)
   }
 
   let observer: ResizeObserver | undefined
