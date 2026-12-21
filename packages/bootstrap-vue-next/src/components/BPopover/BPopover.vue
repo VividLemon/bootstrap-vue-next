@@ -536,29 +536,35 @@ useEventListener(
 // It isn't rendered by us, so the id is added to (and later removed from) its own
 // `aria-describedby` list. The slot's element gets it through `activatorProps` instead
 const describedBy = 'aria-describedby'
-const removeDescribedBy = (el: HTMLElement) => {
+/** The element described now, and the id added to it: `computedId` can change while it is shown */
+let described: { el: HTMLElement; id: string } | undefined
+const removeDescribedBy = () => {
+  if (!described) return
+  const { el, id } = described
+  described = undefined
   const rest = (el.getAttribute(describedBy) ?? '')
     .split(/\s+/)
-    .filter((token) => token && token !== computedId.value)
+    .filter((token) => token && token !== id)
   if (rest.length > 0) {
     el.setAttribute(describedBy, rest.join(' '))
   } else {
     el.removeAttribute(describedBy)
   }
 }
-const addDescribedBy = (el: HTMLElement) => {
+const addDescribedBy = (el: HTMLElement, id: string) => {
   const tokens = (el.getAttribute(describedBy) ?? '').split(/\s+/).filter(Boolean)
-  if (!tokens.includes(computedId.value)) tokens.push(computedId.value)
+  if (!tokens.includes(id)) tokens.push(id)
   el.setAttribute(describedBy, tokens.join(' '))
+  described = { el, id }
 }
 const describedElement = computed(() =>
   isActive.value && props.activator ? propActivatorElement.value : null,
 )
 watch(
-  describedElement,
-  (el, oldEl) => {
-    if (oldEl) removeDescribedBy(oldEl)
-    if (el) addDescribedBy(el)
+  [describedElement, computedId],
+  ([el, id]) => {
+    removeDescribedBy()
+    if (el) addDescribedBy(el, id)
   },
   { flush: 'post' },
 )
@@ -573,6 +579,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   unbind()
   stopAutoUpdate()
-  if (describedElement.value) removeDescribedBy(describedElement.value)
+  removeDescribedBy()
 })
 </script>

@@ -86,7 +86,13 @@ export const buildController = <
   { createOptions = {}, toResult }: BuildControllerOptions<TResult> = {},
 ): PromiseWithController<TComponent, ValueInMapRecord<TItems>, TResult> => {
   type Item = ValueInMapRecord<TItems>
-  const findItem = (): Item | undefined => items.get(id) as Item | undefined
+  /** Tells this controller's item from another one created under the same id. Survives `set()` */
+  const key = Symbol('OrchestratorItemKey')
+  /** This controller's item, `undefined` once it was removed or replaced under the same id */
+  const findItem = (): Item | undefined => {
+    const item = items.get(id) as Item | undefined
+    return item?.value.fns.link.key === key ? item : undefined
+  }
 
   /** The connected component's machine. Set from its setup until it unmounts */
   let showHide: OrchestratedShowHide | undefined
@@ -168,7 +174,7 @@ export const buildController = <
     })
   }
 
-  const connection: OrchestratorItemConnection = {
+  const connection: Omit<OrchestratorItemConnection, 'disconnect'> = {
     onEvent: (event) => {
       switch (event.eventType) {
         case 'show': {
@@ -210,19 +216,24 @@ export const buildController = <
       showPending = false
       requestShow(showHide, cycle)
     },
-    disconnect: () => {
-      showHide = undefined
-      mounted = false
-      // The machine settles its own requests silently when it is disposed; so does this cycle
-      settle(cycle, new BvTriggerableEvent('hidden', { trigger: 'dispose' }))
-    },
   }
 
   const link: OrchestratorItemLink = {
+    key,
     connect: (target) => {
       showHide = target
       mounted = false
-      return connection
+      return {
+        ...connection,
+        disconnect: () => {
+          // Another component connected since: it is the one in use
+          if (showHide !== target) return
+          showHide = undefined
+          mounted = false
+          // The machine settles its own requests silently when it is disposed; so does this cycle
+          settle(cycle, new BvTriggerableEvent('hidden', { trigger: 'dispose' }))
+        },
+      }
     },
     connected: () => showHide !== undefined,
   }
@@ -334,7 +345,8 @@ export const buildController = <
           hide('destroy')
         }
       } finally {
-        items.delete(id)
+        // Another item may have been created under the same id
+        if (findItem()) items.delete(id)
       }
     },
     [Symbol.asyncDispose]() {
