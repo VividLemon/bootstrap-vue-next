@@ -1,4 +1,4 @@
-import { inject, onBeforeUnmount, provide, type Ref } from 'vue'
+import { inject, onBeforeUnmount, provide, type Ref, watch } from 'vue'
 import { navOverflowInjectionKey, navOverflowItemsInjectionKey } from '../utils/keys'
 
 /**
@@ -10,8 +10,11 @@ import { navOverflowInjectionKey, navOverflowItemsInjectionKey } from '../utils/
  */
 export const useNavOverflowNav = (element: Readonly<Ref<HTMLElement | null>>): boolean => {
   const parent = inject(navOverflowInjectionKey, null)
-  const overflow = parent?.bindNav(element) ? parent : null
-  if (overflow) onBeforeUnmount(() => overflow.unbindNav(element))
+  const overflow = parent?.bindNav() ? parent : null
+  if (overflow) {
+    watch(element, (el) => overflow.setNav(el), { flush: 'sync' })
+    onBeforeUnmount(() => overflow.unbindNav())
+  }
   provide(navOverflowInjectionKey, null)
   provide(navOverflowItemsInjectionKey, overflow)
   return !!overflow

@@ -1,4 +1,5 @@
 import type {
+  Component,
   ComponentInternalInstance,
   ComponentPublicInstance,
   ComputedRef,
@@ -23,7 +24,6 @@ import type {
   TooltipOrchestratorArrayValue,
 } from '../types/ComponentOrchestratorTypes'
 import type { BvnComponentProps } from '../types/BootstrapVueOptions'
-import type { BNavItemMenuSlots, BNavItemSlots } from '../types/ComponentSlots'
 
 export const genericBvnPrefix = 'BootstrapVueNext__'
 
@@ -228,8 +228,6 @@ export type NavOverflowEntry = {
   readonly id: string
   /** The `li.nav-item` */
   readonly element: Readonly<Ref<HTMLElement | null>>
-  /** Counts the item's updates, so a copy knows when to read `slots` again */
-  readonly updates: number
   /** `keep`: never overflowed */
   readonly keep: boolean
   /** Focuses the item's `.nav-link` (after the item comes back from the More menu) */
@@ -240,26 +238,30 @@ export type NavOverflowEntry = {
       /** `BMenuItem` props of the copy (the item's link props) */
       readonly linkProps: Readonly<Record<string, unknown>>
       readonly onClick: (event: MouseEvent) => void
-      /** The item's own slots object: read a slot from it when rendering, never keep one */
-      readonly slots: BNavItemSlots
+      /** Renders the item's default slot (`useSlotComponent`) */
+      readonly content: Component | undefined
     }
   | {
       readonly kind: 'menu'
       readonly text: string | undefined
       readonly disabled: boolean
-      readonly slots: BNavItemMenuSlots
+      /** Render the item's slots (`useSlotComponent`) */
+      readonly buttonContent: Component | undefined
+      readonly content: Component | undefined
     }
 )
 
 /** `BNavOverflow` to the nav it wraps (`BNav` / `BNavbarNav`), and that nav to its items */
 export interface NavOverflowContext {
   /**
-   * A nav binds itself to the overflow: the More item renders in it and its items register.
+   * A nav binds to the overflow during its setup: the More item renders in it and its items register.
    * Only one nav binds at a time; `false` (and a warning in development) for any other
    */
-  readonly bindNav: (element: Readonly<Ref<HTMLElement | null>>) => boolean
+  readonly bindNav: () => boolean
+  /** The bound nav's element, once it is mounted (and when its `tag` changes) */
+  readonly setNav: (element: HTMLElement | null) => void
   /** The bound nav unmounts: another nav can bind */
-  readonly unbindNav: (element: Readonly<Ref<HTMLElement | null>>) => void
+  readonly unbindNav: () => void
   readonly register: (entry: Readonly<Ref<NavOverflowEntry>>) => void
   /** Unregisters an item (the same ref) */
   readonly unregister: (entry: Readonly<Ref<NavOverflowEntry>>) => void

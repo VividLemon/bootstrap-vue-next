@@ -583,6 +583,40 @@ describe('nav-overflow', () => {
       expect(moreItem(wrapper as never).classes()).toContain('show')
     })
 
+    it('copies follow slots swapped, added and removed in a compiled template', async () => {
+      const items = ref([{ id: 1, text: 'old' }])
+      const custom = ref(false)
+      wrapperWidth = 10
+      const wrapper = mount(
+        defineComponent({
+          components: { BMenuItem, BNav, BNavItem, BNavItemMenu, BNavOverflow },
+          setup: () => ({ items, custom }),
+          template: `<BNavOverflow><BNav>
+            <BNavItem v-for="item in items" :key="item.id">{{ item.text }}</BNavItem>
+            <BNavItem><template v-if="custom" #default>added</template></BNavItem>
+            <BNavItemMenu v-for="item in items" :key="item.id" text="text">
+              <template v-if="custom" #button-content>button {{ item.text }}</template>
+              <template #default><BMenuItem>inner {{ item.text }}</BMenuItem></template>
+            </BNavItemMenu>
+          </BNav></BNavOverflow>`,
+        }),
+        { attachTo: document.body },
+      )
+      await flush()
+      const copies = () =>
+        wrapper.findAll('.nav-overflow-menu .menu-item').map((copy) => copy.text())
+      expect(copies()).toEqual(['old', '', 'text', 'inner old'])
+      items.value = [{ id: 1, text: 'new' }]
+      await flush()
+      expect(copies()).toEqual(['new', '', 'text', 'inner new'])
+      custom.value = true
+      await flush()
+      expect(copies()).toEqual(['new', 'added', 'button new', 'inner new'])
+      custom.value = false
+      await flush()
+      expect(copies()).toEqual(['new', '', 'text', 'inner new'])
+    })
+
     it('more-icon can be added later', async () => {
       const custom = ref(false)
       const wrapper = mount(

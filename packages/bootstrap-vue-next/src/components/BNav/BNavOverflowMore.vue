@@ -48,7 +48,7 @@
             :ref="(el) => setCopy(entry.id, el)"
             @click="entry.onClick"
           >
-            <SlotContent :render="entry.slots.default" />
+            <component :is="entry.content" v-if="entry.content" />
           </BMenuItem>
           <BSubmenu
             v-else
@@ -56,10 +56,10 @@
             :text="entry.text"
             :disabled="entry.disabled"
           >
-            <template v-if="entry.slots['button-content']" #button-content>
-              <SlotContent :render="entry.slots['button-content']" />
+            <template v-if="entry.buttonContent" #button-content>
+              <component :is="entry.buttonContent" />
             </template>
-            <SlotContent :render="entry.slots.default" :scope="scope" />
+            <component :is="entry.content" v-if="entry.content" v-bind="scope" />
           </BSubmenu>
         </template>
       </template>
@@ -68,14 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  type ComponentPublicInstance,
-  computed,
-  type FunctionalComponent,
-  mergeProps,
-  type Ref,
-  useTemplateRef,
-} from 'vue'
+import { type ComponentPublicInstance, computed, mergeProps, type Ref, useTemplateRef } from 'vue'
 import BMenu from '../BMenu/BMenu.vue'
 import BMenuItem from '../BMenu/BMenuItem.vue'
 import BSubmenu from '../BMenu/BSubmenu.vue'
@@ -111,14 +104,6 @@ const computedToggleAttrs = computed(() =>
 const computedMenuAttrs = computed(() =>
   mergeProps(props.menuAttrs ?? {}, { class: 'nav-overflow-menu' }),
 )
-
-// Renders an item's slot in its copy. The component stays the same when the slot function changes,
-// so the content is patched, not remounted
-const SlotContent: FunctionalComponent<{
-  render?: (scope: never) => unknown
-  scope?: object
-}> = ({ render, scope }) => render?.((scope ?? {}) as never) as ReturnType<FunctionalComponent>
-SlotContent.props = ['render', 'scope']
 
 /** The element of each copy, by item id */
 const copies = new Map<string, Element>()

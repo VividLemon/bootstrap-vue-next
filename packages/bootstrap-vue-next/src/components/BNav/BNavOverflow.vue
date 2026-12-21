@@ -27,7 +27,6 @@
 
 <script setup lang="ts">
 import { computed, nextTick, provide, type Ref, shallowRef, useTemplateRef, watch } from 'vue'
-import { unrefElement } from '@vueuse/core'
 import BNavOverflowMore from './BNavOverflowMore.vue'
 import { useDefaults } from '../../composables/useDefaults'
 import { useNavOverflow } from '../../composables/useNavOverflow'
@@ -60,9 +59,10 @@ const emit = defineEmits<BNavOverflowEmits>()
 const slots = defineSlots<BNavOverflowSlots>()
 
 const wrapper = useTemplateRef<HTMLElement>('wrapper')
-// The bound nav's element. A `tag` that is a component gives its instance
-const boundNav = shallowRef<{ readonly element: Readonly<Ref<HTMLElement | null>> } | null>(null)
-const nav = computed(() => unrefElement(boundNav.value?.element) ?? null)
+/** The bound nav's element */
+const nav = shallowRef<HTMLElement | null>(null)
+// A nav binds during its setup, before it has an element
+let navBound = false
 const more = useTemplateRef<InstanceType<typeof BNavOverflowMore>>('more')
 const open = shallowRef(false)
 
@@ -156,16 +156,20 @@ const overflowedEntries = computed<readonly Readonly<Ref<NavOverflowEntry>>[]>((
 })
 
 const context: NavOverflowContext = {
-  bindNav: (element) => {
-    if (boundNav.value) {
+  bindNav: () => {
+    if (navBound) {
       warn('BNavOverflow', 'Only the first nav inside it overflows. Wrap each nav in its own.')
       return false
     }
-    boundNav.value = { element }
+    navBound = true
     return true
   },
-  unbindNav: (element) => {
-    if (boundNav.value?.element === element) boundNav.value = null
+  setNav: (element) => {
+    nav.value = element
+  },
+  unbindNav: () => {
+    navBound = false
+    nav.value = null
   },
   register: (entry) => {
     entries.value = [...entries.value, entry]

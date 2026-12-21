@@ -40,6 +40,7 @@ import { computed, mergeProps, useTemplateRef, watch } from 'vue'
 import BMenu from '../BMenu/BMenu.vue'
 import { useDefaults } from '../../composables/useDefaults'
 import { useNavOverflowItem } from '../../composables/useNavOverflowItem'
+import { useSlotComponent } from '../../composables/useSlotComponent'
 import { omit } from '../../utils/object'
 import type { BMenuEmits, BNavItemMenuProps, BNavItemMenuSlots } from '../../types'
 
@@ -92,6 +93,8 @@ const menu = useTemplateRef('menu')
 // stands in for the item while it is overflowed. The item's own menu closes first (v6
 // `_resetMenu`) and its content unmounts, so the menu content exists once
 const element = useTemplateRef<HTMLElement>('element')
+const content = useSlotComponent(() => slots.default)
+const buttonContent = useSlotComponent(() => slots['button-content'])
 const { overflowed } = useNavOverflowItem(
   element,
   computed(() => ({
@@ -99,7 +102,8 @@ const { overflowed } = useNavOverflowItem(
     keep: props.keep,
     text: props.text,
     disabled: props.disabled,
-    slots,
+    buttonContent: buttonContent.value,
+    content: content.value,
   })),
 )
 watch(overflowed, (value) => {

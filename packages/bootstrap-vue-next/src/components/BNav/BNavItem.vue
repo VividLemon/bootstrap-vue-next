@@ -24,6 +24,7 @@ import BLink from '../BLink/BLink.vue'
 import { pick } from '../../utils/object'
 import { useDefaults } from '../../composables/useDefaults'
 import { useNavOverflowItem } from '../../composables/useNavOverflowItem'
+import { useSlotComponent } from '../../composables/useSlotComponent'
 import type { BNavItemEmits, BNavItemProps, BNavItemSlots } from '../../types'
 
 const _props = withDefaults(defineProps<BNavItemProps>(), {
@@ -82,6 +83,7 @@ const computedLinkProps = computed(() =>
 // Inside `BNavOverflow`, a `BMenuItem` copy (same link props and content) stands in for the item
 // in the More menu while it is overflowed
 const element = useTemplateRef<HTMLElement>('element')
+const content = useSlotComponent(() => slots.default)
 const { overflowed } = useNavOverflowItem(
   element,
   computed(() => {
@@ -92,7 +94,7 @@ const { overflowed } = useNavOverflowItem(
       keep: props.keep,
       linkProps: { ...computedLinkProps.value, ...linkAttrs },
       onClick: (event: MouseEvent) => emit('click', event),
-      slots,
+      content: content.value,
     }
   }),
 )
