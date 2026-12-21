@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { defineComponent, h, markRaw, ref, shallowReactive } from 'vue'
+import { defineComponent, h, ref, shallowReactive, shallowRef } from 'vue'
 import BOrchestrator from './BOrchestrator.vue'
 import { dialogStackKey, orchestratorRegistryKey } from '../../utils/keys'
 import { _newDialogStack } from '../../composables/useDialogStack'
@@ -10,12 +10,10 @@ import type {
 } from '../../types/ComponentOrchestratorTypes'
 import type { ContainerPosition } from '../../types/Alignment'
 
-const DummyComponent = markRaw(
-  defineComponent({
-    name: 'DummyComponent',
-    setup: () => () => h('div'),
-  }),
-)
+const DummyComponent = defineComponent({
+  name: 'DummyComponent',
+  setup: () => () => h('div'),
+})
 
 const buildItem = <T extends DialogOrchestratorArrayValue | ToastOrchestratorArrayValue>(
   id: string,
@@ -39,12 +37,12 @@ const buildRegistry = (overrides: {
   dialog?: DialogOrchestratorArrayValue[]
   toast?: ToastOrchestratorArrayValue[]
 }) => {
-  // Shallow maps, like the registry's
+  // Shallow maps and shallow items, like the registry's: the component is not made reactive
   const dialogMap = shallowReactive(
-    new Map((overrides.dialog ?? []).map((item) => [item.id, ref(item)])),
+    new Map((overrides.dialog ?? []).map((item) => [item.id, shallowRef(item)])),
   )
   const toastMap = shallowReactive(
-    new Map((overrides.toast ?? []).map((item) => [item.id, ref(item)])),
+    new Map((overrides.toast ?? []).map((item) => [item.id, shallowRef(item)])),
   )
 
   return {

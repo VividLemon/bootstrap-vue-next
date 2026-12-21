@@ -47,6 +47,12 @@ The second argument is read once: `create(props, { component, slots, resolveOnHi
 
 <<< DEMO ./demo/UseToastReactive.vue
 
+Pass a `ref` to keep it in step both ways: changing the ref (replacing its value or editing it in
+place) updates the toast, and `controller.set()` writes back into it. A plain object is read as
+passed, without being made reactive. A `reactive()` object is read until the first change made from
+inside (`controller.set()`, the toast closing), which replaces the value the composable reads; after
+that, changes to the `reactive()` object are no longer picked up, so prefer a `ref`.
+
 ### Advanced usage
 
 Using props can work for most situations, but it leaves some finer control to be desired. For instance, you can add HTML to any `slot` value. This can either be an imported SFC or an inline render function. For reactivity, you must use a getter function.

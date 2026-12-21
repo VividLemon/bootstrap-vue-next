@@ -95,12 +95,12 @@ describe('usePopover', () => {
 
   it('takes options as a second argument, keeps them out of the store item, and persists until destroy', async () => {
     let popoverRef: ReturnType<ReturnType<typeof usePopover>['popover']> | undefined
-    let popoverStore: ReturnType<typeof usePopover>['store'] | undefined
+    let popoverGet: ReturnType<typeof usePopover>['get'] | undefined
     const popoverId = 'lifecycle-popover'
     const TestComponent = defineComponent({
       setup() {
-        const { popover, store } = usePopover()
-        popoverStore = store
+        const { popover, get } = usePopover()
+        popoverGet = get
         popoverRef = popover(
           {
             id: popoverId,
@@ -120,9 +120,9 @@ describe('usePopover', () => {
 
     popoverRef?.hide()
     await nextTick()
-    expect(popoverStore?.value.popover.has(popoverId)).toBe(true)
+    expect(popoverGet?.(popoverId)?.tooltip).toBe(false)
 
     await popoverRef?.destroy()
-    expect(popoverStore?.value.popover.has(popoverId)).toBe(false)
+    expect(popoverGet?.(popoverId)).toBeNull()
   })
 })

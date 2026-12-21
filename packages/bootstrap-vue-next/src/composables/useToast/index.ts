@@ -1,4 +1,4 @@
-import { computed, inject, type MaybeRef, onScopeDispose, ref, type Ref, toRaw } from 'vue'
+import { computed, inject, type MaybeRef, onScopeDispose, type Ref, shallowRef, toRaw } from 'vue'
 import {
   orchestratorRegistryKey,
   type OrchestratorStoreObject,
@@ -8,15 +8,19 @@ import type { ContainerPosition } from '../../types/Alignment'
 import type {
   ComponentController,
   ControllerKey,
+  OrchestratorItemHandle,
   ToastOrchestratorArrayValue,
   ToastOrchestratorCreateOptions,
   ToastOrchestratorCreateParamBase,
 } from '../../types'
-import { buildController, getOrchestratorControllerId } from '../orchestratorShared'
+import { buildController, getOrchestratorControllerId, toItemHandle } from '../orchestratorShared'
 import { BToast } from '../../components'
 import { warn } from '../../utils/console'
 
 const posDefault: ContainerPosition = 'top-end'
+
+/** What `useToast().get(id)` and `useToast().list()` return */
+export type ToastHandle = OrchestratorItemHandle<ToastOrchestratorArrayValue['props']>
 
 let hasWarnedPreMount = false
 
@@ -55,7 +59,9 @@ export const useToast = () => {
     }
 
     const { component = BToast, slots, ...createOptions } = options
-    const resolvedProps = ref(obj)
+    // Shallow: the caller's object is read as it is, not turned into a deep reactive proxy. A
+    // `ref` passed in is used as is, so it binds both ways
+    const resolvedProps = shallowRef(obj)
     const toastItems = store.value.toast
     const { htmlAttributeId, storeId } = getOrchestratorControllerId(resolvedProps.value.id)
 
@@ -159,11 +165,28 @@ export const useToast = () => {
     hideRegisteredInstance(id, trigger)
   }
 
+  /**
+   * Finds a toast made with `create()`
+   * @returns a read-only handle, `null` when there is none
+   */
+  const get = (id: ControllerKey): ToastHandle | null => {
+    const item = store.value.toast.get(id)
+    return item ? toItemHandle(id, item) : null
+  }
+
+  /**
+   * Every toast made with `create()` and not destroyed yet, in creation order. Reactive when
+   * called in an effect (`computed(() => list().length)`)
+   */
+  const list = (): ToastHandle[] =>
+    Array.from(store.value.toast, ([id, item]) => toItemHandle(id, item))
+
   return {
     _isToastAppend,
     _isOrchestratorInstalled,
-    store,
     create,
+    get,
+    list,
     hide,
     hideAll,
   }

@@ -40,6 +40,12 @@ The first argument of `create` can be a `MaybeRef`, so its properties can be rea
 
 <<< DEMO ./demo/UseDialogReactive.vue
 
+Pass a `ref` to keep it in step both ways: changing the ref (replacing its value or editing it in
+place) updates the dialog, and `controller.set()` writes back into it. A plain object is read as
+passed, without being made reactive. A `reactive()` object is read until the first change made from
+inside (`controller.set()`, the dialog closing), which replaces the value the composable reads; after
+that, changes to the `reactive()` object are no longer picked up, so prefer a `ref`.
+
 ### Advanced Creation
 
 Props cover most situations, but you cannot put markup into a slot through props alone. The second
