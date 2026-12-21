@@ -174,6 +174,30 @@ describe('nav-item-menu', () => {
       expect(wrapper.get('.menu').classes()).not.toContain('show')
     })
 
+    it('cannot be opened by the keyboard, show() or toggle() while disabled', async () => {
+      const wrapper = mountItem({ disabled: true })
+      const vm = wrapper.vm as unknown as {
+        show: () => Promise<unknown>
+        toggle: () => Promise<unknown>
+      }
+      expect(await vm.show()).toBe('show-prevented')
+      expect(await vm.toggle()).toBe('show-prevented')
+      await wrapper.get('button#n').trigger('keydown', { key: 'ArrowDown' })
+      await flush()
+      expect(wrapper.classes()).not.toContain('show')
+      expect(wrapper.emitted('show')).toBeUndefined()
+    })
+
+    it('closes when it becomes disabled', async () => {
+      const wrapper = mountItem({ modelValue: true })
+      await flush()
+      await wrapper.setProps({ disabled: true })
+      await flush()
+      expect(wrapper.classes()).not.toContain('show')
+      expect(wrapper.emitted('update:modelValue')).toEqual([[false]])
+      expect(wrapper.emitted('hidden')?.[0]?.[0]).toMatchObject({ trigger: 'disabled' })
+    })
+
     it('exposes show, hide, toggle and update', async () => {
       const wrapper = mountItem()
       const vm = wrapper.vm as unknown as {

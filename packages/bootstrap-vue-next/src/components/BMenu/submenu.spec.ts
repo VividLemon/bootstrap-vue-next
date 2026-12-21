@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { h, nextTick } from 'vue'
+import { h, nextTick, ref } from 'vue'
 import BMenu from './BMenu.vue'
 import BMenuItem from './BMenuItem.vue'
 import BSubmenu from './BSubmenu.vue'
@@ -155,6 +155,40 @@ describe('submenu', () => {
       expect(wrapper.get('#a').classes()).toContain('disabled')
       await wrapper.get('#a').trigger('click')
       await wrapper.get('#a').trigger('mouseenter')
+      await flush()
+      expect(isOpen(wrapper, 'a')).toBe(false)
+    })
+  })
+
+  describe('disabled guard', () => {
+    const mountDisabled = (disabled: boolean) => {
+      const state = ref(disabled)
+      const wrapper = mountMenu({}, () => [
+        h(BSubmenu, { id: 'a', disabled: state.value }, () => [h(BMenuItem, null, () => 'A1')]),
+      ])
+      return { state, wrapper }
+    }
+
+    it('does not open with the keyboard or show()', async () => {
+      const { wrapper } = mountDisabled(true)
+      await flush()
+      for (const key of ['Enter', ' ', 'ArrowRight']) {
+        await wrapper.get('#a').trigger('keydown', { key })
+      }
+      ;(wrapper.getComponent(BSubmenu).vm as unknown as { show: () => void }).show()
+      await flush()
+      expect(isOpen(wrapper, 'a')).toBe(false)
+    })
+
+    it('closes when it becomes disabled and stays closed when enabled again', async () => {
+      const { state, wrapper } = mountDisabled(false)
+      await flush()
+      await wrapper.get('#a').trigger('click')
+      expect(isOpen(wrapper, 'a')).toBe(true)
+      state.value = true
+      await flush()
+      expect(isOpen(wrapper, 'a')).toBe(false)
+      state.value = false
       await flush()
       expect(isOpen(wrapper, 'a')).toBe(false)
     })

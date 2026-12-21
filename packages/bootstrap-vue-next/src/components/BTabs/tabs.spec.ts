@@ -1326,6 +1326,55 @@ describe('tabs', () => {
     expect(errorHandler).not.toHaveBeenCalled()
   })
 
+  // A `<slot />` inside a tab's #title compiles the BTabs slots as forwarded (`_: 3`), so every BTabs
+  // render runs them again and creates a new inline click handler
+  it('does not loop with an inline @click and forwarded slots', async () => {
+    const errorHandler = vi.fn<(err: unknown) => void>()
+    const clicks: number[] = []
+    const wrapper = mount(
+      () =>
+        h(BTabs, null, {
+          default: () =>
+            [0, 1].map((index) =>
+              h(
+                BTab,
+                { key: index, onClick: () => clicks.push(index) },
+                { title: () => `Tab ${index}`, default: () => `content ${index}` },
+              ),
+            ),
+          _: 3,
+        }),
+      { global: { config: { errorHandler } } },
+    )
+    await nextTick()
+    await nextTick()
+
+    await wrapper.findAll('button')[1].trigger('click')
+    expect(clicks).toEqual([1])
+    expect(wrapper.findAll('button')[1].classes()).toContain('active')
+    expect(errorHandler).not.toHaveBeenCalled()
+  })
+
+  it('does not activate a tab whose @click handler calls preventDefault', async () => {
+    const wrapper = mount(BTabs, {
+      slots: {
+        default: () => [
+          h(BTab, { title: 'First' }, () => 'one'),
+          h(
+            BTab,
+            { title: 'Second', onClick: (event: Event) => event.preventDefault() },
+            () => 'two',
+          ),
+        ],
+      },
+    })
+    await nextTick()
+
+    await wrapper.findAll('button')[1].trigger('click')
+    expect(wrapper.findAll('button')[0].classes()).toContain('active')
+    expect(wrapper.findAll('button')[1].classes()).not.toContain('active')
+  })
+
   // --- Id-only selection (ID_BASED_V_MODELS) ---
 
   describe('selection by key (`value`, else `id`)', () => {

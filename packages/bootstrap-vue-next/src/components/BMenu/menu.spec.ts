@@ -433,6 +433,35 @@ describe('menu', () => {
       expect(wrapper.get('.menu').classes()).not.toContain('show')
     })
 
+    it('cannot be opened by toggle()', async () => {
+      const wrapper = mountMenu({ disabled: true })
+      const result = await (wrapper.vm as unknown as { toggle: () => Promise<unknown> }).toggle()
+      expect(result).toBe('show-prevented')
+      expect(wrapper.get('.menu').classes()).not.toContain('show')
+      expect(wrapper.emitted('show')).toBeUndefined()
+    })
+
+    it('does not stay open when it mounts disabled with a true v-model', async () => {
+      const wrapper = mountMenu({ disabled: true, modelValue: true })
+      await flush()
+      expect(wrapper.get('.menu').classes()).not.toContain('show')
+      expect(wrapper.get('#m').attributes('aria-expanded')).toBe('false')
+      expect(wrapper.emitted('update:modelValue')).toEqual([[false]])
+      expect(wrapper.emitted('show')).toBeUndefined()
+    })
+
+    it('stays closed when it is enabled again', async () => {
+      const wrapper = mountMenu({ modelValue: true })
+      await flush()
+      await wrapper.setProps({ disabled: true })
+      await flush()
+      expect(wrapper.emitted('update:modelValue')).toEqual([[false]])
+      await wrapper.setProps({ disabled: false })
+      await flush()
+      expect(wrapper.get('.menu').classes()).not.toContain('show')
+      expect(wrapper.get('#m').attributes('aria-expanded')).toBe('false')
+    })
+
     it('closes when it becomes disabled', async () => {
       const wrapper = mountMenu({ modelValue: true })
       await flush()

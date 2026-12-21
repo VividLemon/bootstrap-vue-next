@@ -1,5 +1,46 @@
 # Changelog
 
+## [1.5.1](https://github.com/bootstrap-vue-next/bootstrap-vue-next/compare/bootstrapvuenext-v1.5.0...bootstrapvuenext-v1.5.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **useCountdown:** stop BAlert and BToast hiding themselves with @vueuse/core 15 ([#3404](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3404)) ([e622fcd](https://github.com/bootstrap-vue-next/bootstrap-vue-next/commit/e622fcd7de1ef525a885e07d8e33e443741f0875))
+
+## [1.5.0](https://github.com/bootstrap-vue-next/bootstrap-vue-next/compare/bootstrapvuenext-v1.4.2...bootstrapvuenext-v1.5.0) (2026-12-11)
+
+
+### Features
+
+* **BPopover:** close popovers and tooltips on Escape ([#3394](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3394)) ([4bdae89](https://github.com/bootstrap-vue-next/bootstrap-vue-next/commit/4bdae89725f235a1781ffe19a89fa5640e56b83a))
+
+
+### Bug Fixes
+
+* **dropdown:** block menu interaction while disabled ([#3373](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3373)) ([99d86d2](https://github.com/bootstrap-vue-next/bootstrap-vue-next/commit/99d86d27309969402197a03ca36ab3e911fa8253))
+* **vBTooltip:** remove the container span on unbind in the browser ([#3356](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3356)) ([f3bbaa6](https://github.com/bootstrap-vue-next/bootstrap-vue-next/commit/f3bbaa6d32462ddbfd6aa891de50cadc087138fa))
+
+## [1.4.2](https://github.com/bootstrap-vue-next/bootstrap-vue-next/compare/bootstrapvuenext-v1.4.1...bootstrapvuenext-v1.4.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **BTabs:** render nav items in their own component to stop the recursive update loop ([#3398](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3398)) ([a36cf7f](https://github.com/bootstrap-vue-next/bootstrap-vue-next/commit/a36cf7f927567e59b7042a6d38d5763d0f566128))
+
+## [1.4.1](https://github.com/bootstrap-vue-next/bootstrap-vue-next/compare/bootstrapvuenext-v1.4.0...bootstrapvuenext-v1.4.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **BTable:** make sort icons follow data-bs-theme instead of the OS color scheme ([c937f2f](https://github.com/bootstrap-vue-next/bootstrap-vue-next/commit/c937f2f5670f3d989d8536d214d97cef44407d37))
+
+## [1.4.0](https://github.com/bootstrap-vue-next/bootstrap-vue-next/compare/bootstrapvuenext-v1.3.0...bootstrapvuenext-v1.4.0) (2026-12-01)
+
+
+### Features
+
+* **BModal:** allow size="xxl" (Bootstrap 5.3.9 .modal-xxl) ([#3391](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3391)) ([c0ffc0d](https://github.com/bootstrap-vue-next/bootstrap-vue-next/commit/c0ffc0de9a5d6814898ec0a7ea940414c2aa53ef))
+
 ## [1.3.0](https://github.com/bootstrap-vue-next/bootstrap-vue-next/compare/bootstrapvuenext-v1.2.5...bootstrapvuenext-v1.3.0) (2026-11-24)
 
 

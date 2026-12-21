@@ -72,7 +72,7 @@
     },
     "packages/bootstrap-vue-next": {
       "name": "bootstrap-vue-next",
-      "version": "1.3.0",
+      "version": "1.5.1",
       "dependencies": {
         "@floating-ui/vue": "^2.0.1",
         "@vueuse/core": "~15.0.0",

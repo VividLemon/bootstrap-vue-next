@@ -69,7 +69,7 @@ const sharedProps = {
     type: 'boolean',
     default: false,
     description:
-      'Disables automatic closing on click outside or scroll out of view. Overrides `close-on-hide`',
+      'Disables automatic closing on click outside, scroll out of view or the Esc key. Overrides `close-on-hide`',
   },
   noFlip: {
     type: 'boolean',
