@@ -1,5 +1,5 @@
-import type { BButtonGroupSlots, BButtonToolbarProps } from 'bootstrap-vue-next'
-import { type ComponentReference, type PropRecord, StyleKind } from '../../types'
+import type { BButtonToolbarProps, BButtonToolbarSlots } from 'bootstrap-vue-next'
+import { type ComponentReference, type PropRecord, type SlotRecord, StyleKind } from '../../types'
 import { pick } from '../../utils/objectUtils'
 import { buildCommonProps } from '../../utils/commonProps'
 
@@ -27,7 +27,7 @@ export default {
         default: {
           description: 'Content to place in the button toolbar',
         },
-      } satisfies PropRecord<keyof BButtonGroupSlots>,
+      } satisfies SlotRecord<keyof BButtonToolbarSlots>,
     },
   }),
 }

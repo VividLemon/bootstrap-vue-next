@@ -8,7 +8,11 @@ import {
   type SlotRecord,
 } from '../../types'
 import { linkedBLinkSection, type linkProps } from '../../utils/linkProps'
-import { buildDismissibleEmits, showHideProps } from '../../utils/showHideData'
+import {
+  buildDismissibleEmits,
+  dismissibleSlotsData,
+  showHideProps,
+} from '../../utils/showHideData'
 import { buildCommonProps } from '../../utils/commonProps'
 import { omit, pick } from '../../utils/objectUtils'
 
@@ -72,13 +76,16 @@ export default {
       slots: {
         default: {
           description: 'Content to place in the Alert',
+          scope: dismissibleSlotsData,
         },
         close: {
           description: 'Content to place in the close button',
+          scope: dismissibleSlotsData,
         },
         title: {
           description:
             'Custom heading content for the alert. When provided, overrides the `title` prop.',
+          scope: dismissibleSlotsData,
         },
       } satisfies SlotRecord<keyof BAlertSlots>,
       emits: {

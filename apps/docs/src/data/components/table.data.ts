@@ -56,6 +56,22 @@ export default {
         description:
           'Can be called to select the current row. Only applicable when table is in selectable mode',
       },
+      unselectRow: {
+        type: '(index?: number) => void',
+        description:
+          'Can be called to unselect the current row. Only applicable when table is in selectable mode',
+      },
+    } as const
+
+    const allRowsSelectionScope: SlotScopeReference = {
+      clearSelected: {
+        type: '() => void',
+        description: 'Unselect all rows (applicable if the table is in selectable mode)',
+      },
+      selectAllRows: {
+        type: '() => void',
+        description: 'Select all rows (applicable if the table is in selectable mode)',
+      },
     } as const
 
     const endRowScope: SlotScopeReference = {
@@ -236,7 +252,6 @@ export default {
           description:
             'Default scoped slot for custom data rendering of field data. See docs for scoped data',
           scope: {
-            ...rowSelectionScope,
             expansionShowing: {
               type: 'boolean',
               description: "Will be true if the row's row-expansion scoped slot is visible",
@@ -252,6 +267,10 @@ export default {
             item: {
               type: 'Item',
               description: "The row's item data object",
+            },
+            items: {
+              type: 'readonly Item[]',
+              description: 'Array of items that are currently being displayed',
             },
             toggleExpansion: {
               type: '() => void',
@@ -293,10 +312,6 @@ export default {
           description:
             "Scoped slot for custom rendering of field footer. '{key}' is the field's key name. See docs for scoped footer",
           scope: {
-            clearSelected: {
-              type: '() => void',
-              description: 'Unselect all rows (applicable if the table is in selectable mode)',
-            },
             column: {
               type: 'LiteralUnion<keyof Item>',
               description: "The field's key value",
@@ -313,20 +328,12 @@ export default {
               type: 'string | undefined',
               description: "The field's label value",
             },
-            selectAllRows: {
-              type: '() => void',
-              description: 'Select all rows (applicable if the table is in selectable mode)',
-            },
           },
         },
         'head({key})': {
           description:
             "Scoped slot for custom rendering of field header. '{key}' is the field's key name",
           scope: {
-            clearSelected: {
-              type: '() => void',
-              description: 'Unselect all rows (applicable if the table is in selectable mode)',
-            },
             column: {
               type: 'LiteralUnion<keyof Item>',
               description: "The field's key value",
@@ -343,24 +350,19 @@ export default {
               type: 'string | undefined',
               description: "The field's label value",
             },
-            selectAllRows: {
-              type: '() => void',
-              description: 'Select all rows (applicable if the table is in selectable mode)',
-            },
           },
         },
         'row-expansion': {
           description:
             'Scoped slot for optional rendering additional record expansion. See docs for Row expansion support',
           scope: {
-            ...rowSelectionScope,
             fields: {
               type: 'TableField<Item>[]',
               description:
                 'The normalized fields definition array (in the array of objects format)',
             },
             index: {
-              type: 'Number',
+              type: 'number',
               description: "The item's row index number (with respect to the displayed item rows)",
             },
             item: {
@@ -380,26 +382,14 @@ export default {
           description:
             'Slot above the column headers in the `thead` element for user-supplied B-TR with B-TH/B-TD. Optionally scoped',
           scope: {
-            clearSelected: {
-              type: '() => void',
-              description: 'Unselect all rows (applicable if the table is in selectable mode)',
-            },
             columns: {
               type: 'number',
               description: 'The number of columns in the table',
-            },
-            label: {
-              type: 'string | undefined',
-              description: "The field's label value",
             },
             fields: {
               type: 'TableField<Item>[]',
               description:
                 'The normalized fields definition array (in the array of objects format)',
-            },
-            selectAllRows: {
-              type: '() => void',
-              description: 'Select all rows (applicable if the table is in selectable mode)',
             },
           },
         },
@@ -744,13 +734,27 @@ export default {
       >,
       slots: {
         ...BTableLite.slots,
-        // Overwriting the following from BTableLite slots. They have different scopes
-        'thead-top': {},
-        'row-expansion': {},
-        'head({key})': {},
-        'foot({key})': {},
-        'cell({key})': {},
-        //
+        // BTable adds row selection to the scopes of these BTableLite slots
+        'thead-top': {
+          ...BTableLite.slots['thead-top'],
+          scope: { ...BTableLite.slots['thead-top'].scope, ...allRowsSelectionScope },
+        },
+        'row-expansion': {
+          ...BTableLite.slots['row-expansion'],
+          scope: { ...BTableLite.slots['row-expansion'].scope, ...rowSelectionScope },
+        },
+        'head({key})': {
+          ...BTableLite.slots['head({key})'],
+          scope: { ...BTableLite.slots['head({key})'].scope, ...allRowsSelectionScope },
+        },
+        'foot({key})': {
+          ...BTableLite.slots['foot({key})'],
+          scope: { ...BTableLite.slots['foot({key})'].scope, ...allRowsSelectionScope },
+        },
+        'cell({key})': {
+          ...BTableLite.slots['cell({key})'],
+          scope: { ...BTableLite.slots['cell({key})'].scope, ...rowSelectionScope },
+        },
         empty: {
           description:
             'Content to display when no items are present in the `items` array. Optionally scoped',

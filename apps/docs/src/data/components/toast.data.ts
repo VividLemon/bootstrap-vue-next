@@ -1,15 +1,20 @@
-import type { BToastEmits, BToastProps } from 'bootstrap-vue-next'
+import type { BToastEmits, BToastProps, BToastSlots } from 'bootstrap-vue-next'
 import {
   type ComponentReference,
   defaultPropSectionSymbol,
   type EmitRecord,
   type ExposedRecord,
   type PropRecord,
+  type SlotRecord,
 } from '../../types'
 import { omit, pick } from '../../utils/objectUtils'
 import { buildCommonProps } from '../../utils/commonProps'
 import { linkedBLinkSection, type linkProps } from '../../utils/linkProps'
-import { buildDismissibleEmits, showHideProps } from '../../utils/showHideData'
+import {
+  buildDismissibleEmits,
+  dismissibleSlotsData,
+  showHideProps,
+} from '../../utils/showHideData'
 
 export default {
   load: (): ComponentReference => ({
@@ -86,92 +91,17 @@ export default {
       slots: {
         default: {
           description: 'Content to place in the toast body',
-          scope: {
-            id: {
-              type: 'string',
-              description: 'The toast component ID',
-            },
-            show: {
-              type: '() => void',
-              description: 'Function to show the toast',
-            },
-            hide: {
-              type: '(trigger?: string, noTriggerEmit?: boolean) => void',
-              description: 'Function to hide the toast',
-            },
-            toggle: {
-              type: '() => void',
-              description: 'Function to toggle toast visibility',
-            },
-            active: {
-              type: 'boolean',
-              description: 'Whether the countdown timer is active',
-            },
-            visible: {
-              type: 'boolean',
-              description: 'Current visibility state of the toast',
-            },
-          },
+          scope: dismissibleSlotsData,
         },
         title: {
           description: 'Content to place in the toast header as title',
-          scope: {
-            id: {
-              type: 'string',
-              description: 'The toast component ID',
-            },
-            show: {
-              type: '() => void',
-              description: 'Function to show the toast',
-            },
-            hide: {
-              type: '(trigger?: string, noTriggerEmit?: boolean) => void',
-              description: 'Function to hide the toast',
-            },
-            toggle: {
-              type: '() => void',
-              description: 'Function to toggle toast visibility',
-            },
-            active: {
-              type: 'boolean',
-              description: 'Whether the countdown timer is active',
-            },
-            visible: {
-              type: 'boolean',
-              description: 'Current visibility state of the toast',
-            },
-          },
+          scope: dismissibleSlotsData,
         },
         close: {
           description: 'Content to place in the close button',
-          scope: {
-            id: {
-              type: 'string',
-              description: 'The toast component ID',
-            },
-            show: {
-              type: '() => void',
-              description: 'Function to show the toast',
-            },
-            hide: {
-              type: '(trigger?: string, noTriggerEmit?: boolean) => void',
-              description: 'Function to hide the toast',
-            },
-            toggle: {
-              type: '() => void',
-              description: 'Function to toggle toast visibility',
-            },
-            active: {
-              type: 'boolean',
-              description: 'Whether the countdown timer is active',
-            },
-            visible: {
-              type: 'boolean',
-              description: 'Current visibility state of the toast',
-            },
-          },
+          scope: dismissibleSlotsData,
         },
-      },
+      } satisfies SlotRecord<keyof BToastSlots>,
       exposed: {
         show: {
           type: '() => void',
