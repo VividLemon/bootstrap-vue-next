@@ -326,6 +326,37 @@ describe('single-sort', () => {
   })
 })
 
+describe('default sort comparison', () => {
+  const sortedIds = (names: string[], order: 'asc' | 'desc') =>
+    mount(BTable, {
+      props: {
+        items: names.map((name, id) => ({ id, name })),
+        fields: ['id', { key: 'name', sort: true }],
+        sortBy: [{ key: 'name', order }],
+      },
+    })
+      .findAll('tbody tr')
+      .map((row) => Number(row.get('td').text()))
+
+  it('sorts numbers inside strings by value', () => {
+    const names = ['item 10', 'item 2', 'item 1']
+    expect(sortedIds(names, 'asc')).toStrictEqual([2, 1, 0])
+    expect(sortedIds(names, 'desc')).toStrictEqual([0, 1, 2])
+  })
+
+  it('sorts accented and mixed-case strings by letter, not by code point', () => {
+    const names = ['zebra', 'Banana', 'élan', 'apple', 'fig', 'Cherry']
+    expect(sortedIds(names, 'asc')).toStrictEqual([3, 1, 5, 2, 4, 0])
+    expect(sortedIds(names, 'desc')).toStrictEqual([0, 4, 2, 5, 1, 3])
+  })
+
+  it('keeps the original order of equal values in both directions', () => {
+    const names = ['b', 'a', 'b', 'a', 'b']
+    expect(sortedIds(names, 'asc')).toStrictEqual([1, 3, 0, 2, 4])
+    expect(sortedIds(names, 'desc')).toStrictEqual([0, 2, 4, 1, 3])
+  })
+})
+
 describe('multi-sort', () => {
   it('has aria-sort labels reflecting sortBy prop', () => {
     const wrapper = mount(BTable, {
