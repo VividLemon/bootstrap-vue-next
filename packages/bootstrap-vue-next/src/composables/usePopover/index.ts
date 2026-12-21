@@ -12,7 +12,12 @@ import type {
   TooltipOrchestratorCreateParamBase,
 } from '../../types'
 import { BPopover, BTooltip } from '../../components'
-import { buildController, getOrchestratorControllerId, toItemHandle } from '../orchestratorShared'
+import {
+  addItem,
+  buildController,
+  getOrchestratorControllerId,
+  toItemHandle,
+} from '../orchestratorShared'
 
 /** What `usePopover().get(id)` and `usePopover().list()` return */
 export type PopoverHandle =
@@ -100,7 +105,7 @@ export const usePopover = () => {
       },
     })
 
-    pickedItems.set(storeId, value)
+    addItem(pickedItems, storeId, value)
 
     onScopeDispose(async () => {
       await controller[Symbol.asyncDispose]()

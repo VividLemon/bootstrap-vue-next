@@ -125,4 +125,60 @@ describe('usePopover', () => {
     await popoverRef?.destroy()
     expect(popoverGet?.(popoverId)).toBeNull()
   })
+
+  it('a pending show() of a popover replaced before it mounted resolves with dispose', async () => {
+    let results: Promise<{ trigger: string | null }>[] = []
+    const TestComponent = defineComponent({
+      setup() {
+        const { popover } = usePopover()
+        const first = popover({ id: 'replaced-early' })
+        const pending = first.show()
+        const second = popover({ id: 'replaced-early' })
+        results = [pending, first.show(), second.show()]
+        return () => h('div')
+      },
+    })
+    const wrapper = mount(BApp, { slots: { default: () => h(TestComponent) } })
+    await nextTick()
+
+    const waiting = Symbol('waiting')
+    const settled = await Promise.all(
+      results.map((result) =>
+        Promise.race([
+          result.then(({ trigger }) => trigger),
+          new Promise((resolve) => setTimeout(resolve, 50, waiting)),
+        ]),
+      ),
+    )
+    expect(settled).toEqual(['dispose', 'dispose', waiting])
+    wrapper.unmount()
+  })
+
+  it('a pending show() of a tooltip replaced before it mounted resolves with dispose', async () => {
+    let results: Promise<{ trigger: string | null }>[] = []
+    const TestComponent = defineComponent({
+      setup() {
+        const { tooltip } = usePopover()
+        const first = tooltip({ id: 'replaced-early' })
+        const pending = first.show()
+        const second = tooltip({ id: 'replaced-early' })
+        results = [pending, first.show(), second.show()]
+        return () => h('div')
+      },
+    })
+    const wrapper = mount(BApp, { slots: { default: () => h(TestComponent) } })
+    await nextTick()
+
+    const waiting = Symbol('waiting')
+    const settled = await Promise.all(
+      results.map((result) =>
+        Promise.race([
+          result.then(({ trigger }) => trigger),
+          new Promise((resolve) => setTimeout(resolve, 50, waiting)),
+        ]),
+      ),
+    )
+    expect(settled).toEqual(['dispose', 'dispose', waiting])
+    wrapper.unmount()
+  })
 })

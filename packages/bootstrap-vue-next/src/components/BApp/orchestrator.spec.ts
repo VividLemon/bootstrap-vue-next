@@ -27,6 +27,7 @@ const buildItem = <T extends DialogOrchestratorArrayValue | ToastOrchestratorArr
       link: { key: Symbol(id), connect: () => ({}) as never, connected: () => true },
       setRef: () => {},
       destroy: async () => {},
+      release: () => {},
       show: () => {},
       hide: () => {},
     },

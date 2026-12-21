@@ -113,6 +113,8 @@ export const buildController = <
   /** The `hide` event of the last hide request, for the cycle that settles when it commits */
   let lastHideEvent: BvTriggerableEvent | undefined
   let destroyed = false
+  /** The item left the store (destroyed or replaced): no component will mount for it any more */
+  let released = false
 
   // Backs controller.ref. Shallow because component instances must not be made deeply reactive
   const instance = shallowRef<ComponentPublicInstance<TComponent> | null>(null)
@@ -241,7 +243,9 @@ export const buildController = <
   /** Shows the item: through its mounted component, or once one mounts */
   const startShow = (forCycle: Cycle | undefined) => {
     if (isShowing()) return
-    if (showHide && mounted) {
+    if (released) {
+      settle(forCycle, new BvTriggerableEvent('hidden', { trigger: 'dispose' }))
+    } else if (showHide && mounted) {
       requestShow(showHide, forCycle)
     } else {
       showPending = true
@@ -259,6 +263,14 @@ export const buildController = <
     const item = findItem()
     if (item?.value.props.modelValue) controller.set({ modelValue: false } as never)
     settle(cycle, new BvTriggerableEvent('hidden', { trigger: trigger ?? null }))
+  }
+
+  /** The item left the store. A mounted component settles the open cycle when it unmounts */
+  const release = () => {
+    released = true
+    if (showHide && mounted) return
+    showPending = false
+    settle(cycle, new BvTriggerableEvent('hidden', { trigger: 'dispose' }))
   }
 
   const toResultWithDispose = (event: BvTriggerableEvent) => {
@@ -309,7 +321,7 @@ export const buildController = <
     },
     hide,
     toggle() {
-      if (showHide && mounted) {
+      if (showHide && mounted && !released) {
         if (!isShowing()) restoreCountdown(showHide)
         void showHide.toggle()
       } else if (showPending) {
@@ -347,6 +359,7 @@ export const buildController = <
       } finally {
         // Another item may have been created under the same id
         if (findItem()) items.delete(id)
+        release()
       }
     },
     [Symbol.asyncDispose]() {
@@ -362,12 +375,27 @@ export const buildController = <
         controller.ref = value as ComponentPublicInstance<TComponent> | null
       },
       destroy: controller.destroy,
+      release,
       show: () => {
         startShow(cycle)
       },
       hide,
     },
   }
+}
+
+/**
+ * Adds a created item to the store. It replaces an item with the same id, whose controller is told
+ * so: a `show()` waiting for that item to mount would never settle
+ */
+export const addItem = <TItem extends Ref<OrchestratorArrayValue>>(
+  items: Map<ControllerKey, TItem>,
+  id: ControllerKey,
+  item: TItem,
+): void => {
+  const replaced = items.get(id)
+  items.set(id, item)
+  replaced?.value.fns.release()
 }
 
 /**
