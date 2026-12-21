@@ -7,6 +7,7 @@ import {
   shallowRef,
   type ShallowRef,
   toValue,
+  watch,
 } from 'vue'
 import { getSafeWindow } from '../utils/dom'
 import { breakpointWidths } from '../utils/responsive'
@@ -27,9 +28,9 @@ export interface UseNavOverflowOptions {
   /** The registered items (any order: they are measured in DOM order) */
   items: MaybeRef<readonly NavOverflowMeasured[]>
   /** The `.nav` whose direct `li.nav-item`s overflow */
-  nav: Readonly<Ref<HTMLElement | null>>
+  nav: () => HTMLElement | null
   /** The More `li.nav-overflow-item` */
-  moreItem: Readonly<Ref<HTMLElement | null>>
+  moreItem: () => HTMLElement | null
   threshold: MaybeRefOrGetter<number>
   collapseBelow: MaybeRefOrGetter<number | Breakpoint>
   /** Called after every measurement, before Vue renders its result */
@@ -60,7 +61,8 @@ const sameIds = (a: readonly string[], b: readonly string[]) =>
  * the DOM, measures, and puts them back before returning: a net-zero change inside one callback,
  * so nothing paints and the `ResizeObserver` is not notified again. The observer watches the
  * wrapper, never the nav, whose width the result changes. Without `ResizeObserver` a window
- * `resize` listener stands in. Nothing runs on the server: the first measurement is in `onMounted`
+ * `resize` listener stands in. Nothing runs on the server, and nothing is measured until the nav and
+ * the More item are mounted
  *
  * @internal
  */
@@ -73,9 +75,10 @@ export const useNavOverflow = (
 
   const measure = (): { ids: string[]; count: number } | undefined => {
     const element = wrapper.value
-    const nav = options.nav.value
+    const nav = options.nav()
+    const moreItem = options.moreItem()
     const win = getSafeWindow()
-    if (!element || !nav || !win) return undefined
+    if (!element || !nav || !moreItem || !win) return undefined
 
     // Only the nav's own items, in DOM order (registration order can differ after `v-if` / `v-for`)
     const items = toValue(options.items)
@@ -85,13 +88,12 @@ export const useNavOverflow = (
       .sort((a, b) =>
         a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
       )
-    const moreItem = options.moreItem.value
 
     // Measure with everything shown, so widths never depend on the last pass
     const saved = items.map((item) => item.element.getAttribute(NAV_OVERFLOW_ATTRIBUTE))
     items.forEach((item) => item.element.removeAttribute(NAV_OVERFLOW_ATTRIBUTE))
-    const moreHidden = moreItem?.classList.contains(CLASS_NAME_HIDDEN) ?? false
-    moreItem?.classList.remove(CLASS_NAME_HIDDEN)
+    const moreHidden = moreItem.classList.contains(CLASS_NAME_HIDDEN)
+    moreItem.classList.remove(CLASS_NAME_HIDDEN)
 
     try {
       const isKeep = (el: HTMLElement) => el.classList.contains(CLASS_NAME_KEEP)
@@ -123,7 +125,7 @@ export const useNavOverflow = (
       if (widthOf(candidates) <= space + 1) return pick([])
 
       // Some items move, so the More item shows and its width comes off too
-      const limit = space - (moreItem ? moreItem.offsetWidth + gap : 0)
+      const limit = space - (moreItem.offsetWidth + gap)
       let used = 0
       let overflowing = candidates.filter((item) => {
         used += item.element.offsetWidth + gap
@@ -143,7 +145,7 @@ export const useNavOverflow = (
           item.element.setAttribute(NAV_OVERFLOW_ATTRIBUTE, value)
         }
       })
-      if (moreHidden) moreItem?.classList.add(CLASS_NAME_HIDDEN)
+      if (moreHidden) moreItem.classList.add(CLASS_NAME_HIDDEN)
     }
   }
 
@@ -152,7 +154,11 @@ export const useNavOverflow = (
     if (!result) return
     if (!sameIds(result.ids, overflowed.value)) overflowed.value = result.ids
     options.onMeasure?.(result.ids, result.count - result.ids.length)
+    initialized.value = true
   }
+
+  // The nav and the More item can mount after the wrapper, and the nav can be replaced
+  watch([options.nav, options.moreItem], () => update(), { flush: 'post' })
 
   let observer: ResizeObserver | undefined
   let removeResize: (() => void) | undefined
@@ -169,7 +175,6 @@ export const useNavOverflow = (
       }
     }
     update()
-    initialized.value = true
   })
   onBeforeUnmount(() => {
     observer?.disconnect()

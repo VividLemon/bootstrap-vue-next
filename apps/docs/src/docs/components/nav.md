@@ -120,8 +120,8 @@ whenever it resizes. Items leave from the end of the nav and come back as space 
 <<< DEMO ./demo/NavOverflow.vue#template{vue-html}
 
 The More item is `li.nav-item.nav-overflow-item` with a `button.nav-link.nav-overflow-toggle` and a
-`.nav-overflow-menu.menu`, rendered by the nav at its end and hidden (`.d-none`) while everything
-fits. An overflowed item stays in the nav, hidden with `data-bs-nav-overflow="true"`, and a copy of
+`.nav-overflow-menu.menu`, added at the end of the nav once it is mounted and hidden (`.d-none`)
+while everything fits. An overflowed item stays in the nav, hidden with `data-bs-nav-overflow="true"`, and a copy of
 it renders in the menu: a [`BMenuItem`](/docs/components/menu) with the same link props, `active`
 and `disabled` state and content for a `<BNavItem>` (its `click` event still fires), and a
 [`BSubmenu`](/docs/components/menu#submenus) for a `<BNavItemMenu>`. `<BNavText>` and `<BNavForm>`
@@ -196,8 +196,8 @@ item sits at the inline end and the menu aligns to it.
 
 ### Server rendering
 
-The server renders the wrapper without `.nav-overflow-initialized` and no item overflowed. Until
-the client measures (in `onMounted`), Bootstrap's CSS keeps the nav `visibility: hidden` with
+The server renders the wrapper without `.nav-overflow-initialized`, no item overflowed and no More
+item. Until the client measures (right after mounting), Bootstrap's CSS keeps the nav `visibility: hidden` with
 `overflow: clip`, so no item flashes and no scrollbar appears, and hydration matches. The trade-off,
 as in Bootstrap, is an empty nav bar until the page hydrates.
 

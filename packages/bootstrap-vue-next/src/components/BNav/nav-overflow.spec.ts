@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, onMounted, ref } from 'vue'
 import BNav from './BNav.vue'
 import BNavItem from './BNavItem.vue'
 import BNavItemMenu from './BNavItemMenu.vue'
@@ -535,6 +535,95 @@ describe('nav-overflow', () => {
       ;(wrapper.get('.nav-overflow-menu > .submenu > button').element as HTMLElement).focus()
       await resize(1000)
       expect(document.activeElement).toBe(navItems(wrapper)[1]!.get('.nav-link').element)
+    })
+  })
+
+  describe('slots that change', () => {
+    const icon = () => h('i', { class: 'mine' })
+
+    it('a copy follows its item when the parent re-renders, without remounting', async () => {
+      const mounted = vi.fn<() => void>()
+      const Content = defineComponent({
+        props: { text: { type: String, default: '' } },
+        setup: (props) => {
+          onMounted(mounted)
+          return () => props.text
+        },
+      })
+      const text = ref('old')
+      const Parent = defineComponent({
+        setup: () => () => {
+          // Captured by the slot functions, as `v-for` does
+          const value = text.value
+          return h(BNavOverflow, null, () =>
+            h(BNav, null, () => [
+              h(BNavItem, null, () => h(Content, { text: value })),
+              h(BNavItemMenu, null, {
+                'button-content': () => `menu ${value}`,
+                default: () => h(BMenuItem, null, () => `inner ${value}`),
+              }),
+            ]),
+          )
+        },
+      })
+      wrapperWidth = 10
+      const wrapper = mount(Parent, { attachTo: document.body })
+      await flush()
+      const menu = () => wrapper.get('.nav-overflow-menu').text()
+      expect(menu()).toBe('oldmenu oldinner old')
+      const count = mounted.mock.calls.length
+      await moreItem(wrapper as never)
+        .get('button')
+        .trigger('click')
+      text.value = 'new'
+      await flush()
+      expect(menu()).toBe('newmenu newinner new')
+      expect(mounted).toHaveBeenCalledTimes(count)
+      // Not a measurement, so the open menu stays open
+      expect(moreItem(wrapper as never).classes()).toContain('show')
+    })
+
+    it('more-icon can be added later', async () => {
+      const custom = ref(false)
+      const wrapper = mount(
+        defineComponent({
+          setup: () => () =>
+            h(BNavOverflow, null, {
+              default: () => h(BNav, null, () => h(BNavItem, null, () => 'One')),
+              ...(custom.value ? { 'more-icon': icon } : {}),
+            }),
+        }),
+        { attachTo: document.body },
+      )
+      await flush()
+      expect(wrapper.find('.mine').exists()).toBe(false)
+      custom.value = true
+      await flush()
+      expect(wrapper.find('.nav-overflow-icon > .mine').exists()).toBe(true)
+    })
+
+    it('the More item stays last when items are added, and follows a new nav element', async () => {
+      const count = ref(1)
+      const tag = ref('ul')
+      const wrapper = mount(BNavOverflow, {
+        slots: {
+          default: () =>
+            h(BNav, { tag: tag.value }, () =>
+              Array.from({ length: count.value }, (_, i) => h(BNavItem, { key: i }, () => `${i}`)),
+            ),
+        },
+        attachTo: document.body,
+      })
+      await flush()
+      count.value = 3
+      await flush()
+      const last = () => wrapper.get('.nav').element.lastElementChild?.className
+      expect(wrapper.findAll('.nav > li')).toHaveLength(4)
+      expect(last()).toContain('nav-overflow-item')
+      tag.value = 'ol'
+      await flush()
+      expect(wrapper.findAll('ol.nav > li')).toHaveLength(4)
+      expect(last()).toContain('nav-overflow-item')
     })
   })
 })

@@ -92,7 +92,7 @@ const { overflowed } = useNavOverflowItem(
       keep: props.keep,
       linkProps: { ...computedLinkProps.value, ...linkAttrs },
       onClick: (event: MouseEvent) => emit('click', event),
-      content: slots.default,
+      slots,
     }
   }),
 )

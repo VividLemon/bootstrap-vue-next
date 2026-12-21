@@ -199,7 +199,7 @@ describe('BNavOverflow first paint', () => {
     expect(html).toContain('class="nav-overflow"')
     expect(html).not.toContain('nav-overflow-initialized')
     expect(html).not.toContain('data-bs-nav-overflow')
-    expect(html).toContain('nav-item nav-overflow-item d-none')
+    expect(html).not.toContain('nav-overflow-item')
     await nextTick()
     await nextTick()
     expect(document.querySelector('.nav-overflow')?.classList).toContain('nav-overflow-initialized')

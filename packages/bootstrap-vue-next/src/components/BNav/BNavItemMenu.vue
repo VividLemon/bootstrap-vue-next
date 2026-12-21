@@ -99,8 +99,7 @@ const { overflowed } = useNavOverflowItem(
     keep: props.keep,
     text: props.text,
     disabled: props.disabled,
-    buttonContent: slots['button-content'],
-    content: slots.default,
+    slots,
   })),
 )
 watch(overflowed, (value) => {

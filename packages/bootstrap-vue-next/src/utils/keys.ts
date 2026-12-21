@@ -5,7 +5,6 @@ import type {
   InjectionKey,
   Ref,
   ShallowRef,
-  Slot,
 } from 'vue'
 import type { TabType } from '../types/Tab'
 import type { AttrsValue } from '../types/AnyValuedAttributes'
@@ -24,8 +23,7 @@ import type {
   TooltipOrchestratorArrayValue,
 } from '../types/ComponentOrchestratorTypes'
 import type { BvnComponentProps } from '../types/BootstrapVueOptions'
-import type { BNavOverflowProps } from '../types/ComponentProps'
-import type { BNavOverflowSlots } from '../types/ComponentSlots'
+import type { BNavItemMenuSlots, BNavItemSlots } from '../types/ComponentSlots'
 
 export const genericBvnPrefix = 'BootstrapVueNext__'
 
@@ -230,6 +228,8 @@ export type NavOverflowEntry = {
   readonly id: string
   /** The `li.nav-item` */
   readonly element: Readonly<Ref<HTMLElement | null>>
+  /** Counts the item's updates, so a copy knows when to read `slots` again */
+  readonly updates: number
   /** `keep`: never overflowed */
   readonly keep: boolean
   /** Focuses the item's `.nav-link` (after the item comes back from the More menu) */
@@ -240,21 +240,21 @@ export type NavOverflowEntry = {
       /** `BMenuItem` props of the copy (the item's link props) */
       readonly linkProps: Readonly<Record<string, unknown>>
       readonly onClick: (event: MouseEvent) => void
-      readonly content: Slot | undefined
+      /** The item's own slots object: read a slot from it when rendering, never keep one */
+      readonly slots: BNavItemSlots
     }
   | {
       readonly kind: 'menu'
       readonly text: string | undefined
       readonly disabled: boolean
-      readonly buttonContent: Slot | undefined
-      readonly content: Slot | undefined
+      readonly slots: BNavItemMenuSlots
     }
 )
 
 /** `BNavOverflow` to the nav it wraps (`BNav` / `BNavbarNav`), and that nav to its items */
 export interface NavOverflowContext {
   /**
-   * A nav binds itself to the overflow: it renders the More item and its items register.
+   * A nav binds itself to the overflow: the More item renders in it and its items register.
    * Only one nav binds at a time; `false` (and a warning in development) for any other
    */
   readonly bindNav: (element: Readonly<Ref<HTMLElement | null>>) => boolean
@@ -265,18 +265,6 @@ export interface NavOverflowContext {
   readonly unregister: (entry: Readonly<Ref<NavOverflowEntry>>) => void
   /** Whether the item with this id is in the More menu (its `li` is hidden) */
   readonly isOverflowed: (id: string) => boolean
-  /** The overflowed items, in nav order: the More menu renders a copy of each */
-  readonly overflowed: Readonly<Ref<readonly NavOverflowEntry[]>>
-  /** The More menu is open */
-  readonly open: Readonly<Ref<boolean>>
-  readonly setOpen: (open: boolean) => void
-  /** The More `li.nav-overflow-item` (`null` when it unmounts) */
-  readonly setMoreItem: (element: HTMLElement | null) => void
-  /** The element of an item's copy in the More menu (`null` when it unmounts) */
-  readonly setCopy: (id: string, element: Element | null) => void
-  /** `BNavOverflow`'s props, for the More item */
-  readonly props: Readonly<Required<Omit<BNavOverflowProps, 'collapseBelow' | 'threshold'>>>
-  readonly slots: BNavOverflowSlots
 }
 
 export const navOverflowInjectionKey: InjectionKey<NavOverflowContext | null> =
