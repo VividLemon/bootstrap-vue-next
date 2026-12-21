@@ -317,7 +317,8 @@ watch(isActive, (value) => {
 /** Shown, or on its way to being shown (also during the show delay) */
 const isShowing = () => state.value === 'showing' || state.value === 'shown'
 
-const throttleHide = useThrottleFn((trigger?: string) => hide(trigger), 500)
+// `trailing: false`: VueUse 15 made `true` the default, which would run a delayed hide after a re-show
+const throttleHide = useThrottleFn((trigger?: string) => hide(trigger), 500, false)
 
 watch(middlewareData, (newValue) => {
   if (!props.noHide) {
