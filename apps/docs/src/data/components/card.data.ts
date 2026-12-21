@@ -159,7 +159,7 @@ export default {
         img: {
           description: 'For custom rendering of image content',
         },
-      } satisfies PropRecord<keyof BCardSlots>,
+      } satisfies SlotRecord<keyof BCardSlots>,
     },
     BCardBody: {
       styleSpec: { kind: StyleKind.OverrideClass, value: '.card-body, .card-img-overlay' },

@@ -4,7 +4,7 @@
     <BFormSelectOption
       v-for="(option, index) in normalizedOptions"
       :key="index"
-      v-bind="{ ...$attrs, ...option }"
+      v-bind="{ ...$attrs, ...toOptionAttrs(option) }"
     >
       <slot name="option" v-bind="option">
         {{ option.text }}
@@ -19,7 +19,7 @@ import { computed } from 'vue'
 import BFormSelectOption from './BFormSelectOption.vue'
 import { useDefaults } from '../../composables/useDefaults'
 import type { ComputedRef } from 'vue'
-import { useFormSelect, resolveOptionFields } from '../../composables/useFormSelect'
+import { resolveOptionFields, toOptionAttrs, useFormSelect } from '../../composables/useFormSelect'
 import type {
   BFormSelectOptionGroupProps,
   BFormSelectOptionGroupSlots,

@@ -638,6 +638,51 @@ describe('BFormSelect', () => {
     expect(receivedProps?.text).toBe('Option X')
   })
 
+  it('option scoped slot applies to options inside groups', () => {
+    const wrapper = mount(BFormSelect, {
+      props: {
+        options: [
+          { value: 'solo', text: 'Solo' },
+          {
+            label: 'Group',
+            options: [{ value: 'a', text: 'A', disabled: true }, 'b'],
+          },
+        ],
+      },
+      slots: {
+        option: (scope: Record<string, unknown>) =>
+          `${scope.value}|${scope.text}|${scope.disabled}`,
+      },
+    })
+    expect(wrapper.findAll('option').map((o) => o.text())).toEqual([
+      'solo|Solo|false',
+      'a|A|true',
+      'b|b|false',
+    ])
+    expect(wrapper.findAll('optgroup > option')).toHaveLength(2)
+  })
+
+  it('options inside groups render their text without an option slot', () => {
+    const wrapper = mount(BFormSelect, {
+      props: { options: [{ label: 'Group', options: [{ value: 'a', text: 'A' }] }] },
+    })
+    expect(wrapper.get('optgroup > option').text()).toBe('A')
+  })
+
+  it('first slot renders once, above the groups', () => {
+    const wrapper = mount(BFormSelect, {
+      props: {
+        options: [
+          { label: 'One', options: ['a'] },
+          { label: 'Two', options: ['b'] },
+        ],
+      },
+      slots: { first: h('option', { value: '' }, 'Choose...') },
+    })
+    expect(wrapper.findAll('option').map((o) => o.text())).toEqual(['Choose...', 'a', 'b'])
+    expect(wrapper.get('select').element.firstElementChild?.textContent).toBe('Choose...')
+  })
+
   // --- Options reactivity ---
 
   it('options are reactive', async () => {

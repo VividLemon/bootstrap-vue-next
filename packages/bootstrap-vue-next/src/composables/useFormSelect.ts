@@ -1,5 +1,5 @@
 import { computed, type MaybeRef, type MaybeRefOrGetter, toValue, unref } from 'vue'
-import { get } from '../utils/object'
+import { get, omit } from '../utils/object'
 import type { ComplexSelectOptionRaw, GroupedOptionFields, SelectOption } from '../types'
 
 /** Resolves a `fields` prop against the default option keys, key by key */
@@ -10,6 +10,13 @@ export const resolveOptionFields = (fields: Readonly<GroupedOptionFields> | null
   labelField: fields?.label ?? 'label',
   optionsField: fields?.options ?? 'options',
 })
+
+/**
+ * What a normalized option binds on its `<option>`: everything but `text`, which is its content. Bound
+ * as an attribute, `text` would set the DOM `text` property and replace the `option` slot's content
+ */
+export const toOptionAttrs = (option: ComplexSelectOptionRaw | SelectOption) =>
+  omit(option as Record<string, unknown>, ['text'])
 
 export const useFormSelect = (
   options: MaybeRefOrGetter<ReadonlyArray<unknown>>,

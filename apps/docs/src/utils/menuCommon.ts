@@ -1,4 +1,4 @@
-import type { BMenuEmits, BMenuProps } from 'bootstrap-vue-next'
+import type { BMenuEmits, BMenuProps, BMenuSlots } from 'bootstrap-vue-next'
 import type { EmitRecord, ExposedRecord, PropRecord, SlotRecord } from '../types'
 import { buildCommonProps } from './commonProps'
 import { pick } from './objectUtils'
@@ -164,7 +164,7 @@ export const menuSlots = {
   'button-content': {
     description: 'Content of the toggle. Replaces `text`',
   },
-} as const satisfies SlotRecord
+} as const satisfies SlotRecord<keyof BMenuSlots>
 
 export const menuExposed = {
   show: {

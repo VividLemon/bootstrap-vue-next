@@ -11,7 +11,7 @@
     </template>
 
     <template #option="slotProps">
-      <slot name="option" v-bind="slotProps as any" />
+      <slot name="option" v-bind="slotProps as SelectOption<OptionsValues<Options>>" />
     </template>
 
     <slot />

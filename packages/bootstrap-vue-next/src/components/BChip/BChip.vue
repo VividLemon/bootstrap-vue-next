@@ -7,7 +7,7 @@
     :data-bs-chip-value="props.value"
     :aria-disabled="props.disabled || undefined"
   >
-    <slot name="img" :props="{ class: 'chip-img' }" />
+    <slot name="img" :props="imgProps" />
     <span v-if="slots.icon" class="chip-icon" aria-hidden="true"><slot name="icon" /></span>
     <slot>{{ props.value }}</slot>
     <button
@@ -41,7 +41,7 @@
 
 <script setup lang="ts">
 import { computed, inject } from 'vue'
-import type { BChipEmits, BChipProps, BChipSlots } from '../../types'
+import type { BChipEmits, BChipProps, BChipSlots, ChipImgProps } from '../../types'
 import { useDefaults } from '../../composables/useDefaults'
 import { resolvePartColor, useThemeClasses } from '../../composables/useThemeClasses'
 import { chipInputKey } from '../../utils/keys'
@@ -62,6 +62,8 @@ const slots = defineSlots<BChipSlots>()
 
 // Inside a BCombobox chip field the chip itself handles the keyboard, so its dismiss button leaves the tab order
 const inChipInput = inject(chipInputKey, false)
+
+const imgProps: ChipImgProps = { class: 'chip-img' }
 
 const computedColor = computed(() => resolvePartColor(props.color, {}))
 const { classes: colorClasses } = useThemeClasses(computedColor)

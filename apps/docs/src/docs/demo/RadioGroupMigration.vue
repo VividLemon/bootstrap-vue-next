@@ -8,10 +8,10 @@
         name="color-group"
         button-variant="outline"
         :button-color="{ theme: 'secondary' }"
-        :options="options"
+        :options="myColors"
         buttons
       >
-        <template #option="val"> <div v-html="val.html" /> </template>
+        <template #option="{ value }"> <div v-html="html[value]" /> </template>
       </BFormRadioGroup>
     </BFormGroup>
     <b>model = </b>{{ model }}
@@ -23,8 +23,7 @@ import { ref } from 'vue'
 const myColors = ['Black', 'Red', 'Green', 'Blue', 'Purple']
 
 const model = ref(myColors[0])
-const options = myColors.map((e) => ({
-  value: e,
-  html: `<span style="color:${e.toLowerCase()}" /> ${e}`,
-}))
+const html = Object.fromEntries(
+  myColors.map((e) => [e, `<span style="color:${e.toLowerCase()}">${e}</span>`]),
+)
 </script>

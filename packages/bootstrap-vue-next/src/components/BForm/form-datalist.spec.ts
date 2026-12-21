@@ -156,6 +156,17 @@ describe('form-datalist', () => {
     expect(options).toHaveLength(0)
   })
 
+  it('renders the option slot content', () => {
+    const wrapper = mount(BFormDatalist, {
+      props: { options: [{ value: 'a', text: 'A' }, 'b'] },
+      slots: {
+        option: (scope: Record<string, unknown>) => `custom ${scope.text}`,
+      },
+    })
+    expect(wrapper.findAll('option').map((o) => o.text())).toEqual(['custom A', 'custom b'])
+    expect(wrapper.get('option').attributes('text')).toBeUndefined()
+  })
+
   it('renders default slot content after options', () => {
     const wrapper = mount(BFormDatalist, {
       props: { options: ['Apple'] },

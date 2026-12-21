@@ -137,6 +137,15 @@ export const showHideSlotsData = {
   },
 } as const satisfies SlotScopeReference
 
+/** Slot scope of the dismissible components (BAlert and BToast): `active` is the countdown */
+export const dismissibleSlotsData = {
+  ...showHideSlotsData,
+  active: {
+    type: 'boolean',
+    description: 'Indicates if the auto-dismiss countdown is running',
+  },
+} as const satisfies SlotScopeReference
+
 /**
  * Builds common emits for dismissible components with close and countdown functionality
  * (currently used by BAlert and BToast)
