@@ -12,8 +12,7 @@ import { type Plugin, ref } from 'vue'
 export const registryPlugin: Plugin = {
   install(app) {
     // Provide global showHide registry
-    const { register, values } = _newShowHideRegistry()
-    app.provide(showHideRegistryKey, { register, values })
+    app.provide(showHideRegistryKey, _newShowHideRegistry())
 
     // Provide global breadcrumb registry
     const items = ref<Record<string, BreadcrumbItemRaw[]>>({

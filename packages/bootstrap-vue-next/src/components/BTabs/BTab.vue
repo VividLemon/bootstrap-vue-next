@@ -79,27 +79,26 @@ const hasTitleSlot = computed(() => titleSlot.value !== undefined)
 // content instead of remounting it
 const TitleContent = () => titleSlot.value?.({}) ?? []
 
-parentData?.registerTab(
-  computed(
-    () =>
-      ({
-        internalId: internalId.value,
-        id: computedId.value,
-        value: props.value ?? computedId.value,
-        buttonId: computedButtonId.value,
-        disabled: props.disabled,
-        hash: props.hash,
-        title: props.title,
-        titleComponent: hasTitleSlot.value ? TitleContent : undefined,
-        titleItemAttrs: props.titleItemAttrs,
-        titleLinkAttrs: props.titleLinkAttrs,
-        onClick: attrs.onClick,
-      }) as TabType,
-  ),
+const tab = computed(
+  () =>
+    ({
+      internalId: internalId.value,
+      id: computedId.value,
+      value: props.value ?? computedId.value,
+      buttonId: computedButtonId.value,
+      disabled: props.disabled,
+      hash: props.hash,
+      title: props.title,
+      titleComponent: hasTitleSlot.value ? TitleContent : undefined,
+      titleItemAttrs: props.titleItemAttrs,
+      titleLinkAttrs: props.titleLinkAttrs,
+      onClick: attrs.onClick,
+    }) as TabType,
 )
+parentData?.registerTab(tab)
 
 onUnmounted(() => {
-  parentData?.unregisterTab(internalId.value)
+  parentData?.unregisterTab(tab)
 })
 
 const isActive = computed(() => parentData?.activeInternalId.value === internalId.value)

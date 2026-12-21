@@ -43,11 +43,22 @@ defineSlots<BStepperItemSlots>()
 const rootRef = useTemplateRef<HTMLElement | ComponentPublicInstance>('rootRef')
 
 // The stepper derives this item's state from its place in the list and the stepper's `v-model`
-const stepperItem = inject(stepperInjectionKey, null)?.(rootRef)
-onBeforeUnmount(() => stepperItem?.unregister())
+const stepper = inject(stepperInjectionKey, null)
+stepper?.register(rootRef)
+onBeforeUnmount(() => stepper?.unregister(rootRef))
 
-const isActive = computed(() => props.active ?? stepperItem?.active.value ?? false)
-const isCurrent = computed(() => props.current ?? stepperItem?.current.value ?? false)
+const index = computed(() => stepper?.indexOf(rootRef) ?? -1)
+const currentIndex = computed(() => stepper?.currentIndex.value)
+
+const isActive = computed(
+  () =>
+    // Bootstrap marks every completed step and the current one `.active`
+    props.active ??
+    (currentIndex.value !== undefined && index.value !== -1 && index.value <= currentIndex.value),
+)
+const isCurrent = computed(
+  () => props.current ?? (index.value !== -1 && index.value === currentIndex.value),
+)
 
 const isLink = computed(() => !props.button && (!!props.href || props.to !== undefined))
 const isInteractive = computed(() => props.button || isLink.value)
