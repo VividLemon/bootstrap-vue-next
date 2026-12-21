@@ -6,7 +6,7 @@
       <BNavOverflowMore
         ref="more"
         v-model:open="open"
-        :items="getOverflowed"
+        :items="overflowedEntries"
         :icon-placement="props.iconPlacement"
         :menu-attrs="props.menuAttrs"
         :menu-placement="props.menuPlacement"
@@ -124,10 +124,15 @@ const { overflowed, initialized, update } = useNavOverflow(wrapper, {
   },
 })
 
+/** Changes when items are added, removed or made `keep` */
+const itemsKey = computed(() =>
+  entries.value.map((entry) => `${entry.value.id}:${entry.value.keep}`).join(),
+)
+
 // Items added, removed or made `keep`, and option changes, measure again once the DOM is patched
 watch(
   [
-    () => entries.value.map((entry) => `${entry.value.id}:${entry.value.keep}`).join(),
+    itemsKey,
     () => props.threshold,
     () => props.collapseBelow,
     () => props.moreText,
@@ -139,8 +144,16 @@ watch(
   { flush: 'post' },
 )
 
-const getOverflowed = () =>
-  overflowed.value.map((id) => findEntry(id)).filter((entry) => entry !== undefined)
+// The entry refs, not their values, and the same array while it holds the same refs: this component
+// must not re-render when an item updates, as that would update the items again, and loop
+const overflowedEntries = computed<readonly Readonly<Ref<NavOverflowEntry>>[]>((previous) => {
+  const current = overflowed.value
+    .map((id) => entries.value.find((entry) => entry.value.id === id))
+    .filter((entry) => entry !== undefined)
+  return previous?.length === current.length && current.every((entry, i) => entry === previous[i])
+    ? previous
+    : current
+})
 
 const context: NavOverflowContext = {
   bindNav: (element) => {

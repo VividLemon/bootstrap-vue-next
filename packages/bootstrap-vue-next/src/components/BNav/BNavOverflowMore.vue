@@ -73,6 +73,7 @@ import {
   computed,
   type FunctionalComponent,
   mergeProps,
+  type Ref,
   useTemplateRef,
 } from 'vue'
 import BMenu from '../BMenu/BMenu.vue'
@@ -87,18 +88,15 @@ import type { BNavOverflowProps, BNavOverflowSlots } from '../../types'
 // `BNavItemMenu`, re-rendering the item's slots (v6 clones the link and moves the `.menu`)
 const props = defineProps<
   Omit<BNavOverflowProps, 'collapseBelow' | 'threshold'> & {
-    /**
-     * The overflowed items, in nav order. A function, so only this component re-renders when an
-     * item updates: `BNavOverflow` re-rendering would update the items again, and loop
-     */
-    items: () => readonly NavOverflowEntry[]
+    /** The overflowed items, in nav order. Refs, so an item's update re-renders only this component */
+    items: readonly Readonly<Ref<NavOverflowEntry>>[]
   }
 >()
 const slots = defineSlots<Omit<BNavOverflowSlots, 'default'>>()
 const open = defineModel<boolean>('open', { required: true })
 
 const element = useTemplateRef<HTMLElement>('item')
-const entries = computed(() => props.items())
+const entries = computed(() => props.items.map((entry) => entry.value))
 const overflowCount = computed(() => entries.value.length)
 const iconAfter = computed(() => !!props.moreText && props.iconPlacement === 'end')
 
