@@ -222,15 +222,15 @@ export default {
             'Use this slot to have finer control over the content rendered inside each checkbox button.',
           scope: {
             value: {
-              type: 'string | number | undefined',
-              description: 'The value of the checkbox button',
+              type: 'T',
+              description: 'The value of the checkbox button, typed from `options`',
             },
             disabled: {
-              type: 'boolean | undefined',
+              type: 'boolean',
               description: 'Whether the checkbox button is disabled',
             },
             text: {
-              type: 'string | undefined',
+              type: 'string',
               description: 'The text to display for the checkbox button',
             },
           },

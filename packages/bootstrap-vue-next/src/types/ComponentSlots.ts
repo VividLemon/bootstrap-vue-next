@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { AvatarImgProps } from './AvatarTypes'
+import type { CheckboxValue } from './CheckboxTypes'
 import type { DrawerPlacement } from './DrawerTypes'
 import type { CarouselControlsSlotProps } from './CarouselTypes'
 import type { LiteralUnion } from './LiteralUnion'
+import type { RadioValue } from './RadioTypes'
 import type { ComboboxOption, SelectOption } from './SelectTypes'
 import type { SpinnerType } from './SpinnerType'
 import type { BSpinnerProps } from './ComponentProps'
@@ -299,10 +301,10 @@ export type BFormDatalistSlots<T> = {
 
   first?: (props: Record<string, never>) => any
 
-  option: (props: SelectOption<T>) => any
+  option?: (props: SelectOption<T>) => any
 }
 export type BFormFloatingLabelSlots = {
-  default: (props: Record<string, never>) => any
+  default?: (props: Record<string, never>) => any
 
   label?: (props: Record<string, never>) => any
 }
@@ -310,7 +312,7 @@ export type BFormInvalidFeedbackSlots = {
   default?: (props: Record<string, never>) => any
 }
 export type BFormRowSlots = {
-  default: (props: Record<string, never>) => any
+  default?: (props: Record<string, never>) => any
 }
 export type BFormTextSlots = {
   default?: (props: Record<string, never>) => any
@@ -322,18 +324,12 @@ export type BFormCheckboxSlots = {
   default?: (props: Record<string, never>) => any
   description?: (props: Record<string, never>) => any
 }
-export type BFormCheckboxGroupSlots = {
+export type BFormCheckboxGroupSlots<T = CheckboxValue> = {
   default?: (props: Record<string, never>) => any
 
   first?: (props: Record<string, never>) => any
 
-  option: (props: {
-    text: string | undefined
-
-    value: any
-    disabled: boolean | undefined
-    [key: string]: unknown
-  }) => any
+  option?: (props: { text: string; value: T; disabled: boolean }) => any
 }
 
 export type BFormFileSlots = {
@@ -373,18 +369,12 @@ export type BFormRadioSlots = {
   default?: (props: Record<string, never>) => any
   description?: (props: Record<string, never>) => any
 }
-export type BFormRadioGroupSlots = {
+export type BFormRadioGroupSlots<T = RadioValue> = {
   default?: (props: Record<string, never>) => any
 
   first?: (props: Record<string, never>) => any
 
-  option: (props: {
-    text: string | undefined
-
-    value: any
-    disabled?: boolean | undefined
-    [key: string]: unknown
-  }) => any
+  option?: (props: { text: string; value: T; disabled: boolean }) => any
 }
 
 export type BFormRatingSlots = {
@@ -408,7 +398,7 @@ export type BFormSelectOptionGroupSlots<T> = {
 
   first?: (props: Record<string, never>) => any
 
-  option: (props: SelectOption<T>) => any
+  option?: (props: SelectOption<T>) => any
 }
 
 export type BFormAdornSlots = {
@@ -543,12 +533,20 @@ export interface ChipProps {
   'aria-pressed'?: 'true'
 }
 
+/**
+ * Props for the image in `BChip`'s `img` slot: the `.chip-img` class. Bind them with
+ * `v-bind="props"` on the `<img>`
+ */
+export interface ChipImgProps {
+  class: string
+}
+
 export type BChipSlots = {
   default?: (props: Record<string, never>) => any
   'dismiss-icon'?: (props: Record<string, never>) => any
   icon?: (props: Record<string, never>) => any
   /** Bind `props` on the image: `<img v-bind="props" src="...">` */
-  img?: (props: { props: { class: string } }) => any
+  img?: (props: { props: ChipImgProps }) => any
 }
 
 export type BLinkSlots = {

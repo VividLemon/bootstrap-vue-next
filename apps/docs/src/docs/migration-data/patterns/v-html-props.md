@@ -87,13 +87,13 @@ Most importantly any use your code makes of `v-html` will be explicit. That mean
 <a id="popover-html-note"></a>
 Note: BootstrapVue `b-popover` didn't have an `html` attribute, but alpha versions of BootstrapVueNext did.
 
-`BFormCheckboxGroup` and `BFormRadioGroup` implement a scoped slot `option` which takes a `Record<string, unknown>` parameter. You can add
-arbitrary fields to elements of the options array that you pass in and they will be accessible to the slot. The example
-below uses the data on the options object to create the html inline in the slot.
+`BFormCheckboxGroup` and `BFormRadioGroup` implement a scoped slot `option` with the option's `value`, `text` and `disabled`.
+Other fields of the option are not passed to the slot, so put the data you need in `value`, or look it up by `value`. The
+example below uses an object as the `value` to create the html inline in the slot.
 
 <<< DEMO ../../demo/CheckboxGroupMigration.vue
 
-Or you can do a straightforward translation of a `BFormRadioGroup` passing an `HTML` string through to its children.
+Or you can translate a `BFormRadioGroup` that used `HTML` strings by looking up the string for each `value`.
 If you're passing user data, this still opens your code up to <a class="alert-link" href="https://en.wikipedia.org/wiki/Cross-site_scripting">
 <abbr title="Cross Site Scripting Attacks">XSS attacks</abbr></a>, if you do not first
 <a class="alert-link" href="https://en.wikipedia.org/wiki/HTML_sanitization">sanitize</a> the

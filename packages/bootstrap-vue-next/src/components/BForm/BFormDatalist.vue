@@ -6,7 +6,7 @@
     </template>
 
     <template #option="slotProps">
-      <slot name="option" v-bind="slotProps as any" />
+      <slot name="option" v-bind="slotProps as SelectOption<OptionValue>" />
     </template>
 
     <slot />
@@ -48,9 +48,13 @@ const props = withDefaults(defineProps<BFormDatalistProps<Item, ValueKey>>(), {
 const optionFields = computed(() =>
   resolveOptionFields(props.fields as GroupedOptionFields | undefined),
 )
-defineSlots<
-  BFormDatalistSlots<Item extends Record<string, unknown> ? Item[ValueKey & keyof Item] : Item>
->()
+// Number and boolean items are rendered as strings (see `normalizedOptions`)
+type OptionValue = Item extends number | boolean
+  ? string
+  : Item extends Record<string, unknown>
+    ? Item[ValueKey & keyof Item]
+    : Item
+defineSlots<BFormDatalistSlots<OptionValue>>()
 
 // Type-safe normalization of options
 const normalizedOptions = computed(() =>

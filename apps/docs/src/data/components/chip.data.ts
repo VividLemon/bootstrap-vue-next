@@ -60,7 +60,7 @@ export default {
             'Leading image. Bind `props` on it (`<img v-bind="props" src="...">`) for the `.chip-img` class',
           scope: {
             props: {
-              type: '{class: string}',
+              type: 'ChipImgProps',
               description: 'Bind with `v-bind="props"` on the image',
             },
           },

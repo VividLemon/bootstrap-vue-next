@@ -11,7 +11,7 @@
     </template>
 
     <template #option="slotProps">
-      <slot name="option" v-bind="slotProps" />
+      <slot name="option" v-bind="slotProps as OptionSlotProps" />
     </template>
 
     <slot />
@@ -74,7 +74,11 @@ const props = withDefaults(defineProps<Omit<BFormCheckboxGroupProps<Options>, 'm
   switches: false,
 })
 const optionFields = computed(() => resolveOptionFields(props.fields))
-defineSlots<BFormCheckboxGroupSlots>()
+defineSlots<BFormCheckboxGroupSlots<OptionsValues<Options>>>()
+// The base component isn't generic, so its slot scope only has the wide value type
+type OptionSlotProps = Parameters<
+  NonNullable<BFormCheckboxGroupSlots<OptionsValues<Options>>['option']>
+>[0]
 
 // Type-safe model value - extracts union from options, wraps in array.
 // NOTE: OptionsValues assumes a static "value" key; custom valueField is not
