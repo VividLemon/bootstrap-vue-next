@@ -272,6 +272,68 @@ describe('buildController', () => {
     })
   })
 
+  describe('two items with the same id', () => {
+    it('destroying the replaced controller keeps the item that replaced it', async () => {
+      const store = newStore()
+      const first = build({ title: 'first' }, {}, { id: 'saved', store })
+      const second = build({ title: 'second' }, {}, { id: 'saved', store })
+
+      await first.controller.destroy()
+      expect(store.get('saved')?.value.props.title).toBe('second')
+      expect(second.controller.get()?.value.props.title).toBe('second')
+
+      await second.controller.destroy()
+      expect(store.has('saved')).toBe(false)
+    })
+
+    it('destroy removes its own item after set() changed the item value', async () => {
+      const { controller, store } = build({ title: 'first' })
+      controller.set({ title: 'changed' })
+      await controller.destroy()
+      expect(store.has('item')).toBe(false)
+    })
+
+    it('the replaced controller no longer reads or changes the item under its id', () => {
+      const store = newStore()
+      const first = build({ title: 'first' }, {}, { id: 'saved', store })
+      build({ title: 'second', modelValue: true }, {}, { id: 'saved', store })
+
+      expect(first.controller.get()).toBeUndefined()
+      first.controller.set({ title: 'changed' })
+      first.controller.hide()
+      expect(store.get('saved')?.value.props).toMatchObject({ title: 'second', modelValue: true })
+    })
+
+    it('destroying the replaced controller settles its pending show()', async () => {
+      const store = newStore()
+      const first = build({}, {}, { id: 'saved', store })
+      const shown = first.controller.show()
+      build({}, {}, { id: 'saved', store })
+
+      await first.controller.destroy()
+      expect((await shown).trigger).toBe('destroy')
+    })
+  })
+
+  describe('link', () => {
+    it('a component that is no longer the connected one does not disconnect its successor', async () => {
+      const { controller, fns } = build()
+      const first = connect(fns)
+      first.mount()
+      const second = connect(fns)
+      second.mount()
+
+      first.unmount()
+      expect(fns.link.connected()).toBe(true)
+      void controller.show()
+      await flush()
+      expect(second.state.value).toBe('shown')
+
+      second.unmount()
+      expect(fns.link.connected()).toBe(false)
+    })
+  })
+
   describe('results', () => {
     it('maps the settling event through toResult, reading the component after its hide returned', async () => {
       const { controller, fns } = build(

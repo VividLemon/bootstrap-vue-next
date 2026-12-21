@@ -145,7 +145,7 @@ export interface OrchestratorItemConnection {
   readonly onState: (state: ShowHideState) => void
   /** The component mounted: it can now be shown */
   readonly mounted: () => void
-  /** The component unmounts */
+  /** The component unmounts. Does nothing once another component connected */
   readonly disconnect: () => void
 }
 
@@ -156,6 +156,8 @@ export interface OrchestratorItemConnection {
  * @internal
  */
 export interface OrchestratorItemLink {
+  /** Identifies the item, unlike its id: a later `create()` with the same id replaces the item */
+  readonly key: symbol
   readonly connect: (showHide: OrchestratedShowHide) => OrchestratorItemConnection
   /** Whether a component is connected */
   readonly connected: () => boolean

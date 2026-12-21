@@ -770,5 +770,35 @@ describe('popover', () => {
       expect(button.getAttribute('aria-describedby')).toBe('help')
       button.remove()
     })
+
+    it.each(['hide', 'unmount'])(
+      "follows an id change in an activator prop element's aria-describedby, until %s",
+      async (end) => {
+        const button = document.createElement('button')
+        button.id = 'pop-activator'
+        button.setAttribute('aria-describedby', 'help')
+        document.body.appendChild(button)
+        const wrapper = mount(BPopover, {
+          props: { body: 'test', delay: 0, id: 'tip', noHide: true, activator: 'pop-activator' },
+          attachTo: document.body,
+        })
+        await wrapper.setProps({ modelValue: true })
+        await flush()
+        await wrapper.setProps({ id: 'renamed' })
+        const whileShown = button.getAttribute('aria-describedby')
+        if (end === 'hide') {
+          await wrapper.setProps({ modelValue: false })
+          await flush()
+        } else {
+          wrapper.unmount()
+        }
+        const afterwards = button.getAttribute('aria-describedby')
+        button.remove()
+        expect({ whileShown, afterwards }).toEqual({
+          whileShown: 'help renamed',
+          afterwards: 'help',
+        })
+      },
+    )
   })
 })

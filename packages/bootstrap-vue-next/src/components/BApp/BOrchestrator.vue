@@ -17,7 +17,9 @@
           item: keep their <component> tags in sync. A change to one branch only is a bug -->
           <TransitionGroup v-if="value.transitionGroupName" :name="value.transitionGroupName">
             <div v-for="item in value.items" :key="item.id" class="b-orchestrated-toast">
-              <OrchestratorItem :link="item.fns.link">
+              <!-- Keyed by the link: an item that replaces another one under the same id needs its
+              own component, connected to its own controller -->
+              <OrchestratorItem :key="item.fns.link.key" :link="item.fns.link">
                 <component
                   :is="item.component"
                   v-bind="itemProps(key, item)"
@@ -32,7 +34,11 @@
             </div>
           </TransitionGroup>
           <template v-else>
-            <OrchestratorItem v-for="item in value.items" :key="item.id" :link="item.fns.link">
+            <OrchestratorItem
+              v-for="item in value.items"
+              :key="item.fns.link.key"
+              :link="item.fns.link"
+            >
               <component
                 :is="item.component"
                 v-bind="itemProps(key, item)"

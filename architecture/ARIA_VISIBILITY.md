@@ -160,7 +160,7 @@ Checklist: check the `-instant` class exists in `node_modules/bootstrap/dist/css
 - The element is rendered while `contentShowing` and displayed (`v-show`) while `isActive`, so the fade-out finishes before it is hidden. `autoUpdate` from Floating UI runs from the start of a show until `hidden`.
 - The `delay` prop is the machine's delay phase. A trigger that fires while a show is in progress (hover, then focus) joins it and emits no second `show`.
 - Escape (document `keydown`, capture phase, key press consumed) hides with trigger `'esc'` unless `manual` or `noAutoClose` is set. It has no event of its own.
-- While `isActive`, the id is added to the trigger's `aria-describedby` (existing ids are kept) and removed after `hidden` or on unmount.
+- While `isActive`, the id is added to the trigger's `aria-describedby` (existing ids are kept) and removed after `hidden` or on unmount. It follows `id` changes.
 - BTooltip's exposed `show` / `hide` / `toggle` forward every argument.
 
 ### `useDialogBase` (BDialog; BDrawer will reuse it)

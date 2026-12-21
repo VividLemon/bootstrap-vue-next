@@ -575,4 +575,44 @@ describe('useToast', () => {
       wrapper.unmount()
     })
   })
+
+  describe('two toasts created with the same id', () => {
+    it('the second replaces the first, and destroying the first leaves it alone', async () => {
+      let toast: ReturnType<typeof useToast> | undefined
+      const TestComponent = defineComponent({
+        setup() {
+          toast = useToast()
+          return () => h('div')
+        },
+      })
+      const wrapper = mount(BApp, {
+        slots: { default: () => h(TestComponent) },
+        attachTo: document.body,
+      })
+      const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
+
+      const first = toast?.create({ id: 'saved', body: 'first body', noTransition: true })
+      const firstResult = first?.show()
+      await settle()
+      expect(document.body.textContent).toContain('first body')
+
+      const second = toast?.create({ id: 'saved', body: 'second body', noTransition: true })
+      const secondResult = second?.show()
+      await settle()
+      expect((await firstResult)?.trigger).toBe('dispose')
+      expect(stateOf(second)).toBe('shown')
+      expect(document.body.textContent).toContain('second body')
+      expect(document.body.textContent).not.toContain('first body')
+
+      await first?.destroy()
+      await settle()
+      expect(toast?.list()).toHaveLength(1)
+      expect(stateOf(second)).toBe('shown')
+      expect(document.body.textContent).toContain('second body')
+
+      second?.hide('close')
+      expect((await secondResult)?.trigger).toBe('close')
+      wrapper.unmount()
+    })
+  })
 })

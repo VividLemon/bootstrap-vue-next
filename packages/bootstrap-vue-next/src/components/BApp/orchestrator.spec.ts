@@ -24,7 +24,7 @@ const buildItem = <T extends DialogOrchestratorArrayValue | ToastOrchestratorArr
     id,
     fns: {
       // The dummy renders no show/hide component; report a connection so no warning is logged
-      link: { connect: () => ({}) as never, connected: () => true },
+      link: { key: Symbol(id), connect: () => ({}) as never, connected: () => true },
       setRef: () => {},
       destroy: async () => {},
       show: () => {},
