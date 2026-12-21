@@ -867,4 +867,32 @@ describe('useDialog', () => {
       wrapper.unmount()
     })
   })
+
+  it('a pending show() of a dialog replaced before it mounted resolves with dispose', async () => {
+    let results: Promise<{ trigger: string | null }>[] = []
+    const TestComponent = defineComponent({
+      setup() {
+        const { create } = useDialog()
+        const first = create({ id: 'replaced-early' })
+        const pending = first.show()
+        const second = create({ id: 'replaced-early' })
+        results = [pending, first.show(), second.show()]
+        return () => h('div')
+      },
+    })
+    const wrapper = mount(BApp, { slots: { default: () => h(TestComponent) } })
+    await nextTick()
+
+    const waiting = Symbol('waiting')
+    const settled = await Promise.all(
+      results.map((result) =>
+        Promise.race([
+          result.then(({ trigger }) => trigger),
+          new Promise((resolve) => setTimeout(resolve, 50, waiting)),
+        ]),
+      ),
+    )
+    expect(settled).toEqual(['dispose', 'dispose', waiting])
+    wrapper.unmount()
+  })
 })

@@ -15,7 +15,7 @@ import type {
   DialogResult,
 } from '../../types'
 import type { BvTriggerableEvent } from '../../utils'
-import { buildController, getOrchestratorControllerId } from '../orchestratorShared'
+import { addItem, buildController, getOrchestratorControllerId } from '../orchestratorShared'
 import { warn } from '../../utils/console'
 import { BDialog, BDialogActions } from '../../components'
 
@@ -148,7 +148,7 @@ export const useDialog = () => {
       },
     })
 
-    dialogItems.set(storeId, value)
+    addItem(dialogItems, storeId, value)
 
     onScopeDispose(async () => {
       await controller[Symbol.asyncDispose]()

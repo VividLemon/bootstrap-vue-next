@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { type Ref, ref, shallowReactive, shallowRef } from 'vue'
-import { buildController } from '.'
+import { addItem, buildController } from '.'
 import type {
   ControllerKey,
   DialogOrchestratorArrayValue,
@@ -21,7 +21,8 @@ const build = (
   { id = 'item', store = newStore() }: { id?: ControllerKey; store?: DialogStore } = {},
 ) => {
   const built = buildController<unknown, DialogStore>(id, store, options)
-  store.set(
+  addItem(
+    store,
     id,
     ref({ component: {} as never, id, fns: built.fns, props } as DialogOrchestratorArrayValue),
   )
@@ -304,14 +305,87 @@ describe('buildController', () => {
       expect(store.get('saved')?.value.props).toMatchObject({ title: 'second', modelValue: true })
     })
 
-    it('destroying the replaced controller settles its pending show()', async () => {
+    it.each([true, false])(
+      'replacing an item that never mounted settles its pending show() (resolveOnHide: %s)',
+      async (resolveOnHide) => {
+        const store = newStore()
+        const first = build({}, { createOptions: { resolveOnHide } }, { id: 'saved', store })
+        const { signal } = new AbortController()
+        const removeListener = vi.spyOn(signal, 'removeEventListener')
+        const shown = first.controller.show({ signal })
+        const second = build({}, {}, { id: 'saved', store })
+        const secondShown = second.controller.show()
+
+        expect(await isSettled(shown)).toBe(true)
+        expect(await shown).toMatchObject({ eventType: 'hidden', trigger: 'dispose' })
+        expect(removeListener).toHaveBeenCalledOnce()
+        expect(stateOf(first.controller)).toBe('hidden')
+
+        // The new item still waits for its component, then shows
+        expect(stateOf(second.controller)).toBe('showing')
+        expect(await isSettled(secondShown)).toBe(false)
+        connect(second.fns).mount()
+        await flush()
+        expect(stateOf(second.controller)).toBe('shown')
+        expect(await isSettled(secondShown)).toBe(false)
+      },
+    )
+
+    it.each([true, false])(
+      'show() on a replaced controller resolves with dispose (resolveOnHide: %s)',
+      async (resolveOnHide) => {
+        const store = newStore()
+        const first = build({}, {}, { id: 'saved', store })
+        const second = build({}, {}, { id: 'saved', store })
+        const { signal } = new AbortController()
+
+        const shown = first.controller.show({ resolveOnHide, signal })
+        expect(await isSettled(shown)).toBe(true)
+        expect(await shown).toMatchObject({ eventType: 'hidden', trigger: 'dispose' })
+        expect(stateOf(second.controller)).toBe('hidden')
+      },
+    )
+
+    it('show() with an aborted signal on a replaced controller resolves with abort', async () => {
       const store = newStore()
       const first = build({}, {}, { id: 'saved', store })
-      const shown = first.controller.show()
+      build({}, {}, { id: 'saved', store })
+      const shown = await first.controller.show({ signal: AbortSignal.abort() })
+      expect(shown.trigger).toBe('abort')
+    })
+
+    it('toggle() on a replaced controller leaves no show pending', async () => {
+      const store = newStore()
+      const first = build({}, {}, { id: 'saved', store })
+      build({}, {}, { id: 'saved', store })
+      first.controller.toggle()
+      expect(stateOf(first.controller)).toBe('hidden')
+    })
+
+    it('a replaced controller does not show its hidden component before it unmounts', async () => {
+      const store = newStore()
+      const first = build({}, {}, { id: 'saved', store })
+      const component = connect(first.fns)
+      component.mount()
       build({}, {}, { id: 'saved', store })
 
-      await first.controller.destroy()
-      expect((await shown).trigger).toBe('destroy')
+      const shown = first.controller.show()
+      first.controller.toggle()
+      expect(component.names()).toEqual([])
+      expect(await isSettled(shown)).toBe(true)
+      expect((await shown).trigger).toBe('dispose')
+    })
+
+    it('an open show() of a replaced, mounted item settles when its component unmounts', async () => {
+      const store = newStore()
+      const first = build({}, {}, { id: 'saved', store })
+      const component = connect(first.fns)
+      component.mount()
+      const shown = first.controller.show()
+      await flush()
+      build({}, {}, { id: 'saved', store })
+      component.unmount()
+      expect((await shown).trigger).toBe('dispose')
     })
   })
 
@@ -702,6 +776,31 @@ describe('buildController', () => {
       await flush()
       await controller.destroy()
       expect(store.has('item')).toBe(false)
+    })
+
+    it('show() after destroy() resolves with dispose', async () => {
+      const { controller } = build()
+      await controller.destroy()
+      const shown = controller.show()
+      expect(await isSettled(shown)).toBe(true)
+      expect(await shown).toMatchObject({ eventType: 'hidden', trigger: 'dispose' })
+      controller.toggle()
+      expect(stateOf(controller)).toBe('hidden')
+    })
+
+    it('settles a show() made while destroy() waited and the component unmounted', async () => {
+      const { controller, fns } = build()
+      const component = connect(fns, { holdTransitions: true })
+      component.mount()
+      void controller.show()
+      component.finishTransitions()
+      await flush()
+      const destroyed = controller.destroy()
+      component.unmount()
+      const shown = controller.show()
+      await destroyed
+      expect(await isSettled(shown)).toBe(true)
+      expect((await shown).trigger).toBe('dispose')
     })
 
     it('fns.show and fns.hide reach the controller', async () => {

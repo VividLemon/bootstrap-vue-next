@@ -173,6 +173,8 @@ export interface OrchestratorItemFns {
   link: OrchestratorItemLink
   setRef: (v: ComponentPublicInstance | null) => void
   destroy: () => Promise<void>
+  /** Tells the controller its item left the store, so no component will mount for it */
+  release: () => void
   /** Shows the item, without waiting for a result */
   show: () => void
   /** Hides the item, as `controller.hide(trigger)` */

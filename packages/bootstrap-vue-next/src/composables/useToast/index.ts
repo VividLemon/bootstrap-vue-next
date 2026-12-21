@@ -13,7 +13,12 @@ import type {
   ToastOrchestratorCreateOptions,
   ToastOrchestratorCreateParamBase,
 } from '../../types'
-import { buildController, getOrchestratorControllerId, toItemHandle } from '../orchestratorShared'
+import {
+  addItem,
+  buildController,
+  getOrchestratorControllerId,
+  toItemHandle,
+} from '../orchestratorShared'
 import { BToast } from '../../components'
 import { warn } from '../../utils/console'
 
@@ -95,7 +100,7 @@ export const useToast = () => {
       },
     })
 
-    toastItems.set(storeId, value)
+    addItem(toastItems, storeId, value)
 
     onScopeDispose(async () => {
       await controller[Symbol.asyncDispose]()
