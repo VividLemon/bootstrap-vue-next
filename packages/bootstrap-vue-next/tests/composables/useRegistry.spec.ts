@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { type ComponentInternalInstance, ref } from 'vue'
+import { type ComponentInternalInstance, readonly, ref } from 'vue'
 import { _newShowHideRegistry } from '../../src/composables/useRegistry'
-import type { RegisterShowHideFnInput } from '../../src/utils/keys'
+import type { RegisterShowHideMapValue } from '../../src/utils/keys'
 
 describe('useRegistry - _newShowHideRegistry', () => {
-  const createMockInput = (uid: number, id = 'test-id'): RegisterShowHideFnInput => ({
+  const createMockInput = (uid: number, id = 'test-id'): RegisterShowHideMapValue => ({
     id,
     component: { uid } as ComponentInternalInstance,
-    value: ref(false),
+    value: readonly(ref(false)),
     toggle: async () => true,
     show: async () => true,
     hide: async () => true,
@@ -76,8 +76,8 @@ describe('useRegistry - _newShowHideRegistry', () => {
       const registry = _newShowHideRegistry()
       const input = createMockInput(1)
 
-      const { unregister } = registry.register(input)
-      unregister()
+      registry.register(input)
+      registry.unregister(input)
 
       const holder = registry.values.value.get('test-id')
       // Holder should be deleted when empty
@@ -129,28 +129,28 @@ describe('useRegistry - _newShowHideRegistry', () => {
   })
 
   describe('unregister', () => {
-    it('removes instance by UID', () => {
+    it('removes the instance', () => {
       const registry = _newShowHideRegistry()
       const input = createMockInput(1)
 
-      const { unregister } = registry.register(input)
-      unregister()
+      registry.register(input)
+      registry.unregister(input)
 
       expect(registry.values.value.has('test-id')).toBe(false)
     })
 
-    it('removes only specific instance by UID from multiple instances', () => {
+    it('removes only the given instance from multiple instances', () => {
       const registry = _newShowHideRegistry()
       const input1 = createMockInput(1, 'modal-1')
       const input2 = createMockInput(2, 'modal-1')
       const input3 = createMockInput(3, 'modal-1')
 
       registry.register(input1)
-      const { unregister: unregister2 } = registry.register(input2)
+      registry.register(input2)
       registry.register(input3)
 
       // Remove middle instance
-      unregister2()
+      registry.unregister(input2)
 
       const holder = registry.values.value.get('modal-1')
       expect(holder?.instances).toHaveLength(2)
@@ -163,13 +163,13 @@ describe('useRegistry - _newShowHideRegistry', () => {
       const input1 = createMockInput(1, 'modal-1')
       const input2 = createMockInput(2, 'modal-1')
 
-      const { unregister: unregister1 } = registry.register(input1)
-      const { unregister: unregister2 } = registry.register(input2)
+      registry.register(input1)
+      registry.register(input2)
 
-      unregister1()
+      registry.unregister(input1)
       expect(registry.values.value.has('modal-1')).toBe(true)
 
-      unregister2()
+      registry.unregister(input2)
       expect(registry.values.value.has('modal-1')).toBe(false)
     })
 
@@ -177,23 +177,39 @@ describe('useRegistry - _newShowHideRegistry', () => {
       const registry = _newShowHideRegistry()
       const input = createMockInput(1)
 
-      const { unregister } = registry.register(input)
+      registry.register(input)
       registry.values.value.delete('test-id')
 
       // Should not throw
-      expect(() => unregister()).not.toThrow()
+      expect(() => registry.unregister(input)).not.toThrow()
     })
 
     it('handles unregister when instance not in array', () => {
       const registry = _newShowHideRegistry()
       const input = createMockInput(1)
 
-      const { unregister } = registry.register(input)
+      registry.register(input)
       const holder = registry.values.value.get('test-id')
       holder!.instances.splice(0, 1)
 
       // Should not throw
-      expect(() => unregister()).not.toThrow()
+      expect(() => registry.unregister(input)).not.toThrow()
+    })
+
+    it('does nothing when never registered, or called twice', () => {
+      const registry = _newShowHideRegistry()
+      const input1 = createMockInput(1, 'modal-1')
+      const input2 = createMockInput(2, 'modal-1')
+
+      registry.register(input2)
+      registry.unregister(input1)
+      expect(registry.values.value.get('modal-1')?.getActive()).toBe(input2)
+
+      registry.register(input1)
+      registry.unregister(input1)
+      registry.unregister(input1)
+      expect(registry.values.value.get('modal-1')?.instances).toHaveLength(1)
+      expect(registry.values.value.get('modal-1')?.getActive()).toBe(input2)
     })
 
     it('handles race condition cleanup: removes old instance after new mounted', () => {
@@ -201,11 +217,11 @@ describe('useRegistry - _newShowHideRegistry', () => {
       const oldInput = createMockInput(100, 'collapse-1')
       const newInput = createMockInput(101, 'collapse-1')
 
-      const { unregister: unregisterOld } = registry.register(oldInput)
+      registry.register(oldInput)
       registry.register(newInput)
 
       // Old instance finally unmounts
-      unregisterOld()
+      registry.unregister(oldInput)
 
       const holder = registry.values.value.get('collapse-1')
       expect(holder?.instances).toHaveLength(1)
@@ -218,8 +234,8 @@ describe('useRegistry - _newShowHideRegistry', () => {
       const registry = _newShowHideRegistry()
       const input = createMockInput(1, 'old-id')
 
-      const { updateId } = registry.register(input)
-      updateId('new-id', 'old-id')
+      registry.register(input)
+      registry.updateId(input, 'new-id')
 
       expect(registry.values.value.has('old-id')).toBe(false)
       expect(registry.values.value.has('new-id')).toBe(true)
@@ -233,8 +249,8 @@ describe('useRegistry - _newShowHideRegistry', () => {
       const registry = _newShowHideRegistry()
       const input = createMockInput(1, 'old-id')
 
-      const { updateId } = registry.register(input)
-      updateId('new-id', 'old-id')
+      registry.register(input)
+      registry.updateId(input, 'new-id')
 
       const holder = registry.values.value.get('new-id')
       expect(holder?.instances[0]?.id).toBe('new-id')
@@ -244,8 +260,8 @@ describe('useRegistry - _newShowHideRegistry', () => {
       const registry = _newShowHideRegistry()
       const input = createMockInput(1, 'old-id')
 
-      const { updateId } = registry.register(input)
-      updateId('new-id', 'old-id')
+      registry.register(input)
+      registry.updateId(input, 'new-id')
 
       expect(registry.values.value.has('old-id')).toBe(false)
     })
@@ -255,10 +271,10 @@ describe('useRegistry - _newShowHideRegistry', () => {
       const input1 = createMockInput(1, 'modal-1')
       const input2 = createMockInput(2, 'modal-1')
 
-      const { updateId: updateId1 } = registry.register(input1)
+      registry.register(input1)
       registry.register(input2)
 
-      updateId1('modal-2', 'modal-1')
+      registry.updateId(input1, 'modal-2')
 
       expect(registry.values.value.has('modal-1')).toBe(true)
       expect(registry.values.value.has('modal-2')).toBe(true)
@@ -271,10 +287,10 @@ describe('useRegistry - _newShowHideRegistry', () => {
       const input1 = createMockInput(1, 'modal-1')
       const input2 = createMockInput(2, 'modal-2')
 
-      const { updateId: updateId1 } = registry.register(input1)
+      registry.register(input1)
       registry.register(input2)
 
-      updateId1('modal-2', 'modal-1')
+      registry.updateId(input1, 'modal-2')
 
       expect(registry.values.value.has('modal-1')).toBe(false)
       const holder = registry.values.value.get('modal-2')
@@ -287,40 +303,40 @@ describe('useRegistry - _newShowHideRegistry', () => {
       const registry = _newShowHideRegistry()
       const input = createMockInput(1, 'old-id')
 
-      const { updateId } = registry.register(input)
+      registry.register(input)
       registry.values.value.delete('old-id')
 
       // Should not throw
-      expect(() => updateId('new-id', 'old-id')).not.toThrow()
+      expect(() => registry.updateId(input, 'new-id')).not.toThrow()
     })
 
     it('handles updateId when instance not in array', () => {
       const registry = _newShowHideRegistry()
       const input = createMockInput(1, 'old-id')
 
-      const { updateId } = registry.register(input)
+      registry.register(input)
       const holder = registry.values.value.get('old-id')
       holder!.instances.splice(0, 1)
 
       // Should not throw
-      expect(() => updateId('new-id', 'old-id')).not.toThrow()
+      expect(() => registry.updateId(input, 'new-id')).not.toThrow()
     })
 
     it('unregister works correctly after updateId', () => {
       const registry = _newShowHideRegistry()
       const input = createMockInput(1, 'old-id')
 
-      const { updateId, unregister } = registry.register(input)
+      registry.register(input)
 
       // Change the ID
-      updateId('new-id', 'old-id')
+      registry.updateId(input, 'new-id')
 
       // Verify instance is at new ID
       expect(registry.values.value.has('new-id')).toBe(true)
       expect(registry.values.value.has('old-id')).toBe(false)
 
       // Unregister should remove from new ID, not old ID
-      unregister()
+      registry.unregister(input)
 
       // New ID should be cleaned up
       expect(registry.values.value.has('new-id')).toBe(false)
@@ -335,8 +351,8 @@ describe('useRegistry - _newShowHideRegistry', () => {
       const input2 = createMockInput(2, 'component-1')
       const input3 = createMockInput(3, 'component-1')
 
-      const { unregister: unregister1 } = registry.register(input1)
-      const { unregister: unregister2 } = registry.register(input2)
+      registry.register(input1)
+      registry.register(input2)
       registry.register(input3)
 
       // All three mounted simultaneously (race condition)
@@ -345,8 +361,8 @@ describe('useRegistry - _newShowHideRegistry', () => {
       expect(holder?.getActive()?.component.uid).toBe(3)
 
       // Old instances finally unmount
-      unregister1()
-      unregister2()
+      registry.unregister(input1)
+      registry.unregister(input2)
 
       expect(holder?.instances).toHaveLength(1)
       expect(holder?.getActive()?.component.uid).toBe(3)
@@ -358,19 +374,19 @@ describe('useRegistry - _newShowHideRegistry', () => {
       const input2 = createMockInput(2, 'modal-1')
       const input3 = createMockInput(3, 'modal-1')
 
-      const { unregister: unregister1 } = registry.register(input1)
-      const { unregister: unregister2 } = registry.register(input2)
-      const { unregister: unregister3 } = registry.register(input3)
+      registry.register(input1)
+      registry.register(input2)
+      registry.register(input3)
 
       // Unmount in reverse order
-      unregister3()
+      registry.unregister(input3)
       const holder = registry.values.value.get('modal-1')
       expect(holder?.getActive()?.component.uid).toBe(2)
 
-      unregister1()
+      registry.unregister(input1)
       expect(holder?.getActive()?.component.uid).toBe(2)
 
-      unregister2()
+      registry.unregister(input2)
       expect(registry.values.value.has('modal-1')).toBe(false)
     })
 
@@ -380,10 +396,10 @@ describe('useRegistry - _newShowHideRegistry', () => {
       const input2 = createMockInput(2, 'old-id')
 
       registry.register(input1)
-      const { updateId: updateId2 } = registry.register(input2)
+      registry.register(input2)
 
       // Second instance changes ID while first still mounted
-      updateId2('new-id', 'old-id')
+      registry.updateId(input2, 'new-id')
 
       expect(registry.values.value.get('old-id')?.instances).toHaveLength(1)
       expect(registry.values.value.get('new-id')?.instances).toHaveLength(1)
@@ -396,12 +412,12 @@ describe('useRegistry - _newShowHideRegistry', () => {
 
       // Simulate component remounting rapidly
       const iterations = 10
-      const unregisterFns: (() => void)[] = []
+      const entries: RegisterShowHideMapValue[] = []
 
       for (let i = 1; i <= iterations; i++) {
         const input = createMockInput(i, 'rapid-component')
-        const { unregister } = registry.register(input)
-        unregisterFns.push(unregister)
+        registry.register(input)
+        entries.push(input)
 
         // Active should always be most recent
         const holder = registry.values.value.get('rapid-component')
@@ -411,7 +427,7 @@ describe('useRegistry - _newShowHideRegistry', () => {
       // Cleanup in random order
       const cleanupOrder = [3, 7, 1, 9, 2, 5, 10, 4, 6, 8]
       for (const index of cleanupOrder) {
-        unregisterFns[index - 1]?.()
+        registry.unregister(entries[index - 1]!)
 
         const holder = registry.values.value.get('rapid-component')
         // Active should be last element in array

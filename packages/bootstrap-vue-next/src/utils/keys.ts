@@ -51,7 +51,7 @@ export const tabsInjectionKey: InjectionKey<{
   card: Readonly<Ref<boolean>>
   noTransition: Readonly<Ref<boolean>>
   registerTab: (tab: ComputedRef<TabType>) => void
-  unregisterTab: (internalId: string) => void
+  unregisterTab: (tab: ComputedRef<TabType>) => void
   activeTabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
   inactiveTabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
   tabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
@@ -82,14 +82,15 @@ export const listGroupInjectionKey: InjectionKey<{
 /** A stepper item's root: an element, or a component (`BLink`) whose `$el` is one */
 export type StepperItemElement = Readonly<Ref<HTMLElement | ComponentPublicInstance | null>>
 
-/** Registers an item with its stepper, which returns the item's state */
-export const stepperInjectionKey: InjectionKey<
-  (el: StepperItemElement) => {
-    active: Readonly<Ref<boolean>>
-    current: Readonly<Ref<boolean>>
-    unregister: () => void
-  }
-> = createBvnInjectionKey('stepper')
+export const stepperInjectionKey: InjectionKey<{
+  /** The stepper's `v-model`: the index of the current step */
+  currentIndex: Readonly<Ref<number | undefined>>
+  // Each item registers its template ref, which is also its identity (the element is null in setup)
+  register: (el: StepperItemElement) => void
+  unregister: (el: StepperItemElement) => void
+  /** The item's place in the list, `-1` when it isn't registered */
+  indexOf: (el: StepperItemElement) => number
+}> = createBvnInjectionKey('stepper')
 
 // BAvatarGroup
 export const avatarGroupInjectionKey: InjectionKey<{
@@ -147,18 +148,8 @@ export const collapseInjectionKey: InjectionKey<{
 }> = createBvnInjectionKey('collapse')
 
 // Show/Hide components
-export type RegisterShowHideFnInput = {
-  id: string
-  component: ComponentInternalInstance
-  value: Ref<boolean>
-  toggle: (resolveOnHide?: boolean) => Promise<boolean | string>
-  show: (resolveOnHide?: boolean) => Promise<boolean | string>
-  hide: (trigger?: string) => Promise<boolean | string>
-  registerTrigger: (trigger: string, el: Element) => void
-  unregisterTrigger: (trigger: string, el: Element, clean: boolean) => void
-}
-
 export interface RegisterShowHideMapValue {
+  /** The id it is registered under. Only the registry's `updateId` writes it after `register` */
   id: string
   component: ComponentInternalInstance
   value: Readonly<Ref<boolean>>
@@ -179,10 +170,11 @@ export interface RegisterShowHideInstances {
 }
 
 export interface RegisterShowHideValue {
-  register: (input: RegisterShowHideFnInput) => {
-    unregister: () => void
-    updateId: (newId: string, oldId: string) => void
-  }
+  // The entry object is its identity: ids can repeat, and can change while registered
+  register: (entry: RegisterShowHideMapValue) => void
+  unregister: (entry: RegisterShowHideMapValue) => void
+  /** Moves a registered entry to a new id */
+  updateId: (entry: RegisterShowHideMapValue, newId: string) => void
   values: Ref<Map<string, RegisterShowHideInstances>>
 }
 export const showHideRegistryKey: InjectionKey<RegisterShowHideValue> =
@@ -315,10 +307,10 @@ export interface DialogStackValue {
   registry: Readonly<ShallowRef<readonly DialogStackEntry[]>>
   /** The open dialogs, in the order they opened (last is topmost) */
   stack: Readonly<ShallowRef<readonly DialogStackEntry[]>>
-  register: (entry: DialogStackEntry) => {
-    setOpen: (open: boolean) => void
-    unregister: () => void
-  }
+  register: (entry: DialogStackEntry) => void
+  unregister: (entry: DialogStackEntry) => void
+  /** Puts a registered dialog on top of the stack, or takes it out */
+  setOpen: (entry: DialogStackEntry, open: boolean) => void
 }
 
 export const dialogStackKey: InjectionKey<DialogStackValue> =

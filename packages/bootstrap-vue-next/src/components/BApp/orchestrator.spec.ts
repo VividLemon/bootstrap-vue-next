@@ -259,12 +259,12 @@ describe('BOrchestrator toasts and an open modal dialog', () => {
       hide: async () => true,
       hideForSwap: () => true,
     }
-    const { setOpen } = stack.register(entry)
-    setOpen(true)
+    stack.register(entry)
+    stack.setOpen(entry, true)
     await flushPromises()
     expect(dialog.querySelector('.toast-container')).not.toBeNull()
     modal = false
-    setOpen(false)
+    stack.setOpen(entry, false)
     await flushPromises()
     expect(dialog.querySelector('.toast-container')).toBeNull()
     expect(wrapper.find('.orchestrator-container .toast-container').exists()).toBe(true)

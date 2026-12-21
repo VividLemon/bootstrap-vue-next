@@ -10,6 +10,7 @@ import {
   onBeforeUnmount,
   onMounted,
   provide,
+  readonly,
   type Ref,
   ref,
   shallowRef,
@@ -22,7 +23,11 @@ import {
   type ShowHideSnapshot,
   type ShowHideState,
 } from './showHideMachine'
-import { orchestratorItemKey, showHideRegistryKey } from '../utils/keys'
+import {
+  orchestratorItemKey,
+  type RegisterShowHideMapValue,
+  showHideRegistryKey,
+} from '../utils/keys'
 import type { OrchestratorItemConnection } from '../types/ComponentOrchestratorTypes'
 import { BvTriggerableEvent } from '../utils'
 
@@ -80,16 +85,18 @@ export const useShowHideRegistration = ({
     }
   }
 
-  const appRegistry = inject(showHideRegistryKey, null)?.register({
+  const appRegistry = inject(showHideRegistryKey, null)
+  const registryEntry: RegisterShowHideMapValue = {
     id: id.value,
     toggle,
     show,
     hide,
-    value,
+    value: readonly(value),
     registerTrigger,
     unregisterTrigger,
     component: getCurrentInstance() as ComponentInternalInstance,
-  })
+  }
+  appRegistry?.register(registryEntry)
 
   watch(isExpanded, () => {
     triggerRegistry.forEach((t) => {
@@ -97,12 +104,12 @@ export const useShowHideRegistration = ({
     })
   })
 
-  watch(id, (newId, oldId) => {
-    appRegistry?.updateId(newId, oldId)
+  watch(id, (newId) => {
+    appRegistry?.updateId(registryEntry, newId)
   })
 
   onBeforeUnmount(() => {
-    appRegistry?.unregister()
+    appRegistry?.unregister(registryEntry)
     triggerRegistry.forEach((t) => {
       t.el.removeEventListener(t.trigger, triggerToggle)
     })

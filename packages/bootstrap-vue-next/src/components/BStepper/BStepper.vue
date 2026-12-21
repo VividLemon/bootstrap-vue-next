@@ -52,18 +52,14 @@ const sortItems = () => {
 onMounted(sortItems)
 onUpdated(sortItems)
 
-provide(stepperInjectionKey, (item) => {
-  items.value = [...items.value, item]
-  const index = computed(() => items.value.indexOf(item))
-  return {
-    // Bootstrap marks every completed step and the current one `.active`
-    active: computed(
-      () => modelValue.value !== undefined && index.value !== -1 && index.value <= modelValue.value,
-    ),
-    current: computed(() => modelValue.value !== undefined && index.value === modelValue.value),
-    unregister: () => {
-      items.value = items.value.filter((other) => other !== item)
-    },
-  }
+provide(stepperInjectionKey, {
+  currentIndex: modelValue,
+  register: (item) => {
+    items.value = [...items.value, item]
+  },
+  unregister: (item) => {
+    items.value = items.value.filter((other) => other !== item)
+  },
+  indexOf: (item) => items.value.indexOf(item),
 })
 </script>

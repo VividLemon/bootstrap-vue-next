@@ -75,6 +75,11 @@ Apply these unless a package-specific rule is stricter.
 - Any public composable/component/directive/type export must follow existing export path conventions.
 - Preserve tree-shakable import paths.
 - For browser globals, use SSR-safe helpers (`getSafeWindow()`, `getSafeDocument()`) instead of direct `window`/`document` access. Always treating them as potentially unavailable.
+- Registration (a child registers with a parent, or a component with a registry) puts `register` and `unregister` side by side on the same object:
+  - Both take the same entry object (a ref, a computed or a handle), which is its identity. Never key removal by an id string: ids can repeat and can change.
+  - `register` returns nothing, neither the unregister function nor a handle. State or actions per entry are their own functions that take the entry (`indexOf(entry)`, `setOpen(entry, open)`).
+  - `unregister` does nothing when the entry isn't registered. `Set.delete(entry)` and `filter((e) => e !== entry)` need no extra code; `splice` needs an index check.
+  - Exception: a `create()` whose caller owns the result returns a controller with `destroy()`.
 - If adding/changing component props/events/slots, update docs data files in `apps/docs/src/data/components/*.data.ts`.
 
 ### 4.2 For `packages/nuxt` (Nuxt module)
