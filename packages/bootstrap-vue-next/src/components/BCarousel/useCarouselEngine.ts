@@ -497,6 +497,13 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   /** Jumps to the active slide without animation (initial render, layout changes) */
   const syncScroll = () => {
     if (toValue(options.fade)) return
+    // A scroll still animating heads for a position measured before the change: stop it, or it would
+    // carry the viewport off the active slide. A loop finishes by itself on its target's element
+    if (scrollFrame !== null && !looping) {
+      cancelAnimationFrame(scrollFrame)
+      scrollFrame = null
+      setSnap('')
+    }
     const item = getItems()[activeIndex.value]
     if (!item) return
     const delta = scrollDelta(item)

@@ -718,6 +718,83 @@ describe('carousel', () => {
       expect(onSlide).not.toHaveBeenCalled()
     })
 
+    it.each([
+      ['appended', ['a', 'b', 'c'], 'c', 2],
+      ['inserted first', ['z', 'a', 'b'], 'z', 0],
+      ['among all new slides', ['x', 'y', 'w'], 'y', 1],
+    ])('finds a slide %s and selected in the same tick', async (_, next, key, index) => {
+      const values = ref(['a', 'b'])
+      const model = ref<string | number | undefined>('a')
+      const wrapper = mount(
+        defineComponent(
+          () => () =>
+            h(
+              BCarousel,
+              { modelValue: model.value, 'onUpdate:modelValue': (v) => (model.value = v) },
+              {
+                default: () =>
+                  values.value.map((value) =>
+                    h(BCarouselSlide, { key: value, id: `t-${value}`, value }),
+                  ),
+              },
+            ),
+        ),
+      )
+      await nextTick()
+      values.value = next
+      model.value = key
+      await nextTick()
+      await nextTick()
+      expect(model.value).toBe(key)
+      expect(activeSlide(wrapper)).toBe(index)
+    })
+
+    it('stops a scroll animation when the slides change, so it cannot leave the model slide', async () => {
+      const cancel = vi.fn<(handle: number) => void>()
+      vi.stubGlobal(
+        'requestAnimationFrame',
+        vi.fn<() => number>(() => 7),
+      )
+      vi.stubGlobal('cancelAnimationFrame', cancel)
+      // Each slide is 100px wide and never scrolls, so the animation stays in flight
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        const index = this.classList.contains('carousel-item')
+          ? Array.from(this.parentElement?.children ?? []).indexOf(this)
+          : 0
+        return new DOMRect(index * 100, 0, 100, 10)
+      })
+      const values = ref(['a', 'b', 'c'])
+      const model = ref<string | number | undefined>('a')
+      const wrapper = mount(
+        defineComponent(
+          () => () =>
+            h(
+              BCarousel,
+              { modelValue: model.value, 'onUpdate:modelValue': (v) => (model.value = v) },
+              {
+                default: () =>
+                  values.value.map((value) => h(BCarouselSlide, { key: value, value })),
+              },
+            ),
+        ),
+      )
+      await nextTick()
+      model.value = 'c'
+      await nextTick()
+      expect(cancel).not.toHaveBeenCalled()
+      const viewport = wrapper.find('.carousel-inner').element as HTMLElement
+      expect(viewport.style.scrollSnapType).toBe('none')
+      values.value = ['z', 'a', 'b', 'c']
+      await nextTick()
+      await nextTick()
+      expect(cancel).toHaveBeenCalledWith(7)
+      expect(viewport.style.scrollSnapType).toBe('')
+      expect(model.value).toBe('c')
+      expect(activeSlide(wrapper)).toBe(3)
+    })
+
     it('the value never becomes a DOM id', () => {
       const wrapper = mount(BCarousel, {
         props: { modelValue: 'b' },
