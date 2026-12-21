@@ -26,5 +26,5 @@ const tabs = [
   { value: 'tab-3', title: 'Tab 3', content: 'Tab contents 3' },
 ]
 
-const activeTab = ref(tabs[0]!.value)
+const activeTab = ref('tab-1')
 </script>

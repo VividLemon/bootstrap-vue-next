@@ -12,7 +12,7 @@
       <BNav v-show="isVisible" vertical small class="otp-nav">
         <PageContentsItem
           v-for="child in item.children"
-          :key="child.id!"
+          :key="child.id ?? undefined"
           :item="child"
           :active-id="activeId"
         />
