@@ -1821,6 +1821,178 @@ describe('tabs', () => {
       await settle()
       expect(wrapper.findAll('.lazy').map((n) => n.text())).toEqual(['A', 'B'])
     })
+
+    describe('tabs and `v-model` changed in the same tick', () => {
+      const keyings: [string, (label: string) => Record<string, unknown>][] = [
+        ['value', (label) => ({ value: label })],
+        ['id', (label) => ({ id: label })],
+      ]
+      /** Mounts tabs `a`, `b` (active), records every emit and which lazy contents ever mounted */
+      const mountTabs = async (
+        tabProps: (label: string) => Record<string, unknown>,
+        initial = ['a', 'b'],
+        active = 'b',
+      ) => {
+        const labels = ref<string[]>(initial)
+        const model = ref<string | undefined>(active)
+        const updates: unknown[] = []
+        const activate = vi.fn<() => void>()
+        const rendered: string[] = []
+        const Content = defineComponent({
+          props: { label: { type: String, required: true } },
+          setup: (props) => {
+            rendered.push(props.label)
+            return () => props.label
+          },
+        })
+        const wrapper = mount(
+          defineComponent({
+            setup: () => () =>
+              h(
+                BTabs,
+                {
+                  lazy: true,
+                  modelValue: model.value,
+                  'onUpdate:modelValue': (value: unknown) => {
+                    updates.push(value)
+                    model.value = value as string
+                  },
+                  onActivateTab: activate,
+                },
+                () =>
+                  labels.value.map((label) =>
+                    h(BTab, { key: label, title: label, ...tabProps(label) }, () =>
+                      h(Content, { label }),
+                    ),
+                  ),
+              ),
+          }),
+          { attachTo: document.body },
+        )
+        await settle()
+        expect(updates).toEqual([])
+        expect(rendered).toEqual([active])
+        const expectActive = (label: string) => {
+          expect(activePanes(wrapper)).toEqual([label])
+          expect(activeButtons(wrapper)).toEqual([label])
+          expect(activate).not.toHaveBeenCalled()
+        }
+        return { labels, model, updates, rendered, expectActive }
+      }
+
+      it.each(keyings)('selects a tab added in the same tick (by `%s`)', async (_, tabProps) => {
+        const { labels, model, updates, rendered, expectActive } = await mountTabs(tabProps)
+        labels.value = [...labels.value, 'c']
+        model.value = 'c'
+        await nextTick()
+        expect(model.value).toBe('c')
+        expect(updates).toEqual([])
+        expectActive('c')
+        // No other tab was active on the way: its lazy content would have mounted
+        expect(rendered).toEqual(['b', 'c'])
+      })
+
+      it.each(keyings)(
+        'selects another tab when the active one is removed in the same tick (by `%s`)',
+        async (_, tabProps) => {
+          const { labels, model, updates, rendered, expectActive } = await mountTabs(tabProps, [
+            'a',
+            'b',
+            'c',
+          ])
+          labels.value = ['a', 'c']
+          model.value = 'c'
+          await nextTick()
+          expect(model.value).toBe('c')
+          expect(updates).toEqual([])
+          expectActive('c')
+          expect(rendered).toEqual(['b', 'c'])
+        },
+      )
+
+      it.each(keyings)(
+        'selects a tab of a new list set in the same tick (by `%s`)',
+        async (_, tabProps) => {
+          const { labels, model, updates, rendered, expectActive } = await mountTabs(tabProps)
+          labels.value = ['x', 'y', 'z']
+          model.value = 'y'
+          await nextTick()
+          expect(model.value).toBe('y')
+          expect(updates).toEqual([])
+          expectActive('y')
+          expect(rendered).toEqual(['b', 'y'])
+        },
+      )
+
+      it('selects a tab enabled in the same tick', async () => {
+        const disabled = ref(true)
+        const { model, updates, rendered, expectActive } = await mountTabs(
+          (label) => ({ value: label, disabled: label === 'c' && disabled.value }),
+          ['a', 'b', 'c'],
+        )
+        disabled.value = false
+        model.value = 'c'
+        await nextTick()
+        expect(model.value).toBe('c')
+        expect(updates).toEqual([])
+        expectActive('c')
+        expect(rendered).toEqual(['b', 'c'])
+      })
+
+      it('falls back once for the key of a disabled tab', async () => {
+        const { model, updates, expectActive } = await mountTabs(
+          (label) => ({ value: label, disabled: label === 'c' }),
+          ['a', 'b', 'c'],
+        )
+        model.value = 'c'
+        await nextTick()
+        expect(model.value).toBe('a')
+        expect(updates).toEqual(['a'])
+        expectActive('a')
+      })
+
+      it('falls back to the first enabled tab, with one update, for a key that no tab has', async () => {
+        const { model, updates, expectActive } = await mountTabs(
+          (label) => ({
+            value: label,
+            disabled: label === 'a',
+          }),
+          ['a', 'b', 'c'],
+          'c',
+        )
+        model.value = 'missing'
+        await nextTick()
+        expect(model.value).toBe('b')
+        expect(updates).toEqual(['b'])
+        expectActive('b')
+      })
+
+      it('leaves an unknown key in the model while the fallback tab is already active', async () => {
+        const { model, updates, expectActive } = await mountTabs(
+          (label) => ({ value: label }),
+          ['a', 'b'],
+          'a',
+        )
+        model.value = 'missing'
+        await nextTick()
+        expect(model.value).toBe('missing')
+        expect(updates).toEqual([])
+        expectActive('a')
+      })
+
+      it('falls back once, to a tab of the new list, for a new list and an unknown key', async () => {
+        const { labels, model, updates, rendered, expectActive } = await mountTabs((label) => ({
+          value: label,
+        }))
+        labels.value = ['x']
+        model.value = 'missing'
+        await nextTick()
+        expect(model.value).toBe('x')
+        expect(updates).toEqual(['x'])
+        expectActive('x')
+        expect(rendered).toEqual(['b', 'x'])
+      })
+    })
   })
 
   describe('title slot updates', () => {

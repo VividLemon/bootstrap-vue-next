@@ -45,7 +45,6 @@ import {
   nextTick,
   onMounted,
   provide,
-  ref,
   shallowRef,
   toRef,
   watch,
@@ -100,7 +99,6 @@ const modelValue = defineModel<BTabsProps['modelValue']>({
 // The tabs, in the order they registered (their `BTab` was created)
 const tabsInternal = shallowRef<readonly ComputedRef<TabType>[]>([])
 const registered = () => tabsInternal.value.map((tab) => tab.value)
-const isMounted = ref(false)
 
 // The first registered tab with the key wins
 const findByKey = (key: SelectionKey | undefined) =>
@@ -108,16 +106,29 @@ const findByKey = (key: SelectionKey | undefined) =>
 const firstEnabled = () => registered().find((tab) => !tab.disabled)
 
 /**
- * The active tab: the `v-model` tab when it is enabled, else the first enabled tab. A key that no tab
- * has leaves no tab active while there are no tabs (they may come later, #2776) and before mount (its
- * tab may register later in the same render)
+ * The `v-model` key as of the last completed render, by when its tab has registered if it has one.
+ * `undefined` before mount
  */
-const activeTab = computed(() => {
-  const list = registered()
+const renderedKey = shallowRef<SelectionKey>()
+watch(
+  modelValue,
+  (key) => {
+    renderedKey.value = key
+  },
+  { flush: 'post' },
+)
+
+/**
+ * The active tab: the `v-model` tab when it is enabled, else the first enabled tab. While a new key is
+ * being rendered, its tab may still register or be enabled, so the previous tab stays active until
+ * then (before mount there is none: no tab is active for a key that no tab has)
+ */
+const activeTab = computed<TabType | undefined>((previous) => {
   const named = findByKey(modelValue.value)
-  if (named) return named.disabled ? firstEnabled() : named
-  if (modelValue.value !== undefined && (list.length === 0 || !isMounted.value)) return undefined
-  return firstEnabled()
+  if (named && !named.disabled) return named
+  if (modelValue.value === renderedKey.value) return firstEnabled()
+  const current = registered().find((tab) => tab.internalId === previous?.internalId)
+  return current ?? (named && firstEnabled())
 })
 const activeInternalId = computed(() => activeTab.value?.internalId)
 
@@ -228,7 +239,7 @@ const keynav = (e: Event, direction: number) => {
 }
 
 onMounted(() => {
-  isMounted.value = true
+  renderedKey.value = modelValue.value
   syncModel()
 })
 
