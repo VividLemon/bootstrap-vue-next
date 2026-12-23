@@ -48,7 +48,7 @@ export const _newShowHideRegistry = (): RegisterShowHideValue => {
     values.value.set(entry.id, {
       instances,
       // The last mounted instance (most recent)
-      getActive: () => instances[instances.length - 1],
+      getActive: () => instances.at(-1),
     })
   }
 

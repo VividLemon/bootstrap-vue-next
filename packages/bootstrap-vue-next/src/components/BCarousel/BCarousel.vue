@@ -234,7 +234,7 @@ const onIndicator = (index: number) => {
 type CarouselItem = Readonly<Ref<HTMLElement | null>>
 const items = shallowRef<readonly CarouselItem[]>([])
 const sortItems = () => {
-  const sorted = [...items.value].sort((a, b) => sortSlotElementsByPosition(a.value, b.value))
+  const sorted = items.value.toSorted((a, b) => sortSlotElementsByPosition(a.value, b.value))
   if (sorted.some((item, i) => item !== items.value[i])) items.value = sorted
 }
 onUpdated(sortItems)

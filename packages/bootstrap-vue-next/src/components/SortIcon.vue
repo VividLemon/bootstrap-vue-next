@@ -38,7 +38,7 @@ const resolvedDirection = computed(() => {
     getFieldSort(props.fieldInfo).initialDirection || props.initialSortDirection
 
   if (fieldInitialDirection === 'last') {
-    const lastSorted = [...(props.sortBy ?? [])].reverse().find((sort) => sort.order !== undefined)
+    const lastSorted = props.sortBy?.findLast((sort) => sort.order !== undefined)
     return lastSorted?.order || 'asc'
   }
 
