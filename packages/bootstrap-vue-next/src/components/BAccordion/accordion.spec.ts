@@ -207,13 +207,45 @@ describe('accordion', () => {
       expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['a', 'b']])
     })
 
-    it('removing the last id clears the model', async () => {
+    it('closing the last open item emits an empty array', async () => {
       const wrapper = mount(BAccordion, {
         props: { free: true, modelValue: ['a'] },
         slots: { default: () => items() },
       })
       await nativeToggle(wrapper.get('#a').element, false)
-      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([undefined])
+      expect(wrapper.emitted('update:modelValue')).toEqual([[[]]])
+    })
+
+    it('an undefined model emits nothing on mount, then an array, then an empty array', async () => {
+      const wrapper = mount(BAccordion, {
+        props: { free: true, modelValue: undefined },
+        slots: { default: () => items() },
+      })
+      await nextTick()
+      expect(wrapper.findAll('details[open]')).toHaveLength(0)
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+      await nativeToggle(wrapper.get('#a').element, true)
+      await nativeToggle(wrapper.get('#a').element, false)
+      expect(wrapper.emitted('update:modelValue')).toEqual([[['a']], [[]]])
+    })
+
+    it('keeps a key that no item has when the last open item closes', async () => {
+      const wrapper = mount(BAccordion, {
+        props: { free: true, modelValue: ['zzz', 'a'] },
+        slots: { default: () => items() },
+      })
+      await nativeToggle(wrapper.get('#a').element, false)
+      expect(wrapper.emitted('update:modelValue')).toEqual([[['zzz']]])
+    })
+
+    it('switching free off with an empty array clears the model', async () => {
+      const wrapper = mount(BAccordion, {
+        props: { free: true, modelValue: [] },
+        slots: { default: () => items() },
+      })
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+      await wrapper.setProps({ free: false })
+      expect(wrapper.emitted('update:modelValue')).toEqual([[undefined]])
     })
 
     it('switching free on wraps the id in an array', async () => {

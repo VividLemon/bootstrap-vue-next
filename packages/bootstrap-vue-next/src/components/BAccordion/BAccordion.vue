@@ -66,9 +66,9 @@ const openKeys = computed<readonly SelectionKey[]>(() => {
   return props.free ? keys : keys.slice(0, 1)
 })
 
+// With no open item the model is `[]` with `free`, else `undefined`
 const setOpenKeys = (keys: readonly SelectionKey[]) => {
-  const next = props.free ? keys : keys[0]
-  modelValue.value = (keys.length > 0 ? next : undefined) as AccordionModelValue<Free> | undefined
+  modelValue.value = (props.free ? keys : keys[0]) as AccordionModelValue<Free> | undefined
 }
 
 // Keeps the model in the shape that `free` calls for: an array with it, one key without it
