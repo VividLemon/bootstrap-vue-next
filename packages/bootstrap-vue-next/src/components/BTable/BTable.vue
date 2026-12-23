@@ -423,8 +423,10 @@ const boundBTableLiteEmits = {
     ...args: BTableLiteEmits<Item>[K]
   ) => void
 }
+// The props passed on to BTableLite
+const liteProps = [...bTableLiteProps, ...bTableSimpleProps]
 const computedLiteProps = computed(() => ({
-  ...pick(props, [...bTableLiteProps, ...bTableSimpleProps]),
+  ...pick(props, liteProps),
   tableAttrs: mergeProps(
     { 'aria-busy': busyModel.value, class: tableClasses.value },
     props.tableAttrs ?? {},

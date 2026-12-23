@@ -2,10 +2,12 @@ import {
   computed,
   getCurrentInstance,
   inject,
+  isProxy,
   type MaybeRef,
   type MaybeRefOrGetter,
   readonly,
   type Ref,
+  toRaw,
   toRef,
   toValue,
   watch,
@@ -148,10 +150,22 @@ export const useItemTracker = <Item>({
     selectedItems.value = []
   }
 
+  // `has` runs for every row and cell on each render, so it looks up a Set instead of scanning the
+  // array. It finds what `includes` finds: on a reactive array that is also the raw object behind a
+  // proxy, so the Set holds the raw entries
+  const selectedSet = computed(() => {
+    const { value } = selectedItems
+    // Tracks the whole array, so changing a reactive model in place still updates the Set
+    if (isProxy(value)) value.includes(undefined)
+    return new Set<unknown>(toRaw(value))
+  })
   const has = (item: Item) => {
     const value = get(item)
 
-    return selectedItems.value.includes(value)
+    return (
+      selectedSet.value.has(value) ||
+      (isProxy(value) && isProxy(selectedItems.value) && selectedSet.value.has(toRaw(value)))
+    )
   }
 
   watch(pKey, () => {

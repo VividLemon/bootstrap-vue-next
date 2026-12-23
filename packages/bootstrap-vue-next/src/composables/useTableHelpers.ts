@@ -141,19 +141,18 @@ export const useTableMapper = <Item>({
   const getFilterFormatter = (value: TableField<Item>): TableFieldFormatter<Item> | undefined =>
     typeof value.filterByFormatted === 'function' ? value.filterByFormatted : value.formatter
 
+  const fieldByKey = computed(() => {
+    const map = new Map<string | number | symbol, TableField<Item>>()
+    for (const f of computedFields.value) if (isTableField(f)) map.set(f.key, f)
+    return map
+  })
+
   const getStringValue = (ob: Item, key: string): string => {
     if (!isTableItem(ob)) return String(ob)
 
-    const sortField = computedFields.value.find((el) => {
-      if (isTableField(el)) return el.key === key
-
-      return false
-    })
-    const val =
-      isTableField(sortField) && sortField.accessor
-        ? getWithGetter(ob, sortField.accessor)
-        : getWithGetter(ob, key)
-    if (isTableField(sortField) && !!getFieldSort(sortField).byFormatted) {
+    const sortField = fieldByKey.value.get(key)
+    const val = getWithGetter(ob, sortField?.accessor ?? key)
+    if (sortField && !!getFieldSort(sortField).byFormatted) {
       const formatter = getFormatter(sortField)
       if (formatter) {
         return String(formatItem(ob, { ...sortField, formatter }))
@@ -161,12 +160,6 @@ export const useTableMapper = <Item>({
     }
     return typeof val === 'object' && val !== null ? JSON.stringify(val) : (val?.toString() ?? '')
   }
-
-  const fieldByKey = computed(() => {
-    const map = new Map<string | number | symbol, TableField<Item>>()
-    for (const f of computedFields.value) if (isTableField(f)) map.set(f.key, f)
-    return map
-  })
 
   const computedItems = computed<Item[]>(() => {
     const filterableValue = toValue(pagination.filter.filterable)
@@ -194,6 +187,10 @@ export const useTableMapper = <Item>({
       return item
     }
 
+    // The same for every item, so they are resolved once per run
+    const filterableKeys = filterableValue?.length ? new Set(filterableValue) : undefined
+    const needle = filterResolved.value?.toLowerCase() ?? ''
+
     const filterItem = (item: Item): boolean => {
       if (!isTableItem(item)) return true
 
@@ -207,16 +204,13 @@ export const useTableMapper = <Item>({
           val === null ||
           val === undefined ||
           key[0] === '_' ||
-          (!filterableValue?.includes(key) && !!filterableValue?.length)
+          (filterableKeys !== undefined && !filterableKeys.has(key))
         )
           return false
 
         const realVal = (): string => {
-          const filterField = computedFields.value.find((el) => {
-            if (isTableField(el)) return el.key === key
-            return false
-          })
-          if (isTableField(filterField) && !!filterField.filterByFormatted) {
+          const filterField = fieldByKey.value.get(key)
+          if (filterField?.filterByFormatted) {
             const formatter = getFilterFormatter(filterField)
             if (formatter) {
               return String(formatter({ value: val, key: String(filterField.key), item }))
@@ -224,17 +218,16 @@ export const useTableMapper = <Item>({
           }
           return typeof val === 'object' ? JSON.stringify(Object.values(val)) : val.toString()
         }
-        const itemValue: string = realVal()
-        return itemValue.toLowerCase().includes(filterResolved.value?.toLowerCase() ?? '')
+        return realVal().toLowerCase().includes(needle)
       })
     }
     const noProviderFilteringValue = toValue(provider.noProviderFiltering)
 
+    const shouldFilter =
+      isFilterableTable.value && (!usesProviderResolved.value || noProviderFilteringValue)
+
     const mappedItems = itemsValue.reduce((acc, val) => {
       const item = mapItem(val)
-      const shouldFilter =
-        isFilterableTable.value && (!usesProviderResolved.value || noProviderFilteringValue)
-
       if (!shouldFilter || filterItem(item)) acc.push(item)
 
       return acc
@@ -253,41 +246,47 @@ export const useTableMapper = <Item>({
       const sortNullLastValue = toValue(pagination.sort.sortNullLast)
       // One collator for the whole sort: `localeCompare` with options resolves one on every comparison
       const collator = new Intl.Collator(undefined, { numeric: true })
-      // Multi-sort
-      return mappedItems.sort((a, b) => {
-        for (let i = 0; i < sortByItems.length; i++) {
-          const value = sortByItems[i]
-          if (value === undefined) continue
-          const { key, order } = value
-          const field = fieldByKey.value.get(key)
-          const comparer = getFieldSort(field).compare || sortCompareValue
-
-          // Handle sortNullLast: null/undefined values always sort last, regardless of sort direction
-          // Only applies to internal sort (no custom comparer)
-          if (sortNullLastValue && !comparer) {
-            const getItemVal = (item: Item): unknown => {
-              if (!isTableItem(item)) return undefined
-              return isTableField(field) && field.accessor
-                ? getWithGetter(item, field.accessor)
-                : getWithGetter(item, key)
-            }
-            const aIsNull = getItemVal(a) == null
-            const bIsNull = getItemVal(b) == null
-            if (aIsNull && bIsNull) continue
-            if (aIsNull) return 1
-            if (bIsNull) return -1
-          }
-
-          const comparison = comparer
-            ? comparer(a, b, key)
-            : collator.compare(getStringValue(a, key), getStringValue(b, key))
-
-          if (comparison !== 0) {
-            return order === 'asc' ? comparison : -comparison
-          }
+      // Resolved once per sort key. The sort string and the null check of an item are kept by its
+      // index, so `accessor` and `formatter` run once per item instead of once per comparison.
+      // They are filled on demand: a second key is only read for items that tie on the first
+      const sortKeys = sortByItems.map(({ key, order }) => {
+        const field = fieldByKey.value.get(key)
+        const strings: string[] = []
+        const nulls: boolean[] = []
+        return {
+          key,
+          direction: order === 'asc' ? 1 : -1,
+          comparer: getFieldSort(field).compare || sortCompareValue,
+          getString: (item: Item, index: number) => (strings[index] ??= getStringValue(item, key)),
+          isNull: (item: Item, index: number) =>
+            (nulls[index] ??=
+              !isTableItem(item) || getWithGetter(item, field?.accessor ?? key) == null),
         }
-        return 0 // items are equal
       })
+      // Multi-sort
+      return mappedItems
+        .map((item, index) => ({ item, index }))
+        .sort((a, b) => {
+          for (const { key, direction, comparer, getString, isNull } of sortKeys) {
+            // Handle sortNullLast: null/undefined values always sort last, regardless of sort direction
+            // Only applies to internal sort (no custom comparer)
+            if (sortNullLastValue && !comparer) {
+              const aIsNull = isNull(a.item, a.index)
+              const bIsNull = isNull(b.item, b.index)
+              if (aIsNull && bIsNull) continue
+              if (aIsNull) return 1
+              if (bIsNull) return -1
+            }
+
+            const comparison = comparer
+              ? comparer(a.item, b.item, key)
+              : collator.compare(getString(a.item, a.index), getString(b.item, b.index))
+
+            if (comparison !== 0) return comparison * direction
+          }
+          return 0 // items are equal
+        })
+        .map(({ item }) => item)
     }
 
     return mappedItems

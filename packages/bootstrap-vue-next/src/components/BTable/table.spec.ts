@@ -2,7 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import BTable from './BTable.vue'
 import type { BTableProviderContext, BTableSortBy, TableField, TableItem } from '../../types'
-import { nextTick } from 'vue'
+import { h, nextTick, reactive, ref } from 'vue'
 
 interface SimplePerson {
   first_name: string
@@ -3874,5 +3874,141 @@ describe('filterByFormatted as function', () => {
     expect(th.classes()).toContain('from-field')
     expect(th.classes()).toContain('b-table-sort-icon-left')
     expect(th.attributes('aria-sort')).toBe('none')
+  })
+})
+
+describe('sort reads each item once per sort key', () => {
+  const items = Array.from({ length: 20 }, (_, i) => ({ id: i, group: i % 2, name: `n${20 - i}` }))
+
+  it('calls formatter and accessor once per item, however many comparisons run', () => {
+    const formatter = vi.fn<(cell: { value: unknown }) => string>(({ value }) => `f${value}`)
+    const accessor = vi.fn<(item: (typeof items)[0]) => string>((item) => item.name)
+    const wrapper = mount(BTable, {
+      props: {
+        items,
+        fields: [{ key: 'id' }, { key: 'x', accessor, sort: { byFormatted: formatter } }],
+        sortBy: [{ key: 'x', order: 'asc' }],
+        perPage: 1,
+      },
+    })
+    expect(wrapper.find('tbody td').text()).toBe('19')
+    expect(formatter).toHaveBeenCalledTimes(items.length)
+    // Once for the raw value, once inside the formatted one, plus the cells of the one shown row
+    expect(accessor.mock.calls.length).toBeLessThanOrEqual(items.length * 2 + 3)
+  })
+
+  it('reads a second key only for items that tie on the first', () => {
+    const formatter = vi.fn<(cell: { value: unknown }) => string>(({ value }) => String(value))
+    const fields = [
+      { key: 'id', sort: true },
+      { key: 'name', sort: { byFormatted: formatter } },
+    ]
+    const sortBy: BTableSortBy[] = [
+      { key: 'id', order: 'asc' },
+      { key: 'name', order: 'asc' },
+    ]
+    mount(BTable, { props: { items, fields, sortBy } })
+    expect(formatter).not.toHaveBeenCalled()
+  })
+
+  it('keeps the order of equal items in both directions and does not reorder the items prop', () => {
+    const original = [...items]
+    for (const order of ['asc', 'desc'] as const) {
+      const wrapper = mount(BTable, {
+        props: {
+          items,
+          fields: [{ key: 'id' }, { key: 'group', sort: true }],
+          sortBy: [{ key: 'group', order }],
+        },
+      })
+      const ids = wrapper.findAll('tbody tr').map((tr) => Number(tr.find('td').text()))
+      const byGroup = (g: number) => items.filter((i) => i.group === g).map((i) => i.id)
+      expect(ids).toEqual(
+        order === 'asc' ? [...byGroup(0), ...byGroup(1)] : [...byGroup(1), ...byGroup(0)],
+      )
+    }
+    expect(items).toEqual(original)
+  })
+
+  it('sorts primitive items and applies sortNullLast through an accessor', () => {
+    const primitives = mount(BTable, {
+      props: {
+        items: ['b10', 'b9', 'a'],
+        fields: [{ key: 'v', sort: true }],
+        sortBy: [{ key: 'v', order: 'asc' }],
+      },
+    })
+    expect(primitives.findAll('tbody tr').map((tr) => tr.text())).toEqual(['a', 'b9', 'b10'])
+
+    const nested = mount(BTable, {
+      props: {
+        items: [{ d: { n: null } }, { d: { n: 1 } }, { d: { n: 2 } }],
+        fields: [{ key: 'n', accessor: (i: { d: { n: number | null } }) => i.d.n, sort: true }],
+        sortBy: [{ key: 'n', order: 'desc' }],
+        sortNullLast: true,
+      },
+    })
+    expect(nested.findAll('tbody tr').map((tr) => tr.text())).toEqual(['2', '1', ''])
+  })
+})
+
+describe('selected and expanded membership', () => {
+  const selectedRows = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.findAll('tbody tr').map((tr) => tr.classes('selected'))
+
+  it('follows a reactive model that is changed in place', async () => {
+    const selectedItems = reactive<number[]>([1])
+    const wrapper = mount(() =>
+      h(BTable, {
+        items: [{ id: 1 }, { id: 2 }],
+        primaryKey: 'id',
+        selectable: true,
+        selectedItems,
+      }),
+    )
+    expect(selectedRows(wrapper)).toEqual([true, false])
+    selectedItems.push(2)
+    await nextTick()
+    expect(selectedRows(wrapper)).toEqual([true, true])
+    selectedItems[0] = 5
+    await nextTick()
+    expect(selectedRows(wrapper)).toEqual([false, true])
+  })
+
+  it('matches raw items against reactive ones without a primary key', async () => {
+    const raw = [{ id: 1 }, { id: 2 }]
+    const items = ref(raw)
+    const selectedItems = ref<unknown[]>([raw[1]])
+    const wrapper = mount(() =>
+      h(BTable, {
+        items: items.value,
+        selectable: true,
+        selectedItems: selectedItems.value,
+        'onUpdate:selectedItems': (v: readonly unknown[]) => {
+          selectedItems.value = [...v]
+        },
+      }),
+    )
+    expect(selectedRows(wrapper)).toEqual([false, true])
+    const rows = wrapper.findAll('tbody tr')
+    await rows[1]!.trigger('click')
+    expect(selectedRows(wrapper)).toEqual([false, false])
+    await rows[0]!.trigger('click')
+    expect(selectedRows(wrapper)).toEqual([true, false])
+  })
+
+  it('reads its own change at once', () => {
+    const items = [{ id: 1 }, { id: 2 }]
+    const wrapper = mount(BTable, { props: { items, primaryKey: 'id', selectable: true } })
+    const { selection, expansion } = wrapper.vm as unknown as Record<
+      'selection' | 'expansion',
+      { add: (i: unknown) => void; remove: (i: unknown) => void; has: (i: unknown) => boolean }
+    >
+    for (const tracker of [selection, expansion]) {
+      tracker.add(items[0])
+      expect([tracker.has(items[0]), tracker.has(items[1])]).toEqual([true, false])
+      tracker.remove(items[0])
+      expect(tracker.has(items[0])).toBe(false)
+    }
   })
 })
