@@ -304,15 +304,17 @@ Bootstrap 6.0.0-alpha.2's Combobox (twbs/bootstrap#43300: editable input, chips 
 
 ### BButtonGroup
 
-| Change                 | Before (1.x) | After                              | Migration | PR  |
-| ---------------------- | ------------ | ---------------------------------- | --------- | --- |
-| No API change (verify) | —            | Bootstrap v6 `.btn-group` CSS only | behavior  | —   |
+| Change                      | Before (1.x)         | After                              | Migration                                               | PR   |
+| --------------------------- | -------------------- | ---------------------------------- | ------------------------------------------------------- | ---- |
+| No API change (verify)      | —                    | Bootstrap v6 `.btn-group` CSS only | behavior                                                | —    |
+| `ariaLabel` default removed | `aria-label="Group"` | no `aria-label`                    | behavior: pass an `aria-label` that describes the group | #266 |
 
 ### BButtonToolbar
 
-| Change                                     | Before (1.x)                             | After         | Migration                                                 | PR  |
-| ------------------------------------------ | ---------------------------------------- | ------------- | --------------------------------------------------------- | --- |
-| v6 `.btn-toolbar` has its own gap (verify) | spacing via margin utilities on children | v6 adds a gap | behavior: remove extra `me-*`/`mb-*` on groups if doubled | —   |
+| Change                                     | Before (1.x)                             | After           | Migration                                                 | PR   |
+| ------------------------------------------ | ---------------------------------------- | --------------- | --------------------------------------------------------- | ---- |
+| v6 `.btn-toolbar` has its own gap (verify) | spacing via margin utilities on children | v6 adds a gap   | behavior: remove extra `me-*`/`mb-*` on groups if doubled | —    |
+| `ariaLabel` default removed                | `aria-label="Group"`                     | no `aria-label` | behavior: pass an `aria-label` that describes the toolbar | #266 |
 
 ### BCard
 

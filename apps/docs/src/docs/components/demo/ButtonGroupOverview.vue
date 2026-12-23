@@ -8,7 +8,7 @@
     </BButtonGroup>
   </div>
   <div class="mt-3">
-    <BButtonGroup>
+    <BButtonGroup aria-label="Theme colors">
       <BButton :color="{ theme: 'success' }">Success</BButton>
       <BButton :color="{ theme: 'info' }">Info</BButton>
       <BButton :color="{ theme: 'warning' }">Warning</BButton>
