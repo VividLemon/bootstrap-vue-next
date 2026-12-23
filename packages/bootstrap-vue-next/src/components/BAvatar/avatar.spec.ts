@@ -44,7 +44,11 @@ describe('avatar', () => {
       const img = wrapper.get('img')
       expect(img.classes()).toContain('avatar-img')
       expect(img.attributes('src')).toBe('/a.png')
-      expect(img.attributes('alt')).toBe('avatar')
+    })
+
+    it('renders an empty alt by default, so the image is decorative', () => {
+      const wrapper = mount(BAvatar, { props: { src: '/a.png' } })
+      expect(wrapper.get('img').element.getAttribute('alt')).toBe('')
     })
 
     it('uses the alt prop', () => {
