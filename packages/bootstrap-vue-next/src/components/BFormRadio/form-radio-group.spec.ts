@@ -191,6 +191,45 @@ describe('form-radio-group', () => {
       expect(radios[2].text()).toBe('foo')
     })
 
+    it('option slot scope has the extra fields of the option, and its index', () => {
+      const scopes: unknown[] = []
+      const wrapper = mount(BFormRadioGroup, {
+        props: {
+          options: [{ id: 'a', name: 'A', html: '<b>A</b>', size: 'lg' }, 'b'],
+          fields: { value: 'id', text: 'name' },
+        },
+        slots: {
+          option: (scope: unknown) => {
+            scopes.push(scope)
+            return 'x'
+          },
+        },
+      })
+      expect(scopes).toEqual([
+        {
+          option: {
+            id: 'a',
+            name: 'A',
+            html: '<b>A</b>',
+            size: 'lg',
+            value: 'a',
+            text: 'A',
+            disabled: false,
+          },
+          index: 0,
+        },
+        { option: { value: 'b', text: 'b', disabled: false }, index: 1 },
+      ])
+      // The extra fields are for the slot only: they are not props or attributes of the input
+      const input = wrapper.get('input')
+      expect(input.attributes('id')).not.toBe('a')
+      for (const name of ['name', 'html', 'size', 'text']) {
+        expect(input.attributes(name)).not.toBe(
+          { name: 'A', html: '<b>A</b>', size: 'lg', text: 'A' }[name],
+        )
+      }
+    })
+
     it('renders custom field names with valueField', async () => {
       interface CustomOption {
         id: string

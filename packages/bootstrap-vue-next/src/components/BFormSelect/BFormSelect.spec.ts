@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BFormSelect from './BFormSelect.vue'
-import { h, ref } from 'vue'
+import BFormSelectOption from './BFormSelectOption.vue'
+import { createSSRApp, h, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 describe('BFormSelect', () => {
   enableAutoUnmount(afterEach)
@@ -633,33 +635,123 @@ describe('BFormSelect', () => {
         },
       },
     })
-    expect(receivedProps).toBeDefined()
-    expect(receivedProps?.value).toBe('x')
-    expect(receivedProps?.text).toBe('Option X')
+    expect(receivedProps).toEqual({
+      option: { value: 'x', text: 'Option X', disabled: false },
+      index: 0,
+    })
   })
 
   it('option scoped slot applies to options inside groups', () => {
     const wrapper = mount(BFormSelect, {
       props: {
         options: [
-          { value: 'solo', text: 'Solo' },
+          { value: 'solo', text: 'Solo', note: 'n1' },
           {
             label: 'Group',
-            options: [{ value: 'a', text: 'A', disabled: true }, 'b'],
+            options: [{ value: 'a', text: 'A', disabled: true, note: 'n2' }, 'b'],
           },
         ],
       },
       slots: {
-        option: (scope: Record<string, unknown>) =>
-          `${scope.value}|${scope.text}|${scope.disabled}`,
+        option: ({ option, index }: { option: Record<string, unknown>; index: number }) =>
+          `${index}|${option.value}|${option.text}|${option.disabled}|${option.note}`,
       },
     })
     expect(wrapper.findAll('option').map((o) => o.text())).toEqual([
-      'solo|Solo|false',
-      'a|A|true',
-      'b|b|false',
+      '0|solo|Solo|false|n1',
+      '0|a|A|true|n2',
+      '1|b|b|false|undefined',
     ])
     expect(wrapper.findAll('optgroup > option')).toHaveLength(2)
+  })
+
+  it('option slot scope keeps the fields that are not bound as attributes', () => {
+    const wrapper = mount(BFormSelect, {
+      props: { options: [{ value: 'a', text: 'A', label: 'Label A' }] },
+      slots: {
+        option: ({ option }: { option: Record<string, unknown> }) => String(option.label),
+      },
+    })
+    expect(wrapper.get('option').text()).toBe('Label A')
+    expect(wrapper.get('option').attributes('label')).toBeUndefined()
+  })
+
+  // --- Options without a value ---
+
+  it('an option without a value uses its text as the value', async () => {
+    const wrapper = mount(BFormSelect, {
+      props: { modelValue: 'b' },
+      slots: {
+        default: () => [
+          h(BFormSelectOption, () => 'Apple'),
+          h(BFormSelectOption, { value: 'b' }, () => 'Banana'),
+        ],
+      },
+    })
+    const select = wrapper.element as HTMLSelectElement
+    expect(wrapper.get('option').attributes('value')).toBeUndefined()
+    expect(select.selectedIndex).toBe(1)
+
+    select.selectedIndex = 0
+    await wrapper.trigger('change')
+    expect(wrapper.emitted('update:modelValue')).toEqual([['Apple']])
+
+    await wrapper.setProps({ modelValue: 'Apple' })
+    expect(select.selectedIndex).toBe(0)
+    await wrapper.setProps({ modelValue: 'b' })
+    expect(select.selectedIndex).toBe(1)
+    await wrapper.setProps({ modelValue: 'Apple' })
+    expect(select.selectedIndex).toBe(0)
+  })
+
+  it('an entry of options without a value uses its text as the value, also in groups', async () => {
+    const wrapper = mount(BFormSelect, {
+      props: {
+        modelValue: 'Cherry',
+        options: [{ text: 'Apple' }, { label: 'Group', options: [{ text: 'Cherry' }] }],
+      },
+    })
+    const select = wrapper.element as HTMLSelectElement
+    expect(select.selectedIndex).toBe(1)
+    select.selectedIndex = 0
+    await wrapper.trigger('change')
+    expect(wrapper.emitted('update:modelValue')).toEqual([['Apple']])
+  })
+
+  it('the value of an entry without one is its text, not the option slot content', () => {
+    const wrapper = mount(BFormSelect, {
+      props: { options: [{ text: 'Apple' }, { label: 'Group', options: [{ text: 'Cherry' }] }] },
+      slots: {
+        option: ({ option }: { option: Record<string, unknown> }) => `${option.value}!`,
+      },
+    })
+    const options = wrapper.findAll('option')
+    expect(options.map((o) => o.text())).toEqual(['Apple!', 'Cherry!'])
+    expect(options.map((o) => o.attributes('value'))).toEqual(['Apple', 'Cherry'])
+  })
+
+  it('multiple mode uses the text of options without a value', async () => {
+    const wrapper = mount(BFormSelect, {
+      props: { multiple: true, modelValue: ['Apple'], options: [{ text: 'Apple' }, 'b'] },
+    })
+    const select = wrapper.element as HTMLSelectElement
+    expect(select.options[0].selected).toBe(true)
+    select.options[1].selected = true
+    await wrapper.trigger('change')
+    expect(wrapper.emitted('update:modelValue')).toEqual([[['Apple', 'b']]])
+  })
+
+  it('server renders an option without a value as selected when the model is its text', async () => {
+    const html = await renderToString(
+      createSSRApp(() =>
+        h(BFormSelect, { modelValue: 'Apple' }, () => [
+          h(BFormSelectOption, { value: 'b' }, () => 'Banana'),
+          h(BFormSelectOption, () => 'Apple'),
+        ]),
+      ),
+    )
+    expect(html).toMatch(/<option value="b">/)
+    expect(html).toMatch(/<option selected>/)
   })
 
   it('options inside groups render their text without an option slot', () => {

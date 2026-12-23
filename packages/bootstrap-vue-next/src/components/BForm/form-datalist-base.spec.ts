@@ -258,9 +258,10 @@ describe('form-datalist-base', () => {
       },
     })
     expect(wrapper.findAll('option').length).toBe(1)
-    expect(receivedProps).toBeDefined()
-    expect(receivedProps?.text).toBe('Option A')
-    expect(receivedProps?.value).toBe('a')
+    expect(receivedProps).toEqual({
+      option: { value: 'a', text: 'Option A', disabled: false },
+      index: 0,
+    })
   })
 
   it('option slot fallback renders text from option', () => {
@@ -284,14 +285,14 @@ describe('form-datalist-base', () => {
     expect(options[0].text()).toBe('10')
   })
 
-  it('passes extra attributes from object options to option element', () => {
+  it('keeps extra fields of an option off the option element', () => {
     const wrapper = mount(BFormDatalistBase, {
       props: {
         options: [{ value: 'a', text: 'A', 'data-custom': 'test-attr' }],
       },
     })
     const options = wrapper.findAll('option')
-    expect(options[0].attributes('data-custom')).toBe('test-attr')
+    expect(options[0].attributes('data-custom')).toBeUndefined()
   })
 
   it('renders mixed string and object options', () => {

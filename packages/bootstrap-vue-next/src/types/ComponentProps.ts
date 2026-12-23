@@ -709,9 +709,11 @@ export interface BFormSelectOptionProps<T> {
   value?: T
 }
 
-export interface BFormSelectOptionGroupProps {
+export interface BFormSelectOptionGroupProps<
+  Options extends readonly unknown[] = readonly unknown[],
+> {
   label?: string
-  options?: readonly (unknown | Record<string, unknown>)[]
+  options?: Options
   fields?: OptionFields
 }
 

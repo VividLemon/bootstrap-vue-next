@@ -9,9 +9,15 @@
     tabindex="-1"
   >
     <slot name="first" />
-    <BFormCheckbox v-for="(item, index) in normalizedOptions" :key="index" v-bind="item">
-      <slot name="option" v-bind="item">
-        {{ item.text }}
+    <!-- Only these two are bound: other fields of the option are for the slot, not for the input -->
+    <BFormCheckbox
+      v-for="(option, index) in normalizedOptions"
+      :key="index"
+      :value="option.value"
+      :disabled="option.disabled"
+    >
+      <slot name="option" :option="option" :index="index">
+        {{ option.text }}
       </slot>
     </BFormCheckbox>
     <slot />
@@ -24,6 +30,7 @@ import { resolvePartColor } from '../../composables/useThemeClasses'
 import type {
   BFormCheckboxGroupExposes,
   BFormCheckboxGroupBaseProps,
+  BFormCheckboxGroupSlots,
   CheckboxValue,
 } from '../../types'
 import BFormCheckbox from './BFormCheckbox.vue'
@@ -52,6 +59,7 @@ const _props = withDefaults(defineProps<Omit<BFormCheckboxGroupBaseProps, 'model
   switches: false,
 })
 const props = useDefaults(_props, 'BFormCheckboxGroup')
+defineSlots<BFormCheckboxGroupSlots>()
 
 const modelValue = defineModel<CheckboxValue[]>({
   default: () => [],

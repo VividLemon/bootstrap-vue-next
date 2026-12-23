@@ -11,7 +11,7 @@
     </template>
 
     <template #option="slotProps">
-      <slot name="option" v-bind="slotProps as OptionSlotProps" />
+      <slot name="option" v-bind="slotProps as FormOptionSlotScope<Options[number]>" />
     </template>
 
     <slot />
@@ -35,6 +35,7 @@ import type {
   BFormRadioGroupExposes,
   BFormRadioGroupProps,
   BFormRadioGroupSlots,
+  FormOptionSlotScope,
   OptionsValues,
   RadioOption,
 } from '../../types'
@@ -72,11 +73,7 @@ const props = withDefaults(defineProps<Omit<BFormRadioGroupProps<Options>, 'mode
   state: null,
 })
 const optionFields = computed(() => resolveOptionFields(props.fields))
-defineSlots<BFormRadioGroupSlots<OptionsValues<Options>>>()
-// The base component isn't generic, so its slot scope only has the wide value type
-type OptionSlotProps = Parameters<
-  NonNullable<BFormRadioGroupSlots<OptionsValues<Options>>['option']>
->[0]
+defineSlots<BFormRadioGroupSlots<Options[number]>>()
 
 // Type-safe model value - extracts union from options.
 // NOTE: OptionsValues assumes a static "value" key; custom valueField is not
@@ -97,6 +94,7 @@ const normalizedOptions = computed(
             text: el.toString(),
           }
         : {
+            ...(el as Record<string, unknown>),
             value: (el as Record<string, unknown>)[optionFields.value.valueField],
             disabled:
               props.disabled ||

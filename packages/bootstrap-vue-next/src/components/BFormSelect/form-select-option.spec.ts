@@ -172,10 +172,40 @@ describe('form-select-option', () => {
     expect(wrapper.attributes('value')).toBe('false')
   })
 
-  it('handles undefined value', () => {
-    const wrapper = mount(BFormSelectOption)
-    // When value is undefined, option doesn't have a value attribute
-    expect(wrapper.element.tagName).toBe('OPTION')
+  it('without a value, the text is the value', () => {
+    const wrapper = mount(BFormSelectOption, { slots: { default: 'Apple' } })
+    expect(wrapper.attributes('value')).toBeUndefined()
+    expect((wrapper.element as HTMLOptionElement).value).toBe('Apple')
+    // Vue reads `_value` before the native value
+    expect('_value' in wrapper.element).toBe(false)
+  })
+
+  it('keeps an explicit null value', () => {
+    const wrapper = mount(BFormSelectOption, {
+      props: { value: null },
+      slots: { default: 'Choose...' },
+    })
+    expect(wrapper.element).toHaveProperty('_value', null)
+  })
+
+  it('goes back to the text when the value is removed', async () => {
+    const wrapper = mount(BFormSelectOption, {
+      props: { value: 'a' as string | undefined },
+      slots: { default: 'Apple' },
+    })
+    await wrapper.setProps({ value: undefined })
+    expect((wrapper.element as HTMLOptionElement).value).toBe('Apple')
+    expect('_value' in wrapper.element).toBe(false)
+  })
+
+  it('without a value, is selected when the model is its text', () => {
+    const wrapper = mount(BFormSelectOption, {
+      slots: { default: ' Apple ' },
+      global: {
+        provide: { [formSelectKey as unknown as symbol]: { modelValue: ref('Apple') } },
+      },
+    })
+    expect(wrapper.attributes('selected')).toBeDefined()
   })
 
   // --- formSelectKey injection (isSelected) ---

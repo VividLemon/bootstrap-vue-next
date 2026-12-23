@@ -39,8 +39,27 @@ any other non-array value are rendered as normal options.
 
 <<< FRAGMENT ./demo/OptionsGroups.ts#snippet{ts}
 
-The `option` slot sets the content of every option generated from the `options` prop, including those
-inside groups. The `first` slot renders once, above everything in `options`, not in every group.
+The [`option` slot](#option-slot) also applies to the options inside groups. The `first` slot renders once, above everything in `options`, not in every group.
+
+### Option slot
+
+The `option` slot sets the content of every option generated from the `options` prop. Its scope is
+`{ option, index }`: `option` holds the `value`, `text` and `disabled` of the option, plus any other
+field you put on it, and `index` is its position in its `options` array (inside a group, the group's
+array). An `<option>` element can only hold text.
+
+<<< DEMO ./demo/SelectOptionSlot.vue
+
+If an extra field is on only some of your options, TypeScript wants a check first, such as
+`'price' in option`.
+
+### Options without a value
+
+A `BFormSelectOption` without a `value`, or an entry of `options` without one, uses its text as its
+value, like a native `<option>`. Selecting `<BFormSelectOption>Apple</BFormSelectOption>` sets the
+model to `'Apple'`, and setting the model to `'Apple'` selects it. For an entry of `options`, the value
+is its `text`, whatever the `option` slot renders. For an empty option, set the value:
+`:value="null"` or `value=""`.
 
 ### Option notes
 
@@ -57,7 +76,8 @@ See the [Vue select](https://v3.vuejs.org/guide/forms.html#select) documentation
 ### Extra option properties
 
 Any property of an option object that is not used as its value, text or disabled flag is rendered as
-an attribute of the `<option>` element. This is intended: it lets you add `data-*`, `title`, `class`
+an attribute of the `<option>` element (except `label` and `options`, which belong to groups). It is
+also available on `option` in the [`option` slot](#option-slot). This is intended: it lets you add `data-*`, `title`, `class`
 or other attributes to individual options.
 
 It also applies to the properties you map with the `fields` prop. With `:fields="{ value: 'id' }"`,

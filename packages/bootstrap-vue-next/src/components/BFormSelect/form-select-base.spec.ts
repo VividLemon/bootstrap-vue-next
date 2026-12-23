@@ -508,9 +508,10 @@ describe('form-select-base', () => {
         },
       },
     })
-    expect(receivedProps).toBeDefined()
-    expect(receivedProps?.text).toBe('Option A')
-    expect(receivedProps?.value).toBe('a')
+    expect(receivedProps).toEqual({
+      option: { value: 'a', text: 'Option A', disabled: false },
+      index: 0,
+    })
   })
 
   it('option scoped slot applies to options inside groups', () => {
@@ -518,7 +519,9 @@ describe('form-select-base', () => {
       props: {
         options: [{ label: 'Group', options: [{ value: 'a', text: 'A' }] }],
       },
-      slots: { option: (scope: Record<string, unknown>) => `custom ${scope.text}` },
+      slots: {
+        option: (scope: { option: Record<string, unknown> }) => `custom ${scope.option.text}`,
+      },
     })
     expect(wrapper.get('optgroup > option').text()).toBe('custom A')
   })

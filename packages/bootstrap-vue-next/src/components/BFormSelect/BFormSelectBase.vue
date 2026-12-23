@@ -14,22 +14,22 @@
     :aria-invalid="computedAriaInvalid"
   >
     <slot name="first" />
-    <template v-for="(option, index) in normalizedOptsWrapper" :key="index">
+    <template v-for="(entry, index) in entries" :key="index">
       <BFormSelectOptionGroup
-        v-if="isComplex(option)"
-        :label="option.label"
-        :options="option.options"
+        v-if="entry.group"
+        :label="entry.group.label"
+        :options="entry.group.options"
         :fields="props.fields"
       >
         <template #option="slotProps">
           <slot name="option" v-bind="slotProps">
-            {{ slotProps.text }}
+            {{ slotProps.option.text }}
           </slot>
         </template>
       </BFormSelectOptionGroup>
-      <BFormSelectOption v-else v-bind="toOptionAttrs(option)">
-        <slot name="option" v-bind="option">
-          {{ option.text }}
+      <BFormSelectOption v-else v-bind="toOptionAttrs(entry.option, optionFields)">
+        <slot name="option" :option="entry.option" :index="index">
+          {{ entry.option.text }}
         </slot>
       </BFormSelectOption>
     </template>
@@ -39,7 +39,7 @@
 
 <script setup lang="ts">
 import { useGroupMerged } from '../../composables/useGroup'
-import type { BFormSelectExposes, BFormSelectBaseProps } from '../../types'
+import type { BFormSelectBaseProps, BFormSelectExposes, BFormSelectSlots } from '../../types'
 import { computed, provide, readonly, useTemplateRef } from 'vue'
 import BFormSelectOption from './BFormSelectOption.vue'
 import BFormSelectOptionGroup from './BFormSelectOptionGroup.vue'
@@ -49,7 +49,12 @@ import { useFocus, useToNumber } from '@vueuse/core'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import { useStateClass } from '../../composables/useStateClass'
-import { resolveOptionFields, toOptionAttrs, useFormSelect } from '../../composables/useFormSelect'
+import {
+  resolveOptionFields,
+  toFormOption,
+  toOptionAttrs,
+  useFormSelect,
+} from '../../composables/useFormSelect'
 import { formSelectKey } from '../../utils/keys'
 
 /**
@@ -74,6 +79,7 @@ const _props = withDefaults(defineProps<Omit<BFormSelectBaseProps, 'modelValue'>
 })
 const props = useDefaults(_props, 'BFormSelect')
 const optionFields = computed(() => resolveOptionFields(props.fields))
+defineSlots<BFormSelectSlots>()
 
 const modelValue = defineModel<BFormSelectBaseProps['modelValue']>({
   default: '',
@@ -113,7 +119,13 @@ const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(
 
 const { normalizedOptions, isComplex } = useFormSelect(() => props.options, optionFields)
 
-const normalizedOptsWrapper = computed(() => normalizedOptions.value)
+const entries = computed(() =>
+  normalizedOptions.value.map((entry) =>
+    isComplex(entry)
+      ? { group: entry, option: undefined }
+      : { group: undefined, option: toFormOption(entry) },
+  ),
+)
 
 const localValue = computed({
   get: () => modelValue.value,
