@@ -21,4 +21,4 @@
   - The folder contains a single, neatly organized file.
   - The general use of the folder is private, and most files within it are private (e.g., utils, types).
 
-The vite build process reads nested directories and exports them as individual entrypoints
+The library build (`vp pack`, configured in `vite.config.ts`) reads nested directories and exports them as individual entrypoints
