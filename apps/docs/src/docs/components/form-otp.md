@@ -9,8 +9,8 @@ description: 'A single-input OTP field with decorative slots for entering OTP co
 
 <<< DEMO ./demo/FormOtpOverview.vue
 
-Attributes (including `class`) are applied to the input, so for example `autocomplete` can be
-overridden; use `wrapper-attrs` for the `.otp` wrapper.
+`class` and `style` are applied to the `.otp` wrapper. Every other attribute goes to the input, so for
+example `autocomplete` can be overridden; use `wrapper-attrs` for other attributes on the wrapper.
 
 ### `v-model` Support
 

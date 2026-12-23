@@ -44,19 +44,29 @@ describe('form-range', () => {
       expect(html).toContain('--bs-range-fill:0.75')
     })
 
-    it('puts attrs and class on the input and wrapperAttrs on the wrapper', () => {
+    it('puts class, style and wrapperAttrs on the wrapper and other attrs on the input', () => {
       const wrapper = mount(BFormRange, {
-        props: { wrapperAttrs: { class: 'outer', 'data-x': 'y' } },
-        attrs: { class: 'inner', 'aria-label': 'Volume' },
+        props: { modelValue: 25, wrapperAttrs: { class: 'outer', 'data-x': 'y' } },
+        attrs: { class: 'mine', style: 'width: 50%', 'aria-label': 'Volume' },
       })
       expect(wrapper.classes()).toContain('outer')
       expect(wrapper.classes()).toContain('form-range')
       expect(wrapper.attributes('data-x')).toBe('y')
-      expect(wrapper.classes()).not.toContain('inner')
+      expect(wrapper.classes()).toContain('mine')
+      expect(wrapper.attributes('style')).toContain('width: 50%')
+      expect(wrapper.attributes('style')).toContain('--bs-range-fill: 0.25')
+      expect(wrapper.attributes('aria-label')).toBeUndefined()
       const input = wrapper.find('input')
-      expect(input.classes()).toContain('inner')
-      expect(input.classes()).toContain('form-range-input')
+      expect(input.classes()).toEqual(['form-range-input'])
+      expect(input.attributes('style')).toBeUndefined()
       expect(input.attributes('aria-label')).toBe('Volume')
+    })
+
+    it('follows a class changed after mount', async () => {
+      const wrapper = mount(BFormRange, { attrs: { class: 'one' } })
+      await wrapper.setProps({ class: 'two' })
+      expect(wrapper.classes()).toContain('two')
+      expect(wrapper.classes()).not.toContain('one')
     })
 
     it('adds the theme class to the wrapper from color.theme', () => {

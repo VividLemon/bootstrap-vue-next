@@ -1,5 +1,9 @@
 <template>
-  <div v-bind="props.wrapperAttrs" :class="computedClasses">
+  <div
+    v-bind="props.wrapperAttrs"
+    :class="[computedClasses, processedAttrs.wrapperClass]"
+    :style="processedAttrs.wrapperStyle"
+  >
     <input
       :id="computedId"
       ref="input"
@@ -8,7 +12,7 @@
       :inputmode="typeConfig.inputmode"
       :pattern="computedPattern"
       spellcheck="false"
-      v-bind="$attrs"
+      v-bind="processedAttrs.inputAttrs"
       type="text"
       class="otp-input"
       :value="computedValue"
@@ -61,7 +65,7 @@
 
 <script setup lang="ts">
 import { useGroupMerged } from '../../composables/useGroup'
-import { computed, nextTick, onMounted, ref, useAttrs, useTemplateRef } from 'vue'
+import { computed, nextTick, onMounted, ref, type StyleValue, useAttrs, useTemplateRef } from 'vue'
 import { useEventListener, useToNumber } from '@vueuse/core'
 import type { BFormOtpEmits, BFormOtpProps, OtpType } from '../../types'
 import { useDefaults } from '../../composables/useDefaults'
@@ -116,6 +120,11 @@ const emit = defineEmits<BFormOtpEmits>()
 const modelValue = defineModel<string | null>({ default: '' })
 
 const attrs = useAttrs()
+// `class` and `style` go to the wrapper, like `BFormCheckbox`'s `class`; the rest to the input
+const processedAttrs = computed(() => {
+  const { class: wrapperClass, style: wrapperStyle, ...inputAttrs } = attrs
+  return { wrapperClass, wrapperStyle: wrapperStyle as StyleValue, inputAttrs }
+})
 const input = useTemplateRef<HTMLInputElement>('input')
 const slotsContainer = useTemplateRef<HTMLElement>('slotsContainer')
 const slotElements = new Map<number, HTMLElement>()
