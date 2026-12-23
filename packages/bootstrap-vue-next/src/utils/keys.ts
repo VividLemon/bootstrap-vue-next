@@ -23,7 +23,7 @@ import type {
   ToastOrchestratorArrayValue,
   TooltipOrchestratorArrayValue,
 } from '../types/ComponentOrchestratorTypes'
-import type { BvnComponentProps } from '../types/BootstrapVueOptions'
+import type { BvnComponentDefaults } from '../types/BootstrapVueOptions'
 
 export const genericBvnPrefix = 'BootstrapVueNext__'
 
@@ -327,7 +327,7 @@ export const dialogInjectionKey: InjectionKey<{
   focus: Readonly<Ref<'ok' | 'cancel' | 'close' | undefined>>
 }> = createBvnInjectionKey('dialog')
 
-export const defaultsKey: InjectionKey<Ref<Partial<BvnComponentProps>>> =
+export const defaultsKey: InjectionKey<Ref<BvnComponentDefaults>> =
   createBvnRegistryInjectionKey('defaults')
 
 export const inputGroupKey: InjectionKey<boolean> = createBvnInjectionKey('inputGroup')

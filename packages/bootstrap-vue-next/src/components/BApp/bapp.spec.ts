@@ -10,7 +10,7 @@ import {
   orchestratorRegistryKey,
   showHideRegistryKey,
 } from '../../utils/keys'
-import type { BvnComponentProps } from '../../types/BootstrapVueOptions'
+import type { BvnComponentDefaults } from '../../types/BootstrapVueOptions'
 
 // Helper child component that captures injected values for assertion
 const createInjectionCapture = () => {
@@ -150,7 +150,7 @@ describe('BApp', () => {
         slots: { default: () => h(ChildComponent) },
       })
 
-      const defaults = captured.defaults as Ref<Partial<BvnComponentProps>> | null
+      const defaults = captured.defaults as Ref<BvnComponentDefaults> | null
       expect(defaults).not.toBeNull()
       expect(defaults!.value).toHaveProperty('BButton')
       expect((defaults!.value as Record<string, Record<string, unknown>>).BButton.variant).toBe(
@@ -165,7 +165,7 @@ describe('BApp', () => {
         slots: { default: () => h(ChildComponent) },
       })
 
-      const defaults = captured.defaults as Ref<Partial<BvnComponentProps>> | null
+      const defaults = captured.defaults as Ref<BvnComponentDefaults> | null
       expect(defaults).not.toBeNull()
       expect(defaults!.value).toEqual({})
     })
@@ -183,7 +183,7 @@ describe('BApp', () => {
         slots: { default: () => h(ChildComponent) },
       })
 
-      const defaults = captured.defaults as Ref<Partial<BvnComponentProps>> | null
+      const defaults = captured.defaults as Ref<BvnComponentDefaults> | null
       expect(defaults).not.toBeNull()
       const val = defaults!.value as Record<string, Record<string, unknown>>
       expect(val.BButton.variant).toBe('danger')
@@ -216,7 +216,7 @@ describe('BApp', () => {
         },
       })
 
-      const defaults = captured.defaults as Ref<Partial<BvnComponentProps>> | null
+      const defaults = captured.defaults as Ref<BvnComponentDefaults> | null
       expect(defaults).not.toBeNull()
       const val = defaults!.value as Record<string, Record<string, unknown>>
       // Inner variant overrides parent
@@ -250,7 +250,7 @@ describe('BApp', () => {
         },
       })
 
-      const defaults = captured.defaults as Ref<Partial<BvnComponentProps>> | null
+      const defaults = captured.defaults as Ref<BvnComponentDefaults> | null
       expect(defaults).not.toBeNull()
       const val = defaults!.value as Record<string, Record<string, unknown>>
       expect(val.BButton.variant).toBe('danger')
@@ -261,10 +261,8 @@ describe('BApp', () => {
     it('supports custom merge function', () => {
       const { captured, ChildComponent } = createInjectionCapture()
 
-      const customMerge = (
-        oldDefaults: Partial<BvnComponentProps>,
-        newDefaults: Partial<BvnComponentProps>,
-      ) => ({ ...oldDefaults, ...newDefaults, customMerged: true }) as Partial<BvnComponentProps>
+      const customMerge = (oldDefaults: BvnComponentDefaults, newDefaults: BvnComponentDefaults) =>
+        ({ ...oldDefaults, ...newDefaults, customMerged: true }) as BvnComponentDefaults
 
       mount(BApp, {
         props: {
@@ -284,7 +282,7 @@ describe('BApp', () => {
         },
       })
 
-      const defaults = captured.defaults as Ref<Partial<BvnComponentProps>> | null
+      const defaults = captured.defaults as Ref<BvnComponentDefaults> | null
       expect(defaults).not.toBeNull()
       const val = defaults!.value as Record<string, unknown>
       expect(val.customMerged).toBe(true)

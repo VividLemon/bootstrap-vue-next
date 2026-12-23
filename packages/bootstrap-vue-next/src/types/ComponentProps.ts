@@ -90,7 +90,7 @@ import type {
 } from './TableTypes'
 import type { PopoverPlacement } from './PopoverPlacement'
 import type { InputType } from './InputType'
-import type { BvnComponentProps } from './BootstrapVueOptions'
+import type { BvnComponentDefaults } from './BootstrapVueOptions'
 import type { OrchestratorArrayValue } from './ComponentOrchestratorTypes'
 import type { SelectionKey } from './Tab'
 import type {
@@ -102,21 +102,19 @@ import type {
 } from './DatepickerTypes'
 
 export interface BAppProps {
-  defaults?: Partial<
-    BvnComponentProps & {
-      /**
-       * @hint Globally sets all props with the matching name
-       */
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      global: Record<string, any>
-    }
-  >
+  defaults?: BvnComponentDefaults & {
+    /**
+     * @hint Globally sets all props with the matching name
+     */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    global?: Record<string, any>
+  }
   mergeDefaults?:
     | boolean
     | ((
-        oldDefaults: Partial<BvnComponentProps>,
-        newDefaults: Partial<BvnComponentProps>,
-      ) => Partial<BvnComponentProps>)
+        oldDefaults: BvnComponentDefaults,
+        newDefaults: BvnComponentDefaults,
+      ) => BvnComponentDefaults)
   teleportTo?: TeleportProps['to']
   noOrchestrator?: boolean
   appendToast?: boolean
