@@ -2508,6 +2508,32 @@ describe('filtering', () => {
     expect(filterFn).toHaveBeenCalled()
   })
 
+  it('calls filterFunction once per item, with the item and the filter', () => {
+    const filterFn = vi.fn<(item: (typeof filterItems)[0], filter?: string) => boolean>(
+      (item) => item.city === 'Nowhere',
+    )
+    const wrapper = mount(BTable, {
+      props: { items: filterItems, fields: filterFields, filter: 'x', filterFunction: filterFn },
+    })
+    expect(wrapper.findAll('tbody tr')).toHaveLength(0)
+    expect(filterFn.mock.calls).toEqual(filterItems.map((item) => [item, 'x']))
+  })
+
+  it('lets filterFunction decide on items whose fields are all empty or not filterable', () => {
+    const wrapper = mount(BTable, {
+      props: {
+        items: [
+          { id: null, name: null },
+          { id: null, name: 'Ana' },
+        ],
+        filter: 'x',
+        filterable: ['id'],
+        filterFunction: () => true,
+      },
+    })
+    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
+  })
+
   it('updates filtered results when filter prop changes', async () => {
     const wrapper = mount(BTable, {
       props: {

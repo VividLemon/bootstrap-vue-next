@@ -95,7 +95,7 @@
           >
             <component
               :is="getCellComponent(field)"
-              v-for="field in computedFields"
+              v-for="{ field, value } in getCells(item)"
               :key="field.key"
               :color="getCellColor(item, field)"
               :class="getFieldRowClasses(field)"
@@ -106,7 +106,7 @@
             >
               <slot
                 :name="slots[`cell(${field.key})`] ? (`cell(${field.key})` as 'cell()') : 'cell()'"
-                :value="formatItem(item, field)"
+                :value
                 :unformatted="getByFieldKey(item, field)"
                 :index="itemIndex"
                 :item="item"
@@ -116,7 +116,7 @@
                 :expansion-showing="expandedItemsController.has(item)"
               >
                 <template v-if="!slots[`cell(${field.key})`] && !slots['cell()']">
-                  {{ formatItem(item, field) }}
+                  {{ value }}
                 </template>
               </slot>
             </component>
@@ -307,6 +307,11 @@ const {
   items: () => props.items,
   stacked: () => props.stacked,
 })
+
+// Pairs each field with its formatted value, so the template can use the value twice while the user's
+// `formatter` runs once
+const getCells = (item: Item) =>
+  computedFields.value.map((field) => ({ field, value: formatItem(item, field) }))
 
 const calculatedFooterSlot = (key: string): keyof typeof slots =>
   slots[`foot(${key})`]

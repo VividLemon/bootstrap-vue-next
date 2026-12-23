@@ -197,6 +197,11 @@ export const useTableMapper = <Item>({
     const filterItem = (item: Item): boolean => {
       if (!isTableItem(item)) return true
 
+      // Gets the whole item, so it runs once per item rather than once per field
+      if (typeof filterFunctionValue === 'function') {
+        return filterFunctionValue(item, filterResolved.value)
+      }
+
       return Object.entries(item).some(([key, val]) => {
         if (
           val === null ||
@@ -205,10 +210,6 @@ export const useTableMapper = <Item>({
           (!filterableValue?.includes(key) && !!filterableValue?.length)
         )
           return false
-
-        if (typeof filterFunctionValue === 'function') {
-          return filterFunctionValue(item, filterResolved.value)
-        }
 
         const realVal = (): string => {
           const filterField = computedFields.value.find((el) => {

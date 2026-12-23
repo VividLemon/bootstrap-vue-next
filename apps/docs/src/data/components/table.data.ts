@@ -574,7 +574,7 @@ export default {
           type: '(item: Readonly<Item>, filter: string | undefined) => boolean',
           default: undefined,
           description:
-            'Function called during filtering of items, gets passed the current item being filtered. See docs for details.',
+            'Function called once per item during filtering, gets passed the current item being filtered. See docs for details.',
         },
         filterable: {
           type: 'string[]',
