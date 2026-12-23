@@ -161,6 +161,7 @@
   },
   "dependencies": {
     "@floating-ui/vue": "^2.0.1",
+    "@skirtle/vue-vnode-utils": "^0.3.0",
     "@vueuse/core": "~15.0.0"
   },
   "devDependencies": {

@@ -10,7 +10,9 @@
     @mouseleave="engine.onMouseleave"
   >
     <div ref="viewport" class="carousel-inner" tabindex="0" @pointerdown="engine.onPointerdown">
-      <slot />
+      <CarouselSlideTrack @updated="sortRegistered">
+        <slot />
+      </CarouselSlideTrack>
     </div>
     <AfterSlides>
       <slot name="controls" v-bind="controlsSlotProps">
@@ -109,6 +111,7 @@ import type {
   SelectionKey,
 } from '../../types'
 import { type CarouselSlideDetail, useCarouselEngine } from './useCarouselEngine'
+import CarouselSlideTrack from './CarouselSlideTrack'
 
 const _props = withDefaults(defineProps<Omit<BCarouselProps, 'modelValue'>>(), {
   auto: false,
@@ -146,13 +149,23 @@ const viewport = useTemplateRef<HTMLElement>('viewport')
 const prevControl = useTemplateRef<HTMLElement>('prev')
 const nextControl = useTemplateRef<HTMLElement>('next')
 
-// The slides, in render order during setup and in DOM order after updates
-const slides = shallowRef<readonly CarouselSlideRegistration[]>([])
-const sortSlides = () => {
-  const sorted = slides.value.toSorted((a, b) => sortSlotElementsByPosition(a.el.value, b.el.value))
-  if (sorted.some((slide, i) => slide !== slides.value[i])) slides.value = sorted
+// The slides in the order they registered. Re-sorted into DOM order after updates; only used when a
+// slide is rendered by a wrapper component and so has no render index
+const registered = shallowRef<readonly CarouselSlideRegistration[]>([])
+const sortRegistered = () => {
+  const sorted = registered.value.toSorted((a, b) =>
+    sortSlotElementsByPosition(a.el.value, b.el.value),
+  )
+  if (sorted.some((slide, i) => slide !== registered.value[i])) registered.value = sorted
 }
-onUpdated(sortSlides)
+onUpdated(sortRegistered)
+
+// The slides in slot order: the slide track gives each slide in the slot its position during render
+const slides = computed<readonly CarouselSlideRegistration[]>(() =>
+  registered.value.every((slide) => slide.renderIndex.value !== undefined)
+    ? registered.value.toSorted((a, b) => (a.renderIndex.value ?? 0) - (b.renderIndex.value ?? 0))
+    : registered.value,
+)
 
 const slideCount = computed(() => slides.value.length)
 // Each slide's key: its `value`, else its index. The first slide with a key wins
@@ -303,10 +316,10 @@ watch(
 
 provide(carouselInjectionKey, {
   register: (slide) => {
-    slides.value = [...slides.value, slide]
+    registered.value = [...registered.value, slide]
   },
   unregister: (slide) => {
-    slides.value = slides.value.filter((item) => item !== slide)
+    registered.value = registered.value.filter((item) => item !== slide)
   },
   // Before mount, the slides before this one have registered: enough to find the first slide with a key
   isActive: (slide) => slides.value.indexOf(slide) === renderedIndex.value,
