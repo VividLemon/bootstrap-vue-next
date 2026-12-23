@@ -333,6 +333,7 @@ export interface BMenuTextProps {
 export interface BFormFloatingLabelProps {
   alwaysFloat?: boolean
   label?: string
+  /** The control's id. The label points to it, and the default slot's `props` carry it */
   labelFor?: string
 }
 

@@ -594,9 +594,10 @@ The six reka-ui date/time components are replaced by one `BDatepicker` on Bootst
 
 ### BFormFloatingLabel
 
-| Change                                                      | Before (1.x)                                       | After                                              | Migration                                                            | PR   |
-| ----------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------- | ---- |
-| Label rendered before the control (v6 floating-label order) | `<div class="form-floating"><input>…<label></div>` | `<div class="form-floating"><label>…<input></div>` | behavior: update DOM-order-dependent CSS (`input ~ label`) and tests | #165 |
+| Change                                                      | Before (1.x)                                       | After                                                           | Migration                                                                                   | PR   |
+| ----------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---- |
+| Label rendered before the control (v6 floating-label order) | `<div class="form-floating"><input>…<label></div>` | `<div class="form-floating"><label>…<input></div>`              | behavior: update DOM-order-dependent CSS (`input ~ label`) and tests                        | #165 |
+| Label `for` generated                                       | no `for` without `labelFor`                        | always set; the default slot passes the generated id as `props` | behavior: bind `v-bind="props"` on the control, or keep `label-for` plus the control's `id` | #266 |
 
 ### BFormGroup
 
