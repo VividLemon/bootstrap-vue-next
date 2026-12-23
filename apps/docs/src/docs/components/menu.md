@@ -144,6 +144,8 @@ Moving focus out of the menu with <kbd>Tab</kbd> also closes it (except with `fa
 
 `hide` and `hidden` carry what closed the menu in `event.trigger`: `'click-outside'`, `'click-inside'`, `'item'`, `'esc'`, `'tab'`, `'toggle'`, `'disabled'`, or the value passed to `hide()`.
 
+A click on the toggle emits `toggle` before `show` or `hide`, as `toggle()` does. Call `preventDefault()` on it to leave the menu as it is.
+
 ## Sizing and scrolling
 
 An open menu is limited to the space left in its `boundary`: Floating UI's `size` step writes it to the `--bs-menu-available-width` and `--bs-menu-available-height` CSS variables, which Bootstrap's CSS uses as the menu's maximum width and height. Long labels wrap instead of overflowing the page, and a menu taller than the space it has gets `data-bs-menu-constrained` and scrolls (and then [stacks its submenus](#stacked-submenus)). `no-size` turns this off, like `no-flip` and `no-shift` do for flipping and shifting.
@@ -180,7 +182,7 @@ The `activator` slot replaces the toggle with your own element. Bind the slot's 
 
 ## v-model and disabled
 
-`v-model` shows and hides the menu. A `disabled` menu disables its toggle, cannot be opened by `v-model`, `show()` or the keyboard, and closes when it becomes disabled.
+`v-model` shows and hides the menu. A `disabled` menu disables its toggle, cannot be opened by `v-model`, `show()`, `toggle()` or the keyboard, and renders closed even when `v-model` is true. When it becomes disabled it always closes: that `hide` event (trigger `'disabled'`) cannot be prevented.
 
 <<< DEMO ./demo/MenuModel.vue
 

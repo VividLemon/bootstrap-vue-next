@@ -211,7 +211,7 @@ this will make them impossible to trigger for keyboard users.
 
 ### Dismissing with the keyboard
 
-Pressing <kbd>Esc</kbd> hides an open popover (trigger `'esc'` on the `hide` and `hidden` events), wherever focus is. The key press is consumed, so a popover inside a dialog closes first and the next <kbd>Esc</kbd> closes the dialog. Popovers with `triggers` set to `null` (or `[]`) or `no-auto-close` are left open.
+Pressing <kbd>Esc</kbd> hides an open popover (trigger `'esc'` on the `hide` and `hidden` events), wherever focus is. The key press is consumed, so a popover inside a dialog closes first and the next <kbd>Esc</kbd> closes the dialog. Only a popover on screen takes the key: during the show `delay`, <kbd>Esc</kbd> cancels the show and still reaches the dialog, and a popover hidden because its reference is scrolled out of view ignores it. Popovers with `triggers` set to `null` (or `[]`) or `no-auto-close` are left open.
 
 ### Transitions
 

@@ -143,12 +143,12 @@ const setToggle = (el: Element | ComponentPublicInstance | null) => {
 }
 
 const { run } = useCssTransition(menuElement)
-const { visible, isActive, instant, contentShowing, show, hide, toggle } = useShowHide(
+const { visible, isActive, instant, contentShowing, show, hide, toggle, toggleFrom } = useShowHide(
   { modelValue, props, emit: emit as EmitFn, element: menuElement, id: computedId },
   {
     transition: () => run(),
-    // A disabled menu can't be opened by `show()`, `v-model` or an injected `show`, and closes
-    // when it becomes disabled
+    // A disabled menu can't be opened by `show()`, `v-model` or an injected `show`, renders closed,
+    // and always closes when it becomes disabled
     disabled: () => props.disabled,
     // The triggers (`'esc'`, `'click-outside'`, ...) are reported on `hide` / `hidden` only
     triggerEvent: () => undefined,
@@ -359,8 +359,9 @@ const menuClasses = computed(() => ({
   'menu-scrollable': props.scrollable,
 }))
 
+// Emits the cancelable `toggle`, like `toggle()`; `hide` / `hidden` report trigger `'toggle'`
 const onToggleClick = () => {
-  void (visible.value ? hide('toggle') : show())
+  void toggleFrom('toggle')
 }
 
 const toggleProps = computed<BMenuToggleProps>(() => ({

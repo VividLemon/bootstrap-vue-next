@@ -160,6 +160,19 @@ describe('submenu', () => {
     })
   })
 
+  it('a click on its trigger emits no toggle on the menu', async () => {
+    const wrapper = mountMenu({}, () => [
+      h(BSubmenu, { id: 'a' }, () => [h(BMenuItem, null, () => 'A1')]),
+    ])
+    await wrapper.get('#m').trigger('click')
+    await flush()
+    expect(wrapper.emitted('toggle')).toHaveLength(1)
+    await wrapper.get('#a').trigger('click')
+    await flush()
+    expect(wrapper.get('#a').attributes('aria-expanded')).toBe('true')
+    expect(wrapper.emitted('toggle')).toHaveLength(1)
+  })
+
   describe('disabled guard', () => {
     const mountDisabled = (disabled: boolean) => {
       const state = ref(disabled)
