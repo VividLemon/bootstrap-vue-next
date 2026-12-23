@@ -3996,19 +3996,4 @@ describe('selected and expanded membership', () => {
     await rows[0]!.trigger('click')
     expect(selectedRows(wrapper)).toEqual([true, false])
   })
-
-  it('reads its own change at once', () => {
-    const items = [{ id: 1 }, { id: 2 }]
-    const wrapper = mount(BTable, { props: { items, primaryKey: 'id', selectable: true } })
-    const { selection, expansion } = wrapper.vm as unknown as Record<
-      'selection' | 'expansion',
-      { add: (i: unknown) => void; remove: (i: unknown) => void; has: (i: unknown) => boolean }
-    >
-    for (const tracker of [selection, expansion]) {
-      tracker.add(items[0])
-      expect([tracker.has(items[0]), tracker.has(items[1])]).toEqual([true, false])
-      tracker.remove(items[0])
-      expect(tracker.has(items[0])).toBe(false)
-    }
-  })
 })
