@@ -48,7 +48,8 @@ In BootstrapVue, similar UIs were commonly built with `BCollapse` plus the `acco
 
 `BAccordion` `v-model` holds the key of the open item (an array of keys with `free`): the
 `BAccordionItem` `value` prop (`string | number`), else the item's `id`. Items keyed by `id` keep
-working unchanged.
+working unchanged. With `free`, closing the last open item sets the model to `[]`, not `undefined`:
+check `!model?.length` instead of `!model`.
 
 See [BCollapse](/docs/migration-data/components/bcollapse) and [Show and Hide](/docs/migration-data/patterns/show-hide) for the underlying visibility changes.
 

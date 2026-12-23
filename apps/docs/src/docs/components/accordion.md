@@ -71,7 +71,8 @@ receive `open`.
   `SelectionKey` is `string | number`), or an array of keys with `free`. An item's key is its
   `value`, else its `id` (generated when not set). Give items a `value` to control them; it is only a
   key and never becomes the `<details>` id, so fragment links still target the `id`. A key that no
-  item has opens nothing.
+  item has opens nothing. When the last open item closes, the model becomes `undefined`, or `[]` with
+  `free`.
 - Each `BAccordionItem` also has a boolean `v-model`. It follows changes made by the browser
   (clicks, keyboard, find-in-page, fragment links, and siblings closed through the shared `name`).
 - The `toggle` event is the native `ToggleEvent` of the `<details>`. It fires after the change and

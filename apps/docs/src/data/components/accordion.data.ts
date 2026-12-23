@@ -49,7 +49,7 @@ export default {
           type: 'AccordionModelValue<Free>',
           default: undefined,
           description:
-            'The key of the open item (its `value`, else its `id`), or an array of open item keys when `free` is set. `undefined` when no item is open. Typed from `free`: `free` (`true`) types it `readonly SelectionKey[]`, no `free` types it `SelectionKey`, and `:free` bound to a `boolean` accepts either. Without `free`, an array opens only its first key and is emitted back as that key',
+            'The key of the open item (its `value`, else its `id`), or an array of open item keys when `free` is set. When the last open item closes, the model is `[]` with `free`, else `undefined`. Typed from `free`: `free` (`true`) types it `readonly SelectionKey[]`, no `free` types it `SelectionKey`, and `:free` bound to a `boolean` accepts either. Without `free`, an array opens only its first key and is emitted back as that key',
         },
         name: {
           type: 'string',
@@ -76,7 +76,7 @@ export default {
             value: {
               type: 'SelectionKey | readonly SelectionKey[] | undefined',
               description:
-                'Key of the open item, or the open item keys when `free` is set. A key is the item `value`, else its `id`',
+                'Key of the open item, or the open item keys when `free` is set. With no open item, `[]` when `free` is set, else `undefined`. A key is the item `value`, else its `id`',
             },
           },
         },
