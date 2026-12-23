@@ -55,15 +55,14 @@
         >
           <slot name="value" :selected="selectedOptions">{{ valueText }}</slot>
         </span>
-        <slot name="caret">
+        <slot name="caret" :props="caretProps">
           <svg
-            class="combobox-caret"
+            v-bind="caretProps"
             width="10"
             height="16"
             viewBox="0 0 10 16"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
           >
             <path
               d="M0.46967 5.46967C0.762563 5.17678 1.23744 5.17678 1.53033 5.46967L5 8.93934L8.46967 5.46967C8.76256 5.17678 9.23744 5.17678 9.53033 5.46967C9.82322 5.76256 9.82322 6.23744 9.53033 6.53033L5.53033 10.5303C5.23744 10.8232 4.76256 10.8232 4.46967 10.5303L0.46967 6.53033C0.176777 6.23744 0.176777 5.76256 0.46967 5.46967Z"
@@ -78,9 +77,7 @@
         :class="uiProps.multiple ? ['combobox-control', { disabled: isDisabled }] : 'combobox'"
         :role="uiProps.multiple ? 'group' : undefined"
         @click="onControlClick"
-        @mousedown="onControlMousedown"
-        @keydown="onChipKeydown"
-        @focusin="onControlFocusin"
+        @keydown="chipField.onChipKeydown"
       >
         <template v-if="uiProps.multiple">
           <!-- The key goes on a template: on a typed <slot> it would also land in the slot scope -->
@@ -153,7 +150,7 @@
         :placeholder="uiProps.searchPlaceholder"
         :aria-label="uiProps.searchPlaceholder"
         autocomplete="off"
-        @input="onSearchInput"
+        @input="query = ($event.target as HTMLInputElement).value"
         @keydown="onSearchKeydown"
       />
     </div>
@@ -175,7 +172,7 @@
         :disabled="entry.option.disabled || undefined"
         :aria-disabled="entry.option.disabled || undefined"
         :tabindex="uiProps.button ? undefined : -1"
-        @click="onOptionClick(entry.option)"
+        @click="selectOption(entry.option)"
       >
         <slot
           name="option"
@@ -255,6 +252,7 @@ import type {
   BComboboxEmits,
   BComboboxProps,
   BComboboxSlots,
+  ComboboxCaretProps,
   ComboboxOption,
   ComboboxValue,
   ComplexSelectOptionRaw,
@@ -270,7 +268,7 @@ defineOptions({
 })
 
 const _props = withDefaults(
-  defineProps<Omit<BComboboxProps<Options, AllowCustom>, 'modelValue'>>(),
+  defineProps<Omit<BComboboxProps<Options, AllowCustom>, 'modelValue' | 'open'>>(),
   {
     allowCustom: undefined,
     ariaInvalid: undefined,
@@ -311,7 +309,7 @@ const props = useDefaults(_props, 'BCombobox')
 // The template reads the props through a non-generic view: with props typed by the type
 // parameters (`options?: Options`, `allowCustom?: AllowCustom & boolean`), vue-tsc types `props` in
 // the template as `unknown`. (The `& boolean` gives `allowCustom` its runtime `Boolean` type)
-const uiProps = props as Readonly<Omit<BComboboxProps, 'modelValue'>>
+const uiProps = props as Readonly<Omit<BComboboxProps, 'modelValue' | 'open'>>
 const emit = defineEmits<BComboboxEmits<Value>>()
 const slots = defineSlots<BComboboxSlots<Value>>()
 
@@ -319,6 +317,8 @@ const slots = defineSlots<BComboboxSlots<Value>>()
 const modelValue = defineModel<NoInfer<Value> | NoInfer<Value>[] | null>({ default: null })
 /** The query: the editable input's text while typing, or the button combobox's search text */
 const query = defineModel<string>('query', { default: '' })
+/** `BMenu`'s model: it writes it, and refuses (writes back) an open while disabled */
+const open = defineModel<boolean>('open', { default: false })
 
 provide(chipInputKey, true)
 
@@ -332,6 +332,8 @@ const { stateClass } = useStateClass(computedState)
 const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(() => props.ariaInvalid, computedState)
 const sizeClass = computed(() => (props.size ? `form-control-${props.size}` : undefined))
 
+const caretProps: ComboboxCaretProps = { class: 'combobox-caret', 'aria-hidden': 'true' }
+
 const menu = useTemplateRef<InstanceType<typeof BMenu>>('menu')
 const input = useTemplateRef<HTMLInputElement>('input')
 const searchInput = useTemplateRef<HTMLInputElement>('searchInput')
@@ -344,7 +346,6 @@ const setAnchor = (
   anchor.value = el instanceof HTMLElement ? el : null
 }
 
-const open = ref(false)
 /** The editable input shows the query while the user types, else the selected option's text */
 const typing = ref(false)
 const composing = ref(false)
@@ -535,6 +536,9 @@ let pending: Value[] | null = null
 const currentValues = () => pending ?? selectedValues.value
 const commit = (values: Value[]) => {
   const next = props.multiple ? values : (values[0] ?? null)
+  // Catches an array the app changed in place in this tick, before `values` replaces it
+  if (pending === null) syncChipSelection()
+  chipValues = values
   committed = next
   pending = values
   void nextTick(() => {
@@ -543,6 +547,8 @@ const commit = (values: Value[]) => {
   modelValue.value = next as Value | Value[] | null
   statusText.value = props.multipleText(values.length)
   emit('change', next as Value | Value[] | null)
+  // After the parent rendered: it may have refused or changed the values
+  void nextTick(syncChipSelection)
 }
 
 const emitCancelable = (type: 'add' | 'remove', value: Value) => {
@@ -571,10 +577,33 @@ const chipField = useChipField({
   labels: computed(() => selectedOptions.value.map((option) => option.text)),
   disabled: isDisabled,
   removeIndices,
-  onSelect: (labels) => emit('select', labels),
+  // Not from `labels`: after a removal the model still has the old values until the parent renders
+  onSelect: (indices) => {
+    const values = currentValues()
+    emit(
+      'select',
+      indices.map((i) => findOption(values[i])?.text ?? String(values[i])),
+    )
+  },
   chipTabindex: -1,
   beforeChipFocus: () => void hide(),
 })
+
+/** The values the selected chips' indices refer to: the model, or what `commit` just wrote */
+let chipValues: readonly Value[] = [...selectedValues.value]
+/**
+ * Chips are selected by index, so values that changed from outside (also in place) clear the
+ * selection: it would cover other values. The component's own changes keep it:
+ * removing a value moves the indices (`afterRemove`)
+ */
+const syncChipSelection = () => {
+  const values = selectedValues.value
+  const same =
+    values.length === chipValues.length && values.every((v, i) => sameValue(v, chipValues[i]))
+  chipValues = [...values]
+  if (!same) chipField.clearSelection()
+}
+watch(() => [...selectedValues.value], syncChipSelection)
 
 const afterSelection = () => {
   query.value = ''
@@ -595,6 +624,7 @@ const selectOption = (option: Option): boolean => {
     if (index !== -1) {
       if (!emitCancelable('remove', option.value)) return false
       commit(values.filter((_, i) => i !== index))
+      chipField.afterRemove(new Set([index]))
     } else {
       if (props.maxItems !== null && values.length >= props.maxItems) return false
       if (!emitCancelable('add', option.value)) return false
@@ -610,10 +640,6 @@ const selectOption = (option: Option): boolean => {
   }
   afterSelection()
   return true
-}
-
-const onOptionClick = (option: Option) => {
-  selectOption(option)
 }
 
 /**
@@ -640,7 +666,7 @@ const add = (value: Value | string): boolean => {
 
 const remove = (value: Value): boolean => {
   const index = selectedValues.value.findIndex((v) => sameValue(v, value))
-  return index === -1 ? false : removeIndices([index]).size > 0
+  return index === -1 ? false : chipField.remove([index])
 }
 
 const clear = () => {
@@ -754,30 +780,11 @@ const onEditorKeydown = (event: KeyboardEvent) => {
   if (props.multiple && chipField.onInputKeydown(event)) void hide()
 }
 
-const onChipKeydown = (event: KeyboardEvent) => {
-  if (props.multiple) chipField.onChipKeydown(event)
-}
-
-const onControlMousedown = (event: MouseEvent) => {
-  // Clicks on a chip body select it (the click handler owns focus), not focus the input
-  const target = event.target as Element
-  if (target.closest('.chip') && !target.closest('.chip-dismiss')) event.preventDefault()
-}
-
 const onControlClick = (event: MouseEvent) => {
   if (isDisabled.value) return
   if (props.multiple && chipField.onChipClick(event)) return
   input.value?.focus()
   if (visibleOptions.value.length > 0) void show()
-}
-
-const onControlFocusin = (event: FocusEvent) => {
-  // v6: focusing a chip selects it and closes the menu
-  if (!props.multiple || isDisabled.value) return
-  const index = chipField.chipElements().findIndex((el) => el.contains(event.target as Node))
-  if (index === -1) return
-  if (!chipField.selected.value.has(index)) chipField.selectChip(index)
-  void hide()
 }
 
 const onDismiss = (index: number) => {
@@ -786,9 +793,6 @@ const onDismiss = (index: number) => {
 }
 
 // Button combobox search (v6): cleared and focused when the menu opens, ↓ goes to the first item
-const onSearchInput = (event: Event) => {
-  query.value = (event.target as HTMLInputElement).value
-}
 const onSearchKeydown = (event: KeyboardEvent) => {
   if (event.isComposing || event.keyCode === 229) return
   if (event.key === 'ArrowDown') {

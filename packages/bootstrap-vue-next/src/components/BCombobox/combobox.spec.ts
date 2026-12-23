@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { h, nextTick } from 'vue'
+import { h, nextTick, ref } from 'vue'
 import BCombobox from './BCombobox.vue'
 import type { BvEvent } from '../../utils'
 
@@ -400,6 +400,26 @@ describe('combobox', () => {
       expect(custom[1]?.getAttribute('aria-pressed')).toBe('true')
     })
 
+    it('clicking a chip focuses it and closes the open menu; dismissing keeps it open', async () => {
+      const w = mountCombobox({ multiple: true, modelValue: ['us', 'uk'] })
+      const isOpen = () => menuOf().classList.contains('show')
+      await w.get('.combobox-control').trigger('click')
+      await flush()
+      expect(isOpen()).toBe(true)
+      chips()[1]?.click()
+      await flush()
+      expect(document.activeElement).toBe(chips()[1])
+      expect(active()).toEqual([false, true])
+      expect(isOpen()).toBe(false)
+      await w.get('.combobox-control').trigger('click')
+      await flush()
+      await w.get('.chip-dismiss').trigger('click')
+      await flush()
+      expect(w.emitted('update:modelValue')?.at(-1)).toEqual([['uk']])
+      expect(document.activeElement).toBe(editor())
+      expect(isOpen()).toBe(true)
+    })
+
     it('a prevented remove keeps the chip', async () => {
       const w = mountCombobox({
         multiple: true,
@@ -416,6 +436,227 @@ describe('combobox', () => {
       expect(document.querySelector('.combobox-control')?.classList).toContain('disabled')
       expect(document.querySelector<HTMLButtonElement>('.chip-dismiss')?.disabled).toBe(true)
       expect(editor().disabled).toBe(true)
+    })
+  })
+
+  describe('chip selection when the values change', () => {
+    /** An app that owns the model: `apply` is what it does with each update (default: `v-model`) */
+    const mountApp = (
+      values: string[],
+      {
+        apply = (value: string[]) => {
+          model.value = value
+        },
+        ...attrs
+      }: { apply?: (value: string[]) => void } & Record<string, unknown> = {},
+    ) => {
+      const wrapper = mount(
+        () =>
+          h(BCombobox, {
+            id: 'cb',
+            multiple: true,
+            allowCustom: true,
+            modelValue: model.value,
+            'onUpdate:modelValue': (value: unknown) => apply(value as string[]),
+            ...attrs,
+          }),
+        { attachTo: document.body },
+      )
+      model.value = values
+      return wrapper
+    }
+    const model = ref<string[]>([])
+    afterEach(() => {
+      model.value = []
+    })
+
+    const chips = () => [...document.querySelectorAll<HTMLElement>('[data-bs-chip-value]')]
+    const selectedChips = () =>
+      chips()
+        .filter((chip) => chip.getAttribute('aria-pressed') === 'true')
+        .map((chip) => chip.textContent?.trim())
+    const select = async (index: number) => {
+      await nextTick()
+      chips()[index]?.click()
+      await nextTick()
+    }
+    const exposed = (wrapper: ReturnType<typeof mountApp>) =>
+      wrapper.getComponent(BCombobox as never).vm as unknown as {
+        add: (value: string) => boolean
+        remove: (value: string) => boolean
+      }
+
+    it.each<[string, () => void]>([
+      ['replaces the values', () => (model.value = ['x', 'y', 'z'])],
+      ['reorders the values', () => (model.value = ['c', 'b', 'a'])],
+      ['reorders the array in place', () => model.value.reverse()],
+      ['adds a value in place', () => model.value.unshift('x')],
+      ['removes a value', () => (model.value = ['b', 'c'])],
+    ])('clears when the app %s', async (_, change) => {
+      const wrapper = mountApp(['a', 'b', 'c'])
+      await select(0)
+      expect(selectedChips()).toEqual(['a'])
+      change()
+      await flush()
+      expect(selectedChips()).toEqual([])
+      expect(
+        wrapper
+          .getComponent(BCombobox as never)
+          .emitted('select')
+          ?.at(-1),
+      ).toEqual([[]])
+    })
+
+    it('clears the range anchor too', async () => {
+      mountApp(['a', 'b', 'c'])
+      await select(0)
+      model.value = ['c', 'b', 'a']
+      await flush()
+      chips()[2]?.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))
+      await nextTick()
+      expect(selectedChips()).toEqual(['a'])
+    })
+
+    it('keeps the selection when the app passes an equal array', async () => {
+      mountApp(['a', 'b', 'c'])
+      await select(1)
+      model.value = ['a', 'b', 'c']
+      await flush()
+      expect(selectedChips()).toEqual(['b'])
+    })
+
+    it('keeps the selection on the same values through its own changes', async () => {
+      const wrapper = mountApp(['a', 'b', 'c'])
+      await select(1)
+      exposed(wrapper).add('d')
+      exposed(wrapper).add('e')
+      await flush()
+      expect(model.value).toEqual(['a', 'b', 'c', 'd', 'e'])
+      expect(selectedChips()).toEqual(['b'])
+    })
+
+    it('keeps the selection when the app stores a copy of its update', async () => {
+      const wrapper = mountApp(['a', 'b', 'c'], {
+        apply: (value) => {
+          model.value = [...value]
+        },
+      })
+      await select(1)
+      exposed(wrapper).add('d')
+      await flush()
+      expect(selectedChips()).toEqual(['b'])
+    })
+
+    it.each<[string, (wrapper: ReturnType<typeof mountApp>) => void]>([
+      ['remove()', (wrapper) => exposed(wrapper).remove('a')],
+      ['deselecting an option', () => items()[0]?.click()],
+    ])('follows its values when %s removes one before them', async (_, change) => {
+      const wrapper = mountApp(['a', 'b', 'c'], { options: ['a', 'b', 'c'] })
+      await select(2)
+      change(wrapper)
+      await flush()
+      expect(model.value).toEqual(['b', 'c'])
+      expect(selectedChips()).toEqual(['c'])
+      const selects = wrapper.getComponent(BCombobox as never).emitted('select')
+      expect(selects?.every(([labels]) => (labels as string[]).join() === 'c')).toBe(true)
+    })
+
+    it('drops a selected value that remove() removes', async () => {
+      const wrapper = mountApp(['a', 'b', 'c'])
+      await select(0)
+      exposed(wrapper).remove('a')
+      await flush()
+      expect(selectedChips()).toEqual([])
+    })
+
+    it('clears when the app changes what it was given', async () => {
+      const wrapper = mountApp(['b', 'c'], {
+        apply: (value) => {
+          model.value = value.toSorted()
+        },
+      })
+      await select(0)
+      exposed(wrapper).add('a')
+      await flush()
+      expect(model.value).toEqual(['a', 'b', 'c'])
+      expect(selectedChips()).toEqual([])
+    })
+
+    it('never covers another value when the app refuses a removal', async () => {
+      const wrapper = mountApp(['a', 'b', 'c'], { apply: () => {} })
+      await select(2)
+      exposed(wrapper).remove('a')
+      await flush()
+      expect(chips()).toHaveLength(3)
+      expect(selectedChips()).toEqual([])
+    })
+  })
+
+  describe('v-model:open', () => {
+    it.each([
+      ['editable', {}],
+      ['button', { button: true }],
+    ] as const)('%s: opens and closes the menu, with the show / hide events', async (_, props) => {
+      const wrapper = mountCombobox({ ...props, open: false })
+      expect(menuOf().classList).not.toContain('show')
+      await wrapper.setProps({ open: true })
+      await flush()
+      expect(menuOf().classList).toContain('show')
+      expect(document.getElementById('cb')?.getAttribute('aria-expanded')).toBe('true')
+      expect(wrapper.emitted('show')).toHaveLength(1)
+      expect(wrapper.emitted('shown')).toHaveLength(1)
+      await wrapper.setProps({ open: false })
+      await flush()
+      expect(menuOf().classList).not.toContain('show')
+      expect(wrapper.emitted('hide')).toHaveLength(1)
+      expect(wrapper.emitted('hidden')).toHaveLength(1)
+      // The model already had these values
+      expect(wrapper.emitted('update:open')).toBeUndefined()
+    })
+
+    it('emits update:open when the user opens and closes the menu', async () => {
+      const wrapper = mountCombobox()
+      await wrapper.get('.combobox').trigger('click')
+      await flush()
+      expect(wrapper.emitted('update:open')).toEqual([[true]])
+      await wrapper.get('#cb').trigger('keydown', { key: 'Escape' })
+      await flush()
+      expect(wrapper.emitted('update:open')).toEqual([[true], [false]])
+    })
+
+    it('a prevented show writes the model back', async () => {
+      const wrapper = mountCombobox({ onShow: (event: BvEvent) => event.preventDefault() })
+      await wrapper.setProps({ open: true })
+      await flush()
+      expect(menuOf().classList).not.toContain('show')
+      expect(wrapper.emitted('show-prevented')).toHaveLength(1)
+      expect(wrapper.emitted('update:open')).toEqual([[false]])
+    })
+
+    it('disabled: does not open, and writes the model back', async () => {
+      const wrapper = mountCombobox({ disabled: true })
+      await wrapper.setProps({ open: true })
+      await flush()
+      expect(menuOf().classList).not.toContain('show')
+      expect(wrapper.emitted('update:open')).toEqual([[false]])
+      expect(wrapper.emitted('show')).toBeUndefined()
+    })
+
+    it('closes when it becomes disabled', async () => {
+      const wrapper = mountCombobox({ open: true })
+      await flush()
+      expect(menuOf().classList).toContain('show')
+      await wrapper.setProps({ disabled: true })
+      await flush()
+      expect(menuOf().classList).not.toContain('show')
+      expect(wrapper.emitted('update:open')).toEqual([[false]])
+    })
+
+    it('focuses the search input when the app opens a button combobox', async () => {
+      const wrapper = mountCombobox({ button: true, search: true })
+      await wrapper.setProps({ open: true })
+      await flush()
+      expect(document.activeElement).toBe(menuOf().querySelector('.combobox-search-input'))
     })
   })
 
@@ -513,6 +754,20 @@ describe('combobox', () => {
       expect(el.querySelector('svg.combobox-caret')).not.toBeNull()
       expect(el.nextElementSibling).toBe(menuOf())
       expect(items()[0]?.hasAttribute('tabindex')).toBe(false)
+    })
+
+    it('the caret slot gets the class and aria-hidden to bind', () => {
+      mountCombobox(
+        { button: true },
+        {
+          caret: (scope: { props: Record<string, unknown> }) =>
+            h('i', { ...scope.props, id: 'my-caret' }),
+        },
+      )
+      const caret = document.getElementById('my-caret')
+      expect(caret?.className).toBe('combobox-caret')
+      expect(caret?.getAttribute('aria-hidden')).toBe('true')
+      expect(toggle().querySelector('svg')).toBeNull()
     })
 
     it('click toggles; selecting closes and shows the text', async () => {

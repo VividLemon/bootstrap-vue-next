@@ -130,7 +130,8 @@ export type BFormSpinbuttonEmits = {
 }
 
 export type BChipEmits = {
-  remove: [value: string, event: MouseEvent]
+  /** The dismiss button was clicked, with the `value` prop (`undefined` without one) */
+  remove: [value: string | undefined, event: MouseEvent]
 }
 
 export type BLinkEmits = {

@@ -69,7 +69,7 @@ const onAdd = (chip: string, event: BvEvent) => {
   // Only letters
   if (!/^[a-z]+$/i.test(chip)) event.preventDefault()
 }
-const onRemove = (chip: string) => {
+const onRemove = (chip: string | undefined) => {
   console.log('remove', chip)
 }
 </script>
