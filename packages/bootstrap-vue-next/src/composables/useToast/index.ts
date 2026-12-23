@@ -122,14 +122,11 @@ export const useToast = () => {
     if (!instances) return false
     // Every show/hide component shares this registry, so an id may resolve to a BCollapse or a
     // BDialog. Only toasts are ours to hide. Newest first, the way the registry's getActive does
-    for (let i = instances.length - 1; i >= 0; i--) {
-      const instance = instances[i]
-      // The registry is deeply reactive, so the type reads back as a proxy
-      if (!instance || toRaw(instance.component.type) !== BToast) continue
-      instance.hide(trigger, true)
-      return true
-    }
-    return false
+    // The registry is deeply reactive, so the type reads back as a proxy
+    const toast = instances.findLast((instance) => toRaw(instance.component.type) === BToast)
+    if (!toast) return false
+    toast.hide(trigger, true)
+    return true
   }
 
   /**

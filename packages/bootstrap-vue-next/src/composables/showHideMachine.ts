@@ -153,18 +153,9 @@ export interface HideRequestOptions {
   cancelable?: boolean
 }
 
-interface Deferred {
-  readonly promise: Promise<ShowHideResult>
-  readonly resolve: (value: ShowHideResult) => void
-}
+type Deferred = PromiseWithResolvers<ShowHideResult>
 
-const createDeferred = (): Deferred => {
-  let resolve!: (value: ShowHideResult) => void
-  const promise = new Promise<ShowHideResult>((res) => {
-    resolve = res
-  })
-  return { promise, resolve }
-}
+const createDeferred = (): Deferred => Promise.withResolvers()
 
 interface Operation {
   readonly kind: 'show' | 'hide'

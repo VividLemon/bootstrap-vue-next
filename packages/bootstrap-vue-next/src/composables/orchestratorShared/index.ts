@@ -120,10 +120,7 @@ export const buildController = <
   const instance = shallowRef<ComponentPublicInstance<TComponent> | null>(null)
 
   const newCycle = (): Cycle => {
-    let resolve: (event: BvTriggerableEvent) => void = () => {}
-    const promise = new Promise<BvTriggerableEvent>((r) => {
-      resolve = r
-    })
+    const { promise, resolve } = Promise.withResolvers<BvTriggerableEvent>()
     return {
       promise,
       resolve,

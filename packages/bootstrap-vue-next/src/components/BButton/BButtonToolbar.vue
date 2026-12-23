@@ -69,7 +69,7 @@ const focusFirst = () => {
 const focusLast = () => {
   nextTick(() => {
     const elements = getFocusableElements()
-    const lastEnabled = elements.reverse().find((el) => !isDisabled(el))
+    const lastEnabled = elements.findLast((el) => !isDisabled(el))
     lastEnabled?.focus()
   })
 }
@@ -82,13 +82,10 @@ const focusPrev = () => {
 
     if (currentIndex > 0) {
       // Look backwards for the first non-disabled element
-      for (let i = currentIndex - 1; i >= 0; i--) {
-        const el = elements[i]
-        if (el !== undefined && !isDisabled(el)) {
-          elements[i]?.focus()
-          break
-        }
-      }
+      elements
+        .slice(0, currentIndex)
+        .findLast((el) => !isDisabled(el))
+        ?.focus()
     }
   })
 }
@@ -99,16 +96,11 @@ const focusNext = () => {
     const activeElement = getActiveElement() as HTMLElement
     const currentIndex = elements.indexOf(activeElement)
 
-    if (currentIndex < elements.length - 1) {
-      // Look forwards for the first non-disabled element
-      for (let i = currentIndex + 1; i < elements.length; i++) {
-        const el = elements[i]
-        if (el !== undefined && !isDisabled(el)) {
-          elements[i]?.focus()
-          break
-        }
-      }
-    }
+    // Look forwards for the first non-disabled element
+    elements
+      .slice(currentIndex + 1)
+      .find((el) => !isDisabled(el))
+      ?.focus()
   })
 }
 

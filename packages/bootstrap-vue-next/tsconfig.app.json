@@ -3,6 +3,9 @@
   "include": ["env.d.ts", "src/**/*", "src/**/*.vue"],
   "exclude": ["**/*.spec.*", "**/*.test.*"],
   "compilerOptions": {
+    // Every browser Bootstrap 6 supports, and Node 24, has ES2025
+    "lib": ["ES2025", "DOM", "DOM.Iterable"],
+
     "noUncheckedIndexedAccess": true,
 
     "paths": {

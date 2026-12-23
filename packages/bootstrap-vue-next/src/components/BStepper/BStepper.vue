@@ -44,7 +44,7 @@ const computedClasses = computed(() => ({
 const items = shallowRef<readonly StepperItemElement[]>([])
 
 const sortItems = () => {
-  const sorted = [...items.value].sort((a, b) =>
+  const sorted = items.value.toSorted((a, b) =>
     sortSlotElementsByPosition(unrefElement(a) ?? null, unrefElement(b) ?? null),
   )
   if (sorted.some((item, i) => item !== items.value[i])) items.value = sorted
