@@ -1,5 +1,5 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import BTableLite from './BTableLite.vue'
 
 class Person {
@@ -1479,6 +1479,24 @@ describe('btablelite', () => {
   })
 
   describe('field formatter', () => {
+    it.each([
+      ['without a cell slot', {}],
+      ['with a cell slot', { 'cell(price)': '<template #default="s">{{ s.value }}</template>' }],
+    ])('calls the formatter once per cell %s', async (_, slots) => {
+      const formatter = vi.fn<(cell: { value: unknown }) => string>(({ value }) => `$${value}`)
+      const wrapper = mount(BTableLite, {
+        props: { items: [{ price: 10 }, { price: 20 }], fields: [{ key: 'price', formatter }] },
+        slots,
+      })
+      expect(wrapper.findAll('tbody td').map((td) => td.text())).toEqual(['$10', '$20'])
+      expect(formatter).toHaveBeenCalledTimes(2)
+
+      formatter.mockClear()
+      await wrapper.setProps({ items: [{ price: 20 }, { price: 10 }] })
+      expect(wrapper.findAll('tbody td').map((td) => td.text())).toEqual(['$20', '$10'])
+      expect(formatter).toHaveBeenCalledTimes(2)
+    })
+
     it('applies field formatter function to cell values', () => {
       const wrapper = mount(BTableLite, {
         props: {

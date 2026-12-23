@@ -903,7 +903,7 @@ custom filter test function. The filter function signature is `(item: Readonly<I
 - `filter` value of the `filter` prop
 
 The function should return `true` if the record matches your criteria or `false` if the record is to
-be filtered out.
+be filtered out. It is called once per item, including items whose fields are all empty.
 
 For proper reactive updates to the displayed data, when not filtering you should set the `filter`
 prop to `null` or an empty string (and not an empty object or array). The filter function will not
