@@ -451,7 +451,7 @@ const buttons = computed(() => {
   const sharedProps = {
     type: 'button',
     tabindex: '-1',
-    disabled: isInert,
+    disabled: isInert ? true : undefined,
     'aria-disabled': isInert ? true : undefined,
     'aria-controls': computedId.value,
   } as const

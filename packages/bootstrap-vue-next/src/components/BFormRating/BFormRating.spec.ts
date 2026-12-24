@@ -661,7 +661,7 @@ describe('form-rating', () => {
   })
 
   describe('default slot', () => {
-    it('renders default slot content instead of built-in icons', () => {
+    it('fills the rating items instead of the built-in icons', () => {
       const wrapper = mount(BFormRating, {
         props: { length: 3 },
         slots: {
@@ -669,9 +669,17 @@ describe('form-rating', () => {
             h('span', { class: 'custom-item', 'data-item': itemIndex }, `Item ${itemIndex}`),
         },
       })
-      expect(wrapper.find('.b-form-rating-item').exists()).toBe(false)
-      const customItems = wrapper.findAll('.custom-item')
-      expect(customItems.length).toBe(3)
+      expect(wrapper.find('svg').exists()).toBe(false)
+      // `.b-form-rating-item` carries the hover effect
+      expect(wrapper.findAll('.rating-item > .b-form-rating-item > .custom-item')).toHaveLength(3)
+    })
+
+    it('sets the rating on a click on slot content, without a click handler', async () => {
+      const wrapper = mount(BFormRating, {
+        slots: { default: () => h('i', { class: 'custom-item' }) },
+      })
+      await wrapper.findAll('.custom-item')[2].trigger('click')
+      expect(wrapper.emitted('update:modelValue')).toEqual([[3]])
     })
 
     it('passes itemIndex to default slot', () => {

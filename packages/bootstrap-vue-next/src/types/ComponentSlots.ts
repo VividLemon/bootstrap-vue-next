@@ -358,8 +358,10 @@ export type BFormCheckboxGroupSlots<T = CheckboxValue> = {
 
 export type BFormFileSlots = {
   label?: (props: Record<string, never>) => any
+  /** Also shown while no file is selected (`files` is empty), instead of the `placeholder` slot */
   'file-name'?: (props: { files: readonly File[]; names: readonly string[] }) => any
   placeholder?: (props: Record<string, never>) => any
+  /** Fills the text of the overlay shown while files are dragged over the control */
   'drop-placeholder'?: (props: Record<string, never>) => any
 }
 
@@ -548,8 +550,8 @@ export type BTabSlots = {
 export interface SpinbuttonWrapperProps {
   type: 'button'
   tabindex: '-1'
-  /** `true` while the spinbutton is disabled or readonly */
-  disabled: boolean
+  /** Set while the spinbutton is disabled or readonly */
+  disabled?: true
   'aria-disabled'?: true
   'aria-controls': string
   'aria-keyshortcuts': 'ArrowUp' | 'ArrowDown'

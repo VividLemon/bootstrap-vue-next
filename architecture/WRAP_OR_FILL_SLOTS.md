@@ -6,13 +6,15 @@ Checked on 2026-12-24 against `bootstrap-v6` at `b095eb26d`, and against the ope
 
 ## Result
 
-| Component                             | Before                                                                                        | Now                                                                 |
-| ------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `BDialog`, `BDrawer`, `BNavbarDrawer` | `header-close` replaced the button                                                            | `header-close` fills it, as in 1.x. New `header-close-wrapper`      |
-| `BFormSpinbutton`                     | `increment` / `decrement` replaced the button, and a custom button could not change the value | They fill the button. New `increment-wrapper` / `decrement-wrapper` |
-| `BAlert`, `BToast`                    | `close` filled the button                                                                     | Unchanged. New `close-wrapper`                                      |
+| Component                             | Before                                                                                                             | Now                                                                 |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| `BDialog`, `BDrawer`, `BNavbarDrawer` | `header-close` replaced the button                                                                                 | `header-close` fills it, as in 1.x. New `header-close-wrapper`      |
+| `BFormSpinbutton`                     | `increment` / `decrement` replaced the button, and a custom button could not change the value                      | They fill the button. New `increment-wrapper` / `decrement-wrapper` |
+| `BAlert`, `BToast`                    | `close` filled the button                                                                                          | Unchanged. New `close-wrapper`                                      |
+| `BFormFile`                           | `drop-placeholder` replaced the styled overlay text; `file-name` lost the text style of the `show-file-names` list | They fill the styled element                                        |
+| `BFormRating`                         | the default slot replaced `.b-form-rating-item`, so custom icons lost the hover effect                             | It fills the item                                                   |
 
-Everything else already fits, so nothing was renamed. For #1777, `BCard` `#footer` keeps filling the footer. To replace the footer, use `no-body` and your own markup.
+Nothing was renamed. A second, independent audit found the `BFormFile` and `BFormRating` slots, which the first one had missed. The slots that still replace something under a plain name are the [exceptions](./SLOTS.md#exceptions). For #1777, `BCard` `#footer` keeps filling the footer. To replace the footer, use `no-body` and your own markup.
 
 **Open PRs:** none of them adds a slot that breaks the standard, so no slot change waits for them. They change scopes only: `BApp` default (#264), `BFormFloatingLabel` default (#266), the form `option` slots (#267), and `BCombobox` `#caret` (#268).
 
@@ -27,21 +29,21 @@ Components without an entry for `default` have a default slot that fills the com
 
 ### Overlays and feedback
 
-| Component                       | Slot                        | Kind                                                            |
-| ------------------------------- | --------------------------- | --------------------------------------------------------------- |
-| BAlert, BToast                  | `title`                     | fills the header. A `BToast` title loses its default `<strong>` |
-| BAlert, BToast                  | `close`                     | fills the button                                                |
-| BAlert, BToast                  | `close-wrapper`             | replaces the button, has `props`                                |
-| BDialog, BDrawer, BNavbarDrawer | `header`, `title`, `footer` | fills                                                           |
-| BDialog, BDrawer, BNavbarDrawer | `header-close`              | fills the button                                                |
-| BDialog, BDrawer, BNavbarDrawer | `header-close-wrapper`      | replaces the button, has `props`                                |
-| BDialogActions                  | `ok`, `cancel`              | fills the buttons                                               |
-| BPopover, BTooltip              | `activator`                 | exception, has `props`                                          |
-| BPopover, BTooltip              | `title`                     | fills                                                           |
-| BOverlay                        | `overlay`                   | fills the overlay. The default content is a `BSpinner`          |
-| BCollapse                       | `header`, `footer`          | adds, outside the collapse                                      |
-| BProgress, BProgressBar         | `default`                   | fills                                                           |
-| BSpinner                        | `label`                     | fills                                                           |
+| Component                       | Slot                        | Kind                                                                                                          |
+| ------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| BAlert, BToast                  | `title`                     | fills the header. A `BToast` title loses its default `<strong>`                                               |
+| BAlert, BToast                  | `close`                     | fills the button                                                                                              |
+| BAlert, BToast                  | `close-wrapper`             | replaces the button, has `props`                                                                              |
+| BDialog, BDrawer, BNavbarDrawer | `header`, `title`, `footer` | fills                                                                                                         |
+| BDialog, BDrawer, BNavbarDrawer | `header-close`              | fills the button                                                                                              |
+| BDialog, BDrawer, BNavbarDrawer | `header-close-wrapper`      | replaces the button, has `props`                                                                              |
+| BDialogActions                  | `ok`, `cancel`              | fills the buttons                                                                                             |
+| BPopover, BTooltip              | `activator`                 | exception, has `props`                                                                                        |
+| BPopover, BTooltip              | `title`                     | fills                                                                                                         |
+| BOverlay                        | `overlay`                   | fills the centered spinner area. Its scope is flat; moving it under `props` is approved (C1) but not done yet |
+| BCollapse                       | `header`, `footer`          | adds, outside the collapse                                                                                    |
+| BProgress, BProgressBar         | `default`                   | fills                                                                                                         |
+| BSpinner                        | `label`                     | fills                                                                                                         |
 
 ### Menus and navigation
 
@@ -65,27 +67,28 @@ Components without an entry for `default` have a default slot that fills the com
 
 ### Forms
 
-| Component                                                                                                | Slot                                                         | Kind                                                                                                                                   |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| BFormSpinbutton                                                                                          | `increment`, `decrement`                                     | fills the buttons                                                                                                                      |
-| BFormSpinbutton                                                                                          | `increment-wrapper`, `decrement-wrapper`                     | replaces the buttons, has `props`                                                                                                      |
-| BFormRating                                                                                              | `icon-clear`                                                 | exception                                                                                                                              |
-| BFormRating                                                                                              | `default`                                                    | fills each star's button                                                                                                               |
-| BCombobox                                                                                                | `chip`                                                       | exception, has `props`                                                                                                                 |
-| BCombobox                                                                                                | `caret`, `dismiss-icon`                                      | exception                                                                                                                              |
-| BCombobox                                                                                                | `value`, `option`, `no-results`                              | fills                                                                                                                                  |
-| BFormSelect, BFormSelectOptionGroup, BFormDatalist, BFormCheckboxGroup, BFormRadioGroup                  | `option`                                                     | fills the option                                                                                                                       |
-| BFormSelect, BFormSelectOptionGroup, BFormDatalist, BFormCheckboxGroup, BFormRadioGroup                  | `first`                                                      | adds, before the options                                                                                                               |
-| BFormCheckbox, BFormRadio                                                                                | `description`                                                | fills                                                                                                                                  |
-| BFormField                                                                                               | `default`                                                    | adds the control, has `props`                                                                                                          |
-| BFormField                                                                                               | `label`, `description`, `invalid-feedback`, `valid-feedback` | fills                                                                                                                                  |
-| BFormGroup                                                                                               | `label`, `description`                                       | fills                                                                                                                                  |
-| BFormFloatingLabel                                                                                       | `label`                                                      | fills                                                                                                                                  |
-| BFormFile                                                                                                | `label`, `file-name`, `placeholder`, `drop-placeholder`      | fills. `drop-placeholder` loses its default inner `<div>`                                                                              |
-| BFormAdorn                                                                                               | `start`, `end`                                               | fills                                                                                                                                  |
-| BInputGroup                                                                                              | `prepend`, `append`                                          | adds. **Borderline:** with the `prepend` / `append` prop set, the slot also replaces that prop's text box. See [Questions](#questions) |
-| BForm, BFormRow, BFormText, BFormValidFeedback, BFormInvalidFeedback, BFormSelectOption, BInputGroupText | `default`                                                    | fills                                                                                                                                  |
-| BFormInput, BFormTextarea, BFormRange, BFormOtp, BFormStrength                                           | none                                                         |                                                                                                                                        |
+| Component                                                                                                | Slot                                                         | Kind                                                                                                  |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| BFormSpinbutton                                                                                          | `increment`, `decrement`                                     | fills the buttons                                                                                     |
+| BFormSpinbutton                                                                                          | `increment-wrapper`, `decrement-wrapper`                     | replaces the buttons, has `props`                                                                     |
+| BFormRating                                                                                              | `icon-clear`                                                 | exception                                                                                             |
+| BFormRating                                                                                              | `default`                                                    | fills each rating item                                                                                |
+| BCombobox                                                                                                | `chip`                                                       | exception, has `props`                                                                                |
+| BCombobox                                                                                                | `caret`, `dismiss-icon`                                      | exception                                                                                             |
+| BCombobox                                                                                                | `value`, `option`, `no-results`                              | fills                                                                                                 |
+| BFormSelect, BFormSelectOptionGroup, BFormDatalist, BFormCheckboxGroup, BFormRadioGroup                  | `option`                                                     | fills the option                                                                                      |
+| BFormSelect, BFormSelectOptionGroup, BFormDatalist, BFormCheckboxGroup, BFormRadioGroup                  | `first`                                                      | adds, before the options                                                                              |
+| BFormCheckbox, BFormRadio                                                                                | `description`                                                | fills                                                                                                 |
+| BFormField                                                                                               | `default`                                                    | adds the control, has `props`                                                                         |
+| BFormField                                                                                               | `label`, `description`, `invalid-feedback`, `valid-feedback` | fills                                                                                                 |
+| BFormGroup                                                                                               | `label`, `description`                                       | fills                                                                                                 |
+| BFormFloatingLabel                                                                                       | `label`                                                      | fills                                                                                                 |
+| BFormFile                                                                                                | `label`, `placeholder`, `drop-placeholder`                   | fills                                                                                                 |
+| BFormFile                                                                                                | `file-name`                                                  | fills. Shown with or without files, so `placeholder` is not rendered next to it                       |
+| BFormAdorn                                                                                               | `start`, `end`                                               | fills an `.form-adorn-icon` box, where the `start-text` / `end-text` props use `.form-adorn-text`     |
+| BInputGroup                                                                                              | `prepend`, `append`                                          | exception: adds anything at that position, and replaces the text box of the `prepend` / `append` prop |
+| BForm, BFormRow, BFormText, BFormValidFeedback, BFormInvalidFeedback, BFormSelectOption, BInputGroupText | `default`                                                    | fills                                                                                                 |
+| BFormInput, BFormTextarea, BFormRange, BFormOtp, BFormStrength                                           | none                                                         |                                                                                                       |
 
 ### Display and media
 
@@ -125,18 +128,6 @@ Components without an entry for `default` have a default slot that fills the com
 | ------------------------------------------------- | --------- | -------------------------------------- |
 | BContainer, BRow, BCol, BGrid, BGridItem, BAspect | `default` | fills                                  |
 | BApp                                              | `default` | renders the app; `BApp` has no element |
-
-## Questions
-
-**`BInputGroup` `#prepend` / `#append`: leave them as they are?** Without the prop, the slot adds anything at that position. With the prop, the prop's text goes in an `.input-group-text` box, and the slot replaces that box.
-
-```vue-html
-<BInputGroup prepend="$" />
-<!-- today: a button at the start of the group -->
-<BInputGroup><template #prepend><BButton>Go</BButton></template></BInputGroup>
-```
-
-Recommendation: leave them. Making the slot fill the box would put these buttons inside a text box and break 1.x users, and nobody needs the prop and the slot together.
 
 ## BCarousel controls (K11, open)
 

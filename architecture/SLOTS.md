@@ -52,11 +52,12 @@ If the element is a button, say that a whole button must not go in the slot: tha
 
 These keep their plain name although they don't fill an element:
 
-| Slots                                                                                                                       | Why                            |
-| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `activator`                                                                                                                 | An element the user supplies   |
-| Icons and images: `icon`, `caret`, `img`, `dismiss-icon`, `more-icon`, `icon-clear`, `loading-spinner`                      | The slot is the picture itself |
-| `BCombobox` `#chip`, `BCarousel` `#controls`, `BPlaceholderTable` `#thead` / `#tfoot` (and its default slot, the `<tbody>`) | They replace the whole part    |
+| Slots                                                                                                                             | Why                                                                                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `activator`                                                                                                                       | An element the user supplies                                                                                                            |
+| Icons and images: `icon`, `caret`, `img`, `dismiss-icon`, `more-icon`, `icon-clear`, `loading-spinner`                            | The slot is the picture itself                                                                                                          |
+| `BCombobox` `#chip`, `BCarousel` `#controls`, `BPlaceholderTable` `#thead` / `#tfoot` / default (`<thead>`, `<tfoot>`, `<tbody>`) | They replace the whole part                                                                                                             |
+| `BInputGroup` `#prepend` / `#append`                                                                                              | They add anything at that position, mostly buttons. The `prepend` / `append` props put text in an `.input-group-text` box there instead |
 
 `#button-content` and `#back-content` on the menus are existing names that already fill. They stay.
 

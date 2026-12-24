@@ -114,7 +114,8 @@ export default {
       },
       slots: {
         default: {
-          description: 'Custom renderer for each rating item.',
+          description:
+            'Fills each rating item, in place of its icon. Clicks and the hover effect keep working',
           scope: {
             itemIndex: {
               type: 'number',

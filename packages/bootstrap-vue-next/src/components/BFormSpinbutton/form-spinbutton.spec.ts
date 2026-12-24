@@ -918,6 +918,8 @@ describe('form-spinbutton', () => {
 
         await wrapper.setProps({ [state]: false })
         expect(element.attributes('aria-disabled')).toBeUndefined()
+        // Not `disabled="false"`, which Vue would write on an element that isn't a button
+        expect(element.attributes('disabled')).toBeUndefined()
         element.element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
         expect(wrapper.emitted('update:modelValue')).toEqual([[6]])
       },

@@ -139,7 +139,8 @@ export default {
           scope: {},
         },
         'file-name': {
-          description: 'Slot to customize how selected file names are displayed',
+          description:
+            'Fills the file name text. Also shown while no file is selected (`files` is empty), instead of the `placeholder` slot',
           scope: {
             files: {
               type: 'readonly File[]',
@@ -156,8 +157,7 @@ export default {
           scope: {},
         },
         'drop-placeholder': {
-          description:
-            'Slot to customize the drag-and-drop overlay text (shown during drag operations)',
+          description: 'Fills the text of the drag-and-drop overlay (shown during drag operations)',
           scope: {},
         },
       } satisfies SlotRecord<keyof BFormFileSlots>,
