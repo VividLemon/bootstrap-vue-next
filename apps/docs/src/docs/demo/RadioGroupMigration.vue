@@ -20,9 +20,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-const myColors = ['Black', 'Red', 'Green', 'Blue', 'Purple']
+const myColors = ['Black', 'Red', 'Green', 'Blue', 'Purple'] as const
 
-const model = ref(myColors[0])
+const model = ref<(typeof myColors)[number]>(myColors[0])
 const html = Object.fromEntries(
   myColors.map((e) => [e, `<span style="color:${e.toLowerCase()}">${e}</span>`]),
 )

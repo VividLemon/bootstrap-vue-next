@@ -15,5 +15,5 @@ const items = [
     text: 'This is <i>escaped</i> content',
     html: 'This is <i>raw <strong>HTML</strong></i> <span style="color:red">content</span>',
   },
-]
+] as const
 </script>
