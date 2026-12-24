@@ -62,7 +62,7 @@ const icons = {
     '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4l3 3H5l3-3z"/></svg>',
   descending:
     '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M8 12l-3-3h6l-3 3z"/></svg>',
-}
+} as const
 
 const getSortIcon = (field: TableField<Person>) => {
   const order = sortBy.value.find((sort) => sort.key === field.key)?.order
