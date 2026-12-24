@@ -31,5 +31,5 @@ const html = {
   Green: '<span style="color:green">Green</span>',
   Blue: '<span style="color:blue">Blue</span>',
   Purple: '<span style="color:purple">Purple</span>',
-} as const
+} as const satisfies Record<(typeof myColors)[number], string>
 </script>
