@@ -10,6 +10,7 @@
 </template>
 
 <script setup lang="ts">
+// as const for security reasons: rendered with v-html
 const items = [
   {
     text: 'This is <i>escaped</i> content',

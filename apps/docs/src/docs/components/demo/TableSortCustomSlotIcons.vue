@@ -56,6 +56,7 @@ const sortBy = ref<BTableSortBy[]>([])
 
 // Custom SVG icons (you could also use Bootstrap Icons, Font Awesome, etc.)
 // Note: In production, prefer component-based icons over v-html for better security
+// as const for security reasons: rendered with v-html
 const icons = {
   none: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" style="opacity: 0.3" viewBox="0 0 16 16"><path d="M8 4l3 3H5l3-3zm0 8l-3-3h6l-3 3z"/></svg>',
   ascending:

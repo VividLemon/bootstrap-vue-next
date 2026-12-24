@@ -20,6 +20,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
+// as const for security reasons: used to build the v-html below
 const myColors = ['Black', 'Red', 'Green', 'Blue', 'Purple'] as const
 
 const model = ref<(typeof myColors)[number]>(myColors[0])
