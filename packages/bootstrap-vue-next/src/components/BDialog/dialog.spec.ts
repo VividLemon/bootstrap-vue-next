@@ -2,6 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vite-plus/test'
 import { h, nextTick } from 'vue'
 import BDialog from './BDialog.vue'
+import type { CloseWrapperProps } from '../../types'
 import BDialogActions from './BDialogActions.vue'
 import type { BvTriggerableEvent } from '../../utils'
 
@@ -228,16 +229,54 @@ describe('dialog', () => {
       expect(button.classes()).toContain('x')
     })
 
-    it('the header-close slot replaces the close button', () => {
+    it('the header-close slot fills the close button', async () => {
       const wrapper = mountDialog(
-        {},
-        {
-          'header-close': ({ close }: { close: () => void }) =>
-            h('button', { onClick: close }, 'X'),
-        },
+        { modelValue: true, focus: 'close', headerClose: { attrs: { class: 'x' } } },
+        { 'header-close': () => h('i', 'Dismiss') },
       )
       expect(wrapper.find('.btn-close').exists()).toBe(false)
-      expect(wrapper.get('.dialog-header > button').text()).toBe('X')
+      const button = wrapper.get('.dialog-header > button')
+      expect(button.html()).toContain('<i>Dismiss</i>')
+      expect(button.classes()).toContain('x')
+      expect(button.attributes('autofocus')).toBeDefined()
+      // The content names the button, unless a label is set
+      expect(button.attributes('aria-label')).toBeUndefined()
+      await wrapper.setProps({ headerClose: { label: 'Close it' } })
+      expect(wrapper.get('.dialog-header > button').attributes('aria-label')).toBe('Close it')
+
+      await wrapper.get('.dialog-header > button').trigger('click')
+      expect((wrapper.emitted('hide')?.[0]?.[0] as BvTriggerableEvent | undefined)?.trigger).toBe(
+        'close',
+      )
+    })
+
+    it('the header-close-wrapper slot replaces the close button and wins over header-close', async () => {
+      const wrapper = mountDialog(
+        { modelValue: true, focus: 'close', headerClose: { label: 'Close it' } },
+        {
+          'header-close': () => 'Content',
+          'header-close-wrapper': ({ props }: { props: CloseWrapperProps }) =>
+            h('button', { ...props, id: 'mine' }, 'X'),
+        },
+      )
+      expect(wrapper.findAll('.dialog-header button')).toHaveLength(1)
+      const button = wrapper.get('.dialog-header > #mine')
+      expect(button.text()).toBe('X')
+      expect(button.attributes()).toMatchObject({ type: 'button', 'aria-label': 'Close it' })
+      expect(button.attributes('autofocus')).toBeDefined()
+
+      await button.trigger('click')
+      expect((wrapper.emitted('hide')?.[0]?.[0] as BvTriggerableEvent | undefined)?.trigger).toBe(
+        'close',
+      )
+    })
+
+    it('noHeaderClose also removes a header-close-wrapper slot', () => {
+      const wrapper = mountDialog(
+        { noHeaderClose: true },
+        { 'header-close-wrapper': () => h('button', { id: 'mine' }) },
+      )
+      expect(wrapper.find('#mine').exists()).toBe(false)
     })
 
     it('renders the title as h1.dialog-title by default (v6 markup)', () => {

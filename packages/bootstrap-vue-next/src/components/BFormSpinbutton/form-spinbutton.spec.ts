@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 import BFormSpinbutton from './BFormSpinbutton.vue'
+import type { SpinbuttonWrapperProps } from '../../types'
 
 describe('form-spinbutton', () => {
   enableAutoUnmount(afterEach)
@@ -816,42 +817,111 @@ describe('form-spinbutton', () => {
   })
 
   describe('slots', () => {
-    it('renders custom increment slot content', () => {
-      const wrapper = mount(BFormSpinbutton, {
-        slots: {
-          increment: '<button id="custom-increment">+</button>',
-        },
-      })
-      expect(wrapper.find('#custom-increment').exists()).toBe(true)
+    type WrapperScope = { hasFocus: boolean; props: SpinbuttonWrapperProps }
+    const wrapperSlots = {
+      'increment-wrapper': ({ props }: WrapperScope) => h('button', { ...props, id: 'inc' }, '+'),
+      'decrement-wrapper': ({ props }: WrapperScope) => h('button', { ...props, id: 'dec' }, '-'),
+    }
+    const release = () => document.body.dispatchEvent(new MouseEvent('mouseup'))
+
+    afterEach(() => {
+      release()
+      vi.useRealTimers()
     })
 
-    it('renders custom decrement slot content', () => {
+    it.each(['increment', 'decrement'] as const)('%s fills the button', async (name) => {
       const wrapper = mount(BFormSpinbutton, {
-        slots: {
-          decrement: '<button id="custom-decrement">-</button>',
-        },
+        props: { modelValue: 5 },
+        slots: { [name]: '<i id="icon">x</i>' },
       })
-      expect(wrapper.find('#custom-decrement').exists()).toBe(true)
+      expect(wrapper.findAll('button')).toHaveLength(2)
+      const button = wrapper.get(
+        `button[aria-label="${name === 'increment' ? 'Increment' : 'Decrement'}"]`,
+      )
+      expect(button.find('#icon').exists()).toBe(true)
+      expect(button.find('svg').exists()).toBe(false)
+
+      await button.get('#icon').trigger('mousedown')
+      expect(wrapper.emitted('update:modelValue')).toEqual([[name === 'increment' ? 6 : 4]])
     })
 
-    it('hides default increment button when increment slot is provided', () => {
+    it('the wrapper slots replace the buttons and win over the content slots', () => {
       const wrapper = mount(BFormSpinbutton, {
-        slots: {
-          increment: '<button id="custom-increment">+</button>',
-        },
+        props: { id: 'sb', labels: { increment: 'More' } },
+        slots: { ...wrapperSlots, increment: 'content' },
       })
-      // There should only be our custom button for increment, no default SVG button for it
-      expect(wrapper.find('#custom-increment').exists()).toBe(true)
+      expect(wrapper.findAll('button').map((button) => button.attributes('id'))).toEqual([
+        'dec',
+        'inc',
+      ])
+      expect(wrapper.text()).not.toContain('content')
+      expect(wrapper.get('#inc').attributes()).toMatchObject({
+        type: 'button',
+        tabindex: '-1',
+        'aria-label': 'More',
+        'aria-controls': 'sb',
+        'aria-keyshortcuts': 'ArrowUp',
+      })
+      expect(wrapper.get('#inc').classes()).toEqual([])
     })
 
-    it('hides default decrement button when decrement slot is provided', () => {
-      const wrapper = mount(BFormSpinbutton, {
-        slots: {
-          decrement: '<button id="custom-decrement">-</button>',
-        },
-      })
-      expect(wrapper.find('#custom-decrement').exists()).toBe(true)
+    it('keeps the vertical order of the wrapper slots', () => {
+      const wrapper = mount(BFormSpinbutton, { props: { vertical: true }, slots: wrapperSlots })
+      expect(wrapper.findAll('button').map((button) => button.attributes('id'))).toEqual([
+        'inc',
+        'dec',
+      ])
     })
+
+    it('elements bound to props step the value, on mouse and touch', async () => {
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5 }, slots: wrapperSlots })
+      await wrapper.get('#inc').trigger('mousedown')
+      release()
+      await wrapper.get('#dec').trigger('touchstart')
+      release()
+      expect(wrapper.emitted('update:modelValue')).toEqual([[6], [5]])
+      expect(wrapper.emitted('change')).toHaveLength(2)
+    })
+
+    it('elements bound to props repeat while held down', async () => {
+      vi.useFakeTimers()
+      const wrapper = mount(BFormSpinbutton, {
+        props: {
+          modelValue: 5,
+          repeat: { delay: 500, interval: 100 },
+          'onUpdate:modelValue': (value) => wrapper.setProps({ modelValue: value }),
+        },
+        slots: wrapperSlots,
+      })
+      await wrapper.get('#inc').trigger('mousedown')
+      await vi.advanceTimersByTimeAsync(700)
+      expect(wrapper.get('output').text()).toBe('8')
+      release()
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(wrapper.get('output').text()).toBe('8')
+    })
+
+    it.each(['disabled', 'readonly'] as const)(
+      'elements bound to props do nothing while %s',
+      async (state) => {
+        const wrapper = mount(BFormSpinbutton, {
+          props: { modelValue: 5, [state]: true },
+          slots: {
+            // Not a native button: only the listener can refuse
+            'increment-wrapper': ({ props }: WrapperScope) => h('span', { ...props, id: 'inc' }),
+          },
+        })
+        const element = wrapper.get('#inc')
+        expect(element.attributes('aria-disabled')).toBe('true')
+        element.element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+
+        await wrapper.setProps({ [state]: false })
+        expect(element.attributes('aria-disabled')).toBeUndefined()
+        element.element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+        expect(wrapper.emitted('update:modelValue')).toEqual([[6]])
+      },
+    )
   })
 
   describe('inline layout', () => {

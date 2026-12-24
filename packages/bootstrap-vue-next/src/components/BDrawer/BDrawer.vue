@@ -15,8 +15,20 @@
             </slot>
           </h5>
           <template v-if="!props.noHeaderClose">
-            <slot name="header-close" v-bind="sharedSlots">
+            <slot name="header-close-wrapper" v-bind="sharedSlots" :props="headerCloseWrapperProps">
+              <BButton
+                v-if="slots['header-close']"
+                class="ms-auto"
+                :color="{ theme: 'secondary' }"
+                :aria-label="props.headerClose?.label"
+                :autofocus="props.focus === 'close' ? true : undefined"
+                v-bind="props.headerClose?.attrs"
+                @click="close"
+              >
+                <slot name="header-close" v-bind="sharedSlots" />
+              </BButton>
               <BCloseButton
+                v-else
                 :aria-label="props.headerClose?.label ?? 'Close'"
                 :autofocus="props.focus === 'close' ? true : undefined"
                 v-bind="props.headerClose?.attrs"
@@ -50,7 +62,14 @@ import {
   useTemplateRef,
   watch,
 } from 'vue'
-import type { BDrawerEmits, BDrawerProps, BDrawerSlots, BDrawerSlotsData } from '../../types'
+import type {
+  BDrawerEmits,
+  BDrawerProps,
+  BDrawerSlots,
+  BDrawerSlotsData,
+  CloseWrapperProps,
+} from '../../types'
+import BButton from '../BButton/BButton.vue'
 import BCloseButton from '../BButton/BCloseButton.vue'
 import { useDefaults } from '../../composables/useDefaults'
 import { useDialogBase } from '../../composables/useDialogBase'
@@ -223,6 +242,14 @@ const computedClasses = computed(() => [
 const close = () => {
   void hide('close')
 }
+
+const headerCloseWrapperProps = computed<CloseWrapperProps>(() => ({
+  type: 'button',
+  class: 'ms-auto',
+  'aria-label': props.headerClose?.label,
+  autofocus: props.focus === 'close' ? true : undefined,
+  onClick: close,
+}))
 
 const sharedSlots = computed<BDrawerSlotsData>(() => ({
   id: computedId.value,

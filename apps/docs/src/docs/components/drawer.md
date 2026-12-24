@@ -89,9 +89,10 @@ otherwise. A `closedby` of your own is restored when the drawer closes.
 
 ## Header and footer
 
-The header renders the title and a close button. `no-header-close` removes the button, the
-`header-close` slot replaces it, and `header-close` (`{ label, attrs }`) sets its `aria-label` and
-attributes. `no-header` removes the header; then label the drawer yourself with `aria-label` or
+The header renders the title and a close button. `no-header-close` removes the button, and the
+`header-close` prop (`{ label, attrs }`) sets its `aria-label` and attributes. The `header-close`
+slot fills the button, and the `header-close-wrapper` slot replaces it: bind its `props` to your own
+button, as in [`BDialog`](/docs/components/dialog#custom-rendering-with-slots). `no-header` removes the header; then label the drawer yourself with `aria-label` or
 `aria-labelledby`, and give the user a way to close it (the slot scope's `hide()`).
 
 <<< DEMO ./demo/DrawerNoHeader.vue

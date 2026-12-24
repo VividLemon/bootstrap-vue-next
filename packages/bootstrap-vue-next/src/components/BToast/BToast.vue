@@ -22,25 +22,28 @@
         </strong>
       </slot>
       <template v-if="!props.noCloseButton">
-        <BButton
-          v-if="slots.close || props.close?.content"
-          class="ms-auto"
-          :variant="closeVariant"
-          :color="computedCloseColor"
-          v-bind="props.close?.attrs"
-          @click.stop.prevent="hide('close')"
-        >
-          <slot name="close" v-bind="sharedSlots">
-            {{ props.close?.content }}
-          </slot>
-        </BButton>
-        <BCloseButton
-          v-else
-          :aria-label="props.close?.label ?? 'Close'"
-          class="ms-auto"
-          v-bind="props.close?.attrs"
-          @click.stop.prevent="hide('close')"
-        />
+        <slot name="close-wrapper" v-bind="sharedSlots" :props="closeWrapperProps">
+          <BButton
+            v-if="slots.close || props.close?.content"
+            class="ms-auto"
+            :variant="closeVariant"
+            :color="computedCloseColor"
+            :aria-label="props.close?.label"
+            v-bind="props.close?.attrs"
+            @click.stop.prevent="hide('close')"
+          >
+            <slot name="close" v-bind="sharedSlots">
+              {{ props.close?.content }}
+            </slot>
+          </BButton>
+          <BCloseButton
+            v-else
+            :aria-label="props.close?.label ?? 'Close'"
+            class="ms-auto"
+            v-bind="props.close?.attrs"
+            @click.stop.prevent="hide('close')"
+          />
+        </slot>
       </template>
     </component>
     <template v-if="contentShowing && (slots.default || props.body)">
@@ -57,25 +60,32 @@
         </component>
 
         <template v-if="!props.noCloseButton && !(slots.title || props.title)">
-          <BButton
-            v-if="slots.close || props.close?.content"
-            class="ms-auto btn-close-custom"
-            :variant="closeVariant"
-            :color="computedCloseColor"
-            v-bind="props.close?.attrs"
-            @click.stop.prevent="hide('close')"
+          <slot
+            name="close-wrapper"
+            v-bind="sharedSlots"
+            :props="{ ...closeWrapperProps, class: 'ms-auto btn-close-custom' }"
           >
-            <slot name="close" v-bind="sharedSlots">
-              {{ props.close?.content }}
-            </slot>
-          </BButton>
-          <BCloseButton
-            v-else
-            :aria-label="props.close?.label ?? 'Close'"
-            class="ms-auto btn-close-custom"
-            v-bind="props.close?.attrs"
-            @click.stop.prevent="hide('close')"
-          />
+            <BButton
+              v-if="slots.close || props.close?.content"
+              class="ms-auto btn-close-custom"
+              :variant="closeVariant"
+              :color="computedCloseColor"
+              :aria-label="props.close?.label"
+              v-bind="props.close?.attrs"
+              @click.stop.prevent="hide('close')"
+            >
+              <slot name="close" v-bind="sharedSlots">
+                {{ props.close?.content }}
+              </slot>
+            </BButton>
+            <BCloseButton
+              v-else
+              :aria-label="props.close?.label ?? 'Close'"
+              class="ms-auto btn-close-custom"
+              v-bind="props.close?.attrs"
+              @click.stop.prevent="hide('close')"
+            />
+          </slot>
         </template>
       </div>
     </template>
@@ -92,7 +102,13 @@
 <script setup lang="ts">
 import { computed, type EmitFn, useTemplateRef, watch, watchEffect } from 'vue'
 import { useBLinkHelper } from '../../composables/useBLinkHelper'
-import type { BToastEmits, BToastProps, BToastSlots, ShowHideSlotsData } from '../../types'
+import type {
+  BToastEmits,
+  BToastProps,
+  BToastSlots,
+  CloseWrapperProps,
+  ShowHideSlotsData,
+} from '../../types'
 import BCloseButton from '../BButton/BCloseButton.vue'
 import BLink from '../BLink/BLink.vue'
 import BProgress from '../BProgress/BProgress.vue'
@@ -248,6 +264,17 @@ watch(isCountdownActive, (newValue) => {
     hide()
   }
 })
+
+const closeWrapperProps = computed<CloseWrapperProps>(() => ({
+  type: 'button',
+  class: 'ms-auto',
+  'aria-label': props.close?.label,
+  onClick: (event) => {
+    event.stopPropagation()
+    event.preventDefault()
+    void hide('close')
+  },
+}))
 
 const sharedSlots = computed<ShowHideSlotsData>(() => ({
   toggle: () => toggle(),

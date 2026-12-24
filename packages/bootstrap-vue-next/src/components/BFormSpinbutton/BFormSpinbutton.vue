@@ -9,16 +9,13 @@
     :title="props.ariaLabel"
     @click="focused = true"
   >
-    <!-- prettier-ignore -->
-    <slot :name="(buttons.top.slot.name as 'increment' | 'decrement')" :has-focus="focused">
-      <button
-        v-bind="buttons.top.button"
-        @mousedown="buttons.top.handler"
-        @touchstart="buttons.top.handler"
-      >
-        <svg v-bind="buttons.top.svg">
-          <path v-bind="buttons.top.path" />
-        </svg>
+    <slot :name="buttons.top.wrapperSlot" :has-focus="focused" :props="buttons.top.props">
+      <button v-bind="buttons.top.props" :class="buttonClasses">
+        <slot :name="buttons.top.slot" :has-focus="focused">
+          <svg v-bind="buttons.top.svg">
+            <path v-bind="buttons.top.path" />
+          </svg>
+        </slot>
       </button>
     </slot>
     <input
@@ -52,16 +49,13 @@
         {{ (modelValue !== null ? computedFormatter(modelValue) : props.placeholder) || '' }}
       </bdi>
     </output>
-    <!-- prettier-ignore -->
-    <slot :name="(buttons.bottom.slot.name as 'increment' | 'decrement')" :has-focus="focused">
-      <button
-        v-bind="buttons.bottom.button"
-        @mousedown="buttons.bottom.handler"
-        @touchstart="buttons.bottom.handler"
-      >
-        <svg v-bind="buttons.bottom.svg">
-          <path v-bind="buttons.bottom.path" />
-        </svg>
+    <slot :name="buttons.bottom.wrapperSlot" :has-focus="focused" :props="buttons.bottom.props">
+      <button v-bind="buttons.bottom.props" :class="buttonClasses">
+        <slot :name="buttons.bottom.slot" :has-focus="focused">
+          <svg v-bind="buttons.bottom.svg">
+            <path v-bind="buttons.bottom.path" />
+          </svg>
+        </slot>
       </button>
     </slot>
   </div>
@@ -85,7 +79,7 @@ import type {
   BFormSpinbuttonEmits,
   BFormSpinbuttonProps,
   BFormSpinbuttonSlots,
-  ButtonType,
+  SpinbuttonWrapperProps,
 } from '../../types'
 import { getSafeDocument } from '../../utils/dom'
 
@@ -433,104 +427,78 @@ const resetTimers = () => {
   $_autoRepeatTimer = undefined
 }
 
+const buttonClasses = computed(() => [
+  { 'py-0': !props.vertical },
+  'btn',
+  'btn-sm',
+  'border-0',
+  'rounded-0',
+])
+
+const startStepping = (event: Readonly<Event>, stepper: (multiplier?: number) => void) => {
+  if (isDisabled.value || props.readonly) return
+  stopEvent(event)
+  setMouseup('addEventListener')
+  // Since we `preventDefault()`, we must manually focus the button
+  // Though it's likely captured from the element click focus
+  focused.value = true
+  handleStepRepeat(event, stepper)
+}
+
 const buttons = computed(() => {
-  const incrementSvgAttrs = {
-    svg: {
-      xmlns: 'http://www.w3.org/2000/svg',
-      width: '16',
-      height: '16',
-      fill: 'currentColor',
-      class: 'bi bi-plus',
-      viewBox: '0 0 16 16',
-    },
+  const isInert = isDisabled.value || props.readonly
+
+  const sharedProps = {
+    type: 'button',
+    tabindex: '-1',
+    disabled: isInert,
+    'aria-disabled': isInert ? true : undefined,
+    'aria-controls': computedId.value,
+  } as const
+
+  const sharedSvgAttrs = {
+    xmlns: 'http://www.w3.org/2000/svg',
+    width: '16',
+    height: '16',
+    fill: 'currentColor',
+    viewBox: '0 0 16 16',
+    'aria-hidden': true,
+    scale: focused.value ? 1.5 : 1.25,
+  } as const
+
+  const increment = {
+    slot: 'increment',
+    wrapperSlot: 'increment-wrapper',
+    props: {
+      ...sharedProps,
+      'aria-label': (props.labels?.increment ?? 'Increment') || undefined,
+      'aria-keyshortcuts': 'ArrowUp',
+      onMousedown: (event) => startStepping(event, stepUp),
+      onTouchstart: (event) => startStepping(event, stepUp),
+    } satisfies SpinbuttonWrapperProps,
+    svg: { ...sharedSvgAttrs, class: 'bi bi-plus' },
     path: {
       d: 'M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z',
     },
   } as const
 
-  const decrementSvgAttrs = {
-    svg: {
-      xmlns: 'http://www.w3.org/2000/svg',
-      width: '16',
-      height: '16',
-      fill: 'currentColor',
-      class: 'bi bi-dash',
-      viewBox: '0 0 16 16',
-    },
+  const decrement = {
+    slot: 'decrement',
+    wrapperSlot: 'decrement-wrapper',
+    props: {
+      ...sharedProps,
+      'aria-label': (props.labels?.decrement ?? 'Decrement') || undefined,
+      'aria-keyshortcuts': 'ArrowDown',
+      onMousedown: (event) => startStepping(event, stepDown),
+      onTouchstart: (event) => startStepping(event, stepDown),
+    } satisfies SpinbuttonWrapperProps,
+    svg: { ...sharedSvgAttrs, class: 'bi bi-dash' },
     path: { d: 'M4 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 8z' },
   } as const
 
-  const sharedButtonAttrs = {
-    class: [{ 'py-0': !props.vertical }, 'btn', 'btn-sm', 'border-0', 'rounded-0'],
-    tabindex: '-1',
-    type: 'button' as ButtonType,
-    disabled: isDisabled.value || props.readonly,
-    'aria-disabled': isDisabled.value || props.readonly ? true : undefined,
-    'aria-controls': computedId.value,
-  }
-
-  const sharedSvgAttrs = {
-    'aria-hidden': true,
-    scale: focused.value ? 1.5 : 1.25,
-  }
-
-  const handler = (event: Readonly<Event>, stepper: (multiplier?: number) => void) => {
-    if (!isDisabled.value && !props.readonly) {
-      stopEvent(event)
-      setMouseup('addEventListener')
-      // Since we `preventDefault()`, we must manually focus the button
-      // Though it's likely captured from the element click focus
-      focused.value = true
-      handleStepRepeat(event, stepper)
-    }
-  }
-
-  const incrementAttrs = {
-    button: {
-      ...sharedButtonAttrs,
-      'aria-label': (props.labels?.increment ?? 'Increment') || undefined,
-      'aria-keyshortcuts': 'ArrowUp',
-    },
-    svg: {
-      ...sharedSvgAttrs,
-      ...incrementSvgAttrs.svg,
-    },
-    path: {
-      ...incrementSvgAttrs.path,
-    },
-    slot: {
-      name: 'increment',
-    },
-    handler: (e: Event) => handler(e, stepUp),
-  }
-
-  const decrementAttrs = {
-    button: {
-      ...sharedButtonAttrs,
-      'aria-label': (props.labels?.decrement ?? 'Decrement') || undefined,
-      'aria-keyshortcuts': 'ArrowDown',
-    },
-    svg: {
-      ...sharedSvgAttrs,
-      ...decrementSvgAttrs.svg,
-    },
-    path: {
-      ...decrementSvgAttrs.path,
-    },
-    slot: {
-      name: 'decrement',
-    },
-    handler: (e: Readonly<Event>) => handler(e, stepDown),
-  }
-
-  return {
-    top: {
-      ...(props.vertical ? incrementAttrs : decrementAttrs),
-    },
-    bottom: {
-      ...(!props.vertical ? incrementAttrs : decrementAttrs),
-    },
-  }
+  return props.vertical
+    ? { top: increment, bottom: decrement }
+    : { top: decrement, bottom: increment }
 })
 
 onUnmounted(() => {

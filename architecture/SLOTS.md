@@ -1,0 +1,63 @@
+# Slots
+
+The standard for every slot in the library, approved by the maintainer on 2026-12-24. [`WRAP_OR_FILL_SLOTS.md`](./WRAP_OR_FILL_SLOTS.md) lists every component against it.
+
+## The two kinds of slot
+
+| Kind             | Name             | What it does                                                                         |
+| ---------------- | ---------------- | ------------------------------------------------------------------------------------ |
+| **Content slot** | `#close`         | Fills the element. Our element stays, with its behavior and accessibility attributes |
+| **Wrapper slot** | `#close-wrapper` | Replaces the element and everything in it, including the content slot                |
+
+```vue-html
+<template #close>Dismiss</template>
+<template #close-wrapper="{ props }"><MyButton v-bind="props">Dismiss</MyButton></template>
+```
+
+- A slot is a content slot unless its name ends in `-wrapper`. The [exceptions](#exceptions) are the only others.
+- A wrapper slot is always named after its content slot, plus `-wrapper`.
+- If a user passes both, the wrapper slot wins.
+- Add a wrapper slot only when there is a real need for it. Most content slots have none.
+- Never use `-content`, `-button` or `-element` to tell the two apart in new slots.
+
+## `props` in a wrapper slot
+
+If the element needs attributes, listeners or a ref from us, the scope has a typed `props` object. The user puts it on their element with `v-bind="props"`.
+
+- **Name:** always `props`, and never flat in the scope. See [Slot props for elements the component controls](./BOOTSTRAP_V6_MIGRATION.md#slot-props-for-elements-the-component-controls).
+- **Next to it:** the same scope as the content slot.
+- **What goes in:** what makes the element work and puts it in the right place. For a button, that includes `type: 'button'`. Looks (button variant, size) stay out, and so do the options for the built-in element (`close.attrs`).
+- **Disabled states:** the listeners check them too, because the user's element may not be a native button.
+- **`aria-label`:** leave it out when the user's own text can name the element. The close buttons only pass it when the `label` option is set, so "Dismiss" isn't announced as "Close". `BFormSpinbutton` always passes its `labels`, because `+` and `-` are not names.
+
+## In a component
+
+Put the content slot inside the wrapper slot's fallback. The wrapper then wins with no extra check:
+
+```vue-html
+<slot name="increment-wrapper" :has-focus="focused" :props="wrapperProps">
+  <button v-bind="wrapperProps" :class="buttonClasses">
+    <slot name="increment" :has-focus="focused"><DefaultIcon /></slot>
+  </button>
+</slot>
+```
+
+Type both slots in `ComponentSlots.ts`, and export the type of `props`. Test that the content slot fills, that the wrapper replaces and wins, and that an element bound to `props` works.
+
+## Documenting a content slot
+
+If the element is a button, say that a whole button must not go in the slot: that gives a button inside a button, which is invalid HTML.
+
+## Exceptions
+
+These keep their plain name although they don't fill an element:
+
+| Slots                                                                                                                       | Why                            |
+| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `activator`                                                                                                                 | An element the user supplies   |
+| Icons and images: `icon`, `caret`, `img`, `dismiss-icon`, `more-icon`, `icon-clear`, `loading-spinner`                      | The slot is the picture itself |
+| `BCombobox` `#chip`, `BCarousel` `#controls`, `BPlaceholderTable` `#thead` / `#tfoot` (and its default slot, the `<tbody>`) | They replace the whole part    |
+
+`#button-content` and `#back-content` on the menus are existing names that already fill. They stay.
+
+A slot that adds something at a position (`BNavItem` `#after`, `BTabs` `#tabs-start`, a select's `#first`) has no built-in element, so there is nothing to replace.

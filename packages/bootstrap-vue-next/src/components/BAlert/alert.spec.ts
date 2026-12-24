@@ -1,10 +1,13 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { h } from 'vue'
 import BAlert from './BAlert.vue'
 import BCloseButton from '../BButton/BCloseButton.vue'
 import BButton from '../BButton/BButton.vue'
 import BLink from '../BLink/BLink.vue'
 import BProgress from '../BProgress/BProgress.vue'
+import type { CloseWrapperProps } from '../../types'
+import type { BvTriggerableEvent } from '../../utils'
 
 describe('alert', () => {
   enableAutoUnmount(afterEach)
@@ -921,5 +924,49 @@ describe('alert', () => {
       slots: { default: 'content' },
     })
     expect(wrapper.get('.alert').classes()).not.toContain('flex-wrap')
+  })
+})
+
+describe('BAlert close slots', () => {
+  it.each([
+    ['with a title', { title: 'Title' }],
+    ['without a title', {}],
+  ])('close-wrapper replaces the close button and wins over close, %s', async (_, props) => {
+    const wrapper = mount(BAlert, {
+      props: {
+        modelValue: true,
+        dismissible: true,
+        body: 'Body',
+        close: { label: 'Close it' },
+        ...props,
+      },
+      slots: {
+        close: 'content',
+        'close-wrapper': ({ props: bound }: { props: CloseWrapperProps }) =>
+          h('button', { ...bound, id: 'mine' }, 'X'),
+      },
+    })
+    expect(wrapper.findAll('button')).toHaveLength(1)
+    const button = wrapper.get('#mine')
+    expect(button.text()).toBe('X')
+    expect(button.classes()).toContain('ms-auto')
+    expect(button.attributes()).toMatchObject({ type: 'button', 'aria-label': 'Close it' })
+
+    await button.trigger('click')
+    expect((wrapper.emitted('hide')?.[0]?.[0] as BvTriggerableEvent | undefined)?.trigger).toBe(
+      'close',
+    )
+  })
+
+  it('close fills the button; its text names it unless a label is set', async () => {
+    const wrapper = mount(BAlert, {
+      props: { modelValue: true, dismissible: true, body: 'Body' },
+      slots: { close: '<i>Dismiss</i>' },
+    })
+    const button = wrapper.get('button')
+    expect(button.html()).toContain('<i>Dismiss</i>')
+    expect(button.attributes('aria-label')).toBeUndefined()
+    await wrapper.setProps({ close: { label: 'Close it' } })
+    expect(button.attributes('aria-label')).toBe('Close it')
   })
 })

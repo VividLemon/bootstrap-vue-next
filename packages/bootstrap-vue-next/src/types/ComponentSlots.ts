@@ -86,11 +86,29 @@ export interface BDialogSlotsData extends Omit<ShowHideSlotsData, 'hide'> {
   ok: (value?: unknown) => void
 }
 
+/**
+ * Props for the element that replaces a built-in close button (`close-wrapper`,
+ * `header-close-wrapper`). Bind them with `v-bind="props"` on that one element: the click closes the
+ * component, and `class` puts the element where the built-in button was.
+ */
+export interface CloseWrapperProps {
+  type: 'button'
+  class: string
+  /** Only set when the close button's `label` option is: your element's own text names it otherwise */
+  'aria-label'?: string
+  /** Set by `focus="close"` (`BDialog`, `BDrawer`) */
+  autofocus?: true
+  onClick: (event: MouseEvent) => void
+}
+
 export interface BDialogSlots {
   default?: (props: BDialogSlotsData) => any
   footer?: (props: BDialogSlotsData) => any
   header?: (props: BDialogSlotsData) => any
+  /** Fills the header close button */
   'header-close'?: (props: BDialogSlotsData) => any
+  /** Replaces the header close button: bind `props` to your element */
+  'header-close-wrapper'?: (props: BDialogSlotsData & { props: CloseWrapperProps }) => any
   title?: (props: BDialogSlotsData) => any
 }
 
@@ -111,7 +129,10 @@ export interface BDrawerSlots {
   default?: (props: BDrawerSlotsData) => any
   footer?: (props: BDrawerSlotsData) => any
   header?: (props: BDrawerSlotsData) => any
+  /** Fills the header close button */
   'header-close'?: (props: BDrawerSlotsData) => any
+  /** Replaces the header close button: bind `props` to your element */
+  'header-close-wrapper'?: (props: BDrawerSlotsData & { props: CloseWrapperProps }) => any
   title?: (props: BDrawerSlotsData) => any
 }
 
@@ -143,7 +164,10 @@ export interface BPopoverSlots {
 export interface BToastSlots {
   default?: (props: ShowHideSlotsData) => any
   title?: (props: ShowHideSlotsData) => any
+  /** Fills the close button */
   close?: (props: ShowHideSlotsData) => any
+  /** Replaces the close button: bind `props` to your element */
+  'close-wrapper'?: (props: ShowHideSlotsData & { props: CloseWrapperProps }) => any
 }
 
 export type BAlertSlots = BToastSlots
@@ -516,10 +540,34 @@ export type BTabSlots = {
   title?: (props: Record<string, never>) => any
 }
 
-export type BFormSpinbuttonSlots = {
-  decrement?: (props: { hasFocus: boolean }) => any
+/**
+ * Props for the element that replaces a `BFormSpinbutton` button (`increment-wrapper`,
+ * `decrement-wrapper`). Bind them with `v-bind="props"` on that one element: the listeners step the
+ * value and repeat while the element is held down.
+ */
+export interface SpinbuttonWrapperProps {
+  type: 'button'
+  tabindex: '-1'
+  /** `true` while the spinbutton is disabled or readonly */
+  disabled: boolean
+  'aria-disabled'?: true
+  'aria-controls': string
+  'aria-keyshortcuts': 'ArrowUp' | 'ArrowDown'
+  /** The `increment` / `decrement` text of the `labels` prop */
+  'aria-label'?: string
+  onMousedown: (event: MouseEvent) => void
+  onTouchstart: (event: TouchEvent) => void
+}
 
+export type BFormSpinbuttonSlots = {
+  /** Fills the decrement button */
+  decrement?: (props: { hasFocus: boolean }) => any
+  /** Replaces the decrement button: bind `props` to your element */
+  'decrement-wrapper'?: (props: { hasFocus: boolean; props: SpinbuttonWrapperProps }) => any
+  /** Fills the increment button */
   increment?: (props: { hasFocus: boolean }) => any
+  /** Replaces the increment button: bind `props` to your element */
+  'increment-wrapper'?: (props: { hasFocus: boolean; props: SpinbuttonWrapperProps }) => any
 }
 
 /**

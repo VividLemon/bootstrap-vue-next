@@ -80,6 +80,14 @@ To provide a formatter function, set the prop `formatter-fn` to a method referen
 
 <<< DEMO ./demo/FormSpinbuttonCustomFormatting.vue
 
+## Custom buttons
+
+The `increment` and `decrement` slots fill the buttons, for example with another icon. Don't put a
+whole button in them. To use your own buttons, use `increment-wrapper` and `decrement-wrapper` and
+bind their `props`: they step the value, repeat while held down, and follow `disabled` and `readonly`.
+
+<<< DEMO ./demo/FormSpinbuttonSlots.vue
+
 ## Disabled and readonly states
 
 <<< DEMO ./demo/FormSpinbuttonReadonly.vue
