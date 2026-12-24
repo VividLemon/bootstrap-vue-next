@@ -84,6 +84,20 @@ describe('submenu', () => {
       expect(wrapper.get('button').text()).toBe('Custom')
     })
 
+    it('gives the default slot its own open state as visible', async () => {
+      const state = ({ visible }: { visible: boolean }) => h('i', String(visible))
+      const wrapper = mountMenu({}, () => [
+        h(BSubmenu, { id: 'a', text: 'A' }, { default: state }),
+        h(BSubmenu, { id: 'b', text: 'B' }, { default: state }),
+      ])
+      const states = () => wrapper.findAll('i').map((el) => el.text())
+      expect(states()).toEqual(['false', 'false'])
+      await wrapper.get('#a').trigger('click')
+      expect(states()).toEqual(['true', 'false'])
+      await wrapper.get('#b').trigger('click')
+      expect(states()).toEqual(['false', 'true'])
+    })
+
     it('puts fallthrough attrs on the trigger and menuAttrs on the nested menu', () => {
       const wrapper = mount(BSubmenu, {
         props: { id: 's', menuAttrs: { class: 'nested', 'data-y': '2' } },

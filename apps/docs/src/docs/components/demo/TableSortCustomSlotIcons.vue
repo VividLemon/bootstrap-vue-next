@@ -1,19 +1,12 @@
 <!-- eslint-disable vue/no-v-html -->
 <template>
   <div>
-    <BTable
-      :fields="fields"
-      :items="items"
-      striped
-      hover
-      no-sortable-icon
-      @head-clicked="onHeadClicked"
-    >
+    <BTable v-model:sort-by="sortBy" :fields="fields" :items="items" striped hover no-sortable-icon>
       <!-- Custom header with sort icons for first_name -->
       <template #head(first_name)="data">
         <div class="sortable-header">
           {{ data.label }}
-          <span v-if="getSortIcon(data.field)" v-html="getSortIcon(data.field)" />
+          <span v-html="getSortIcon(data.field)" />
         </div>
       </template>
 
@@ -21,7 +14,7 @@
       <template #head(last_name)="data">
         <div class="sortable-header">
           {{ data.label }}
-          <span v-if="getSortIcon(data.field)" v-html="getSortIcon(data.field)" />
+          <span v-html="getSortIcon(data.field)" />
         </div>
       </template>
 
@@ -29,7 +22,7 @@
       <template #head(age)="data">
         <div class="sortable-header">
           {{ data.label }}
-          <span v-if="getSortIcon(data.field)" v-html="getSortIcon(data.field)" />
+          <span v-html="getSortIcon(data.field)" />
         </div>
       </template>
     </BTable>
@@ -37,7 +30,8 @@
 </template>
 
 <script setup lang="ts">
-import type { TableField } from 'bootstrap-vue-next'
+import { ref } from 'vue'
+import type { BTableSortBy, TableField } from 'bootstrap-vue-next'
 
 interface Person {
   first_name: string
@@ -58,6 +52,8 @@ const items: Person[] = [
   { first_name: 'Alice', last_name: 'Johnson', age: 28 },
 ]
 
+const sortBy = ref<BTableSortBy[]>([])
+
 // Custom SVG icons (you could also use Bootstrap Icons, Font Awesome, etc.)
 // Note: In production, prefer component-based icons over v-html for better security
 const icons = {
@@ -68,23 +64,11 @@ const icons = {
     '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M8 12l-3-3h6l-3 3z"/></svg>',
 }
 
-function getSortIcon(field: TableField<Person>): string {
-  // thAttrs can be an object or function, so check if it's an object first
-  const ariaSort =
-    typeof field.thAttrs === 'object' && field.thAttrs !== null
-      ? field.thAttrs['aria-sort']
-      : undefined
-
-  if (ariaSort === 'ascending') return icons.ascending
-  if (ariaSort === 'descending') return icons.descending
-  if (ariaSort === 'none') return icons.none
-
-  return ''
-}
-
-function onHeadClicked() {
-  // Sorting is handled automatically by BTable
-  // This event is available if you need additional custom logic
+const getSortIcon = (field: TableField<Person>) => {
+  const order = sortBy.value.find((sort) => sort.key === field.key)?.order
+  if (order === 'asc') return icons.ascending
+  if (order === 'desc') return icons.descending
+  return icons.none
 }
 </script>
 

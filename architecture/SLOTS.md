@@ -30,6 +30,10 @@ If the element needs attributes, listeners or a ref from us, the scope has a typ
 - **Disabled states:** the listeners check them too, because the user's element may not be a native button.
 - **`aria-label`:** leave it out when the user's own text can name the element. The close buttons only pass it when the `label` option is set, so "Dismiss" isn't announced as "Close". `BFormSpinbutton` always passes its `labels`, because `+` and `-` are not names.
 
+## Adding state or functions to a scope
+
+Add a field only when the parent can't easily get it another way. The bar, and the fields already rejected, are in [`SLOT_SCOPES_REVIEW.md`](./SLOT_SCOPES_REVIEW.md).
+
 ## In a component
 
 Put the content slot inside the wrapper slot's fallback. The wrapper then wins with no extra check:

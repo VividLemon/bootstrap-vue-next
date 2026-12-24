@@ -66,8 +66,11 @@ export type BSubmenuSlots = {
   'back-content'?: (props: Record<string, never>) => any
   /** Content of the trigger. Default: `text` */
   'button-content'?: (props: Record<string, never>) => any
-  /** Content of the nested menu */
-  default?: (props: Record<string, never>) => any
+  /**
+   * Content of the nested menu. `visible` is `true` while the submenu is open: it turns `false` when
+   * closing starts, before the fade-out ends
+   */
+  default?: (props: { visible: boolean }) => any
 }
 export type BMenuTextSlots = {
   default?: (props: Record<string, never>) => any
@@ -655,6 +658,11 @@ export interface BTableSlots<Item> extends Omit<
   'thead-top'?: (props: {
     columns: number
     fields: TableField<Item>[]
+    /**
+     * `true` when every item that `selectAllRows` selects is selected: the filtered items on all
+     * pages. `false` for an empty table and when the table isn't `selectable`
+     */
+    allRowsSelected: boolean
     selectAllRows: () => void
     clearSelected: () => void
   }) => any
@@ -664,6 +672,11 @@ export interface BTableSlots<Item> extends Omit<
     column: LiteralUnion<keyof Item>
     field: TableField<Item>
     isFoot: false
+    /**
+     * `true` when every item that `selectAllRows` selects is selected: the filtered items on all
+     * pages. `false` for an empty table and when the table isn't `selectable`
+     */
+    allRowsSelected: boolean
     selectAllRows: () => void
     clearSelected: () => void
   }) => any
@@ -697,6 +710,11 @@ export interface BTableSlots<Item> extends Omit<
     column: LiteralUnion<keyof Item>
     field: TableField<Item>
     isFoot: true
+    /**
+     * `true` when every item that `selectAllRows` selects is selected: the filtered items on all
+     * pages. `false` for an empty table and when the table isn't `selectable`
+     */
+    allRowsSelected: boolean
     selectAllRows: () => void
     clearSelected: () => void
   }) => any
