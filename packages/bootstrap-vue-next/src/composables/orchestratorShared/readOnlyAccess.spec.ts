@@ -4,7 +4,7 @@
  * composables read their input through a `shallowRef`
  */
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { computed, defineComponent, h, isProxy, nextTick, reactive, ref } from 'vue'
+import { computed, defineComponent, h, isProxy, nextTick, reactive, ref, watch } from 'vue'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BApp from '../../components/BApp/BApp.vue'
 import { useToast } from '../useToast'
@@ -76,6 +76,56 @@ describe('useToast get / list', () => {
 
     controller.set({ title: 'After' })
     expect(handle.props.title).toBe('After')
+  })
+
+  // `list()` tracks which toasts exist, not their props: building a handle must not read the item.
+  // Otherwise every `set()` would run these watchers, and one that calls `set()` would loop
+  it('does not run a watcher of list() again when a toast changes', async () => {
+    let toast: ReturnType<typeof useToast> | undefined
+    const onList = vi.fn<(count: number) => void>()
+    mountWith(() => {
+      toast = useToast()
+      const status = toast.create({ id: 'status', title: 'Status' })
+      watch(
+        () => toast!.list(),
+        (toasts) => {
+          onList(toasts.length)
+          status.set({ body: `${toasts.length} toasts` })
+        },
+      )
+    })
+
+    toast!.create({ id: 'other', title: 'Other' })
+    await nextTick()
+    await nextTick()
+    expect(onList).toHaveBeenCalledTimes(1)
+    expect(toast!.get('status')?.props.body).toBe('2 toasts')
+
+    toast!.get('other')!.hide()
+    expect(onList).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows and hides through a handle taken before the toast mounted, and after a remount', async () => {
+    let toast: ReturnType<typeof useToast> | undefined
+    const wrapper = mountWith(() => {
+      toast = useToast()
+    })
+    const controller = toast!.create({ id: 'early', body: 'early', noFade: true })
+    const handle = toast!.get('early')!
+    const expectState = (state: string) =>
+      vi.waitFor(() => expect(controller as { state?: string }).toHaveProperty('state', state))
+
+    handle.show()
+    await expectState('shown')
+    handle.hide()
+    await expectState('hidden')
+
+    await wrapper.setProps({ noOrchestrator: true })
+    await wrapper.setProps({ noOrchestrator: false })
+    handle.show()
+    await expectState('shown')
+    handle.hide()
+    await expectState('hidden')
   })
 
   it('shows and hides through the handle', async () => {
