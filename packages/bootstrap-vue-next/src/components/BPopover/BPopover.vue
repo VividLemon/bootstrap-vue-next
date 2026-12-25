@@ -519,12 +519,19 @@ const activatorSlotData = computed<ActivatorSlotsData>(() => ({
 
 // Escape dismisses the tooltip or popover (WCAG 1.4.13), wherever focus is. The key press is
 // consumed, so inside a dialog the first Escape closes this and the next one the dialog.
-// Listening in the capture phase runs this before the dialog's own handler
+// Listening in the capture phase runs this before the dialog's own handler.
+// Only a popover on screen takes the key: during the show delay Escape cancels the show and goes
+// on to others, and one hidden because its reference is out of view ignores it
 useEventListener(
   () => getSafeDocument(),
   'keydown',
   (event: KeyboardEvent) => {
     if (event.key !== 'Escape' || !isShowing() || isManual.value || props.noAutoClose) return
+    if (!visible.value) {
+      void hide('esc', true)
+      return
+    }
+    if (hidden.value) return
     event.preventDefault()
     event.stopPropagation()
     void hide('esc', true)

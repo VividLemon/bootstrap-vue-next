@@ -181,11 +181,29 @@ describe('nav-item-menu', () => {
         toggle: () => Promise<unknown>
       }
       expect(await vm.show()).toBe('show-prevented')
-      expect(await vm.toggle()).toBe('show-prevented')
+      expect(await vm.toggle()).toBe(false)
+      expect(wrapper.emitted('toggle')).toBeUndefined()
       await wrapper.get('button#n').trigger('keydown', { key: 'ArrowDown' })
       await flush()
       expect(wrapper.classes()).not.toContain('show')
       expect(wrapper.emitted('show')).toBeUndefined()
+    })
+
+    it('renders closed when it is disabled and v-model is true', () => {
+      const wrapper = mountItem({ disabled: true, modelValue: true })
+      expect(wrapper.classes()).not.toContain('show')
+      expect(wrapper.get('.menu').classes()).not.toContain('show')
+    })
+
+    it('emits toggle once per toggle click, and preventing it keeps the menu closed', async () => {
+      const wrapper = mountItem({
+        onToggle: (event: { preventDefault: () => void }) => event.preventDefault(),
+      })
+      await wrapper.get('button#n').trigger('click')
+      await flush()
+      expect(wrapper.emitted('toggle')).toHaveLength(1)
+      expect(wrapper.emitted('toggle-prevented')).toHaveLength(1)
+      expect(wrapper.classes()).not.toContain('show')
     })
 
     it('closes when it becomes disabled', async () => {

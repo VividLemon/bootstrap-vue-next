@@ -137,6 +137,13 @@ export const showHideSlotsData = {
   },
 } as const satisfies SlotScopeReference
 
+/** `toggle` of the components whose own toggle emits it on click (BMenu and what builds on it) */
+export const clickToggleEmit = {
+  ...showHideEmits.toggle,
+  description:
+    "Emitted once just before the component is toggled by a click on its toggle, the exposed 'toggle()' function or the useComponentToggle composable. Cancelable: preventing it leaves the component as it is. Not emitted while `disabled`",
+} as const
+
 /** Slot scope of the dismissible components (BAlert and BToast): `active` is the countdown */
 export const dismissibleSlotsData = {
   ...showHideSlotsData,

@@ -195,6 +195,53 @@ describe('menu', () => {
       expect(hidden[0][0].trigger).toBe('toggle')
     })
 
+    it('emits toggle once per toggle click, before show and hide', async () => {
+      const calls: string[] = []
+      const log = (event: BvTriggerableEvent) => calls.push(event.eventType)
+      const wrapper = mountMenu({ onToggle: log, onShow: log, onHide: log })
+      const toggle = wrapper.get('#m')
+      await toggle.trigger('click')
+      await flush()
+      expect(calls).toEqual(['toggle', 'show'])
+      await toggle.trigger('click')
+      await flush()
+      expect(calls).toEqual(['toggle', 'show', 'toggle', 'hide'])
+      const events = wrapper.emitted('toggle') as [BvTriggerableEvent][]
+      expect(events.every(([event]) => event.cancelable)).toBe(true)
+    })
+
+    it('a prevented toggle click neither opens nor closes the menu', async () => {
+      const wrapper = mountMenu({ onToggle: (event: BvTriggerableEvent) => event.preventDefault() })
+      const toggle = wrapper.get('#m')
+      await toggle.trigger('click')
+      await flush()
+      expect(wrapper.get('.menu').classes()).not.toContain('show')
+      expect(wrapper.emitted('show')).toBeUndefined()
+      expect(wrapper.emitted('toggle-prevented')).toHaveLength(1)
+
+      await wrapper.setProps({ modelValue: true })
+      await flush()
+      await toggle.trigger('click')
+      await flush()
+      expect(wrapper.get('.menu').classes()).toContain('show')
+      expect(wrapper.emitted('hide')).toBeUndefined()
+      expect(wrapper.emitted('toggle')).toHaveLength(2)
+    })
+
+    it('a toggle click in an activator slot emits toggle once', async () => {
+      const wrapper = mountMenu(
+        {},
+        {
+          activator: ({ props }: { props: Record<string, unknown> }) =>
+            h('button', { ...props, class: 'opener' }, 'Open'),
+        },
+      )
+      await wrapper.get('.opener').trigger('click')
+      await flush()
+      expect(wrapper.emitted('toggle')).toHaveLength(1)
+      expect(wrapper.get('.menu').classes()).toContain('show')
+    })
+
     it('follows v-model', async () => {
       const wrapper = mountMenu({ modelValue: false })
       await wrapper.setProps({ modelValue: true })
@@ -436,13 +483,15 @@ describe('menu', () => {
     it('cannot be opened by toggle()', async () => {
       const wrapper = mountMenu({ disabled: true })
       const result = await (wrapper.vm as unknown as { toggle: () => Promise<unknown> }).toggle()
-      expect(result).toBe('show-prevented')
+      expect(result).toBe(false)
       expect(wrapper.get('.menu').classes()).not.toContain('show')
+      expect(wrapper.emitted('toggle')).toBeUndefined()
       expect(wrapper.emitted('show')).toBeUndefined()
     })
 
     it('does not stay open when it mounts disabled with a true v-model', async () => {
       const wrapper = mountMenu({ disabled: true, modelValue: true })
+      expect(wrapper.get('.menu').classes()).not.toContain('show')
       await flush()
       expect(wrapper.get('.menu').classes()).not.toContain('show')
       expect(wrapper.get('#m').attributes('aria-expanded')).toBe('false')
@@ -471,6 +520,19 @@ describe('menu', () => {
       expect(wrapper.get('.menu').classes()).not.toContain('show')
       const hidden = wrapper.emitted('hidden') as [BvTriggerableEvent][]
       expect(hidden[0][0].trigger).toBe('disabled')
+    })
+
+    it('closes when it becomes disabled even if hide is prevented', async () => {
+      const wrapper = mountMenu({
+        modelValue: true,
+        onHide: (event: BvTriggerableEvent) => event.preventDefault(),
+      })
+      await flush()
+      await wrapper.setProps({ disabled: true })
+      await flush()
+      expect(wrapper.get('.menu').classes()).not.toContain('show')
+      expect(wrapper.emitted('hide-prevented')).toBeUndefined()
+      expect(wrapper.emitted('update:modelValue')).toEqual([[false]])
     })
   })
 

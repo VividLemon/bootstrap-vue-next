@@ -553,7 +553,7 @@ const onCalendarKeydown = (event: KeyboardEvent) => {
 
 const show = () => menu.value?.show() ?? Promise.resolve(false)
 const hide = (trigger?: string) => menu.value?.hide(trigger) ?? Promise.resolve(false)
-const toggle = () => (open.value ? hide() : show())
+const toggle = () => menu.value?.toggle() ?? Promise.resolve(false)
 
 defineExpose({
   hide,

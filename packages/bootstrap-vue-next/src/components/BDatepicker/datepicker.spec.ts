@@ -322,6 +322,28 @@ describe('datepicker', () => {
       const wrapper = mountPicker({ readonly: true })
       await open(wrapper)
       expect(wrapper.emitted('update:open')).toBeUndefined()
+      expect(wrapper.emitted('toggle')).toBeUndefined()
+      const vm = wrapper.vm as unknown as { toggle: () => Promise<unknown> }
+      expect(await vm.toggle()).toBe(false)
+      expect(wrapper.emitted('toggle')).toBeUndefined()
+    })
+
+    it('emits toggle once for a click and for toggle(), and preventing it keeps it closed', async () => {
+      const wrapper = mountPicker()
+      await open(wrapper)
+      expect(wrapper.emitted('toggle')).toHaveLength(1)
+      expect(wrapper.emitted('update:open')).toEqual([[true]])
+
+      const prevented = mountPicker({
+        id: 'dp2',
+        onToggle: (event: { preventDefault: () => void }) => event.preventDefault(),
+      })
+      await open(prevented)
+      expect(prevented.emitted('toggle')).toHaveLength(1)
+      const vm = prevented.vm as unknown as { toggle: () => Promise<unknown> }
+      expect(await vm.toggle()).toBe('toggle-prevented')
+      expect(prevented.emitted('toggle')).toHaveLength(2)
+      expect(prevented.emitted('update:open')).toBeUndefined()
     })
   })
 })
