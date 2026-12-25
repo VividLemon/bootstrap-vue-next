@@ -7,6 +7,7 @@
       <slot
         name="thead-top"
         v-bind="scope"
+        :all-rows-selected="allRowsSelected"
         :clear-selected="selectedItemsController.clear"
         :select-all-rows="selectedItemsController.setAll"
         :fields="computedFields"
@@ -50,6 +51,7 @@
       <slot
         :name
         v-bind="scope"
+        :all-rows-selected="allRowsSelected"
         :select-all-rows="selectedItemsController.setAll"
         :clear-selected="selectedItemsController.clear"
       />
@@ -67,6 +69,7 @@
             : 'head()'
         "
         v-bind="scope"
+        :all-rows-selected="allRowsSelected"
         :select-all-rows="selectedItemsController.setAll"
         :clear-selected="selectedItemsController.clear"
       >
@@ -111,7 +114,7 @@
 <script setup lang="ts" generic="Item">
 import { resolvePartColor, toColorClasses } from '../../composables/useThemeClasses'
 import { useToNumber } from '@vueuse/core'
-import { computed, mergeProps, readonly, toRef, watch } from 'vue'
+import { computed, mergeProps, readonly, toRaw, toRef, watch } from 'vue'
 import BTableLite from './BTableLite.vue'
 import BTd from './BTd.vue'
 import BTr from './BTr.vue'
@@ -344,6 +347,23 @@ const selectedItemsController = useTableSelectedItems({
     },
   },
 })
+
+/**
+ * For the slots that get `selectAllRows`: whether everything it selects is selected. One `Set` for
+ * the whole table, because `selectedItemsController.has` searches the selection for every item.
+ * `toRaw`: a `v-model` array may hold reactive proxies of the same items
+ */
+const allRowsSelected = computed(() => {
+  if (
+    !props.selectable ||
+    computedItems.value.length === 0 ||
+    selectedItemsModel.value.length === 0
+  )
+    return false
+  const selected = new Set<unknown>(selectedItemsModel.value.map((value) => toRaw(value)))
+  return computedItems.value.every((item) => selected.has(toRaw(selectedItemsController.get(item))))
+})
+
 useTableKeyboardNavigationInjector({
   isSortable: sortController.isSortable,
   selectable: () => props.selectable,

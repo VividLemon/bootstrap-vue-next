@@ -29,6 +29,11 @@ const sharedSlots: SlotScopeReference = {
     type: 'string',
     description: 'The id of the drawer element',
   },
+  inline: {
+    type: 'boolean',
+    description:
+      '`true` while the drawer renders in the page instead of sliding in: a `responsive` drawer at or above its breakpoint, or a drawer in an expanded navbar. `false` on the server and until mounted',
+  },
   placement: {
     type: 'DrawerPlacement',
     description: 'The `placement` prop',

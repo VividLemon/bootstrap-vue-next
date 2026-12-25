@@ -64,6 +64,11 @@ export default {
     } as const
 
     const allRowsSelectionScope: SlotScopeReference = {
+      allRowsSelected: {
+        type: 'boolean',
+        description:
+          "Whether every item that `selectAllRows` selects is selected (the filtered items on all pages). `false` for an empty table and when the table isn't selectable",
+      },
       clearSelected: {
         type: '() => void',
         description: 'Unselect all rows (applicable if the table is in selectable mode)',
