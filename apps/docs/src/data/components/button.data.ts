@@ -120,7 +120,14 @@ export default {
           description: 'The content to replace the default loader',
         },
         'loading-spinner': {
-          description: 'The content to replace the default loading spinner',
+          description: 'Replaces the default loading spinner. Bind `props` on a `BSpinner`',
+          scope: {
+            props: {
+              type: 'ButtonSpinnerProps',
+              description:
+                'Bind with `v-bind="props"` on a `BSpinner`: `small` (from the button size) and `label` (the `loading-text`, only with `loading-fill`)',
+            },
+          },
         },
       } satisfies SlotRecord<keyof BButtonSlots>,
     },

@@ -1,8 +1,8 @@
 <template>
   <BTable v-model:expanded-items="expandedItems" :items="items">
     <template #cell(show_details)="row">
-      <BButton @click="row.toggleExpansion">
-        {{ row.expansionShowing ? 'Hide' : 'Show' }} Details
+      <BButton v-bind="row.expansion.props">
+        {{ row.expansion.showing ? 'Hide' : 'Show' }} Details
       </BButton>
     </template>
     <template #row-expansion="row">

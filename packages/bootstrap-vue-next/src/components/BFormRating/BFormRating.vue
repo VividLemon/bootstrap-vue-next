@@ -27,14 +27,8 @@
       class="rating-clear-button"
       @click="clearRating"
     >
-      <slot name="icon-clear">
-        <svg
-          viewBox="0 0 16 16"
-          role="img"
-          :aria-label="props.clearLabel"
-          xmlns="http://www.w3.org/2000/svg"
-          class="clear-icon"
-        >
+      <slot name="icon-clear" :props="clearIconProps">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" v-bind="clearIconProps">
           <g>
             <path :d="iconPaths.clear" />
           </g>
@@ -48,14 +42,16 @@
       @click="selectRating(itemIndex)"
     >
       <span class="b-form-rating-item">
-        <slot :item-index="itemIndex" :is-filled="isIconFull(index)" :is-half="isIconHalf(index)">
+        <slot
+          :item-index="itemIndex"
+          :is-filled="isIconFull(index)"
+          :is-half="isIconHalf(index)"
+          :props="iconProps"
+        >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            :width="computedSize"
-            :height="computedSize"
+            v-bind="iconProps"
             fill="currentColor"
-            :class="[iconColors[index]?.class]"
-            :style="iconColors[index]?.style"
             viewBox="0 0 16 16"
           >
             <path :d="getIcon(index)" />
@@ -82,7 +78,13 @@ import { useTextDirection, useToNumber } from '@vueuse/core'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import { getLocaleDirection } from '../../utils/localeDirection'
-import type { BFormRatingProps, BFormRatingSlots, Size } from '../../types'
+import type {
+  BFormRatingProps,
+  BFormRatingSlots,
+  RatingClearIconProps,
+  RatingIconProps,
+  Size,
+} from '../../types'
 
 const lengthDefault = 5
 const _props = withDefaults(defineProps<Omit<BFormRatingProps, 'modelValue'>>(), {
@@ -209,22 +211,28 @@ const roundedValue = computed(() => {
   return Math.round((val + Number.EPSILON) * factor) / factor
 })
 
-const iconColors = computed(() =>
-  Array.from({ length: computedLength.value }, () => {
-    if (isDisabled.value) {
-      return { class: 'is-disabled', style: {} }
-    }
-    const colorClasses = {
-      ...toColorClasses('fg', getThemeColor(computedColor.value.theme)),
-      ...toColorClasses('bg', computedColor.value.bg),
-      ...toColorClasses('fg', computedColor.value.fg),
-    }
-    if (computedColor.value.theme || computedColor.value.bg || computedColor.value.fg) {
-      return { class: colorClasses, style: {} }
-    }
-    return { class: '', style: {} }
-  }),
-)
+const iconClass = computed<RatingIconProps['class']>(() => {
+  if (isDisabled.value) return 'is-disabled'
+  const { theme, bg, fg } = computedColor.value
+  if (!theme && !bg && !fg) return ''
+  return {
+    ...toColorClasses('fg', getThemeColor(theme)),
+    ...toColorClasses('bg', bg),
+    ...toColorClasses('fg', fg),
+  }
+})
+
+const iconProps = computed<RatingIconProps>(() => ({
+  class: iconClass.value,
+  width: computedSize.value,
+  height: computedSize.value,
+}))
+
+const clearIconProps = computed<RatingClearIconProps>(() => ({
+  class: 'clear-icon',
+  role: 'img',
+  'aria-label': props.clearLabel,
+}))
 
 //add keyboard support
 const onKeydown = (e: KeyboardEvent) => {

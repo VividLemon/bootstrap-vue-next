@@ -20,12 +20,12 @@
           @update:model-value="allRowsSelected ? clearSelected() : selectAllRows()"
         />
       </template>
-      <template #cell(selected)="{ item, rowSelected, selectRow, unselectRow }">
+      <template #cell(selected)="{ item, selection }">
         <BFormCheckbox
           plain
           :aria-label="`Select ${item.name}`"
-          :model-value="rowSelected"
-          @update:model-value="rowSelected ? unselectRow() : selectRow()"
+          :model-value="selection.selected"
+          @update:model-value="selection.toggle"
         />
       </template>
     </BTable>

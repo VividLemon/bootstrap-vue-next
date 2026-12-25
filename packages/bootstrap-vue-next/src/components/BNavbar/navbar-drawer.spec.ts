@@ -7,7 +7,7 @@ import BNavbarDrawer from './BNavbarDrawer.vue'
 import BNavbarToggle from './BNavbarToggle.vue'
 import BDrawer from '../BDrawer/BDrawer.vue'
 import { createBootstrap } from '../../plugins/createBootstrap'
-import type { BDrawerSlotsData, CloseWrapperProps } from '../../types'
+import type { BDrawerSlotsData, CloseWrapperProps, HeaderTitleProps } from '../../types'
 import type { BvTriggerableEvent } from '../../utils'
 
 /** Let Vue patch and a few animation frames pass */
@@ -319,5 +319,14 @@ describe('navbar drawer', () => {
       await flush()
       expect([...observers].every(({ targets }) => targets.length === 0)).toBe(true)
     })
+  })
+
+  it('forwards props to the header slot', () => {
+    const wrapper = mount(BNavbarDrawer, {
+      slots: { header: ({ props }: { props: HeaderTitleProps }) => h('h2', props, 'Mine') },
+    })
+    const label = wrapper.get('dialog').attributes('aria-labelledby')
+    expect(label).toBeTruthy()
+    expect(wrapper.get('h2').attributes('id')).toBe(label)
   })
 })

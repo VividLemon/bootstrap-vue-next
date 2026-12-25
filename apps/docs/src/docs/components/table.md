@@ -377,18 +377,15 @@ explicit scoped slot provided.
 
 The slot's scope variable (`data` in the above sample) will have the following properties:
 
-| Property           | Type                               | Description                                                                                                                                                                  |
-| ------------------ | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index`            | number                             | The row number (indexed from zero) relative to the _displayed_ rows                                                                                                          |
-| `item`             | Item                               | The entire raw record data (i.e. `items[index]`) for this row (before any formatter is applied)                                                                              |
-| `value`            | unknown                            | The value for this key in the record (`null` or `undefined` if a virtual column), or the output of the field's [`formatter` function](#formatter-callback)                   |
-| `unformatted`      | unknown                            | The raw value for this key in the item record (`null` or `undefined` if a virtual column), before being passed to the field's [`formatter` function](#formatter-callback)    |
-| `field`            | `(typeof computedFields.value)[0]` | The field's normalized field definition object                                                                                                                               |
-| `expansionShowing` | boolean                            | Will be `true` if the row's `row-expansion` scoped slot is visible. See section [Row expansion support](#row-expansion-support) below for additional information             |
-| `toggleExpansion`  | `() => void`                       | Can be called to toggle the visibility of the rows `row-expansion` scoped slot. See section [Row expansion support](#row-expansion-support) below for additional information |
-| `rowSelected`      | boolean                            | Will be `true` if the row has been selected. See section [Row select support](#row-select-support) for additional information                                                |
-| `selectRow`        | `(index?: number) => void`         | When called, selects the current row. See section [Row select support](#row-select-support) for additional information                                                       |
-| `unselectRow`      | `(index?: number) => void`         | When called, unselects the current row. See section [Row select support](#row-select-support) for additional information                                                     |
+| Property      | Type                               | Description                                                                                                                                                               |
+| ------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index`       | number                             | The row number (indexed from zero) relative to the _displayed_ rows                                                                                                       |
+| `item`        | Item                               | The entire raw record data (i.e. `items[index]`) for this row (before any formatter is applied)                                                                           |
+| `value`       | unknown                            | The value for this key in the record (`null` or `undefined` if a virtual column), or the output of the field's [`formatter` function](#formatter-callback)                |
+| `unformatted` | unknown                            | The raw value for this key in the item record (`null` or `undefined` if a virtual column), before being passed to the field's [`formatter` function](#formatter-callback) |
+| `field`       | `(typeof computedFields.value)[0]` | The field's normalized field definition object                                                                                                                            |
+| `expansion`   | `TableRowExpansion`                | The row's expansion: `showing`, `toggle()` and `props`. See section [Row expansion support](#row-expansion-support)                                                       |
+| `selection`   | `TableRowSelection`                | The row's selection: `selected`, `select()`, `unselect()` and `toggle()`. Only in `<BTable>`. See section [Row select support](#row-select-support)                       |
 
 **Notes:**
 
@@ -604,9 +601,18 @@ The expanded/collapsed state of rows is controlled via the `v-model:expanded-ite
 
 When an item is present in the `expanded-items` array **and** a `row-expansion` scoped slot exists, a new row will be shown just below the item, with the rendered contents of the `row-expansion` scoped slot.
 
-In the scoped field slot, you can toggle the visibility of the row's `row-expansion` scoped slot by
-calling the `toggleExpansion` function passed to the field's scoped slot variable. You can use the
-scoped fields slot variable `expansionShowing` to determine the visibility of the `row-expansion` slot.
+The `cell()` slots and the `row-expansion` slot get an `expansion` object for their row:
+
+| Member              | Type                     | Description                                                                         |
+| ------------------- | ------------------------ | ----------------------------------------------------------------------------------- |
+| `expansion.showing` | `boolean`                | Whether the row is expanded                                                         |
+| `expansion.toggle`  | `() => void`             | Expands or collapses the row                                                        |
+| `expansion.props`   | `TableRowExpansionProps` | `onClick`, `aria-expanded` and `aria-controls`, for the button that expands the row |
+
+Bind `props` on your button: `<BButton v-bind="row.expansion.props">Details</BButton>`. It toggles the
+row, so don't add `@click="row.expansion.toggle"` too. `aria-controls` holds the `id` of the expansion
+row and is only set while that row is shown. To use your own `id`, return one from `tbody.trAttrs` for
+the type `'row-expansion'`; it must differ from the `id` of the item's own row.
 
 ::: info NOTE
 When using the `primary-key` prop, row expansion state will persist even when items are replaced with new object references, as long as the primary key value remains the same. This allows row expansion to stay open in scenarios like "Load more" or pagination.
@@ -647,19 +653,13 @@ onMounted(() => {
 
 **Available `row-expansion` scoped variable properties:**
 
-| Property          | Type                       | Description                                                                                                                   |
-| ----------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `item`            | `Item`                     | The entire row record data object                                                                                             |
-| `index`           | `number`                   | The current visible row number                                                                                                |
-| `fields`          | `TableField<Item>[]`       | The normalized fields definition array (in the _array of objects_ format)                                                     |
-| `toggleExpansion` | `() => void`               | Function to toggle visibility of the row's expansion slot                                                                     |
-| `rowSelected`     | `boolean`                  | Will be `true` if the row has been selected. See section [Row select support](#row-select-support) for additional information |
-| `selectRow`       | `(index?: number) => void` | When called, selects the current row. See section [Row select support](#row-select-support) for additional information        |
-| `unselectRow`     | `(index?: number) => void` | When called, unselects the current row. See section [Row select support](#row-select-support) for additional information      |
-
-::: info NOTE
-the row select related scope properties are only available in `<BTable>`.
-:::
+| Property    | Type                 | Description                                                                                                                                         |
+| ----------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `item`      | `Item`               | The entire row record data object                                                                                                                   |
+| `index`     | `number`             | The current visible row number                                                                                                                      |
+| `fields`    | `TableField<Item>[]` | The normalized fields definition array (in the _array of objects_ format)                                                                           |
+| `expansion` | `TableRowExpansion`  | The row's expansion: `showing`, `toggle()` and `props`. See section [Row expansion support](#row-expansion-support)                                 |
+| `selection` | `TableRowSelection`  | The row's selection: `selected`, `select()`, `unselect()` and `toggle()`. Only in `<BTable>`. See section [Row select support](#row-select-support) |
 
 In the following example, we show two methods of toggling the visibility of the details: one via a
 button, and one via a checkbox. We also show the third row details defaulting to have details
@@ -701,12 +701,18 @@ Rows can also be programmatically selected and unselected via the `selection` AP
 | `selection.selectedItems: readonly Item[]` | The current selected items (same values as bound via `v-model:selected-items`). |
 | `selection.isActivated: boolean`           | Indicates whether selection is active and at least one item is selected.        |
 
+Inside a `cell()` or `row-expansion` slot, `selection` is the selection of that row. Its functions take
+no arguments:
+
+| Member               | Type         | Description                                                        |
+| -------------------- | ------------ | ------------------------------------------------------------------ |
+| `selection.selected` | `boolean`    | Whether the row is selected                                        |
+| `selection.select`   | `() => void` | Selects the row. In `single` mode, replaces any previous selection |
+| `selection.unselect` | `() => void` | Unselects the row                                                  |
+| `selection.toggle`   | `() => void` | Selects the row, or unselects it when it is selected               |
+
 **Programmatic row selection notes:**
 
-- `index` is the zero-based index of the table's **visible rows**, after filtering, sorting, and
-  pagination have been applied.
-- In `single` mode, `selectRow(index)` will unselect any previous selected row.
-- Attempting to `selectRow(index)` or `unselectRow(index)` on a non-existent row will be ignored.
 - The table must be `selectable` for any of these methods to have effect.
 - You can disable selection of rows via click events by setting the `no-select-on-click` prop. Rows
   will then only be selectable programmatically.

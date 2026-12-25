@@ -1,6 +1,9 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { createSSRApp, h, mergeProps } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import BTableLite from './BTableLite.vue'
+import type { TableRowExpansion } from '../../types'
 
 class Person {
   constructor(
@@ -182,7 +185,7 @@ describe('btablelite', () => {
     })
   })
 
-  it('Will properly display row details when toggleExpansion is actived', async () => {
+  it('Will properly display row details when expansion.toggle is called', async () => {
     const items = [
       [1, 2],
       [1, 2],
@@ -192,7 +195,7 @@ describe('btablelite', () => {
         items,
       },
       slots: {
-        'cell()': `<template #cell()="row"><button id="foobar" size="sm" @click="row.toggleExpansion">{{ row.expansionShowing ? 'Hide' : 'Show' }} notes</button></template>`,
+        'cell()': `<template #cell()="row"><button id="foobar" size="sm" @click="row.expansion.toggle">{{ row.expansion.showing ? 'Hide' : 'Show' }} notes</button></template>`,
         'row-expansion': `<template #row-expansion="row">THE ROW!</template>`,
       },
     })
@@ -518,7 +521,7 @@ describe('btablelite', () => {
         },
         slots: {
           'cell(actions)':
-            '<template #cell(actions)="row"><button @click="row.toggleExpansion"></button></template>',
+            '<template #cell(actions)="row"><button @click="row.expansion.toggle"></button></template>',
           'row-expansion': 'foobar!',
         },
       })
@@ -544,7 +547,7 @@ describe('btablelite', () => {
         },
         slots: {
           'cell(actions)':
-            '<template #cell(actions)="row"><button @click="row.toggleExpansion"></button></template>',
+            '<template #cell(actions)="row"><button @click="row.expansion.toggle"></button></template>',
           'row-expansion': 'foobar!',
         },
       })
@@ -570,7 +573,7 @@ describe('btablelite', () => {
         },
         slots: {
           'cell(actions)':
-            '<template #cell(actions)="row"><button class="toggle-btn" @click="row.toggleExpansion"></button></template>',
+            '<template #cell(actions)="row"><button class="toggle-btn" @click="row.expansion.toggle"></button></template>',
           'row-expansion':
             '<template #row-expansion="row">Details for {{ row.item.name }}</template>',
         },
@@ -610,7 +613,7 @@ describe('btablelite', () => {
         },
         slots: {
           'cell(actions)':
-            '<template #cell(actions)="row"><button class="toggle-btn" @click="row.toggleExpansion"></button></template>',
+            '<template #cell(actions)="row"><button class="toggle-btn" @click="row.expansion.toggle"></button></template>',
           'row-expansion':
             '<template #row-expansion="row">Details for {{ row.item.name }}</template>',
         },
@@ -649,7 +652,7 @@ describe('btablelite', () => {
         },
         slots: {
           'cell(actions)':
-            '<template #cell(actions)="row"><button class="toggle-btn" @click="row.toggleExpansion"></button></template>',
+            '<template #cell(actions)="row"><button class="toggle-btn" @click="row.expansion.toggle"></button></template>',
           'row-expansion':
             '<template #row-expansion="row">Details for {{ row.item.name }}</template>',
         },
@@ -683,7 +686,7 @@ describe('btablelite', () => {
         },
         slots: {
           'cell(actions)':
-            '<template #cell(actions)="row"><button class="toggle-btn" @click="row.toggleExpansion"></button></template>',
+            '<template #cell(actions)="row"><button class="toggle-btn" @click="row.expansion.toggle"></button></template>',
           'row-expansion':
             '<template #row-expansion="row">Details for {{ row.item.name }}</template>',
         },
@@ -717,7 +720,7 @@ describe('btablelite', () => {
         },
         slots: {
           'cell(actions)':
-            '<template #cell(actions)="row"><button class="toggle-btn" @click="row.toggleExpansion"></button></template>',
+            '<template #cell(actions)="row"><button class="toggle-btn" @click="row.expansion.toggle"></button></template>',
           'row-expansion':
             '<template #row-expansion="row">Details for {{ row.item.name }}</template>',
         },
@@ -1795,6 +1798,155 @@ describe('btablelite', () => {
       })
       expect(wrapper.vm.expansion).toBeDefined()
       expect(wrapper.vm.expansion.expandedItems).toBeDefined()
+    })
+  })
+
+  describe('expansion slot scope', () => {
+    type Row = { id?: unknown; name: string }
+    type Scope = { item: Row; index: number; expansion: TableRowExpansion }
+    const items: Row[] = [
+      { id: 1, name: 'b' },
+      { id: 2, name: 'a' },
+    ]
+    const slots = {
+      'cell(name)': ({ item, expansion }: Scope) =>
+        h('button', { ...expansion.props, 'data-showing': expansion.showing }, item.name),
+      'row-expansion': ({ item }: Scope) => `Details ${item.name}`,
+    }
+    const mountTable = (props: Record<string, unknown> = {}, more: Record<string, unknown> = {}) =>
+      mount(BTableLite, {
+        props: { id: 't', items, fields: ['name'], ...props },
+        slots: Object.fromEntries(
+          Object.entries({ ...slots, ...more }).filter(([, slot]) => slot !== undefined),
+        ) as never,
+      })
+    /** The expansion row that the button with this text points to */
+    const controlled = (wrapper: ReturnType<typeof mountTable>, name: string) => {
+      const button = wrapper.findAll('button').find((b) => b.text() === name)
+      const id = button?.attributes('aria-controls')
+      return id === undefined
+        ? undefined
+        : wrapper.findAll('tr').filter((row) => row.attributes('id') === id)
+    }
+
+    it('props toggles the row and carries the aria attributes', async () => {
+      const wrapper = mountTable()
+      const button = wrapper.get('button')
+      expect(button.attributes('aria-expanded')).toBe('false')
+      expect(button.attributes('aria-controls')).toBeUndefined()
+
+      await button.trigger('click')
+      expect(button.attributes('aria-expanded')).toBe('true')
+      expect(button.attributes('data-showing')).toBe('true')
+      expect(controlled(wrapper, 'b')?.map((row) => row.text())).toEqual(['Details b'])
+
+      await button.trigger('click')
+      expect(button.attributes('aria-expanded')).toBe('false')
+      expect(button.attributes('aria-controls')).toBeUndefined()
+      expect(wrapper.text()).not.toContain('Details')
+    })
+
+    it('has no aria-controls without a row-expansion slot', () => {
+      const wrapper = mountTable({ expandedItems: items }, { 'row-expansion': undefined })
+      expect(wrapper.get('button').attributes('aria-expanded')).toBe('true')
+      expect(wrapper.get('button').attributes('aria-controls')).toBeUndefined()
+    })
+
+    it.each([['id'], [undefined]])(
+      'aria-controls follows the item when the order changes (primaryKey %s)',
+      async (primaryKey) => {
+        const wrapper = mountTable({ primaryKey })
+        for (const button of wrapper.findAll('button')) await button.trigger('click')
+        await wrapper.setProps({ items: [...items].reverse() })
+        for (const name of ['a', 'b']) {
+          expect(controlled(wrapper, name)?.map((row) => row.text())).toEqual([`Details ${name}`])
+        }
+      },
+    )
+
+    it('keeps the id of an item with a primary key when it moves', async () => {
+      const wrapper = mountTable({ primaryKey: 'id', expandedItems: [1] })
+      const id = () => controlled(wrapper, 'b')?.[0]?.attributes('id')
+      expect(id()).toBe('t__expansion_1')
+      await wrapper.setProps({ items: [...items].reverse() })
+      expect(id()).toBe('t__expansion_1')
+    })
+
+    it('makes a valid, unique id from any primary key', () => {
+      const rows: Row[] = [
+        { id: 'x y', name: 'space' },
+        { id: 'x%20y', name: 'escaped' },
+        { id: 0, name: 'zero' },
+        { id: '', name: 'empty' },
+        { name: 'missing' },
+        { id: 4, name: 'number' },
+        { id: { a: 1 }, name: 'object' },
+      ]
+      const wrapper = mountTable({
+        items: rows,
+        primaryKey: 'id',
+        expandedItems: rows.map(({ id }) => id),
+      })
+      const ids = wrapper.findAll('button').map((button) => button.attributes('aria-controls'))
+      expect(new Set(ids).size).toBe(rows.length)
+      for (const { name } of rows) {
+        expect(controlled(wrapper, name)?.map((row) => row.text())).toEqual([`Details ${name}`])
+      }
+      expect(ids.every((id) => id !== undefined && !/\s/.test(id))).toBe(true)
+    })
+
+    it('tables without an id get different ids, and the same ones on the server', async () => {
+      const App = {
+        render: () =>
+          [0, 1].map((key) =>
+            h(BTableLite as never, { key, items, fields: ['name'], expandedItems: items }, slots),
+          ),
+      }
+      const html = await renderToString(createSSRApp(App))
+      const serverIds = [...html.matchAll(/aria-controls="([^"]+)"/g)].map(([, id]) => id)
+      expect(new Set(serverIds).size).toBe(4)
+      const clientIds = mount(App)
+        .findAll('button')
+        .map((button) => button.attributes('aria-controls'))
+      expect(clientIds).toEqual(serverIds)
+    })
+
+    it('uses the id the user gives the expansion row', async () => {
+      const trAttrs = (item: Row, type: string) =>
+        type === 'row-expansion' ? { id: `mine-${item.name}`, class: 'mine' } : {}
+      const wrapper = mountTable({ tbody: { trAttrs } })
+      await wrapper.get('button').trigger('click')
+      expect(wrapper.get('button').attributes('aria-controls')).toBe('mine-b')
+      expect(wrapper.get('#mine-b').classes()).toContain('mine')
+      expect(wrapper.get('#mine-b').text()).toBe('Details b')
+    })
+
+    it('runs next to a click handler of the user, and does not emit row-clicked', async () => {
+      const onClick = vi.fn<() => void>()
+      const wrapper = mountTable(
+        {},
+        {
+          'cell(name)': ({ expansion }: Scope) =>
+            h('button', mergeProps(expansion.props, { onClick })),
+        },
+      )
+      await wrapper.get('button').trigger('click')
+      expect(onClick).toHaveBeenCalledOnce()
+      expect(wrapper.text()).toContain('Details b')
+      expect(wrapper.emitted('row-clicked')).toBeUndefined()
+    })
+
+    it('gives every cell and the expansion row of an item the same object', () => {
+      const seen = new Map<string, Set<TableRowExpansion>>()
+      const see = ({ item, expansion }: Scope) => {
+        seen.set(item.name, (seen.get(item.name) ?? new Set()).add(expansion))
+        return ''
+      }
+      mountTable(
+        { fields: ['name', 'id'], expandedItems: items },
+        { 'cell(name)': undefined, 'cell()': see, 'row-expansion': see },
+      )
+      expect([...seen.values()].map((objects) => objects.size)).toEqual([1, 1])
     })
   })
 })

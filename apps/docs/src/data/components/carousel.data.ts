@@ -230,7 +230,14 @@ export default {
           description: 'Content of the slide, including any caption',
         },
         img: {
-          description: 'Replaces the image rendered by `img-src`',
+          description: 'Replaces the image rendered by `img-src`. Bind `props` on yours',
+          scope: {
+            props: {
+              type: 'CarouselSlideImgProps',
+              description:
+                'Bind with `v-bind="props"` on the image for the classes that make it fill the slide (`d-block w-100`)',
+            },
+          },
         },
       } satisfies SlotRecord<keyof BCarouselSlideSlots>,
     },

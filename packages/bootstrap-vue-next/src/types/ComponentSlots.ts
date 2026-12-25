@@ -38,10 +38,22 @@ export type BAspectSlots = {
   default?: (props: Record<string, never>) => any
 }
 
+/**
+ * Props for the element that toggles a `BCollapse`, in its `header` or `footer` slot. Bind them with
+ * `v-bind="props"` on that one element
+ */
+export interface CollapseToggleProps {
+  'aria-expanded': 'true' | 'false'
+  'aria-controls': string
+  onClick: () => void
+}
+
 export interface BCollapseSlots {
   default?: (props: ShowHideSlotsData) => any
-  footer?: (props: ShowHideSlotsData) => any
-  header?: (props: ShowHideSlotsData) => any
+  /** Bind `props` to the element that toggles the collapse: `<BButton v-bind="props">` */
+  footer?: (props: ShowHideSlotsData & { props: CollapseToggleProps }) => any
+  /** Bind `props` to the element that toggles the collapse: `<BButton v-bind="props">` */
+  header?: (props: ShowHideSlotsData & { props: CollapseToggleProps }) => any
 }
 
 export type BMenuToggleProps = {
@@ -108,10 +120,19 @@ export interface CloseWrapperProps {
   onClick: (event: MouseEvent) => void
 }
 
+/**
+ * Props for the title in the `header` slot of `BDialog` and `BDrawer`. Bind them with
+ * `v-bind="props"` on the element that names the dialog: its `aria-labelledby` points to this `id`
+ */
+export interface HeaderTitleProps {
+  id: string
+}
+
 export interface BDialogSlots {
   default?: (props: BDialogSlotsData) => any
   footer?: (props: BDialogSlotsData) => any
-  header?: (props: BDialogSlotsData) => any
+  /** Replaces the title and the close button. Bind `props` to your title: `<h2 v-bind="props">` */
+  header?: (props: BDialogSlotsData & { props: HeaderTitleProps }) => any
   /** Fills the header close button */
   'header-close'?: (props: BDialogSlotsData) => any
   /** Replaces the header close button: bind `props` to your element */
@@ -140,7 +161,8 @@ export interface BDrawerSlotsData extends Omit<ShowHideSlotsData, 'hide'> {
 export interface BDrawerSlots {
   default?: (props: BDrawerSlotsData) => any
   footer?: (props: BDrawerSlotsData) => any
-  header?: (props: BDrawerSlotsData) => any
+  /** Replaces the title and the close button. Bind `props` to your title: `<h2 v-bind="props">` */
+  header?: (props: BDrawerSlotsData & { props: HeaderTitleProps }) => any
   /** Fills the header close button */
   'header-close'?: (props: BDrawerSlotsData) => any
   /** Replaces the header close button: bind `props` to your element */
@@ -184,9 +206,19 @@ export interface BToastSlots {
 
 export type BAlertSlots = BToastSlots
 
+/**
+ * Props for the icon in `BAccordionItem`'s `icon` slot. The class sets its size, puts it at the end
+ * of the header and turns it over while the item is open
+ */
+export interface AccordionIconProps {
+  class: string
+  'aria-hidden': 'true'
+}
+
 export type BAccordionItemSlots = {
   default?: (props: Record<string, never>) => any
-  icon?: (props: { open: boolean }) => any
+  /** Replaces the chevron. Bind `props` on the icon: `<svg v-bind="props">` */
+  icon?: (props: { open: boolean; props: AccordionIconProps }) => any
   title?: (props: { open: boolean }) => any
 }
 
@@ -255,12 +287,22 @@ export type BBadgeSlots = {
   default?: (props: Record<string, never>) => any
 }
 
+/**
+ * Props for the spinner in `BButton`'s `loading-spinner` slot: props of `BSpinner`. `label` is only
+ * set with `loadingFill`, where the spinner is the button's only content
+ */
+export interface ButtonSpinnerProps {
+  small: boolean
+  label?: string
+}
+
 export type BButtonSlots = {
   default?: (props: Record<string, never>) => any
 
   loading?: (props: Record<string, never>) => any
 
-  'loading-spinner'?: (props: Record<string, never>) => any
+  /** Replaces the spinner. Bind `props` on a `BSpinner`: `<BSpinner v-bind="props" type="grow" />` */
+  'loading-spinner'?: (props: { props: ButtonSpinnerProps }) => any
 }
 
 export type BButtonGroupSlots = {
@@ -271,6 +313,11 @@ export type BButtonToolbarSlots = {
   default?: (props: Record<string, never>) => any
 }
 
+/** Props for the image in the `img` slot of `BCard`: the class for its `imgPlacement` */
+export interface CardImgSlotProps {
+  class: string
+}
+
 export type BCardSlots = {
   default?: (props: Record<string, never>) => any
 
@@ -278,7 +325,8 @@ export type BCardSlots = {
 
   header?: (props: Record<string, never>) => any
 
-  img?: (props: Record<string, never>) => any
+  /** Replaces the image. Bind `props` on yours: `<img v-bind="props" src="...">` */
+  img?: (props: { props: CardImgSlotProps }) => any
 }
 
 export type BCardBodySlots = {
@@ -308,9 +356,16 @@ export type BCarouselSlots = {
   controls?: (props: CarouselControlsSlotProps) => any
   default?: (props: Record<string, never>) => any
 }
+
+/** Props for the image in `BCarouselSlide`'s `img` slot: the classes that make it fill the slide */
+export interface CarouselSlideImgProps {
+  class: string
+}
+
 export type BCarouselSlideSlots = {
   default?: (props: Record<string, never>) => any
-  img?: (props: Record<string, never>) => any
+  /** Replaces the image. Bind `props` on yours: `<img v-bind="props" src="...">` */
+  img?: (props: { props: CarouselSlideImgProps }) => any
 }
 
 export type BMenuSlots = {
@@ -321,12 +376,18 @@ export type BMenuSlots = {
   default?: (props: ShowHideSlotsData) => any
 }
 
+/** Props for the icon in `BMenuItem`'s `icon` slot: the `.menu-item-icon` class */
+export interface MenuItemIconProps {
+  class: string
+  'aria-hidden': 'true'
+}
+
 export type BMenuItemSlots = {
   default?: (props: Record<string, never>) => any
   /** Secondary text below the content (`.menu-item-description`) */
   description?: (props: Record<string, never>) => any
-  /** An icon before the content. Give the element the `menu-item-icon` class */
-  icon?: (props: Record<string, never>) => any
+  /** An icon before the content. Bind `props` on it: `<svg v-bind="props">` */
+  icon?: (props: { props: MenuItemIconProps }) => any
 }
 
 export type BFormSlots = {
@@ -415,9 +476,31 @@ export type BFormRadioGroupSlots<T = RadioValue> = {
   option?: (props: { text: string; value: T; disabled: boolean }) => any
 }
 
+/** Props for an icon in `BFormRating`'s default slot: they apply the `size` and `color` props */
+export interface RatingIconProps {
+  class: string | Record<string, boolean>
+  width: string
+  height: string
+}
+
+/** Props for the icon in `BFormRating`'s `icon-clear` slot */
+export interface RatingClearIconProps {
+  class: string
+  role: 'img'
+  /** The `clearLabel` prop */
+  'aria-label': string
+}
+
 export type BFormRatingSlots = {
-  'icon-clear'?: (props: Record<string, never>) => any
-  default?: (props: { itemIndex: number; isFilled: boolean; isHalf: boolean }) => any
+  /** Replaces the clear icon. Bind `props` on yours: `<svg v-bind="props">` */
+  'icon-clear'?: (props: { props: RatingClearIconProps }) => any
+  /** Replaces the icon of a rating item. Bind `props` on yours: `<svg v-bind="props">` */
+  default?: (props: {
+    itemIndex: number
+    isFilled: boolean
+    isHalf: boolean
+    props: RatingIconProps
+  }) => any
 }
 
 export type BFormSelectSlots<T> = {
@@ -494,7 +577,8 @@ export type BPlaceholderCardSlots = {
 
   header?: (props: Record<string, never>) => any
 
-  img?: (props: Record<string, never>) => any
+  /** Replaces the image. Bind `props` on yours: `<img v-bind="props" src="...">` */
+  img?: (props: { props: CardImgSlotProps }) => any
 }
 export type BPlaceholderTableSlots = {
   default?: (props: Record<string, never>) => any
@@ -646,10 +730,52 @@ export type BNavbarToggleSlots = {
   default?: (props: { expanded: boolean }) => any
 }
 
+/** Props for the spinner in `BOverlay`'s `overlay` slot: the resolved `spinner` prop */
+export interface OverlaySpinnerProps {
+  type: SpinnerType
+  color: BSpinnerProps['color']
+  small: boolean
+}
+
 export type BOverlaySlots = {
   default?: (props: Record<string, never>) => any
 
-  overlay?: (props: { type: SpinnerType; color: BSpinnerProps['color']; small: boolean }) => any
+  /** Replaces the spinner. Bind `props` on a `BSpinner`: `<BSpinner v-bind="props" />` */
+  overlay?: (props: { props: OverlaySpinnerProps }) => any
+}
+
+/**
+ * Props for the button that expands a table row. Bind them with `v-bind="expansion.props"` on that
+ * one element
+ */
+export interface TableRowExpansionProps {
+  'aria-expanded': 'true' | 'false'
+  /** The id of the expansion row. Only set while that row is rendered */
+  'aria-controls'?: string
+  onClick: () => void
+}
+
+/** The expansion of the row a `cell()` or `row-expansion` slot belongs to */
+export interface TableRowExpansion {
+  /** Bind with `v-bind="expansion.props"` on the button that expands the row */
+  readonly props: TableRowExpansionProps
+  /** Expands or collapses the row. Takes no arguments, so `@click="expansion.toggle"` is safe */
+  readonly toggle: () => void
+  /** Whether the row is expanded */
+  readonly showing: boolean
+}
+
+/**
+ * The selection of the row a `cell()` or `row-expansion` slot of `BTable` belongs to. The functions
+ * take no arguments and do nothing unless the table is `selectable`
+ */
+export interface TableRowSelection {
+  /** Selects the row. In `single` mode it replaces the selection */
+  readonly select: () => void
+  readonly unselect: () => void
+  /** Selects the row, or unselects it when it is selected */
+  readonly toggle: () => void
+  readonly selected: boolean
 }
 
 type EmptySlotScope<Item> = {
@@ -697,21 +823,16 @@ export interface BTableSlots<Item> extends Omit<
     item: Item
     field: TableField<Item>
     items: readonly Item[]
-    toggleExpansion: () => void
-    expansionShowing: boolean
-    rowSelected: boolean
-    selectRow: (index?: number) => void
-    unselectRow: (index?: number) => void
+    expansion: TableRowExpansion
+    selection: TableRowSelection
   }) => any
 
   'row-expansion'?: (props: {
     item: Item
-    toggleExpansion: () => void
+    expansion: TableRowExpansion
     fields: TableField<Item>[]
     index: number
-    rowSelected: boolean
-    selectRow: (index?: number) => void
-    unselectRow: (index?: number) => void
+    selection: TableRowSelection
   }) => any
 
   [key: `foot(${string})`]: (props: {
@@ -781,12 +902,11 @@ export type BTableLiteSlots<Item> = {
     item: Item
     field: TableField<Item>
     items: readonly Item[]
-    toggleExpansion: () => void
-    expansionShowing: boolean
+    expansion: TableRowExpansion
   }) => any
   'row-expansion'?: (props: {
     item: Item
-    toggleExpansion: () => void
+    expansion: TableRowExpansion
     fields: TableField<Item>[]
     index: number
   }) => any

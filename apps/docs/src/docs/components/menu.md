@@ -25,7 +25,8 @@ Clicking an item emits `click` and closes the menu, unless `auto-close` is `fals
 
 ### Icons
 
-Put an icon with the `menu-item-icon` class in the item's `icon` slot.
+Put an icon in the item's `icon` slot and bind the slot's `props` on it, which adds the
+`menu-item-icon` class and `aria-hidden`.
 
 <<< DEMO ./demo/MenuIcons.vue#template{vue-html}
 

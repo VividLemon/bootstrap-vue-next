@@ -1,13 +1,8 @@
 <template>
   <!-- #region template -->
   <BCollapse id="my-collapse">
-    <template #header="{ visible, toggle, id }">
-      <BButton
-        :color="{ theme: 'primary' }"
-        :aria-expanded="visible"
-        :aria-controls="id"
-        @click="toggle"
-      >
+    <template #header="{ visible, props }">
+      <BButton v-bind="props" :color="{ theme: 'primary' }">
         <span>{{ visible ? 'Close' : 'Open' }}</span> My Collapse
       </BButton>
     </template>

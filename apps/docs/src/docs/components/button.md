@@ -151,7 +151,8 @@ If using toggle button style for a radio or checkbox style interface, it is best
 loading state is active, otherwise the normal button is displayed. When loading is active, `loading-text`
 is shown along with a spinner. If `loading-fill` is true, the button shows only the spinner and the
 `loading-text` is ignored. You can also override the spinner with an arbitrary component by
-using the `loading-spinner` slot or the entire content of the button with the `loading` slot.
+using the `loading-spinner` slot or the entire content of the button with the `loading` slot. For another `BSpinner`, bind the
+`loading-spinner` slot's `props` on it: `<BSpinner v-bind="props" type="grow" />`.
 
 <<< DEMO ./demo/ButtonLoading.vue#template{vue-html}
 

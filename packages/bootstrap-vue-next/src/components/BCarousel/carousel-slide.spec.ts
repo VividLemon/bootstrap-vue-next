@@ -2,6 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { h } from 'vue'
 import BCarouselSlide from './BCarouselSlide.vue'
+import type { CarouselSlideImgProps } from '../../types'
 
 describe('carousel-slide', () => {
   enableAutoUnmount(afterEach)
@@ -57,5 +58,12 @@ describe('carousel-slide', () => {
   it('is not active outside a carousel', () => {
     const wrapper = mount(BCarouselSlide)
     expect(wrapper.classes()).not.toContain('active')
+  })
+
+  it('img slot gets the classes of the default image under props', () => {
+    const wrapper = mount(BCarouselSlide, {
+      slots: { img: ({ props }: { props: CarouselSlideImgProps }) => h('img', props) },
+    })
+    expect(wrapper.get('img').classes()).toEqual(['d-block', 'w-100'])
   })
 })

@@ -14,7 +14,10 @@
   >
     <template v-for="name in slotNames" :key="name" #[name]="scope">
       <!-- Each slot gets the scope of the drawer slot it is named after -->
-      <slot :name="name" v-bind="scope as BDrawerSlotsData & { props: CloseWrapperProps }" />
+      <slot
+        :name="name"
+        v-bind="scope as BDrawerSlotsData & { props: CloseWrapperProps & HeaderTitleProps }"
+      />
     </template>
   </BDrawer>
 </template>
@@ -29,6 +32,7 @@ import type {
   BNavbarDrawerProps,
   BNavbarDrawerSlots,
   CloseWrapperProps,
+  HeaderTitleProps,
 } from '../../types'
 
 // The responsive region of a v6 navbar: a plain `.drawer` (the navbar's container query decides

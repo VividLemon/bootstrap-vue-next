@@ -18,6 +18,7 @@ import { buildCommonProps } from '../../utils/commonProps'
 import {
   bvTriggerableEventArg,
   closeWrapperPropsScope,
+  headerTitlePropsScope,
   showHideEmits,
   showHideProps,
 } from '../../utils/showHideData'
@@ -212,8 +213,9 @@ export default {
           scope: sharedSlots,
         },
         header: {
-          description: 'Replaces the content of the header, including the title and close button',
-          scope: sharedSlots,
+          description:
+            'Replaces the content of the header, including the title and close button. Bind `props` to your title',
+          scope: { ...sharedSlots, ...headerTitlePropsScope },
         },
         'header-close': {
           description:

@@ -109,6 +109,9 @@ The following properties are available for the `header` and `footer` and `defaul
 | `hide`    | Function | When called, will close the collapse  |
 | `id`      | String   | The ID of the collapsible element     |
 
+The `header` and `footer` slots also get `props`. Bind them with `v-bind="props"` on the element that
+toggles the collapse: they carry the click handler, `aria-expanded` and `aria-controls`.
+
 `BCollapse` also [provides](https://vuejs.org/guide/components/provide-inject.html) the above variables
 to its children.
 

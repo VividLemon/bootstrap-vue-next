@@ -116,7 +116,8 @@ Optionally show a clear icon via the `show-clear` prop. The value will be set to
 #### Custom clear icon
 
 You can replace the default clear icon using the `#icon-clear` slot.
-This slot is **not scoped** — you can insert any content you like.
+For an icon, bind the slot's `props` on it: they carry the clear icon's class, its role and the
+`clear-label`. Other content, such as the button below, doesn't need them.
 
 <<< DEMO ./demo/RatingCustomClear.vue
 
@@ -135,14 +136,13 @@ When using the default icons, you can style them with the `color` and `size` pro
 
 #### Custom icons
 
-To use completely custom icons, use the default scoped slot which provides access to `itemIndex`, `isFilled`, and `isHalf` properties:
+To use completely custom icons, use the default scoped slot which provides access to `itemIndex`, `isFilled`, `isHalf` and `props`:
 
 <<< DEMO ./demo/RatingCustomIcon.vue
 
 **Important notes for custom icons:**
 
-- The `color` and `size` props **do not apply** to custom icons provided via scoped slots
-- You must handle colors and sizes yourself in your custom CSS
+- Bind `props` on your icon to apply the `color` and `size` props. Without it, set colors and sizes yourself
 - The slot fills the rating item, so clicks set the rating and icons grow on hover, as with the default icons. You don't need a click handler
 
 #### Icon props (Advanced)

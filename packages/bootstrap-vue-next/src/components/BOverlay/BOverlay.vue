@@ -18,8 +18,8 @@
       <div class="position-absolute" :class="blurClasses" :style="blurStyles" />
 
       <div class="position-absolute" :style="spinWrapperStyles">
-        <slot name="overlay" v-bind="spinnerAttrs">
-          <BSpinner v-if="!props.noSpinner" v-bind="spinnerAttrs" />
+        <slot name="overlay" :props="spinnerProps">
+          <BSpinner v-if="!props.noSpinner" v-bind="spinnerProps" />
         </slot>
       </div>
     </component>
@@ -36,7 +36,7 @@ import { useRadiusElementClasses } from '../../composables/useRadiusElementClass
 import { useCssTransition } from '../../composables/useCssTransition'
 import { useId } from '../../composables/useId'
 import { useShowHide } from '../../composables/useShowHide'
-import type { BOverlayEmits, BOverlayProps, BOverlaySlots } from '../../types'
+import type { BOverlayEmits, BOverlayProps, BOverlaySlots, OverlaySpinnerProps } from '../../types'
 
 const _props = withDefaults(defineProps<BOverlayProps>(), {
   bgCss: undefined,
@@ -105,7 +105,7 @@ const { classes: radiusElementClasses } = useRadiusElementClasses(
 
 const computedAriaBusy = computed(() => (props.show ? true : null))
 
-const spinnerAttrs = computed(() => ({
+const spinnerProps = computed<OverlaySpinnerProps>(() => ({
   type: props.spinner?.type ?? 'border',
   color: props.spinner?.color,
   small: props.spinner?.small ?? false,
