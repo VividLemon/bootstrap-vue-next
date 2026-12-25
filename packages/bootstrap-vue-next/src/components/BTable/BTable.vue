@@ -131,7 +131,7 @@ import {
   useTableSelectedItems,
   useTableSort,
 } from '../../composables/useTableHelpers'
-import { useItemExpansion } from '../../composables/useTableLiteHelpers'
+import { toRawSet, useItemExpansion } from '../../composables/useTableLiteHelpers'
 import { isFieldMustSort } from '../../types/TableTypes'
 
 const _props = withDefaults(
@@ -351,7 +351,7 @@ const selectedItemsController = useTableSelectedItems({
 /**
  * For the slots that get `selectAllRows`: whether everything it selects is selected. One `Set` for
  * the whole table, because `selectedItemsController.has` searches the selection for every item.
- * `toRaw`: a `v-model` array may hold reactive proxies of the same items
+ * Raw, because a `v-model` array may hold reactive proxies of the same items
  */
 const allRowsSelected = computed(() => {
   if (
@@ -360,7 +360,7 @@ const allRowsSelected = computed(() => {
     selectedItemsModel.value.length === 0
   )
     return false
-  const selected = new Set<unknown>(selectedItemsModel.value.map((value) => toRaw(value)))
+  const selected = toRawSet(selectedItemsModel.value)
   return computedItems.value.every((item) => selected.has(toRaw(selectedItemsController.get(item))))
 })
 
