@@ -10,10 +10,11 @@
 </template>
 
 <script setup lang="ts">
+// as const for security reasons: rendered with v-html
 const items = [
   {
     text: 'This is <i>escaped</i> content',
     html: 'This is <i>raw <strong>HTML</strong></i> <span style="color:red">content</span>',
   },
-]
+] as const
 </script>

@@ -7,7 +7,7 @@ import BNavbarDrawer from './BNavbarDrawer.vue'
 import BNavbarToggle from './BNavbarToggle.vue'
 import BDrawer from '../BDrawer/BDrawer.vue'
 import { createBootstrap } from '../../plugins/createBootstrap'
-import type { CloseWrapperProps, HeaderTitleProps } from '../../types'
+import type { BDrawerSlotsData, CloseWrapperProps, HeaderTitleProps } from '../../types'
 import type { BvTriggerableEvent } from '../../utils'
 
 /** Let Vue patch and a few animation frames pass */
@@ -236,6 +236,25 @@ describe('navbar drawer', () => {
       await flush()
       expect(dialog.attributes('role')).toBeUndefined()
       expect(dialog.attributes('aria-labelledby')).toBe(`${dialog.attributes('id')}-label`)
+    })
+
+    it('passes inline to its slots as the navbar expands and collapses', async () => {
+      const wrapper = mountNavbar(
+        h(BNavbarDrawer, null, { default: (scope: BDrawerSlotsData) => String(scope.inline) }),
+      )
+      await flush()
+      const body = wrapper.get('.drawer-body')
+      expect(body.text()).toBe('false')
+
+      inline = true
+      resizeNavbars()
+      await flush()
+      expect(body.text()).toBe('true')
+
+      inline = false
+      resizeNavbars()
+      await flush()
+      expect(body.text()).toBe('false')
     })
 
     it('refuses to open while the navbar is expanded', async () => {

@@ -262,6 +262,7 @@ const sharedSlots = computed<BDrawerSlotsData>(() => ({
   toggle: () => toggle(),
   active: isActive.value,
   visible: visible.value,
+  inline: isInline.value,
   placement: props.placement,
 }))
 

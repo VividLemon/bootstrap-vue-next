@@ -118,9 +118,17 @@ no `<ClientOnly>`.
 
 While the drawer renders inline, it is not open: `v-model` stays `false`, a request to show it is
 refused (`show-prevented`), and it renders `role="presentation"` without `aria-labelledby`. When the
-window is resized so that an open drawer becomes inline, it is hidden with trigger `'resize'`. Use
-`useMediaQuery` or `useBreakpoints` from `@vueuse/core` if your page needs to know which mode is
-active.
+window is resized so that an open drawer becomes inline, it is hidden with trigger `'resize'`.
+
+Every slot gets `inline` in its scope: `true` while the drawer renders inline, also in an expanded
+[`BNavbar`](/docs/components/navbar), which switches at its own width instead of the window's.
+
+<<< DEMO ./demo/DrawerInlineSlot.vue#template{vue-html}
+
+`inline` is `false` on the server and until the drawer is mounted, so large screens render the
+drawer version first and then switch. For anything CSS can do, use classes such as `lg:d-none`: they
+are right from the first paint. Outside the drawer, use `useMediaQuery` or `useBreakpoints` from
+`@vueuse/core`.
 
 The inline body is a flex row (Bootstrap's navbar layout). For a vertical sidebar, add
 `flex-column` through `body-attrs`.

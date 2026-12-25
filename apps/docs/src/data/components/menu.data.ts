@@ -189,6 +189,13 @@ export default {
         },
         default: {
           description: 'Content of the nested menu',
+          scope: {
+            visible: {
+              type: 'boolean',
+              description:
+                'Whether the submenu is open. Turns `false` when closing starts, before the fade-out ends',
+            },
+          },
         },
       } satisfies SlotRecord<keyof BSubmenuSlots>,
       exposed: {

@@ -450,14 +450,15 @@ so the fallback chain will stop with the default `'head(<fieldkey>)'` rather tha
 The slots can be optionally scoped (`data` in the above example), and will have the following
 properties:
 
-| Property        | Type                       | Description                                                                               |
-| --------------- | -------------------------- | ----------------------------------------------------------------------------------------- |
-| `column`        | `LiteralUnion<keyof Item>` | The fields's `key` value                                                                  |
-| `field`         | `TableField<Item>`         | the field's object (from the `fields` prop)                                               |
-| `label`         | `string \| undefined`      | The fields label value (also available as `data.field.label`)                             |
-| `isFoot`        | `boolean`                  | Currently rending the foot if `true`                                                      |
-| `selectAllRows` | `() => void`               | Select all rows (applicable if the table is in [`selectable`](#row-select-support) mode   |
-| `clearSelected` | `() => void`               | Unselect all rows (applicable if the table is in [`selectable`](#row-select-support) mode |
+| Property          | Type                       | Description                                                                                              |
+| ----------------- | -------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `column`          | `LiteralUnion<keyof Item>` | The fields's `key` value                                                                                 |
+| `field`           | `TableField<Item>`         | the field's object (from the `fields` prop)                                                              |
+| `label`           | `string \| undefined`      | The fields label value (also available as `data.field.label`)                                            |
+| `isFoot`          | `boolean`                  | Currently rending the foot if `true`                                                                     |
+| `allRowsSelected` | `boolean`                  | `true` when every item that `selectAllRows` selects is selected. See [Select all rows](#select-all-rows) |
+| `selectAllRows`   | `() => void`               | Select all rows (applicable if the table is in [`selectable`](#row-select-support) mode                  |
+| `clearSelected`   | `() => void`               | Unselect all rows (applicable if the table is in [`selectable`](#row-select-support) mode                |
 
 When placing inputs, buttons, selects or links within a `head(...)` or `foot(...)` slot, note that
 `head-clicked` event will not be emitted when the input, select, textarea is clicked (unless they
@@ -481,12 +482,13 @@ rather than native browser table child elements.
 
 Slot `thead-top` can be optionally scoped, receiving an object with the following properties:
 
-| Property        | Type                 | Description                                                                               |
-| --------------- | -------------------- | ----------------------------------------------------------------------------------------- |
-| `columns`       | `number`             | The number of columns in the rendered table                                               |
-| `fields`        | `TableField<Item>[]` | Array of field definition objects (normalized to the array of objects format)             |
-| `selectAllRows` | `() => void`         | Select all rows (applicable if the table is in [`selectable`](#row-select-support) mode   |
-| `clearSelected` | `() => void`         | Unselect all rows (applicable if the table is in [`selectable`](#row-select-support) mode |
+| Property          | Type                 | Description                                                                                              |
+| ----------------- | -------------------- | -------------------------------------------------------------------------------------------------------- |
+| `columns`         | `number`             | The number of columns in the rendered table                                                              |
+| `fields`          | `TableField<Item>[]` | Array of field definition objects (normalized to the array of objects format)                            |
+| `allRowsSelected` | `boolean`            | `true` when every item that `selectAllRows` selects is selected. See [Select all rows](#select-all-rows) |
+| `selectAllRows`   | `() => void`         | Select all rows (applicable if the table is in [`selectable`](#row-select-support) mode                  |
+| `clearSelected`   | `() => void`         | Unselect all rows (applicable if the table is in [`selectable`](#row-select-support) mode                |
 
 ### Creating a custom footer
 
@@ -735,6 +737,16 @@ selected, such as a virtual column as shown in the example below.
 
 <<< DEMO ./demo/TableRowSelect.vue
 
+#### Select all rows
+
+The `head(...)`, `foot(...)` and `thead-top` slots of `<BTable>` have what a select-all checkbox needs: `selectAllRows`, `clearSelected` and `allRowsSelected`.
+
+`selectAllRows` selects the filtered items on **all pages**, and `allRowsSelected` is `true` when every one of them is selected. Selected items that the filter hides don't count. It is `false` for an empty table and when the table isn't `selectable`. If your `provider` does the paging, the table only knows the loaded page, so both only cover that page.
+
+For the indeterminate state, check whether your `v-model:selected-items` has any items.
+
+<<< DEMO ./demo/TableSelectAll.vue
+
 ### Exposed API
 
 `<BTable>` and `<BTableLite>` expose methods and properties through template refs. See the Component Reference Exposed sections for [BTable](#comp-reference-btable-exposed) and [BTableLite](#comp-reference-btablelite-exposed) for complete details on all exposed members including the `selection` and `expansion` controllers.
@@ -848,7 +860,7 @@ For maximum flexibility, use the `head(fieldkey)` scoped slots to completely cus
 
 <<< DEMO ./demo/TableSortCustomSlotIcons.vue
 
-The scoped slot provides access to the `field` object, which includes `thAttrs['aria-sort']` indicating the current sort state (`'none'`, `'ascending'`, or `'descending'`). Note that `thAttrs` may be a function or undefined, so type checking is recommended (see demo for example).
+The current sort state is in your `v-model:sort-by`: find the entry whose `key` is the scope's `field.key`. Its `order` is `'asc'` or `'desc'`, and there is no entry (or no `order`) when the column isn't sorted.
 
 **Tip:** When using scoped slots, the table's `head-clicked` event is still emitted, allowing you to maintain sorting functionality while having full control over the visual presentation.
 

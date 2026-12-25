@@ -70,6 +70,10 @@ By default a submenu opens when its trigger is hovered or clicked. Set `submenu-
 
 <<< DEMO ./demo/MenuSubmenuTrigger.vue#template{vue-html}
 
+The nested menu is always in the DOM. To render something only while the submenu is open, use `visible` from its default slot. It turns `false` as soon as the submenu starts to close, so the content goes away before the fade-out ends, and it is mounted again on the next open.
+
+<<< DEMO ./demo/MenuSubmenuVisible.vue#template{vue-html}
+
 ### Stacked submenus
 
 Below the `sm` breakpoint, and in a menu that scrolls (`scrollable`, or a menu [sized](#sizing-and-scrolling) to less than its content), there is no room for a submenu beside its parent, so it replaces the parent in place. Its first item is then a Back item (`.menu-back` > `button.menu-item`) that returns to the parent menu, and opening the submenu moves focus to it. <kbd>Esc</kbd> and <kbd>Left</kbd> also go back. Hovering does nothing in this layout, and a click opens even a submenu whose triggers are hover only.

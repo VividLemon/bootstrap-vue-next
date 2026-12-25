@@ -3997,3 +3997,75 @@ describe('selected and expanded membership', () => {
     expect(selectedRows(wrapper)).toEqual([true, false])
   })
 })
+
+describe('allRowsSelected in the slots with selectAllRows', () => {
+  const items = [
+    { id: 1, name: 'a1' },
+    { id: 2, name: 'a2' },
+    { id: 3, name: 'b3' },
+  ]
+  const state = ({ allRowsSelected }: { allRowsSelected: boolean }) => String(allRowsSelected)
+  const mountTable = (props: Record<string, unknown> = {}) =>
+    mount(BTable, {
+      props: { items, fields: ['name'], primaryKey: 'id', selectable: true, ...props },
+      slots: { 'head(name)': state },
+    })
+  const headState = (wrapper: ReturnType<typeof mountTable>) => wrapper.get('thead th').text()
+
+  it('follows the selection', async () => {
+    const wrapper = mountTable({ selectedItems: [1, 2] })
+    expect(headState(wrapper)).toBe('false')
+    await wrapper.setProps({ selectedItems: [3, 1, 2] })
+    expect(headState(wrapper)).toBe('true')
+  })
+
+  it('is true after selectAllRows with several pages, and false after clearSelected', async () => {
+    const wrapper = mountTable({ perPage: 1 })
+    wrapper.vm.selection.setAll()
+    await nextTick()
+    expect(headState(wrapper)).toBe('true')
+    wrapper.vm.selection.clear()
+    await nextTick()
+    expect(headState(wrapper)).toBe('false')
+  })
+
+  it('compares with the filtered items, not with the number of selected ones', async () => {
+    const wrapper = mountTable({ filter: 'a', selectedItems: [1, 2] })
+    expect(headState(wrapper)).toBe('true')
+    // As many selected as shown, but one of them is filtered out
+    await wrapper.setProps({ selectedItems: [1, 3] })
+    expect(headState(wrapper)).toBe('false')
+  })
+
+  it('is false for an empty table and when the table is not selectable', () => {
+    expect(headState(mountTable({ items: [], selectedItems: [1] }))).toBe('false')
+    expect(headState(mountTable({ selectable: false, selectedItems: [1, 2, 3] }))).toBe('false')
+  })
+
+  it('matches reactive proxies to raw items without a primary key', async () => {
+    const selectedItems = reactive<unknown[]>([items[0], items[1]])
+    const wrapper = mountTable({ primaryKey: undefined, selectedItems })
+    expect(headState(wrapper)).toBe('false')
+    selectedItems.push(items[2])
+    await nextTick()
+    expect(headState(wrapper)).toBe('true')
+  })
+
+  it('is in the head, foot and thead-top slots', () => {
+    const base = { items, fields: ['name'], primaryKey: 'id', selectable: true, footClone: true }
+    const props = { ...base, selectedItems: [1, 2, 3] }
+    const fallback = mount(BTable, { props, slots: { 'head()': state } })
+    expect(fallback.get('thead th').text()).toBe('true')
+    expect(fallback.get('tfoot').text()).toBe('true')
+    const own = mount(BTable, {
+      props,
+      slots: {
+        'foot()': (scope: { allRowsSelected: boolean }) => `foot ${state(scope)}`,
+        'thead-top': (scope: { allRowsSelected: boolean }) =>
+          h('tr', { class: 'top' }, [h('th', state(scope))]),
+      },
+    })
+    expect(own.get('tfoot').text()).toBe('foot true')
+    expect(own.get('.top').text()).toBe('true')
+  })
+})

@@ -2,7 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { h, nextTick } from 'vue'
 import BDrawer from './BDrawer.vue'
-import type { CloseWrapperProps, HeaderTitleProps } from '../../types'
+import type { BDrawerSlotsData, CloseWrapperProps, HeaderTitleProps } from '../../types'
 import type { BvTriggerableEvent } from '../../utils'
 
 /** Let Vue patch and a few animation frames pass */
@@ -269,7 +269,17 @@ describe('drawer', () => {
       )
       expect(scopes[0]).toMatchObject({ id: 's', placement: 'end', visible: false, active: false })
       expect(Object.keys(scopes[0] ?? {}).sort()).toEqual(
-        ['active', 'close', 'hide', 'id', 'placement', 'show', 'toggle', 'visible'].sort(),
+        [
+          'active',
+          'close',
+          'hide',
+          'id',
+          'inline',
+          'placement',
+          'show',
+          'toggle',
+          'visible',
+        ].sort(),
       )
     })
 
@@ -526,6 +536,62 @@ describe('drawer', () => {
       expect(events(wrapper, 'hide')[0]?.trigger).toBe('resize')
       expect(dialogOf(wrapper).open).toBe(false)
       expect(wrapper.get('dialog').attributes('role')).toBe('presentation')
+    })
+
+    it('passes inline to every slot and updates it on resize', async () => {
+      const scope = ({ inline }: BDrawerSlotsData) => String(inline)
+      const wrapper = mountDrawer(
+        { responsive: 'lg' },
+        { default: scope, footer: scope, title: scope, 'header-close': scope },
+      )
+      const texts = () =>
+        ['.drawer-body', '.drawer-footer', '.drawer-title', '.drawer-header button'].map((s) =>
+          wrapper.get(s).text(),
+        )
+      await flush()
+      expect(texts()).toEqual(['false', 'false', 'false', 'false'])
+
+      inline = true
+      window.dispatchEvent(new Event('resize'))
+      await flush()
+      expect(texts()).toEqual(['true', 'true', 'true', 'true'])
+
+      inline = false
+      window.dispatchEvent(new Event('resize'))
+      await flush()
+      expect(texts()).toEqual(['false', 'false', 'false', 'false'])
+    })
+
+    it('passes inline to the slots that replace the header or its close button', async () => {
+      inline = true
+      const scope = ({ inline }: BDrawerSlotsData) => String(inline)
+      const header = mountDrawer({ responsive: 'lg' }, { header: scope })
+      const close = mountDrawer({ responsive: 'lg' }, { 'header-close-wrapper': scope })
+      await flush()
+      expect(header.get('.drawer-header').text()).toBe('true')
+      expect(close.get('.drawer-header').text()).toBe('true')
+    })
+
+    it('inline is false until mounted', () => {
+      inline = true
+      const seen: boolean[] = []
+      mountDrawer(
+        { responsive: 'lg' },
+        {
+          default: (scope: BDrawerSlotsData) => {
+            seen.push(scope.inline)
+            return 'Body'
+          },
+        },
+      )
+      expect(seen).toEqual([false])
+    })
+
+    it('inline stays false without responsive', async () => {
+      inline = true
+      const wrapper = mountDrawer({}, { default: (s: BDrawerSlotsData) => String(s.inline) })
+      await flush()
+      expect(wrapper.get('.drawer-body').text()).toBe('false')
     })
 
     it('ignores resizes without responsive', async () => {
