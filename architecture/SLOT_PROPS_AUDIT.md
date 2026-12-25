@@ -6,7 +6,7 @@ Sources read: `packages/bootstrap-vue-next/src/types/ComponentSlots.ts`, every `
 
 > **Slot names (2026-12-24):** decided in [`SLOTS.md`](./SLOTS.md): a slot fills its element, and its `-wrapper` slot replaces it. The rows for `close`, `header-close`, `increment` and `decrement` are updated to match; the summary and the findings below them describe the state before #269.
 
-**Status (2026-12-24, #PRNUM):** every slot was checked again (233 slots in 101 components), types against templates. What changed since the summary and tables below, which describe 2026-12-17:
+**Status (2026-12-24, #271):** every slot was checked again (233 slots in 101 components), types against templates. What changed since the summary and tables below, which describe 2026-12-17:
 
 | Component                             | Slot                 | `props`                                                             |
 | ------------------------------------- | -------------------- | ------------------------------------------------------------------- |
