@@ -41,7 +41,7 @@ import { deepEqual, set } from '../utils/object'
 import { startCase } from '../utils/stringUtils'
 import { formatItem, getDataCellAttr, getWithGetter } from '../utils/tableUtils'
 import { useDebounceFn } from '../utils/debounce'
-import { useItemTracker } from './useTableLiteHelpers'
+import { toRawSet, useItemTracker } from './useTableLiteHelpers'
 import type { Breakpoint } from '../types/BreakpointProps'
 
 type ThAttrContext = { value: unknown; key: string; item: unknown; type: TableRowThead }
@@ -364,8 +364,8 @@ export const useTableSelectedItems = <Item>({
 }): TableSelectedReturn<Item> => {
   const selectableResolved = readonly(toRef(selectable))
   const selectModeResolved = readonly(toRef(selectMode))
-  // Using readonly(toRef) doesn't work here because of its proxification
-  // It breaks equality checks
+  // Not readonly(toRef(allItems)): its items are readonly proxies, which `setAll` and range selection
+  // would put in the model
   const allItemsResolved = computed(() => toValue(allItems))
 
   const utils = useItemTracker({
@@ -376,8 +376,8 @@ export const useTableSelectedItems = <Item>({
 
   watch(selectedItems, (newValue, oldValue) => {
     // Raw, so an item that is only swapped for a proxy of itself (or back) emits nothing
-    const previousSelection = new Set(oldValue.map((item) => toRaw(item)))
-    const nextSelection = new Set(newValue.map((item) => toRaw(item)))
+    const previousSelection = toRawSet(oldValue)
+    const nextSelection = toRawSet(newValue)
 
     Array.from(oldValue)
       .filter((item) => !nextSelection.has(toRaw(item)))
@@ -452,7 +452,7 @@ export const useTableSelectedItems = <Item>({
         )
         if (ctrlClicked || metaClicked) {
           // Ctrl / Cmd + Shift adds the range to the selection
-          const selected = new Set(selectedItems.value.map((value) => toRaw(value)))
+          const selected = toRawSet(selectedItems.value)
           selectedItems.value = [
             ...selectedItems.value,
             ...range.map(utils.get).filter((value) => !selected.has(toRaw(value))),

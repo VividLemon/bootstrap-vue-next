@@ -112,6 +112,12 @@ export const useTableFieldsMapper = <Item>({
   }
 }
 
+/**
+ * The raw objects of these items, to look items up by identity. A deep `ref` hands its items back as
+ * reactive proxies, which are not `===` to the raw objects
+ */
+export const toRawSet = (items: readonly unknown[]) => new Set(items.map((item) => toRaw(item)))
+
 export const useItemTracker = <Item>({
   allItems,
   selectedItems,

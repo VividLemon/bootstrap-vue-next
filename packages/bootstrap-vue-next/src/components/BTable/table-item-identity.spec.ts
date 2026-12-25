@@ -76,9 +76,9 @@ const mountTable = ({ component = BTable, items, selected, expanded, props }: Op
             'onUpdate:selectedItems': (value: unknown[]) => {
               selected.value = value
             },
-            onRowSelected: (item: unknown) => events.push(`+${eventNameOf(item)}`),
-            onRowUnselected: (item: unknown) => events.push(`-${eventNameOf(item)}`),
           }),
+          onRowSelected: (item: unknown) => events.push(`+${eventNameOf(item)}`),
+          onRowUnselected: (item: unknown) => events.push(`-${eventNameOf(item)}`),
           ...(expanded && {
             expandedItems: expanded.value,
             'onUpdate:expandedItems': (value: unknown[]) => {
@@ -268,6 +268,31 @@ describe('table item identity', () => {
       expect(state()).toBe('bcd 3')
     })
   })
+
+  it.each(itemKinds)(
+    'works without a model: %s items (%#)',
+    async (_name, makeItems, primaryKey) => {
+      const items = makeItems()
+      const { table, clickRow, press, selectedRows, expandedRows, events } = mountTable({
+        items,
+        props: { primaryKey, selectable: true },
+      })
+      await clickRow(0)
+      await clickRow(1)
+      expect(selectedRows()).toBe('ab')
+      await clickRow(0)
+      expect(selectedRows()).toBe('b')
+      table.selection.remove(toRaw(items[1]))
+      await nextTick()
+      expect(selectedRows()).toBe('')
+      expect(events).toEqual(['+a', '+b', '-a', '-b'])
+      await press('expand', 2)
+      await press('expand', 0)
+      expect(expandedRows()).toBe('ac')
+      await press('expand', 2)
+      expect(expandedRows()).toBe('a')
+    },
+  )
 
   it.each([
     ['proxies, for plain items', true],
