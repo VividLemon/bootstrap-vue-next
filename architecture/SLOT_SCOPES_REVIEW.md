@@ -2,12 +2,13 @@
 
 Should any slot expose more in its scope? This review went through every slot of every component: 233 slots in 101 components.
 
-**Result: 2 fields added, 1 borderline (not added), everything else rejected. Nothing waits for an open PR.**
+**Result: 3 fields added, everything else rejected. Nothing waits for an open PR.**
 
 | Added                                                 | Slot                                                                    |
 | ----------------------------------------------------- | ----------------------------------------------------------------------- |
 | [`allRowsSelected: boolean`](#btable-allrowsselected) | `BTable` `#head(key)`, `#head()`, `#foot(key)`, `#foot()`, `#thead-top` |
 | [`visible: boolean`](#bsubmenu-visible)               | `BSubmenu` default                                                      |
+| [`inline: boolean`](#bdrawer--bnavbardrawer-inline)   | `BDrawer`, `BNavbarDrawer`, all slots                                   |
 
 ## The bar
 
@@ -54,13 +55,22 @@ Element attributes, listeners and refs are not part of this review: they go unde
 - **Meaning:** `true` as soon as it opens, `false` as soon as it starts to close, `false` on the server. With `v-if`, the content goes away before the fade-out ends and is mounted again on every open.
 - **Cost:** the default slot renders again when the submenu opens or closes. If "render once, on first open" turns out to be the main need, a `lazy` prop would fit better.
 
-## Borderline, not added
+### `BDrawer` / `BNavbarDrawer`: `inline`
 
-**`BDrawer` / `BNavbarDrawer`: `inline: boolean`**, for a responsive drawer or an expanded navbar whose content sits in the page.
+```vue-html
+<BDrawer v-model="show" responsive="lg" title="Filters">
+  <template #default="{ inline, close }">
+    <BFormCheckbox v-model="inStock">In stock</BFormCheckbox>
+    <BButton v-if="!inline" @click="close">Show results</BButton>
+  </template>
+</BDrawer>
+```
 
-- **For:** no event or exposed state tells the parent. In a navbar the switch depends on the navbar's own width, so a media query can be wrong.
-- **Against:** it is `false` on the server and until mounted, so a desktop page would first render the mobile content and then swap it. The docs recommend CSS for this, or `useMediaQuery`, and `BNavItemMenu` already works in both layouts.
-- **Recommendation:** leave it out until somebody has a case that CSS can't solve.
+- **Use:** content that differs between the drawer and the same content in the page (a `responsive` drawer, or a drawer in an expanded navbar).
+- **Why not the parent:** no event or exposed state tells it. In a navbar the switch depends on the navbar's own width, so a media query can be wrong.
+- **Meaning:** `true` while the CSS renders the drawer in the page. All slots get it. `false` on the server and until mounted, so a large screen renders the drawer version first and then switches. The docs recommend CSS where it is enough.
+- **Decision:** the review found it borderline and recommended leaving it out. The maintainer chose to add it (2026-12-24).
+- **Cost:** the slots render again when the drawer switches.
 
 ## Rejected
 
@@ -140,8 +150,8 @@ Element attributes, listeners and refs are not part of this review: they go unde
 | `BDialog`                       | default, `#footer`, `#header`, `#header-close`, `#title`         | show / hide scope, cancel, close, ok                                                                                    | No candidate                                                           |
 | `BDialog`                       | `#header-close-wrapper`                                          | show / hide scope, cancel, close, ok, props                                                                             | No candidate: same as the slot it wraps, plus `props`                  |
 | `BDialogActions`                | `#cancel`, `#ok`                                                 | none                                                                                                                    | No candidate                                                           |
-| `BDrawer`                       | default, `#footer`, `#header`, `#header-close`, `#title`         | show / hide scope, close, placement                                                                                     | Rejected (borderline): `inline`                                        |
-| `BDrawer`                       | `#header-close-wrapper`                                          | show / hide scope, close, placement, props                                                                              | Rejected (borderline): `inline`                                        |
+| `BDrawer`                       | default, `#footer`, `#header`, `#header-close`, `#title`         | show / hide scope, close, inline, placement                                                                             | **Added `inline`.**                                                    |
+| `BDrawer`                       | `#header-close-wrapper`                                          | show / hide scope, close, inline, placement, props                                                                      | **Added `inline`.**                                                    |
 | `BForm`                         | default                                                          | none                                                                                                                    | No candidate                                                           |
 | `BFormAdorn`                    | default, `#end`, `#start`                                        | none                                                                                                                    | No candidate                                                           |
 | `BFormCheckbox`                 | default, `#description`                                          | none                                                                                                                    | No candidate                                                           |
@@ -195,8 +205,8 @@ Element attributes, listeners and refs are not part of this review: they go unde
 | `BNavText`                      | default                                                          | none                                                                                                                    | No candidate                                                           |
 | `BNavbar`                       | default                                                          | none                                                                                                                    | No candidate                                                           |
 | `BNavbarBrand`                  | default                                                          | none                                                                                                                    | No candidate                                                           |
-| `BNavbarDrawer`                 | default, `#footer`, `#header`, `#header-close`, `#title`         | show / hide scope, close, placement                                                                                     | Rejected (borderline): `inline`                                        |
-| `BNavbarDrawer`                 | `#header-close-wrapper`                                          | show / hide scope, close, placement, props                                                                              | Rejected (borderline): `inline`                                        |
+| `BNavbarDrawer`                 | default, `#footer`, `#header`, `#header-close`, `#title`         | show / hide scope, close, inline, placement                                                                             | **Added `inline`.**                                                    |
+| `BNavbarDrawer`                 | `#header-close-wrapper`                                          | show / hide scope, close, inline, placement, props                                                                      | **Added `inline`.**                                                    |
 | `BNavbarNav`                    | default                                                          | none                                                                                                                    | No candidate                                                           |
 | `BNavbarToggle`                 | default                                                          | `expanded`                                                                                                              | No candidate                                                           |
 | `BOverlay`                      | default                                                          | none                                                                                                                    | No candidate                                                           |

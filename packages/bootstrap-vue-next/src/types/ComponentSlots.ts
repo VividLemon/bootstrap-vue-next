@@ -125,6 +125,11 @@ export interface BDrawerSlotsData extends Omit<ShowHideSlotsData, 'hide'> {
   close: () => void
   /** Hides with the given trigger. Resolves like `ShowHideSlotsData['hide']` */
   hide: (trigger?: string) => Promise<boolean | string>
+  /**
+   * `true` while the drawer renders in the page instead of sliding in: a `responsive` drawer at or
+   * above its breakpoint, or a drawer in an expanded navbar. `false` on the server and until mounted
+   */
+  inline: boolean
   placement: DrawerPlacement
 }
 
