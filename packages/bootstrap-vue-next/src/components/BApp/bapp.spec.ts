@@ -1,5 +1,5 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h, inject, type Ref } from 'vue'
 import BApp from './BApp.vue'
 import BAlert from '../BAlert/BAlert.vue'
@@ -59,22 +59,49 @@ describe('BApp', () => {
       expect(wrapper.findComponent({ name: 'BOrchestrator' }).exists()).toBe(true)
     })
 
-    it('binds $attrs to slot scope via inheritAttrs: false', () => {
-      const ChildComponent = defineComponent({
-        name: 'AttrsChild',
-        props: { class: { type: String, default: undefined } },
-        setup(props) {
-          return () => h('div', { class: props.class }, 'child')
-        },
-      })
-      const wrapper = mount(BApp, {
+    it('gives the default slot an empty scope', () => {
+      let scope: Record<string, unknown> | undefined
+      mount(BApp, {
         attrs: { 'data-custom': 'test-value' },
         slots: {
-          default: (attrs: Record<string, unknown>) =>
-            h(ChildComponent, { 'data-received': attrs['data-custom'] }),
+          default: (props: Record<string, unknown>) => {
+            scope = props
+            return h('div', 'child')
+          },
         },
+        // The attribute makes Vue warn, see below
+        global: { config: { warnHandler: () => {} } },
       })
-      expect(wrapper.findComponent(ChildComponent).attributes('data-received')).toBe('test-value')
+      expect(scope).toEqual({})
+    })
+
+    // BApp renders no element of its own, so Vue reports what it cannot place
+    it.each([false, true])(
+      'warns about attributes and listeners instead of dropping them silently (noOrchestrator: %s)',
+      (noOrchestrator) => {
+        const warnHandler = vi.fn<(message: string) => void>()
+        const wrapper = mount(BApp, {
+          props: { noOrchestrator },
+          attrs: { class: 'custom', 'data-custom': 'test-value', onCustom: () => {} },
+          slots: { default: () => h('div', { id: 'child' }, 'child') },
+          global: { config: { warnHandler: (message) => warnHandler(message) } },
+        })
+        const messages = warnHandler.mock.calls.map(([message]) => message)
+        expect(messages).toHaveLength(2)
+        expect(messages[0]).toContain('Extraneous non-props attributes (class, data-custom)')
+        expect(messages[1]).toContain('Extraneous non-emits event listeners (custom)')
+        expect(wrapper.html()).not.toContain('test-value')
+        expect(wrapper.get('#child').classes()).not.toContain('custom')
+      },
+    )
+
+    it('does not warn without attributes', () => {
+      const warnHandler = vi.fn<(message: string) => void>()
+      mount(BApp, {
+        slots: { default: () => h('div', 'child') },
+        global: { config: { warnHandler: (message) => warnHandler(message) } },
+      })
+      expect(warnHandler).not.toHaveBeenCalled()
     })
   })
 

@@ -1,5 +1,5 @@
-import type { BAppProps } from 'bootstrap-vue-next'
-import type { ComponentReference, PropRecord } from '../../types'
+import type { BAppProps, BAppSlots } from 'bootstrap-vue-next'
+import type { ComponentReference, PropRecord, SlotRecord } from '../../types'
 
 export default {
   load: (): ComponentReference => ({
@@ -37,9 +37,9 @@ export default {
       emits: {},
       slots: {
         default: {
-          description: 'App content. Attributes on <BApp> are forwarded to this slot.',
+          description: 'App content.',
         },
-      },
+      } satisfies SlotRecord<keyof BAppSlots>,
     },
   }),
 }

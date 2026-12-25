@@ -30,6 +30,10 @@ export interface ShowHideSlotsData {
   visible: boolean
 }
 
+export type BAppSlots = {
+  default?: (props: Record<string, never>) => any
+}
+
 export type BAspectSlots = {
   default?: (props: Record<string, never>) => any
 }

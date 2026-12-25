@@ -1,19 +1,15 @@
 <template>
   <BOrchestrator v-if="!noOrchestrator" :append-toast="appendToast" :teleport-to="teleportTo" />
-  <slot v-bind="$attrs" />
+  <slot />
 </template>
 
 <script setup lang="ts">
-import type { BAppProps } from '../../types'
+import type { BAppProps, BAppSlots } from '../../types'
 import BOrchestrator from './BOrchestrator.vue'
 import { useProvideDefaults } from '../../composables/useProvideDefaults'
 import { useRegistry } from '../../composables/useRegistry'
 import { useOrchestratorRegistry } from '../../composables/orchestratorShared'
 import { computed } from 'vue'
-
-defineOptions({
-  inheritAttrs: false,
-})
 
 const props = withDefaults(defineProps<BAppProps>(), {
   appendToast: false,
@@ -22,6 +18,7 @@ const props = withDefaults(defineProps<BAppProps>(), {
   mergeDefaults: false,
   noOrchestrator: false,
 })
+defineSlots<BAppSlots>()
 
 useProvideDefaults(
   computed(() => props.defaults),
