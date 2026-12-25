@@ -744,6 +744,40 @@ export type BOverlaySlots = {
   overlay?: (props: { props: OverlaySpinnerProps }) => any
 }
 
+/**
+ * Props for the button that expands a table row. Bind them with `v-bind="expansion.props"` on that
+ * one element
+ */
+export interface TableRowExpansionProps {
+  'aria-expanded': 'true' | 'false'
+  /** The id of the expansion row. Only set while that row is rendered */
+  'aria-controls'?: string
+  onClick: () => void
+}
+
+/** The expansion of the row a `cell()` or `row-expansion` slot belongs to */
+export interface TableRowExpansion {
+  /** Bind with `v-bind="expansion.props"` on the button that expands the row */
+  readonly props: TableRowExpansionProps
+  /** Expands or collapses the row. Takes no arguments, so `@click="expansion.toggle"` is safe */
+  readonly toggle: () => void
+  /** Whether the row is expanded */
+  readonly showing: boolean
+}
+
+/**
+ * The selection of the row a `cell()` or `row-expansion` slot of `BTable` belongs to. The functions
+ * take no arguments and do nothing unless the table is `selectable`
+ */
+export interface TableRowSelection {
+  /** Selects the row. In `single` mode it replaces the selection */
+  readonly select: () => void
+  readonly unselect: () => void
+  /** Selects the row, or unselects it when it is selected */
+  readonly toggle: () => void
+  readonly selected: boolean
+}
+
 type EmptySlotScope<Item> = {
   /** The resolved `empty` prop: `text` and `filteredText`, with their defaults */
   empty: { text: string; filteredText: string }
@@ -789,21 +823,16 @@ export interface BTableSlots<Item> extends Omit<
     item: Item
     field: TableField<Item>
     items: readonly Item[]
-    toggleExpansion: () => void
-    expansionShowing: boolean
-    rowSelected: boolean
-    selectRow: (index?: number) => void
-    unselectRow: (index?: number) => void
+    expansion: TableRowExpansion
+    selection: TableRowSelection
   }) => any
 
   'row-expansion'?: (props: {
     item: Item
-    toggleExpansion: () => void
+    expansion: TableRowExpansion
     fields: TableField<Item>[]
     index: number
-    rowSelected: boolean
-    selectRow: (index?: number) => void
-    unselectRow: (index?: number) => void
+    selection: TableRowSelection
   }) => any
 
   [key: `foot(${string})`]: (props: {
@@ -873,12 +902,11 @@ export type BTableLiteSlots<Item> = {
     item: Item
     field: TableField<Item>
     items: readonly Item[]
-    toggleExpansion: () => void
-    expansionShowing: boolean
+    expansion: TableRowExpansion
   }) => any
   'row-expansion'?: (props: {
     item: Item
-    toggleExpansion: () => void
+    expansion: TableRowExpansion
     fields: TableField<Item>[]
     index: number
   }) => any

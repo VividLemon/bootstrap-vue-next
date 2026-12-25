@@ -45,21 +45,19 @@ export default {
         },
       }) satisfies EmitArgReference
 
+    const rowExpansionScope: SlotScopeReference = {
+      expansion: {
+        type: 'TableRowExpansion',
+        description:
+          'The row\'s expansion: `showing` (whether it is expanded), `toggle()`, and `props` for the button that expands it (`aria-expanded`, `aria-controls` and `onClick`; bind with `v-bind="expansion.props"`)',
+      },
+    } as const
+
     const rowSelectionScope: SlotScopeReference = {
-      rowSelected: {
-        type: 'boolean',
+      selection: {
+        type: 'TableRowSelection',
         description:
-          'Will be true if the row has been selected. Only applicable when table is in selectable mode',
-      },
-      selectRow: {
-        type: '(index?: number) => void',
-        description:
-          'Can be called to select the current row. Only applicable when table is in selectable mode',
-      },
-      unselectRow: {
-        type: '(index?: number) => void',
-        description:
-          'Can be called to unselect the current row. Only applicable when table is in selectable mode',
+          "The row's selection: `selected`, `select()`, `unselect()` and `toggle()`. Only does something when the table is `selectable`",
       },
     } as const
 
@@ -257,10 +255,7 @@ export default {
           description:
             'Default scoped slot for custom data rendering of field data. See docs for scoped data',
           scope: {
-            expansionShowing: {
-              type: 'boolean',
-              description: "Will be true if the row's row-expansion scoped slot is visible",
-            },
+            ...rowExpansionScope,
             field: {
               type: 'TableField<Item>',
               description: "The field's normalized definition object (from the fields prop)",
@@ -276,11 +271,6 @@ export default {
             items: {
               type: 'readonly Item[]',
               description: 'Array of items that are currently being displayed',
-            },
-            toggleExpansion: {
-              type: '() => void',
-              description:
-                'Can be called to toggle the visibility of the rows row-expansion scoped slot',
             },
             unformatted: {
               type: 'unknown',
@@ -374,10 +364,7 @@ export default {
               type: 'Item',
               description: "The entire row's record data object",
             },
-            toggleExpansion: {
-              type: '() => void',
-              description: "Function to toggle visibility of the row's row-expansion slot",
-            },
+            ...rowExpansionScope,
           },
         },
         'table-caption': {

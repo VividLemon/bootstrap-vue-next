@@ -8,12 +8,15 @@
       responsive="sm"
     >
       <template #cell(show_details)="row">
-        <BButton size="sm" class="mr-2" @click="row.toggleExpansion">
-          {{ row.expansionShowing ? 'Hide' : 'Show' }} Details
+        <BButton size="sm" class="me-2" v-bind="row.expansion.props">
+          {{ row.expansion.showing ? 'Hide' : 'Show' }} Details
         </BButton>
 
-        <!-- As `row.expansionShowing` is one-way, we call the toggleExpansion function on @change -->
-        <BFormCheckbox v-model="row.expansionShowing" @change="row.toggleExpansion">
+        <!-- `row.expansion.showing` is one-way, so `toggle` changes it -->
+        <BFormCheckbox
+          :model-value="row.expansion.showing"
+          @update:model-value="row.expansion.toggle"
+        >
           Details via check
         </BFormCheckbox>
       </template>
@@ -30,7 +33,7 @@
             <BCol>{{ row.item?.isActive }}</BCol>
           </BRow>
 
-          <BButton size="sm" @click="row.toggleExpansion">Hide Details</BButton>
+          <BButton size="sm" @click="row.expansion.toggle">Hide Details</BButton>
         </BCard>
       </template>
     </BTable>

@@ -27,6 +27,7 @@ This holds for wrapper slots, the [exceptions](#exceptions) (`activator`, icons,
 - **Only what is bound:** state, data and actions (`visible`, `item`, `hide()`) stay flat next to `props`. A slot with nothing to bind gets no empty `props`.
 - **What we lose, we pass:** if the slot replaces a built-in element, `props` has what that element had and the user can't know or shouldn't repeat: a Bootstrap class, `aria-*`, an `id` that something points to.
 - **One of our components:** when the user is expected to render one, `props` holds its props (`BOverlay` `#overlay` and `BButton` `#loading-spinner`: `<BSpinner v-bind="props" />`).
+- **A part the slot doesn't own:** state, actions and bindings of one thing inside a bigger slot go in a named group at the root of the scope. Its bindings are still called `props`. A `BTable` `cell()` fills our `<td>`, so the button that expands the row gets `expansion: {props, toggle, showing}` and is bound with `v-bind="expansion.props"`. Name the group after the exposed one if there is one.
 - **Several elements in the slot:** `props` is for the one the component depends on. `#header` of `BDialog` replaces the title and the close button, and its `props` go on the title.
 
 - **Name:** always `props`, and never flat in the scope. See [Slot props for elements the component controls](./BOOTSTRAP_V6_MIGRATION.md#slot-props-for-elements-the-component-controls).

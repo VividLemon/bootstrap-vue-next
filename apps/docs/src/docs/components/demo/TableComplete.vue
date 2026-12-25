@@ -96,15 +96,15 @@
       </template>
       <template #cell(actions)="row">
         <BButton size="sm" class="me-1" @click="info(row.item, row.index)"> Info modal </BButton>
-        <BButton size="sm" @click="row.toggleExpansion">
-          {{ row.expansionShowing ? 'Hide' : 'Show' }} Details
+        <BButton size="sm" v-bind="row.expansion.props">
+          {{ row.expansion.showing ? 'Hide' : 'Show' }} Details
         </BButton>
       </template>
       <template #row-expansion="row">
         <BCard>
           <ul>
             <li v-for="(value, key) in row.item" :key="key">{{ key }}: {{ value }}</li>
-            <BButton size="sm" @click="row.toggleExpansion"> Toggle Details </BButton>
+            <BButton size="sm" @click="row.expansion.toggle"> Toggle Details </BButton>
           </ul>
         </BCard>
       </template>
