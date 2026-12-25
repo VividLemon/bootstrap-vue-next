@@ -3,8 +3,9 @@
     <BButton @click="show = true">Open Dialog</BButton>
 
     <BDialog v-model="show">
-      <template #header="{ close }">
-        <h5 class="dialog-title">Dialog Header</h5>
+      <template #header="{ props, close }">
+        <!-- `props` has the id that names the dialog -->
+        <h5 v-bind="props" class="dialog-title">Dialog Header</h5>
         <!-- Same as the built-in header close button -->
         <BButton size="sm" variant="outline" :color="{ theme: 'danger' }" @click="close()">
           Close Dialog

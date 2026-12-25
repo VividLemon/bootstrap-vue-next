@@ -154,8 +154,13 @@ export default {
           description: 'Content of the accordion body',
         },
         icon: {
-          description: 'Replaces the default chevron `<svg class="accordion-icon">`',
+          description: 'Replaces the default chevron. Bind `props` on your icon',
           scope: {
+            props: {
+              type: 'AccordionIconProps',
+              description:
+                'Bind with `v-bind="props"` on the icon for `aria-hidden` and the `.accordion-icon` class, which sizes it, puts it at the end of the header and turns it over while the item is open',
+            },
             open: {
               type: 'boolean',
               description: 'Whether the item is open',

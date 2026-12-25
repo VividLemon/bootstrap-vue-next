@@ -6,7 +6,22 @@ Sources read: `packages/bootstrap-vue-next/src/types/ComponentSlots.ts`, every `
 
 > **Slot names (2026-12-24):** decided in [`SLOTS.md`](./SLOTS.md): a slot fills its element, and its `-wrapper` slot replaces it. The rows for `close`, `header-close`, `increment` and `decrement` are updated to match; the summary and the findings below them describe the state before #269.
 
-**Status: report only. Nothing is changed until the maintainer answers the [open questions](#open-questions).**
+**Status (2026-12-24, #PRNUM):** every slot was checked again (233 slots in 101 components), types against templates. What changed since the summary and tables below, which describe 2026-12-17:
+
+| Component                             | Slot                 | `props`                                                             |
+| ------------------------------------- | -------------------- | ------------------------------------------------------------------- |
+| `BOverlay`                            | `#overlay`           | `{type, color, small}`, was flat (**breaking**)                     |
+| `BCollapse`                           | `#header`, `#footer` | `{onClick, 'aria-expanded', 'aria-controls'}`                       |
+| `BDialog`, `BDrawer`, `BNavbarDrawer` | `#header`            | `{id}` for the title (C4)                                           |
+| `BMenuItem`                           | `#icon`              | `{class: 'menu-item-icon', 'aria-hidden'}` (C3)                     |
+| `BAccordionItem`                      | `#icon`              | `{class: 'accordion-icon', 'aria-hidden'}`, next to `open` (C3)     |
+| `BCard`, `BPlaceholderCard`           | `#img`               | `{class}`: `card-img-top` and so on, by placement (C3)              |
+| `BCarouselSlide`                      | `#img`               | `{class: 'd-block w-100'}` (C3)                                     |
+| `BButton`                             | `#loading-spinner`   | `{small, label}`                                                    |
+| `BFormRating`                         | default              | `{class, width, height}`, next to `itemIndex`, `isFilled`, `isHalf` |
+| `BFormRating`                         | `#icon-clear`        | `{class: 'clear-icon', role: 'img', 'aria-label'}`                  |
+
+Handled in other PRs: `BApp` default (#264), `BFormFloatingLabel` default (#266), `BCombobox` `#caret` (#268). Still open: `BCarousel` `#controls` (K11), `BFormDatalist` `#input` (K16 to K18), the expansion toggle in `BTable` cells (C12).
 
 ## Summary
 

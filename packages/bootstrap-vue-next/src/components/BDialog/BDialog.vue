@@ -4,7 +4,7 @@
     ref="element"
     class="dialog"
     :class="computedClasses"
-    :aria-labelledby="!props.noHeader ? `${computedId}-label` : undefined"
+    :aria-labelledby="!props.noHeader ? headerTitleProps.id : undefined"
   >
     <template v-if="contentShowing">
       <div
@@ -13,10 +13,10 @@
         :class="headerColorClasses"
         v-bind="props.headerAttrs"
       >
-        <slot name="header" v-bind="sharedSlots">
+        <slot name="header" v-bind="sharedSlots" :props="headerTitleProps">
           <component
             :is="props.titleTag"
-            :id="`${computedId}-label`"
+            :id="headerTitleProps.id"
             class="dialog-title"
             v-bind="props.titleAttrs"
           >
@@ -73,6 +73,7 @@ import type {
   BDialogSlots,
   BDialogSlotsData,
   CloseWrapperProps,
+  HeaderTitleProps,
 } from '../../types'
 import BButton from '../BButton/BButton.vue'
 import BCloseButton from '../BButton/BCloseButton.vue'
@@ -216,6 +217,8 @@ provide(dialogInjectionKey, {
   },
   focus: toRef(() => props.focus),
 })
+
+const headerTitleProps = computed<HeaderTitleProps>(() => ({ id: `${computedId.value}-label` }))
 
 const headerCloseWrapperProps = computed<CloseWrapperProps>(() => ({
   type: 'button',

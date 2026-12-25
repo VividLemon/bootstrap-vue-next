@@ -91,13 +91,8 @@ Place custom content in the overlay (replacing the default spinner) via the opti
 
 <<< DEMO ./demo/OverlayCustomContent.vue
 
-The following scope properties are available to the `overlay` slot:
-
-| Property | Description                                      |
-| -------- | ------------------------------------------------ |
-| `type`   | The `spinner` prop's `type` (default `'border'`) |
-| `color`  | The `spinner` prop's `color` object              |
-| `small`  | The `spinner` prop's `small` (default `false`)   |
+The slot gets `props`, the resolved `spinner` prop (`type`, `color` and `small`). Bind it to keep the
+spinner next to your own content: `<BSpinner v-bind="props" />`.
 
 When placing interactive content in the overlay, you should focus the container of the custom
 content or one of the focusable controls in the overlay content for accessibility reasons. You can

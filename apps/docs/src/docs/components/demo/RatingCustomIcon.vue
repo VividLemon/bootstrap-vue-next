@@ -1,14 +1,12 @@
 <template>
   <div>
-    <BFormRating v-model="rating" :length="5" show-value show-clear>
-      <template #default="{ isFilled }">
+    <BFormRating v-model="rating" :length="5" size="lg" show-value show-clear>
+      <template #default="{ isFilled, props }">
         <!-- Full heart -->
         <svg
           v-if="isFilled"
           aria-hidden="true"
-          class="custom-icon"
-          width="1.5em"
-          height="1.5em"
+          v-bind="props"
           viewBox="0 0 24 24"
           fill="currentColor"
         >
@@ -22,9 +20,7 @@
         <svg
           v-else
           aria-hidden="true"
-          class="custom-icon"
-          width="1.5em"
-          height="1.5em"
+          v-bind="props"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"

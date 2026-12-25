@@ -12,7 +12,7 @@
     :aria-current="props.active || (computedLink && props.selected) ? 'true' : null"
     @click="clicked"
   >
-    <slot name="icon" />
+    <slot name="icon" :props="iconProps" />
     <span v-if="props.description || slots.description" class="menu-item-content">
       <slot>{{ props.text }}</slot>
       <small class="menu-item-description">
@@ -46,7 +46,7 @@ import { useBLinkHelper } from '../../composables/useBLinkHelper'
 import { useDefaults } from '../../composables/useDefaults'
 import { useThemeClasses } from '../../composables/useThemeClasses'
 import { menuInjectionKey } from '../../utils/keys'
-import type { BMenuItemEmits, BMenuItemProps, BMenuItemSlots } from '../../types'
+import type { BMenuItemEmits, BMenuItemProps, BMenuItemSlots, MenuItemIconProps } from '../../types'
 
 const _props = withDefaults(defineProps<BMenuItemProps>(), {
   color: undefined,
@@ -73,6 +73,8 @@ const _props = withDefaults(defineProps<BMenuItemProps>(), {
 const props = useDefaults(_props, 'BMenuItem')
 const emit = defineEmits<BMenuItemEmits>()
 const slots = defineSlots<BMenuItemSlots>()
+
+const iconProps: MenuItemIconProps = { class: 'menu-item-icon', 'aria-hidden': 'true' }
 
 // `color` is the item's `theme-*`, not a link color, so it is not passed on to BLink
 const { computedLink, computedLinkProps } = useBLinkHelper(props, [

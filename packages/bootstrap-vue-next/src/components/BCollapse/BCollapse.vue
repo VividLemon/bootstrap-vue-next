@@ -1,5 +1,5 @@
 <template>
-  <slot name="header" v-bind="sharedSlots" />
+  <slot name="header" v-bind="sharedSlots" :props="toggleProps" />
   <component
     :is="props.tag"
     :id="computedId"
@@ -10,7 +10,7 @@
   >
     <slot v-if="contentShowing" v-bind="sharedSlots" />
   </component>
-  <slot name="footer" v-bind="sharedSlots" />
+  <slot name="footer" v-bind="sharedSlots" :props="toggleProps" />
 </template>
 
 <script setup lang="ts">
@@ -18,7 +18,13 @@ import { computed, type EmitFn, provide, useTemplateRef } from 'vue'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import { collapseInjectionKey } from '../../utils/keys'
-import type { BCollapseEmits, BCollapseProps, BCollapseSlots, ShowHideSlotsData } from '../../types'
+import type {
+  BCollapseEmits,
+  BCollapseProps,
+  BCollapseSlots,
+  CollapseToggleProps,
+  ShowHideSlotsData,
+} from '../../types'
 import { useShowHide } from '../../composables/useShowHide'
 import { useCssTransition } from '../../composables/useCssTransition'
 import { useHashTarget } from '../../composables/useHashTarget'
@@ -87,6 +93,14 @@ const sharedSlots = computed<ShowHideSlotsData>(() => ({
   id: computedId.value,
   visible: visible.value,
   active: isActive.value,
+}))
+
+const toggleProps = computed<CollapseToggleProps>(() => ({
+  'aria-expanded': visible.value ? 'true' : 'false',
+  'aria-controls': computedId.value,
+  onClick: () => {
+    void toggle()
+  },
 }))
 
 defineExpose({

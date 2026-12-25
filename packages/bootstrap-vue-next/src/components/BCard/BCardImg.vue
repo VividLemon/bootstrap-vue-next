@@ -5,6 +5,7 @@
 <script setup lang="ts">
 import BImg from '../BImg/BImg.vue'
 import type { BCardImgProps } from '../../types'
+import { cardImgClass } from '../../utils/cardImgClass'
 import { omit } from '../../utils/object'
 import { computed } from 'vue'
 import { useDefaults } from '../../composables/useDefaults'
@@ -30,9 +31,7 @@ const _props = withDefaults(defineProps<BCardImgProps>(), {
 })
 const props = useDefaults(_props, 'BCardImg')
 
-const baseAlignmentClasses = computed(() =>
-  props.placement === 'overlay' ? 'card-img' : `card-img-${props.placement}`,
-)
+const baseAlignmentClasses = computed(() => cardImgClass(props.placement))
 
 const computedImgProps = computed(() => omit(props, ['placement']))
 </script>

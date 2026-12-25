@@ -9,7 +9,12 @@ import type {
 } from '../../types'
 import { pick } from '../../utils/objectUtils'
 import { buildCommonProps } from '../../utils/commonProps'
-import { closeWrapperPropsScope, showHideEmits, showHideProps } from '../../utils/showHideData'
+import {
+  closeWrapperPropsScope,
+  headerTitlePropsScope,
+  showHideEmits,
+  showHideProps,
+} from '../../utils/showHideData'
 
 const sharedSlots: SlotScopeReference = {
   active: {
@@ -154,8 +159,9 @@ export default {
           scope: sharedSlots,
         },
         header: {
-          description: 'Replaces the content of the header, including the title and close button',
-          scope: sharedSlots,
+          description:
+            'Replaces the content of the header, including the title and close button. Bind `props` to your title',
+          scope: { ...sharedSlots, ...headerTitlePropsScope },
         },
         'header-close': {
           description:

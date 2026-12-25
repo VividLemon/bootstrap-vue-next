@@ -17,7 +17,8 @@ slides.
 ### Slide content
 
 A slide renders whatever is in its default slot. `img-src`, `img-srcset` and `img-alt` add an
-`<img class="d-block w-100">` (through [`BImg`](/docs/components/image)); the `img` slot replaces it.
+`<img class="d-block w-100">` (through [`BImg`](/docs/components/image)); the `img` slot replaces it
+(bind its `props` on your image to keep those classes).
 Captions are plain content in the default slot. Carousels don't normalize slide dimensions, so give
 images the same aspect ratio.
 

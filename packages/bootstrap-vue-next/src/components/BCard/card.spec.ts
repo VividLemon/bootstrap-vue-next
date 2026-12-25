@@ -1,6 +1,8 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { h } from 'vue'
 import BCard from './BCard.vue'
+import type { CardImgSlotProps } from '../../types'
 import BCardImg from './BCardImg.vue'
 import BCardHeader from './BCardHeader.vue'
 import BCardBody from './BCardBody.vue'
@@ -639,5 +641,19 @@ describe('card', () => {
     const last = wrapper.element.lastElementChild
     expect(last?.classList.contains('card-img-end')).toBe(true)
     expect(last?.previousElementSibling?.classList.contains('card-body')).toBe(true)
+  })
+
+  it.each([
+    ['top', 'card-img-top'],
+    ['bottom', 'card-img-bottom'],
+    ['start', 'card-img-start'],
+    ['end', 'card-img-end'],
+    ['overlay', 'card-img'],
+  ] as const)('img slot gets the class for placement %s under props', (imgPlacement, expected) => {
+    const wrapper = mount(BCard, {
+      props: { imgPlacement },
+      slots: { img: ({ props }: { props: CardImgSlotProps }) => h('img', props) },
+    })
+    expect(wrapper.get('img').classes()).toEqual([expected])
   })
 })

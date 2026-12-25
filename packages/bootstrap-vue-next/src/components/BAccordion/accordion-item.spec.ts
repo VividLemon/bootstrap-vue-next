@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { h, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import BAccordionItem from './BAccordionItem.vue'
+import type { AccordionIconProps } from '../../types'
 
 /** Simulates the browser toggling a `<details>` (click, keyboard, find-in-page, `name` exclusivity) */
 const nativeToggle = async (el: Element, open: boolean) => {
@@ -206,5 +207,19 @@ describe('accordion-item', () => {
       const html = await renderToString(h(BAccordionItem, { id: 'x', title: 'T' }))
       expect(html).not.toMatch(/<details[^>]*\sopen/)
     })
+  })
+
+  it('icon slot gets the class and aria-hidden under props, next to open', () => {
+    const wrapper = mount(BAccordionItem, {
+      props: { modelValue: true },
+      slots: {
+        icon: ({ open, props }: { open: boolean; props: AccordionIconProps }) =>
+          h('i', props, String(open)),
+      },
+    })
+    const icon = wrapper.get('i')
+    expect(icon.classes()).toEqual(['accordion-icon'])
+    expect(icon.attributes('aria-hidden')).toBe('true')
+    expect(icon.text()).toBe('true')
   })
 })
