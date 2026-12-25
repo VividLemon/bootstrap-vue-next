@@ -21,7 +21,9 @@ Sources read: `packages/bootstrap-vue-next/src/types/ComponentSlots.ts`, every `
 | `BFormRating`                         | default              | `{class, width, height}`, next to `itemIndex`, `isFilled`, `isHalf` |
 | `BFormRating`                         | `#icon-clear`        | `{class: 'clear-icon', role: 'img', 'aria-label'}`                  |
 
-Handled in other PRs: `BApp` default (#264), `BFormFloatingLabel` default (#266), `BCombobox` `#caret` (#268). Still open: `BCarousel` `#controls` (K11), `BFormDatalist` `#input` (K16 to K18), the expansion toggle in `BTable` cells (C12).
+Handled in other PRs: `BApp` default (#264), `BFormFloatingLabel` default (#266), `BCombobox` `#caret` (#268). Still open: `BCarousel` `#controls` (K11), `BFormDatalist` `#input` (K16 to K18).
+
+Decided 2026-12-24 for a later PR (C12): the `BTable` row slots get `expansion` (`{props, toggle, showing}`) and `selection` (`{select, unselect, toggle, selected}`) at the root of the scope, instead of `toggleExpansion`, `expansionShowing`, `selectRow`, `unselectRow` and `rowSelected`. This replaces the `expansionProps` proposed below.
 
 ## Summary
 
