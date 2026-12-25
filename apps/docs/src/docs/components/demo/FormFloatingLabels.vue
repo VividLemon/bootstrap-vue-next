@@ -1,11 +1,11 @@
 <template>
   <!-- #region template -->
   <BForm>
-    <BFormFloatingLabel label="Email address" label-for="floatingEmail" class="my-2">
-      <BFormInput id="floatingEmail" type="email" placeholder="Email address" />
+    <BFormFloatingLabel v-slot="{ props }" label="Email address" class="my-2">
+      <BFormInput v-bind="props" type="email" placeholder="Email address" />
     </BFormFloatingLabel>
-    <BFormFloatingLabel label="Password" label-for="floatingPassword" class="my-2">
-      <BFormInput id="floatingPassword" type="password" placeholder="Password" />
+    <BFormFloatingLabel v-slot="{ props }" label="Password" class="my-2">
+      <BFormInput v-bind="props" type="password" placeholder="Password" />
     </BFormFloatingLabel>
   </BForm>
   <!-- #endregion template -->

@@ -76,7 +76,7 @@ export default {
           type: 'Readonly<AttrsValue>',
           default: undefined,
           description:
-            'Attributes for the `.otp` wrapper. Other attributes (including `class`) go to the input, so `autocomplete` can be overridden, and a `placeholder` draws one character per empty slot',
+            'Attributes for the `.otp` wrapper, merged with `class` and `style`, which go there too. Other attributes go to the input, so `autocomplete` can be overridden, and a `placeholder` draws one character per empty slot',
         },
       } satisfies PropRecord<keyof BFormOtpProps>,
       emits: {

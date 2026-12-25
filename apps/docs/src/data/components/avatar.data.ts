@@ -33,8 +33,9 @@ export default {
         ),
         alt: {
           type: 'string',
-          default: 'avatar',
-          description: 'Value for the `alt` attribute of the image rendered by `src`',
+          default: "''",
+          description:
+            'Value for the `alt` attribute of the image rendered by `src`. The empty default marks the image as decorative',
         },
         size: {
           type: 'AvatarSize',

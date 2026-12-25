@@ -1,9 +1,13 @@
 <template>
-  <div v-bind="props.wrapperAttrs" :class="wrapperClasses" :style="wrapperStyle">
+  <div
+    v-bind="props.wrapperAttrs"
+    :class="[wrapperClasses, processedAttrs.wrapperClass]"
+    :style="[processedAttrs.wrapperStyle, wrapperStyle]"
+  >
     <input
       :id="computedId"
       ref="input"
-      v-bind="$attrs"
+      v-bind="processedAttrs.inputAttrs"
       type="range"
       :class="inputClasses"
       :value="modelValue"
@@ -54,7 +58,7 @@
 
 <script setup lang="ts">
 import { useGroupMerged } from '../../composables/useGroup'
-import { computed, useTemplateRef } from 'vue'
+import { computed, type StyleValue, useAttrs, useTemplateRef } from 'vue'
 import { useToNumber } from '@vueuse/core'
 import type { BFormRangeEmits, BFormRangeProps } from '../../types'
 import { useDefaults } from '../../composables/useDefaults'
@@ -91,6 +95,13 @@ const emit = defineEmits<BFormRangeEmits>()
 
 const modelValue = defineModel<Exclude<BFormRangeProps['modelValue'], undefined>>({
   default: 50,
+})
+
+const attrs = useAttrs()
+// `class` and `style` go to the wrapper, like `BFormCheckbox`'s `class`; the rest to the input
+const processedAttrs = computed(() => {
+  const { class: wrapperClass, style: wrapperStyle, ...inputAttrs } = attrs
+  return { wrapperClass, wrapperStyle: wrapperStyle as StyleValue, inputAttrs }
 })
 
 const input = useTemplateRef('input')

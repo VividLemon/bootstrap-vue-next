@@ -11,9 +11,9 @@ Button Groups are an easy way to group a series of buttons together.
 <<< DEMO ./demo/ButtonGroupOverview.vue#template{vue-html}
 
 **Note:**
-In order for assistive technologies (such as screen readers) to convey that a series of buttons is grouped, an appropriate role attribute needs to be provided. `bootstrap-vue-next` will put the `role="group"` and `aria-role` attributes on the groups. By default, `aria-role` is set to `group`, but you can override that with the `aria-role` property.
+`BButtonGroup` renders `role="group"`, so assistive technologies such as screen readers know that the buttons belong together.
 
-In addition, groups should be given an explicit label, as most assistive technologies will otherwise not announce them, despite the presence of the correct role attribute. In the examples provided here, we use `aria-label`, but alternatives such as `aria-labelledby` can also be used.
+Give each group a label that says what it is for, as most assistive technologies will otherwise not announce it, despite the role. There is no default label. In the examples provided here we use `aria-label`; `aria-labelledby` works as well.
 
 ## Sizing
 

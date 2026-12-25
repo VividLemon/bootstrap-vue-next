@@ -6,12 +6,13 @@ export default {
     BApp: {
       props: {
         defaults: {
-          type: 'Partial<BvnComponentProps> | Ref<Partial<BvnComponentProps>>',
+          type: 'BvnComponentDefaults | Ref<BvnComponentDefaults>',
           default: undefined,
-          description: 'Default props for components. Can be a plain object or a ref.',
+          description:
+            'Default props per component. Set only the props you want to change. Can be a plain object or a ref.',
         },
         mergeDefaults: {
-          type: 'boolean | ((oldDefaults: Partial<BvnComponentProps>, newDefaults: Partial<BvnComponentProps>) => Partial<BvnComponentProps>)',
+          type: 'boolean | ((oldDefaults: BvnComponentDefaults, newDefaults: BvnComponentDefaults) => BvnComponentDefaults)',
           default: false,
           description:
             'If `true`, performs a shallow merge with existing defaults (if `false`, replaces them). If a function, it receives (oldDefaults, newDefaults) and must return the merged defaults.',

@@ -328,10 +328,19 @@ export type BFormDatalistSlots<T> = {
   option?: (props: SelectOption<T>) => any
 }
 export type BFormFloatingLabelSlots = {
-  default?: (props: Record<string, never>) => any
+  /** The control. Bind `props` on it: `<BFormInput v-bind="props" />` */
+  default?: (props: { props: FormFloatingLabelControlProps }) => any
 
   label?: (props: Record<string, never>) => any
 }
+/**
+ * Props for the control in `BFormFloatingLabel`'s default slot. Bind them with `v-bind="props"` on
+ * the control: `id` links it to the label.
+ */
+export interface FormFloatingLabelControlProps {
+  id: string
+}
+
 export type BFormInvalidFeedbackSlots = {
   default?: (props: Record<string, never>) => any
 }

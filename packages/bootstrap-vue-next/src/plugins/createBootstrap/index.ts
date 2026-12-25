@@ -1,7 +1,7 @@
 import { type Plugin, ref, type Ref } from 'vue'
 import type {
   BootstrapVueOptions,
-  BvnComponentProps,
+  BvnComponentDefaults,
   BvnComponents,
 } from '../../types/BootstrapVueOptions'
 
@@ -22,7 +22,7 @@ export const createBootstrap = (pluginData: Readonly<BootstrapVueOptions> = {}):
     }
     // Provide global defaults for components
     const val = pluginData?.components ?? {}
-    app.provide(defaultsKey, ref(val) as Ref<Partial<BvnComponentProps>>)
+    app.provide(defaultsKey, ref(val) as Ref<BvnComponentDefaults>)
   },
 })
 

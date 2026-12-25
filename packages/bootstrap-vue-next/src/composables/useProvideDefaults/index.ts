@@ -1,6 +1,6 @@
 import { computed, inject, provide, type Ref, unref } from 'vue'
 import { defaultsKey } from '../../utils/keys'
-import type { BvnComponentProps } from '../../types/BootstrapVueOptions'
+import type { BvnComponentDefaults } from '../../types/BootstrapVueOptions'
 import type { BAppProps } from '../../types/ComponentProps'
 
 export const useProvideDefaults = (
@@ -11,18 +11,18 @@ export const useProvideDefaults = (
   const injectedDefaults = inject(defaultsKey, null)
 
   // Merge injected defaults with prop defaults (prop takes priority)
-  const mergedDefaults = computed<Partial<BvnComponentProps>>(() => {
+  const mergedDefaults = computed<BvnComponentDefaults>(() => {
     const _defaults = unref(defaults)
     if (!injectedDefaults) {
       return _defaults ?? {}
     }
-    const merged = { ...injectedDefaults.value } as Partial<BvnComponentProps>
+    const merged = { ...injectedDefaults.value } as BvnComponentDefaults
 
     if (_defaults) {
       // If mergeDefaults is a function, call it with
       if (mergeDefaults) {
         if (typeof mergeDefaults === 'function') {
-          return mergeDefaults(merged, _defaults) as Partial<BvnComponentProps>
+          return mergeDefaults(merged, _defaults) as BvnComponentDefaults
         } else if (mergeDefaults === true) {
           return deepMerge(merged, _defaults)
         }

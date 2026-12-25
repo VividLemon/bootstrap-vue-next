@@ -1,7 +1,7 @@
 <template>
   <!-- #region template -->
   <BButtonToolbar aria-label="Toolbar with button groups and input groups">
-    <BButtonGroup size="sm">
+    <BButtonGroup aria-label="Save or cancel" size="sm">
       <BButton>Save</BButton>
       <BButton>Cancel</BButton>
     </BButtonGroup>

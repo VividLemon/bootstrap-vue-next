@@ -46,7 +46,12 @@ describe('button-toolbar', () => {
     })
     expect(wrapper.attributes('aria-label')).toBe('foobar')
     await wrapper.setProps({ ariaLabel: undefined })
-    expect(wrapper.attributes('aria-label')).toBe('Group')
+    expect(wrapper.attributes('aria-label')).toBeUndefined()
+  })
+
+  it('has no aria-label by default', () => {
+    const wrapper = mount(BButtonToolbar)
+    expect(wrapper.attributes('aria-label')).toBeUndefined()
   })
 
   it('has class justify-content-between when prop justify', async () => {

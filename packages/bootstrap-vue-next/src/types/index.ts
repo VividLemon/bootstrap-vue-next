@@ -62,7 +62,7 @@ export type {
   ThemeColors,
 } from './ColorTypes'
 export type { BaseSize, ButtonSize, Size } from './Size'
-export type { BootstrapVueOptions, showHide } from './BootstrapVueOptions'
+export type { BootstrapVueOptions, BvnComponentDefaults, showHide } from './BootstrapVueOptions'
 export type * from './ComponentEmits'
 export type { BreadcrumbItem, BreadcrumbItemRaw } from './BreadcrumbTypes'
 export type * from './BreakpointProps'
