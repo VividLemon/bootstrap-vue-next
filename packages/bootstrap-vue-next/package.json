@@ -90,50 +90,50 @@
   ],
   "main": "./dist/bootstrap-vue-next.mjs",
   "module": "./dist/bootstrap-vue-next.mjs",
-  "types": "./dist/index.d.mts",
+  "types": "./dist/bootstrap-vue-next.d.mts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.mts",
+      "types": "./dist/bootstrap-vue-next.d.mts",
       "default": "./dist/bootstrap-vue-next.mjs"
     },
     "./components": {
-      "types": "./dist/components/index.d.mts",
+      "types": "./dist/src/components/index.d.mts",
       "default": "./dist/src/components/index.mjs"
     },
     "./components/*": {
-      "types": "./dist/components/*/index.d.mts",
+      "types": "./dist/src/components/*/index.d.mts",
       "default": "./dist/src/components/*/index.mjs"
     },
     "./plugins": {
-      "types": "./dist/plugins/index.d.mts",
+      "types": "./dist/src/plugins/index.d.mts",
       "default": "./dist/src/plugins/index.mjs"
     },
     "./plugins/*": {
-      "types": "./dist/plugins/*/index.d.mts",
+      "types": "./dist/src/plugins/*/index.d.mts",
       "default": "./dist/src/plugins/*/index.mjs"
     },
     "./composables": {
-      "types": "./dist/composables/index.d.mts",
+      "types": "./dist/src/composables/index.d.mts",
       "default": "./dist/src/composables/index.mjs"
     },
     "./composables/*": {
-      "types": "./dist/composables/*/index.d.mts",
+      "types": "./dist/src/composables/*/index.d.mts",
       "default": "./dist/src/composables/*/index.mjs"
     },
     "./resolvers": {
-      "types": "./dist/resolvers/index.d.mts",
+      "types": "./dist/src/resolvers/index.d.mts",
       "default": "./dist/src/resolvers/index.mjs"
     },
     "./utils": {
-      "types": "./dist/utils/index.d.mts",
+      "types": "./dist/src/utils/index.d.mts",
       "default": "./dist/src/utils/index.mjs"
     },
     "./types": {
-      "types": "./dist/types/index.d.mts",
+      "types": "./dist/src/types/index.d.mts",
       "default": "./dist/src/types/index.mjs"
     },
     "./types/*": {
-      "types": "./dist/types/*.d.mts"
+      "types": "./dist/src/types/*.d.mts"
     },
     "./dist/bootstrap-vue-next.css": "./dist/bootstrap-vue-next.css",
     "./src/styles/styles.scss": "./src/styles/styles.scss"
@@ -141,7 +141,7 @@
   "scripts": {
     "dev": "vp dev --port 5174",
     "preview": "vp preview",
-    "build-only": "vp build",
+    "build-only": "NODE_ENV=production vp pack",
     "type-check": "vue-tsc --noEmit -p tsconfig.app.json",
     "build": "run-p type-check \"build-only {@}\" --",
     "publint": "publint",
@@ -178,7 +178,7 @@
     "publint": "^0.3.25",
     "sass-embedded": "^1.108.2",
     "typescript": "^6.0.3",
-    "unplugin-dts": "^1.1.2",
+    "unplugin-vue": "^8.0.1",
     "unplugin-vue-components": "^32.1.0",
     "vanilla-calendar-pro": "^3.4.0",
     "vite": "catalog:",

@@ -1,10 +1,9 @@
-import { defineConfig, lazyPlugins } from 'vite-plus'
+import { defineConfig, lazyPlugins, type SassPreprocessorOptions } from 'vite-plus'
 import vue from '@vitejs/plugin-vue'
-import dts from 'unplugin-dts/vite'
+import vuePack from 'unplugin-vue/rolldown'
 import Components from 'unplugin-vue-components/vite'
 
 import { readdirSync } from 'node:fs'
-import { copyFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vueDevTools from 'vite-plugin-vue-devtools'
@@ -88,41 +87,81 @@ const composables = {
   'src/composables/index': resolve(__dirname, 'src/composables/index.ts'),
 }
 
+// `./types/*` is exported per file, so every file in src/types needs its own declaration
+const types = Object.fromEntries(
+  readdirSync(resolve(__dirname, 'src/types'))
+    .filter((file) => extname(file) === '.ts' && !file.endsWith('.spec.ts'))
+    .map((file) => [`src/types/${basename(file, '.ts')}`, resolve(__dirname, 'src/types', file)]),
+)
+
+// Keep runtime dependencies out of the bundle so consumers' bundlers can dedupe them.
+// Everything matched here must be listed in "dependencies" (or be a required peer like vue
+// and vanilla-calendar-pro).
+const external = ['vue', /^@vueuse\//, /^@floating-ui\//, 'vanilla-calendar-pro']
+
+const scss = {
+  charset: false,
+  silenceDeprecations: ['color-functions', 'global-builtin', 'import'],
+} satisfies SassPreprocessorOptions
+
 export default defineConfig({
-  build: {
-    sourcemap: true,
-    minify: false,
-    lib: {
-      formats: ['es'],
-      entry: {
-        'bootstrap-vue-next': resolve(__dirname, 'src/index.ts'),
-        'src/resolvers/index': resolve(__dirname, 'src/resolvers/index.ts'),
-        'src/utils/index': resolve(__dirname, 'src/utils/index.ts'),
-        ...components,
-        ...plugins,
-        ...composables,
-        'src/types/index': resolve(__dirname, 'src/types/index.ts'),
-      },
-      name: 'bootstrap-vue-next',
-      fileName: (_format, entryName) => `${entryName}.mjs`,
+  // The library build (`vp pack`). `vp dev` and `vp test` use the Vite options below it
+  pack: {
+    entry: {
+      'bootstrap-vue-next': resolve(__dirname, 'src/index.ts'),
+      'src/resolvers/index': resolve(__dirname, 'src/resolvers/index.ts'),
+      'src/utils/index': resolve(__dirname, 'src/utils/index.ts'),
+      ...components,
+      ...plugins,
+      ...composables,
+      ...types,
     },
-    rollupOptions: {
-      // Keep runtime dependencies out of the bundle so consumers' bundlers can dedupe them.
-      // Everything matched here must be listed in "dependencies" (or be a required peer like vue
-      // and vanilla-calendar-pro).
-      external: ['vue', /^@vueuse\//, /^@floating-ui\//, 'vanilla-calendar-pro'],
-      output: {
-        assetFileNames: `bootstrap-vue-next.[ext]`, //without this, it generates build/styles.css
+    format: 'esm',
+    platform: 'browser',
+    target: 'baseline-widely-available', // same as Vite's default
+    fixedExtension: true, // .mjs and .d.mts
+    sourcemap: true,
+    tsconfig: './tsconfig.app.json',
+    // Rolldown replaces process.env.NODE_ENV for browser builds, which would fix the dev-only
+    // warnings (src/utils/console.ts) on or off here. Leave it to the consumer's bundler
+    define: { 'process.env.NODE_ENV': 'process.env.NODE_ENV' },
+    // Without this, types shared between .d.mts files get names like `t` and `s`, which editors
+    // then show to consumers
+    outputOptions: { minifyInternalExports: false },
+    deps: {
+      neverBundle: external,
+      // src/resolvers only imports a type from unplugin-vue-components
+      dts: { neverBundle: [...external, 'unplugin-vue-components'] },
+    },
+    css: {
+      fileName: 'bootstrap-vue-next.css',
+      splitting: false,
+      target: false, // as before: Sass output, not rewritten by Lightning CSS
+      preprocessorOptions: {
+        scss: {
+          ...scss,
+          // tsdown resolves `bootstrap/scss/config` through Bootstrap's `exports`, which finds no
+          // file because the partial is `_config.scss`. Sass itself does find it from here
+          loadPaths: [resolve(__dirname, 'node_modules'), resolve(__dirname, '../../node_modules')],
+        },
+      },
+    },
+    plugins: [vuePack()],
+    dts: { vue: true, tsconfig: './tsconfig.app.json', sourcemap: false },
+    hooks: {
+      'build:prepare': () => {
+        // Vue picks its template compiler by NODE_ENV when it loads, before any hook can set it.
+        // The development one ships template comments and `v-if` placeholders to consumers
+        if (process.env.NODE_ENV !== 'production') {
+          throw new Error('Build with `bun run build-only`, which sets NODE_ENV=production')
+        }
       },
     },
   },
 
   css: {
     preprocessorOptions: {
-      scss: {
-        charset: false,
-        silenceDeprecations: ['color-functions', 'global-builtin', 'import'],
-      },
+      scss,
     },
   },
 
@@ -133,17 +172,6 @@ export default defineConfig({
     }),
     Components({
       dts: false,
-    }),
-    dts({
-      tsconfigPath: './tsconfig.app.json',
-      outDirs: './dist',
-      afterBuild: async () => {
-        await Promise.all(
-          readFilesInDirectory('./dist/')
-            .filter((file) => file.endsWith('.d.ts'))
-            .map((file) => copyFile(file, file.replace('.d.ts', '.d.mts'))),
-        )
-      },
     }),
   ]),
 
