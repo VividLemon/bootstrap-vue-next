@@ -7,6 +7,7 @@ import {
   mergeProps,
   readonly,
   type Ref,
+  toRaw,
   toRef,
   toValue,
   unref,
@@ -374,16 +375,17 @@ export const useTableSelectedItems = <Item>({
   })
 
   watch(selectedItems, (newValue, oldValue) => {
-    const previousSelection = new Set(oldValue)
-    const nextSelection = new Set(newValue)
+    // Raw, so an item that is only swapped for a proxy of itself (or back) emits nothing
+    const previousSelection = new Set(oldValue.map((item) => toRaw(item)))
+    const nextSelection = new Set(newValue.map((item) => toRaw(item)))
 
     Array.from(oldValue)
-      .filter((item) => !nextSelection.has(item))
+      .filter((item) => !nextSelection.has(toRaw(item)))
       .forEach((item) => {
         events.onRowUnselected(item)
       })
     Array.from(newValue)
-      .filter((item) => !previousSelection.has(item))
+      .filter((item) => !previousSelection.has(toRaw(item)))
       .forEach((item) => {
         events.onRowSelected(item)
       })
@@ -396,6 +398,7 @@ export const useTableSelectedItems = <Item>({
    * empties or the primary key changes
    */
   const noAnchor = Symbol('no anchor')
+  const getAnchor = (item: Item) => toRaw(utils.get(item))
   let anchor: unknown = noAnchor
   watch(
     () => selectedItems.value.length === 0,
@@ -440,7 +443,7 @@ export const useTableSelectedItems = <Item>({
       }
     } else {
       const anchorIndex =
-        anchor === noAnchor ? -1 : allItemsResolved.value.findIndex((i) => utils.get(i) === anchor)
+        anchor === noAnchor ? -1 : allItemsResolved.value.findIndex((i) => getAnchor(i) === anchor)
       if (shiftClicked && anchorIndex !== -1) {
         // Range from the anchor to the clicked row. The anchor stays where it is
         const range = allItemsResolved.value.slice(
@@ -449,10 +452,10 @@ export const useTableSelectedItems = <Item>({
         )
         if (ctrlClicked || metaClicked) {
           // Ctrl / Cmd + Shift adds the range to the selection
-          const selected = new Set(selectedItems.value)
+          const selected = new Set(selectedItems.value.map((value) => toRaw(value)))
           selectedItems.value = [
             ...selectedItems.value,
-            ...range.map(utils.get).filter((value) => !selected.has(value)),
+            ...range.map(utils.get).filter((value) => !selected.has(toRaw(value))),
           ]
         } else {
           utils.set(range)
@@ -463,13 +466,13 @@ export const useTableSelectedItems = <Item>({
           utils.remove(item)
         } else {
           utils.add(item)
-          anchor = utils.get(item)
+          anchor = getAnchor(item)
         }
       } else {
         // A plain click, or Shift with no anchor on the page (none yet, or its row is filtered or
         // paged out): select just this row and anchor there
         utils.set([item])
-        anchor = utils.get(item)
+        anchor = getAnchor(item)
       }
     }
   }

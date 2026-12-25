@@ -6,6 +6,7 @@ import {
   type MaybeRefOrGetter,
   readonly,
   type Ref,
+  toRaw,
   toRef,
   toValue,
   watch,
@@ -140,18 +141,34 @@ export const useItemTracker = <Item>({
   }
   const setAll = () => set([...toValue(allItems)])
   const remove = (item: Item) => {
-    const value = get(item)
+    const value = toRaw(get(item))
 
-    selectedItems.value = selectedItems.value.filter((i) => i !== value)
+    selectedItems.value = selectedItems.value.filter((i) => toRaw(i) !== value)
   }
   const clear = () => {
     selectedItems.value = []
   }
 
+  /**
+   * What `has` searches. A deep `ref` hands its items back as proxies, and those end up in the arrays
+   * made from it, while the table's items are often raw, so `raws` has the raw object of each proxy.
+   * One computed for both, because `has` runs for every cell and each dependency it reads costs time
+   */
+  const lookup = computed(() => {
+    const raws = new Set<unknown>()
+    for (const value of selectedItems.value) {
+      const raw = toRaw(value)
+      if (raw !== value) raws.add(raw)
+    }
+    return { list: toRaw(selectedItems.value), raws }
+  })
+  // Compares raw objects, so an item and a proxy of it are the same. `list` is searched itself
+  // because it can be a plain array that was changed in place, which `raws` doesn't notice
   const has = (item: Item) => {
-    const value = get(item)
+    const value = toRaw(get(item))
+    const { list, raws } = lookup.value
 
-    return selectedItems.value.includes(value)
+    return list.includes(value) || raws.has(value)
   }
 
   watch(pKey, () => {
