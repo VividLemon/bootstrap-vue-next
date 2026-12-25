@@ -120,6 +120,10 @@ The chips are no longer in the tab order (<kbd>Tab</kbd> goes to the input; the 
 Click selects a chip, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>-click toggles one and <kbd>Shift</kbd>-click
 selects a range. IME composition takes precedence over these keys.
 
+Chips are selected by position. When your app changes or reorders the values while chips are
+selected, the selection is cleared (`select` is emitted with `[]`), so <kbd>Backspace</kbd> never
+removes values the user did not select.
+
 ## Filtering
 
 Options match when their text or description contains the query, ignoring case.
@@ -149,9 +153,25 @@ focus onto the options, and <kbd>Enter</kbd> / <kbd>Space</kbd> select one.
   `.combobox-no-results` shows `no-results-text` (or the `no-results` slot).
 - With `multiple`, options toggle and the menu stays open. The toggle shows `multiple-text`
   (`"2 selected"`) once more than one value is selected.
-- The `value` and `caret` slots replace the value text and the caret.
+- The `value` and `caret` slots replace the value text and the caret. Bind the `caret` slot's
+  `props` on your icon: `<template #caret="{ props }"><MyIcon v-bind="props" /></template>`.
 
 <<< DEMO ./demo/ComboboxButton.vue#template{vue-html}
+
+## Opening the menu
+
+The menu opens and closes on its own. `v-model:open` reads or controls it, like the `v-model` of
+[`BMenu`](/docs/components/menu): the cancelable `show` / `hide` events are emitted, and a refused
+change (prevented, or opening while `disabled`) is written back. The exposed `show()`, `hide()`
+and `toggle()` methods do the same.
+
+An editable combobox opens while you type only if an option matches. `v-model:open` and `show()`
+open the menu in any case, so check that there are options to show.
+
+A click outside the menu closes it, and that includes the click on your own button that opens it.
+Stop that click with `@click.stop`.
+
+<<< DEMO ./demo/ComboboxOpen.vue
 
 ## Form submission
 

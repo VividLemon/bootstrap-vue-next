@@ -70,6 +70,12 @@ describe('chip', () => {
     expect(wrapper.emitted('remove')?.[0]?.[0]).toBe('x')
   })
 
+  it('emits remove with undefined without a value', async () => {
+    const wrapper = mount(BChip, { props: { dismissible: true }, slots: { default: 'x' } })
+    await wrapper.find('.chip-dismiss').trigger('click')
+    expect(wrapper.emitted('remove')?.[0]).toEqual([undefined, expect.any(MouseEvent)])
+  })
+
   it('uses the dismiss-icon slot', () => {
     const wrapper = mount(BChip, {
       props: { dismissible: true },

@@ -212,6 +212,8 @@ export interface BComboboxProps<
   noResultsText?: string
   noTransition?: boolean
   offset?: MenuOffset
+  /** Whether the menu is open (`v-model:open`) */
+  open?: boolean
   options?: Options
   placeholder?: string
   placement?: FloatingPlacement

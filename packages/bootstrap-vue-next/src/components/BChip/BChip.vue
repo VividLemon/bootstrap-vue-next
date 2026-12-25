@@ -78,6 +78,6 @@ const computedClasses = computed(() => [
 
 const onDismiss = (event: MouseEvent) => {
   if (props.disabled) return
-  emit('remove', props.value ?? '', event)
+  emit('remove', props.value, event)
 }
 </script>

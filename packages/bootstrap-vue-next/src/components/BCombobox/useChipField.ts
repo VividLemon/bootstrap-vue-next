@@ -9,7 +9,7 @@ import {
   toValue,
 } from 'vue'
 import { getSafeWindow } from '../../utils/dom'
-import type { ChipProps } from '../../types'
+import type { ComboboxChipProps } from '../../types'
 
 export interface UseChipFieldOptions {
   /** The `.combobox-control` element that holds the chips and the input */
@@ -25,8 +25,8 @@ export interface UseChipFieldOptions {
    * the indices that were removed
    */
   removeIndices: (indices: readonly number[]) => ReadonlySet<number>
-  /** Called with the selected labels, in model order, whenever the chip selection changes */
-  onSelect?: (labels: string[]) => void
+  /** Called with the selected indices, in model order, whenever the chip selection changes */
+  onSelect?: (indices: readonly number[]) => void
   /** `tabindex` of each chip: `0` puts chips in the tab order, `-1` (v6 Combobox) does not */
   chipTabindex?: 0 | -1
   /** Called before a chip gets focus from the keyboard or a click (the Combobox closes its menu) */
@@ -68,7 +68,7 @@ export const useChipField = ({
 
   const setSelection = (next: ReadonlySet<number>) => {
     selected.value = next
-    onSelect?.(sortedSelection.value.map((i) => toValue(labels)[i] ?? ''))
+    onSelect?.(sortedSelection.value)
   }
 
   const clearSelection = () => {
@@ -113,7 +113,7 @@ export const useChipField = ({
   const chipElements = (): HTMLElement[] =>
     root.value ? [...root.value.querySelectorAll<HTMLElement>('[data-bs-chip-value]')] : []
 
-  const chipProps = (index: number): ChipProps => ({
+  const chipProps = (index: number): ComboboxChipProps => ({
     'data-bs-chip-value': toValue(labels)[index] ?? '',
     tabindex: chipTabindex,
     'aria-pressed': selected.value.has(index) ? 'true' : undefined,
@@ -274,42 +274,15 @@ export const useChipField = ({
     return true
   }
 
-  const selection = {
-    add: (index: number) => {
-      if (index < 0 || index >= toValue(labels).length || selected.value.has(index)) return
-      setSelection(new Set([...selected.value, index]))
-    },
-    remove: (index: number) => {
-      if (!selected.value.has(index)) return
-      const next = new Set(selected.value)
-      next.delete(index)
-      if (anchor === index) anchor = null
-      setSelection(next)
-    },
-    set: (indices: readonly number[]) => {
-      anchor = null
-      setSelection(new Set(indices.filter((i) => i >= 0 && i < toValue(labels).length)))
-    },
-    setAll: selectAll,
-    clear: clearSelection,
-    has: (index: number) => selected.value.has(index),
-    selectedItems: computed(() => sortedSelection.value.map((i) => toValue(labels)[i] ?? '')),
-  }
-
   return {
     selected: readonly(selected),
+    afterRemove,
     chipProps,
-    chipElements,
     clearSelection,
-    focusChip,
-    focusInput,
     onChipClick,
     onChipKeydown,
     onInputKeydown,
     remove,
-    removeSelected,
     reset,
-    selectChip,
-    selection,
   }
 }

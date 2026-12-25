@@ -46,7 +46,10 @@ export default {
         remove: {
           description: 'Emitted when the dismiss button is clicked',
           args: {
-            value: { type: 'string', description: 'The `value` prop' },
+            value: {
+              type: 'string | undefined',
+              description: 'The `value` prop (`undefined` without one)',
+            },
             event: { type: 'MouseEvent', description: 'The click event' },
           },
         },

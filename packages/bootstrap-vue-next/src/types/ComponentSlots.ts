@@ -187,10 +187,10 @@ export type BComboboxSlots<Value = unknown> = {
     index: number
     selected: boolean
     remove: () => boolean
-    props: ChipProps
+    props: ComboboxChipProps
   }) => any
-  /** The caret of the button combobox */
-  caret?: (props: Record<string, never>) => any
+  /** The caret of the button combobox. Bind `props` on the icon: `<MyIcon v-bind="props" />` */
+  caret?: (props: { props: ComboboxCaretProps }) => any
   /** Shown in the menu when no option matches the query */
   'no-results'?: (props: { query: string }) => any
   /** The content of an option: its text, or text and description */
@@ -577,10 +577,18 @@ export type BFormSpinbuttonSlots = {
  * that one element: `data-bs-chip-value` (keyboard navigation and clicks find the chip by it),
  * `tabindex` and `aria-pressed`.
  */
-export interface ChipProps {
+export interface ComboboxChipProps {
   'data-bs-chip-value': string
   tabindex: number
   'aria-pressed'?: 'true'
+}
+
+/**
+ * Props for the icon a `BCombobox` `caret` slot renders. Bind them with `v-bind="props"` on it
+ */
+export interface ComboboxCaretProps {
+  class: string
+  'aria-hidden': 'true'
 }
 
 /**

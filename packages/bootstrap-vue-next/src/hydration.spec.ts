@@ -291,6 +291,20 @@ describe('hydration while shown', () => {
   )
 })
 
+describe('hydration of an open BCombobox', () => {
+  it('renders the open menu on the server and hydrates', async () => {
+    const { client, warnings, html } = await hydrate(() =>
+      h(Components.BCombobox, { open: true, options: ['One'] }),
+    )
+    apps.push(client)
+    expect(html).toContain('aria-expanded="true"')
+    expect(hydrationWarnings(warnings)).toEqual([])
+    expect(document.querySelector('.menu.show .menu-item')).not.toBeNull()
+    // Floating UI positions in microtasks: they must end before the next test removes `window`
+    await new Promise((resolve) => setTimeout(resolve))
+  })
+})
+
 describe('hydration of BDatepicker with a value', () => {
   // Without `locale` the server renders ISO dates, and the browser formats them after mounting
   it.each([
