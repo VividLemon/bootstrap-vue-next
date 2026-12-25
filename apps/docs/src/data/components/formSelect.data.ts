@@ -15,25 +15,13 @@ import {
 } from '../../types'
 import { pick } from '../../utils/objectUtils'
 import { buildCommonProps } from '../../utils/commonProps'
+import { formOptionSlotScope } from '../../utils/optionSlotScope'
 
 const optionSlot = {
   option: {
     description:
       'Use this slot to have finer control over the content rendered inside each select item',
-    scope: {
-      value: {
-        type: 'any (T)',
-        description: 'The value of the option',
-      },
-      text: {
-        type: 'string',
-        description: 'The text of the option',
-      },
-      disabled: {
-        type: 'boolean',
-        description: 'Is the option disabled',
-      },
-    },
+    scope: formOptionSlotScope,
   },
 } as const satisfies SlotRecord
 
@@ -130,7 +118,8 @@ export default {
         value: {
           type: 'any',
           default: undefined,
-          description: 'The value of the option',
+          description:
+            "The value of the option. Without it, the option's text is its value, as in a native `<option>`",
         },
         disabled: {
           type: 'boolean',

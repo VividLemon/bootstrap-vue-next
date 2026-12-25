@@ -248,7 +248,7 @@ describe('form-select-option-group', () => {
     const wrapper = mount(BFormSelectOptionGroup, {
       props: { options: [{ value: 'a', text: 'A' }, 'b'] },
       slots: {
-        option: (scope: Record<string, unknown>) => `custom ${scope.text}`,
+        option: (scope: { option: Record<string, unknown> }) => `custom ${scope.option.text}`,
       },
     })
     expect(wrapper.findAll('option').map((o) => o.text())).toEqual(['custom A', 'custom b'])
@@ -268,9 +268,10 @@ describe('form-select-option-group', () => {
         },
       },
     })
-    expect(receivedProps).toBeDefined()
-    expect(receivedProps?.value).toBe('x')
-    expect(receivedProps?.text).toBe('Option X')
+    expect(receivedProps).toEqual({
+      option: { value: 'x', text: 'Option X', disabled: false },
+      index: 0,
+    })
   })
 
   // --- Attrs inheritance ---

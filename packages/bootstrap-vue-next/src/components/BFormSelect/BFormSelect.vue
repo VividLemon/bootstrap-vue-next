@@ -11,7 +11,7 @@
     </template>
 
     <template #option="slotProps">
-      <slot name="option" v-bind="slotProps as SelectOption<OptionsValues<Options>>" />
+      <slot name="option" v-bind="slotProps as FormOptionSlotScope<FlatOptions<Options>>" />
     </template>
 
     <slot />
@@ -38,6 +38,8 @@ import type {
   BFormSelectProps,
   BFormSelectSlots,
   ComplexSelectOptionRaw,
+  FlatOptions,
+  FormOptionSlotScope,
   OptionsValues,
   SelectOption,
 } from '../../types'
@@ -70,7 +72,7 @@ const props = withDefaults(defineProps<Omit<BFormSelectProps<Options>, 'modelVal
   state: null,
 })
 const optionFields = computed(() => resolveOptionFields(props.fields))
-defineSlots<BFormSelectSlots<OptionsValues<Options>>>()
+defineSlots<BFormSelectSlots<FlatOptions<Options>>>()
 
 // Type-safe model value - single value or array depending on multiple prop.
 // NOTE: OptionsValues assumes a static "value" key; custom valueField is not

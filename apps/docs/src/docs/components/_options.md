@@ -32,7 +32,8 @@ Internally, BootstrapVueNext will convert the above array to the following array
 
 <<< FRAGMENT ./demo/OptionsObjectArrayRaw.ts#snippet{ts}
 
-If `value` is missing, then `text` will be used as both the `value` and `text` fields.
+In `BFormSelect` and `BFormDatalist`, an option without a `value` uses its `text` as its value, like a
+native `<option>`.
 
 Internally, BootstrapVueNext will convert the above array to the following array (the
 [array of objects](#options-as-an-array-of-objects)) format:

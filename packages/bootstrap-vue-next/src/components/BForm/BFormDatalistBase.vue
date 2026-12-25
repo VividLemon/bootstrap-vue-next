@@ -2,12 +2,13 @@
   <datalist :id="computedId" :class="{ 'input-group-ignore': inInputGroup }">
     <slot name="first" />
     <BFormSelectOption
-      v-for="(option, index) in normalizedOptsWrapper"
+      v-for="(option, index) in slotOptions"
       :key="index"
-      v-bind="toOptionAttrs(option)"
+      :value="option.value"
+      :disabled="option.disabled"
     >
-      <slot name="option" v-bind="option">
-        {{ 'text' in option ? option.text : '' }}
+      <slot name="option" :option="option" :index="index">
+        {{ option.text }}
       </slot>
     </BFormSelectOption>
     <slot />
@@ -15,13 +16,13 @@
 </template>
 
 <script setup lang="ts">
-import type { BFormDatalistBaseProps } from '../../types'
+import type { BFormDatalistBaseProps, BFormDatalistSlots } from '../../types'
 import { computed, inject } from 'vue'
 import { inputGroupKey } from '../../utils/keys'
 import BFormSelectOption from '../BFormSelect/BFormSelectOption.vue'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
-import { resolveOptionFields, toOptionAttrs, useFormSelect } from '../../composables/useFormSelect'
+import { resolveOptionFields, toFormOption, useFormSelect } from '../../composables/useFormSelect'
 
 /**
  * Base component for BFormDatalist - non-generic implementation using useDefaults.
@@ -36,14 +37,15 @@ const _props = withDefaults(defineProps<BFormDatalistBaseProps>(), {
 })
 const props = useDefaults(_props, 'BFormDatalist')
 const optionFields = computed(() => resolveOptionFields(props.fields))
+defineSlots<BFormDatalistSlots>()
 
 const computedId = useId(() => props.id, 'datalist')
 
 const { normalizedOptions, isComplex } = useFormSelect(() => props.options, optionFields)
 
-const normalizedOptsWrapper = computed(() =>
+const slotOptions = computed(() =>
   // Datalist doesn't support complex options
-  normalizedOptions.value.filter((opt) => !isComplex(opt)),
+  normalizedOptions.value.flatMap((option) => (isComplex(option) ? [] : [toFormOption(option)])),
 )
 
 // Inside a BInputGroup, v6 `.input-group-ignore` keeps this out of the joined border radii

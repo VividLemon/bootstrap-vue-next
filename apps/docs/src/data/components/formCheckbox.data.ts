@@ -7,6 +7,7 @@ import type {
   BFormCheckboxSlots,
 } from 'bootstrap-vue-next'
 import { buildCommonProps } from '../../utils/commonProps'
+import { formOptionSlotScope } from '../../utils/optionSlotScope'
 
 export default {
   load: (): ComponentReference => ({
@@ -220,20 +221,7 @@ export default {
         option: {
           description:
             'Use this slot to have finer control over the content rendered inside each checkbox button.',
-          scope: {
-            value: {
-              type: 'T',
-              description: 'The value of the checkbox button, typed from `options`',
-            },
-            disabled: {
-              type: 'boolean',
-              description: 'Whether the checkbox button is disabled',
-            },
-            text: {
-              type: 'string',
-              description: 'The text to display for the checkbox button',
-            },
-          },
+          scope: formOptionSlotScope,
         },
       } satisfies SlotRecord<keyof BFormCheckboxGroupSlots>,
       exposed: {

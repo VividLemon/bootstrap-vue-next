@@ -160,11 +160,40 @@ describe('form-datalist', () => {
     const wrapper = mount(BFormDatalist, {
       props: { options: [{ value: 'a', text: 'A' }, 'b'] },
       slots: {
-        option: (scope: Record<string, unknown>) => `custom ${scope.text}`,
+        option: (scope: { option: Record<string, unknown> }) => `custom ${scope.option.text}`,
       },
     })
     expect(wrapper.findAll('option').map((o) => o.text())).toEqual(['custom A', 'custom b'])
     expect(wrapper.get('option').attributes('text')).toBeUndefined()
+  })
+
+  it('option slot scope has the extra fields of the option, and its index', () => {
+    const scopes: unknown[] = []
+    const wrapper = mount(BFormDatalist, {
+      props: {
+        options: [{ id: 'a', name: 'A', note: 'first' }, 'b'],
+        fields: { value: 'id', text: 'name' },
+      },
+      slots: {
+        option: (scope: unknown) => {
+          scopes.push(scope)
+          return 'x'
+        },
+      },
+    })
+    expect(scopes).toEqual([
+      {
+        option: { id: 'a', name: 'A', note: 'first', value: 'a', text: 'A', disabled: false },
+        index: 0,
+      },
+      { option: { value: 'b', text: 'b', disabled: false }, index: 1 },
+    ])
+    expect(wrapper.get('option').attributes('note')).toBeUndefined()
+  })
+
+  it('an option without a value uses its text as the value', () => {
+    const wrapper = mount(BFormDatalist, { props: { options: [{ text: 'Apple' }] } })
+    expect(wrapper.get('option').attributes('value')).toBe('Apple')
   })
 
   it('renders default slot content after options', () => {

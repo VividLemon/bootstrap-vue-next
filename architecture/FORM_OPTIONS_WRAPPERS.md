@@ -69,6 +69,14 @@ generic="
 
 All three wrapper components use `defineModel` typed with `OptionsValues<Options>`, which provides strong compile-time typing when the `Options` generic can be inferred (e.g., via `as const`).
 
+#### `option` slot scope
+
+The `option` slot of these components, `BFormSelectOptionGroup` and `BFormDatalist` gets
+`FormOptionSlotScope<Item>`: `{option, index}`. `option` is a `FormOption<Item>`: the normalized
+`value`, `text` and `disabled`, plus the option's other fields with their own types. `FlatOptions`
+unwraps option groups for `BFormSelect`. The extra fields are also bound as attributes on the
+`<option>` in `BFormSelect` and `BFormSelectOptionGroup`; the other components only pass them to the slot.
+
 #### Type-Extraction Utilities
 
 `ExtractItemValue` and `OptionsValues` are internal type helpers (defined in `types/OptionsTypes.ts`) that extract value unions from an options array type:

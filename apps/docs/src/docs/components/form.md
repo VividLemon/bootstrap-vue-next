@@ -160,7 +160,8 @@ For browsers that support
 
 You may also manually provide `<option>` elements inside `<BFormDatalist>`. They will appear below
 any `<option>` elements generated from the `options` prop. Or use the `first` slot to place options
-above the generated options.
+above the generated options. The `option` slot sets the content of the generated options; its scope is
+`{ option, index }`, where `option` also holds any extra field of your option object.
 
 <<< DEMO ./demo/FormDataHelper.vue
 

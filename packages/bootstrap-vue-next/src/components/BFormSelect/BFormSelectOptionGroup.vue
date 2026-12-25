@@ -4,9 +4,9 @@
     <BFormSelectOption
       v-for="(option, index) in normalizedOptions"
       :key="index"
-      v-bind="{ ...$attrs, ...toOptionAttrs(option) }"
+      v-bind="{ ...$attrs, ...toOptionAttrs(option, optionFields) }"
     >
-      <slot name="option" v-bind="option">
+      <slot name="option" :option="option as FormOption<Options[number]>" :index="index">
         {{ option.text }}
       </slot>
     </BFormSelectOption>
@@ -14,35 +14,39 @@
   </optgroup>
 </template>
 
-<script setup lang="ts" generic="T">
+<script setup lang="ts" generic="Options extends readonly unknown[] = readonly unknown[]">
 import { computed } from 'vue'
 import BFormSelectOption from './BFormSelectOption.vue'
 import { useDefaults } from '../../composables/useDefaults'
-import type { ComputedRef } from 'vue'
-import { resolveOptionFields, toOptionAttrs, useFormSelect } from '../../composables/useFormSelect'
+import {
+  resolveOptionFields,
+  toFormOption,
+  toOptionAttrs,
+  useFormSelect,
+} from '../../composables/useFormSelect'
 import type {
   BFormSelectOptionGroupProps,
   BFormSelectOptionGroupSlots,
+  FormOption,
   SelectOption,
 } from '../../types'
 
-const _props = withDefaults(defineProps<BFormSelectOptionGroupProps>(), {
+const _props = withDefaults(defineProps<BFormSelectOptionGroupProps<Options>>(), {
   fields: undefined,
   label: undefined,
-  options: () => [],
+  options: () => [] as unknown as Options,
 })
-const props = useDefaults(_props, 'BFormSelectOptionGroup')
+const props = useDefaults<BFormSelectOptionGroupProps<Options>>(_props, 'BFormSelectOptionGroup')
 const optionFields = computed(() => resolveOptionFields(props.fields))
-defineSlots<BFormSelectOptionGroupSlots<T>>()
+defineSlots<BFormSelectOptionGroupSlots<Options[number]>>()
 
 // The form select context is injected by BFormSelectOption components automatically
 // We don't need to handle the selected value here since each BFormSelectOption
 // will inject the context directly
 
-// Type assertion is needed because useFormSelect is not generic-aware.
-// This is acceptable in the wrapper/base pattern where the wrapper (BFormSelect)
-// handles type-safe normalization before passing to base components.
-const { normalizedOptions } = useFormSelect(() => props.options, optionFields) as {
-  normalizedOptions: ComputedRef<SelectOption<T>[]>
-}
+const { normalizedOptions: rawOptions } = useFormSelect(() => props.options ?? [], optionFields)
+// An `<optgroup>` can't hold another group, so every entry is a plain option
+const normalizedOptions = computed(() =>
+  rawOptions.value.map((option) => toFormOption(option as SelectOption)),
+)
 </script>

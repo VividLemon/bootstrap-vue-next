@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { AvatarImgProps } from './AvatarTypes'
-import type { CheckboxValue } from './CheckboxTypes'
+import type { CheckboxOption } from './CheckboxTypes'
 import type { DrawerPlacement } from './DrawerTypes'
 import type { CarouselControlsSlotProps } from './CarouselTypes'
 import type { LiteralUnion } from './LiteralUnion'
-import type { RadioValue } from './RadioTypes'
-import type { ComboboxOption, SelectOption } from './SelectTypes'
+import type { RadioOption } from './RadioTypes'
+import type { FormOptionSlotScope } from './OptionsTypes'
+import type { ComboboxOption } from './SelectTypes'
 import type { SpinnerType } from './SpinnerType'
 import type { BSpinnerProps } from './ComponentProps'
 import type { TableField } from './TableTypes'
@@ -320,12 +321,12 @@ export type BMenuItemSlots = {
 export type BFormSlots = {
   default?: (props: Record<string, never>) => any
 }
-export type BFormDatalistSlots<T> = {
+export type BFormDatalistSlots<Item = unknown, ValueKey extends PropertyKey = 'value'> = {
   default?: (props: Record<string, never>) => any
 
   first?: (props: Record<string, never>) => any
 
-  option?: (props: SelectOption<T>) => any
+  option?: (props: FormOptionSlotScope<Item, ValueKey>) => any
 }
 export type BFormFloatingLabelSlots = {
   default?: (props: Record<string, never>) => any
@@ -348,12 +349,12 @@ export type BFormCheckboxSlots = {
   default?: (props: Record<string, never>) => any
   description?: (props: Record<string, never>) => any
 }
-export type BFormCheckboxGroupSlots<T = CheckboxValue> = {
+export type BFormCheckboxGroupSlots<Item = CheckboxOption> = {
   default?: (props: Record<string, never>) => any
 
   first?: (props: Record<string, never>) => any
 
-  option?: (props: { text: string; value: T; disabled: boolean }) => any
+  option?: (props: FormOptionSlotScope<Item>) => any
 }
 
 export type BFormFileSlots = {
@@ -395,12 +396,12 @@ export type BFormRadioSlots = {
   default?: (props: Record<string, never>) => any
   description?: (props: Record<string, never>) => any
 }
-export type BFormRadioGroupSlots<T = RadioValue> = {
+export type BFormRadioGroupSlots<Item = RadioOption> = {
   default?: (props: Record<string, never>) => any
 
   first?: (props: Record<string, never>) => any
 
-  option?: (props: { text: string; value: T; disabled: boolean }) => any
+  option?: (props: FormOptionSlotScope<Item>) => any
 }
 
 export type BFormRatingSlots = {
@@ -408,23 +409,23 @@ export type BFormRatingSlots = {
   default?: (props: { itemIndex: number; isFilled: boolean; isHalf: boolean }) => any
 }
 
-export type BFormSelectSlots<T> = {
+export type BFormSelectSlots<Item = unknown> = {
   default?: (props: Record<string, never>) => any
 
   first?: (props: Record<string, never>) => any
 
-  option?: (props: SelectOption<T>) => any
+  option?: (props: FormOptionSlotScope<Item>) => any
 }
 
 export type BFormSelectOptionSlots = {
   default?: (props: Record<string, never>) => any
 }
-export type BFormSelectOptionGroupSlots<T> = {
+export type BFormSelectOptionGroupSlots<Item = unknown> = {
   default?: (props: Record<string, never>) => any
 
   first?: (props: Record<string, never>) => any
 
-  option?: (props: SelectOption<T>) => any
+  option?: (props: FormOptionSlotScope<Item>) => any
 }
 
 export type BFormAdornSlots = {
