@@ -1,7 +1,7 @@
 <template>
   <div>
     <BFormRating v-model="rating" :length="5" show-value show-clear>
-      <template #default="{ itemIndex, isFilled }">
+      <template #default="{ isFilled }">
         <!-- Full heart -->
         <svg
           v-if="isFilled"
@@ -11,7 +11,6 @@
           height="1.5em"
           viewBox="0 0 24 24"
           fill="currentColor"
-          @click="rating = itemIndex"
         >
           <path
             d="M12 4.528a6 6 0 0 0-8.243 8.715l6.829 6.828a2 2 0 0 0 2.828 0l6.829-6.828A6 6 0 0 0 12 4.528z"
@@ -29,7 +28,6 @@
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          @click="rating = itemIndex"
         >
           <path
             d="M12 4.528a6 6 0 0 0-8.243 8.715l6.829 6.828a2 2 0 0 0 2.828 0l6.829-6.828A6 6 0 0 0 12 4.528z"
@@ -53,16 +51,11 @@ const rating = ref(0)
 .custom-icon {
   cursor: pointer;
   user-select: none;
-  transition: transform 0.2s ease;
   color: #a01918;
 }
 
 .b-form-rating.is-disabled .custom-icon {
   color: var(--bs-secondary);
   cursor: default;
-}
-
-.b-form-rating:not(.is-readonly):not(.is-disabled) .custom-icon:hover {
-  transform: scale(1.25);
 }
 </style>

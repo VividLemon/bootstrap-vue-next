@@ -2,6 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { h, nextTick } from 'vue'
 import BDrawer from './BDrawer.vue'
+import type { CloseWrapperProps } from '../../types'
 import type { BvTriggerableEvent } from '../../utils'
 
 /** Let Vue patch and a few animation frames pass */
@@ -200,16 +201,54 @@ describe('drawer', () => {
       expect(close.classes()).toContain('x')
     })
 
-    it('the header-close slot replaces the close button', () => {
+    it('the header-close slot fills the close button', async () => {
       const wrapper = mountDrawer(
-        {},
-        {
-          'header-close': ({ close }: { close: () => void }) =>
-            h('button', { class: 'mine', onClick: close }),
-        },
+        { modelValue: true, focus: 'close', headerClose: { attrs: { class: 'x' } } },
+        { 'header-close': () => h('i', 'Dismiss') },
       )
       expect(wrapper.find('.btn-close').exists()).toBe(false)
-      expect(wrapper.find('.drawer-header > .mine').exists()).toBe(true)
+      const button = wrapper.get('.drawer-header > button')
+      expect(button.html()).toContain('<i>Dismiss</i>')
+      expect(button.classes()).toContain('x')
+      expect(button.attributes('autofocus')).toBeDefined()
+      // The content names the button, unless a label is set
+      expect(button.attributes('aria-label')).toBeUndefined()
+      await wrapper.setProps({ headerClose: { label: 'Close it' } })
+      expect(wrapper.get('.drawer-header > button').attributes('aria-label')).toBe('Close it')
+
+      await wrapper.get('.drawer-header > button').trigger('click')
+      expect((wrapper.emitted('hide')?.[0]?.[0] as BvTriggerableEvent | undefined)?.trigger).toBe(
+        'close',
+      )
+    })
+
+    it('the header-close-wrapper slot replaces the close button and wins over header-close', async () => {
+      const wrapper = mountDrawer(
+        { modelValue: true, focus: 'close', headerClose: { label: 'Close it' } },
+        {
+          'header-close': () => 'Content',
+          'header-close-wrapper': ({ props }: { props: CloseWrapperProps }) =>
+            h('button', { ...props, id: 'mine' }, 'X'),
+        },
+      )
+      expect(wrapper.findAll('.drawer-header button')).toHaveLength(1)
+      const button = wrapper.get('.drawer-header > #mine')
+      expect(button.text()).toBe('X')
+      expect(button.attributes()).toMatchObject({ type: 'button', 'aria-label': 'Close it' })
+      expect(button.attributes('autofocus')).toBeDefined()
+
+      await button.trigger('click')
+      expect((wrapper.emitted('hide')?.[0]?.[0] as BvTriggerableEvent | undefined)?.trigger).toBe(
+        'close',
+      )
+    })
+
+    it('noHeaderClose also removes a header-close-wrapper slot', () => {
+      const wrapper = mountDrawer(
+        { noHeaderClose: true },
+        { 'header-close-wrapper': () => h('button', { id: 'mine' }) },
+      )
+      expect(wrapper.find('#mine').exists()).toBe(false)
     })
 
     it("focus: 'close' puts autofocus on the close button", () => {

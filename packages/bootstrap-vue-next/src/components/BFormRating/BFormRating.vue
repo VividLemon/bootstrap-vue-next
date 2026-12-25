@@ -47,8 +47,8 @@
       class="rating-item flex-grow-1"
       @click="selectRating(itemIndex)"
     >
-      <slot :item-index="itemIndex" :is-filled="isIconFull(index)" :is-half="isIconHalf(index)">
-        <span class="b-form-rating-item">
+      <span class="b-form-rating-item">
+        <slot :item-index="itemIndex" :is-filled="isIconFull(index)" :is-half="isIconHalf(index)">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             :width="computedSize"
@@ -60,8 +60,8 @@
           >
             <path :d="getIcon(index)" />
           </svg>
-        </span>
-      </slot>
+        </slot>
+      </span>
     </span>
 
     <span

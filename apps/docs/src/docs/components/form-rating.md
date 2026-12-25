@@ -142,9 +142,8 @@ To use completely custom icons, use the default scoped slot which provides acces
 **Important notes for custom icons:**
 
 - The `color` and `size` props **do not apply** to custom icons provided via scoped slots
-- You must handle all styling (colors, sizes, hover effects) yourself in your custom CSS
-- You're responsible for implementing click handlers if needed: `@click="rating = itemIndex"`
-- Custom icons completely replace the default icon rendering
+- You must handle colors and sizes yourself in your custom CSS
+- The slot fills the rating item, so clicks set the rating and icons grow on hover, as with the default icons. You don't need a click handler
 
 #### Icon props (Advanced)
 

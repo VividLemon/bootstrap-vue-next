@@ -7,6 +7,7 @@ import BNavbarDrawer from './BNavbarDrawer.vue'
 import BNavbarToggle from './BNavbarToggle.vue'
 import BDrawer from '../BDrawer/BDrawer.vue'
 import { createBootstrap } from '../../plugins/createBootstrap'
+import type { CloseWrapperProps } from '../../types'
 import type { BvTriggerableEvent } from '../../utils'
 
 /** Let Vue patch and a few animation frames pass */
@@ -101,6 +102,26 @@ describe('navbar drawer', () => {
     it('renders its content while closed', () => {
       const wrapper = mount(BNavbarDrawer, { slots: { default: 'Links' } })
       expect(wrapper.get('.drawer-body').text()).toBe('Links')
+    })
+
+    it('forwards the header-close slots with their scope', async () => {
+      const wrapper = mount(BNavbarDrawer, {
+        props: { modelValue: true },
+        slots: { 'header-close': '<i>Dismiss</i>' },
+      })
+      expect(wrapper.get('.drawer-header > button').html()).toContain('<i>Dismiss</i>')
+
+      const wrapped = mount(BNavbarDrawer, {
+        props: { modelValue: true },
+        slots: {
+          'header-close-wrapper': ({ props }: { props: CloseWrapperProps }) =>
+            h('button', { ...props, id: 'mine' }),
+        },
+      })
+      await wrapped.get('.drawer-header > #mine').trigger('click')
+      expect((wrapped.emitted('hide')?.[0]?.[0] as BvTriggerableEvent | undefined)?.trigger).toBe(
+        'close',
+      )
     })
 
     it('forwards placement, title and the named slots', () => {

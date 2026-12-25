@@ -25,8 +25,20 @@
             </slot>
           </component>
           <template v-if="!props.noHeaderClose">
-            <slot name="header-close" v-bind="sharedSlots">
+            <slot name="header-close-wrapper" v-bind="sharedSlots" :props="headerCloseWrapperProps">
+              <BButton
+                v-if="slots['header-close']"
+                class="ms-auto"
+                :color="{ theme: 'secondary' }"
+                :aria-label="props.headerClose?.label"
+                :autofocus="props.focus === 'close' ? true : undefined"
+                v-bind="props.headerClose?.attrs"
+                @click="hide('close')"
+              >
+                <slot name="header-close" v-bind="sharedSlots" />
+              </BButton>
               <BCloseButton
+                v-else
                 :aria-label="props.headerClose?.label ?? 'Close'"
                 :autofocus="props.focus === 'close' ? true : undefined"
                 v-bind="props.headerClose?.attrs"
@@ -55,7 +67,14 @@
 
 <script setup lang="ts">
 import { computed, type EmitFn, provide, toRef, useTemplateRef, watch } from 'vue'
-import type { BDialogEmits, BDialogProps, BDialogSlots, BDialogSlotsData } from '../../types'
+import type {
+  BDialogEmits,
+  BDialogProps,
+  BDialogSlots,
+  BDialogSlotsData,
+  CloseWrapperProps,
+} from '../../types'
+import BButton from '../BButton/BButton.vue'
 import BCloseButton from '../BButton/BCloseButton.vue'
 import { useDefaults } from '../../composables/useDefaults'
 import { useDialogBase } from '../../composables/useDialogBase'
@@ -197,6 +216,14 @@ provide(dialogInjectionKey, {
   },
   focus: toRef(() => props.focus),
 })
+
+const headerCloseWrapperProps = computed<CloseWrapperProps>(() => ({
+  type: 'button',
+  class: 'ms-auto',
+  'aria-label': props.headerClose?.label,
+  autofocus: props.focus === 'close' ? true : undefined,
+  onClick: close,
+}))
 
 const sharedSlots = computed<BDialogSlotsData>(() => ({
   id: computedId.value,

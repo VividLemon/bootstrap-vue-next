@@ -70,7 +70,8 @@ Every slot receives `show`, `hide`, `toggle`, `ok`, `cancel` and `close`. See
 `<BDialogActions>` renders a Cancel and an OK button for the `footer` slot. OK calls the dialog's
 `ok()`, Cancel hides it with trigger `'cancel'`. Titles, `ok-only`, disabling and per-button
 attributes (including `BButton` props such as `variant`, `color` and `size`) are props of
-`<BDialogActions>`; the `ok` and `cancel` slots replace the button content.
+`<BDialogActions>`; the `ok` and `cancel` slots fill the buttons (use
+your own buttons in the `footer` slot to replace them).
 
 <<< DEMO ./demo/DialogActions.vue
 
@@ -261,13 +262,14 @@ mode.
 
 ### Custom rendering with slots
 
-| Slot           | Description                                                              |
-| -------------- | ------------------------------------------------------------------------ |
-| `default`      | The dialog body                                                          |
-| `title`        | The content of the title                                                 |
-| `header`       | Replaces the content of the header, including the title and close button |
-| `header-close` | Replaces the header close button                                         |
-| `footer`       | The dialog footer. Without it, no footer is rendered                     |
+| Slot                   | Description                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `default`              | The dialog body                                                                             |
+| `title`                | The content of the title                                                                    |
+| `header`               | Replaces the content of the header, including the title and close button                    |
+| `header-close`         | Fills the header close button                                                               |
+| `header-close-wrapper` | Replaces the header close button: bind `props` to your own button. Wins over `header-close` |
+| `footer`               | The dialog footer. Without it, no footer is rendered                                        |
 
 All slots receive the same scope:
 
@@ -282,6 +284,13 @@ All slots receive the same scope:
 | `id`                     | The id of the dialog element                                                   |
 
 <<< DEMO ./demo/DialogScopedSlots.vue
+
+`header-close` puts your content in the built-in button, so don't put a whole button in it.
+`header-close-wrapper` takes your own button, and its extra `props` value holds the click handler,
+the `autofocus` of `focus="close"` and the position. `props` has no `aria-label` unless you set
+`:header-close="{ label }"`, so give a button without text its own.
+
+<<< DEMO ./demo/DialogHeaderCloseSlots.vue
 
 ## Multiple dialogs
 

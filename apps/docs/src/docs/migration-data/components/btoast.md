@@ -125,6 +125,7 @@ Please see [useToast](/docs/composables/useToast) for the modern method of progr
 - `default` - Toast body content (enhanced with slot scope data)
 - `title` - Toast header title content (was `toast-title` in BootstrapVue)
 - `close` - Custom close button content (new in BootstrapVueNext)
+- `close-wrapper` - Replaces the close button; bind its `props` to your own button (new in BootstrapVueNext)
 
 **Enhanced slot scope:** All slots now receive scope data with control functions:
 

@@ -159,7 +159,7 @@ See the [v-html](/docs/migration-data/patterns/v-html-props) section for informa
 
 **Changed behavior:**
 
-- `header-close-content` - This prop is **removed** in BootstrapVueNext. In BootstrapVue, this prop allowed customizing the close button content (defaulted to `'&times;'`). In BootstrapVueNext, use the `header-close` slot instead, which provides more flexibility than the simple string prop:
+- `header-close-content` - This prop is **removed** in BootstrapVueNext. In BootstrapVue, this prop allowed customizing the close button content (defaulted to `'&times;'`). In BootstrapVueNext, use the `header-close` slot instead, which fills the close button. To replace the whole button, use `header-close-wrapper` and bind its `props`:
 
 <<< FRAGMENT ../../demo/ModalHeaderCloseBSV.vue#template{vue-html}
 
