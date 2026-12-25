@@ -20,7 +20,7 @@ const navArgs = {
   value: {
     type: 'BvCarouselEvent',
     description:
-      'The slide `direction`, `from` and `to` indices, and the target slide as `relatedTarget`',
+      "The slide `direction`, the key of the target slide (`newValue`) and of the slide it leaves (`prevValue`, `null` when no slide was active), and the target slide as `relatedTarget`. A key is the slide's `value`, else its index",
   },
 }
 
@@ -99,10 +99,10 @@ export default {
           description: '`aria-label` of the indicator group',
         },
         modelValue: {
-          type: 'number',
-          default: 0,
+          type: 'SelectionKey',
+          default: undefined,
           description:
-            'Index of the active slide. Updates when a slide settles (also on user scrolling); setting it navigates',
+            "The active slide's key: its `value`, else its index. Updates when a slide settles (also on user scrolling); setting it navigates. Without a value, or with a key that no slide has, the carousel rests on the first slide (on the active slide once mounted) and the model emits that slide's key",
         },
         noTransition: {
           type: 'boolean',
@@ -143,8 +143,8 @@ export default {
           description: 'Emitted when the active slide changes',
           args: {
             value: {
-              description: 'Index of the active slide',
-              type: 'number',
+              description: "The active slide's `value`, else its index",
+              type: 'SelectionKey',
             },
           },
         },
@@ -168,12 +168,15 @@ export default {
           scope: {
             prev: { type: '() => void', description: 'Goes to the previous slide' },
             next: { type: '() => void', description: 'Goes to the next slide' },
-            to: { type: '(index: number) => void', description: 'Goes to a slide' },
+            to: {
+              type: '(index: number) => void',
+              description: 'Goes to the slide at this position, like the indicators',
+            },
             cycle: { type: '() => void', description: 'Starts autoplay' },
             pause: { type: '() => void', description: 'Pauses autoplay' },
             togglePlay: { type: '() => void', description: 'Toggles autoplay' },
             playing: { type: 'boolean', description: 'Whether autoplay is on' },
-            index: { type: 'number', description: 'Index of the active slide' },
+            index: { type: 'number', description: 'Position of the active slide' },
             count: { type: 'number', description: 'Number of slides' },
             canPrev: {
               type: 'boolean',
@@ -186,7 +189,11 @@ export default {
       exposed: {
         next: { type: '() => void', description: 'Goes to the next slide' },
         prev: { type: '() => void', description: 'Goes to the previous slide' },
-        to: { type: '(index: number) => void', description: 'Goes to the slide at `index`' },
+        to: {
+          type: '(key: SelectionKey) => void',
+          description:
+            'Goes to the slide with this key (its `value`, else its index). Does nothing for a key that no slide has',
+        },
         cycle: { type: '() => void', description: 'Starts autoplay' },
         pause: {
           type: '() => void',
@@ -222,6 +229,12 @@ export default {
           type: 'number',
           default: undefined,
           description: 'Autoplay delay of this slide in milliseconds (`data-bs-interval`)',
+        },
+        value: {
+          type: 'SelectionKey',
+          default: undefined,
+          description:
+            "The key the BCarousel `v-model` holds when this slide is active. Without it, the slide's index. Unique within its BCarousel",
         },
       } satisfies PropRecord<keyof BCarouselSlideProps>,
       emits: {},

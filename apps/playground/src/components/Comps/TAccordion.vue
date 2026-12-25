@@ -33,13 +33,13 @@
       </BCol>
       <BCol>
         <BAccordion v-model="freeIds" :free="isFree" size="sm" gap :color="{ theme: 'primary' }">
-          <BAccordionItem id="free1" title="Free accordion Item #1">
+          <BAccordionItem :value="1" title="Free accordion Item #1">
             Don't close other items when this one is opened.
           </BAccordionItem>
-          <BAccordionItem id="free2" title="Free accordion Item #2" no-transition>
+          <BAccordionItem :value="2" title="Free accordion Item #2" no-transition>
             No transition on this item.
           </BAccordionItem>
-          <BAccordionItem id="free3" title="Free accordion Item #3">
+          <BAccordionItem :value="3" title="Free accordion Item #3">
             Don't close other items when this one is opened.
           </BAccordionItem>
         </BAccordion>
@@ -50,9 +50,10 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { SelectionKey } from 'bootstrap-vue-next'
 
 const openId = ref<string | undefined>('id1')
-const freeIds = ref<string | readonly string[] | undefined>(['free1'])
+const freeIds = ref<SelectionKey | readonly SelectionKey[] | undefined>([1])
 const isFree = ref(true)
 const toggles = ref(0)
 </script>

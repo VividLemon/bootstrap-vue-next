@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, Fragment, h, nextTick, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import BCarousel from './BCarousel.vue'
 import BCarouselSlide from './BCarouselSlide.vue'
@@ -100,8 +100,8 @@ describe('carousel', () => {
       await wrapper.findAll('.carousel-indicators button')[2]?.trigger('click')
       expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([2])
       const slide = wrapper.emitted<[BvCarouselEvent]>('slide')?.[0]?.[0]
-      expect(slide?.from).toBe(0)
-      expect(slide?.to).toBe(2)
+      expect(slide?.prevValue).toBe(0)
+      expect(slide?.newValue).toBe(2)
       expect(slide?.direction).toBe('left')
       expect(slide?.cancelable).toBe(true)
       expect(wrapper.emitted('slid')).toHaveLength(1)
@@ -165,7 +165,7 @@ describe('carousel', () => {
       })
       await wrapper.findAll('button.btn-icon')[1]?.trigger('click')
       expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([0])
-      expect(wrapper.emitted<[BvCarouselEvent]>('slid')?.[0]?.[0]?.to).toBe(0)
+      expect(wrapper.emitted<[BvCarouselEvent]>('slid')?.[0]?.[0]?.newValue).toBe(0)
       expect(wrapper.find('.carousel-item-clone').exists()).toBe(false)
     })
 
@@ -186,7 +186,11 @@ describe('carousel', () => {
 
     it('a prevented slide event cancels navigation', async () => {
       const wrapper = mount(BCarousel, {
-        props: { controls: true, onSlide: (e: BvCarouselEvent) => e.preventDefault() },
+        props: {
+          controls: true,
+          modelValue: 0,
+          onSlide: (e: BvCarouselEvent) => e.preventDefault(),
+        },
         slots: { default: () => slides() },
       })
       await wrapper.findAll('button.btn-icon')[1]?.trigger('click')
@@ -238,7 +242,7 @@ describe('carousel', () => {
 
     it('keyboard false ignores arrows', async () => {
       const wrapper = mount(BCarousel, {
-        props: { keyboard: false },
+        props: { keyboard: false, modelValue: 0 },
         slots: { default: () => slides() },
       })
       await wrapper.trigger('keydown', { key: 'ArrowRight' })
@@ -269,7 +273,7 @@ describe('carousel', () => {
 
     it('uses the slide interval', async () => {
       const wrapper = mount(BCarousel, {
-        props: { autoplay: true, interval: 1000 },
+        props: { autoplay: true, interval: 1000, modelValue: 0 },
         slots: {
           default: () => [
             h(BCarouselSlide, { interval: 3000 }, () => 'A'),
@@ -288,7 +292,7 @@ describe('carousel', () => {
 
     it('stops for good when a control is used', async () => {
       const wrapper = mount(BCarousel, {
-        props: { autoplay: true, interval: 1000, controls: true },
+        props: { autoplay: true, interval: 1000, controls: true, modelValue: 0 },
         slots: { default: () => slides() },
       })
       await nextTick()
@@ -573,6 +577,288 @@ describe('carousel', () => {
     })
   })
 
+  describe('selection by key', () => {
+    const keyed = (values: readonly (string | number | undefined)[]) =>
+      values.map((value, i) =>
+        h(BCarouselSlide, { key: i, id: `k${i}`, value }, { default: () => `Slide ${i}` }),
+      )
+
+    it('the model holds the slide value', async () => {
+      const wrapper = mount(BCarousel, {
+        props: { modelValue: 'b', indicators: true },
+        slots: { default: () => keyed(['a', 'b', 'c']) },
+      })
+      await nextTick()
+      expect(activeSlide(wrapper)).toBe(1)
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+      await wrapper.findAll('.carousel-indicators button')[2]?.trigger('click')
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['c'])
+      const slide = wrapper.emitted<[BvCarouselEvent]>('slide')?.[0]?.[0]
+      expect(slide?.prevValue).toBe('b')
+      expect(slide?.newValue).toBe('c')
+    })
+
+    it('a slide without value is keyed by its index', async () => {
+      const wrapper = mount(BCarousel, {
+        props: { modelValue: 2 },
+        slots: { default: () => keyed(['a', undefined, undefined]) },
+      })
+      await nextTick()
+      expect(activeSlide(wrapper)).toBe(2)
+      await wrapper.setProps({ modelValue: 'a' })
+      expect(activeSlide(wrapper)).toBe(0)
+    })
+
+    it('a model change to a value navigates', async () => {
+      const wrapper = mount(BCarousel, {
+        props: { modelValue: 'a' },
+        slots: { default: () => keyed(['a', 'b', 'c']) },
+      })
+      await wrapper.setProps({ modelValue: 'c' })
+      expect(activeSlide(wrapper)).toBe(2)
+      expect(wrapper.emitted<[BvCarouselEvent]>('slide')?.[0]?.[0]?.newValue).toBe('c')
+    })
+
+    it('without a model, emits the first slide key on mount', async () => {
+      const wrapper = mount(BCarousel, { slots: { default: () => keyed(['a', 'b']) } })
+      await nextTick()
+      expect(activeSlide(wrapper)).toBe(0)
+      expect(wrapper.emitted('update:modelValue')).toEqual([['a']])
+    })
+
+    it('an initial key that no slide has rests on the first slide and emits its key', async () => {
+      const wrapper = mount(BCarousel, {
+        props: { modelValue: 'zzz' },
+        slots: { default: () => keyed(['a', 'b']) },
+      })
+      await nextTick()
+      expect(activeSlide(wrapper)).toBe(0)
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['a'])
+    })
+
+    it('a model change to an unknown key reverts the model to the active slide', async () => {
+      const wrapper = mount(BCarousel, {
+        props: { modelValue: 'b' },
+        slots: { default: () => keyed(['a', 'b', 'c']) },
+      })
+      await wrapper.setProps({ modelValue: 'zzz' })
+      expect(activeSlide(wrapper)).toBe(1)
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['b'])
+      expect(wrapper.emitted('slide')).toBeUndefined()
+    })
+
+    it('exposed to() takes a key and ignores unknown keys', async () => {
+      const wrapper = mount(BCarousel, {
+        props: { modelValue: 'a' },
+        slots: { default: () => keyed(['a', 'b', 'c']) },
+      })
+      const vm = wrapper.vm as unknown as { to: (key: string | number) => void }
+      vm.to('c')
+      await nextTick()
+      expect(activeSlide(wrapper)).toBe(2)
+      vm.to('zzz')
+      await nextTick()
+      expect(activeSlide(wrapper)).toBe(2)
+    })
+
+    it('duplicate keys: the first slide wins', async () => {
+      const wrapper = mount(BCarousel, {
+        props: { modelValue: 'x' },
+        slots: { default: () => keyed(['a', 'x', 'x']) },
+      })
+      await nextTick()
+      expect(activeSlide(wrapper)).toBe(1)
+    })
+
+    it('treats a changed key on the active slide like an unknown key: stays and emits the new key', async () => {
+      const values = ref(['a', 'b', 'c'])
+      const model = ref<string | number | undefined>('b')
+      const wrapper = mount(
+        defineComponent(
+          () => () =>
+            h(
+              BCarousel,
+              { modelValue: model.value, 'onUpdate:modelValue': (v) => (model.value = v) },
+              { default: () => keyed(values.value) },
+            ),
+        ),
+      )
+      await nextTick()
+      values.value = ['a', 'B', 'c']
+      await nextTick()
+      await nextTick()
+      expect(model.value).toBe('B')
+      expect(activeSlide(wrapper)).toBe(1)
+    })
+
+    it('stays on the model slide when slides are inserted before it, without a slide event', async () => {
+      const values = ref(['a', 'b', 'c'])
+      const onSlide = vi.fn<(event: BvCarouselEvent) => void>()
+      const wrapper = mount(
+        defineComponent(
+          () => () =>
+            h(
+              BCarousel,
+              { modelValue: 'c', onSlide },
+              {
+                default: () =>
+                  values.value.map((value) =>
+                    h(BCarouselSlide, { key: value, id: `v-${value}`, value }),
+                  ),
+              },
+            ),
+        ),
+      )
+      await nextTick()
+      values.value = ['z', 'a', 'b', 'c']
+      await nextTick()
+      await nextTick()
+      expect(wrapper.findAll('.carousel-item')[3]?.classes()).toContain('active')
+      expect(wrapper.findAll('.carousel-item.active')).toHaveLength(1)
+      expect(onSlide).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      ['appended', ['a', 'b', 'c'], 'c', 2],
+      ['inserted first', ['z', 'a', 'b'], 'z', 0],
+      ['among all new slides', ['x', 'y', 'w'], 'y', 1],
+    ])('finds a slide %s and selected in the same tick', async (_, next, key, index) => {
+      const values = ref(['a', 'b'])
+      const model = ref<string | number | undefined>('a')
+      const wrapper = mount(
+        defineComponent(
+          () => () =>
+            h(
+              BCarousel,
+              { modelValue: model.value, 'onUpdate:modelValue': (v) => (model.value = v) },
+              {
+                default: () =>
+                  values.value.map((value) =>
+                    h(BCarouselSlide, { key: value, id: `t-${value}`, value }),
+                  ),
+              },
+            ),
+        ),
+      )
+      await nextTick()
+      values.value = next
+      model.value = key
+      await nextTick()
+      await nextTick()
+      expect(model.value).toBe(key)
+      expect(activeSlide(wrapper)).toBe(index)
+    })
+
+    it('stops a scroll animation when the slides change, so it cannot leave the model slide', async () => {
+      const cancel = vi.fn<(handle: number) => void>()
+      vi.stubGlobal(
+        'requestAnimationFrame',
+        vi.fn<() => number>(() => 7),
+      )
+      vi.stubGlobal('cancelAnimationFrame', cancel)
+      // Each slide is 100px wide and never scrolls, so the animation stays in flight
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        const index = this.classList.contains('carousel-item')
+          ? Array.from(this.parentElement?.children ?? []).indexOf(this)
+          : 0
+        return new DOMRect(index * 100, 0, 100, 10)
+      })
+      const values = ref(['a', 'b', 'c'])
+      const model = ref<string | number | undefined>('a')
+      const wrapper = mount(
+        defineComponent(
+          () => () =>
+            h(
+              BCarousel,
+              { modelValue: model.value, 'onUpdate:modelValue': (v) => (model.value = v) },
+              {
+                default: () =>
+                  values.value.map((value) => h(BCarouselSlide, { key: value, value })),
+              },
+            ),
+        ),
+      )
+      await nextTick()
+      model.value = 'c'
+      await nextTick()
+      expect(cancel).not.toHaveBeenCalled()
+      const viewport = wrapper.find('.carousel-inner').element as HTMLElement
+      expect(viewport.style.scrollSnapType).toBe('none')
+      values.value = ['z', 'a', 'b', 'c']
+      await nextTick()
+      await nextTick()
+      expect(cancel).toHaveBeenCalledWith(7)
+      expect(viewport.style.scrollSnapType).toBe('')
+      expect(model.value).toBe('c')
+      expect(activeSlide(wrapper)).toBe(3)
+    })
+
+    it('the value never becomes a DOM id', () => {
+      const wrapper = mount(BCarousel, {
+        props: { modelValue: 'b' },
+        slots: { default: () => keyed(['a', 'b']) },
+      })
+      expect(wrapper.findAll('.carousel-item').map((s) => s.attributes('id'))).toEqual(['k0', 'k1'])
+    })
+  })
+
+  describe('slide counting', () => {
+    it('counts slides inside nested fragments (template v-for) without slot warnings', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const wrapper = mount(BCarousel, {
+        props: { indicators: true, modelValue: 0 },
+        slots: {
+          default: () => [
+            h(
+              Fragment,
+              null,
+              [0, 1, 2].map((i) =>
+                h(Fragment, { key: i }, [h(BCarouselSlide, { id: `f${i}` }, () => `Slide ${i}`)]),
+              ),
+            ),
+          ],
+        },
+      })
+      await nextTick()
+      expect(wrapper.findAll('.carousel-indicators button')).toHaveLength(3)
+      expect(warn).not.toHaveBeenCalled()
+    })
+
+    it('counts slides rendered by a wrapper component', async () => {
+      const Wrapped = defineComponent(() => () => h(BCarouselSlide, null, () => 'Wrapped'))
+      const wrapper = mount(BCarousel, {
+        props: { indicators: true, modelValue: 0 },
+        slots: { default: () => [h(Wrapped), h(Wrapped)] },
+      })
+      await nextTick()
+      expect(wrapper.findAll('.carousel-indicators button')).toHaveLength(2)
+    })
+
+    it('updates the indicators when slides are added and removed', async () => {
+      const count = ref(2)
+      const wrapper = mount(
+        defineComponent(
+          () => () =>
+            h(
+              BCarousel,
+              { indicators: true, modelValue: 0 },
+              { default: () => slides(count.value) },
+            ),
+        ),
+      )
+      await nextTick()
+      expect(wrapper.findAll('.carousel-indicators button')).toHaveLength(2)
+      count.value = 4
+      await nextTick()
+      expect(wrapper.findAll('.carousel-indicators button')).toHaveLength(4)
+      count.value = 1
+      await nextTick()
+      expect(wrapper.findAll('.carousel-indicators button')).toHaveLength(1)
+    })
+  })
+
   describe('ssr', () => {
     it('renders the active slide and indicator on the server', async () => {
       const html = await renderToString(
@@ -582,6 +868,24 @@ describe('carousel', () => {
       expect(html).toContain('id="s1" class="carousel-item active"')
       expect(html.match(/aria-current="true"/g)).toHaveLength(1)
       expect(html).toContain('aria-label="Slide 2"')
+    })
+
+    it('renders the slide with the model value active, and every indicator, on the server', async () => {
+      const html = await renderToString(
+        h(
+          BCarousel,
+          { id: 'c', modelValue: 'c', indicators: true },
+          {
+            default: () =>
+              ['a', 'b', 'c'].map((value) => h(BCarouselSlide, { id: `v-${value}`, value })),
+          },
+        ),
+      )
+      expect(html.match(/class="carousel-item active"/g)).toHaveLength(1)
+      expect(html).toContain('id="v-c" class="carousel-item active"')
+      expect(html.match(/aria-label="Slide \d"/g)).toHaveLength(3)
+      expect(html.match(/aria-current="true"/g)).toHaveLength(1)
+      expect(html).toMatch(/aria-current="true" aria-label="Slide 3"/)
     })
   })
 })

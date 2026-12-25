@@ -101,9 +101,16 @@ keyboard, or touching the slides. Autoplay is required to be pausable (WCAG 2.2.
 
 ## Usage with v-model
 
-`v-model` is the index of the active slide. It updates once a slide settles, including when the user
-scrolls or swipes. Setting it navigates to that slide; the initial value is rendered as `.active` on
-the server and scrolled to on mount without animation.
+`v-model` holds the active slide's key: its `value`, else its index. Give the slides a `value` when
+you bind the model, so the key stays with the slide when slides are added, removed or reordered.
+The model updates once a slide settles, including when the user scrolls or swipes. Setting it
+navigates to that slide; the initial value is rendered as `.active` on the server and scrolled to on
+mount without animation. Without a model, or with a key that no slide has, the carousel rests on the
+first slide (on the current slide once mounted) and emits that slide's key. `value` is only a key:
+slide ids and the indicators do not depend on it.
+
+When the slides change, the carousel rests on the model's slide without a transition or a `slide`
+event. You can add a slide and set the model to its key in the same tick.
 
 <<< DEMO ./demo/CarouselModel.vue
 
@@ -111,7 +118,8 @@ the server and scrolled to on mount without animation.
 
 `slide` fires before the carousel navigates and can be canceled with `preventDefault()`; a canceled
 change caused by `v-model` reverts the model. `slid` fires when the slide has settled. Both receive a
-`BvCarouselEvent` with `from`, `to`, `direction` and `relatedTarget`. `slide` is only emitted for
+`BvCarouselEvent` with `newValue` (the key of the target slide), `prevValue` (the key of the slide it
+leaves, `null` when no slide was active), `direction` and `relatedTarget`. `slide` is only emitted for
 navigation the carousel starts (controls, indicators, keyboard, autoplay, `to()`, `v-model`), not for
 free scrolling; a multi-slide scroll can emit intermediate `slid` events.
 
@@ -120,7 +128,8 @@ free scrolling; a multi-slide scroll can emit intermediate `slid` events.
 ## Custom controls
 
 The `controls` slot replaces the control bar. It receives `prev`, `next`, `to`, `cycle`, `pause`,
-`togglePlay`, `playing`, `index`, `count`, `canPrev` and `canNext`.
+`togglePlay`, `playing`, `index`, `count`, `canPrev` and `canNext`. Like the indicators, `to` and
+`index` are positions, not keys.
 
 <<< DEMO ./demo/CarouselCustomControls.vue#template{vue-html}
 
@@ -131,8 +140,9 @@ previous / next buttons:
 
 ## Exposed methods
 
-Through a template ref: `next()`, `prev()`, `to(index)`, `cycle()`, `pause()`, `nextWhenVisible()` and
-the readonly `playing` ref.
+Through a template ref: `next()`, `prev()`, `to(key)`, `cycle()`, `pause()`, `nextWhenVisible()` and
+the readonly `playing` ref. `to()` takes a slide key, like `v-model`, and does nothing for a key that
+no slide has.
 
 <<< DEMO ./demo/CarouselMethods.vue
 

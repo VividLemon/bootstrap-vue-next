@@ -20,8 +20,8 @@ close items without animation.
 
 ## Example
 
-Click the headers below to expand or collapse the content. `v-model` on `BAccordion` holds the id of
-the open item.
+Click the headers below to expand or collapse the content. `v-model` on `BAccordion` holds the key of
+the open item: its `value`, else its `id`.
 
 <<< DEMO ./demo/AccordionOverview.vue
 
@@ -35,7 +35,7 @@ edge-to-edge with its parent container.
 ### Always open
 
 Add the `free` prop to keep items open when another item opens. Items then get no shared `name`,
-and `v-model` holds an array of the open item ids.
+and `v-model` holds an array of the open item keys.
 
 <<< DEMO ./demo/AccordionFree.vue#template{vue-html}
 
@@ -67,8 +67,12 @@ receive `open`.
 
 ## State
 
-- `BAccordion` `v-model` holds the id of the open item (`string | undefined`), or an array of ids
-  with `free`. Give items an `id` to control them; ids are generated otherwise.
+- `BAccordion` `v-model` holds the key of the open item (`SelectionKey | undefined`, where
+  `SelectionKey` is `string | number`), or an array of keys with `free`. An item's key is its
+  `value`, else its `id` (generated when not set). Give items a `value` to control them; it is only a
+  key and never becomes the `<details>` id, so fragment links still target the `id`. A key that no
+  item has opens nothing. When the last open item closes, the model becomes `undefined`, or `[]` with
+  `free`.
 - Each `BAccordionItem` also has a boolean `v-model`. It follows changes made by the browser
   (clicks, keyboard, find-in-page, fragment links, and siblings closed through the shared `name`).
 - The `toggle` event is the native `ToggleEvent` of the `<details>`. It fires after the change and

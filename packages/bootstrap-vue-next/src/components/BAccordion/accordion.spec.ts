@@ -207,13 +207,45 @@ describe('accordion', () => {
       expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['a', 'b']])
     })
 
-    it('removing the last id clears the model', async () => {
+    it('closing the last open item emits an empty array', async () => {
       const wrapper = mount(BAccordion, {
         props: { free: true, modelValue: ['a'] },
         slots: { default: () => items() },
       })
       await nativeToggle(wrapper.get('#a').element, false)
-      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([undefined])
+      expect(wrapper.emitted('update:modelValue')).toEqual([[[]]])
+    })
+
+    it('an undefined model emits nothing on mount, then an array, then an empty array', async () => {
+      const wrapper = mount(BAccordion, {
+        props: { free: true, modelValue: undefined },
+        slots: { default: () => items() },
+      })
+      await nextTick()
+      expect(wrapper.findAll('details[open]')).toHaveLength(0)
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+      await nativeToggle(wrapper.get('#a').element, true)
+      await nativeToggle(wrapper.get('#a').element, false)
+      expect(wrapper.emitted('update:modelValue')).toEqual([[['a']], [[]]])
+    })
+
+    it('keeps a key that no item has when the last open item closes', async () => {
+      const wrapper = mount(BAccordion, {
+        props: { free: true, modelValue: ['zzz', 'a'] },
+        slots: { default: () => items() },
+      })
+      await nativeToggle(wrapper.get('#a').element, false)
+      expect(wrapper.emitted('update:modelValue')).toEqual([[['zzz']]])
+    })
+
+    it('switching free off with an empty array clears the model', async () => {
+      const wrapper = mount(BAccordion, {
+        props: { free: true, modelValue: [] },
+        slots: { default: () => items() },
+      })
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+      await wrapper.setProps({ free: false })
+      expect(wrapper.emitted('update:modelValue')).toEqual([[undefined]])
     })
 
     it('switching free on wraps the id in an array', async () => {
@@ -232,6 +264,74 @@ describe('accordion', () => {
       })
       await wrapper.setProps({ free: false })
       expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['b'])
+    })
+  })
+
+  describe('selection by key', () => {
+    const keyed = (values: readonly (string | number | undefined)[]) =>
+      values.map((value, i) =>
+        h(BAccordionItem, { id: `k${i}`, value, title: `T${i}` }, { default: () => `body ${i}` }),
+      )
+
+    it('the model holds item values', async () => {
+      const wrapper = mount(BAccordion, {
+        props: { modelValue: 'two' },
+        slots: { default: () => keyed(['one', 'two']) },
+      })
+      expect(isOpen(wrapper, 'k1')).toBe(true)
+      expect(isOpen(wrapper, 'k0')).toBe(false)
+      await nativeToggle(wrapper.get('#k0').element, true)
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['one'])
+    })
+
+    it('accepts number values', async () => {
+      const wrapper = mount(BAccordion, {
+        props: { modelValue: [1, 3], free: true },
+        slots: { default: () => keyed([1, 2, 3]) },
+      })
+      expect([0, 1, 2].map((i) => isOpen(wrapper, `k${i}`))).toEqual([true, false, true])
+      await nativeToggle(wrapper.get('#k1').element, true)
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([[1, 3, 2]])
+    })
+
+    it('an item without value is keyed by its id', async () => {
+      const wrapper = mount(BAccordion, {
+        props: { modelValue: 'k1' },
+        slots: { default: () => keyed(['one', undefined]) },
+      })
+      expect(isOpen(wrapper, 'k1')).toBe(true)
+      await wrapper.setProps({ modelValue: 'one' })
+      expect(isOpen(wrapper, 'k0')).toBe(true)
+      expect(isOpen(wrapper, 'k1')).toBe(false)
+    })
+
+    it('the id does not open an item that has a value', () => {
+      const wrapper = mount(BAccordion, {
+        props: { modelValue: 'k0' },
+        slots: { default: () => keyed(['one']) },
+      })
+      expect(isOpen(wrapper, 'k0')).toBe(false)
+    })
+
+    it('treats a changed key on the open item like an unknown key: the item closes', async () => {
+      const value = ref('one')
+      const wrapper = mount(
+        defineComponent(
+          () => () =>
+            h(BAccordion, { modelValue: 'one' }, () => [
+              h(BAccordionItem, { id: 'k0', value: value.value }, () => 'body'),
+            ]),
+        ),
+      )
+      expect(isOpen(wrapper, 'k0')).toBe(true)
+      value.value = 'renamed'
+      await nextTick()
+      expect(isOpen(wrapper, 'k0')).toBe(false)
+    })
+
+    it('the value never becomes a DOM id', () => {
+      const wrapper = mount(BAccordion, { slots: { default: () => keyed(['one']) } })
+      expect(wrapper.get('details').attributes('id')).toBe('k0')
     })
   })
 
