@@ -2,7 +2,7 @@
   <BTable v-model:expanded-items="expandedItems" :items="items">
     <template #cell(show_details)="row">
       <BButton v-bind="row.expansion.props">
-        {{ row.expansion.showing ? 'Hide' : 'Show' }} Details
+        {{ row.expansion.visible ? 'Hide' : 'Show' }} Details
       </BButton>
     </template>
     <template #row-expansion="row">

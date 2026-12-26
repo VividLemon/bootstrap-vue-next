@@ -97,7 +97,7 @@
       <template #cell(actions)="row">
         <BButton size="sm" class="me-1" @click="info(row.item, row.index)"> Info modal </BButton>
         <BButton size="sm" v-bind="row.expansion.props">
-          {{ row.expansion.showing ? 'Hide' : 'Show' }} Details
+          {{ row.expansion.visible ? 'Hide' : 'Show' }} Details
         </BButton>
       </template>
       <template #row-expansion="row">

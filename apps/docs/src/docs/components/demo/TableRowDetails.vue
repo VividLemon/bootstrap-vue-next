@@ -9,12 +9,12 @@
     >
       <template #cell(show_details)="row">
         <BButton size="sm" class="me-2" v-bind="row.expansion.props">
-          {{ row.expansion.showing ? 'Hide' : 'Show' }} Details
+          {{ row.expansion.visible ? 'Hide' : 'Show' }} Details
         </BButton>
 
-        <!-- `row.expansion.showing` is one-way, so `toggle` changes it -->
+        <!-- `row.expansion.visible` is one-way, so `toggle` changes it -->
         <BFormCheckbox
-          :model-value="row.expansion.showing"
+          :model-value="row.expansion.visible"
           @update:model-value="row.expansion.toggle"
         >
           Details via check

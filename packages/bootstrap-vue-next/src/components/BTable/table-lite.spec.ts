@@ -195,7 +195,7 @@ describe('btablelite', () => {
         items,
       },
       slots: {
-        'cell()': `<template #cell()="row"><button id="foobar" size="sm" @click="row.expansion.toggle">{{ row.expansion.showing ? 'Hide' : 'Show' }} notes</button></template>`,
+        'cell()': `<template #cell()="row"><button id="foobar" size="sm" @click="row.expansion.toggle">{{ row.expansion.visible ? 'Hide' : 'Show' }} notes</button></template>`,
         'row-expansion': `<template #row-expansion="row">THE ROW!</template>`,
       },
     })
@@ -1810,7 +1810,7 @@ describe('btablelite', () => {
     ]
     const slots = {
       'cell(name)': ({ item, expansion }: Scope) =>
-        h('button', { ...expansion.props, 'data-showing': expansion.showing }, item.name),
+        h('button', { ...expansion.props, 'data-visible': expansion.visible }, item.name),
       'row-expansion': ({ item }: Scope) => `Details ${item.name}`,
     }
     const mountTable = (props: Record<string, unknown> = {}, more: Record<string, unknown> = {}) =>
@@ -1837,7 +1837,7 @@ describe('btablelite', () => {
 
       await button.trigger('click')
       expect(button.attributes('aria-expanded')).toBe('true')
-      expect(button.attributes('data-showing')).toBe('true')
+      expect(button.attributes('data-visible')).toBe('true')
       expect(controlled(wrapper, 'b')?.map((row) => row.text())).toEqual(['Details b'])
 
       await button.trigger('click')

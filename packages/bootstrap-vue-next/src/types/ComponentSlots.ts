@@ -762,7 +762,7 @@ export interface TableRowExpansion {
   /** Expands or collapses the row. Takes no arguments, so `@click="expansion.toggle"` is safe */
   readonly toggle: () => void
   /** Whether the row is expanded */
-  readonly showing: boolean
+  readonly visible: boolean
 }
 
 /**

@@ -49,7 +49,7 @@ export default {
       expansion: {
         type: 'TableRowExpansion',
         description:
-          'The row\'s expansion: `showing` (whether it is expanded), `toggle()`, and `props` for the button that expands it (`aria-expanded`, `aria-controls` and `onClick`; bind with `v-bind="expansion.props"`)',
+          'The row\'s expansion: `visible` (whether it is expanded), `toggle()`, and `props` for the button that expands it (`aria-expanded`, `aria-controls` and `onClick`; bind with `v-bind="expansion.props"`)',
       },
     } as const
 

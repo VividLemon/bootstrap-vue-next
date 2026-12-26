@@ -384,7 +384,7 @@ The slot's scope variable (`data` in the above sample) will have the following p
 | `value`       | unknown                            | The value for this key in the record (`null` or `undefined` if a virtual column), or the output of the field's [`formatter` function](#formatter-callback)                |
 | `unformatted` | unknown                            | The raw value for this key in the item record (`null` or `undefined` if a virtual column), before being passed to the field's [`formatter` function](#formatter-callback) |
 | `field`       | `(typeof computedFields.value)[0]` | The field's normalized field definition object                                                                                                                            |
-| `expansion`   | `TableRowExpansion`                | The row's expansion: `showing`, `toggle()` and `props`. See section [Row expansion support](#row-expansion-support)                                                       |
+| `expansion`   | `TableRowExpansion`                | The row's expansion: `visible`, `toggle()` and `props`. See section [Row expansion support](#row-expansion-support)                                                       |
 | `selection`   | `TableRowSelection`                | The row's selection: `selected`, `select()`, `unselect()` and `toggle()`. Only in `<BTable>`. See section [Row select support](#row-select-support)                       |
 
 **Notes:**
@@ -605,7 +605,7 @@ The `cell()` slots and the `row-expansion` slot get an `expansion` object for th
 
 | Member              | Type                     | Description                                                                         |
 | ------------------- | ------------------------ | ----------------------------------------------------------------------------------- |
-| `expansion.showing` | `boolean`                | Whether the row is expanded                                                         |
+| `expansion.visible` | `boolean`                | Whether the row is expanded                                                         |
 | `expansion.toggle`  | `() => void`             | Expands or collapses the row                                                        |
 | `expansion.props`   | `TableRowExpansionProps` | `onClick`, `aria-expanded` and `aria-controls`, for the button that expands the row |
 
@@ -658,7 +658,7 @@ onMounted(() => {
 | `item`      | `Item`               | The entire row record data object                                                                                                                   |
 | `index`     | `number`             | The current visible row number                                                                                                                      |
 | `fields`    | `TableField<Item>[]` | The normalized fields definition array (in the _array of objects_ format)                                                                           |
-| `expansion` | `TableRowExpansion`  | The row's expansion: `showing`, `toggle()` and `props`. See section [Row expansion support](#row-expansion-support)                                 |
+| `expansion` | `TableRowExpansion`  | The row's expansion: `visible`, `toggle()` and `props`. See section [Row expansion support](#row-expansion-support)                                 |
 | `selection` | `TableRowSelection`  | The row's selection: `selected`, `select()`, `unselect()` and `toggle()`. Only in `<BTable>`. See section [Row select support](#row-select-support) |
 
 In the following example, we show two methods of toggling the visibility of the details: one via a

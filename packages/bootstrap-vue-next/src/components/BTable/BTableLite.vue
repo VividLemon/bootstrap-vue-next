@@ -330,27 +330,27 @@ const getExpansionRowId = (item: Item, itemIndex: number) => {
 
 /** What a row's slots share, built once per row and not once per cell */
 const getRow = (item: Item, itemIndex: number) => {
-  const showing = expandedItemsController.has(item)
+  const visible = expandedItemsController.has(item)
   const toggle = () => {
     expandedItemsController.toggle(item)
   }
 
   // Set while the expansion row is rendered. An `id` from the user's `tbody.trAttrs` wins
   let expansionTrAttrs: AttrsValue | undefined
-  if (showing && slots['row-expansion']) {
+  if (visible && slots['row-expansion']) {
     const userAttrs = callTbodyTrAttrs(item, 'row-expansion')
     expansionTrAttrs = { ...userAttrs, id: userAttrs?.id ?? getExpansionRowId(item, itemIndex) }
   }
 
   const expansion: TableRowExpansion = {
     props: {
-      'aria-expanded': showing ? 'true' : 'false',
+      'aria-expanded': visible ? 'true' : 'false',
       // A collapsed row isn't in the document, so there is nothing to point to
       'aria-controls': expansionTrAttrs?.id,
       onClick: toggle,
     },
     toggle,
-    showing,
+    visible,
   }
   return { item, expansion, expansionTrAttrs }
 }

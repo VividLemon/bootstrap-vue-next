@@ -147,7 +147,7 @@ Heading and data row accessibility is implemented via keyboard navigation (tab a
 
 **Terminology changes:** BootstrapVue used "details" terminology for expanding rows, which has been changed to "expansion" for clarity and linguistic correctness. The following changes have been made:
 
-- Scoped slot variable `detailsShowing` is now `expansion.showing`
+- Scoped slot variable `detailsShowing` is now `expansion.visible`
 - Scoped slot function `toggleDetails` is now `expansion.toggle`. For the button that expands the row, bind `expansion.props` instead: it adds `aria-expanded` and `aria-controls` too
 - Scoped slot variable `rowSelected` is now `selection.selected`, and the functions `selectRow` and `unselectRow` are now `selection.select` and `selection.unselect`
 - The concept of "detailed items" is now "expanded items"

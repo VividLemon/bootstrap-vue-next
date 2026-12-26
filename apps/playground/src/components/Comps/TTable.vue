@@ -278,7 +278,7 @@
               Info modal
             </BButton>
             <BButton size="sm" v-bind="row.expansion.props">
-              {{ row.expansion.showing ? 'Hide' : 'Show' }} Details
+              {{ row.expansion.visible ? 'Hide' : 'Show' }} Details
             </BButton>
           </template>
 
