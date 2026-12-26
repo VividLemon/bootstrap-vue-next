@@ -218,4 +218,4 @@ The `BApp` component automatically provides several internal services:
 - Only one `BApp` component should be active at a time per application
 - The component uses Vue's provide/inject system for dependency injection
 - All orchestrators are automatically teleported when `teleportTo` is specified
-- The component inherits all attributes and passes them to the default slot
+- `BApp` renders no element of its own, so it takes no attributes: Vue warns in development about a `class`, `id` or listener set on `<BApp>`. Put them on an element inside it

@@ -126,17 +126,12 @@ export default {
           scope: {},
         },
         overlay: {
-          description: 'Custom content to replace the default overlay spinner',
+          description: 'Replaces the default spinner. Bind `props` on a `BSpinner`',
           scope: {
-            type: {
-              type: 'SpinnerType',
-            },
-            color: {
-              type: "BSpinnerProps['color']",
-              description: 'The `color` of the `spinner` prop',
-            },
-            small: {
-              type: 'boolean',
+            props: {
+              type: 'OverlaySpinnerProps',
+              description:
+                'The resolved `spinner` prop: `type`, `color` and `small`. Bind with `v-bind="props"` on a `BSpinner`',
             },
           },
         },

@@ -58,11 +58,9 @@
 
       <!-- Drag overlay (only shown when dragging) -->
       <div v-if="isOverDropZone && !props.noDrop" class="b-form-file-drag-overlay">
-        <slot name="drop-placeholder">
-          <div class="b-form-file-drag-text">
-            {{ effectiveDropPlaceholder }}
-          </div>
-        </slot>
+        <div class="b-form-file-drag-text">
+          <slot name="drop-placeholder">{{ effectiveDropPlaceholder }}</slot>
+        </div>
       </div>
 
       <!-- Hidden input for form submission (positioned behind UI with z-index) -->
@@ -117,12 +115,12 @@
     />
 
     <!-- External file display (when showFileNames is true and not plain) -->
-    <div v-if="showExternalDisplay" class="b-form-file-display mt-2">
+    <div v-if="showExternalDisplay" class="b-form-file-display mt-2 small fg-secondary">
       <slot name="file-name" :files="selectedFiles" :names="fileNames">
-        <div v-if="hasFiles" class="small fg-secondary">
+        <div v-if="hasFiles">
           {{ formattedFileNames }}
         </div>
-        <div v-else-if="slots.placeholder || props.placeholder" class="small fg-secondary">
+        <div v-else-if="slots.placeholder || props.placeholder">
           <slot name="placeholder">
             {{ props.placeholder }}
           </slot>

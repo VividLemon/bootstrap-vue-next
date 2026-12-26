@@ -23,6 +23,7 @@ commonly, create toasts using the [useToast](/docs/composables/useToast) composa
 - Toasts can be generated programmatically via the `useToast` composable, or manually created using the `<BToast>` component.
 - Titles are optional but recommended for accessibility. Titles are rendered inside a `<strong>` element unless using the `title` slot.
 - The close button can be hidden via the `no-close-button` prop.
+- The `close` slot fills the close button. The `close-wrapper` slot replaces it: bind its `props` to your own button, as in [`BAlert`](/docs/components/alert#dismissible-alerts).
 - A title bar is shown when a title is provided, unless both title and close button are hidden.
 - Auto-dismissing is controlled by setting `model-value` to a number of milliseconds. No default auto-hide duration.
 - When auto-hide is enabled, hovering over the toast pauses the countdown. This can be disabled with the `no-hover-pause` prop.

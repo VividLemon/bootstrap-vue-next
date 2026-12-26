@@ -157,7 +157,14 @@ export default {
           description: 'For custom rendering of header content',
         },
         img: {
-          description: 'For custom rendering of image content',
+          description: 'Replaces the image. Bind `props` on yours',
+          scope: {
+            props: {
+              type: 'CardImgSlotProps',
+              description:
+                'Bind with `v-bind="props"` on the image for the class of its `img-placement`, such as `.card-img-top`',
+            },
+          },
         },
       } satisfies SlotRecord<keyof BCardSlots>,
     },

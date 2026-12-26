@@ -78,12 +78,26 @@ export default {
         footer: {
           description:
             'Used to create custom toggles for your collapsible content. Placed directly below the content',
-          scope: sharedSlotsScope,
+          scope: {
+            ...sharedSlotsScope,
+            props: {
+              type: 'CollapseToggleProps',
+              description:
+                'Bind with `v-bind="props"` on the element that toggles the collapse: `onClick`, `aria-expanded` and `aria-controls`',
+            },
+          },
         },
         header: {
           description:
             'Used to create custom toggles for your collapsible content. Placed directly above the content',
-          scope: sharedSlotsScope,
+          scope: {
+            ...sharedSlotsScope,
+            props: {
+              type: 'CollapseToggleProps',
+              description:
+                'Bind with `v-bind="props"` on the element that toggles the collapse: `onClick`, `aria-expanded` and `aria-controls`',
+            },
+          },
         },
       } satisfies SlotRecord<keyof BCollapseSlots>,
       exposed: {

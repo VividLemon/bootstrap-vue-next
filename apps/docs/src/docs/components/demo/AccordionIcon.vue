@@ -2,8 +2,8 @@
   <!-- #region template -->
   <BAccordion>
     <BAccordionItem title="Custom icon">
-      <template #icon="{ open }">
-        <span class="ms-auto" aria-hidden="true">{{ open ? '−' : '+' }}</span>
+      <template #icon="{ open, props }">
+        <span v-bind="props">{{ open ? '−' : '+' }}</span>
       </template>
       The <code>icon</code> slot replaces the default chevron.
     </BAccordionItem>

@@ -7,6 +7,7 @@ import BNavbarDrawer from './BNavbarDrawer.vue'
 import BNavbarToggle from './BNavbarToggle.vue'
 import BDrawer from '../BDrawer/BDrawer.vue'
 import { createBootstrap } from '../../plugins/createBootstrap'
+import type { BDrawerSlotsData, CloseWrapperProps, HeaderTitleProps } from '../../types'
 import type { BvTriggerableEvent } from '../../utils'
 
 /** Let Vue patch and a few animation frames pass */
@@ -101,6 +102,26 @@ describe('navbar drawer', () => {
     it('renders its content while closed', () => {
       const wrapper = mount(BNavbarDrawer, { slots: { default: 'Links' } })
       expect(wrapper.get('.drawer-body').text()).toBe('Links')
+    })
+
+    it('forwards the header-close slots with their scope', async () => {
+      const wrapper = mount(BNavbarDrawer, {
+        props: { modelValue: true },
+        slots: { 'header-close': '<i>Dismiss</i>' },
+      })
+      expect(wrapper.get('.drawer-header > button').html()).toContain('<i>Dismiss</i>')
+
+      const wrapped = mount(BNavbarDrawer, {
+        props: { modelValue: true },
+        slots: {
+          'header-close-wrapper': ({ props }: { props: CloseWrapperProps }) =>
+            h('button', { ...props, id: 'mine' }),
+        },
+      })
+      await wrapped.get('.drawer-header > #mine').trigger('click')
+      expect((wrapped.emitted('hide')?.[0]?.[0] as BvTriggerableEvent | undefined)?.trigger).toBe(
+        'close',
+      )
     })
 
     it('forwards placement, title and the named slots', () => {
@@ -217,6 +238,25 @@ describe('navbar drawer', () => {
       expect(dialog.attributes('aria-labelledby')).toBe(`${dialog.attributes('id')}-label`)
     })
 
+    it('passes inline to its slots as the navbar expands and collapses', async () => {
+      const wrapper = mountNavbar(
+        h(BNavbarDrawer, null, { default: (scope: BDrawerSlotsData) => String(scope.inline) }),
+      )
+      await flush()
+      const body = wrapper.get('.drawer-body')
+      expect(body.text()).toBe('false')
+
+      inline = true
+      resizeNavbars()
+      await flush()
+      expect(body.text()).toBe('true')
+
+      inline = false
+      resizeNavbars()
+      await flush()
+      expect(body.text()).toBe('false')
+    })
+
     it('refuses to open while the navbar is expanded', async () => {
       inline = true
       const wrapper = mountNavbar(h(BNavbarDrawer, { noTransition: true }))
@@ -279,5 +319,14 @@ describe('navbar drawer', () => {
       await flush()
       expect([...observers].every(({ targets }) => targets.length === 0)).toBe(true)
     })
+  })
+
+  it('forwards props to the header slot', () => {
+    const wrapper = mount(BNavbarDrawer, {
+      slots: { header: ({ props }: { props: HeaderTitleProps }) => h('h2', props, 'Mine') },
+    })
+    const label = wrapper.get('dialog').attributes('aria-labelledby')
+    expect(label).toBeTruthy()
+    expect(wrapper.get('h2').attributes('id')).toBe(label)
   })
 })

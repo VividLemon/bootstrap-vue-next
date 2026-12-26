@@ -1,7 +1,7 @@
 <template>
   <component :is="props.tag" class="card" :class="computedClasses">
     <template v-if="!imgAfterContent">
-      <slot name="img">
+      <slot name="img" :props="imgSlotProps">
         <BCardImg v-if="props.imgSrc" v-bind="imgAttr" />
       </slot>
     </template>
@@ -45,7 +45,7 @@
       </slot>
     </BCardFooter>
     <template v-if="imgAfterContent">
-      <slot name="img">
+      <slot name="img" :props="imgSlotProps">
         <BCardImg v-if="props.imgSrc" v-bind="imgAttr" />
       </slot>
     </template>
@@ -60,7 +60,8 @@ import BCardImg from './BCardImg.vue'
 import BCardHeader from './BCardHeader.vue'
 import BCardBody from './BCardBody.vue'
 import BCardFooter from './BCardFooter.vue'
-import type { BCardProps, BCardSlots } from '../../types'
+import type { BCardProps, BCardSlots, CardImgSlotProps } from '../../types'
+import { cardImgClass } from '../../utils/cardImgClass'
 
 const _props = withDefaults(defineProps<BCardProps>(), {
   align: undefined,
@@ -114,6 +115,8 @@ const computedClasses = computed(() => [
     'card-translucent': props.translucent,
   },
 ])
+
+const imgSlotProps = computed<CardImgSlotProps>(() => ({ class: cardImgClass(props.imgPlacement) }))
 
 const imgAttr = computed(() => ({
   src: props.imgSrc,
