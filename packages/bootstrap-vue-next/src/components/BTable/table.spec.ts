@@ -1,7 +1,14 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import BTable from './BTable.vue'
-import type { BTableProviderContext, BTableSortBy, TableField, TableItem } from '../../types'
+import type {
+  BTableProviderContext,
+  BTableSortBy,
+  TableField,
+  TableItem,
+  TableRowExpansion,
+  TableRowSelection,
+} from '../../types'
 import { h, nextTick, reactive, ref } from 'vue'
 
 interface SimplePerson {
@@ -4067,5 +4074,95 @@ describe('allRowsSelected in the slots with selectAllRows', () => {
     })
     expect(own.get('tfoot').text()).toBe('foot true')
     expect(own.get('.top').text()).toBe('true')
+  })
+})
+
+describe('row slot scopes', () => {
+  type Row = { name: string }
+  type Scope = { item: Row; expansion: TableRowExpansion; selection: TableRowSelection }
+  const items: Row[] = [{ name: 'b' }, { name: 'a' }, { name: 'c' }]
+  const mountTable = (props: Record<string, unknown> = {}) =>
+    mount(BTable, {
+      props: { items, fields: ['name'], selectable: true, ...props } as never,
+      slots: {
+        'cell(name)': ({ item, selection, expansion }: Scope) => [
+          h('button', { class: 'toggle', onClick: selection.toggle }, item.name),
+          h('button', { class: 'select', onClick: selection.select }),
+          h('button', { class: 'unselect', onClick: selection.unselect }),
+          h('button', { ...expansion.props, class: 'expand' }),
+          h('i', String(selection.selected)),
+        ],
+        'row-expansion': ({ item, selection }: Scope) => `${item.name}:${selection.selected}`,
+      } as never,
+    })
+  const states = (wrapper: ReturnType<typeof mountTable>) =>
+    wrapper.findAll('i').map((el) => el.text())
+
+  it('selection selects, unselects and toggles its row', async () => {
+    const wrapper = mountTable()
+    const click = (name: string, index: number) =>
+      wrapper.findAll(`.${name}`)[index]?.trigger('click')
+    await click('toggle', 0)
+    await click('select', 1)
+    await click('select', 1)
+    expect(states(wrapper)).toEqual(['true', 'true', 'false'])
+    expect(wrapper.emitted('update:selectedItems')?.at(-1)?.[0]).toHaveLength(2)
+    await click('toggle', 0)
+    await click('unselect', 2)
+    expect(states(wrapper)).toEqual(['false', 'true', 'false'])
+    await click('unselect', 1)
+    expect(states(wrapper)).toEqual(['false', 'false', 'false'])
+    expect(wrapper.emitted('row-clicked')).toBeUndefined()
+  })
+
+  it('selection.toggle replaces the selection in single mode', async () => {
+    const wrapper = mountTable({ selectMode: 'single' })
+    await wrapper.findAll('.toggle')[0]?.trigger('click')
+    await wrapper.findAll('.toggle')[2]?.trigger('click')
+    expect(states(wrapper)).toEqual(['false', 'false', 'true'])
+  })
+
+  it('selection does nothing when the table is not selectable', async () => {
+    const wrapper = mountTable({ selectable: false })
+    await wrapper.get('.toggle').trigger('click')
+    await wrapper.get('.select').trigger('click')
+    expect(states(wrapper)).toEqual(['false', 'false', 'false'])
+    expect(wrapper.emitted('update:selectedItems')).toBeUndefined()
+  })
+
+  it('selected follows the model, also when its array is changed in place', async () => {
+    const selectedItems = reactive<Row[]>([])
+    const wrapper = mountTable({ selectedItems, expandedItems: [items[1]] })
+    expect(wrapper.text()).toContain('a:false')
+    selectedItems.push(items[1] as Row)
+    await nextTick()
+    expect(states(wrapper)).toEqual(['false', 'true', 'false'])
+    expect(wrapper.text()).toContain('a:true')
+    await wrapper.setProps({ selectedItems: [items[2]] } as never)
+    expect(states(wrapper)).toEqual(['false', 'false', 'true'])
+    expect(wrapper.text()).toContain('a:false')
+  })
+
+  it('expansion follows its item through sorting, filtering and paging', async () => {
+    const wrapper = mountTable({ expandedItems: items, perPage: 2 })
+    const check = () => {
+      const buttons = wrapper.findAll('.expand')
+      const names = wrapper.findAll('.toggle').map((el) => el.text())
+      const controlled = buttons.map((button) =>
+        wrapper.get(`[id="${button.attributes('aria-controls')}"]`).text(),
+      )
+      expect(controlled).toEqual(names.map((name) => `${name}:false`))
+      return names
+    }
+    expect(check()).toEqual(['b', 'a'])
+    await wrapper.setProps({
+      sortBy: [{ key: 'name', order: 'asc' }],
+      fields: [{ key: 'name', sort: true }],
+    } as never)
+    expect(check()).toEqual(['a', 'b'])
+    await wrapper.setProps({ currentPage: 2 })
+    expect(check()).toEqual(['c'])
+    await wrapper.setProps({ currentPage: 1, filter: 'b' })
+    expect(check()).toEqual(['b'])
   })
 })

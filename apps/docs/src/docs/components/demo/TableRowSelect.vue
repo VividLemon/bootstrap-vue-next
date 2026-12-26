@@ -19,8 +19,8 @@
       @update:selected-items="onSelectedItems"
     >
       <!-- Example scoped slot for select state illustrative purposes -->
-      <template #cell(selected)="{ rowSelected }">
-        <template v-if="rowSelected">
+      <template #cell(selected)="{ selection }">
+        <template v-if="selection.selected">
           <span aria-hidden="true">&check;</span>
           <span class="sr-only">Selected</span>
         </template>

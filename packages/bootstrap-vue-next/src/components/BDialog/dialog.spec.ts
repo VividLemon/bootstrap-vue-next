@@ -2,7 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vite-plus/test'
 import { h, nextTick } from 'vue'
 import BDialog from './BDialog.vue'
-import type { CloseWrapperProps } from '../../types'
+import type { CloseWrapperProps, HeaderTitleProps } from '../../types'
 import BDialogActions from './BDialogActions.vue'
 import type { BvTriggerableEvent } from '../../utils'
 
@@ -1039,5 +1039,14 @@ describe('dialog actions', () => {
     mount(BDialogActions)
     expect(warn.mock.calls.some((args) => String(args[0]).includes('injection'))).toBe(true)
     warn.mockRestore()
+  })
+
+  it('header slot gets the id that names the dialog under props', () => {
+    const wrapper = mountDialog(
+      { id: 'd' },
+      { header: ({ props }: { props: HeaderTitleProps }) => h('h2', props, 'Mine') },
+    )
+    expect(wrapper.get('h2').attributes('id')).toBe('d-label')
+    expect(wrapper.get('dialog').attributes('aria-labelledby')).toBe('d-label')
   })
 })

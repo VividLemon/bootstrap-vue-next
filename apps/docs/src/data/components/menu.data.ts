@@ -82,7 +82,14 @@ export default {
           description: 'Secondary text below the content (`.menu-item-description`)',
         },
         icon: {
-          description: 'An icon before the content. Give it the `menu-item-icon` class',
+          description: 'An icon before the content. Bind `props` on it',
+          scope: {
+            props: {
+              type: 'MenuItemIconProps',
+              description:
+                'Bind with `v-bind="props"` on the icon for the `.menu-item-icon` class and `aria-hidden`',
+            },
+          },
         },
       } satisfies SlotRecord<keyof BMenuItemSlots>,
     },

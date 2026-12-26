@@ -29,21 +29,21 @@ Components without an entry for `default` have a default slot that fills the com
 
 ### Overlays and feedback
 
-| Component                       | Slot                        | Kind                                                                                                          |
-| ------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| BAlert, BToast                  | `title`                     | fills the header. A `BToast` title loses its default `<strong>`                                               |
-| BAlert, BToast                  | `close`                     | fills the button                                                                                              |
-| BAlert, BToast                  | `close-wrapper`             | replaces the button, has `props`                                                                              |
-| BDialog, BDrawer, BNavbarDrawer | `header`, `title`, `footer` | fills                                                                                                         |
-| BDialog, BDrawer, BNavbarDrawer | `header-close`              | fills the button                                                                                              |
-| BDialog, BDrawer, BNavbarDrawer | `header-close-wrapper`      | replaces the button, has `props`                                                                              |
-| BDialogActions                  | `ok`, `cancel`              | fills the buttons                                                                                             |
-| BPopover, BTooltip              | `activator`                 | exception, has `props`                                                                                        |
-| BPopover, BTooltip              | `title`                     | fills                                                                                                         |
-| BOverlay                        | `overlay`                   | fills the centered spinner area. Its scope is flat; moving it under `props` is approved (C1) but not done yet |
-| BCollapse                       | `header`, `footer`          | adds, outside the collapse                                                                                    |
-| BProgress, BProgressBar         | `default`                   | fills                                                                                                         |
-| BSpinner                        | `label`                     | fills                                                                                                         |
+| Component                       | Slot                        | Kind                                                                   |
+| ------------------------------- | --------------------------- | ---------------------------------------------------------------------- |
+| BAlert, BToast                  | `title`                     | fills the header. A `BToast` title loses its default `<strong>`        |
+| BAlert, BToast                  | `close`                     | fills the button                                                       |
+| BAlert, BToast                  | `close-wrapper`             | replaces the button, has `props`                                       |
+| BDialog, BDrawer, BNavbarDrawer | `header`, `title`, `footer` | fills                                                                  |
+| BDialog, BDrawer, BNavbarDrawer | `header-close`              | fills the button                                                       |
+| BDialog, BDrawer, BNavbarDrawer | `header-close-wrapper`      | replaces the button, has `props`                                       |
+| BDialogActions                  | `ok`, `cancel`              | fills the buttons                                                      |
+| BPopover, BTooltip              | `activator`                 | exception, has `props`                                                 |
+| BPopover, BTooltip              | `title`                     | fills                                                                  |
+| BOverlay                        | `overlay`                   | fills the centered spinner area. Its scope is `props` for a `BSpinner` |
+| BCollapse                       | `header`, `footer`          | adds, outside the collapse                                             |
+| BProgress, BProgressBar         | `default`                   | fills                                                                  |
+| BSpinner                        | `label`                     | fills                                                                  |
 
 ### Menus and navigation
 

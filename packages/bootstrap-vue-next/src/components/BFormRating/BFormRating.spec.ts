@@ -2,6 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { h } from 'vue'
 import BFormRating from './BFormRating.vue'
+import type { RatingClearIconProps, RatingIconProps } from '../../types'
 
 describe('form-rating', () => {
   enableAutoUnmount(afterEach)
@@ -744,6 +745,35 @@ describe('form-rating', () => {
     it('exposes hoverValue as null by default', () => {
       const wrapper = mount(BFormRating)
       expect(wrapper.vm.hoverValue).toBeNull()
+    })
+  })
+
+  describe('slot props', () => {
+    const item = ({ props }: { props: RatingIconProps }) => h('i', props)
+
+    it('default slot gets the size and color of the icons under props', async () => {
+      const wrapper = mount(BFormRating, {
+        props: { size: 'lg', color: { theme: 'danger' } },
+        slots: { default: item },
+      })
+      const icon = wrapper.get('i')
+      expect(icon.attributes('width')).toBe('1.25rem')
+      expect(icon.attributes('height')).toBe('1.25rem')
+      expect(icon.classes()).toEqual(['fg-danger'])
+
+      await wrapper.setProps({ disabled: true })
+      expect(icon.classes()).toEqual(['is-disabled'])
+    })
+
+    it('icon-clear slot gets the class and the label under props', () => {
+      const wrapper = mount(BFormRating, {
+        props: { showClear: true, clearLabel: 'Reset' },
+        slots: { 'icon-clear': ({ props }: { props: RatingClearIconProps }) => h('i', props) },
+      })
+      const icon = wrapper.get('.rating-clear-button i')
+      expect(icon.classes()).toEqual(['clear-icon'])
+      expect(icon.attributes('role')).toBe('img')
+      expect(icon.attributes('aria-label')).toBe('Reset')
     })
   })
 })

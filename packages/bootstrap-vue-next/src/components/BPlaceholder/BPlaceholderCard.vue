@@ -1,7 +1,7 @@
 <template>
   <BCard :img-placement="props.imgPlacement" aria-hidden="true">
-    <template v-if="!props.noImg" #img>
-      <slot name="img">
+    <template v-if="!props.noImg" #img="imgScope">
+      <slot name="img" v-bind="imgScope">
         <BCardImg
           :blank="!props.imgSrc"
           :blank-color="props.imgBlankColor"

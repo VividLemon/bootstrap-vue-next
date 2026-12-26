@@ -4,12 +4,12 @@
     ref="element"
     :class="computedClasses"
     :role="isPresentation ? 'presentation' : undefined"
-    :aria-labelledby="!props.noHeader && !isPresentation ? `${computedId}-label` : undefined"
+    :aria-labelledby="!props.noHeader && !isPresentation ? headerTitleProps.id : undefined"
   >
     <template v-if="contentShowing || isInline || navbar">
       <div v-if="!props.noHeader" ref="header" class="drawer-header" v-bind="props.headerAttrs">
-        <slot name="header" v-bind="sharedSlots">
-          <h5 :id="`${computedId}-label`" class="drawer-title" v-bind="props.titleAttrs">
+        <slot name="header" v-bind="sharedSlots" :props="headerTitleProps">
+          <h5 :id="headerTitleProps.id" class="drawer-title" v-bind="props.titleAttrs">
             <slot name="title" v-bind="sharedSlots">
               {{ props.title }}
             </slot>
@@ -68,6 +68,7 @@ import type {
   BDrawerSlots,
   BDrawerSlotsData,
   CloseWrapperProps,
+  HeaderTitleProps,
 } from '../../types'
 import BButton from '../BButton/BButton.vue'
 import BCloseButton from '../BButton/BCloseButton.vue'
@@ -242,6 +243,8 @@ const computedClasses = computed(() => [
 const close = () => {
   void hide('close')
 }
+
+const headerTitleProps = computed<HeaderTitleProps>(() => ({ id: `${computedId.value}-label` }))
 
 const headerCloseWrapperProps = computed<CloseWrapperProps>(() => ({
   type: 'button',

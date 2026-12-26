@@ -24,9 +24,7 @@
         name="row-expansion"
         v-bind="scope"
         :fields="computedFields"
-        :select-row="() => selectedItemsController.add(scope.item)"
-        :unselect-row="() => selectedItemsController.remove(scope.item)"
-        :row-selected="selectedItemsController.has(scope.item)"
+        :selection="getRowSelection(scope.expansion, scope.item)"
       />
     </template>
     <template v-if="slots['bottom-row']" #bottom-row="scope">
@@ -39,13 +37,7 @@
       <slot name="table-caption" />
     </template>
     <template v-for="name in dynamicCellSlots" #[name]="scope">
-      <slot
-        :name
-        v-bind="scope"
-        :select-row="() => selectedItemsController.add(scope.item)"
-        :unselect-row="() => selectedItemsController.remove(scope.item)"
-        :row-selected="selectedItemsController.has(scope.item)"
-      />
+      <slot :name v-bind="scope" :selection="getRowSelection(scope.expansion, scope.item)" />
     </template>
     <template v-for="name in dynamicFootSlots" #[name]="scope">
       <slot
@@ -118,7 +110,15 @@ import { computed, mergeProps, readonly, toRaw, toRef, watch } from 'vue'
 import BTableLite from './BTableLite.vue'
 import BTd from './BTd.vue'
 import BTr from './BTr.vue'
-import type { BTableEmits, BTableLiteEmits, BTableProps, BTableSlots, CamelCase } from '../../types'
+import type {
+  BTableEmits,
+  BTableLiteEmits,
+  BTableProps,
+  BTableSlots,
+  CamelCase,
+  TableRowExpansion,
+  TableRowSelection,
+} from '../../types'
 import { type TableField, type TableFieldRaw, type TableRowType } from '../../types'
 import { useDefaults } from '../../composables/useDefaults'
 import { pick } from '../../utils/object'
@@ -347,6 +347,36 @@ const selectedItemsController = useTableSelectedItems({
     },
   },
 })
+
+/**
+ * The `selection` of a row's slots. `BTableLite` gives all slots of a row the same `expansion`
+ * object, so it is the key that lets them share one `selection` too. `selected` is a getter: each
+ * cell that reads it tracks the selection itself, and the others don't look the row up
+ */
+const rowSelections = new WeakMap<TableRowExpansion, TableRowSelection>()
+const getRowSelection = (row: TableRowExpansion, item: Item): TableRowSelection => {
+  const existing = rowSelections.get(row)
+  if (existing) return existing
+  const select = () => {
+    selectedItemsController.add(item)
+  }
+  const unselect = () => {
+    selectedItemsController.remove(item)
+  }
+  const selection: TableRowSelection = {
+    select,
+    unselect,
+    toggle: () => {
+      if (selectedItemsController.has(item)) unselect()
+      else select()
+    },
+    get selected() {
+      return selectedItemsController.has(item)
+    },
+  }
+  rowSelections.set(row, selection)
+  return selection
+}
 
 /**
  * For the slots that get `selectAllRows`: whether everything it selects is selected. One `Set` for

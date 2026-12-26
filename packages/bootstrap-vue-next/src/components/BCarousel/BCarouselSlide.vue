@@ -6,10 +6,10 @@
     :class="{ active: isActive }"
     :data-bs-interval="props.interval"
   >
-    <slot name="img">
+    <slot name="img" :props="imgProps">
       <BImg
         v-if="props.imgSrc || props.imgSrcset"
-        class="d-block w-100"
+        v-bind="imgProps"
         :alt="props.imgAlt"
         :srcset="props.imgSrcset"
         :src="props.imgSrc"
@@ -25,7 +25,7 @@ import { carouselInjectionKey } from '../../utils/keys'
 import BImg from '../BImg/BImg.vue'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
-import type { BCarouselSlideProps, BCarouselSlideSlots } from '../../types'
+import type { BCarouselSlideProps, BCarouselSlideSlots, CarouselSlideImgProps } from '../../types'
 
 const _props = withDefaults(defineProps<BCarouselSlideProps>(), {
   id: undefined,
@@ -36,6 +36,8 @@ const _props = withDefaults(defineProps<BCarouselSlideProps>(), {
 })
 const props = useDefaults(_props, 'BCarouselSlide')
 defineSlots<BCarouselSlideSlots>()
+
+const imgProps: CarouselSlideImgProps = { class: 'd-block w-100' }
 
 const computedId = useId(() => props.id, 'carousel-slide')
 const parentData = inject(carouselInjectionKey, null)

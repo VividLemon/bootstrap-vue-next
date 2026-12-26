@@ -129,10 +129,22 @@ export default {
               type: 'boolean',
               description: 'When `true`, the item is partially filled (partially selected)',
             },
+            props: {
+              type: 'RatingIconProps',
+              description:
+                'Bind with `v-bind="props"` on the icon to apply the `size` and `color` props: `width`, `height` and `class`',
+            },
           },
         },
         'icon-clear': {
-          description: 'Content for the optional clear button',
+          description: 'Replaces the clear icon. Bind `props` on yours',
+          scope: {
+            props: {
+              type: 'RatingClearIconProps',
+              description:
+                'Bind with `v-bind="props"` on the icon: the `.clear-icon` class, `role="img"` and the `clear-label` as `aria-label`',
+            },
+          },
         },
       } satisfies SlotRecord<keyof BFormRatingSlots>,
       exposed: {

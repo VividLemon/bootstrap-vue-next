@@ -2,6 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test'
 import { defineComponent, h, nextTick, Transition } from 'vue'
 import BCollapse from './BCollapse.vue'
+import type { CollapseToggleProps } from '../../types'
 import type { BvTriggerableEvent } from '../../utils'
 import { useComponentToggle } from '../../composables/useComponentToggle'
 import { createBootstrap } from '../../plugins'
@@ -707,4 +708,27 @@ describe('collapse', () => {
     await wrapper.find('button').trigger('click')
     wrapper.unmount()
   })
+
+  it.each(['header', 'footer'] as const)(
+    '%s slot gets the toggle wiring under props',
+    async (name) => {
+      const wrapper = mount(BCollapse, {
+        props: { id: 'c' },
+        slots: {
+          [name]: ({ props }: { props: CollapseToggleProps }) => h('button', props, 'Toggle'),
+        },
+      })
+      const button = wrapper.get('button')
+      expect(button.attributes('aria-controls')).toBe('c')
+      expect(button.attributes('aria-expanded')).toBe('false')
+      await button.trigger('click')
+      await flush()
+      expect(button.attributes('aria-expanded')).toBe('true')
+      expect(wrapper.get('#c').classes()).toContain('show')
+      await button.trigger('click')
+      await flush()
+      expect(button.attributes('aria-expanded')).toBe('false')
+      expect(wrapper.emitted('update:modelValue')).toEqual([[true], [false]])
+    },
+  )
 })

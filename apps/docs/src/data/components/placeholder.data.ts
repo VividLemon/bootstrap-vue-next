@@ -128,8 +128,14 @@ export default {
       emits: {},
       slots: {
         img: {
-          description: 'Overrides the default image placeholder',
-          scope: {},
+          description: 'Overrides the default image placeholder. Bind `props` on your image',
+          scope: {
+            props: {
+              type: 'CardImgSlotProps',
+              description:
+                'Bind with `v-bind="props"` on the image for the class of its `img-placement`, such as `.card-img-top`',
+            },
+          },
         },
         header: {
           description: 'Overrides the default header placeholder',

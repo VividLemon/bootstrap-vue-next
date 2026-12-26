@@ -271,7 +271,7 @@ mode.
 | `header-close-wrapper` | Replaces the header close button: bind `props` to your own button. Wins over `header-close` |
 | `footer`               | The dialog footer. Without it, no footer is rendered                                        |
 
-All slots receive the same scope:
+All slots receive this scope:
 
 | Method or Property       | Description                                                                    |
 | ------------------------ | ------------------------------------------------------------------------------ |
@@ -282,6 +282,9 @@ All slots receive the same scope:
 | `show()`, `toggle()`     | Shows / toggles the dialog                                                     |
 | `visible`, `active`      | Whether the dialog is shown, and whether it is on screen (also while it hides) |
 | `id`                     | The id of the dialog element                                                   |
+
+`header` replaces the title and the close button. Bind its extra `props` value to your title: it has
+the `id` that the dialog's `aria-labelledby` points to.
 
 <<< DEMO ./demo/DialogScopedSlots.vue
 
