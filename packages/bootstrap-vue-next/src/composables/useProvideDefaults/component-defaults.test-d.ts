@@ -1,6 +1,6 @@
 import { describe, expectTypeOf, it } from 'vite-plus/test'
-import type { BAppProps, BootstrapVueOptions, BvnComponentDefaults } from '../../src/types'
-import type { BvnComponentProps, PartialComponentProps } from '../../src/types/BootstrapVueOptions'
+import type { BAppProps, BootstrapVueOptions, BvnComponentDefaults } from '../../types'
+import type { BvnComponentProps, PartialComponentProps } from '../../types/BootstrapVueOptions'
 
 // Stands in for a component with a required prop: no component has one yet
 type Components = {
