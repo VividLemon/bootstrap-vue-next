@@ -40,9 +40,9 @@ describe('button-group', () => {
     expect(wrapper.attributes('aria-label')).toBe('foobar')
   })
 
-  it('has attr aria-label to be Group by default', () => {
+  it('has no aria-label by default', () => {
     const wrapper = mount(BButtonGroup)
-    expect(wrapper.attributes('aria-label')).toBe('Group')
+    expect(wrapper.attributes('aria-label')).toBeUndefined()
   })
 
   it('aria-label changes when prop ariaLabel changes', async () => {

@@ -22,7 +22,7 @@ description: 'The `BApp` component is the new recommended way to configure boots
 
 ### Setting Component Defaults
 
-You can provide global defaults for any bootstrap-vue-next component:
+You can provide global defaults for any bootstrap-vue-next component. Every prop is optional here, so set only the ones you want to change:
 
 <<< FRAGMENT ./demo/AppDefaults.vue
 

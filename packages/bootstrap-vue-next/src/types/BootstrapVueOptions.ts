@@ -162,15 +162,13 @@ export interface BootstrapVueOptions {
   /**
    * @default true
    */
-  components?: Partial<
-    BvnComponentProps & {
-      /**
-       * @hint Globally sets all props with the matching name
-       */
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      global: Record<string, any>
-    }
-  >
+  components?: BvnComponentDefaults & {
+    /**
+     * @hint Globally sets all props with the matching name
+     */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    global?: Record<string, any>
+  }
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -296,5 +294,13 @@ type UnmappedComponentProps<BFormSelectOption = any, BTableLite = any, BTable = 
 export type BvnComponentProps = {
   [K in ComponentType]: UnmappedComponentProps[K]
 }
+
+/** Every component optional, and every prop of each component optional, required ones included */
+export type PartialComponentProps<Components> = {
+  [K in keyof Components]?: Partial<Components[K]>
+}
+
+/** Default props per component, as passed to `BApp` `defaults` or `createBootstrap` `components` */
+export type BvnComponentDefaults = PartialComponentProps<BvnComponentProps>
 
 export type showHide = ComponentProps.ShowHideProps

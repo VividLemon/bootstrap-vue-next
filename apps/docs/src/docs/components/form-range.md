@@ -12,8 +12,9 @@ description: 'A range slider with a filled track, an optional value bubble and t
 `--bs-range-fill` custom property, which the component computes from the value, so the fill also
 renders on the server.
 
-The `v-model` value is always a `number`. Attributes (including `class`) are applied to the input;
-use `wrapper-attrs` for the `.form-range` wrapper.
+The `v-model` value is always a `number`. `class` and `style` are applied to the
+`.form-range` wrapper and every other attribute to the input; use `wrapper-attrs` for other
+attributes on the wrapper.
 
 ::: info NOTE
 Range inputs used to be `<BFormInput type="range">`. That type has been removed from

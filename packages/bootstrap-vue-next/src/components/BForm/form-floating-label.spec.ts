@@ -1,6 +1,19 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { createSSRApp, defineComponent, h, nextTick } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import type { FormFloatingLabelControlProps } from '../../types'
+import BFormInput from '../BFormInput/BFormInput.vue'
 import BFormFloatingLabel from './BFormFloatingLabel.vue'
+
+type Scope = { props: FormFloatingLabelControlProps }
+
+/** A floating label whose default slot renders a BFormInput bound with the slot's `props` */
+const mountWithInput = (props: Record<string, unknown>) =>
+  mount(BFormFloatingLabel, {
+    props,
+    slots: { default: ({ props: control }: Scope) => h(BFormInput, { ...control }) },
+  })
 
 describe('form-floating-label', () => {
   enableAutoUnmount(afterEach)
@@ -42,20 +55,62 @@ describe('form-floating-label', () => {
     expect($label.exists()).toBe(true)
   })
 
-  it('child label has no for attr by default', () => {
+  it('points the label at a generated id by default', () => {
     const wrapper = mount(BFormFloatingLabel)
-    const $label = wrapper.get('label')
-    expect($label.attributes('for')).toBeUndefined()
+    expect(wrapper.get('label').attributes('for')).toBeTruthy()
   })
 
-  it('child label has attr for to be labelFor', async () => {
-    const wrapper = mount(BFormFloatingLabel, {
-      props: { labelFor: 'foobar' },
+  it('hands the generated id to the control through the slot props', () => {
+    const wrapper = mountWithInput({ label: 'Email' })
+    const id = wrapper.get('input').attributes('id')
+    expect(id).toBeTruthy()
+    expect(wrapper.get('label').attributes('for')).toBe(id)
+  })
+
+  it('generates a different id for each instance', () => {
+    const wrapper = mount({
+      render: () => [h(BFormFloatingLabel), h(BFormFloatingLabel)],
     })
-    const $label = wrapper.get('label')
-    expect($label.attributes('for')).toBe('foobar')
+    const [first, second] = wrapper.findAll('label')
+    expect(first.attributes('for')).not.toBe(second.attributes('for'))
+  })
+
+  it('labelFor wins over the generated id, on the label and in the slot props', async () => {
+    const wrapper = mountWithInput({ labelFor: 'foobar' })
+    expect(wrapper.get('label').attributes('for')).toBe('foobar')
+    expect(wrapper.get('input').attributes('id')).toBe('foobar')
     await wrapper.setProps({ labelFor: undefined })
-    expect($label.attributes('for')).toBeUndefined()
+    const id = wrapper.get('input').attributes('id')
+    expect(id).not.toBe('foobar')
+    expect(wrapper.get('label').attributes('for')).toBe(id)
+  })
+
+  it('hydrates the generated id without a mismatch', async () => {
+    const App = defineComponent({
+      render: () =>
+        h(
+          BFormFloatingLabel,
+          { label: 'Email' },
+          { default: ({ props }: Scope) => h(BFormInput, { ...props }) },
+        ),
+    })
+    const container = document.createElement('div')
+    container.innerHTML = await renderToString(createSSRApp(App))
+    const serverId = container.querySelector('input')?.id
+    expect(serverId).toBeTruthy()
+    expect(container.querySelector('label')?.htmlFor).toBe(serverId)
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const app = createSSRApp(App)
+    app.mount(container)
+    await nextTick()
+    expect(warn).not.toHaveBeenCalled()
+    expect(error).not.toHaveBeenCalled()
+    expect(container.querySelector('input')?.id).toBe(serverId)
+    app.unmount()
+    warn.mockRestore()
+    error.mockRestore()
   })
 
   it('child label renders slot label', () => {

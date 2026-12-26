@@ -20,6 +20,9 @@ description: 'Group a series of button-groups and/or input-groups together on a 
 Feel free to mix input groups and menus with button groups in your toolbars. Similar to the
 example above, Bootstrap's `.btn-toolbar` already puts a gap between the groups, so no spacing utilities are needed.
 
+`BButtonToolbar` renders `role="toolbar"`. Say what the toolbar is for with `aria-label` or
+`aria-labelledby`, and do the same for each button group in it. There is no default label.
+
 ## Sizing
 
 Note, if you want smaller or larger buttons or controls, set the `size` prop directly on the
