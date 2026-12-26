@@ -351,8 +351,11 @@ export const useTableSelectedItems = <Item>({
   events,
   primaryKey,
   allItems,
+  displayItems,
 }: {
   allItems: MaybeRefOrGetter<readonly Item[]>
+  /** The rows on the page, in the order shown: what the `index` of a clicked row counts in */
+  displayItems: MaybeRefOrGetter<readonly Item[]>
   selectable: MaybeRefOrGetter<boolean>
   selectMode: MaybeRefOrGetter<BTableSelectMode>
   primaryKey: MaybeRef<TablePrimaryKey<Item> | undefined>
@@ -364,8 +367,8 @@ export const useTableSelectedItems = <Item>({
 }): TableSelectedReturn<Item> => {
   const selectableResolved = readonly(toRef(selectable))
   const selectModeResolved = readonly(toRef(selectMode))
-  // Not readonly(toRef(allItems)): its items are readonly proxies, which `setAll` and range selection
-  // would put in the model
+  // Not readonly(toRef(allItems)): its items are readonly proxies, which `setAll` would put in the
+  // model
   const allItemsResolved = computed(() => toValue(allItems))
 
   const utils = useItemTracker({
@@ -393,23 +396,31 @@ export const useTableSelectedItems = <Item>({
 
   /**
    * `range` mode: the row a Shift range starts from, by its key (`utils.get`), so it survives
-   * sorting. Set by a click without Shift (and a Ctrl / Cmd click that selects a row); Shift
-   * clicks keep it, so a range can be adjusted from the same start. Dropped when the selection
-   * empties or the primary key changes
+   * sorting, and its index on the page, which tells equal rows (duplicate primitives) apart. Set
+   * by a click without Shift (and a Ctrl / Cmd click that selects a row); Shift clicks keep it, so
+   * a range can be adjusted from the same start. Dropped when the selection empties or the primary
+   * key changes
    */
-  const noAnchor = Symbol('no anchor')
-  const getAnchor = (item: Item) => toRaw(utils.get(item))
-  let anchor: unknown = noAnchor
+  let anchor: { key: unknown; index: number } | undefined
+  const getAnchorKey = (item: Item) => toRaw(utils.get(item))
+  /** Where the anchor is on the page now, or -1: none yet, or its row is filtered or paged out */
+  const getAnchorIndex = (rows: readonly Item[]) => {
+    if (anchor === undefined) return -1
+    const { key, index } = anchor
+    const row = rows[index]
+    if (row !== undefined && getAnchorKey(row) === key) return index
+    return rows.findIndex((item) => getAnchorKey(item) === key)
+  }
   watch(
     () => selectedItems.value.length === 0,
     (empty) => {
-      if (empty) anchor = noAnchor
+      if (empty) anchor = undefined
     },
   )
   watch(
     () => toValue(primaryKey),
     () => {
-      anchor = noAnchor
+      anchor = undefined
     },
   )
 
@@ -442,14 +453,12 @@ export const useTableSelectedItems = <Item>({
         }
       }
     } else {
-      const anchorIndex =
-        anchor === noAnchor ? -1 : allItemsResolved.value.findIndex((i) => getAnchor(i) === anchor)
+      // The anchor and `index` are both positions on the page, not in all items
+      const rows = toValue(displayItems)
+      const anchorIndex = getAnchorIndex(rows)
       if (shiftClicked && anchorIndex !== -1) {
         // Range from the anchor to the clicked row. The anchor stays where it is
-        const range = allItemsResolved.value.slice(
-          Math.min(anchorIndex, index),
-          Math.max(anchorIndex, index) + 1,
-        )
+        const range = rows.slice(Math.min(anchorIndex, index), Math.max(anchorIndex, index) + 1)
         if (ctrlClicked || metaClicked) {
           // Ctrl / Cmd + Shift adds the range to the selection
           const selected = toRawSet(selectedItems.value)
@@ -466,13 +475,13 @@ export const useTableSelectedItems = <Item>({
           utils.remove(item)
         } else {
           utils.add(item)
-          anchor = getAnchor(item)
+          anchor = { key: getAnchorKey(item), index }
         }
       } else {
         // A plain click, or Shift with no anchor on the page (none yet, or its row is filtered or
         // paged out): select just this row and anchor there
         utils.set([item])
-        anchor = getAnchor(item)
+        anchor = { key: getAnchorKey(item), index }
       }
     }
   }

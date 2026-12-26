@@ -337,6 +337,7 @@ const selectedItemsController = useTableSelectedItems({
   primaryKey: toRef(() => props.primaryKey),
   selectedItems: selectedItemsModel,
   allItems: computedItems,
+  displayItems: computedDisplayItems,
   selectMode: () => props.selectMode,
   events: {
     onRowSelected: (item) => {
