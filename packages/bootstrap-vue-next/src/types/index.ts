@@ -21,8 +21,6 @@ export type {
   BTableSortByOrder,
   BTableSelectMode,
   BTableFilterFunction,
-  isTableField,
-  isTableFieldRaw,
   NoProviderTypes,
   TableThScope,
   TableDetailsReturn,
@@ -41,6 +39,7 @@ export type {
   TableRowType,
   TableStrictClassValue,
 } from './TableTypes'
+export { isTableField, isTableFieldRaw } from './TableTypes'
 export type {
   BaseButtonVariant,
   BgColor,
