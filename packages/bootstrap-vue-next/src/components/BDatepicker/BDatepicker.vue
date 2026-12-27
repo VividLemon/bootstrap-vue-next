@@ -48,7 +48,11 @@
         name="activator"
         v-bind="{
           ...scope,
-          props: { ...scope.props, 'aria-haspopup': 'dialog' },
+          props: {
+            ...scope.props,
+            ref: (el) => setTrigger(el, scope.props.ref),
+            'aria-haspopup': 'dialog',
+          },
           text: displayText,
         }"
       >
