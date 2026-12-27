@@ -66,6 +66,56 @@ describe('datepicker', () => {
       expect(button.attributes('aria-expanded')).toBe('true')
     })
 
+    describe('with an activator slot', () => {
+      const activator = ({ props }: { props: Record<string, unknown> }) =>
+        h('button', { ...props, type: 'button' }, 'Pick')
+
+      it('names the popup after the label of the slot element', async () => {
+        const label = document.createElement('label')
+        label.htmlFor = 'dp'
+        label.textContent = 'Departure'
+        document.body.append(label)
+        try {
+          const wrapper = mountPicker({}, { activator })
+          await wrapper.find('button#dp').trigger('click')
+          await flush()
+          expect(wrapper.find('#dp-menu').attributes('aria-label')).toBe('Departure')
+        } finally {
+          label.remove()
+        }
+      })
+
+      it('returns focus to the slot element after a date is picked', async () => {
+        const wrapper = mountPicker({ modelValue: '2026-03-10' }, { activator })
+        await wrapper.find('button#dp').trigger('click')
+        await flush()
+        const picked = day(wrapper, '2026-03-12')
+        ;(picked.element as HTMLElement).focus()
+        await picked.trigger('click')
+        await flush()
+        expect(wrapper.emitted('update:modelValue')).toEqual([['2026-03-12']])
+        expect(wrapper.find('#dp-menu').classes()).not.toContain('show')
+        expect(document.activeElement).toBe(wrapper.find('button#dp').element)
+      })
+
+      it('moves the popup out of a surrounding BFormAdorn', async () => {
+        const wrapper = mount(
+          defineComponent({
+            setup: () => () =>
+              h('div', null, [
+                h(BFormAdorn, null, () => h(BDatepicker as never, { id: 'dp' }, { activator })),
+              ]),
+          }),
+          { attachTo: document.body },
+        )
+        await flush()
+        const menu = wrapper.element.querySelector('#dp-menu')
+        expect(menu).not.toBeNull()
+        expect(menu?.closest('label')).toBeNull()
+        expect(menu?.parentElement).toBe(wrapper.element)
+      })
+    })
+
     it('mounts vanilla-calendar-pro inline inside the menu', () => {
       const wrapper = mountPicker()
       const calendar = wrapper.find('#dp-menu [data-vc="calendar"]')
