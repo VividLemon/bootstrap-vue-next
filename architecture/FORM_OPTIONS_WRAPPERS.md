@@ -75,7 +75,8 @@ The `option` slot of these components, `BFormSelectOptionGroup` and `BFormDatali
 `FormOptionSlotScope<Item>`: `{option, index}`. `option` is a `FormOption<Item>`: the normalized
 `value`, `text` and `disabled`, plus the option's other fields with their own types. `FlatOptions`
 unwraps option groups for `BFormSelect`. The extra fields are also bound as attributes on the
-`<option>` in `BFormSelect` and `BFormSelectOptionGroup`; the other components only pass them to the slot.
+`<option>` in `BFormSelect`, `BFormSelectOptionGroup` and `BFormDatalist`; the checkbox and radio
+groups only pass them to the slot.
 
 #### Type-Extraction Utilities
 

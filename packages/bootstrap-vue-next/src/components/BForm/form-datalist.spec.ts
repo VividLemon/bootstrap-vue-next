@@ -169,7 +169,7 @@ describe('form-datalist', () => {
 
   it('option slot scope has the extra fields of the option, and its index', () => {
     const scopes: unknown[] = []
-    const wrapper = mount(BFormDatalist, {
+    mount(BFormDatalist, {
       props: {
         options: [{ id: 'a', name: 'A', note: 'first' }, 'b'],
         fields: { value: 'id', text: 'name' },
@@ -188,7 +188,22 @@ describe('form-datalist', () => {
       },
       { option: { value: 'b', text: 'b', disabled: false }, index: 1 },
     ])
-    expect(wrapper.get('option').attributes('note')).toBeUndefined()
+  })
+
+  it('renders the extra fields of an option as attributes, like BFormSelect', () => {
+    const wrapper = mount(BFormDatalist, {
+      props: {
+        options: [
+          { value: 'a', text: 'A', label: 'Label A', title: 'First', class: 'x', 'data-id': '1' },
+        ],
+      },
+    })
+    const option = wrapper.get('option')
+    expect(option.attributes('title')).toBe('First')
+    expect(option.attributes('data-id')).toBe('1')
+    expect(option.classes()).toContain('x')
+    expect(option.attributes('text')).toBeUndefined()
+    expect(option.attributes('label')).toBeUndefined()
   })
 
   it('an option without a value uses its text as the value', () => {

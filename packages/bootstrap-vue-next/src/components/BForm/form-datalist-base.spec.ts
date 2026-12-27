@@ -285,14 +285,14 @@ describe('form-datalist-base', () => {
     expect(options[0].text()).toBe('10')
   })
 
-  it('keeps extra fields of an option off the option element', () => {
+  it('passes extra attributes from object options to option element', () => {
     const wrapper = mount(BFormDatalistBase, {
       props: {
         options: [{ value: 'a', text: 'A', 'data-custom': 'test-attr' }],
       },
     })
     const options = wrapper.findAll('option')
-    expect(options[0].attributes('data-custom')).toBeUndefined()
+    expect(options[0].attributes('data-custom')).toBe('test-attr')
   })
 
   it('renders mixed string and object options', () => {
