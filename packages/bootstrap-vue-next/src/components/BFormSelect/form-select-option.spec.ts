@@ -172,10 +172,20 @@ describe('form-select-option', () => {
     expect(wrapper.attributes('value')).toBe('false')
   })
 
-  it('handles undefined value', () => {
-    const wrapper = mount(BFormSelectOption)
-    // When value is undefined, option doesn't have a value attribute
-    expect(wrapper.element.tagName).toBe('OPTION')
+  it('without a value, binds none, so the text is the value', () => {
+    const wrapper = mount(BFormSelectOption, { slots: { default: 'Apple' } })
+    expect(wrapper.attributes('value')).toBeUndefined()
+    expect((wrapper.element as HTMLOptionElement).value).toBe('Apple')
+    // Vue's `v-model` reads `_value` before the native value
+    expect('_value' in wrapper.element).toBe(false)
+  })
+
+  it('keeps an explicit null value', () => {
+    const wrapper = mount(BFormSelectOption, {
+      props: { value: null },
+      slots: { default: 'Choose...' },
+    })
+    expect(wrapper.element).toHaveProperty('_value', null)
   })
 
   // --- formSelectKey injection (isSelected) ---

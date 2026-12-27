@@ -1,8 +1,8 @@
 <template>
   <div>
     <BFormCheckboxGroup v-model="model" :options="options">
-      <template #option="{ value }">
-        {{ (value as Name).first }} <b>{{ (value as Name).last }}</b>
+      <template #option="{ option }">
+        {{ option.value.first }} <b>{{ option.value.last }}</b>
       </template>
     </BFormCheckboxGroup>
     <b>model = </b>{{ model }}

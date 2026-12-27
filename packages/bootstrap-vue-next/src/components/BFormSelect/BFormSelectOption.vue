@@ -1,5 +1,9 @@
 <template>
-  <option :value="props.value" :disabled="props.disabled" :selected="isSelected" v-bind="$attrs">
+  <option
+    :disabled="props.disabled"
+    :selected="isSelected"
+    v-bind="props.value === undefined ? $attrs : { value: props.value, ...$attrs }"
+  >
     <slot />
   </option>
 </template>
@@ -20,8 +24,12 @@ defineSlots<BFormSelectOptionSlots>()
 // Inject the form select context to determine if this option is selected
 const formSelectContext = inject(formSelectKey, null)
 
-const isSelected = computed(() => {
-  if (!formSelectContext) return false
-  return formSelectContext.modelValue.value === props.value
-})
+// Without a `value`, none is bound (a bound `undefined` would be the value): the browser then uses the
+// option's text, and `v-model` on the select reads it from there
+const isSelected = computed(
+  () =>
+    !!formSelectContext &&
+    props.value !== undefined &&
+    formSelectContext.modelValue.value === props.value,
+)
 </script>

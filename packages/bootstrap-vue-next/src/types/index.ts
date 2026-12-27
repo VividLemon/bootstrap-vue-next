@@ -149,4 +149,7 @@ export type {
   OptionFields,
   ComboboxValue,
   OptionsValues,
+  FlatOptions,
+  FormOption,
+  FormOptionSlotScope,
 } from './OptionsTypes'

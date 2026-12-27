@@ -13,6 +13,7 @@ import {
 } from '../../types'
 import { pick } from '../../utils/objectUtils'
 import { buildCommonProps } from '../../utils/commonProps'
+import { formOptionSlotScope } from '../../utils/optionSlotScope'
 
 export default {
   load: (): ComponentReference => ({
@@ -184,20 +185,7 @@ export default {
         option: {
           description:
             'Use this slot to have finer control over the content rendered inside each radio button',
-          scope: {
-            value: {
-              type: 'T',
-              description: 'The value of the radio button, typed from `options`',
-            },
-            disabled: {
-              type: 'boolean',
-              description: 'Whether the radio button is disabled',
-            },
-            text: {
-              type: 'string',
-              description: 'The text to display for the radio button',
-            },
-          },
+          scope: formOptionSlotScope,
         },
       } satisfies SlotRecord<keyof BFormRadioGroupSlots>,
       exposed: {

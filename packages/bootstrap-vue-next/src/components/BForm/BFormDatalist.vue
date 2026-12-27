@@ -6,7 +6,7 @@
     </template>
 
     <template #option="slotProps">
-      <slot name="option" v-bind="slotProps as SelectOption<OptionValue>" />
+      <slot name="option" v-bind="slotProps as FormOptionSlotScope<SlotItem, SlotValueKey>" />
     </template>
 
     <slot />
@@ -28,6 +28,7 @@ import BFormDatalistBase from './BFormDatalistBase.vue'
 import type {
   BFormDatalistProps,
   BFormDatalistSlots,
+  FormOptionSlotScope,
   GroupedOptionFields,
   SelectOption,
 } from '../../types'
@@ -49,12 +50,14 @@ const optionFields = computed(() =>
   resolveOptionFields(props.fields as GroupedOptionFields | undefined),
 )
 // Number and boolean items are rendered as strings (see `normalizedOptions`)
-type OptionValue = Item extends number | boolean
-  ? string
-  : Item extends Record<string, unknown>
-    ? Item[ValueKey & keyof Item]
-    : Item
-defineSlots<BFormDatalistSlots<OptionValue>>()
+type SlotItem = Item extends number | boolean ? string : Item
+// Without `fields.value`, `ValueKey` isn't inferred: it is `never` or its default, every key of Item
+type SlotValueKey = [ValueKey] extends [never]
+  ? 'value'
+  : [keyof Item] extends [ValueKey]
+    ? 'value'
+    : ValueKey
+defineSlots<BFormDatalistSlots<SlotItem, SlotValueKey>>()
 
 // Type-safe normalization of options
 const normalizedOptions = computed(() =>
@@ -69,6 +72,7 @@ const normalizedOptions = computed(() =>
       return String(el)
     }
     return {
+      ...(el as Record<string, unknown>),
       value: (el as Record<string, unknown>)[optionFields.value.valueField],
       text:
         ((el as Record<string, unknown>)[optionFields.value.textField] as string | undefined) ?? '',

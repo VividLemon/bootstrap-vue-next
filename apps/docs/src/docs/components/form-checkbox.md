@@ -17,6 +17,12 @@ description: "For cross browser consistency, `BFormCheckboxGroup` and `BFormChec
 
 <<< DEMO ./demo/CheckboxCustomFields.vue
 
+### Option slot
+
+The `option` slot replaces the label content of every checkbox generated from the `options` prop. Its
+scope is `{ option, index }`: `option` holds the `value`, `text` and `disabled` of the option, plus any
+other field you put on it, and `index` is its position in `options`.
+
 ## Checkbox values and `v-model`
 
 By default, `BFormCheckbox` value will be true when checked and false when unchecked. You can customize the checked and unchecked values by specifying the `value` and `unchecked-value` properties, respectively.

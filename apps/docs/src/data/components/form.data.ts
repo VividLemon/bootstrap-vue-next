@@ -23,6 +23,7 @@ import {
 } from '../../types'
 import { pick } from '../../utils/objectUtils'
 import { buildCommonProps } from '../../utils/commonProps'
+import { formOptionSlotScope } from '../../utils/optionSlotScope'
 
 export default {
   load: (): ComponentReference => ({
@@ -70,20 +71,7 @@ export default {
         option: {
           description:
             'Use this slot to have finer control over the content rendered inside each data item',
-          scope: {
-            value: {
-              type: 'any (T)',
-              description: 'The value of the option',
-            },
-            text: {
-              type: 'string',
-              description: 'The text of the option',
-            },
-            disabled: {
-              type: 'boolean',
-              description: 'Is the option disabled',
-            },
-          },
+          scope: formOptionSlotScope,
         },
       } satisfies SlotRecord<keyof BFormDatalistSlots<unknown>>,
     },

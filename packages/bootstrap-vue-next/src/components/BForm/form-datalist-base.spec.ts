@@ -258,9 +258,10 @@ describe('form-datalist-base', () => {
       },
     })
     expect(wrapper.findAll('option').length).toBe(1)
-    expect(receivedProps).toBeDefined()
-    expect(receivedProps?.text).toBe('Option A')
-    expect(receivedProps?.value).toBe('a')
+    expect(receivedProps).toEqual({
+      option: { value: 'a', text: 'Option A', disabled: false },
+      index: 0,
+    })
   })
 
   it('option slot fallback renders text from option', () => {

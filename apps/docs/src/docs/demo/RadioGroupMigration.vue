@@ -11,7 +11,7 @@
         :options="myColors"
         buttons
       >
-        <template #option="{ value }"> <div v-html="html[value]" /> </template>
+        <template #option="{ option }"> <div v-html="html[option.value]" /> </template>
       </BFormRadioGroup>
     </BFormGroup>
     <b>model = </b>{{ model }}
