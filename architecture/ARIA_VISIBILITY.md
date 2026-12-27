@@ -63,7 +63,7 @@ Props read: `visible`, `show`, `initialAnimation`, `lazy`, `unmountLazy`, `delay
 
 `syncHidden(trigger?)` (returned): the component was already hidden from outside (the browser closed a native `<dialog>`). A hide that cannot be refused and skips the transition: `hide` is emitted with `cancelable: false`, then `update:modelValue` and `hidden`.
 
-`disabled` (optional, a ref or getter; **not** read from `props`, because BAlert and BToast have a `disabled` prop with another meaning): while it is `true`, a show request resolves `'show-prevented'` without events (and writes `modelValue` back); turning it on while `showing` / `shown` hides with trigger `'disabled'` (an ordinary, cancelable hide without a trigger event). For Menu (G2).
+`disabled` (optional, a ref or getter; **not** read from `props`, because BAlert and BToast have a `disabled` prop with another meaning): while it is `true`, a show request resolves `'show-prevented'` without events (and writes `modelValue` back), `toggle()` resolves `false` without events, and a component whose `modelValue` or `visible` is initially true renders hidden, also on the server (`modelValue` is written back on mount). Turning it on while `showing` / `shown` hides with trigger `'disabled'` (without a trigger event); its `hide` has `cancelable: false`, so it always hides. For Menu (G2).
 
 `transition(visible)` is called right after the state flipped and must resolve `true` once the transition ended (and is current). Components pass `() => run()`. Without it, the composable resolves after `nextTick`.
 
@@ -78,7 +78,8 @@ Returns:
 | `contentShowing`                                                | Default content should render (`lazy` / `unmountLazy`)                                                                                                                          |
 | `show(resolveOnHide?)`                                          | Resolves `true` after `shown`, `'show-prevented'`, or `false` when superseded. With `resolveOnHide` it resolves with the trigger once hidden again, or `'dispose'` on unmount   |
 | `hide(trigger?, noTriggerEmit?)`                                | Resolves `trigger ?? ''` after `hidden`, `'hide-prevented'`, or `false` when superseded                                                                                         |
-| `toggle(resolveOnHide?)`                                        | Emits `toggle` (cancelable), then hides (trigger `'toggle-function'`) or shows                                                                                                  |
+| `toggle(resolveOnHide?)`                                        | Emits `toggle` (cancelable), then hides (trigger `'toggle-function'`) or shows; `false` without events while `disabled`                                                         |
+| `toggleFrom(hideTrigger)`                                       | `toggle()` for the component's own toggle element: a hide reports `hideTrigger` (`BMenu`: `'toggle'`)                                                                           |
 | `buildTriggerableEvent`, `registerTrigger`, `unregisterTrigger` | Helpers / registry                                                                                                                                                              |
 
 Event order:
@@ -159,7 +160,7 @@ Checklist: check the `-instant` class exists in `node_modules/bootstrap/dist/css
 - BTooltip renders BPopover with `tooltip`, so both share one implementation. The floating element toggles only `.show` (v6 fades it in CSS, with `@starting-style` for the entry); `noTransition` and instant changes add `popover-instant` / `tooltip-instant`. There is no `fade` class and no `<Transition>`.
 - The element is rendered while `contentShowing` and displayed (`v-show`) while `isActive`, so the fade-out finishes before it is hidden. `autoUpdate` from Floating UI runs from the start of a show until `hidden`.
 - The `delay` prop is the machine's delay phase. A trigger that fires while a show is in progress (hover, then focus) joins it and emits no second `show`.
-- Escape (document `keydown`, capture phase, key press consumed) hides with trigger `'esc'` unless `manual` or `noAutoClose` is set. It has no event of its own.
+- Escape (document `keydown`, capture phase, key press consumed) hides with trigger `'esc'` unless `triggers` is empty or `noAutoClose` is set. It has no event of its own. During the show delay it cancels the show without consuming the key press; while the popover is hidden because its reference is out of view (`noHide` unset) it does nothing.
 - While `isActive`, the id is added to the trigger's `aria-describedby` (existing ids are kept) and removed after `hidden` or on unmount. It follows `id` changes.
 - BTooltip's exposed `show` / `hide` / `toggle` forward every argument.
 

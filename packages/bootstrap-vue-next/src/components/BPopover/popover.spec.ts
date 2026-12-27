@@ -796,6 +796,44 @@ describe('popover', () => {
       expect(wrapper.get('div.popover').classes()).toContain('show')
     })
 
+    it('leaves Escape alone while hidden because its reference is out of view', async () => {
+      // happy-dom has no layout, so without `noHide` the reference always counts as hidden
+      const wrapper = mountWithActivator({ modelValue: true, noHide: false })
+      await flush()
+      expect((wrapper.get('div.popover').element as HTMLElement).style.display).toBe('none')
+      const ancestor = vi.fn<(e: KeyboardEvent) => void>()
+      document.body.addEventListener('keydown', ancestor)
+      try {
+        const event = pressKey(wrapper.get('button').element)
+        await flush()
+        expect(event.defaultPrevented).toBe(false)
+        expect(ancestor).toHaveBeenCalledTimes(1)
+        expect(wrapper.emitted('hide')).toBeUndefined()
+      } finally {
+        document.body.removeEventListener('keydown', ancestor)
+      }
+    })
+
+    it('Escape during the show delay cancels the show and lets the key through', async () => {
+      const wrapper = mountWithActivator({ delay: { show: 40, hide: 0 } })
+      await wrapper.get('button').trigger('click')
+      expect(wrapper.emitted('show')).toHaveLength(1)
+      const ancestor = vi.fn<(e: KeyboardEvent) => void>()
+      document.body.addEventListener('keydown', ancestor)
+      try {
+        const event = pressKey(wrapper.get('button').element)
+        expect(event.defaultPrevented).toBe(false)
+        expect(ancestor).toHaveBeenCalledTimes(1)
+      } finally {
+        document.body.removeEventListener('keydown', ancestor)
+      }
+      await new Promise((resolve) => setTimeout(resolve, 80))
+      await flush()
+      expect(wrapper.emitted('shown')).toBeUndefined()
+      expect(wrapper.get('div.popover').classes()).not.toContain('show')
+      expect(wrapper.emitted('hide')?.[0]?.[0]).toMatchObject({ trigger: 'esc' })
+    })
+
     it('stops listening for Escape once unmounted', async () => {
       const wrapper = mountWithActivator({ modelValue: true })
       await flush()

@@ -2,7 +2,7 @@
   <li
     ref="element"
     class="nav-item"
-    :class="{ show: modelValue, 'nav-overflow-keep': props.keep }"
+    :class="{ show: modelValue && !props.disabled, 'nav-overflow-keep': props.keep }"
     :data-bs-nav-overflow="overflowed ? 'true' : undefined"
   >
     <BMenu

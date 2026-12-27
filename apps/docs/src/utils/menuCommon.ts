@@ -2,7 +2,7 @@ import type { BMenuEmits, BMenuProps, BMenuSlots } from 'bootstrap-vue-next'
 import type { EmitRecord, ExposedRecord, PropRecord, SlotRecord } from '../types'
 import { buildCommonProps } from './commonProps'
 import { pick } from './objectUtils'
-import { showHideEmits, showHideProps, showHideSlotsData } from './showHideData'
+import { clickToggleEmit, showHideEmits, showHideProps, showHideSlotsData } from './showHideData'
 
 export const menuProps = {
   autoClose: {
@@ -130,7 +130,7 @@ export const menuProps = {
       },
       disabled: {
         description:
-          'Disables the toggle. A disabled menu cannot be opened (also not by `show()` or `v-model`) and closes when it becomes disabled',
+          'Disables the toggle. A disabled menu cannot be opened (also not by `show()`, `toggle()` or `v-model`), renders closed, and always closes when it becomes disabled',
       },
       id: {
         description: 'ID of the toggle. The menu gets `${id}-menu`',
@@ -142,6 +142,7 @@ export const menuProps = {
 
 export const menuEmits = {
   ...showHideEmits,
+  toggle: clickToggleEmit,
 } as const satisfies EmitRecord<keyof BMenuEmits>
 
 export const menuSlots = {

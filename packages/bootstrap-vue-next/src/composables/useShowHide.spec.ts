@@ -896,6 +896,45 @@ describe('useShowHide', () => {
       expect(api().state.value).toBe('hidden')
     })
 
+    it('hides even when the hide is prevented', async () => {
+      const modelValue = ref<boolean | number>(true)
+      const disabled = ref(false)
+      const { api, names, event } = mountHost({}, { modelValue, disabled, prevent: ['hide'] })
+      await flush()
+      disabled.value = true
+      await flush()
+      expect(names()).toEqual(['show', 'shown', 'hide', 'hidden'])
+      expect(event('hide')?.cancelable).toBe(false)
+      expect(api().state.value).toBe('hidden')
+      expect(modelValue.value).toBe(false)
+    })
+
+    it('resolves toggle() with false and emits nothing', async () => {
+      const { api, names } = mountHost({}, { disabled: ref(true) })
+      await flush()
+      await expect(api().toggle()).resolves.toBe(false)
+      expect(names()).toEqual([])
+      expect(api().state.value).toBe('hidden')
+    })
+
+    it.each([
+      ['v-model', {}, true],
+      ['v-model with initialAnimation', { initialAnimation: true }, true],
+      ['visible', { visible: true }, false],
+    ])('does not render shown with %s', async (_, props, model) => {
+      const modelValue = ref<boolean | number>(model)
+      const { api, names } = mountHost(
+        { lazy: true, ...props },
+        { modelValue, disabled: ref(true) },
+      )
+      expect(api().visible.value).toBe(false)
+      expect(api().contentShowing.value).toBe(false)
+      await flush()
+      expect(modelValue.value).toBe(false)
+      expect(api().state.value).toBe('hidden')
+      expect(names()).toEqual([])
+    })
+
     it('shows again once enabled', async () => {
       const disabled = ref(true)
       const { api } = mountHost({}, { disabled })
