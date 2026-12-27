@@ -1,16 +1,16 @@
 <template>
   <!-- #region template -->
   <BButtonToolbar key-nav aria-label="Toolbar with button groups">
-    <BButtonGroup>
+    <BButtonGroup aria-label="Back">
       <BButton>&laquo;</BButton>
       <BButton>&lsaquo;</BButton>
     </BButtonGroup>
-    <BButtonGroup>
+    <BButtonGroup aria-label="Edit">
       <BButton>Edit</BButton>
       <BButton>Undo</BButton>
       <BButton>Redo</BButton>
     </BButtonGroup>
-    <BButtonGroup>
+    <BButtonGroup aria-label="Forward">
       <BButton>&rsaquo;</BButton>
       <BButton>&raquo;</BButton>
     </BButtonGroup>

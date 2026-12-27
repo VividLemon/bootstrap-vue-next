@@ -120,10 +120,7 @@ export const buildController = <
   const instance = shallowRef<ComponentPublicInstance<TComponent> | null>(null)
 
   const newCycle = (): Cycle => {
-    let resolve: (event: BvTriggerableEvent) => void = () => {}
-    const promise = new Promise<BvTriggerableEvent>((r) => {
-      resolve = r
-    })
+    const { promise, resolve } = Promise.withResolvers<BvTriggerableEvent>()
     return {
       promise,
       resolve,
@@ -410,6 +407,8 @@ export const toItemHandle = <TItem extends Ref<OrchestratorArrayValue>>(
   get props() {
     return readonly(item.value.props) as TItem['value']['props']
   },
+  // Reads the item when called, not when the handle is built: otherwise an effect calling `list()`
+  // would track every item's props and run again on each `set()`
   show: () => {
     item.value.fns.show()
   },

@@ -1,7 +1,7 @@
 <template>
-  <BFormFloatingLabel label="type something" label-for="textarea-floatinglabel">
+  <BFormFloatingLabel v-slot="{ props }" label="type something">
     <BFormTextarea
-      id="textarea-floatinglabel"
+      v-bind="props"
       v-model="textFloatingLabel"
       placeholder="Enter something..."
       style="height: 6rem"

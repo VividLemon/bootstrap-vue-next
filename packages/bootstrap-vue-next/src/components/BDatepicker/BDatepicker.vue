@@ -295,7 +295,7 @@ const calendarDates = (self: Calendar): string[] => self.context.selectedDates.f
 const toModel = (dates: readonly string[]) => {
   if (mode.value === 'single') return dates[0] ?? null
   if (mode.value === 'multiple') return [...dates]
-  const sorted = [...dates].sort()
+  const sorted = dates.toSorted()
   return sorted.length >= 2 ? [sorted[0], sorted.at(-1)] : []
 }
 

@@ -80,6 +80,7 @@ Apply these unless a package-specific rule is stricter.
   - `register` returns nothing, neither the unregister function nor a handle. State or actions per entry are their own functions that take the entry (`indexOf(entry)`, `setOpen(entry, open)`).
   - `unregister` does nothing when the entry isn't registered. `Set.delete(entry)` and `filter((e) => e !== entry)` need no extra code; `splice` needs an index check.
   - Exception: a `create()` whose caller owns the result returns a controller with `destroy()`.
+- Slots follow `architecture/SLOTS.md`: `#title` fills our element, `#title-wrapper` replaces it (with bindable `props` when needed). Read it before adding or changing a slot.
 - If adding/changing component props/events/slots, update docs data files in `apps/docs/src/data/components/*.data.ts`.
 
 ### 4.2 For `packages/nuxt` (Nuxt module)

@@ -50,10 +50,22 @@ which case it uses the clicked link and prevents its default navigation.
 `activeIds` holds the active section id followed by the ids of its parent sections, found the way
 Bootstrap activates parents: the previous `.nav-link` or `.list-group-item` sibling of each `.nav` /
 `.list-group` around the active link. With `BNavItem`, place the nested `BNav` in the `after` slot so
-it follows the parent link. `activeLinks` holds the matching link elements, including the
-`[data-bs-toggle="menu"]` toggle when the active link is a `.menu-item`.
+it follows the parent link.
 
 <<< DEMO ./demo/UseScrollspyNested.vue
+
+## `activeIds` or `activeLinks`
+
+Use `activeIds`. Your template already knows the section id of each link, so
+`activeIds.includes(id)` is all a link needs, and it works with plain data instead of DOM elements.
+
+`activeLinks` holds the active elements themselves: the active link, then its parents. You need it
+only when an element that should look active has no section id. The usual case is a menu toggle: when
+the active link is an item in a menu, Bootstrap also activates the toggle that opens the menu. The
+toggle links to no section, so it never appears in `activeIds`, but its element is in `activeLinks`.
+Give the toggle an `id` and look for it there:
+
+<<< DEMO ./demo/UseScrollspyMenu.vue
 
 ## Activation line below a sticky header
 
@@ -86,17 +98,17 @@ See [`UseScrollspyOptions`](/docs/types#usescrollspyoptions).
 
 ## Return values
 
-| Property      | Type                                                                | Description                                                                                                                                      |
-| ------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `current`     | `Readonly<Ref<string \| null>>`                                     | Id of the active section; `null` until the first activation after mount                                                                          |
-| `activeIds`   | `Readonly<Ref<readonly string[]>>`                                  | The active section id followed by the ids of its parent sections in nested navigation                                                            |
-| `activeLinks` | `Readonly<Ref<readonly HTMLElement[]>>`                             | The active link followed by the parent links (or menu toggle) Bootstrap would activate                                                           |
-| `sections`    | `Readonly<Ref<readonly ScrollspySection[]>>`                        | Spied sections, top to bottom: `{ id, el, link }` ([`ScrollspySection`](/docs/types#scrollspysection))                                           |
-| `content`     | `Readonly<Ref<HTMLElement \| null>>`                                | Resolved content element                                                                                                                         |
-| `target`      | `Readonly<Ref<HTMLElement \| null>>`                                | Resolved target element                                                                                                                          |
-| `scrollTo`    | `(idOrEvent: string \| Event, opts?: { smooth?: boolean }) => void` | Scroll to a section by id, or to the section of a clicked link; then replace the hash and focus the section. `smooth` defaults to `smoothScroll` |
-| `refresh`     | `() => void`                                                        | Re-scan the target links and rebuild the observers                                                                                               |
-| `dispose`     | `() => void`                                                        | Stop observing and remove the sentinel. Runs automatically when the component (or effect scope) is unmounted                                     |
+| Property      | Type                                                                | Description                                                                                                                                                                                           |
+| ------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `current`     | `Readonly<Ref<string \| null>>`                                     | Id of the active section; `null` until the first activation after mount                                                                                                                               |
+| `activeIds`   | `Readonly<Ref<readonly string[]>>`                                  | The active section id followed by the ids of its parent sections in nested navigation. The normal choice for `:active`                                                                                |
+| `activeLinks` | `Readonly<Ref<readonly HTMLElement[]>>`                             | The active link element followed by the parent links (or menu toggle) Bootstrap would activate. Only for elements without a section id, see [`activeIds` or `activeLinks`](#activeids-or-activelinks) |
+| `sections`    | `Readonly<Ref<readonly ScrollspySection[]>>`                        | Spied sections, top to bottom: `{ id, el, link }` ([`ScrollspySection`](/docs/types#scrollspysection))                                                                                                |
+| `content`     | `Readonly<Ref<HTMLElement \| null>>`                                | Resolved content element                                                                                                                                                                              |
+| `target`      | `Readonly<Ref<HTMLElement \| null>>`                                | Resolved target element                                                                                                                                                                               |
+| `scrollTo`    | `(idOrEvent: string \| Event, opts?: { smooth?: boolean }) => void` | Scroll to a section by id, or to the section of a clicked link; then replace the hash and focus the section. `smooth` defaults to `smoothScroll`                                                      |
+| `refresh`     | `() => void`                                                        | Re-scan the target links and rebuild the observers                                                                                                                                                    |
+| `dispose`     | `() => void`                                                        | Stop observing and remove the sentinel. Runs automatically when the component (or effect scope) is unmounted                                                                                          |
 
 ## Markup
 

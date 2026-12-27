@@ -27,7 +27,7 @@ import type { AvatarImgProps, BAvatarEmits, BAvatarProps, BAvatarSlots } from '.
 import { useDefaults } from '../../composables/useDefaults'
 
 const _props = withDefaults(defineProps<BAvatarProps>(), {
-  alt: 'avatar',
+  alt: '',
   color: undefined,
   size: undefined,
   src: undefined,

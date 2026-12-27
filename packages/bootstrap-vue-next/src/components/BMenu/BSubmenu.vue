@@ -50,7 +50,7 @@
           <slot name="back-content">{{ props.backText }}</slot>
         </button>
       </div>
-      <slot />
+      <slot :visible="isOpen" />
     </div>
   </div>
 </template>

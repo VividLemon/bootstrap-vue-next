@@ -1,7 +1,7 @@
 <template>
   <!-- #region template -->
   <BButtonToolbar aria-label="Toolbar with button groups and menu">
-    <BButtonGroup>
+    <BButtonGroup aria-label="Edit">
       <BButton>New</BButton>
       <BButton>Edit</BButton>
       <BButton>Undo</BButton>
@@ -11,7 +11,7 @@
       <BMenuItem>Item 2</BMenuItem>
       <BMenuItem>Item 3</BMenuItem>
     </BMenu>
-    <BButtonGroup>
+    <BButtonGroup aria-label="Save or cancel">
       <BButton>Save</BButton>
       <BButton>Cancel</BButton>
     </BButtonGroup>

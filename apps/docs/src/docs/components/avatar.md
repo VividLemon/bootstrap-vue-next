@@ -22,7 +22,8 @@ icon.
 ### Image content
 
 Use the `src` prop to render an `<img class="avatar-img">` that covers the avatar (`object-fit: cover`).
-Set `alt` to describe the image (it defaults to `'avatar'`).
+`alt` is empty by default, which marks the image as decorative: screen readers skip it. That fits an
+avatar next to the person's name. When the avatar stands alone, set `alt` to say who it shows.
 
 <<< DEMO ./demo/AvatarImage.vue#template{vue-html}
 

@@ -35,25 +35,28 @@
         </component>
       </div>
       <template v-if="props.dismissible">
-        <BButton
-          v-if="slots.close || props.close?.content"
-          class="ms-auto btn-close-custom"
-          :color="computedCloseColor"
-          :variant="closeVariant"
-          v-bind="props.close?.attrs"
-          @click.stop.prevent="hide('close')"
-        >
-          <slot name="close" v-bind="sharedSlots">
-            {{ props.close?.content }}
-          </slot>
-        </BButton>
-        <BCloseButton
-          v-else
-          class="ms-auto"
-          :aria-label="props.close?.label ?? 'Close'"
-          v-bind="props.close?.attrs"
-          @click.stop.prevent="hide('close')"
-        />
+        <slot name="close-wrapper" v-bind="sharedSlots" :props="closeWrapperProps">
+          <BButton
+            v-if="slots.close || props.close?.content"
+            class="ms-auto btn-close-custom"
+            :color="computedCloseColor"
+            :variant="closeVariant"
+            :aria-label="props.close?.label"
+            v-bind="props.close?.attrs"
+            @click.stop.prevent="hide('close')"
+          >
+            <slot name="close" v-bind="sharedSlots">
+              {{ props.close?.content }}
+            </slot>
+          </BButton>
+          <BCloseButton
+            v-else
+            class="ms-auto"
+            :aria-label="props.close?.label ?? 'Close'"
+            v-bind="props.close?.attrs"
+            @click.stop.prevent="hide('close')"
+          />
+        </slot>
       </template>
     </template>
     <BProgress
@@ -70,7 +73,13 @@
 <script setup lang="ts">
 import { computed, type EmitFn, useTemplateRef, watch, watchEffect } from 'vue'
 import { useBLinkHelper } from '../../composables/useBLinkHelper'
-import type { BAlertEmits, BAlertProps, BAlertSlots, ShowHideSlotsData } from '../../types'
+import type {
+  BAlertEmits,
+  BAlertProps,
+  BAlertSlots,
+  CloseWrapperProps,
+  ShowHideSlotsData,
+} from '../../types'
 import BCloseButton from '../BButton/BCloseButton.vue'
 import BLink from '../BLink/BLink.vue'
 import BProgress from '../BProgress/BProgress.vue'
@@ -230,6 +239,17 @@ watch(isCountdownActive, (newValue) => {
     hide()
   }
 })
+
+const closeWrapperProps = computed<CloseWrapperProps>(() => ({
+  type: 'button',
+  class: 'ms-auto btn-close-custom',
+  'aria-label': props.close?.label,
+  onClick: (event) => {
+    event.stopPropagation()
+    event.preventDefault()
+    void hide('close')
+  },
+}))
 
 const sharedSlots = computed<ShowHideSlotsData>(() => ({
   toggle: () => toggle(),

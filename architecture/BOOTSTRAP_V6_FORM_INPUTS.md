@@ -107,7 +107,7 @@ The v6 range is a wrapper with generated children (bubble, ticks, fill variable)
 | `id`, `name`, `form`, `disabled`, `required`, `state`, `ariaInvalid` |                                                          |                             | standard                                                                                                                          |
 | `wrapperAttrs`                                                       | `AttrsValue`                                             | —                           | root `.form-range`                                                                                                                |
 
-- `$attrs` (and `class`) go to the input (`inheritAttrs: false`), the same way `BFormInput` treats attrs.
+- `class` and `style` go to the wrapper, every other attribute to the input (`inheritAttrs: false`). `BFormOtp` does the same. Decided 2026-12-23 (I4); before that, all of them went to the input.
 - Emits: `update:modelValue` on `input`, `change` on `change`.
 - Expose: `element`, `focus()`, `blur()`.
 - Markup: `--bs-range-fill` is an inline style computed from the value, so the fill renders on the server. Bubble and ticks are template elements with the v6 classes and `aria-hidden="true"`. Tick label text uses `formatter` when the tick has no `label` (v6 uses only `option.label`; using the formatter is a small additive).

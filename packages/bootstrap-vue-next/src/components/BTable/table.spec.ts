@@ -1,8 +1,15 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import BTable from './BTable.vue'
-import type { BTableProviderContext, BTableSortBy, TableField, TableItem } from '../../types'
-import { nextTick } from 'vue'
+import type {
+  BTableProviderContext,
+  BTableSortBy,
+  TableField,
+  TableItem,
+  TableRowExpansion,
+  TableRowSelection,
+} from '../../types'
+import { h, nextTick, reactive, ref } from 'vue'
 
 interface SimplePerson {
   first_name: string
@@ -2508,6 +2515,32 @@ describe('filtering', () => {
     expect(filterFn).toHaveBeenCalled()
   })
 
+  it('calls filterFunction once per item, with the item and the filter', () => {
+    const filterFn = vi.fn<(item: (typeof filterItems)[0], filter?: string) => boolean>(
+      (item) => item.city === 'Nowhere',
+    )
+    const wrapper = mount(BTable, {
+      props: { items: filterItems, fields: filterFields, filter: 'x', filterFunction: filterFn },
+    })
+    expect(wrapper.findAll('tbody tr')).toHaveLength(0)
+    expect(filterFn.mock.calls).toEqual(filterItems.map((item) => [item, 'x']))
+  })
+
+  it('lets filterFunction decide on items whose fields are all empty or not filterable', () => {
+    const wrapper = mount(BTable, {
+      props: {
+        items: [
+          { id: null, name: null },
+          { id: null, name: 'Ana' },
+        ],
+        filter: 'x',
+        filterable: ['id'],
+        filterFunction: () => true,
+      },
+    })
+    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
+  })
+
   it('updates filtered results when filter prop changes', async () => {
     const wrapper = mount(BTable, {
       props: {
@@ -3848,5 +3881,288 @@ describe('filterByFormatted as function', () => {
     expect(th.classes()).toContain('from-field')
     expect(th.classes()).toContain('b-table-sort-icon-left')
     expect(th.attributes('aria-sort')).toBe('none')
+  })
+})
+
+describe('sort reads each item once per sort key', () => {
+  const items = Array.from({ length: 20 }, (_, i) => ({ id: i, group: i % 2, name: `n${20 - i}` }))
+
+  it('calls formatter and accessor once per item, however many comparisons run', () => {
+    const formatter = vi.fn<(cell: { value: unknown }) => string>(({ value }) => `f${value}`)
+    const accessor = vi.fn<(item: (typeof items)[0]) => string>((item) => item.name)
+    const wrapper = mount(BTable, {
+      props: {
+        items,
+        fields: [{ key: 'id' }, { key: 'x', accessor, sort: { byFormatted: formatter } }],
+        sortBy: [{ key: 'x', order: 'asc' }],
+        perPage: 1,
+      },
+    })
+    expect(wrapper.find('tbody td').text()).toBe('19')
+    expect(formatter).toHaveBeenCalledTimes(items.length)
+    // Once for the raw value, once inside the formatted one, plus the cells of the one shown row
+    expect(accessor.mock.calls.length).toBeLessThanOrEqual(items.length * 2 + 3)
+  })
+
+  it('reads a second key only for items that tie on the first', () => {
+    const formatter = vi.fn<(cell: { value: unknown }) => string>(({ value }) => String(value))
+    const fields = [
+      { key: 'id', sort: true },
+      { key: 'name', sort: { byFormatted: formatter } },
+    ]
+    const sortBy: BTableSortBy[] = [
+      { key: 'id', order: 'asc' },
+      { key: 'name', order: 'asc' },
+    ]
+    mount(BTable, { props: { items, fields, sortBy } })
+    expect(formatter).not.toHaveBeenCalled()
+  })
+
+  it('keeps the order of equal items in both directions and does not reorder the items prop', () => {
+    const original = [...items]
+    for (const order of ['asc', 'desc'] as const) {
+      const wrapper = mount(BTable, {
+        props: {
+          items,
+          fields: [{ key: 'id' }, { key: 'group', sort: true }],
+          sortBy: [{ key: 'group', order }],
+        },
+      })
+      const ids = wrapper.findAll('tbody tr').map((tr) => Number(tr.find('td').text()))
+      const byGroup = (g: number) => items.filter((i) => i.group === g).map((i) => i.id)
+      expect(ids).toEqual(
+        order === 'asc' ? [...byGroup(0), ...byGroup(1)] : [...byGroup(1), ...byGroup(0)],
+      )
+    }
+    expect(items).toEqual(original)
+  })
+
+  it('sorts primitive items and applies sortNullLast through an accessor', () => {
+    const primitives = mount(BTable, {
+      props: {
+        items: ['b10', 'b9', 'a'],
+        fields: [{ key: 'v', sort: true }],
+        sortBy: [{ key: 'v', order: 'asc' }],
+      },
+    })
+    expect(primitives.findAll('tbody tr').map((tr) => tr.text())).toEqual(['a', 'b9', 'b10'])
+
+    const nested = mount(BTable, {
+      props: {
+        items: [{ d: { n: null } }, { d: { n: 1 } }, { d: { n: 2 } }],
+        fields: [{ key: 'n', accessor: (i: { d: { n: number | null } }) => i.d.n, sort: true }],
+        sortBy: [{ key: 'n', order: 'desc' }],
+        sortNullLast: true,
+      },
+    })
+    expect(nested.findAll('tbody tr').map((tr) => tr.text())).toEqual(['2', '1', ''])
+  })
+})
+
+describe('selected and expanded membership', () => {
+  const selectedRows = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.findAll('tbody tr').map((tr) => tr.classes('selected'))
+
+  it('follows a reactive model that is changed in place', async () => {
+    const selectedItems = reactive<number[]>([1])
+    const wrapper = mount(() =>
+      h(BTable, {
+        items: [{ id: 1 }, { id: 2 }],
+        primaryKey: 'id',
+        selectable: true,
+        selectedItems,
+      }),
+    )
+    expect(selectedRows(wrapper)).toEqual([true, false])
+    selectedItems.push(2)
+    await nextTick()
+    expect(selectedRows(wrapper)).toEqual([true, true])
+    selectedItems[0] = 5
+    await nextTick()
+    expect(selectedRows(wrapper)).toEqual([false, true])
+  })
+
+  it('matches raw items against reactive ones without a primary key', async () => {
+    const raw = [{ id: 1 }, { id: 2 }]
+    const items = ref(raw)
+    const selectedItems = ref<unknown[]>([raw[1]])
+    const wrapper = mount(() =>
+      h(BTable, {
+        items: items.value,
+        selectable: true,
+        selectedItems: selectedItems.value,
+        'onUpdate:selectedItems': (v: readonly unknown[]) => {
+          selectedItems.value = [...v]
+        },
+      }),
+    )
+    expect(selectedRows(wrapper)).toEqual([false, true])
+    const rows = wrapper.findAll('tbody tr')
+    await rows[1]!.trigger('click')
+    expect(selectedRows(wrapper)).toEqual([false, false])
+    await rows[0]!.trigger('click')
+    expect(selectedRows(wrapper)).toEqual([true, false])
+  })
+})
+
+describe('allRowsSelected in the slots with selectAllRows', () => {
+  const items = [
+    { id: 1, name: 'a1' },
+    { id: 2, name: 'a2' },
+    { id: 3, name: 'b3' },
+  ]
+  const state = ({ allRowsSelected }: { allRowsSelected: boolean }) => String(allRowsSelected)
+  const mountTable = (props: Record<string, unknown> = {}) =>
+    mount(BTable, {
+      props: { items, fields: ['name'], primaryKey: 'id', selectable: true, ...props },
+      slots: { 'head(name)': state },
+    })
+  const headState = (wrapper: ReturnType<typeof mountTable>) => wrapper.get('thead th').text()
+
+  it('follows the selection', async () => {
+    const wrapper = mountTable({ selectedItems: [1, 2] })
+    expect(headState(wrapper)).toBe('false')
+    await wrapper.setProps({ selectedItems: [3, 1, 2] })
+    expect(headState(wrapper)).toBe('true')
+  })
+
+  it('is true after selectAllRows with several pages, and false after clearSelected', async () => {
+    const wrapper = mountTable({ perPage: 1 })
+    wrapper.vm.selection.setAll()
+    await nextTick()
+    expect(headState(wrapper)).toBe('true')
+    wrapper.vm.selection.clear()
+    await nextTick()
+    expect(headState(wrapper)).toBe('false')
+  })
+
+  it('compares with the filtered items, not with the number of selected ones', async () => {
+    const wrapper = mountTable({ filter: 'a', selectedItems: [1, 2] })
+    expect(headState(wrapper)).toBe('true')
+    // As many selected as shown, but one of them is filtered out
+    await wrapper.setProps({ selectedItems: [1, 3] })
+    expect(headState(wrapper)).toBe('false')
+  })
+
+  it('is false for an empty table and when the table is not selectable', () => {
+    expect(headState(mountTable({ items: [], selectedItems: [1] }))).toBe('false')
+    expect(headState(mountTable({ selectable: false, selectedItems: [1, 2, 3] }))).toBe('false')
+  })
+
+  it('matches reactive proxies to raw items without a primary key', async () => {
+    const selectedItems = reactive<unknown[]>([items[0], items[1]])
+    const wrapper = mountTable({ primaryKey: undefined, selectedItems })
+    expect(headState(wrapper)).toBe('false')
+    selectedItems.push(items[2])
+    await nextTick()
+    expect(headState(wrapper)).toBe('true')
+  })
+
+  it('is in the head, foot and thead-top slots', () => {
+    const base = { items, fields: ['name'], primaryKey: 'id', selectable: true, footClone: true }
+    const props = { ...base, selectedItems: [1, 2, 3] }
+    const fallback = mount(BTable, { props, slots: { 'head()': state } })
+    expect(fallback.get('thead th').text()).toBe('true')
+    expect(fallback.get('tfoot').text()).toBe('true')
+    const own = mount(BTable, {
+      props,
+      slots: {
+        'foot()': (scope: { allRowsSelected: boolean }) => `foot ${state(scope)}`,
+        'thead-top': (scope: { allRowsSelected: boolean }) =>
+          h('tr', { class: 'top' }, [h('th', state(scope))]),
+      },
+    })
+    expect(own.get('tfoot').text()).toBe('foot true')
+    expect(own.get('.top').text()).toBe('true')
+  })
+})
+
+describe('row slot scopes', () => {
+  type Row = { name: string }
+  type Scope = { item: Row; expansion: TableRowExpansion; selection: TableRowSelection }
+  const items: Row[] = [{ name: 'b' }, { name: 'a' }, { name: 'c' }]
+  const mountTable = (props: Record<string, unknown> = {}) =>
+    mount(BTable, {
+      props: { items, fields: ['name'], selectable: true, ...props } as never,
+      slots: {
+        'cell(name)': ({ item, selection, expansion }: Scope) => [
+          h('button', { class: 'toggle', onClick: selection.toggle }, item.name),
+          h('button', { class: 'select', onClick: selection.select }),
+          h('button', { class: 'unselect', onClick: selection.unselect }),
+          h('button', { ...expansion.props, class: 'expand' }),
+          h('i', String(selection.selected)),
+        ],
+        'row-expansion': ({ item, selection }: Scope) => `${item.name}:${selection.selected}`,
+      } as never,
+    })
+  const states = (wrapper: ReturnType<typeof mountTable>) =>
+    wrapper.findAll('i').map((el) => el.text())
+
+  it('selection selects, unselects and toggles its row', async () => {
+    const wrapper = mountTable()
+    const click = (name: string, index: number) =>
+      wrapper.findAll(`.${name}`)[index]?.trigger('click')
+    await click('toggle', 0)
+    await click('select', 1)
+    await click('select', 1)
+    expect(states(wrapper)).toEqual(['true', 'true', 'false'])
+    expect(wrapper.emitted('update:selectedItems')?.at(-1)?.[0]).toHaveLength(2)
+    await click('toggle', 0)
+    await click('unselect', 2)
+    expect(states(wrapper)).toEqual(['false', 'true', 'false'])
+    await click('unselect', 1)
+    expect(states(wrapper)).toEqual(['false', 'false', 'false'])
+    expect(wrapper.emitted('row-clicked')).toBeUndefined()
+  })
+
+  it('selection.toggle replaces the selection in single mode', async () => {
+    const wrapper = mountTable({ selectMode: 'single' })
+    await wrapper.findAll('.toggle')[0]?.trigger('click')
+    await wrapper.findAll('.toggle')[2]?.trigger('click')
+    expect(states(wrapper)).toEqual(['false', 'false', 'true'])
+  })
+
+  it('selection does nothing when the table is not selectable', async () => {
+    const wrapper = mountTable({ selectable: false })
+    await wrapper.get('.toggle').trigger('click')
+    await wrapper.get('.select').trigger('click')
+    expect(states(wrapper)).toEqual(['false', 'false', 'false'])
+    expect(wrapper.emitted('update:selectedItems')).toBeUndefined()
+  })
+
+  it('selected follows the model, also when its array is changed in place', async () => {
+    const selectedItems = reactive<Row[]>([])
+    const wrapper = mountTable({ selectedItems, expandedItems: [items[1]] })
+    expect(wrapper.text()).toContain('a:false')
+    selectedItems.push(items[1] as Row)
+    await nextTick()
+    expect(states(wrapper)).toEqual(['false', 'true', 'false'])
+    expect(wrapper.text()).toContain('a:true')
+    await wrapper.setProps({ selectedItems: [items[2]] } as never)
+    expect(states(wrapper)).toEqual(['false', 'false', 'true'])
+    expect(wrapper.text()).toContain('a:false')
+  })
+
+  it('expansion follows its item through sorting, filtering and paging', async () => {
+    const wrapper = mountTable({ expandedItems: items, perPage: 2 })
+    const check = () => {
+      const buttons = wrapper.findAll('.expand')
+      const names = wrapper.findAll('.toggle').map((el) => el.text())
+      const controlled = buttons.map((button) =>
+        wrapper.get(`[id="${button.attributes('aria-controls')}"]`).text(),
+      )
+      expect(controlled).toEqual(names.map((name) => `${name}:false`))
+      return names
+    }
+    expect(check()).toEqual(['b', 'a'])
+    await wrapper.setProps({
+      sortBy: [{ key: 'name', order: 'asc' }],
+      fields: [{ key: 'name', sort: true }],
+    } as never)
+    expect(check()).toEqual(['a', 'b'])
+    await wrapper.setProps({ currentPage: 2 })
+    expect(check()).toEqual(['c'])
+    await wrapper.setProps({ currentPage: 1, filter: 'b' })
+    expect(check()).toEqual(['b'])
   })
 })

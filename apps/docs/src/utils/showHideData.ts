@@ -146,6 +146,23 @@ export const dismissibleSlotsData = {
   },
 } as const satisfies SlotScopeReference
 
+/** The `props` of a slot that replaces a built-in close button (`CloseWrapperProps`) */
+export const headerTitlePropsScope = {
+  props: {
+    type: 'HeaderTitleProps',
+    description:
+      'Bind with `v-bind="props"` on your title. Its `id` is what the `aria-labelledby` of the dialog element points to',
+  },
+} as const satisfies SlotScopeReference
+
+export const closeWrapperPropsScope = {
+  props: {
+    type: 'CloseWrapperProps',
+    description:
+      'Bind with `v-bind="props"` on your element: `onClick` (closes with trigger `\'close\'`), `type`, the `class` that puts it where the built-in button was, `aria-label` (only when the button\'s `label` option is set) and `autofocus` (with `focus="close"`)',
+  },
+} as const satisfies SlotScopeReference
+
 /**
  * Builds common emits for dismissible components with close and countdown functionality
  * (currently used by BAlert and BToast)

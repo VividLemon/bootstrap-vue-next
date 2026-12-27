@@ -158,15 +158,11 @@ export const useDialog = () => {
 
   const findMounted = (id: ControllerKey): DialogStackEntry | undefined => {
     if (typeof id !== 'string') return undefined
-    const matches = dialogStack?.registry.value.filter((entry) => entry.id.value === id) ?? []
     // With duplicate ids, the one mounted last wins
-    return matches[matches.length - 1]
+    return dialogStack?.registry.value.findLast((entry) => entry.id.value === id)
   }
 
-  const topmost = (): DialogStackEntry | undefined => {
-    const stack = dialogStack?.stack.value ?? []
-    return stack[stack.length - 1]
-  }
+  const topmost = (): DialogStackEntry | undefined => dialogStack?.stack.value.at(-1)
 
   /**
    * Shows a dialog
@@ -210,7 +206,7 @@ export const useDialog = () => {
    * @param trigger - The trigger to hide the dialogs with
    */
   const hideAll = (trigger?: string): void => {
-    for (const entry of [...(dialogStack?.stack.value ?? [])].reverse()) {
+    for (const entry of (dialogStack?.stack.value ?? []).toReversed()) {
       void entry.hide(trigger)
     }
   }

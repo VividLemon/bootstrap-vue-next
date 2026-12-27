@@ -51,6 +51,12 @@ Using the `dismissible` prop it is possible to dismiss any `BAlert` inline. The 
 
 <<< DEMO ./demo/AlertDismissible.vue
 
+To change what the close button shows, fill the `close` slot. To use your own button, use the
+`close-wrapper` slot and bind its `props`; a whole button in `close` would be a button inside a button.
+`props` has no `aria-label` unless you set `:close="{ label }"`, so give a button without text its own.
+
+<<< DEMO ./demo/AlertCloseSlots.vue#template{vue-html}
+
 ### Auto-dismissing Alerts
 
 To create a `BAlert` that dismisses automatically after a specified duration, set the `v-model` to the number of **milliseconds** you want the `BAlert` to remain visible. By default, the timer updates using `requestAnimationFrame`, which triggers an update approximately every second. Timed Alerts automatically pause when hovered over with a mouse, but you can disable this behavior using the `noHoverPause` prop. Ensure that the `v-model` value is an integer representing milliseconds. Any change to the `v-model` will reset the timer.

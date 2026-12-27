@@ -7,6 +7,7 @@ import {
   mergeProps,
   readonly,
   type Ref,
+  toRaw,
   toRef,
   toValue,
   unref,
@@ -40,7 +41,7 @@ import { deepEqual, set } from '../utils/object'
 import { startCase } from '../utils/stringUtils'
 import { formatItem, getDataCellAttr, getWithGetter } from '../utils/tableUtils'
 import { useDebounceFn } from '../utils/debounce'
-import { useItemTracker } from './useTableLiteHelpers'
+import { toRawSet, useItemTracker } from './useTableLiteHelpers'
 import type { Breakpoint } from '../types/BreakpointProps'
 
 type ThAttrContext = { value: unknown; key: string; item: unknown; type: TableRowThead }
@@ -141,19 +142,18 @@ export const useTableMapper = <Item>({
   const getFilterFormatter = (value: TableField<Item>): TableFieldFormatter<Item> | undefined =>
     typeof value.filterByFormatted === 'function' ? value.filterByFormatted : value.formatter
 
+  const fieldByKey = computed(() => {
+    const map = new Map<string | number | symbol, TableField<Item>>()
+    for (const f of computedFields.value) if (isTableField(f)) map.set(f.key, f)
+    return map
+  })
+
   const getStringValue = (ob: Item, key: string): string => {
     if (!isTableItem(ob)) return String(ob)
 
-    const sortField = computedFields.value.find((el) => {
-      if (isTableField(el)) return el.key === key
-
-      return false
-    })
-    const val =
-      isTableField(sortField) && sortField.accessor
-        ? getWithGetter(ob, sortField.accessor)
-        : getWithGetter(ob, key)
-    if (isTableField(sortField) && !!getFieldSort(sortField).byFormatted) {
+    const sortField = fieldByKey.value.get(key)
+    const val = getWithGetter(ob, sortField?.accessor ?? key)
+    if (sortField && !!getFieldSort(sortField).byFormatted) {
       const formatter = getFormatter(sortField)
       if (formatter) {
         return String(formatItem(ob, { ...sortField, formatter }))
@@ -161,12 +161,6 @@ export const useTableMapper = <Item>({
     }
     return typeof val === 'object' && val !== null ? JSON.stringify(val) : (val?.toString() ?? '')
   }
-
-  const fieldByKey = computed(() => {
-    const map = new Map<string | number | symbol, TableField<Item>>()
-    for (const f of computedFields.value) if (isTableField(f)) map.set(f.key, f)
-    return map
-  })
 
   const computedItems = computed<Item[]>(() => {
     const filterableValue = toValue(pagination.filter.filterable)
@@ -194,28 +188,30 @@ export const useTableMapper = <Item>({
       return item
     }
 
+    // The same for every item, so they are resolved once per run
+    const filterableKeys = filterableValue?.length ? new Set(filterableValue) : undefined
+    const needle = filterResolved.value?.toLowerCase() ?? ''
+
     const filterItem = (item: Item): boolean => {
       if (!isTableItem(item)) return true
+
+      // Gets the whole item, so it runs once per item rather than once per field
+      if (typeof filterFunctionValue === 'function') {
+        return filterFunctionValue(item, filterResolved.value)
+      }
 
       return Object.entries(item).some(([key, val]) => {
         if (
           val === null ||
           val === undefined ||
           key[0] === '_' ||
-          (!filterableValue?.includes(key) && !!filterableValue?.length)
+          (filterableKeys !== undefined && !filterableKeys.has(key))
         )
           return false
 
-        if (typeof filterFunctionValue === 'function') {
-          return filterFunctionValue(item, filterResolved.value)
-        }
-
         const realVal = (): string => {
-          const filterField = computedFields.value.find((el) => {
-            if (isTableField(el)) return el.key === key
-            return false
-          })
-          if (isTableField(filterField) && !!filterField.filterByFormatted) {
+          const filterField = fieldByKey.value.get(key)
+          if (filterField?.filterByFormatted) {
             const formatter = getFilterFormatter(filterField)
             if (formatter) {
               return String(formatter({ value: val, key: String(filterField.key), item }))
@@ -223,17 +219,16 @@ export const useTableMapper = <Item>({
           }
           return typeof val === 'object' ? JSON.stringify(Object.values(val)) : val.toString()
         }
-        const itemValue: string = realVal()
-        return itemValue.toLowerCase().includes(filterResolved.value?.toLowerCase() ?? '')
+        return realVal().toLowerCase().includes(needle)
       })
     }
     const noProviderFilteringValue = toValue(provider.noProviderFiltering)
 
+    const shouldFilter =
+      isFilterableTable.value && (!usesProviderResolved.value || noProviderFilteringValue)
+
     const mappedItems = itemsValue.reduce((acc, val) => {
       const item = mapItem(val)
-      const shouldFilter =
-        isFilterableTable.value && (!usesProviderResolved.value || noProviderFilteringValue)
-
       if (!shouldFilter || filterItem(item)) acc.push(item)
 
       return acc
@@ -252,41 +247,47 @@ export const useTableMapper = <Item>({
       const sortNullLastValue = toValue(pagination.sort.sortNullLast)
       // One collator for the whole sort: `localeCompare` with options resolves one on every comparison
       const collator = new Intl.Collator(undefined, { numeric: true })
-      // Multi-sort
-      return mappedItems.sort((a, b) => {
-        for (let i = 0; i < sortByItems.length; i++) {
-          const value = sortByItems[i]
-          if (value === undefined) continue
-          const { key, order } = value
-          const field = fieldByKey.value.get(key)
-          const comparer = getFieldSort(field).compare || sortCompareValue
-
-          // Handle sortNullLast: null/undefined values always sort last, regardless of sort direction
-          // Only applies to internal sort (no custom comparer)
-          if (sortNullLastValue && !comparer) {
-            const getItemVal = (item: Item): unknown => {
-              if (!isTableItem(item)) return undefined
-              return isTableField(field) && field.accessor
-                ? getWithGetter(item, field.accessor)
-                : getWithGetter(item, key)
-            }
-            const aIsNull = getItemVal(a) == null
-            const bIsNull = getItemVal(b) == null
-            if (aIsNull && bIsNull) continue
-            if (aIsNull) return 1
-            if (bIsNull) return -1
-          }
-
-          const comparison = comparer
-            ? comparer(a, b, key)
-            : collator.compare(getStringValue(a, key), getStringValue(b, key))
-
-          if (comparison !== 0) {
-            return order === 'asc' ? comparison : -comparison
-          }
+      // Resolved once per sort key. The sort string and the null check of an item are kept by its
+      // index, so `accessor` and `formatter` run once per item instead of once per comparison.
+      // They are filled on demand: a second key is only read for items that tie on the first
+      const sortKeys = sortByItems.map(({ key, order }) => {
+        const field = fieldByKey.value.get(key)
+        const strings: string[] = []
+        const nulls: boolean[] = []
+        return {
+          key,
+          direction: order === 'asc' ? 1 : -1,
+          comparer: getFieldSort(field).compare || sortCompareValue,
+          getString: (item: Item, index: number) => (strings[index] ??= getStringValue(item, key)),
+          isNull: (item: Item, index: number) =>
+            (nulls[index] ??=
+              !isTableItem(item) || getWithGetter(item, field?.accessor ?? key) == null),
         }
-        return 0 // items are equal
       })
+      // Multi-sort
+      return mappedItems
+        .map((item, index) => ({ item, index }))
+        .sort((a, b) => {
+          for (const { key, direction, comparer, getString, isNull } of sortKeys) {
+            // Handle sortNullLast: null/undefined values always sort last, regardless of sort direction
+            // Only applies to internal sort (no custom comparer)
+            if (sortNullLastValue && !comparer) {
+              const aIsNull = isNull(a.item, a.index)
+              const bIsNull = isNull(b.item, b.index)
+              if (aIsNull && bIsNull) continue
+              if (aIsNull) return 1
+              if (bIsNull) return -1
+            }
+
+            const comparison = comparer
+              ? comparer(a.item, b.item, key)
+              : collator.compare(getString(a.item, a.index), getString(b.item, b.index))
+
+            if (comparison !== 0) return comparison * direction
+          }
+          return 0 // items are equal
+        })
+        .map(({ item }) => item)
     }
 
     return mappedItems
@@ -350,8 +351,11 @@ export const useTableSelectedItems = <Item>({
   events,
   primaryKey,
   allItems,
+  displayItems,
 }: {
   allItems: MaybeRefOrGetter<readonly Item[]>
+  /** The rows on the page, in the order shown: what the `index` of a clicked row counts in */
+  displayItems: MaybeRefOrGetter<readonly Item[]>
   selectable: MaybeRefOrGetter<boolean>
   selectMode: MaybeRefOrGetter<BTableSelectMode>
   primaryKey: MaybeRef<TablePrimaryKey<Item> | undefined>
@@ -363,8 +367,8 @@ export const useTableSelectedItems = <Item>({
 }): TableSelectedReturn<Item> => {
   const selectableResolved = readonly(toRef(selectable))
   const selectModeResolved = readonly(toRef(selectMode))
-  // Using readonly(toRef) doesn't work here because of its proxification
-  // It breaks equality checks
+  // Not readonly(toRef(allItems)): its items are readonly proxies, which `setAll` would put in the
+  // model
   const allItemsResolved = computed(() => toValue(allItems))
 
   const utils = useItemTracker({
@@ -374,16 +378,17 @@ export const useTableSelectedItems = <Item>({
   })
 
   watch(selectedItems, (newValue, oldValue) => {
-    const previousSelection = new Set(oldValue)
-    const nextSelection = new Set(newValue)
+    // Raw, so an item that is only swapped for a proxy of itself (or back) emits nothing
+    const previousSelection = toRawSet(oldValue)
+    const nextSelection = toRawSet(newValue)
 
     Array.from(oldValue)
-      .filter((item) => !nextSelection.has(item))
+      .filter((item) => !nextSelection.has(toRaw(item)))
       .forEach((item) => {
         events.onRowUnselected(item)
       })
     Array.from(newValue)
-      .filter((item) => !previousSelection.has(item))
+      .filter((item) => !previousSelection.has(toRaw(item)))
       .forEach((item) => {
         events.onRowSelected(item)
       })
@@ -391,22 +396,31 @@ export const useTableSelectedItems = <Item>({
 
   /**
    * `range` mode: the row a Shift range starts from, by its key (`utils.get`), so it survives
-   * sorting. Set by a click without Shift (and a Ctrl / Cmd click that selects a row); Shift
-   * clicks keep it, so a range can be adjusted from the same start. Dropped when the selection
-   * empties or the primary key changes
+   * sorting, and its index on the page, which tells equal rows (duplicate primitives) apart. Set
+   * by a click without Shift (and a Ctrl / Cmd click that selects a row); Shift clicks keep it, so
+   * a range can be adjusted from the same start. Dropped when the selection empties or the primary
+   * key changes
    */
-  const noAnchor = Symbol('no anchor')
-  let anchor: unknown = noAnchor
+  let anchor: { key: unknown; index: number } | undefined
+  const getAnchorKey = (item: Item) => toRaw(utils.get(item))
+  /** Where the anchor is on the page now, or -1: none yet, or its row is filtered or paged out */
+  const getAnchorIndex = (rows: readonly Item[]) => {
+    if (anchor === undefined) return -1
+    const { key, index } = anchor
+    const row = rows[index]
+    if (row !== undefined && getAnchorKey(row) === key) return index
+    return rows.findIndex((item) => getAnchorKey(item) === key)
+  }
   watch(
     () => selectedItems.value.length === 0,
     (empty) => {
-      if (empty) anchor = noAnchor
+      if (empty) anchor = undefined
     },
   )
   watch(
     () => toValue(primaryKey),
     () => {
-      anchor = noAnchor
+      anchor = undefined
     },
   )
 
@@ -439,20 +453,18 @@ export const useTableSelectedItems = <Item>({
         }
       }
     } else {
-      const anchorIndex =
-        anchor === noAnchor ? -1 : allItemsResolved.value.findIndex((i) => utils.get(i) === anchor)
+      // The anchor and `index` are both positions on the page, not in all items
+      const rows = toValue(displayItems)
+      const anchorIndex = getAnchorIndex(rows)
       if (shiftClicked && anchorIndex !== -1) {
         // Range from the anchor to the clicked row. The anchor stays where it is
-        const range = allItemsResolved.value.slice(
-          Math.min(anchorIndex, index),
-          Math.max(anchorIndex, index) + 1,
-        )
+        const range = rows.slice(Math.min(anchorIndex, index), Math.max(anchorIndex, index) + 1)
         if (ctrlClicked || metaClicked) {
           // Ctrl / Cmd + Shift adds the range to the selection
-          const selected = new Set(selectedItems.value)
+          const selected = toRawSet(selectedItems.value)
           selectedItems.value = [
             ...selectedItems.value,
-            ...range.map(utils.get).filter((value) => !selected.has(value)),
+            ...range.map(utils.get).filter((value) => !selected.has(toRaw(value))),
           ]
         } else {
           utils.set(range)
@@ -463,13 +475,13 @@ export const useTableSelectedItems = <Item>({
           utils.remove(item)
         } else {
           utils.add(item)
-          anchor = utils.get(item)
+          anchor = { key: getAnchorKey(item), index }
         }
       } else {
         // A plain click, or Shift with no anchor on the page (none yet, or its row is filtered or
         // paged out): select just this row and anchor there
         utils.set([item])
-        anchor = utils.get(item)
+        anchor = { key: getAnchorKey(item), index }
       }
     }
   }

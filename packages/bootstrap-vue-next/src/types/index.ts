@@ -21,8 +21,6 @@ export type {
   BTableSortByOrder,
   BTableSelectMode,
   BTableFilterFunction,
-  isTableField,
-  isTableFieldRaw,
   NoProviderTypes,
   TableThScope,
   TableDetailsReturn,
@@ -41,6 +39,7 @@ export type {
   TableRowType,
   TableStrictClassValue,
 } from './TableTypes'
+export { isTableField, isTableFieldRaw } from './TableTypes'
 export type {
   BaseButtonVariant,
   BgColor,
@@ -62,7 +61,7 @@ export type {
   ThemeColors,
 } from './ColorTypes'
 export type { BaseSize, ButtonSize, Size } from './Size'
-export type { BootstrapVueOptions, showHide } from './BootstrapVueOptions'
+export type { BootstrapVueOptions, BvnComponentDefaults, showHide } from './BootstrapVueOptions'
 export type * from './ComponentEmits'
 export type { BreadcrumbItem, BreadcrumbItemRaw } from './BreadcrumbTypes'
 export type * from './BreakpointProps'

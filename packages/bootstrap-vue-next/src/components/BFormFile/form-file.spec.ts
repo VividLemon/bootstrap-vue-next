@@ -1061,6 +1061,21 @@ describe('form-file', () => {
       const wrapper = mount(BFormFile, { props: { dropPlaceholder: 'Release to upload' } })
       expect(wrapper.vm.$props.dropPlaceholder).toBe('Release to upload')
     })
+
+    it('fills the overlay text, which keeps its styling class', async () => {
+      const wrapper = mount(BFormFile, {
+        slots: { 'drop-placeholder': '<em>Let go</em>' },
+      })
+      // The drop zone starts listening after the first flush
+      await nextTick()
+      const event = new Event('dragenter', { bubbles: true, cancelable: true })
+      Object.assign(event, { dataTransfer: { items: [{ type: 'text/plain' }], files: [] } })
+      wrapper.get('.b-form-file-wrapper').element.dispatchEvent(event)
+      await nextTick()
+      expect(wrapper.find('.b-form-file-drag-overlay > .b-form-file-drag-text > em').exists()).toBe(
+        true,
+      )
+    })
   })
 
   describe('file-name slot', () => {
@@ -1775,6 +1790,19 @@ describe('form-file', () => {
       const $display = wrapper.find('.b-form-file-display')
       expect($display.exists()).toBe(true)
       expect($display.text()).toContain('Custom: custom.txt')
+      expect($display.classes()).toEqual(expect.arrayContaining(['small', 'fg-secondary']))
+    })
+
+    it('is also shown without files, instead of the placeholder', () => {
+      const wrapper = mount(BFormFile, {
+        props: { showFileNames: true, placeholder: 'No files' },
+        slots: {
+          'file-name': ({ names }: { names: readonly string[] }) => `${names.length} files`,
+          placeholder: 'Pick a file',
+        },
+      })
+      expect(wrapper.get('.b-form-file-display').text()).toBe('0 files')
+      expect(wrapper.get('.b-form-file-text').text()).toBe('0 files')
     })
   })
 

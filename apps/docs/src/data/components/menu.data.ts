@@ -82,7 +82,14 @@ export default {
           description: 'Secondary text below the content (`.menu-item-description`)',
         },
         icon: {
-          description: 'An icon before the content. Give it the `menu-item-icon` class',
+          description: 'An icon before the content. Bind `props` on it',
+          scope: {
+            props: {
+              type: 'MenuItemIconProps',
+              description:
+                'Bind with `v-bind="props"` on the icon for the `.menu-item-icon` class and `aria-hidden`',
+            },
+          },
         },
       } satisfies SlotRecord<keyof BMenuItemSlots>,
     },
@@ -182,6 +189,13 @@ export default {
         },
         default: {
           description: 'Content of the nested menu',
+          scope: {
+            visible: {
+              type: 'boolean',
+              description:
+                'Whether the submenu is open. Turns `false` when closing starts, before the fade-out ends',
+            },
+          },
         },
       } satisfies SlotRecord<keyof BSubmenuSlots>,
       exposed: {

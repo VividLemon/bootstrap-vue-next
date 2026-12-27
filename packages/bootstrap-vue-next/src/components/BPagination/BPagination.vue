@@ -331,8 +331,8 @@ const isDisabled = (el: HTMLButtonElement) => {
 }
 
 const getButtons = (): HTMLButtonElement[] =>
-  [...(pageElements.value ?? [])]
-    .sort(
+  (pageElements.value ?? [])
+    .toSorted(
       (a, b) =>
         Number.parseInt(a.getAttribute(dataDisplayNameCustomAttribute) || '0') -
         Number.parseInt(b.getAttribute(dataDisplayNameCustomAttribute) || '0'),
@@ -358,9 +358,7 @@ const focusFirst = () => {
 
 const focusLast = () => {
   nextTick(() => {
-    const btn = getButtons()
-      .reverse()
-      .find((el) => !isDisabled(el))
+    const btn = getButtons().findLast((el) => !isDisabled(el))
     btn?.focus()
   })
 }

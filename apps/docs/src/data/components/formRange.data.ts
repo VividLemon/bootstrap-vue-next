@@ -70,7 +70,7 @@ export default {
           type: 'Readonly<AttrsValue>',
           default: undefined,
           description:
-            'Attributes for the `.form-range` wrapper. Other attributes (including `class`) go to the input',
+            'Attributes for the `.form-range` wrapper, merged with `class` and `style`, which go there too. Other attributes go to the input',
         },
       } satisfies PropRecord<keyof BFormRangeProps>,
       emits: {

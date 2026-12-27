@@ -25,7 +25,8 @@ Clicking an item emits `click` and closes the menu, unless `auto-close` is `fals
 
 ### Icons
 
-Put an icon with the `menu-item-icon` class in the item's `icon` slot.
+Put an icon in the item's `icon` slot and bind the slot's `props` on it, which adds the
+`menu-item-icon` class and `aria-hidden`.
 
 <<< DEMO ./demo/MenuIcons.vue#template{vue-html}
 
@@ -68,6 +69,10 @@ Put a [`BForm`](/docs/components/form) in the menu. Clicks on form controls, and
 By default a submenu opens when its trigger is hovered or clicked. Set `submenu-triggers` on the `BMenu` to `'hover'` or `'click'` to allow only one of them, or to `null` (or `[]`) to open submenus only from the keyboard. It takes the same shape as [`BPopover`'s `triggers`](/docs/components/popover#triggers). A hovered submenu closes `submenu-delay` milliseconds after the pointer leaves it (`{show: 0, hide: 100}` by default; a number sets both delays), and stays open while the pointer moves diagonally toward it. A single `BSubmenu` can override both with its own `triggers` and `delay`.
 
 <<< DEMO ./demo/MenuSubmenuTrigger.vue#template{vue-html}
+
+The nested menu is always in the DOM. To render something only while the submenu is open, use `visible` from its default slot. It turns `false` as soon as the submenu starts to close, so the content goes away before the fade-out ends, and it is mounted again on the next open.
+
+<<< DEMO ./demo/MenuSubmenuVisible.vue#template{vue-html}
 
 ### Stacked submenus
 

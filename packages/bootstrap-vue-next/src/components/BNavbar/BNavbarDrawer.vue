@@ -13,7 +13,11 @@
     @toggle="emit('toggle', $event)"
   >
     <template v-for="name in slotNames" :key="name" #[name]="scope">
-      <slot :name="name" v-bind="scope" />
+      <!-- Each slot gets the scope of the drawer slot it is named after -->
+      <slot
+        :name="name"
+        v-bind="scope as BDrawerSlotsData & { props: CloseWrapperProps & HeaderTitleProps }"
+      />
     </template>
   </BDrawer>
 </template>
@@ -22,7 +26,14 @@
 import { computed, useTemplateRef } from 'vue'
 import BDrawer from '../BDrawer/BDrawer.vue'
 import { useDefaults } from '../../composables/useDefaults'
-import type { BNavbarDrawerEmits, BNavbarDrawerProps, BNavbarDrawerSlots } from '../../types'
+import type {
+  BDrawerSlotsData,
+  BNavbarDrawerEmits,
+  BNavbarDrawerProps,
+  BNavbarDrawerSlots,
+  CloseWrapperProps,
+  HeaderTitleProps,
+} from '../../types'
 
 // The responsive region of a v6 navbar: a plain `.drawer` (the navbar's container query decides
 // when it is inline, so no `responsive`), never lazy (the expanded navbar shows it closed, also on

@@ -2,7 +2,7 @@
   <!-- #region template -->
   <div>
     <BButtonToolbar aria-label="Toolbar with size sm">
-      <BButtonGroup size="sm">
+      <BButtonGroup aria-label="Edit" size="sm">
         <BButton>New</BButton>
         <BButton>Edit</BButton>
         <BButton>Undo</BButton>
@@ -20,7 +20,7 @@
   </div>
   <div class="mt-2">
     <BButtonToolbar aria-label="Toolbar with size lg">
-      <BButtonGroup size="lg">
+      <BButtonGroup aria-label="Edit" size="lg">
         <BButton>New</BButton>
         <BButton>Edit</BButton>
         <BButton>Undo</BButton>

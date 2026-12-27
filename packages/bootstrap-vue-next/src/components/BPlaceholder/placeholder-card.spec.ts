@@ -1,6 +1,8 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { h } from 'vue'
 import BPlaceholderCard from './BPlaceholderCard.vue'
+import type { CardImgSlotProps } from '../../types'
 import BPlaceholder from './BPlaceholder.vue'
 import BPlaceholderButton from './BPlaceholderButton.vue'
 import BCard from '../BCard/BCard.vue'
@@ -468,5 +470,13 @@ describe('placeholder-card', () => {
     })
     const $card = wrapper.getComponent(BCard)
     expect($card.text()).toBe('headerdefaultfooter')
+  })
+
+  it('img slot gets the class for the placement under props', () => {
+    const wrapper = mount(BPlaceholderCard, {
+      props: { imgPlacement: 'bottom' },
+      slots: { img: ({ props }: { props: CardImgSlotProps }) => h('img', props) },
+    })
+    expect(wrapper.get('img').classes()).toEqual(['card-img-bottom'])
   })
 })

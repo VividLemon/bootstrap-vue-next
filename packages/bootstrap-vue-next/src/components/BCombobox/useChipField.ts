@@ -135,7 +135,7 @@ export const useChipField = ({
     const next = new Set<number>()
     for (const i of selected.value) if (!removed.has(i)) next.add(shift(i))
     anchor = anchor === null || removed.has(anchor) ? null : shift(anchor)
-    if (next.size !== selected.value.size || [...next].some((i) => !selected.value.has(i))) {
+    if (next.size !== selected.value.size || !next.isSubsetOf(selected.value)) {
       setSelection(next)
     }
   }

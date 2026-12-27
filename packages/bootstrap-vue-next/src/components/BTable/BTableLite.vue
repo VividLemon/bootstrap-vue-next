@@ -56,7 +56,7 @@
         </BTr>
 
         <template
-          v-for="(item, itemIndex) in props.items"
+          v-for="({ item, expansion, expansionTrAttrs }, itemIndex) in getRows()"
           :key="
             props.primaryKey && isTableItem(item) && getWithGetter(item, props.primaryKey)
               ? (getWithGetter(item, props.primaryKey) as PropertyKey)
@@ -95,7 +95,7 @@
           >
             <component
               :is="getCellComponent(field)"
-              v-for="field in computedFields"
+              v-for="{ field, value } in getCells(item)"
               :key="field.key"
               :color="getCellColor(item, field)"
               :class="getFieldRowClasses(field)"
@@ -106,33 +106,29 @@
             >
               <slot
                 :name="slots[`cell(${field.key})`] ? (`cell(${field.key})` as 'cell()') : 'cell()'"
-                :value="formatItem(item, field)"
+                :value
                 :unformatted="getByFieldKey(item, field)"
                 :index="itemIndex"
                 :item="item"
                 :field="field"
                 :items="props.items"
-                :toggle-expansion="() => expandedItemsController.toggle(item)"
-                :expansion-showing="expandedItemsController.has(item)"
+                :expansion="expansion"
               >
                 <template v-if="!slots[`cell(${field.key})`] && !slots['cell()']">
-                  {{ formatItem(item, field) }}
+                  {{ value }}
                 </template>
               </slot>
             </component>
           </BTr>
 
-          <template v-if="expandedItemsController.has(item) && slots['row-expansion']">
+          <template v-if="expansionTrAttrs">
             <BTr aria-hidden="true" role="presentation" class="d-none" />
-            <BTr
-              :color="isTableItem(item) ? item._rowColor : undefined"
-              v-bind="callTbodyTrAttrs(item, 'row-expansion')"
-            >
+            <BTr :color="isTableItem(item) ? item._rowColor : undefined" v-bind="expansionTrAttrs">
               <BTd :colspan="computedFieldsTotal" v-bind="props.detailsTdAttrs">
                 <slot
                   name="row-expansion"
                   :item="item"
-                  :toggle-expansion="() => expandedItemsController.toggle(item)"
+                  :expansion="expansion"
                   :fields="computedFields"
                   :index="itemIndex"
                 />
@@ -225,7 +221,13 @@ import {
 } from '../../utils/tableUtils'
 import { filterEvent } from '../../utils/filterEvent'
 import { useId } from '../../composables/useId'
-import type { BTableLiteEmits, BTableLiteProps, BTableLiteSlots } from '../../types'
+import type {
+  BTableLiteEmits,
+  BTableLiteProps,
+  BTableLiteSlots,
+  TableRowExpansion,
+} from '../../types'
+import type { AttrsValue } from '../../types/AnyValuedAttributes'
 import {
   useItemExpansion,
   useTableFieldsMapper,
@@ -307,6 +309,52 @@ const {
   items: () => props.items,
   stacked: () => props.stacked,
 })
+
+// Pairs each field with its formatted value, so the template can use the value twice while the user's
+// `formatter` runs once
+const getCells = (item: Item) =>
+  computedFields.value.map((field) => ({ field, value: formatItem(item, field) }))
+
+/**
+ * The id of a row's expansion row. By primary key when it is a string or number, so it follows the
+ * item when the table is sorted or paged; by position otherwise, which is unique in the table too.
+ * Whitespace is escaped because `aria-controls` is a space-separated list
+ */
+const getExpansionRowId = (item: Item, itemIndex: number) => {
+  const key =
+    props.primaryKey && isTableItem(item) ? getWithGetter(item, props.primaryKey) : undefined
+  return (typeof key === 'string' && key !== '') || typeof key === 'number'
+    ? `${computedId.value}__expansion_${String(key).replace(/[\s%]/g, (char) => encodeURIComponent(char))}`
+    : `${computedId.value}__expansion-at_${itemIndex}`
+}
+
+/** What a row's slots share, built once per row and not once per cell */
+const getRow = (item: Item, itemIndex: number) => {
+  const visible = expandedItemsController.has(item)
+  const toggle = () => {
+    expandedItemsController.toggle(item)
+  }
+
+  // Set while the expansion row is rendered. An `id` from the user's `tbody.trAttrs` wins
+  let expansionTrAttrs: AttrsValue | undefined
+  if (visible && slots['row-expansion']) {
+    const userAttrs = callTbodyTrAttrs(item, 'row-expansion')
+    expansionTrAttrs = { ...userAttrs, id: userAttrs?.id ?? getExpansionRowId(item, itemIndex) }
+  }
+
+  const expansion: TableRowExpansion = {
+    props: {
+      'aria-expanded': visible ? 'true' : 'false',
+      // A collapsed row isn't in the document, so there is nothing to point to
+      'aria-controls': expansionTrAttrs?.id,
+      onClick: toggle,
+    },
+    toggle,
+    visible,
+  }
+  return { item, expansion, expansionTrAttrs }
+}
+const getRows = () => props.items.map(getRow)
 
 const calculatedFooterSlot = (key: string): keyof typeof slots =>
   slots[`foot(${key})`]

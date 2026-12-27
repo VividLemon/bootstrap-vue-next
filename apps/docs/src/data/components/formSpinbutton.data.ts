@@ -8,10 +8,27 @@ import {
   type EmitRecord,
   type PropRecord,
   type SlotRecord,
+  type SlotScopeReference,
   StyleKind,
 } from '../../types'
 import { pick } from '../../utils/objectUtils'
 import { buildCommonProps } from '../../utils/commonProps'
+
+const hasFocusScope = {
+  hasFocus: {
+    type: 'boolean',
+    description: '`true` when the spinbutton has focus',
+  },
+} as const satisfies SlotScopeReference
+
+const wrapperScope = {
+  ...hasFocusScope,
+  props: {
+    type: 'SpinbuttonWrapperProps',
+    description:
+      'Bind with `v-bind="props"` on your element: `onMousedown` and `onTouchstart` (step the value, and repeat while held), `disabled` and `aria-disabled` (also set while readonly), `type`, `tabindex`, `aria-label`, `aria-controls` and `aria-keyshortcuts`',
+  },
+} as const satisfies SlotScopeReference
 
 export default {
   load: (): ComponentReference => ({
@@ -118,22 +135,22 @@ export default {
       } satisfies EmitRecord<keyof BFormSpinbuttonEmits | 'update:model-value'>,
       slots: {
         decrement: {
-          description: 'Custom content to place in the decrement button',
-          scope: {
-            hasFocus: {
-              type: 'boolean',
-              description: '`true` when the spinbutton has focus',
-            },
-          },
+          description: 'Fills the decrement button, replacing its icon. Do not put a button in it',
+          scope: hasFocusScope,
+        },
+        'decrement-wrapper': {
+          description:
+            'Replaces the decrement button. Bind `props` to your element. Wins over `decrement`',
+          scope: wrapperScope,
         },
         increment: {
-          description: 'Custom content to place in the increment button',
-          scope: {
-            hasFocus: {
-              type: 'boolean',
-              description: '`true` when the spinbutton has focus',
-            },
-          },
+          description: 'Fills the increment button, replacing its icon. Do not put a button in it',
+          scope: hasFocusScope,
+        },
+        'increment-wrapper': {
+          description:
+            'Replaces the increment button. Bind `props` to your element. Wins over `increment`',
+          scope: wrapperScope,
         },
       } satisfies SlotRecord<keyof BFormSpinbuttonSlots>,
     },
