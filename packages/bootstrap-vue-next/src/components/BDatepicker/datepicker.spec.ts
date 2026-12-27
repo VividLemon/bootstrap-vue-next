@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { defineComponent, nextTick } from 'vue'
+import { defineComponent, h, nextTick } from 'vue'
 import BDatepicker from './BDatepicker.vue'
 import BFormAdorn from '../BFormAdorn/BFormAdorn.vue'
 
@@ -13,9 +13,10 @@ const flush = async (frames = 3) => {
   await nextTick()
 }
 
-const mountPicker = (props: Record<string, unknown> = {}) =>
+const mountPicker = (props: Record<string, unknown> = {}, slots: Record<string, unknown> = {}) =>
   mount(BDatepicker, {
     props: { id: 'dp', locale: 'en-US', ...props } as never,
+    slots: slots as never,
     attachTo: document.body,
   })
 
@@ -46,6 +47,23 @@ describe('datepicker', () => {
       expect(menu.classes()).toEqual(expect.arrayContaining(['menu', 'b-datepicker-menu']))
       expect(menu.attributes('role')).toBe('dialog')
       expect(menu.attributes('data-bs-selection-mode')).toBe('single')
+    })
+
+    it('passes the activator slot the props its element needs, with aria-haspopup dialog', async () => {
+      const wrapper = mountPicker(
+        {},
+        {
+          activator: ({ props }: { props: Record<string, unknown> }) =>
+            h('button', { ...props, type: 'button' }, 'Pick'),
+        },
+      )
+      const button = wrapper.find('button#dp')
+      expect(button.attributes('aria-haspopup')).toBe('dialog')
+      expect(button.attributes('aria-controls')).toBe('dp-menu')
+      expect(button.attributes('aria-expanded')).toBe('false')
+      await button.trigger('click')
+      await flush()
+      expect(button.attributes('aria-expanded')).toBe('true')
     })
 
     it('mounts vanilla-calendar-pro inline inside the menu', () => {

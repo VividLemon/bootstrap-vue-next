@@ -44,7 +44,14 @@
     @toggle-prevented="emit('toggle-prevented', $event)"
   >
     <template #activator="scope">
-      <slot name="activator" v-bind="{ ...scope, text: displayText }">
+      <slot
+        name="activator"
+        v-bind="{
+          ...scope,
+          props: { ...scope.props, 'aria-haspopup': 'dialog' },
+          text: displayText,
+        }"
+      >
         <BButton
           v-if="uiProps.button"
           v-bind="$attrs"

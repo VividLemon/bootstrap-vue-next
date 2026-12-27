@@ -182,9 +182,9 @@ export default {
           scope: {
             ...showHideSlotsData,
             props: {
-              type: 'BMenuToggleProps',
+              type: 'BDatepickerToggleProps',
               description:
-                'Bind with `v-bind="props"` on the opener: `ref`, `id`, `class` (`show`), `aria-expanded`, `aria-controls`, `onClick` and `onKeydown`',
+                'Bind with `v-bind="props"` on the opener: `ref`, `id`, `class` (`show`), `aria-expanded`, `aria-controls`, `aria-haspopup` (`dialog`), `onClick` and `onKeydown`',
             },
             text: {
               type: 'string',

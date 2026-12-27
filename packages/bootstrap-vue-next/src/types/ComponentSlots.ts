@@ -974,7 +974,15 @@ export type BPaginationSlots = {
   ellipsis?: (props: Record<string, never>) => any
 }
 
-export interface BDatepickerActivatorSlotsData extends BMenuActivatorSlotsData {
+export type BDatepickerToggleProps = Omit<BMenuToggleProps, 'aria-haspopup'> & {
+  'aria-haspopup': 'dialog'
+}
+export interface BDatepickerActivatorSlotsData extends Omit<BMenuActivatorSlotsData, 'props'> {
+  /**
+   * Bind with `v-bind="props"` on the element that opens the calendar. It wires the click and
+   * keyboard handlers, `aria-haspopup`, `aria-expanded`, `aria-controls` and `.show`
+   */
+  props: BDatepickerToggleProps
   /** The selected dates, formatted */
   text: string
 }
