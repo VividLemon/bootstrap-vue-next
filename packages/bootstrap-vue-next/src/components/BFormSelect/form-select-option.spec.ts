@@ -1,7 +1,7 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BFormSelectOption from './BFormSelectOption.vue'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { ref } from 'vue'
+import { h, nextTick, ref } from 'vue'
 import { formSelectKey } from '../../utils/keys'
 
 describe('form-select-option', () => {
@@ -172,12 +172,19 @@ describe('form-select-option', () => {
     expect(wrapper.attributes('value')).toBe('false')
   })
 
-  it('without a value, the text is the value', () => {
-    const wrapper = mount(BFormSelectOption, { slots: { default: 'Apple' } })
-    expect(wrapper.attributes('value')).toBeUndefined()
-    expect((wrapper.element as HTMLOptionElement).value).toBe('Apple')
-    // Vue reads `_value` before the native value
-    expect('_value' in wrapper.element).toBe(false)
+  it('without a value, the text is the value, with its whitespace collapsed', () => {
+    const wrapper = mount(BFormSelectOption, {
+      slots: { default: () => [' Apple\n  ', h('b', 'pie'), ' '] },
+    })
+    expect(wrapper.attributes('value')).toBe('Apple pie')
+  })
+
+  it('without a value, the value follows the text', async () => {
+    const text = ref('Apple')
+    const wrapper = mount(BFormSelectOption, { slots: { default: () => text.value } })
+    text.value = 'Pear'
+    await nextTick()
+    expect(wrapper.attributes('value')).toBe('Pear')
   })
 
   it('keeps an explicit null value', () => {
@@ -194,8 +201,7 @@ describe('form-select-option', () => {
       slots: { default: 'Apple' },
     })
     await wrapper.setProps({ value: undefined })
-    expect((wrapper.element as HTMLOptionElement).value).toBe('Apple')
-    expect('_value' in wrapper.element).toBe(false)
+    expect(wrapper.attributes('value')).toBe('Apple')
   })
 
   it('without a value, is selected when the model is its text', () => {

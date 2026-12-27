@@ -689,7 +689,7 @@ describe('BFormSelect', () => {
       },
     })
     const select = wrapper.element as HTMLSelectElement
-    expect(wrapper.get('option').attributes('value')).toBeUndefined()
+    expect(wrapper.get('option').attributes('value')).toBe('Apple')
     expect(select.selectedIndex).toBe(1)
 
     select.selectedIndex = 0
@@ -751,7 +751,7 @@ describe('BFormSelect', () => {
       ),
     )
     expect(html).toMatch(/<option value="b">/)
-    expect(html).toMatch(/<option selected>/)
+    expect(html).toMatch(/<option value="Apple" selected>/)
   })
 
   it('options inside groups render their text without an option slot', () => {
