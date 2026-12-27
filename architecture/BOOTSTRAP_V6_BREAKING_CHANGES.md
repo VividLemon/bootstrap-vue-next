@@ -741,9 +741,9 @@ The six reka-ui date/time components are replaced by one `BDatepicker` on Bootst
 
 ### BFormSelectOption
 
-| Change                                                 | Before (1.x)                                                         | After                                                                                                                                  | Migration                                                                                                     | PR   |
-| ------------------------------------------------------ | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---- |
-| An option without a `value` uses its text as the value | the value was `undefined`: selecting it set the model to `undefined` | the value is the text of the default slot, as in a native `<option>`: selecting it sets the model to the text, and the text selects it | behavior: for an option that means "nothing", set `:value="null"` (an `undefined` model no longer selects it) | #267 |
+| Change                                                 | Before (1.x)                                                         | After                                                                                                         | Migration                                                                                                     | PR   |
+| ------------------------------------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---- |
+| An option without a `value` uses its text as the value | the value was `undefined`: selecting it set the model to `undefined` | no `value` bound, as in a native `<option>`: selecting it sets the model to the text, and the text selects it | behavior: for an option that means "nothing", set `:value="null"` (an `undefined` model no longer selects it) | #267 |
 
 ### BFormSelectOptionGroup
 

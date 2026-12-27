@@ -60,8 +60,7 @@ value, like a native `<option>`. Selecting `<BFormSelectOption>Apple</BFormSelec
 model to `'Apple'`, and setting the model to `'Apple'` selects it. For an entry of `options`, the value
 is its `text`, whatever the `option` slot renders.
 
-Set the `value` yourself for an empty option (`:value="null"` or `value=""`), and when the option's
-content is another component, because its text can't be read.
+For an empty option, set the value: `:value="null"` or `value=""`.
 
 ### Option notes
 

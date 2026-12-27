@@ -2,8 +2,7 @@ import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BFormSelect from './BFormSelect.vue'
 import BFormSelectOption from './BFormSelectOption.vue'
-import { createSSRApp, h, ref } from 'vue'
-import { renderToString } from 'vue/server-renderer'
+import { h, ref } from 'vue'
 
 describe('BFormSelect', () => {
   enableAutoUnmount(afterEach)
@@ -689,7 +688,7 @@ describe('BFormSelect', () => {
       },
     })
     const select = wrapper.element as HTMLSelectElement
-    expect(wrapper.get('option').attributes('value')).toBe('Apple')
+    expect(wrapper.get('option').attributes('value')).toBeUndefined()
     expect(select.selectedIndex).toBe(1)
 
     select.selectedIndex = 0
@@ -739,19 +738,6 @@ describe('BFormSelect', () => {
     select.options[1].selected = true
     await wrapper.trigger('change')
     expect(wrapper.emitted('update:modelValue')).toEqual([[['Apple', 'b']]])
-  })
-
-  it('server renders an option without a value as selected when the model is its text', async () => {
-    const html = await renderToString(
-      createSSRApp(() =>
-        h(BFormSelect, { modelValue: 'Apple' }, () => [
-          h(BFormSelectOption, { value: 'b' }, () => 'Banana'),
-          h(BFormSelectOption, () => 'Apple'),
-        ]),
-      ),
-    )
-    expect(html).toMatch(/<option value="b">/)
-    expect(html).toMatch(/<option value="Apple" selected>/)
   })
 
   it('options inside groups render their text without an option slot', () => {

@@ -1,7 +1,7 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BFormSelectOption from './BFormSelectOption.vue'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { h, nextTick, ref } from 'vue'
+import { ref } from 'vue'
 import { formSelectKey } from '../../utils/keys'
 
 describe('form-select-option', () => {
@@ -172,19 +172,12 @@ describe('form-select-option', () => {
     expect(wrapper.attributes('value')).toBe('false')
   })
 
-  it('without a value, the text is the value, with its whitespace collapsed', () => {
-    const wrapper = mount(BFormSelectOption, {
-      slots: { default: () => [' Apple\n  ', h('b', 'pie'), ' '] },
-    })
-    expect(wrapper.attributes('value')).toBe('Apple pie')
-  })
-
-  it('without a value, the value follows the text', async () => {
-    const text = ref('Apple')
-    const wrapper = mount(BFormSelectOption, { slots: { default: () => text.value } })
-    text.value = 'Pear'
-    await nextTick()
-    expect(wrapper.attributes('value')).toBe('Pear')
+  it('without a value, binds none, so the text is the value', () => {
+    const wrapper = mount(BFormSelectOption, { slots: { default: 'Apple' } })
+    expect(wrapper.attributes('value')).toBeUndefined()
+    expect((wrapper.element as HTMLOptionElement).value).toBe('Apple')
+    // Vue's `v-model` reads `_value` before the native value
+    expect('_value' in wrapper.element).toBe(false)
   })
 
   it('keeps an explicit null value', () => {
@@ -193,25 +186,6 @@ describe('form-select-option', () => {
       slots: { default: 'Choose...' },
     })
     expect(wrapper.element).toHaveProperty('_value', null)
-  })
-
-  it('goes back to the text when the value is removed', async () => {
-    const wrapper = mount(BFormSelectOption, {
-      props: { value: 'a' as string | undefined },
-      slots: { default: 'Apple' },
-    })
-    await wrapper.setProps({ value: undefined })
-    expect(wrapper.attributes('value')).toBe('Apple')
-  })
-
-  it('without a value, is selected when the model is its text', () => {
-    const wrapper = mount(BFormSelectOption, {
-      slots: { default: ' Apple ' },
-      global: {
-        provide: { [formSelectKey as unknown as symbol]: { modelValue: ref('Apple') } },
-      },
-    })
-    expect(wrapper.attributes('selected')).toBeDefined()
   })
 
   // --- formSelectKey injection (isSelected) ---
