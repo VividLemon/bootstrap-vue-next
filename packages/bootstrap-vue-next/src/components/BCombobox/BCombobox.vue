@@ -203,7 +203,11 @@
         </svg>
       </button>
     </template>
-    <div v-if="showNoResults" class="combobox-no-results" role="status">
+    <div
+      v-if="showNoResults && (slots['no-results'] || uiProps.noResultsText)"
+      class="combobox-no-results"
+      role="status"
+    >
       <slot name="no-results" :query>{{ uiProps.noResultsText }}</slot>
     </div>
   </BMenu>
@@ -661,10 +665,14 @@ const add = (value: Value | string): boolean => {
     if (currentValues().some((v) => sameValue(v, existing.value))) return false
     return selectOption(existing)
   }
-  if (!props.allowCustom || typeof value !== 'string' || !value.trim()) return false
+  if (!props.allowCustom || typeof value !== 'string') return false
+  const text = value.trim()
+  // A custom value added earlier in this tick is not among the options until the parent renders,
+  // and `selectOption` would toggle it off
+  if (!text || currentValues().some((v) => sameValue(v, text))) return false
   return selectOption({
-    value: value.trim() as Value,
-    text: value.trim(),
+    value: text as Value,
+    text,
     disabled: false,
     custom: true,
   })
