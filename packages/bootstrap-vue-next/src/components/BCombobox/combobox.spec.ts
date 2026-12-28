@@ -734,6 +734,78 @@ describe('combobox', () => {
       expect(editor().value).toBe('d')
     })
 
+    describe('several values in one go', () => {
+      const typeText = (text: string) => {
+        editor().value = text
+        editor().dispatchEvent(new Event('input', { bubbles: true }))
+      }
+      const pasteText = (text: string) => {
+        const event = new Event('paste', { bubbles: true, cancelable: true })
+        Object.assign(event, { clipboardData: { getData: () => text } })
+        editor().dispatchEvent(event)
+      }
+      /** A `v-model` parent: the model prop only changes when the parent re-renders */
+      const mountTags = (initial: string[], props: Record<string, unknown> = {}) => {
+        const model = ref(initial)
+        const wrapper = mount(
+          () =>
+            h(BCombobox, {
+              id: 'cb',
+              multiple: true,
+              allowCustom: true,
+              separator: ',',
+              ...props,
+              modelValue: model.value,
+              'onUpdate:modelValue': (value: unknown) => {
+                model.value = value as string[]
+              },
+            }),
+          { attachTo: document.body },
+        )
+        return { model, combobox: wrapper.getComponent(BCombobox) }
+      }
+
+      it.each([
+        ['typed', typeText],
+        ['pasted', pasteText],
+      ])('%s: skips duplicates of the model and of each other', async (_, enter) => {
+        const { model, combobox } = mountTags(['apple'])
+        enter('apple, pear,pear ,fig,')
+        await nextTick()
+        expect(model.value).toEqual(['apple', 'pear', 'fig'])
+        expect(combobox.emitted('add')?.map(([value]) => value)).toEqual(['pear', 'fig'])
+        expect(combobox.emitted('remove')).toBeUndefined()
+      })
+
+      it.each([
+        ['typed', typeText],
+        ['pasted', pasteText],
+      ])('%s: stops at maxItems, not counting duplicates', async (_, enter) => {
+        const { model, combobox } = mountTags(['apple'], { maxItems: 3 })
+        enter('pear,pear,fig,kiwi,')
+        await nextTick()
+        expect(model.value).toEqual(['apple', 'pear', 'fig'])
+        expect(combobox.emitted('add')?.map(([value]) => value)).toEqual(['pear', 'fig'])
+      })
+
+      it('adds nothing while the model is over maxItems', async () => {
+        const { model, combobox } = mountTags(['apple', 'pear', 'fig'], { maxItems: 2 })
+        typeText('kiwi,')
+        await nextTick()
+        expect(model.value).toEqual(['apple', 'pear', 'fig'])
+        expect(combobox.emitted('add')).toBeUndefined()
+      })
+
+      it('add() with spaces around a selected value does not remove it', async () => {
+        const { model, combobox } = mountTags(['apple'])
+        const { add } = combobox.vm as unknown as { add: (value: string) => boolean }
+        expect(add(' apple ')).toBe(false)
+        await nextTick()
+        expect(model.value).toEqual(['apple'])
+        expect(combobox.emitted('remove')).toBeUndefined()
+      })
+    })
+
     it('createOnBlur adds on blur', async () => {
       const wrapper = mountCombobox({
         modelValue: null,
@@ -844,6 +916,23 @@ describe('combobox', () => {
       expect(menuOf().querySelector('.combobox-no-results')?.textContent?.trim()).toBe(
         'No results found',
       )
+    })
+
+    it('renders no .combobox-no-results when its text is empty, unless the slot fills it', async () => {
+      const props = { button: true, search: true, noResultsText: '' }
+      const search = async (wrapper: ReturnType<typeof mountCombobox>) => {
+        toggle().click()
+        await flush()
+        await wrapper.get('.combobox-search-input').setValue('zzz')
+        expect(items()).toHaveLength(0)
+      }
+      const wrapper = mountCombobox(props)
+      await search(wrapper)
+      expect(menuOf().querySelector('.combobox-no-results')).toBeNull()
+      wrapper.unmount()
+
+      await search(mountCombobox(props, { 'no-results': () => 'Nothing' }))
+      expect(menuOf().querySelector('.combobox-no-results')?.textContent).toBe('Nothing')
     })
 
     it('disabled disables the toggle and does not open', async () => {

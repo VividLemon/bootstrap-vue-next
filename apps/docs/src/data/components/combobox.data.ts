@@ -120,7 +120,8 @@ export default {
         noResultsText: {
           type: 'string',
           default: 'No results found',
-          description: 'Shown in `.combobox-no-results` when the search matches nothing',
+          description:
+            'Shown in `.combobox-no-results` when the search matches nothing. An empty string shows nothing',
         },
         open: {
           type: 'boolean',
