@@ -449,8 +449,16 @@ const itemClick = (event: Event) => {
   void hide('item')
 }
 
-// Auto-close: a port of v6 `Menu.clearMenus`, listening on the document only while open
+// Auto-close: a port of v6 `Menu.clearMenus`, listening on the document only while open.
+// Vue renders between the listeners of one user click, so a menu opened by a button outside it is
+// already listening when that click reaches the document. Only events that began while the menu was
+// open can close it: those also passed the capture listener on their way down
+const eventsWhileOpen = new WeakSet<Event>()
+const onDocumentCapture = (event: Event) => {
+  eventsWhileOpen.add(event)
+}
 const onDocumentEvent = (event: Event) => {
+  if (!eventsWhileOpen.has(event)) return
   if (!visible.value || props.autoClose === false || itemClicks.has(event)) return
   const isKeyup = event.type === 'keyup'
   if ((event as MouseEvent).button === 2 || (isKeyup && (event as KeyboardEvent).key !== 'Tab')) {
@@ -478,8 +486,9 @@ const onDocumentEvent = (event: Event) => {
   }
   void hide(isKeyup ? 'tab' : isMenuTarget ? 'click-inside' : 'click-outside')
 }
-useEventListener(() => (visible.value ? getSafeDocument() : null), 'click', onDocumentEvent)
-useEventListener(() => (visible.value ? getSafeDocument() : null), 'keyup', onDocumentEvent)
+const openDocument = () => (visible.value ? getSafeDocument() : null)
+useEventListener(openDocument, ['click', 'keyup'], onDocumentCapture, { capture: true })
+useEventListener(openDocument, ['click', 'keyup'], onDocumentEvent)
 
 provide(menuInjectionKey, {
   id: computedId,

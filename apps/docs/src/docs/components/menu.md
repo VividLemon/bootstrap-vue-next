@@ -143,7 +143,7 @@ By default the menu closes on any click, except on its toggle and on form contro
 - `'outside'`: only clicks outside the menu
 - `false`: only the toggle, <kbd>Esc</kbd> and the methods close it
 
-Moving focus out of the menu with <kbd>Tab</kbd> also closes it (except with `false`). <kbd>Esc</kbd> always closes it.
+Moving focus out of the menu with <kbd>Tab</kbd> also closes it (except with `false`). <kbd>Esc</kbd> always closes it. A click elsewhere on the page that opens the menu, through `v-model` or its methods, does not close it again.
 
 <<< DEMO ./demo/MenuAutoClose.vue#template{vue-html}
 
