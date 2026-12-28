@@ -306,10 +306,10 @@ provide(carouselInjectionKey, {
       // Before mount, the slides before this one have registered: enough to find the first slide with
       // a key
       isActive: computed(() => slides.value.indexOf(slide) === renderedIndex.value),
+      unregister: () => {
+        slides.value = slides.value.filter((item) => item !== slide)
+      },
     }
-  },
-  unregister: (slide) => {
-    slides.value = slides.value.filter((item) => item !== slide)
   },
 })
 

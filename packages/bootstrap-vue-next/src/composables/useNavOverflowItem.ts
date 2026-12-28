@@ -37,8 +37,8 @@ export const useNavOverflowItem = (
         focus: () => element.value?.querySelector<HTMLElement>('.nav-link')?.focus(),
       }) as NavOverflowEntry,
   )
-  overflow.register(entry)
-  onBeforeUnmount(() => overflow.unregister(entry))
+  const { unregister } = overflow.register(entry)
+  onBeforeUnmount(unregister)
 
   return { overflowed: computed(() => overflow.isOverflowed(id.value)) }
 }

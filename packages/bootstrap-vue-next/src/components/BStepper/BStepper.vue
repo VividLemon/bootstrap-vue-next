@@ -56,9 +56,11 @@ provide(stepperInjectionKey, {
   currentIndex: modelValue,
   register: (item) => {
     items.value = [...items.value, item]
-  },
-  unregister: (item) => {
-    items.value = items.value.filter((other) => other !== item)
+    return {
+      unregister: () => {
+        items.value = items.value.filter((other) => other !== item)
+      },
+    }
   },
   indexOf: (item) => items.value.indexOf(item),
 })

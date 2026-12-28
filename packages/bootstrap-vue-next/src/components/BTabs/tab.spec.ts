@@ -21,10 +21,12 @@ function createMockParentData(overrides: Record<string, unknown> = {}) {
     activeInternalId,
     registerTab: (tab: ComputedRef<TabType>) => {
       registeredTabs.push(tab)
-    },
-    unregisterTab: (tab: ComputedRef<TabType>) => {
-      const idx = registeredTabs.indexOf(tab)
-      if (idx !== -1) registeredTabs.splice(idx, 1)
+      return {
+        unregister: () => {
+          const idx = registeredTabs.indexOf(tab)
+          if (idx !== -1) registeredTabs.splice(idx, 1)
+        },
+      }
     },
     registeredTabs,
     ...overrides,

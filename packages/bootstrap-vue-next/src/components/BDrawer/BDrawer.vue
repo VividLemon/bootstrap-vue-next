@@ -114,8 +114,8 @@ const slots = defineSlots<BDrawerSlots>()
 const navbar = inject(navbarInjectionKey, null)
 
 const computedId = useId(() => props.id || navbar?.defaultDrawerId?.value, 'drawer')
-navbar?.registerDrawer?.(computedId)
-onBeforeUnmount(() => navbar?.unregisterDrawer?.(computedId))
+const registration = navbar?.registerDrawer?.(computedId)
+onBeforeUnmount(() => registration?.unregister())
 const modelValue = defineModel<Exclude<BDrawerProps['modelValue'], undefined>>({ default: false })
 
 const element = useTemplateRef<HTMLDialogElement | null>('element')

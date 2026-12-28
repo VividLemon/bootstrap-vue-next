@@ -195,10 +195,10 @@ const open = () => {
   isOpen.value = true
 }
 
-parentLevel?.register(handle)
+const registration = parentLevel?.register(handle)
 onBeforeUnmount(() => {
   cancelHoverTimer()
-  parentLevel?.unregister(handle)
+  registration?.unregister()
 })
 watch(
   () => props.disabled,

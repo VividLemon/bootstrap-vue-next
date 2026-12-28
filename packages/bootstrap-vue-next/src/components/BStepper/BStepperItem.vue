@@ -44,8 +44,8 @@ const rootRef = useTemplateRef<HTMLElement | ComponentPublicInstance>('rootRef')
 
 // The stepper derives this item's state from its place in the list and the stepper's `v-model`
 const stepper = inject(stepperInjectionKey, null)
-stepper?.register(rootRef)
-onBeforeUnmount(() => stepper?.unregister(rootRef))
+const registration = stepper?.register(rootRef)
+onBeforeUnmount(() => registration?.unregister())
 
 const index = computed(() => stepper?.indexOf(rootRef) ?? -1)
 const currentIndex = computed(() => stepper?.currentIndex.value)

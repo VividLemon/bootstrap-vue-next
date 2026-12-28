@@ -61,9 +61,11 @@ const drawers = shallowRef<readonly Readonly<Ref<string>>[]>([])
 const drawerId = computed(() => drawers.value.at(-1)?.value ?? defaultDrawerId.value)
 const registerDrawer = (id: Readonly<Ref<string>>) => {
   drawers.value = [...drawers.value, id]
-}
-const unregisterDrawer = (id: Readonly<Ref<string>>) => {
-  drawers.value = drawers.value.filter((entry) => entry !== id)
+  return {
+    unregister: () => {
+      drawers.value = drawers.value.filter((entry) => entry !== id)
+    },
+  }
 }
 
 provide(navbarInjectionKey, {
@@ -71,6 +73,5 @@ provide(navbarInjectionKey, {
   drawerId,
   defaultDrawerId,
   registerDrawer,
-  unregisterDrawer,
 })
 </script>

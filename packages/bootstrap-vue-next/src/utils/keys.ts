@@ -36,12 +36,18 @@ const createBvnInjectionKey = (name: string) => withBvnPrefix(name) as unknown a
 const createBvnRegistryInjectionKey = (name: string) =>
   withBvnPrefix(`${name}__registry`) as unknown as symbol
 
+/** What registering through an injected parent or registry returns. `unregister` twice does nothing */
+export interface Registration {
+  readonly unregister: () => void
+}
+
 // BCarousel
 export const carouselInjectionKey: InjectionKey<{
   // Each slide registers an object that is its identity: its template ref (null in setup) and its
   // `value`
-  register: (slide: CarouselSlideRegistration) => { isActive: Readonly<Ref<boolean>> }
-  unregister: (slide: CarouselSlideRegistration) => void
+  register: (
+    slide: CarouselSlideRegistration,
+  ) => Registration & { readonly isActive: Readonly<Ref<boolean>> }
 }> = createBvnInjectionKey('carousel')
 
 export interface CarouselSlideRegistration {
@@ -54,8 +60,7 @@ export const tabsInjectionKey: InjectionKey<{
   lazy: Readonly<Ref<boolean>>
   card: Readonly<Ref<boolean>>
   noTransition: Readonly<Ref<boolean>>
-  registerTab: (tab: ComputedRef<TabType>) => void
-  unregisterTab: (tab: ComputedRef<TabType>) => void
+  registerTab: (tab: ComputedRef<TabType>) => Registration
   activeTabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
   inactiveTabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
   tabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
@@ -90,8 +95,7 @@ export const stepperInjectionKey: InjectionKey<{
   /** The stepper's `v-model`: the index of the current step */
   currentIndex: Readonly<Ref<number | undefined>>
   // Each item registers its template ref, which is also its identity (the element is null in setup)
-  register: (el: StepperItemElement) => void
-  unregister: (el: StepperItemElement) => void
+  register: (el: StepperItemElement) => Registration
   /** The item's place in the list, `-1` when it isn't registered */
   indexOf: (el: StepperItemElement) => number
 }> = createBvnInjectionKey('stepper')
@@ -160,8 +164,7 @@ export interface RegisterShowHideMapValue {
   toggle: (resolveOnHide?: boolean) => Promise<boolean | string | null>
   show: (resolveOnHide?: boolean) => Promise<boolean | string | null>
   hide: (trigger?: string, noTraverse?: boolean) => Promise<boolean | string | null>
-  registerTrigger: (trigger: string, el: Element) => void
-  unregisterTrigger: (trigger: string, el: Element, clean: boolean) => void
+  registerTrigger: (trigger: string, el: Element) => Registration
 }
 
 /**
@@ -175,8 +178,7 @@ export interface RegisterShowHideInstances {
 
 export interface RegisterShowHideValue {
   // The entry object is its identity: ids can repeat, and can change while registered
-  register: (entry: RegisterShowHideMapValue) => void
-  unregister: (entry: RegisterShowHideMapValue) => void
+  register: (entry: RegisterShowHideMapValue) => Registration
   /** Moves a registered entry to a new id */
   updateId: (entry: RegisterShowHideMapValue, newId: string) => void
   values: Ref<Map<string, RegisterShowHideInstances>>
@@ -203,8 +205,7 @@ export const menuInjectionKey: InjectionKey<{
  * so opening one closes its siblings and closing a level closes everything nested in it
  */
 export const menuLevelInjectionKey: InjectionKey<{
-  readonly register: (submenu: MenuLevelSubmenu) => void
-  readonly unregister: (submenu: MenuLevelSubmenu) => void
+  readonly register: (submenu: MenuLevelSubmenu) => Registration
   /** Closes the open submenus of this level, except `keep` */
   readonly closeOthers: (keep?: MenuLevelSubmenu) => void
 }> = createBvnInjectionKey('menuLevel')
@@ -258,9 +259,7 @@ export interface NavOverflowContext {
   readonly setNav: (element: HTMLElement | null) => void
   /** The bound nav unmounts: another nav can bind */
   readonly unbindNav: () => void
-  readonly register: (entry: Readonly<Ref<NavOverflowEntry>>) => void
-  /** Unregisters an item (the same ref) */
-  readonly unregister: (entry: Readonly<Ref<NavOverflowEntry>>) => void
+  readonly register: (entry: Readonly<Ref<NavOverflowEntry>>) => Registration
   /** Whether the item with this id is in the More menu (its `li` is hidden) */
   readonly isOverflowed: (id: string) => boolean
 }
@@ -282,9 +281,7 @@ export const navbarInjectionKey: InjectionKey<{
   /** The id a drawer inside this navbar takes when it has no `id`, so the server renders it too */
   defaultDrawerId?: Readonly<Ref<string>>
   /** Registers a drawer inside this navbar by its id ref, which is also its identity */
-  registerDrawer?: (id: Readonly<Ref<string>>) => void
-  /** Unregisters a drawer registered with `registerDrawer` (the same id ref) */
-  unregisterDrawer?: (id: Readonly<Ref<string>>) => void
+  registerDrawer?: (id: Readonly<Ref<string>>) => Registration
 }> = createBvnInjectionKey('navbar')
 
 export const breadcrumbGlobalIndexKey = `${genericBvnPrefix}global_breadcrumb`
@@ -311,8 +308,7 @@ export interface DialogStackValue {
   registry: Readonly<ShallowRef<readonly DialogStackEntry[]>>
   /** The open dialogs, in the order they opened (last is topmost) */
   stack: Readonly<ShallowRef<readonly DialogStackEntry[]>>
-  register: (entry: DialogStackEntry) => void
-  unregister: (entry: DialogStackEntry) => void
+  register: (entry: DialogStackEntry) => Registration
   /** Puts a registered dialog on top of the stack, or takes it out */
   setOpen: (entry: DialogStackEntry, open: boolean) => void
 }

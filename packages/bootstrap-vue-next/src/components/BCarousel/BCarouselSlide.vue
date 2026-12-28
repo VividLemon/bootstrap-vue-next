@@ -47,6 +47,7 @@ const slide = {
   el: useTemplateRef<HTMLElement>('el'),
   value: toRef(() => props.value),
 }
-const isActive = parentData?.register(slide).isActive
-onBeforeUnmount(() => parentData?.unregister(slide))
+const registration = parentData?.register(slide)
+onBeforeUnmount(() => registration?.unregister())
+const isActive = registration?.isActive
 </script>

@@ -237,7 +237,7 @@ describe('useShowHide', () => {
     const { api, names } = mountHost()
     await flush()
     const button = document.createElement('button')
-    api().registerTrigger('click', button)
+    const { unregister } = api().registerTrigger('click', button)
     expect(button.getAttribute('aria-expanded')).toBe('false')
     button.click()
     await flush()
@@ -248,17 +248,28 @@ describe('useShowHide', () => {
     button.click()
     await flush()
     expect(button.getAttribute('aria-expanded')).toBe('false')
-    api().unregisterTrigger('click', button, true)
+    unregister()
     expect(button.hasAttribute('aria-expanded')).toBe(false)
   })
 
-  it('unregisterTrigger with clean=false keeps aria-expanded', async () => {
-    const { api } = mountHost()
+  it('a trigger registered twice stays a trigger until both are unregistered', async () => {
+    const { api, names } = mountHost()
     await flush()
     const button = document.createElement('button')
-    api().registerTrigger('click', button)
-    api().unregisterTrigger('click', button, false)
+    const first = api().registerTrigger('click', button)
+    const second = api().registerTrigger('click', button)
+    first.unregister()
+    first.unregister()
     expect(button.getAttribute('aria-expanded')).toBe('false')
+    button.click()
+    await flush()
+    // One listener, however often it is registered
+    expect(names().filter((name) => name === 'toggle')).toHaveLength(1)
+    second.unregister()
+    expect(button.hasAttribute('aria-expanded')).toBe(false)
+    button.click()
+    await flush()
+    expect(names().filter((name) => name === 'toggle')).toHaveLength(1)
   })
 
   it('resolves a pending change with false on unmount and emits nothing more', async () => {
