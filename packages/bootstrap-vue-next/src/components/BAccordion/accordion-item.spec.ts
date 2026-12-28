@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { h, nextTick } from 'vue'
+import { h, nextTick, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import BAccordionItem from './BAccordionItem.vue'
 import type { AccordionIconProps } from '../../types'
@@ -53,7 +53,8 @@ describe('accordion-item', () => {
 
     it('title slot overrides title prop and receives open', () => {
       const wrapper = mount(BAccordionItem, {
-        props: { title: 'Prop', modelValue: true },
+        props: { title: 'Prop' },
+        attrs: { open: '' },
         slots: { title: (p: { open: boolean }) => h('b', `Slot ${p.open}`) },
       })
       expect(wrapper.get('summary b').text()).toBe('Slot true')
@@ -115,35 +116,52 @@ describe('accordion-item', () => {
       expect((wrapper.element as HTMLDetailsElement).open).toBe(false)
     })
 
-    it('modelValue true opens the details', () => {
-      const wrapper = mount(BAccordionItem, { props: { modelValue: true } })
+    it('the open attribute opens the details', () => {
+      const wrapper = mount(BAccordionItem, { attrs: { open: '' } })
       expect((wrapper.element as HTMLDetailsElement).open).toBe(true)
     })
 
-    it('reacts to modelValue changes', async () => {
-      const wrapper = mount(BAccordionItem, { props: { modelValue: false } })
-      await wrapper.setProps({ modelValue: true })
-      expect((wrapper.element as HTMLDetailsElement).open).toBe(true)
-      await wrapper.setProps({ modelValue: false })
+    it('has no model: modelValue does not open it, and no update is emitted', async () => {
+      const wrapper = mount(BAccordionItem, { attrs: { modelValue: true } })
       expect((wrapper.element as HTMLDetailsElement).open).toBe(false)
+      await nativeToggle(wrapper.element, true)
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
     })
 
-    it('syncs a native toggle into v-model and emits toggle', async () => {
-      const wrapper = mount(BAccordionItem)
+    it('opens and closes by itself, and emits toggle', async () => {
+      const wrapper = mount(BAccordionItem, {
+        slots: { title: (p: { open: boolean }) => String(p.open) },
+      })
       await nativeToggle(wrapper.element, true)
-      expect(wrapper.emitted('update:modelValue')).toEqual([[true]])
+      expect(wrapper.get('summary').text()).toBe('true')
       expect(wrapper.emitted('toggle')).toHaveLength(1)
       await nativeToggle(wrapper.element, false)
-      expect(wrapper.emitted('update:modelValue')).toEqual([[true], [false]])
+      expect(wrapper.get('summary').text()).toBe('false')
       expect(wrapper.emitted('toggle')).toHaveLength(2)
     })
 
-    it('does not emit update:modelValue when the toggle matches the model', async () => {
-      const wrapper = mount(BAccordionItem, { props: { modelValue: true } })
-      wrapper.element.dispatchEvent(new Event('toggle'))
+    it('stays closed by the user when it re-renders with the open attribute', async () => {
+      const wrapper = mount(BAccordionItem, { props: { title: 'One' }, attrs: { open: '' } })
+      await nativeToggle(wrapper.element, false)
+      await wrapper.setProps({ title: 'Two' })
+      expect(wrapper.get('summary').text()).toBe('Two')
+      expect((wrapper.element as HTMLDetailsElement).open).toBe(false)
+    })
+
+    it('follows a bound open attribute that changes', async () => {
+      const open = ref(false)
+      const wrapper = mount(() =>
+        h(BAccordionItem, { open: open.value }, { title: (p: { open: boolean }) => `${p.open}` }),
+      )
+      const el = wrapper.get('details').element as HTMLDetailsElement
+      open.value = true
       await nextTick()
-      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
-      expect(wrapper.emitted('toggle')).toHaveLength(1)
+      await nextTick()
+      expect(el.open).toBe(true)
+      expect(wrapper.get('summary').text()).toBe('true')
+      open.value = false
+      await nextTick()
+      expect(el.open).toBe(false)
     })
 
     it('does not emit show/hide lifecycle events', async () => {
@@ -173,7 +191,8 @@ describe('accordion-item', () => {
 
     it('lazy renders immediately when initially open', () => {
       const wrapper = mount(BAccordionItem, {
-        props: { lazy: true, modelValue: true },
+        props: { lazy: true },
+        attrs: { open: '' },
         slots: { default: 'Body' },
       })
       expect(wrapper.get('.accordion-body').text()).toBe('Body')
@@ -198,9 +217,10 @@ describe('accordion-item', () => {
   describe('ssr', () => {
     it('renders the open attribute on the server', async () => {
       const html = await renderToString(
-        h(BAccordionItem, { id: 'x', modelValue: true, title: 'T' }, { default: () => 'B' }),
+        h(BAccordionItem, { id: 'x', open: '', lazy: true, title: 'T' }, { default: () => 'B' }),
       )
       expect(html).toMatch(/<details[^>]*\sopen/)
+      expect(html).toMatch(/accordion-body"[^>]*>(<!--.*?-->)*B/)
     })
 
     it('does not render open when closed', async () => {
@@ -211,7 +231,7 @@ describe('accordion-item', () => {
 
   it('icon slot gets the class and aria-hidden under props, next to open', () => {
     const wrapper = mount(BAccordionItem, {
-      props: { modelValue: true },
+      attrs: { open: '' },
       slots: {
         icon: ({ open, props }: { open: boolean; props: AccordionIconProps }) =>
           h('i', props, String(open)),

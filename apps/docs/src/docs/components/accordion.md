@@ -74,16 +74,24 @@ the header and turns it over while the item is open.
   key and never becomes the `<details>` id, so fragment links still target the `id`. A key that no
   item has opens nothing. When the last open item closes, the model becomes `undefined`, or `[]` with
   `free`.
-- Each `BAccordionItem` also has a boolean `v-model`. It follows changes made by the browser
-  (clicks, keyboard, find-in-page, fragment links, and siblings closed through the shared `name`).
+- Inside a `BAccordion`, this `v-model` is the only source of truth. It follows changes made by the
+  browser (clicks, keyboard, find-in-page, fragment links, and siblings closed through the shared
+  `name`). Items have no `v-model` of their own, and an `open` attribute on them is ignored. To start
+  with an item open, set the model: `<BAccordion model-value="first">`.
 - The `toggle` event is the native `ToggleEvent` of the `<details>`. It fires after the change and
   cannot be canceled. There are no `show`, `shown`, `hide` or `hidden` events.
 - Accordion items are not part of the show/hide registry: `v-b-toggle` and `useComponentToggle`
-  do not target them. Use `v-model` instead.
+  do not target them. Use the `v-model` of `BAccordion` instead.
 - Set `name` on `BAccordion` to override the shared name, for example to make items of two
   accordions close each other.
 
-An item can be used without `BAccordion`; it is then a plain `<details>` with its own `v-model`.
+### Standalone item
+
+An item can be used without `BAccordion`. It is then a plain, uncontrolled `<details>`: it opens and
+closes by itself and reports it through `toggle` (`event.newState` is `'open'` or `'closed'`). It has
+no `v-model`. Add the native `open` attribute to start with the item open, also in server-rendered
+HTML. As on any `<details>`, a bound `:open` is applied again only when its value changes.
+
 Bootstrap declares the accordion tokens on `.accordion`, so keep an `.accordion` wrapper.
 
 <<< DEMO ./demo/AccordionStandalone.vue

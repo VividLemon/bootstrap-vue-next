@@ -281,7 +281,6 @@ export interface BAccordionItemProps {
   headerAttrs?: Readonly<AttrsValue>
   id?: string
   lazy?: boolean
-  modelValue?: boolean
   noTransition?: boolean
   title?: string
   /**

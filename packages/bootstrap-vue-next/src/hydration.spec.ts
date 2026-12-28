@@ -321,6 +321,17 @@ describe('value-keyed first paint', () => {
     expect(html.match(/<details[^>]* open/g)).toHaveLength(1)
     expect(document.querySelector('details[open] summary')?.textContent).toContain('Two')
   })
+
+  it('a standalone BAccordionItem with the `open` attribute hydrates open, without a mismatch', async () => {
+    const { client, warnings, html } = await hydrate(() =>
+      h(Components.BAccordionItem, { open: '', lazy: true, title: 'One' }, () => 'Body'),
+    )
+    apps.push(client)
+    expect(hydrationWarnings(warnings)).toEqual([])
+    expect(html).toMatch(/<details[^>]* open/)
+    expect(html).toContain('Body')
+    expect(document.querySelector('details[open] .accordion-body')?.textContent).toBe('Body')
+  })
 })
 
 // Props that render a component in its shown state on the server, where it differs from the

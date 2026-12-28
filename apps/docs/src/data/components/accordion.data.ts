@@ -113,11 +113,6 @@ export default {
           description:
             'Renders the body content on the first open and keeps it afterwards. Lazy content cannot be found with find-in-page',
         },
-        modelValue: {
-          type: 'boolean',
-          default: false,
-          description: 'Whether the item is open (the `open` attribute of the `<details>`)',
-        },
         noTransition: {
           type: 'boolean',
           default: false,
@@ -136,18 +131,9 @@ export default {
         },
       } satisfies PropRecord<keyof BAccordionItemProps>,
       emits: {
-        'update:model-value': {
-          description: 'Emitted when the item opens or closes, including browser-driven changes',
-          args: {
-            value: {
-              type: 'boolean',
-              description: 'Whether the item is open',
-            },
-          },
-        },
         toggle: {
           description:
-            'The native `toggle` event of the `<details>`. Fired after the state changed and not cancelable',
+            'The native `toggle` event of the `<details>`. Fired after the state changed, including browser-driven changes, and not cancelable',
           args: {
             value: {
               type: 'ToggleEvent',
@@ -155,7 +141,7 @@ export default {
             },
           },
         },
-      } satisfies EmitRecord<keyof BAccordionItemEmits | 'update:model-value'>,
+      } satisfies EmitRecord<keyof BAccordionItemEmits>,
       slots: {
         default: {
           description: 'Content of the accordion body',
