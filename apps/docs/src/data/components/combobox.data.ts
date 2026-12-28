@@ -10,7 +10,7 @@ import {
 import { pick } from '../../utils/objectUtils'
 import { buildCommonProps } from '../../utils/commonProps'
 import { menuProps } from '../../utils/menuCommon'
-import { showHideEmits, showHideProps } from '../../utils/showHideData'
+import { clickToggleEmit, showHideEmits, showHideProps } from '../../utils/showHideData'
 
 const optionScope = {
   type: 'ComboboxOption',
@@ -175,6 +175,7 @@ export default {
           args: { value: { type: 'boolean', description: 'Whether the menu is open' } },
         },
         ...showHideEmits,
+        toggle: clickToggleEmit,
         add: {
           description:
             'Emitted before a value is added. Call `event.preventDefault()` to reject it',
@@ -271,7 +272,10 @@ export default {
         hide: { type: '() => Promise<boolean | string>', description: 'Closes the menu' },
         remove: { type: '(value: Value) => boolean', description: 'Removes a value' },
         show: { type: '() => Promise<boolean | string>', description: 'Opens the menu' },
-        toggle: { type: '() => Promise<boolean | string>', description: 'Toggles the menu' },
+        toggle: {
+          type: '() => Promise<boolean | string>',
+          description: 'Toggles the menu. Emits the cancelable `toggle` event first',
+        },
       } satisfies ExposedRecord,
     },
   }),

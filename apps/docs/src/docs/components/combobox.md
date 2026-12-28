@@ -163,7 +163,8 @@ focus onto the options, and <kbd>Enter</kbd> / <kbd>Space</kbd> select one.
 The menu opens and closes on its own. `v-model:open` reads or controls it, like the `v-model` of
 [`BMenu`](/docs/components/menu): the cancelable `show` / `hide` events are emitted, and a refused
 change (prevented, or opening while `disabled`) is written back. The exposed `show()`, `hide()`
-and `toggle()` methods do the same.
+and `toggle()` methods do the same; `toggle()` first emits the cancelable `toggle` event, as a click
+on the button combobox does.
 
 An editable combobox opens while you type only if an option matches. `v-model:open` and `show()`
 open the menu in any case, so check that there are options to show.

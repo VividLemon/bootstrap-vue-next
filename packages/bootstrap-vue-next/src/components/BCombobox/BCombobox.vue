@@ -517,7 +517,11 @@ const hide = async () => {
   if (!menu.value) return false
   return menu.value.hide()
 }
-const toggle = async () => (open.value ? hide() : show())
+// `BMenu`'s own, which emits the cancelable `toggle`
+const toggle = async () => {
+  if (!menu.value) return false
+  return menu.value.toggle()
+}
 
 const focus = () => {
   ;(props.button ? anchor.value : input.value)?.focus()

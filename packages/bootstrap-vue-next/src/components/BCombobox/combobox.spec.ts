@@ -856,6 +856,39 @@ describe('combobox', () => {
   })
 
   describe('exposed', () => {
+    const toggleOf = (wrapper: ReturnType<typeof mountCombobox>) =>
+      (wrapper.vm as unknown as { toggle: () => Promise<boolean | string> }).toggle()
+
+    it.each([
+      ['editable', {}],
+      ['button', { button: true }],
+    ] as const)('%s: toggle() emits toggle and opens, then closes the menu', async (_, props) => {
+      const wrapper = mountCombobox(props)
+      expect(await toggleOf(wrapper)).toBe(true)
+      expect(menuOf().classList).toContain('show')
+      expect(wrapper.emitted('toggle')).toHaveLength(1)
+      await toggleOf(wrapper)
+      expect(menuOf().classList).not.toContain('show')
+      expect(wrapper.emitted('toggle')).toHaveLength(2)
+      expect(wrapper.emitted('update:open')).toEqual([[true], [false]])
+    })
+
+    it('a prevented toggle leaves the menu as it is', async () => {
+      const wrapper = mountCombobox({ onToggle: (event: BvEvent) => event.preventDefault() })
+      expect(await toggleOf(wrapper)).toBe('toggle-prevented')
+      expect(menuOf().classList).not.toContain('show')
+      expect(wrapper.emitted('toggle-prevented')).toHaveLength(1)
+      expect(wrapper.emitted('update:open')).toBeUndefined()
+    })
+
+    it('toggle() does not open a disabled combobox', async () => {
+      const wrapper = mountCombobox({ disabled: true })
+      expect(await toggleOf(wrapper)).toBe(false)
+      expect(menuOf().classList).not.toContain('show')
+      expect(wrapper.emitted('toggle')).toBeUndefined()
+      expect(wrapper.emitted('update:open')).toBeUndefined()
+    })
+
     it('add / remove / clear', async () => {
       const wrapper = mountCombobox({ multiple: true, modelValue: [] })
       const vm = wrapper.vm as unknown as {
