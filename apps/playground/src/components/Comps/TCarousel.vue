@@ -4,6 +4,7 @@
       <BCol>
         <p>v-model: {{ modelValue }} — last event: {{ lastEvent }}</p>
         <BCarousel
+          ref="carousel"
           v-model="modelValue"
           controls
           indicators
@@ -25,6 +26,8 @@
           <BButton size="sm" @click="addFirst"
             >Insert a slide first (stays on the model slide)</BButton
           >
+          <BButton size="sm" @click="carousel?.pause()">pause()</BButton>
+          <BButton size="sm" @click="carousel?.cycle()">cycle()</BButton>
         </div>
       </BCol>
     </BRow>
@@ -57,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useTemplateRef } from 'vue'
 import type { SelectionKey } from 'bootstrap-vue-next'
 
 const photos = ref([
@@ -82,4 +85,5 @@ const goToLast = () => {
   modelValue.value = photos.value.at(-1)?.src
 }
 const lastEvent = ref('')
+const carousel = useTemplateRef('carousel')
 </script>

@@ -11,6 +11,7 @@
     <BButton size="sm" @click="carousel?.to('summary')">Summary</BButton>
     <BButton size="sm" @click="carousel?.cycle()">Cycle</BButton>
     <BButton size="sm" @click="carousel?.pause()">Pause</BButton>
+    <span>Autoplay: {{ carousel?.playing ? 'on' : 'off' }}</span>
   </div>
   <!-- #endregion template -->
 </template>

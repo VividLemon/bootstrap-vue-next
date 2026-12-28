@@ -88,11 +88,25 @@ Set Bootstrap's CSS variables on the carousel: `--bs-carousel-items` (slides per
 
 `autoplay` advances the slides every `interval` milliseconds (default `5000`). It pauses while the
 pointer is over the carousel (set `:pause="false"` to keep playing), skips ticks while the page or
-the carousel is hidden, and stops for good once the user interacts: a control, an indicator, the
-keyboard, or touching the slides. Autoplay is required to be pausable (WCAG 2.2.2), so use
+the carousel is hidden, and stops once the user interacts: a control, an indicator, the keyboard, or
+touching the slides. It then stays off until the play/pause button or `cycle()` starts it. Moving
+keyboard focus into the carousel does not pause it. Autoplay is required to be pausable (WCAG 2.2.2), so use
 `play-pause` with it; it renders a play/pause button labelled with `play-label` / `pause-label`.
 
 <<< DEMO ./demo/CarouselAutoplay.vue#template{vue-html}
+
+### Pause and cycle
+
+`cycle()` turns autoplay on, also without the `autoplay` prop, and `pause()` turns it off. Both are
+[exposed](#exposed-methods) and in the scope of the `controls` slot. They change the same state as the
+play/pause button and `playing`: after `pause()` the button shows Play.
+
+- `pause()` lasts until `cycle()` or the play/pause button is used, or `autoplay` changes to `true`.
+- Hovering only holds autoplay: `playing` stays `true`, and it resumes when the pointer leaves. It
+  does not resume after a `pause()`.
+
+This differs from Bootstrap, whose `pause()` only stops the timer, so autoplay resumes there the next
+time the pointer leaves the carousel.
 
 ### Interval per slide
 
@@ -142,7 +156,7 @@ previous / next buttons:
 ## Exposed methods
 
 Through a template ref: `next()`, `prev()`, `to(key)`, `cycle()`, `pause()`, `nextWhenVisible()` and
-the readonly `playing` ref. `to()` takes a slide key, like `v-model`, and does nothing for a key that
+the readonly `playing` ref. `pause()` lasts until `cycle()`, see [Pause and cycle](#pause-and-cycle). `to()` takes a slide key, like `v-model`, and does nothing for a key that
 no slide has.
 
 <<< DEMO ./demo/CarouselMethods.vue

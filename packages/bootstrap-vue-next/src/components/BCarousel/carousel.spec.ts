@@ -350,6 +350,88 @@ describe('carousel', () => {
       expect(wrapper.classes()).toContain('carousel-playing')
     })
 
+    describe.each([
+      ['exposed', 'exposed'],
+      ['controls slot', 'slot'],
+    ])('%s pause() and cycle()', (_, source) => {
+      const mountPlaying = async (props: Record<string, unknown> = {}) => {
+        let scope: CarouselControlsSlotProps | undefined
+        const wrapper = mount(BCarousel, {
+          props: { autoplay: true, interval: 1000, ...props },
+          slots: {
+            default: () => slides(),
+            ...(source === 'slot' && {
+              controls: (slotScope: CarouselControlsSlotProps) => {
+                scope = slotScope
+                return []
+              },
+            }),
+          },
+        })
+        await nextTick()
+        const api = () =>
+          source === 'slot'
+            ? scope!
+            : (wrapper.vm as unknown as Pick<CarouselControlsSlotProps, 'cycle' | 'pause'>)
+        return { wrapper, api }
+      }
+
+      it('pause() lasts through a hover, until cycle()', async () => {
+        const { wrapper, api } = await mountPlaying()
+        api().pause()
+        await wrapper.trigger('mouseenter')
+        await wrapper.trigger('mouseleave')
+        expect(wrapper.classes()).not.toContain('carousel-playing')
+        vi.advanceTimersByTime(5000)
+        expect(wrapper.emitted('slide')).toBeUndefined()
+        api().cycle()
+        await nextTick()
+        expect(wrapper.classes()).toContain('carousel-playing')
+        vi.advanceTimersByTime(1000)
+        expect(wrapper.emitted('slide')).toHaveLength(1)
+      })
+
+      it('pause() while hovering is not resumed by leaving', async () => {
+        const { wrapper, api } = await mountPlaying()
+        await wrapper.trigger('mouseenter')
+        api().pause()
+        await wrapper.trigger('mouseleave')
+        expect(wrapper.classes()).not.toContain('carousel-playing')
+      })
+
+      it('cycle() turns autoplay on without the autoplay prop, and hovering then pauses it', async () => {
+        const { wrapper, api } = await mountPlaying({ autoplay: false })
+        api().cycle()
+        await nextTick()
+        expect(wrapper.classes()).toContain('carousel-playing')
+        await wrapper.trigger('mouseenter')
+        expect(wrapper.classes()).not.toContain('carousel-playing')
+        await wrapper.trigger('mouseleave')
+        expect(wrapper.classes()).toContain('carousel-playing')
+      })
+    })
+
+    it('the play/pause button shows Play after pause(), and starts autoplay again', async () => {
+      const wrapper = mount(BCarousel, {
+        props: { autoplay: true, playPause: true },
+        slots: { default: () => slides() },
+      })
+      await nextTick()
+      const button = wrapper.get('.carousel-control-play-pause')
+      // Hovering is not a pause: the button keeps its state
+      await wrapper.trigger('mouseenter')
+      expect(button.attributes('aria-label')).toBe('Pause')
+      const vm = wrapper.vm as unknown as { pause: () => void; playing: boolean }
+      vm.pause()
+      await nextTick()
+      expect(vm.playing).toBe(false)
+      expect(button.attributes('aria-label')).toBe('Play')
+      expect(button.classes()).toContain('paused')
+      await button.trigger('click')
+      expect(button.attributes('aria-label')).toBe('Pause')
+      expect(wrapper.classes()).toContain('carousel-playing')
+    })
+
     it('pause false does not pause on hover', async () => {
       const wrapper = mount(BCarousel, {
         props: { autoplay: true, pause: false },

@@ -411,10 +411,12 @@ These map to components Bootstrap marks "New" in v6 and need large structural ch
 ### BAccordion / BAccordionItem
 
 - **Done (G5, `bootstrap-v6-g5-accordion`):** native `<details>` / `<summary>` markup, no `BCollapse`; `name`-based exclusivity; `v-model` of ids only (`index` removed); native `toggle` event only; `lazy` kept, `unmountLazy` / `initialAnimation` removed; `gap`, `size`, `color`, `name`, `noTransition` on `BAccordion`; `headerAttrs` / `bodyAttrs` only (see `BOOTSTRAP_V6_DISPLAY.md`).
+- **Item state (E1, C5):** items have no `v-model`. In a `BAccordion` its `v-model` is the only source of truth; a standalone item is uncontrolled (native `open` attribute, native `toggle`). The `title` / `icon` slots get `visible`.
 
 ### BCarousel
 
 - **Done (G5, `bootstrap-v6-g5-carousel`):** v6 scroll-snap rewrite on an internal engine ported from `carousel.ts`; no `<TransitionGroup>`; `autoplay` / `ends` / `pause` / `playPause` / `overlay` / `center` / `auto`; cancelable `slide`; captions and swipe props removed (see `BOOTSTRAP_V6_DISPLAY.md`).
+- **`pause()` (I10):** lasts until `cycle()`, unlike Bootstrap, where it only stops the timer; hovering still only holds autoplay.
 
 ### BOverlay
 
