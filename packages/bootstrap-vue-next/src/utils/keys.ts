@@ -40,9 +40,8 @@ const createBvnRegistryInjectionKey = (name: string) =>
 export const carouselInjectionKey: InjectionKey<{
   // Each slide registers an object that is its identity: its template ref (null in setup) and its
   // `value`
-  register: (slide: CarouselSlideRegistration) => void
+  register: (slide: CarouselSlideRegistration) => { isActive: Readonly<Ref<boolean>> }
   unregister: (slide: CarouselSlideRegistration) => void
-  isActive: (slide: CarouselSlideRegistration) => boolean
 }> = createBvnInjectionKey('carousel')
 
 export interface CarouselSlideRegistration {

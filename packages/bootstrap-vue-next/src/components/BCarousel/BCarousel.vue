@@ -12,7 +12,7 @@
     <div ref="viewport" class="carousel-inner" tabindex="0" @pointerdown="engine.onPointerdown">
       <slot />
     </div>
-    <AfterSlides>
+    <BCarouselAfterSlides>
       <slot name="controls" v-bind="controlsSlotProps">
         <div
           v-if="hasBar"
@@ -78,7 +78,7 @@
           </div>
         </div>
       </slot>
-    </AfterSlides>
+    </BCarouselAfterSlides>
   </div>
 </template>
 
@@ -86,7 +86,6 @@
 import {
   computed,
   type CSSProperties,
-  type FunctionalComponent,
   nextTick,
   onMounted,
   onUpdated,
@@ -109,6 +108,7 @@ import type {
   SelectionKey,
 } from '../../types'
 import { type CarouselSlideDetail, useCarouselEngine } from './useCarouselEngine'
+import BCarouselAfterSlides from './BCarouselAfterSlides.vue'
 
 const _props = withDefaults(defineProps<Omit<BCarouselProps, 'modelValue'>>(), {
   auto: false,
@@ -289,32 +289,29 @@ const onIndicator = (index: number) => {
 
 // Re-observe once the slides or the layout mode changed and the new DOM is rendered. `slides` also
 // changes when keyed slides are swapped for the same number of new ones
-watch(
-  () => [slides.value, props.fade] as const,
-  () =>
-    nextTick(() => {
-      // Scroll to the active slide first: out of fade (which stacks the slides) the track starts at
-      // slide 0, and slides added or removed before it shift it. Otherwise the observer would see
-      // another slide and overwrite the model
-      engine.syncScroll()
-      engine.refresh()
-    }),
+watch([slides, () => props.fade], () =>
+  nextTick(() => {
+    // Scroll to the active slide first: out of fade (which stacks the slides) the track starts at
+    // slide 0, and slides added or removed before it shift it. Otherwise the observer would see
+    // another slide and overwrite the model
+    engine.syncScroll()
+    engine.refresh()
+  }),
 )
 
 provide(carouselInjectionKey, {
   register: (slide) => {
     slides.value = [...slides.value, slide]
+    return {
+      // Before mount, the slides before this one have registered: enough to find the first slide with
+      // a key
+      isActive: computed(() => slides.value.indexOf(slide) === renderedIndex.value),
+    }
   },
   unregister: (slide) => {
     slides.value = slides.value.filter((item) => item !== slide)
   },
-  // Before mount, the slides before this one have registered: enough to find the first slide with a key
-  isActive: (slide) => slides.value.indexOf(slide) === renderedIndex.value,
 })
-
-// Renders its slot after the slides before it, on the server and in the first client render, so the
-// indicators count the slides that registered
-const AfterSlides: FunctionalComponent = (_, { slots }) => slots.default?.()
 
 const controlsSlotProps = computed<CarouselControlsSlotProps>(() => ({
   prev: () => onControl(engine.prev),

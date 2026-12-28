@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, toRef, useTemplateRef } from 'vue'
+import { inject, onBeforeUnmount, toRef, useTemplateRef } from 'vue'
 import { carouselInjectionKey } from '../../utils/keys'
 import BImg from '../BImg/BImg.vue'
 import { useDefaults } from '../../composables/useDefaults'
@@ -47,8 +47,6 @@ const slide = {
   el: useTemplateRef<HTMLElement>('el'),
   value: toRef(() => props.value),
 }
-parentData?.register(slide)
+const isActive = parentData?.register(slide).isActive
 onBeforeUnmount(() => parentData?.unregister(slide))
-
-const isActive = computed(() => !!parentData?.isActive(slide))
 </script>

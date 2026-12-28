@@ -14,14 +14,14 @@
         >
           <BCarouselSlide
             v-for="photo in photos"
-            :key="photo.value"
-            :value="photo.value"
+            :key="photo.src"
+            :value="photo.src"
             :interval="photo.interval"
             :img-src="photo.src"
           />
         </BCarousel>
         <div class="d-flex gap-2 mt-2">
-          <BButton size="sm" @click="modelValue = 'lake'">v-model = 'lake'</BButton>
+          <BButton size="sm" @click="goToLast">v-model = the last slide</BButton>
           <BButton size="sm" @click="addFirst"
             >Insert a slide first (stays on the model slide)</BButton
           >
@@ -61,16 +61,15 @@ import { ref } from 'vue'
 import type { SelectionKey } from 'bootstrap-vue-next'
 
 const photos = ref([
-  { value: 'city', interval: 2000, src: 'https://picsum.photos/1024/480/?image=13' },
-  { value: 'coast', interval: 4000, src: 'https://picsum.photos/1024/480/?image=14' },
-  { value: 'lake', interval: undefined, src: 'https://picsum.photos/1024/480/?image=15' },
+  { interval: 2000, src: 'https://picsum.photos/1024/480/?image=13' },
+  { interval: 4000, src: 'https://picsum.photos/1024/480/?image=14' },
+  { interval: undefined, src: 'https://picsum.photos/1024/480/?image=15' },
 ])
 let added = 0
 const addFirst = () => {
   added++
   photos.value = [
     {
-      value: `new-${added}`,
       interval: undefined,
       src: `https://picsum.photos/1024/480/?image=${20 + added}`,
     },
@@ -78,6 +77,9 @@ const addFirst = () => {
   ]
 }
 
-const modelValue = ref<SelectionKey>('coast')
+const modelValue = ref<SelectionKey | undefined>(photos.value[1]?.src)
+const goToLast = () => {
+  modelValue.value = photos.value.at(-1)?.src
+}
 const lastEvent = ref('')
 </script>
