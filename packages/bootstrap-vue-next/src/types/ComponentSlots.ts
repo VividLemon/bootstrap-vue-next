@@ -681,12 +681,14 @@ export type BFormSpinbuttonSlots = {
 /**
  * Props for the element a `BCombobox` `chip` slot renders. Bind them with `v-bind="props"` on
  * that one element: `data-bs-chip-value` (keyboard navigation and clicks find the chip by it),
- * `tabindex` and `aria-pressed`.
+ * `tabindex`, `aria-pressed` and a `mousedown` listener.
  */
 export interface ComboboxChipProps {
   'data-bs-chip-value': string
   tabindex: number
   'aria-pressed'?: 'true'
+  /** Keeps Shift+click, which selects a range of chips, from highlighting their text */
+  onMousedown: (event: MouseEvent) => void
 }
 
 /**

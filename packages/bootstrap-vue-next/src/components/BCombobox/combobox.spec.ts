@@ -375,6 +375,25 @@ describe('combobox', () => {
       expect(active()).toEqual([false, false, true, true])
     })
 
+    it.each([
+      ['the default chip', {}],
+      [
+        'a custom chip',
+        { chip: (scope: { props: Record<string, unknown> }) => h('b', scope.props, 'x') },
+      ],
+    ])('Shift+mousedown on %s does not start a text selection', (_, slots) => {
+      mountChips(['a', 'b'], slots)
+      const prevented = (el: Element | undefined, init: MouseEventInit) => {
+        const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true, ...init })
+        el?.dispatchEvent(event)
+        return event.defaultPrevented
+      }
+      expect(prevented(chips()[1], { shiftKey: true })).toBe(true)
+      expect(prevented(chips()[1], {})).toBe(false)
+      // There it extends the selected text
+      expect(prevented(editor(), { shiftKey: true })).toBe(false)
+    })
+
     it('Delete removes every selected chip in one change, and the selection follows', async () => {
       const w = mountChips(['a', 'b', 'c'])
       editor().focus()

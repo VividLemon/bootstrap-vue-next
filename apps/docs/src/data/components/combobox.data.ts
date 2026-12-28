@@ -247,7 +247,7 @@ export default {
             props: {
               type: 'ComboboxChipProps',
               description:
-                'Bind with `v-bind="props"` on the chip element: `data-bs-chip-value`, `tabindex` and `aria-pressed`',
+                'Bind with `v-bind="props"` on the chip element: `data-bs-chip-value`, `tabindex`, `aria-pressed` and a `mousedown` listener (Shift+click selects chips, not their text)',
             },
           },
         },

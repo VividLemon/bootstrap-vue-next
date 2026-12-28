@@ -7,8 +7,10 @@ import {
   type Ref,
   shallowRef,
   toValue,
+  withModifiers,
 } from 'vue'
 import { getSafeWindow } from '../../utils/dom'
+import { noop } from '../../utils/functions'
 import type { ComboboxChipProps } from '../../types'
 
 export interface UseChipFieldOptions {
@@ -117,6 +119,8 @@ export const useChipField = ({
     'data-bs-chip-value': toValue(labels)[index] ?? '',
     tabindex: chipTabindex,
     'aria-pressed': selected.value.has(index) ? 'true' : undefined,
+    // On the chips, not the control: in the input, Shift+click extends the text selection
+    onMousedown: withModifiers(noop, ['shift', 'prevent']),
   })
 
   const focusChip = (index: number) => {
