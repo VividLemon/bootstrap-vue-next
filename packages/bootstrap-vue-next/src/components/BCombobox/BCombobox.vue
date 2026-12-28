@@ -607,7 +607,9 @@ const syncChipSelection = () => {
   chipValues = [...values]
   if (!same) chipField.clearSelection()
 }
-watch(() => [...selectedValues.value], syncChipSelection)
+// `deep: 1` because the app can change the array in place, where the computed returns the same one.
+// 1 covers the array itself, not the objects in it
+watch(selectedValues, syncChipSelection, { deep: 1 })
 
 const afterSelection = () => {
   query.value = ''
