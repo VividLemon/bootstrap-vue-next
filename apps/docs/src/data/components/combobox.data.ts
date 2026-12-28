@@ -10,7 +10,7 @@ import {
 import { pick } from '../../utils/objectUtils'
 import { buildCommonProps } from '../../utils/commonProps'
 import { menuProps } from '../../utils/menuCommon'
-import { showHideEmits, showHideProps } from '../../utils/showHideData'
+import { clickToggleEmit, showHideEmits, showHideProps } from '../../utils/showHideData'
 
 const optionScope = {
   type: 'ComboboxOption',
@@ -122,6 +122,12 @@ export default {
           default: 'No results found',
           description: 'Shown in `.combobox-no-results` when the search matches nothing',
         },
+        open: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Whether the menu is open (`v-model:open`). Setting it emits the cancelable `show` / `hide` events; a refused change (prevented, or opening while `disabled`) is written back',
+        },
         search: {
           type: 'boolean',
           default: false,
@@ -164,7 +170,12 @@ export default {
           description: 'Emitted when the query changes (the typed text, or the search input)',
           args: { value: { type: 'string', description: 'The query' } },
         },
+        'update:open': {
+          description: 'Emitted when the menu opens or closes',
+          args: { value: { type: 'boolean', description: 'Whether the menu is open' } },
+        },
         ...showHideEmits,
+        toggle: clickToggleEmit,
         add: {
           description:
             'Emitted before a value is added. Call `event.preventDefault()` to reject it',
@@ -186,10 +197,13 @@ export default {
           },
         },
         select: {
-          description: 'Emitted when the chip selection changes (`multiple`)',
+          description:
+            'Emitted when the chip selection changes (`multiple`), also when it is cleared because the values changed from outside',
           args: { labels: { type: 'string[]', description: 'The texts of the selected chips' } },
         },
-      } satisfies EmitRecord<keyof BComboboxEmits | 'update:model-value' | 'update:query'>,
+      } satisfies EmitRecord<
+        keyof BComboboxEmits | 'update:model-value' | 'update:query' | 'update:open'
+      >,
       slots: {
         option: {
           description:
@@ -209,7 +223,16 @@ export default {
             selected: { type: 'ComboboxOption[]', description: 'The selected options' },
           },
         },
-        caret: { description: 'Replaces the `.combobox-caret` icon of the button combobox' },
+        caret: {
+          description:
+            'Replaces the caret icon of the button combobox. Bind `props` on your icon (`<span v-bind="props">`) for the `.combobox-caret` class, which turns it while the menu is open',
+          scope: {
+            props: {
+              type: 'ComboboxCaretProps',
+              description: 'Bind with `v-bind="props"` on the icon: `class` and `aria-hidden`',
+            },
+          },
+        },
         'no-results': {
           description: 'Content of `.combobox-no-results`',
           scope: { query: { type: 'string', description: 'The query' } },
@@ -223,9 +246,9 @@ export default {
             selected: { type: 'boolean', description: 'Whether the chip is selected' },
             remove: { type: '() => boolean', description: 'Removes the value' },
             props: {
-              type: 'ChipProps',
+              type: 'ComboboxChipProps',
               description:
-                'Bind with `v-bind="props"` on the chip element: `data-bs-chip-value`, `tabindex` and `aria-pressed`',
+                'Bind with `v-bind="props"` on the chip element: `data-bs-chip-value`, `tabindex`, `aria-pressed` and a `mousedown` listener (Shift+click selects chips, not their text)',
             },
           },
         },
@@ -249,7 +272,10 @@ export default {
         hide: { type: '() => Promise<boolean | string>', description: 'Closes the menu' },
         remove: { type: '(value: Value) => boolean', description: 'Removes a value' },
         show: { type: '() => Promise<boolean | string>', description: 'Opens the menu' },
-        toggle: { type: '() => Promise<boolean | string>', description: 'Toggles the menu' },
+        toggle: {
+          type: '() => Promise<boolean | string>',
+          description: 'Toggles the menu. Emits the cancelable `toggle` event first',
+        },
       } satisfies ExposedRecord,
     },
   }),

@@ -342,11 +342,27 @@ describe('hydration while shown', () => {
   )
 })
 
+describe('hydration of an open BCombobox', () => {
+  it('renders the open menu on the server and hydrates', async () => {
+    const { client, warnings, html } = await hydrate(() =>
+      h(Components.BCombobox, { open: true, options: ['One'] }),
+    )
+    apps.push(client)
+    expect(html).toContain('aria-expanded="true"')
+    expect(hydrationWarnings(warnings)).toEqual([])
+    expect(document.querySelector('.menu.show .menu-item')).not.toBeNull()
+    // Floating UI positions in microtasks: they must end before the next test removes `window`
+    await new Promise((resolve) => setTimeout(resolve))
+  })
+})
+
 describe('hydration of a disabled menu with a true model', () => {
   it.each([
     ['BMenu', { modelValue: true }],
     ['BNavItemMenu', { modelValue: true }],
     ['BDatepicker', { open: true }],
+    ['BCombobox', { open: true }],
+    ['BCombobox', { open: true, button: true }],
   ] as const)('%s renders closed on the server and hydrates', async (name, props) => {
     const { client, warnings, html } = await hydrate(() =>
       h(Components[name] as Component, { id: 'm', disabled: true, ...props }, () => 'Content'),
