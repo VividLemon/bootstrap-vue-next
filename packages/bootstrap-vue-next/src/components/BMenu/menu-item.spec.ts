@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { h, ref } from 'vue'
 import BMenuItem from './BMenuItem.vue'
 import BLink from '../BLink/BLink.vue'
+import type { MenuItemIconProps } from '../../types'
 import { menuInjectionKey } from '../../utils/keys'
 
 const provideMenu = () => {
@@ -141,5 +142,14 @@ describe('menu-item', () => {
     await wrapper.trigger('click')
     expect(wrapper.emitted('click')).toBeUndefined()
     expect(itemClick).not.toHaveBeenCalled()
+  })
+
+  it('icon slot gets the class and aria-hidden under props', () => {
+    const wrapper = mount(BMenuItem, {
+      slots: { icon: ({ props }: { props: MenuItemIconProps }) => h('svg', props) },
+    })
+    const icon = wrapper.get('svg')
+    expect(icon.classes()).toEqual(['menu-item-icon'])
+    expect(icon.attributes('aria-hidden')).toBe('true')
   })
 })

@@ -2,6 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { h } from 'vue'
 import BFormRating from './BFormRating.vue'
+import type { RatingClearIconProps, RatingIconProps } from '../../types'
 
 describe('form-rating', () => {
   enableAutoUnmount(afterEach)
@@ -661,7 +662,7 @@ describe('form-rating', () => {
   })
 
   describe('default slot', () => {
-    it('renders default slot content instead of built-in icons', () => {
+    it('fills the rating items instead of the built-in icons', () => {
       const wrapper = mount(BFormRating, {
         props: { length: 3 },
         slots: {
@@ -669,9 +670,17 @@ describe('form-rating', () => {
             h('span', { class: 'custom-item', 'data-item': itemIndex }, `Item ${itemIndex}`),
         },
       })
-      expect(wrapper.find('.b-form-rating-item').exists()).toBe(false)
-      const customItems = wrapper.findAll('.custom-item')
-      expect(customItems.length).toBe(3)
+      expect(wrapper.find('svg').exists()).toBe(false)
+      // `.b-form-rating-item` carries the hover effect
+      expect(wrapper.findAll('.rating-item > .b-form-rating-item > .custom-item')).toHaveLength(3)
+    })
+
+    it('sets the rating on a click on slot content, without a click handler', async () => {
+      const wrapper = mount(BFormRating, {
+        slots: { default: () => h('i', { class: 'custom-item' }) },
+      })
+      await wrapper.findAll('.custom-item')[2].trigger('click')
+      expect(wrapper.emitted('update:modelValue')).toEqual([[3]])
     })
 
     it('passes itemIndex to default slot', () => {
@@ -736,6 +745,35 @@ describe('form-rating', () => {
     it('exposes hoverValue as null by default', () => {
       const wrapper = mount(BFormRating)
       expect(wrapper.vm.hoverValue).toBeNull()
+    })
+  })
+
+  describe('slot props', () => {
+    const item = ({ props }: { props: RatingIconProps }) => h('i', props)
+
+    it('default slot gets the size and color of the icons under props', async () => {
+      const wrapper = mount(BFormRating, {
+        props: { size: 'lg', color: { theme: 'danger' } },
+        slots: { default: item },
+      })
+      const icon = wrapper.get('i')
+      expect(icon.attributes('width')).toBe('1.25rem')
+      expect(icon.attributes('height')).toBe('1.25rem')
+      expect(icon.classes()).toEqual(['fg-danger'])
+
+      await wrapper.setProps({ disabled: true })
+      expect(icon.classes()).toEqual(['is-disabled'])
+    })
+
+    it('icon-clear slot gets the class and the label under props', () => {
+      const wrapper = mount(BFormRating, {
+        props: { showClear: true, clearLabel: 'Reset' },
+        slots: { 'icon-clear': ({ props }: { props: RatingClearIconProps }) => h('i', props) },
+      })
+      const icon = wrapper.get('.rating-clear-button i')
+      expect(icon.classes()).toEqual(['clear-icon'])
+      expect(icon.attributes('role')).toBe('img')
+      expect(icon.attributes('aria-label')).toBe('Reset')
     })
   })
 })

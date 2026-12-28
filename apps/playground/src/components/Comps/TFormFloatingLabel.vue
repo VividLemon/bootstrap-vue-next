@@ -8,16 +8,16 @@
     <BRow>
       <BCol>
         <span id="basic-addon1" class="input-group-text">@</span>
-        <BFormFloatingLabel label="Email address">
-          <BFormInput placeholder=" " />
+        <BFormFloatingLabel v-slot="{ props }" label="Email address">
+          <BFormInput v-bind="props" placeholder=" " />
         </BFormFloatingLabel>
         <span class="input-group-text">.00</span>
       </BCol>
     </BRow>
     <BRow>
       <BCol>
-        <BFormFloatingLabel label="Email address">
-          <BFormInput placeholder=" " />
+        <BFormFloatingLabel v-slot="{ props }" label="Email address">
+          <BFormInput v-bind="props" placeholder=" " />
         </BFormFloatingLabel>
       </BCol>
     </BRow>

@@ -44,7 +44,18 @@
     @toggle-prevented="emit('toggle-prevented', $event)"
   >
     <template #activator="scope">
-      <slot name="activator" v-bind="{ ...scope, text: displayText }">
+      <slot
+        name="activator"
+        v-bind="{
+          ...scope,
+          props: {
+            ...scope.props,
+            ref: (el) => setTrigger(el, scope.props.ref),
+            'aria-haspopup': 'dialog',
+          },
+          text: displayText,
+        }"
+      >
         <BButton
           v-if="uiProps.button"
           v-bind="$attrs"
@@ -553,7 +564,7 @@ const onCalendarKeydown = (event: KeyboardEvent) => {
 
 const show = () => menu.value?.show() ?? Promise.resolve(false)
 const hide = (trigger?: string) => menu.value?.hide(trigger) ?? Promise.resolve(false)
-const toggle = () => (open.value ? hide() : show())
+const toggle = () => menu.value?.toggle() ?? Promise.resolve(false)
 
 defineExpose({
   hide,

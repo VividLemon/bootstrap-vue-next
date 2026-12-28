@@ -48,12 +48,30 @@ describe('form-otp', () => {
       expect(field(w).attributes('maxlength')).toBe('6')
     })
 
-    it('puts attrs (and class) on the input, so autocomplete can be overridden', () => {
-      const w = mount(BFormOtp, { attrs: { autocomplete: 'off', class: 'inner', 'data-x': '1' } })
+    it('puts attrs on the input, so autocomplete can be overridden', () => {
+      const w = mount(BFormOtp, { attrs: { autocomplete: 'off', 'data-x': '1' } })
       expect(field(w).attributes('autocomplete')).toBe('off')
-      expect(field(w).classes()).toEqual(expect.arrayContaining(['otp-input', 'inner']))
       expect(field(w).attributes('data-x')).toBe('1')
-      expect(w.classes()).not.toContain('inner')
+      expect(w.attributes('data-x')).toBeUndefined()
+    })
+
+    it('puts class and style on the .otp wrapper, merged with wrapperAttrs', () => {
+      const w = mount(BFormOtp, {
+        props: { wrapperAttrs: { class: 'outer', style: 'margin: 1px' } },
+        attrs: { class: 'mine', style: 'width: 50%' },
+      })
+      expect(w.classes()).toEqual(expect.arrayContaining(['otp', 'outer', 'mine']))
+      expect(w.attributes('style')).toContain('margin: 1px')
+      expect(w.attributes('style')).toContain('width: 50%')
+      expect(field(w).classes()).toEqual(['otp-input'])
+      expect(field(w).attributes('style')).toBeUndefined()
+    })
+
+    it('follows a class changed after mount', async () => {
+      const w = mount(BFormOtp, { attrs: { class: 'one' } })
+      await w.setProps({ class: 'two' })
+      expect(w.classes()).toContain('two')
+      expect(w.classes()).not.toContain('one')
     })
 
     it('puts wrapperAttrs on the .otp wrapper', () => {

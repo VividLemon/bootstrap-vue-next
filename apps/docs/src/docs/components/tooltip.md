@@ -184,6 +184,6 @@ For information on managing ARIA attributes for tooltip triggers, see the [ARIA 
 
 While a tooltip is shown, its id is added to the trigger element's `aria-describedby` attribute (other ids in the attribute are kept) and removed again once it is hidden.
 
-Pressing <kbd>Esc</kbd> hides an open tooltip (trigger `'esc'` on the `hide` and `hidden` events), wherever focus is. The key press is consumed, so a tooltip inside a dialog closes first and the next <kbd>Esc</kbd> closes the dialog. Tooltips with `triggers` set to `null` (or `[]`) or `no-auto-close` are left open.
+Pressing <kbd>Esc</kbd> hides an open tooltip (trigger `'esc'` on the `hide` and `hidden` events), wherever focus is. The key press is consumed, so a tooltip inside a dialog closes first and the next <kbd>Esc</kbd> closes the dialog. Only a tooltip on screen takes the key: during the show `delay`, <kbd>Esc</kbd> cancels the show and still reaches the dialog, and a tooltip hidden because its reference is scrolled out of view ignores it. Tooltips with `triggers` set to `null` (or `[]`) or `no-auto-close` are left open.
 
 Tooltips fade with Bootstrap's CSS transition: `shown` and `hidden` are emitted when it ended. `no-transition` adds the `tooltip-instant` class, which skips it.

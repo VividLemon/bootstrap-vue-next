@@ -57,7 +57,7 @@ Without `locale`, the browser's locale is used. The server can't know it, so it 
 
 ## Button trigger
 
-`button` renders a `.btn-outline` button that shows the dates (or the `placeholder`) instead of an input. For any other trigger, use the `activator` slot and bind its `props` to your element.
+`button` renders a `.btn-outline` button that shows the dates (or the `placeholder`) instead of an input. For any other trigger, use the `activator` slot and bind its `props` to your element. The popup is then named after that element's `aria-label` or `<label>`, and focus returns to it after a date is picked.
 
 <<< DEMO ./demo/DatepickerButton.vue#template{vue-html}
 

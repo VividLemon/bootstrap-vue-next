@@ -7,6 +7,7 @@
       <slot
         name="thead-top"
         v-bind="scope"
+        :all-rows-selected="allRowsSelected"
         :clear-selected="selectedItemsController.clear"
         :select-all-rows="selectedItemsController.setAll"
         :fields="computedFields"
@@ -23,9 +24,7 @@
         name="row-expansion"
         v-bind="scope"
         :fields="computedFields"
-        :select-row="() => selectedItemsController.add(scope.item)"
-        :unselect-row="() => selectedItemsController.remove(scope.item)"
-        :row-selected="selectedItemsController.has(scope.item)"
+        :selection="getRowSelection(scope.expansion, scope.item)"
       />
     </template>
     <template v-if="slots['bottom-row']" #bottom-row="scope">
@@ -38,18 +37,13 @@
       <slot name="table-caption" />
     </template>
     <template v-for="name in dynamicCellSlots" #[name]="scope">
-      <slot
-        :name
-        v-bind="scope"
-        :select-row="() => selectedItemsController.add(scope.item)"
-        :unselect-row="() => selectedItemsController.remove(scope.item)"
-        :row-selected="selectedItemsController.has(scope.item)"
-      />
+      <slot :name v-bind="scope" :selection="getRowSelection(scope.expansion, scope.item)" />
     </template>
     <template v-for="name in dynamicFootSlots" #[name]="scope">
       <slot
         :name
         v-bind="scope"
+        :all-rows-selected="allRowsSelected"
         :select-all-rows="selectedItemsController.setAll"
         :clear-selected="selectedItemsController.clear"
       />
@@ -67,6 +61,7 @@
             : 'head()'
         "
         v-bind="scope"
+        :all-rows-selected="allRowsSelected"
         :select-all-rows="selectedItemsController.setAll"
         :clear-selected="selectedItemsController.clear"
       >
@@ -111,11 +106,19 @@
 <script setup lang="ts" generic="Item">
 import { resolvePartColor, toColorClasses } from '../../composables/useThemeClasses'
 import { useToNumber } from '@vueuse/core'
-import { computed, mergeProps, readonly, toRef, watch } from 'vue'
+import { computed, mergeProps, readonly, toRaw, toRef, watch } from 'vue'
 import BTableLite from './BTableLite.vue'
 import BTd from './BTd.vue'
 import BTr from './BTr.vue'
-import type { BTableEmits, BTableLiteEmits, BTableProps, BTableSlots, CamelCase } from '../../types'
+import type {
+  BTableEmits,
+  BTableLiteEmits,
+  BTableProps,
+  BTableSlots,
+  CamelCase,
+  TableRowExpansion,
+  TableRowSelection,
+} from '../../types'
 import { type TableField, type TableFieldRaw, type TableRowType } from '../../types'
 import { useDefaults } from '../../composables/useDefaults'
 import { pick } from '../../utils/object'
@@ -128,7 +131,7 @@ import {
   useTableSelectedItems,
   useTableSort,
 } from '../../composables/useTableHelpers'
-import { useItemExpansion } from '../../composables/useTableLiteHelpers'
+import { toRawSet, useItemExpansion } from '../../composables/useTableLiteHelpers'
 import { isFieldMustSort } from '../../types/TableTypes'
 
 const _props = withDefaults(
@@ -334,6 +337,7 @@ const selectedItemsController = useTableSelectedItems({
   primaryKey: toRef(() => props.primaryKey),
   selectedItems: selectedItemsModel,
   allItems: computedItems,
+  displayItems: computedDisplayItems,
   selectMode: () => props.selectMode,
   events: {
     onRowSelected: (item) => {
@@ -344,6 +348,53 @@ const selectedItemsController = useTableSelectedItems({
     },
   },
 })
+
+/**
+ * The `selection` of a row's slots. `BTableLite` gives all slots of a row the same `expansion`
+ * object, so it is the key that lets them share one `selection` too. `selected` is a getter: each
+ * cell that reads it tracks the selection itself, and the others don't look the row up
+ */
+const rowSelections = new WeakMap<TableRowExpansion, TableRowSelection>()
+const getRowSelection = (row: TableRowExpansion, item: Item): TableRowSelection => {
+  const existing = rowSelections.get(row)
+  if (existing) return existing
+  const select = () => {
+    selectedItemsController.add(item)
+  }
+  const unselect = () => {
+    selectedItemsController.remove(item)
+  }
+  const selection: TableRowSelection = {
+    select,
+    unselect,
+    toggle: () => {
+      if (selectedItemsController.has(item)) unselect()
+      else select()
+    },
+    get selected() {
+      return selectedItemsController.has(item)
+    },
+  }
+  rowSelections.set(row, selection)
+  return selection
+}
+
+/**
+ * For the slots that get `selectAllRows`: whether everything it selects is selected. One `Set` for
+ * the whole table, because `selectedItemsController.has` searches the selection for every item.
+ * Raw, because a `v-model` array may hold reactive proxies of the same items
+ */
+const allRowsSelected = computed(() => {
+  if (
+    !props.selectable ||
+    computedItems.value.length === 0 ||
+    selectedItemsModel.value.length === 0
+  )
+    return false
+  const selected = toRawSet(selectedItemsModel.value)
+  return computedItems.value.every((item) => selected.has(toRaw(selectedItemsController.get(item))))
+})
+
 useTableKeyboardNavigationInjector({
   isSortable: sortController.isSortable,
   selectable: () => props.selectable,

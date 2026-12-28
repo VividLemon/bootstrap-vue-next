@@ -43,6 +43,11 @@ Wrap a `BFormInput`, `BFormTextarea`, or `BFormSelect` in a `BFormFloatingLabel`
 is required on each input in order to make the Bootstrap `css` work correctly. The label is rendered before the
 control, as Bootstrap v6 floating labels require.
 
+The default slot passes `props` for the control: its `id`, which the label's `for` points to. Bind
+them with `v-bind="props"` on the control, as with [`BFormField`](/docs/components/form-field). The
+component generates the id; set `label-for` to choose it yourself. A control that does not bind
+`props` needs a `label-for` and the same `id`, or the label is not connected to it.
+
 <<< DEMO ./demo/FormFloatingLabels.vue#template{vue-html}
 
 Floating labels work correctly for disabled state and readonly states. In addition to styled textual inputs, floating labels
@@ -160,7 +165,10 @@ For browsers that support
 
 You may also manually provide `<option>` elements inside `<BFormDatalist>`. They will appear below
 any `<option>` elements generated from the `options` prop. Or use the `first` slot to place options
-above the generated options.
+above the generated options. The `option` slot sets the content of the generated options; its scope is
+`{ option, index }`, where `option` also holds any extra field of your option object. As in
+`BFormSelect`, [extra fields](/docs/components/form-select#extra-option-properties) are also rendered as
+attributes of the `<option>`.
 
 <<< DEMO ./demo/FormDataHelper.vue
 

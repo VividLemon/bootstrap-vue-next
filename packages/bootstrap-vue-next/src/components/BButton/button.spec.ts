@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { h } from 'vue'
 import BSpinner from '../BSpinner/BSpinner.vue'
 import BButton from './BButton.vue'
+import type { ButtonSpinnerProps } from '../../types'
 import BLink from '../BLink/BLink.vue'
 import BInputGroup from '../BInputGroup/BInputGroup.vue'
 
@@ -720,5 +721,22 @@ describe('button', () => {
     expect(wrapper.get('#link').classes()).toContain('input-group-btn')
     // Bootstrap's rule is `.input-group > .input-group-btn`
     expect(wrapper.get('#button').element.parentElement).toBe(wrapper.element)
+  })
+
+  it.each([
+    [
+      { loadingFill: true, size: 'lg' },
+      { small: false, label: 'Saving' },
+    ],
+    [{ loadingFill: false }, { small: true, label: undefined }],
+  ] as const)('loading-spinner slot gets the spinner props under props: %o', (props, expected) => {
+    const wrapper = mount(BButton, {
+      props: { loading: true, loadingText: 'Saving', ...props },
+      slots: {
+        'loading-spinner': (scope: { props: ButtonSpinnerProps }) =>
+          h(BSpinner, { ...scope.props, type: 'grow' }),
+      },
+    })
+    expect(wrapper.getComponent(BSpinner).props()).toMatchObject({ ...expected, type: 'grow' })
   })
 })

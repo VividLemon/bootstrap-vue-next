@@ -9,9 +9,15 @@
     tabindex="-1"
   >
     <slot name="first" />
-    <BFormRadio v-for="(item, index) in normalizedOptions" :key="index" v-bind="item">
-      <slot name="option" v-bind="item">
-        {{ item.text }}
+    <!-- Only these two are bound: other fields of the option are for the slot, not for the input -->
+    <BFormRadio
+      v-for="(option, index) in normalizedOptions"
+      :key="index"
+      :value="option.value"
+      :disabled="option.disabled"
+    >
+      <slot name="option" :option="option" :index="index">
+        {{ option.text }}
       </slot>
     </BFormRadio>
     <slot />

@@ -305,6 +305,29 @@ describe('hydration of an open BCombobox', () => {
   })
 })
 
+describe('hydration of a disabled menu with a true model', () => {
+  it.each([
+    ['BMenu', { modelValue: true }],
+    ['BNavItemMenu', { modelValue: true }],
+    ['BDatepicker', { open: true }],
+    ['BCombobox', { open: true }],
+    ['BCombobox', { open: true, button: true }],
+  ] as const)('%s renders closed on the server and hydrates', async (name, props) => {
+    const { client, warnings, html } = await hydrate(() =>
+      h(Components[name] as Component, { id: 'm', disabled: true, ...props }, () => 'Content'),
+    )
+    apps.push(client)
+    const server = document.createElement('div')
+    server.innerHTML = html
+    expect(server.querySelector('.menu')).not.toBeNull()
+    expect(server.querySelector('.show')).toBeNull()
+    expect(server.querySelector('[aria-expanded="true"]')).toBeNull()
+    await nextTick()
+    expect(hydrationWarnings(warnings)).toEqual([])
+    expect(document.querySelector('.show')).toBeNull()
+  })
+})
+
 describe('hydration of BDatepicker with a value', () => {
   // Without `locale` the server renders ISO dates, and the browser formats them after mounting
   it.each([

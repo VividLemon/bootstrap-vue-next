@@ -9,10 +9,9 @@
   >
     <summary class="accordion-header" v-bind="props.headerAttrs">
       <slot name="title" :open="modelValue">{{ props.title }}</slot>
-      <slot name="icon" :open="modelValue">
+      <slot name="icon" :open="modelValue" :props="iconProps">
         <svg
-          class="accordion-icon"
-          aria-hidden="true"
+          v-bind="iconProps"
           viewBox="0 0 16 16"
           fill="none"
           stroke="currentColor"
@@ -34,7 +33,12 @@ import { computed, inject, ref, type StyleValue, watch } from 'vue'
 import { accordionInjectionKey } from '../../utils/keys'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
-import type { BAccordionItemEmits, BAccordionItemProps, BAccordionItemSlots } from '../../types'
+import type {
+  AccordionIconProps,
+  BAccordionItemEmits,
+  BAccordionItemProps,
+  BAccordionItemSlots,
+} from '../../types'
 import { accordionNoTransitionStyle } from './accordionNoTransitionStyle'
 
 const _props = withDefaults(defineProps<Omit<BAccordionItemProps, 'modelValue'>>(), {
@@ -48,6 +52,8 @@ const _props = withDefaults(defineProps<Omit<BAccordionItemProps, 'modelValue'>>
 const props = useDefaults(_props, 'BAccordionItem')
 const emit = defineEmits<BAccordionItemEmits>()
 defineSlots<BAccordionItemSlots>()
+
+const iconProps: AccordionIconProps = { class: 'accordion-icon', 'aria-hidden': 'true' }
 
 const modelValue = defineModel<Exclude<BAccordionItemProps['modelValue'], undefined>>({
   default: false,

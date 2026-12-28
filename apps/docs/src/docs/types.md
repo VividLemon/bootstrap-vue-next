@@ -341,6 +341,38 @@ type ColorOpacity = ColorOpacityNumber | `${ColorOpacityNumber}`
 
 </BCard>
 
+## FormOption
+
+The `option` in the scope of the `option` slot of `BFormSelect`, `BFormSelectOptionGroup`,
+`BFormDatalist`, `BFormCheckboxGroup` and `BFormRadioGroup`. `Item` is the type of an entry of
+`options`. `ValueKey` is the key its value is read from.
+
+<BCard class="bg-1">
+
+```ts
+type FormOption<Item = unknown, ValueKey extends PropertyKey = 'value'> = {
+  value: Item[ValueKey] // the option itself, if it is a string, number or boolean
+  text: string
+  disabled: boolean
+  // ...and every other field of `Item`, except `options`
+}
+```
+
+</BCard>
+
+## FormOptionSlotScope
+
+<BCard class="bg-1">
+
+```ts
+interface FormOptionSlotScope<Item = unknown, ValueKey extends PropertyKey = 'value'> {
+  option: FormOption<Item, ValueKey>
+  index: number
+}
+```
+
+</BCard>
+
 ## FormValidate
 
 <BCard class="bg-1">

@@ -137,12 +137,36 @@ export const showHideSlotsData = {
   },
 } as const satisfies SlotScopeReference
 
+/** `toggle` of the components whose own toggle emits it on click (BMenu and what builds on it) */
+export const clickToggleEmit = {
+  ...showHideEmits.toggle,
+  description:
+    "Emitted once just before the component is toggled by a click on its toggle, the exposed 'toggle()' function or the useComponentToggle composable. Cancelable: preventing it leaves the component as it is. Not emitted while `disabled`",
+} as const
+
 /** Slot scope of the dismissible components (BAlert and BToast): `active` is the countdown */
 export const dismissibleSlotsData = {
   ...showHideSlotsData,
   active: {
     type: 'boolean',
     description: 'Indicates if the auto-dismiss countdown is running',
+  },
+} as const satisfies SlotScopeReference
+
+/** The `props` of a slot that replaces a built-in close button (`CloseWrapperProps`) */
+export const headerTitlePropsScope = {
+  props: {
+    type: 'HeaderTitleProps',
+    description:
+      'Bind with `v-bind="props"` on your title. Its `id` is what the `aria-labelledby` of the dialog element points to',
+  },
+} as const satisfies SlotScopeReference
+
+export const closeWrapperPropsScope = {
+  props: {
+    type: 'CloseWrapperProps',
+    description:
+      'Bind with `v-bind="props"` on your element: `onClick` (closes with trigger `\'close\'`), `type`, the `class` that puts it where the built-in button was, `aria-label` (only when the button\'s `label` option is set) and `autofocus` (with `focus="close"`)',
   },
 } as const satisfies SlotScopeReference
 

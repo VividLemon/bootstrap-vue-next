@@ -147,8 +147,9 @@ export interface UseShowHideOptions {
   transition?: (visible: boolean) => Promise<boolean>
   /**
    * While `true`, `show()` (and `v-model` / the `visible` and `show` props asking for a show)
-   * resolves `'show-prevented'` without emitting events. Turning it on while the component is
-   * showing or shown hides it with trigger `'disabled'`.
+   * resolves `'show-prevented'` without emitting events, `toggle()` resolves `false` without
+   * emitting events, and the component does not render shown initially. Turning it on while the
+   * component is showing or shown hides it with trigger `'disabled'`; that hide can't be prevented.
    */
   disabled?: MaybeRefOrGetter<boolean | undefined>
   /**
@@ -226,9 +227,11 @@ export interface UseShowHideReturn {
   /**
    * Emits `toggle` (cancelable → `toggle-prevented`), then hides with trigger
    * `'toggle-function'` (while `showing` / `shown`) or shows (passing `resolveOnHide` on to
-   * `show`).
+   * `show`). While `disabled`, it emits nothing and resolves `false`.
    */
   toggle: (resolveOnHide?: boolean) => Promise<boolean | string>
+  /** `toggle()` for a component's own toggle element: a hide reports `hideTrigger` */
+  toggleFrom: (hideTrigger: string) => Promise<boolean | string>
   /**
    * The component was already hidden from outside (the browser closed a native `<dialog>`): a
    * hide that cannot be refused and skips the delay and the transition. It still emits `hide`
@@ -292,7 +295,9 @@ export const useShowHide = (
   },
   options: UseShowHideOptions = {},
 ): UseShowHideReturn => {
-  const initialShow = (!!modelValue.value && !props.initialAnimation) || !!props.visible
+  const isDisabled = () => toValue(options.disabled) === true
+  const initialShow =
+    !isDisabled() && ((!!modelValue.value && !props.initialAnimation) || !!props.visible)
   const lazyLoaded = ref(initialShow)
 
   const buildTriggerableEvent = (
@@ -358,7 +363,7 @@ export const useShowHide = (
       typeof props.delay === 'number' ? props.delay : (props.delay?.[value ? 'show' : 'hide'] ?? 0),
     transition: (value) =>
       options.transition ? options.transition(value) : nextTick().then(() => true),
-    isDisabled: () => toValue(options.disabled) === true,
+    isDisabled,
     onChange: (next) => {
       snapshot.value = next
       if (next.active) lazyLoaded.value = true
@@ -407,18 +412,21 @@ export const useShowHide = (
       : Promise.resolve(false)
 
   const runToggle = (hideTrigger: string, resolveOnHide = false): Promise<boolean | string> =>
-    machine.guarded(
-      () => emitEvent('toggle', { cancelable: true }),
-      () => {
-        emitEvent('toggle-prevented')
-        return Promise.resolve('toggle-prevented')
-      },
-      () =>
-        machine.targetVisible()
-          ? machine.hide(hideTrigger, { noTriggerEmit: true })
-          : machine.show({ resolveOnHide: resolveOnHide === true, beforeCommit }),
-    )
+    isDisabled()
+      ? Promise.resolve(false)
+      : machine.guarded(
+          () => emitEvent('toggle', { cancelable: true }),
+          () => {
+            emitEvent('toggle-prevented')
+            return Promise.resolve('toggle-prevented')
+          },
+          () =>
+            machine.targetVisible()
+              ? machine.hide(hideTrigger, { noTriggerEmit: true })
+              : machine.show({ resolveOnHide: resolveOnHide === true, beforeCommit }),
+        )
   const toggle = (resolveOnHide: boolean = false) => runToggle('toggle-function', resolveOnHide)
+  const toggleFrom = (hideTrigger: string) => runToggle(hideTrigger)
   const triggerToggle = (event: Event) => {
     const trigger = event?.currentTarget
     if (options.onTrigger && trigger instanceof Element && options.onTrigger(trigger)) return
@@ -462,12 +470,10 @@ export const useShowHide = (
     },
   )
 
-  watch(
-    () => toValue(options.disabled) === true,
-    (disabled) => {
-      if (disabled) void machine.hide('disabled', { noTriggerEmit: true })
-    },
-  )
+  // Not cancelable: a disabled component must not stay open
+  watch(isDisabled, (disabled) => {
+    if (disabled) void machine.hide('disabled', { noTriggerEmit: true, cancelable: false })
+  })
 
   orchestratorConnection = orchestratorItem?.connect({
     state,
@@ -486,7 +492,9 @@ export const useShowHide = (
     orchestratorConnection?.mounted()
     if (initialShow) {
       machine.mount()
-    } else if (props.show || (!!modelValue.value && props.initialAnimation)) {
+    } else if (props.show || props.visible || !!modelValue.value) {
+      // To show with a transition, or not rendered shown because it is disabled: then the show is
+      // refused, which writes `modelValue` back
       void show()
     }
   })
@@ -521,6 +529,7 @@ export const useShowHide = (
     show,
     hide,
     toggle,
+    toggleFrom,
     syncHidden,
     buildTriggerableEvent,
     registerTrigger,

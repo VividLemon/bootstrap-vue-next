@@ -1,6 +1,8 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { h } from 'vue'
 import BOverlay from './BOverlay.vue'
+import type { OverlaySpinnerProps } from '../../types'
 import BSpinner from '../BSpinner/BSpinner.vue'
 
 describe('overlay', () => {
@@ -651,6 +653,25 @@ describe('overlay', () => {
       expect(wrapper.emitted('hidden')?.[0]).toEqual([])
       expect(Object.keys(wrapper.emitted())).not.toContain('show')
       expect(Object.keys(wrapper.emitted())).not.toContain('hide')
+    })
+  })
+
+  it('overlay slot gets the spinner props under props', () => {
+    const wrapper = mount(BOverlay, {
+      props: { show: true, spinner: { type: 'grow', small: true, color: { theme: 'primary' } } },
+      slots: {
+        overlay: (scope: { props: OverlaySpinnerProps }) => {
+          expect(Object.keys(scope)).toEqual(['props'])
+          return h(BSpinner, { ...scope.props, id: 'mine' })
+        },
+      },
+    })
+    const spinner = wrapper.getComponent(BSpinner)
+    expect(spinner.attributes('id')).toBe('mine')
+    expect(spinner.props()).toMatchObject({
+      type: 'grow',
+      small: true,
+      color: { theme: 'primary' },
     })
   })
 })

@@ -1,8 +1,7 @@
 <template>
   <div class="vstack gap-3">
     <div class="hstack gap-3">
-      <!-- .stop: the menu closes on clicks outside it, and this click would count as one -->
-      <BButton @click.stop="open = !open">{{ open ? 'Close' : 'Open' }} the menu</BButton>
+      <BButton @click="open = !open">{{ open ? 'Close' : 'Open' }} the menu</BButton>
       <span>Open: {{ open }}</span>
     </div>
     <BFormField v-slot="{ props }" label="Country">

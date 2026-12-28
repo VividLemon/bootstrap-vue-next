@@ -1,6 +1,11 @@
 import { computed, type MaybeRef, type MaybeRefOrGetter, toValue, unref } from 'vue'
 import { get, omit } from '../utils/object'
-import type { ComplexSelectOptionRaw, GroupedOptionFields, SelectOption } from '../types'
+import type {
+  ComplexSelectOptionRaw,
+  FormOption,
+  GroupedOptionFields,
+  SelectOption,
+} from '../types'
 
 /** Resolves a `fields` prop against the default option keys, key by key */
 export const resolveOptionFields = (fields: Readonly<GroupedOptionFields> | null | undefined) => ({
@@ -12,11 +17,40 @@ export const resolveOptionFields = (fields: Readonly<GroupedOptionFields> | null
 })
 
 /**
- * What a normalized option binds on its `<option>`: everything but `text`, which is its content. Bound
- * as an attribute, `text` would set the DOM `text` property and replace the `option` slot's content
+ * What a normalized option binds on its `<option>`: everything but its content and the keys of option
+ * groups. Bound as an attribute, `text` would set the DOM `text` property and replace the `option`
+ * slot's content, and `label` would be shown instead of the content
  */
-export const toOptionAttrs = (option: ComplexSelectOptionRaw | SelectOption) =>
-  omit(option as Record<string, unknown>, ['text'])
+export const toOptionAttrs = (
+  option: Readonly<FormOption>,
+  fields?: { labelField?: string; optionsField?: string },
+) => ({
+  ...omit(option as Record<string, unknown>, [
+    'text',
+    'label',
+    'options',
+    fields?.labelField ?? 'label',
+    fields?.optionsField ?? 'options',
+  ]),
+  // Last, in case `fields` reads the group's label from one of these keys
+  value: option.value,
+  disabled: option.disabled,
+})
+
+/**
+ * Completes a normalized option for the `option` slot, where `text` and `disabled` are always set.
+ * Without a `value`, the text is the value. It is set here, not left to the browser, which would use
+ * the content of the `option` slot
+ */
+export const toFormOption = (option: SelectOption): FormOption => {
+  const text = option.text ?? ''
+  return {
+    ...option,
+    value: option.value === undefined ? text : option.value,
+    text,
+    disabled: option.disabled ?? false,
+  }
+}
 
 export const useFormSelect = (
   options: MaybeRefOrGetter<ReadonlyArray<unknown>>,
@@ -69,12 +103,8 @@ export const useFormSelect = (
         ? { ...(option as Record<string, unknown>) }
         : ({} as Record<string, unknown>)
 
-    const fieldsToOmit = new Set(['label', 'options'])
-    if (propsValue.labelField) fieldsToOmit.add(propsValue.labelField)
-    if (propsValue.optionsField) fieldsToOmit.add(propsValue.optionsField)
-    fieldsToOmit.forEach((field) => {
-      delete simpleOption[field]
-    })
+    // `isComplex` recognizes option groups by this key
+    delete simpleOption.options
 
     return {
       ...simpleOption,

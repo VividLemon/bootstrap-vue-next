@@ -22,11 +22,8 @@
       <template v-if="!props.loadingFill">
         {{ props.loadingText }}
       </template>
-      <slot name="loading-spinner">
-        <BSpinner
-          :small="props.size !== 'lg'"
-          :label="props.loadingFill ? props.loadingText : undefined"
-        />
+      <slot name="loading-spinner" :props="spinnerProps">
+        <BSpinner v-bind="spinnerProps" />
       </slot>
     </slot>
     <slot v-else />
@@ -43,7 +40,7 @@ import { useLinkClasses } from '../../composables/useLinkClasses'
 import { onKeyStroke } from '@vueuse/core'
 import { useDefaults } from '../../composables/useDefaults'
 import { inputGroupKey } from '../../utils/keys'
-import type { BButtonEmits, BButtonProps, BButtonSlots } from '../../types'
+import type { BButtonEmits, BButtonProps, BButtonSlots, ButtonSpinnerProps } from '../../types'
 
 const _props = withDefaults(defineProps<Omit<BButtonProps, 'pressed'>>(), {
   loading: false,
@@ -79,6 +76,11 @@ const props = useDefaults(_props, 'BButton')
 const computedColor = computed(() => resolvePartColor(props.color, { theme: 'secondary' }))
 const emit = defineEmits<BButtonEmits>()
 defineSlots<BButtonSlots>()
+
+const spinnerProps = computed<ButtonSpinnerProps>(() => ({
+  small: props.size !== 'lg',
+  label: props.loadingFill ? props.loadingText : undefined,
+}))
 
 const element = useTemplateRef<HTMLButtonElement | null>('element')
 

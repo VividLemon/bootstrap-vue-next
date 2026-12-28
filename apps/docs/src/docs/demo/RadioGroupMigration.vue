@@ -11,7 +11,7 @@
         :options="myColors"
         buttons
       >
-        <template #option="{ value }"> <div v-html="html[value]" /> </template>
+        <template #option="{ option }"> <div v-html="html[option.value]" /> </template>
       </BFormRadioGroup>
     </BFormGroup>
     <b>model = </b>{{ model }}
@@ -20,10 +20,16 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-const myColors = ['Black', 'Red', 'Green', 'Blue', 'Purple']
+const myColors = ['Black', 'Red', 'Green', 'Blue', 'Purple'] as const
 
-const model = ref(myColors[0])
-const html = Object.fromEntries(
-  myColors.map((e) => [e, `<span style="color:${e.toLowerCase()}">${e}</span>`]),
-)
+const model = ref<(typeof myColors)[number]>(myColors[0])
+
+// as const for security reasons: rendered with v-html
+const html = {
+  Black: '<span style="color:black">Black</span>',
+  Red: '<span style="color:red">Red</span>',
+  Green: '<span style="color:green">Green</span>',
+  Blue: '<span style="color:blue">Blue</span>',
+  Purple: '<span style="color:purple">Purple</span>',
+} as const satisfies Record<(typeof myColors)[number], string>
 </script>

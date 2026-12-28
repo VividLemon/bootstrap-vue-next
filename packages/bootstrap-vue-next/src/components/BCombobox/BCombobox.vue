@@ -116,7 +116,7 @@
             uiProps.multiple ? 'form-ghost' : ['form-control', sizeClass],
             'combobox-input',
             stateClass,
-            { show: open },
+            toggleProps.class,
           ]"
           :value="editorText"
           :placeholder="uiProps.placeholder"

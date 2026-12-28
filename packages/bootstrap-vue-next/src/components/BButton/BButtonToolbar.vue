@@ -26,7 +26,7 @@ import {
 import { getActiveElement, getSafeWindow } from '../../utils/dom'
 
 const _props = withDefaults(defineProps<BButtonToolbarProps>(), {
-  ariaLabel: 'Group',
+  ariaLabel: undefined,
   justify: false,
   keyNav: false,
   role: 'toolbar',

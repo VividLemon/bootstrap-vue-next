@@ -9,7 +9,12 @@ import {
 } from '../../types'
 import { buildCommonProps } from '../../utils/commonProps'
 import { pick } from '../../utils/objectUtils'
-import { showHideEmits, showHideProps, showHideSlotsData } from '../../utils/showHideData'
+import {
+  clickToggleEmit,
+  showHideEmits,
+  showHideProps,
+  showHideSlotsData,
+} from '../../utils/showHideData'
 
 export default {
   load: (): ComponentReference => ({
@@ -140,6 +145,7 @@ export default {
       } satisfies PropRecord<keyof BDatepickerProps>,
       emits: {
         ...showHideEmits,
+        toggle: clickToggleEmit,
         change: {
           description:
             'Emitted when the user picks dates: a date, or both ends of a range. Not emitted for `v-model` changes',
@@ -176,9 +182,9 @@ export default {
           scope: {
             ...showHideSlotsData,
             props: {
-              type: 'BMenuToggleProps',
+              type: 'BDatepickerToggleProps',
               description:
-                'Bind with `v-bind="props"` on the opener: `ref`, `id`, `class` (`show`), `aria-expanded`, `aria-controls`, `onClick` and `onKeydown`',
+                'Bind with `v-bind="props"` on the opener: `ref`, `id`, `class` (`show`), `aria-expanded`, `aria-controls`, `aria-haspopup` (`dialog`), `onClick` and `onKeydown`',
             },
             text: {
               type: 'string',

@@ -1,5 +1,5 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h, inject, nextTick } from 'vue'
 import BMenu from './BMenu.vue'
 import BMenuItem from './BMenuItem.vue'
@@ -193,6 +193,53 @@ describe('menu', () => {
       expect(toggle.attributes('aria-expanded')).toBe('false')
       const hidden = wrapper.emitted('hidden') as [BvTriggerableEvent][]
       expect(hidden[0][0].trigger).toBe('toggle')
+    })
+
+    it('emits toggle once per toggle click, before show and hide', async () => {
+      const calls: string[] = []
+      const log = (event: BvTriggerableEvent) => calls.push(event.eventType)
+      const wrapper = mountMenu({ onToggle: log, onShow: log, onHide: log })
+      const toggle = wrapper.get('#m')
+      await toggle.trigger('click')
+      await flush()
+      expect(calls).toEqual(['toggle', 'show'])
+      await toggle.trigger('click')
+      await flush()
+      expect(calls).toEqual(['toggle', 'show', 'toggle', 'hide'])
+      const events = wrapper.emitted('toggle') as [BvTriggerableEvent][]
+      expect(events.every(([event]) => event.cancelable)).toBe(true)
+    })
+
+    it('a prevented toggle click neither opens nor closes the menu', async () => {
+      const wrapper = mountMenu({ onToggle: (event: BvTriggerableEvent) => event.preventDefault() })
+      const toggle = wrapper.get('#m')
+      await toggle.trigger('click')
+      await flush()
+      expect(wrapper.get('.menu').classes()).not.toContain('show')
+      expect(wrapper.emitted('show')).toBeUndefined()
+      expect(wrapper.emitted('toggle-prevented')).toHaveLength(1)
+
+      await wrapper.setProps({ modelValue: true })
+      await flush()
+      await toggle.trigger('click')
+      await flush()
+      expect(wrapper.get('.menu').classes()).toContain('show')
+      expect(wrapper.emitted('hide')).toBeUndefined()
+      expect(wrapper.emitted('toggle')).toHaveLength(2)
+    })
+
+    it('a toggle click in an activator slot emits toggle once', async () => {
+      const wrapper = mountMenu(
+        {},
+        {
+          activator: ({ props }: { props: Record<string, unknown> }) =>
+            h('button', { ...props, class: 'opener' }, 'Open'),
+        },
+      )
+      await wrapper.get('.opener').trigger('click')
+      await flush()
+      expect(wrapper.emitted('toggle')).toHaveLength(1)
+      expect(wrapper.get('.menu').classes()).toContain('show')
     })
 
     it('follows v-model', async () => {
@@ -436,13 +483,15 @@ describe('menu', () => {
     it('cannot be opened by toggle()', async () => {
       const wrapper = mountMenu({ disabled: true })
       const result = await (wrapper.vm as unknown as { toggle: () => Promise<unknown> }).toggle()
-      expect(result).toBe('show-prevented')
+      expect(result).toBe(false)
       expect(wrapper.get('.menu').classes()).not.toContain('show')
+      expect(wrapper.emitted('toggle')).toBeUndefined()
       expect(wrapper.emitted('show')).toBeUndefined()
     })
 
     it('does not stay open when it mounts disabled with a true v-model', async () => {
       const wrapper = mountMenu({ disabled: true, modelValue: true })
+      expect(wrapper.get('.menu').classes()).not.toContain('show')
       await flush()
       expect(wrapper.get('.menu').classes()).not.toContain('show')
       expect(wrapper.get('#m').attributes('aria-expanded')).toBe('false')
@@ -472,6 +521,19 @@ describe('menu', () => {
       const hidden = wrapper.emitted('hidden') as [BvTriggerableEvent][]
       expect(hidden[0][0].trigger).toBe('disabled')
     })
+
+    it('closes when it becomes disabled even if hide is prevented', async () => {
+      const wrapper = mountMenu({
+        modelValue: true,
+        onHide: (event: BvTriggerableEvent) => event.preventDefault(),
+      })
+      await flush()
+      await wrapper.setProps({ disabled: true })
+      await flush()
+      expect(wrapper.get('.menu').classes()).not.toContain('show')
+      expect(wrapper.emitted('hide-prevented')).toBeUndefined()
+      expect(wrapper.emitted('update:modelValue')).toEqual([[false]])
+    })
   })
 
   describe('auto-close', () => {
@@ -494,6 +556,101 @@ describe('menu', () => {
       await flush()
       expect(wrapper.get('.menu').classes()).not.toContain('show')
       expect(lastTrigger(wrapper)).toBe('click-outside')
+    })
+
+    describe('opened by an event outside it', () => {
+      // A browser runs microtasks, and so Vue's render, between the listeners of one user event;
+      // `dispatchEvent` doesn't. So this walks one event through the document by hand: its capture
+      // listeners, the opener, a render, then the bubble listeners the document has by then
+      const listeners = new Set<{ type: string; fn: unknown; capture: boolean }>()
+      const isCapture = (options: unknown) =>
+        typeof options === 'object' && options !== null
+          ? (options as AddEventListenerOptions).capture === true
+          : options === true
+      const find = (type: string, fn: unknown, capture: boolean) =>
+        [...listeners].find((l) => l.type === type && l.fn === fn && l.capture === capture)
+
+      beforeEach(() => {
+        listeners.clear()
+        const add = document.addEventListener.bind(document)
+        const remove = document.removeEventListener.bind(document)
+        vi.spyOn(document, 'addEventListener').mockImplementation(
+          (type: string, fn: EventListenerOrEventListenerObject, options?: unknown) => {
+            if (!find(type, fn, isCapture(options)))
+              listeners.add({ type, fn, capture: isCapture(options) })
+            add(type, fn, options as AddEventListenerOptions)
+          },
+        )
+        vi.spyOn(document, 'removeEventListener').mockImplementation(
+          (type: string, fn: EventListenerOrEventListenerObject, options?: unknown) => {
+            const listener = find(type, fn, isCapture(options))
+            if (listener) listeners.delete(listener)
+            remove(type, fn, options as EventListenerOptions)
+          },
+        )
+      })
+      afterEach(() => {
+        vi.restoreAllMocks()
+        document.body.innerHTML = ''
+      })
+
+      const userEvent = async (event: Event, handler: () => void = () => {}) => {
+        const target = document.createElement('button')
+        document.body.append(target)
+        Object.defineProperty(event, 'target', { value: target })
+        event.composedPath = () => [target, document.body, document.documentElement, document]
+        const run = (capture: boolean) =>
+          [...listeners]
+            .filter((l) => l.type === event.type && l.capture === capture)
+            .forEach((l) => (l.fn as (event: Event) => void)(event))
+        run(true)
+        handler()
+        await flush()
+        run(false)
+        await flush()
+      }
+      const click = (handler?: () => void) => userEvent(new MouseEvent('click'), handler)
+      type Exposed = { show: () => Promise<unknown>; toggle: () => Promise<unknown> }
+
+      it.each([
+        ['v-model', (w: ReturnType<typeof mountMenu>) => void w.setProps({ modelValue: true })],
+        ['show()', (w: ReturnType<typeof mountMenu>) => void (w.vm as unknown as Exposed).show()],
+        [
+          'toggle()',
+          (w: ReturnType<typeof mountMenu>) => void (w.vm as unknown as Exposed).toggle(),
+        ],
+      ])('stays open after the click that opened it with %s', async (_, openMenu) => {
+        const wrapper = mountMenu()
+        await flush()
+        await click(() => openMenu(wrapper))
+        expect(wrapper.get('.menu').classes()).toContain('show')
+        expect(wrapper.emitted('hide')).toBeUndefined()
+        // The next outside click closes it, on the first try
+        await click()
+        expect(wrapper.get('.menu').classes()).not.toContain('show')
+        expect(lastTrigger(wrapper)).toBe('click-outside')
+      })
+
+      it('stays open after the click that mounted it open', async () => {
+        let wrapper!: ReturnType<typeof mountMenu>
+        await click(() => {
+          wrapper = mountMenu({ modelValue: true })
+        })
+        expect(wrapper.get('.menu').classes()).toContain('show')
+        await click()
+        expect(wrapper.get('.menu').classes()).not.toContain('show')
+      })
+
+      it('stays open after the Tab keyup that opened it, and closes on the next one', async () => {
+        const wrapper = mountMenu()
+        await flush()
+        const tab = () => new KeyboardEvent('keyup', { key: 'Tab' })
+        await userEvent(tab(), () => void wrapper.setProps({ modelValue: true }))
+        expect(wrapper.get('.menu').classes()).toContain('show')
+        await userEvent(tab())
+        expect(wrapper.get('.menu').classes()).not.toContain('show')
+        expect(lastTrigger(wrapper)).toBe('tab')
+      })
     })
 
     it('ignores right clicks', async () => {

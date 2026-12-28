@@ -10,6 +10,7 @@ import {
 import { linkedBLinkSection, type linkProps } from '../../utils/linkProps'
 import {
   buildDismissibleEmits,
+  closeWrapperPropsScope,
   dismissibleSlotsData,
   showHideProps,
 } from '../../utils/showHideData'
@@ -79,8 +80,13 @@ export default {
           scope: dismissibleSlotsData,
         },
         close: {
-          description: 'Content to place in the close button',
+          description:
+            'Fills the close button, which then renders as a `BButton`. Do not put a button in it',
           scope: dismissibleSlotsData,
+        },
+        'close-wrapper': {
+          description: 'Replaces the close button. Bind `props` to your element. Wins over `close`',
+          scope: { ...dismissibleSlotsData, ...closeWrapperPropsScope },
         },
         title: {
           description:

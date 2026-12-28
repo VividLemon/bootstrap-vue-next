@@ -42,6 +42,35 @@ export type ComboboxValue<T extends readonly unknown[], AllowCustom extends bool
       : unknown
     : OptionsValues<T> | (AllowCustom extends false ? never : string)
 
+/**
+ * The option a form component passes to its `option` slot: the `value`, `text` and `disabled` it read
+ * from the option, plus every other field of the option (`options` is reserved for option groups).
+ * A primitive option has only those three. `ValueKey` is the key `value` is read from
+ */
+export type FormOption<Item = unknown, ValueKey extends PropertyKey = 'value'> = Item extends object
+  ? {
+      [K in keyof Item as K extends 'value' | 'text' | 'disabled' | 'options' ? never : K]: Item[K]
+    } & {
+      value: ValueKey extends keyof Item ? Item[ValueKey] : unknown
+      text: string
+      disabled: boolean
+    }
+  : { value: Item; text: string; disabled: boolean }
+
+/** The scope of the `option` slot of the form components with an `options` prop */
+export interface FormOptionSlotScope<Item = unknown, ValueKey extends PropertyKey = 'value'> {
+  option: FormOption<Item, ValueKey>
+  /** The option's position in its `options` array: for an option in a group, the group's array */
+  index: number
+}
+
+/** The options in an `options` array, with those inside option groups in place of their group */
+export type FlatOptions<Options extends readonly unknown[]> = Options[number] extends infer Item
+  ? Item extends { options: readonly (infer Nested)[] }
+    ? Nested
+    : Item
+  : never
+
 /** Which keys of each option object hold its text, value and disabled flag */
 export interface OptionFields {
   text?: string

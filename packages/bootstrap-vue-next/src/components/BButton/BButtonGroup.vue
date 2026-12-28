@@ -13,7 +13,7 @@ import type { BButtonGroupProps, BButtonGroupSlots } from '../../types'
 provide(buttonGroupKey, true)
 
 const _props = withDefaults(defineProps<BButtonGroupProps>(), {
-  ariaLabel: 'Group',
+  ariaLabel: undefined,
   divider: false,
   size: undefined,
   tag: 'div',

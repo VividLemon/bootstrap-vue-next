@@ -9,7 +9,12 @@ import type {
 } from '../../types'
 import { pick } from '../../utils/objectUtils'
 import { buildCommonProps } from '../../utils/commonProps'
-import { showHideEmits, showHideProps } from '../../utils/showHideData'
+import {
+  closeWrapperPropsScope,
+  headerTitlePropsScope,
+  showHideEmits,
+  showHideProps,
+} from '../../utils/showHideData'
 
 const sharedSlots: SlotScopeReference = {
   active: {
@@ -28,6 +33,11 @@ const sharedSlots: SlotScopeReference = {
   id: {
     type: 'string',
     description: 'The id of the drawer element',
+  },
+  inline: {
+    type: 'boolean',
+    description:
+      '`true` while the drawer renders in the page instead of sliding in: a `responsive` drawer at or above its breakpoint, or a drawer in an expanded navbar. `false` on the server and until mounted',
   },
   placement: {
     type: 'DrawerPlacement',
@@ -82,7 +92,7 @@ export default {
           type: '{ label?: string; attrs?: AttrsValue }',
           default: undefined,
           description:
-            "Options for the header close button: `label` is its `aria-label` (default `'Close'`), `attrs` are bound to the button. To replace the button, use the `header-close` slot",
+            "Options for the header close button: `label` is its `aria-label` (default `'Close'`), `attrs` are bound to the button. With content in the `header-close` slot, the button has no default label and `attrs` also takes `BButton` props. To replace the button, use the `header-close-wrapper` slot",
         },
         keyboard: {
           type: 'boolean',
@@ -154,12 +164,19 @@ export default {
           scope: sharedSlots,
         },
         header: {
-          description: 'Replaces the content of the header, including the title and close button',
-          scope: sharedSlots,
+          description:
+            'Replaces the content of the header, including the title and close button. Bind `props` to your title',
+          scope: { ...sharedSlots, ...headerTitlePropsScope },
         },
         'header-close': {
-          description: "Replaces the header close button. Not used when the 'header' slot is used",
+          description:
+            "Fills the header close button, which then renders as a `BButton`. Do not put a button in it. Not used when the 'header' slot is used",
           scope: sharedSlots,
+        },
+        'header-close-wrapper': {
+          description:
+            "Replaces the header close button. Bind `props` to your element. Wins over `header-close`. Not used when the 'header' slot is used",
+          scope: { ...sharedSlots, ...closeWrapperPropsScope },
         },
         title: {
           description: "Content for the drawer title. Not used when the 'header' slot is used",

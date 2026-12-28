@@ -23,6 +23,7 @@ import {
 } from '../../types'
 import { pick } from '../../utils/objectUtils'
 import { buildCommonProps } from '../../utils/commonProps'
+import { formOptionSlotScope } from '../../utils/optionSlotScope'
 
 export default {
   load: (): ComponentReference => ({
@@ -70,20 +71,7 @@ export default {
         option: {
           description:
             'Use this slot to have finer control over the content rendered inside each data item',
-          scope: {
-            value: {
-              type: 'any (T)',
-              description: 'The value of the option',
-            },
-            text: {
-              type: 'string',
-              description: 'The text of the option',
-            },
-            disabled: {
-              type: 'boolean',
-              description: 'Is the option disabled',
-            },
-          },
+          scope: formOptionSlotScope,
         },
       } satisfies SlotRecord<keyof BFormDatalistSlots<unknown>>,
     },
@@ -104,13 +92,21 @@ export default {
         labelFor: {
           type: 'string',
           default: undefined,
-          description: 'The id of the input control that the floating label is for',
+          description:
+            "The control's id, rendered as the label's `for` and passed to the control through the default slot's `props`. Generated when not set",
         },
       } satisfies PropRecord<keyof BFormFloatingLabelProps>,
       emits: {},
       slots: {
         default: {
-          description: 'The input control that contains the floating label',
+          description: 'The control. Bind `props` on it: `<BFormInput v-bind="props" />`',
+          scope: {
+            props: {
+              type: 'FormFloatingLabelControlProps',
+              description:
+                'Bind with `v-bind="props"` on the control: `id` (the label points to it)',
+            },
+          },
         },
         label: {
           description: 'The content to display in the floating label',

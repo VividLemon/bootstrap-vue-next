@@ -168,9 +168,6 @@ and `toggle()` methods do the same.
 An editable combobox opens while you type only if an option matches. `v-model:open` and `show()`
 open the menu in any case, so check that there are options to show.
 
-A click outside the menu closes it, and that includes the click on your own button that opens it.
-Stop that click with `@click.stop`.
-
 <<< DEMO ./demo/ComboboxOpen.vue
 
 ## Form submission
