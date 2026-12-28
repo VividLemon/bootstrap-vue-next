@@ -32,14 +32,10 @@ const sharedSlots: SlotScopeReference = {
     type: '() => void',
     description: "Hides the dialog with `trigger = 'cancel'`",
   },
-  close: {
-    type: '() => void',
-    description: "Hides the dialog with `trigger = 'close'`",
-  },
   hide: {
     type: '(trigger?: string, value?: unknown) => Promise<boolean | string>',
     description:
-      "Hides the dialog. `trigger` is passed to the `hide` and `hidden` events, `value` becomes the exposed `returnValue`. Resolves with the trigger (or `''`) once hidden, `'hide-prevented'` when prevented, or `false` when interrupted by a newer show/hide",
+      "Hides the dialog. `trigger` is passed to the `hide` and `hidden` events (`hide('close')` is what the header close button does), `value` becomes the exposed `returnValue`. Resolves with the trigger (or `''`) once hidden, `'hide-prevented'` when prevented, or `false` when interrupted by a newer show/hide",
   },
   id: {
     type: 'string',

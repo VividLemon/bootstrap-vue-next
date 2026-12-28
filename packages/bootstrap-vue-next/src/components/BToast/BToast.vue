@@ -107,7 +107,7 @@ import type {
   BToastProps,
   BToastSlots,
   CloseWrapperProps,
-  ShowHideSlotsData,
+  DismissibleSlotsData,
 } from '../../types'
 import BCloseButton from '../BButton/BCloseButton.vue'
 import BLink from '../BLink/BLink.vue'
@@ -276,13 +276,13 @@ const closeWrapperProps = computed<CloseWrapperProps>(() => ({
   },
 }))
 
-const sharedSlots = computed<ShowHideSlotsData>(() => ({
+const sharedSlots = computed<DismissibleSlotsData>(() => ({
   toggle: () => toggle(),
   show: () => show(),
   hide,
   id: computedId.value,
   visible: visible.value,
-  active: isCountdownActive.value,
+  countdownActive: isCountdownActive.value,
 }))
 
 defineExpose({

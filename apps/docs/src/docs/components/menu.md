@@ -74,6 +74,8 @@ The nested menu is always in the DOM. To render something only while the submenu
 
 <<< DEMO ./demo/MenuSubmenuVisible.vue#template{vue-html}
 
+`BSubmenu` has no `activator` slot: its trigger is always a `button.menu-item`, which the keyboard navigation and the stacked layout rely on. Change what it shows with the `button-content` slot. Attributes and classes on `BSubmenu` go to the trigger.
+
 ### Stacked submenus
 
 Below the `sm` breakpoint, and in a menu that scrolls (`scrollable`, or a menu [sized](#sizing-and-scrolling) to less than its content), there is no room for a submenu beside its parent, so it replaces the parent in place. Its first item is then a Back item (`.menu-back` > `button.menu-item`) that returns to the parent menu, and opening the submenu moves focus to it. <kbd>Esc</kbd> and <kbd>Left</kbd> also go back. Hovering does nothing in this layout, and a click opens even a submenu whose triggers are hover only.
@@ -182,6 +184,8 @@ The toggle is a [`BButton`](/docs/components/button): `variant` (default `solid`
 ## Custom toggle
 
 The `activator` slot replaces the toggle with your own element. Bind the slot's `props` to it with `v-bind="props"`: they wire the click and keyboard handlers, `id`, `aria-expanded`, `aria-controls` and the `show` class.
+
+[`BSubmenu`](#submenus) and [`BNavItemMenu`](/docs/components/nav#menus) have no `activator` slot. Fill their toggle with the `button-content` slot, and set attributes on it directly on `BSubmenu` or with `toggle-attrs` on `BNavItemMenu`.
 
 <<< DEMO ./demo/MenuActivator.vue#template{vue-html}
 

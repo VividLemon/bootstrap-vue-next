@@ -83,7 +83,7 @@ import { useDefaults } from '../../composables/useDefaults'
 import { useMouse } from '../../composables/useMouse'
 import { useId } from '../../composables/useId'
 import type {
-  ActivatorProps,
+  PopoverActivatorProps,
   ActivatorSlotsData,
   BPopoverEmits,
   BPopoverProps,
@@ -501,7 +501,7 @@ const sharedSlots = computed<ShowHideSlotsData>(() => ({
 // What the `activator` slot binds on its element: the ref, the trigger listeners and
 // `aria-describedby` while the popover is on screen. With an `activator` prop, that element is
 // the activator, so the slot's element gets nothing to act on
-const activatorProps = computed<ActivatorProps>(() => {
+const activatorProps = computed<PopoverActivatorProps>(() => {
   if (props.activator) return { ref: setSlotActivator }
   const triggers = computedTriggers.value
   return {

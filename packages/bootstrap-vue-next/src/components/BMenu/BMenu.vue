@@ -82,7 +82,7 @@ import type {
   BMenuEmits,
   BMenuProps,
   BMenuSlots,
-  BMenuToggleProps,
+  MenuActivatorProps,
   ShowHideSlotsData,
 } from '../../types'
 
@@ -364,7 +364,7 @@ const onToggleClick = () => {
   void toggleFrom('toggle')
 }
 
-const toggleProps = computed<BMenuToggleProps>(() => ({
+const toggleProps = computed<MenuActivatorProps>(() => ({
   ref: setToggle,
   id: computedId.value,
   class: { show: visible.value },

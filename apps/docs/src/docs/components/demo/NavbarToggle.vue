@@ -2,8 +2,8 @@
   <BNavbar data-bs-theme="dark" :expand="false" :color="{ bg: 'black' }">
     <BNavbarBrand href="#navbar-toggle">NavBar</BNavbarBrand>
     <BNavbarToggle target="navbar-toggle-collapse">
-      <template #default="{ expanded }">
-        <ChevronBarUpIcon v-if="expanded" />
+      <template #default="{ visible }">
+        <ChevronBarUpIcon v-if="visible" />
         <ChevronBarDownIcon v-else />
       </template>
     </BNavbarToggle>

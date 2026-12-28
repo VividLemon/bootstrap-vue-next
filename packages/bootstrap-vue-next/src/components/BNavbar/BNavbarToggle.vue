@@ -5,10 +5,10 @@
     :disabled="props.disabled"
     :aria-label="props.label"
     :aria-controls="computedTarget"
-    :aria-expanded="computedTarget ? (expanded ? 'true' : 'false') : undefined"
+    :aria-expanded="computedTarget ? (visible ? 'true' : 'false') : undefined"
     @click="onClick"
   >
-    <slot :expanded="expanded">
+    <slot :visible="visible">
       <span class="navbar-toggler-icon" aria-hidden="true" />
     </slot>
   </button>
@@ -38,7 +38,7 @@ const computedTarget = computed(() => props.target || navbar?.drawerId?.value ||
 
 // Read from the registry in the template, so `aria-expanded` is in the SSR output ("false" until
 // the target registers)
-const expanded = computed(() =>
+const visible = computed(() =>
   computedTarget.value && showHideData
     ? getShowHideValue(showHideData.values, computedTarget.value)
     : false,

@@ -182,7 +182,7 @@ export default {
           scope: {
             ...showHideSlotsData,
             props: {
-              type: 'BDatepickerToggleProps',
+              type: 'DatepickerActivatorProps',
               description:
                 'Bind with `v-bind="props"` on the opener: `ref`, `id`, `class` (`show`), `aria-expanded`, `aria-controls`, `aria-haspopup` (`dialog`), `onClick` and `onKeydown`',
             },
