@@ -47,7 +47,7 @@ const stepper = inject(stepperInjectionKey, null)
 const registration = stepper?.register(rootRef)
 onBeforeUnmount(() => registration?.unregister())
 
-const index = computed(() => stepper?.indexOf(rootRef) ?? -1)
+const index = computed(() => registration?.index.value ?? -1)
 const currentIndex = computed(() => stepper?.currentIndex.value)
 
 const isActive = computed(

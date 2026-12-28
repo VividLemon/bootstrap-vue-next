@@ -57,11 +57,11 @@ provide(stepperInjectionKey, {
   register: (item) => {
     items.value = [...items.value, item]
     return {
+      index: computed(() => items.value.indexOf(item)),
       unregister: () => {
         items.value = items.value.filter((other) => other !== item)
       },
     }
   },
-  indexOf: (item) => items.value.indexOf(item),
 })
 </script>

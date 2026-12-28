@@ -1,14 +1,12 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { type ComputedRef, h, nextTick, ref } from 'vue'
+import { h, nextTick, ref } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import BTab from './BTab.vue'
 import BTabs from './BTabs.vue'
 import { tabsInjectionKey } from '../../utils/keys'
-import type { TabType } from '../../types/Tab'
 
 // Helper to create a mock parent injection for standalone BTab tests
 function createMockParentData(overrides: Record<string, unknown> = {}) {
-  const registeredTabs: ComputedRef<TabType>[] = []
   const activeInternalId = ref<string | undefined>(undefined)
 
   return {
@@ -19,16 +17,7 @@ function createMockParentData(overrides: Record<string, unknown> = {}) {
     inactiveTabAttrs: ref(undefined),
     tabAttrs: ref(undefined),
     activeInternalId,
-    registerTab: (tab: ComputedRef<TabType>) => {
-      registeredTabs.push(tab)
-      return {
-        unregister: () => {
-          const idx = registeredTabs.indexOf(tab)
-          if (idx !== -1) registeredTabs.splice(idx, 1)
-        },
-      }
-    },
-    registeredTabs,
+    registerTab: () => ({ unregister: () => {} }),
     ...overrides,
   }
 }

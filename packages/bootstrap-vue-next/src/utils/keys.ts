@@ -95,9 +95,10 @@ export const stepperInjectionKey: InjectionKey<{
   /** The stepper's `v-model`: the index of the current step */
   currentIndex: Readonly<Ref<number | undefined>>
   // Each item registers its template ref, which is also its identity (the element is null in setup)
-  register: (el: StepperItemElement) => Registration
-  /** The item's place in the list, `-1` when it isn't registered */
-  indexOf: (el: StepperItemElement) => number
+  register: (el: StepperItemElement) => Registration & {
+    /** The item's place in the list, `-1` when it isn't registered */
+    readonly index: Readonly<Ref<number>>
+  }
 }> = createBvnInjectionKey('stepper')
 
 // BAvatarGroup
