@@ -1,11 +1,12 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { h } from 'vue'
+import { h, ref } from 'vue'
 import BSpinner from '../BSpinner/BSpinner.vue'
 import BButton from './BButton.vue'
 import type { ButtonSpinnerProps } from '../../types'
 import BLink from '../BLink/BLink.vue'
 import BInputGroup from '../BInputGroup/BInputGroup.vue'
+import { defaultsKey } from '../../utils/keys'
 
 describe('button', () => {
   enableAutoUnmount(afterEach)
@@ -738,5 +739,28 @@ describe('button', () => {
       },
     })
     expect(wrapper.getComponent(BSpinner).props()).toMatchObject({ ...expected, type: 'grow' })
+  })
+
+  it('does not have class hover-lift by default', () => {
+    const wrapper = mount(BButton)
+    expect(wrapper.classes()).not.toContain('hover-lift')
+  })
+
+  it.each([{}, { href: '#foo' }, { to: '/foo' }, { tag: 'div' }])(
+    'has class hover-lift exactly once when hoverLift: %o',
+    (props) => {
+      const wrapper = mount(BButton, { props: { ...props, hoverLift: true } })
+      const classes = wrapper.attributes('class')?.split(' ') ?? []
+      expect(classes.filter((name) => name === 'hover-lift')).toHaveLength(1)
+      expect(wrapper.attributes('hover-lift')).toBeUndefined()
+    },
+  )
+
+  it('a button that renders BLink ignores the hoverLift default of BLink', () => {
+    const wrapper = mount(BButton, {
+      props: { to: '/foo' },
+      global: { provide: { [defaultsKey as symbol]: ref({ BLink: { hoverLift: true } }) } },
+    })
+    expect(wrapper.getComponent(BLink).classes()).not.toContain('hover-lift')
   })
 })

@@ -163,8 +163,9 @@ means, such as additional text hidden with the `.visually-hidden` class.
 
 Set `hover-lift` to lift the card and deepen its shadow on hover, and on keyboard focus when the card
 itself is focusable (for example `tag="a"`). It renders Bootstrap's `.hover-lift` helper, so the
-`--bs-hover-lift-*` CSS variables tune it and reduced motion turns the movement off. See
-[Utility classes](/docs/reference/utility-classes#hover-lift) for using it on other components.
+`--bs-hover-lift-*` CSS variables tune it. With reduced motion the card lifts at once, without
+the animation. See [Utility classes](/docs/reference/utility-classes#hover-lift) for using it on other
+components.
 
 <<< DEMO ./demo/CardHoverLift.vue#template{vue-html}
 

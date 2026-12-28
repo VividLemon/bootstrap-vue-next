@@ -36,6 +36,12 @@ export default {
             }),
             ['color', 'size', 'tag', 'variant'],
           ),
+          hoverLift: {
+            type: 'boolean',
+            default: false,
+            description:
+              'Lifts the button and deepens its shadow on hover and keyboard focus (`hover-lift`). Tune it with the `--bs-hover-lift-*` CSS variables. A disabled button does not lift',
+          },
           loading: {
             type: 'boolean',
             default: false, // TODO item not in string format
