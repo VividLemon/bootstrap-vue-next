@@ -15,8 +15,7 @@ const createMockShowHideInstance = (shown = false): RegisterShowHideMapValue => 
   hide: vi.fn<() => Promise<boolean>>(async () => true),
   show: vi.fn<() => Promise<boolean>>(async () => true),
   toggle: vi.fn<() => Promise<boolean>>(async () => true),
-  registerTrigger: vi.fn<() => void>(),
-  unregisterTrigger: vi.fn<() => void>(),
+  registerTrigger: () => ({ unregister: () => {} }),
 })
 
 const createRegistryHolder = (

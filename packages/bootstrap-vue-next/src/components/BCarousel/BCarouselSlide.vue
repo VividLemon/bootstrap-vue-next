@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, useTemplateRef } from 'vue'
+import { inject, onBeforeUnmount, toRef, useTemplateRef } from 'vue'
 import { carouselInjectionKey } from '../../utils/keys'
 import BImg from '../BImg/BImg.vue'
 import { useDefaults } from '../../composables/useDefaults'
@@ -33,6 +33,7 @@ const _props = withDefaults(defineProps<BCarouselSlideProps>(), {
   imgSrc: undefined,
   imgSrcset: undefined,
   interval: undefined,
+  value: undefined,
 })
 const props = useDefaults(_props, 'BCarouselSlide')
 defineSlots<BCarouselSlideSlots>()
@@ -42,11 +43,11 @@ const imgProps: CarouselSlideImgProps = { class: 'd-block w-100' }
 const computedId = useId(() => props.id, 'carousel-slide')
 const parentData = inject(carouselInjectionKey, null)
 
-const el = useTemplateRef<HTMLElement>('el')
-parentData?.register(el)
-onBeforeUnmount(() => parentData?.unregister(el))
-
-const isActive = computed(
-  () => !!parentData && parentData.indexOf(el) === parentData.activeIndex.value,
-)
+const slide = {
+  el: useTemplateRef<HTMLElement>('el'),
+  value: toRef(() => props.value),
+}
+const registration = parentData?.register(slide)
+onBeforeUnmount(() => registration?.unregister())
+const isActive = registration?.isActive
 </script>

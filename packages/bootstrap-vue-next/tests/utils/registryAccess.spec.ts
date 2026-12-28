@@ -11,8 +11,7 @@ describe('registryAccess', () => {
     hide: async () => true,
     show: async () => true,
     toggle: async () => true,
-    registerTrigger: () => {},
-    unregisterTrigger: () => {},
+    registerTrigger: () => ({ unregister: () => {} }),
   })
 
   const createRegistryHolder = (

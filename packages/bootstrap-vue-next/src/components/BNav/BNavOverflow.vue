@@ -173,9 +173,11 @@ const context: NavOverflowContext = {
   },
   register: (entry) => {
     entries.value = [...entries.value, entry]
-  },
-  unregister: (entry) => {
-    entries.value = entries.value.filter((e) => e !== entry)
+    return {
+      unregister: () => {
+        entries.value = entries.value.filter((e) => e !== entry)
+      },
+    }
   },
   isOverflowed: (id) => overflowed.value.includes(id),
 }

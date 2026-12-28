@@ -13,10 +13,11 @@ export const useMenuLevel = () => {
 
   const register = (submenu: MenuLevelSubmenu) => {
     submenus.add(submenu)
-  }
-
-  const unregister = (submenu: MenuLevelSubmenu) => {
-    submenus.delete(submenu)
+    return {
+      unregister: () => {
+        submenus.delete(submenu)
+      },
+    }
   }
 
   const closeOthers = (keep?: MenuLevelSubmenu) => {
@@ -35,7 +36,7 @@ export const useMenuLevel = () => {
     })
   }
 
-  provide(menuLevelInjectionKey, { register, unregister, closeOthers })
+  provide(menuLevelInjectionKey, { register, closeOthers })
 
   return { closeAll: () => closeOthers(), closeUnrelated }
 }

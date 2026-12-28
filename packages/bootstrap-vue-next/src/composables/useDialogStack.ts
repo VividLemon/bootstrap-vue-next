@@ -17,21 +17,22 @@ export const _newDialogStack = (): DialogStackValue => {
   const registry = shallowRef<readonly DialogStackEntry[]>([])
   const stack = shallowRef<readonly DialogStackEntry[]>([])
 
-  const register = (entry: DialogStackEntry) => {
-    registry.value = [...registry.value, entry]
-  }
-
   const setOpen = (entry: DialogStackEntry, open: boolean) => {
     const without = stack.value.filter((e) => e !== entry)
     stack.value = open ? [...without, entry] : without
   }
 
-  const unregister = (entry: DialogStackEntry) => {
-    setOpen(entry, false)
-    registry.value = registry.value.filter((e) => e !== entry)
+  const register = (entry: DialogStackEntry) => {
+    registry.value = [...registry.value, entry]
+    return {
+      unregister: () => {
+        setOpen(entry, false)
+        registry.value = registry.value.filter((e) => e !== entry)
+      },
+    }
   }
 
-  return { registry, stack, register, unregister, setOpen }
+  return { registry, stack, register, setOpen }
 }
 
 /**
@@ -42,10 +43,10 @@ export const _newDialogStack = (): DialogStackValue => {
 export const useDialogStack = (entry: DialogStackEntry, open: Readonly<Ref<boolean>>) => {
   const dialogStack = inject(dialogStackKey, null)
   if (!dialogStack) return
-  dialogStack.register(entry)
+  const { unregister } = dialogStack.register(entry)
   // A dialog is in the stack exactly while it is open, including one shown on mount
   watch(open, (isOpen) => dialogStack.setOpen(entry, isOpen), { immediate: true })
-  tryOnScopeDispose(() => dialogStack.unregister(entry))
+  tryOnScopeDispose(unregister)
 }
 
 /** Bootstrap v6 marks the dialog that opens through a swap; its backdrop starts opaque */

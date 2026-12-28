@@ -10,7 +10,12 @@ import { accordionInjectionKey } from '../../utils/keys'
 import { useId } from '../../composables/useId'
 import { useDefaults } from '../../composables/useDefaults'
 import { useThemeClasses } from '../../composables/useThemeClasses'
-import type { AccordionModelValue, BAccordionProps, BAccordionSlots } from '../../types'
+import type {
+  AccordionModelValue,
+  BAccordionProps,
+  BAccordionSlots,
+  SelectionKey,
+} from '../../types'
 import { isReadOnlyArray } from '../../utils/object'
 import { accordionNoTransitionStyle } from './accordionNoTransitionStyle'
 
@@ -53,24 +58,25 @@ const computedStyle = computed<StyleValue>(() =>
   props.noTransition ? accordionNoTransitionStyle : undefined,
 )
 
-// The open ids. Without `free` at most one item is open, so an array model opens only its first id
-const openIds = computed<readonly string[]>(() => {
-  const value: string | readonly string[] | undefined = modelValue.value
-  const ids = value === undefined ? [] : isReadOnlyArray(value) ? value : [value]
-  return props.free ? ids : ids.slice(0, 1)
+// The keys of the open items. Without `free` at most one item is open, so an array model opens only
+// its first key
+const openKeys = computed<readonly SelectionKey[]>(() => {
+  const value: SelectionKey | readonly SelectionKey[] | undefined = modelValue.value
+  const keys = value === undefined ? [] : isReadOnlyArray(value) ? value : [value]
+  return props.free ? keys : keys.slice(0, 1)
 })
 
-const setOpenIds = (ids: readonly string[]) => {
-  const next = props.free ? ids : ids[0]
-  modelValue.value = (ids.length > 0 ? next : undefined) as AccordionModelValue<Free> | undefined
+// With no open item the model is `[]` with `free`, else `undefined`
+const setOpenKeys = (keys: readonly SelectionKey[]) => {
+  modelValue.value = (props.free ? keys : keys[0]) as AccordionModelValue<Free> | undefined
 }
 
-// Keeps the model in the shape that `free` calls for: an array with it, one id without it
+// Keeps the model in the shape that `free` calls for: an array with it, one key without it
 watch(
   [() => props.free, modelValue],
   ([free, value]) => {
     if (value === undefined) return
-    if (free !== isReadOnlyArray(value)) setOpenIds(openIds.value)
+    if (free !== isReadOnlyArray(value)) setOpenKeys(openKeys.value)
   },
   { immediate: true },
 )
@@ -78,16 +84,16 @@ watch(
 provide(accordionInjectionKey, {
   name: computedName,
   lazy: toRef(() => props.lazy),
-  bindItem: (id) => ({
-    open: computed(() => openIds.value.includes(id.value)),
+  bindItem: (key) => ({
+    open: computed(() => openKeys.value.includes(key.value)),
     setOpen: (open) => {
-      if (open === openIds.value.includes(id.value)) return
-      setOpenIds(
+      if (open === openKeys.value.includes(key.value)) return
+      setOpenKeys(
         open
           ? props.free
-            ? [...openIds.value, id.value]
-            : [id.value]
-          : openIds.value.filter((item) => item !== id.value),
+            ? [...openKeys.value, key.value]
+            : [key.value]
+          : openKeys.value.filter((item) => item !== key.value),
       )
     },
   }),

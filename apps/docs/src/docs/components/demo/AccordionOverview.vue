@@ -1,19 +1,19 @@
 <template>
   <!-- #region template -->
   <BAccordion v-model="open">
-    <BAccordionItem id="overview-1" title="Accordion Item #1">
+    <BAccordionItem value="first" title="Accordion Item #1">
       <strong>This is the first item's accordion body.</strong> It is a native
       <code>&lt;details&gt;</code> element: the browser opens and closes it, and the
       <code>::details-content</code> transition animates the height. Just about any HTML can go
       within the <code>.accordion-body</code>.
     </BAccordionItem>
-    <BAccordionItem id="overview-2" title="Accordion Item #2">
+    <BAccordionItem value="second" title="Accordion Item #2">
       <strong>This is the second item's accordion body.</strong> It is a native
       <code>&lt;details&gt;</code> element: the browser opens and closes it, and the
       <code>::details-content</code> transition animates the height. Just about any HTML can go
       within the <code>.accordion-body</code>.
     </BAccordionItem>
-    <BAccordionItem id="overview-3" title="Accordion Item #3">
+    <BAccordionItem value="third" title="Accordion Item #3">
       <strong>This is the third item's accordion body.</strong> It is a native
       <code>&lt;details&gt;</code> element: the browser opens and closes it, and the
       <code>::details-content</code> transition animates the height. Just about any HTML can go
@@ -26,6 +26,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { SelectionKey } from 'bootstrap-vue-next'
 
-const open = ref<string | undefined>('overview-1')
+const open = ref<SelectionKey | undefined>('first')
 </script>

@@ -26,6 +26,7 @@ import {
 import {
   orchestratorItemKey,
   type RegisterShowHideMapValue,
+  type Registration,
   showHideRegistryKey,
 } from '../utils/keys'
 import type { OrchestratorItemConnection } from '../types/ComponentOrchestratorTypes'
@@ -68,20 +69,23 @@ export const useShowHideRegistration = ({
     el.setAttribute('aria-expanded', isExpanded() ? 'true' : 'false')
   }
 
-  const registerTrigger = (trigger: string, el: Element) => {
-    triggerRegistry.push({ trigger, el })
+  const registerTrigger = (trigger: string, el: Element): Registration => {
+    const entry = { trigger, el }
+    triggerRegistry.push(entry)
     el.addEventListener(trigger, triggerToggle)
     updateTrigger(el)
-  }
-
-  const unregisterTrigger = (trigger: string, el: Element, clean = true) => {
-    const idx = triggerRegistry.findIndex((t) => t?.trigger === trigger && t.el === el)
-    if (idx > -1) {
-      triggerRegistry.splice(idx, 1)
-      el.removeEventListener(trigger, triggerToggle)
-      if (clean) {
-        el.removeAttribute('aria-expanded')
-      }
+    return {
+      unregister: () => {
+        const idx = triggerRegistry.indexOf(entry)
+        if (idx === -1) return
+        triggerRegistry.splice(idx, 1)
+        // The element may be registered more than once (two `useComponentToggle` with this target)
+        const others = triggerRegistry.filter((t) => t.el === el)
+        if (!others.some((t) => t.trigger === trigger)) {
+          el.removeEventListener(trigger, triggerToggle)
+        }
+        if (others.length === 0) el.removeAttribute('aria-expanded')
+      },
     }
   }
 
@@ -93,10 +97,9 @@ export const useShowHideRegistration = ({
     hide,
     value: readonly(value),
     registerTrigger,
-    unregisterTrigger,
     component: getCurrentInstance() as ComponentInternalInstance,
   }
-  appRegistry?.register(registryEntry)
+  const registration = appRegistry?.register(registryEntry)
 
   watch(isExpanded, () => {
     triggerRegistry.forEach((t) => {
@@ -109,13 +112,13 @@ export const useShowHideRegistration = ({
   })
 
   onBeforeUnmount(() => {
-    appRegistry?.unregister(registryEntry)
+    registration?.unregister()
     triggerRegistry.forEach((t) => {
       t.el.removeEventListener(t.trigger, triggerToggle)
     })
   })
 
-  return { registerTrigger, unregisterTrigger }
+  return { registerTrigger }
 }
 
 /**
@@ -243,8 +246,7 @@ export interface UseShowHideReturn {
     type: string,
     opts?: Readonly<Partial<BvTriggerableEvent>>,
   ) => BvTriggerableEvent
-  registerTrigger: (trigger: string, el: Element) => void
-  unregisterTrigger: (trigger: string, el: Element, clean?: boolean) => void
+  registerTrigger: (trigger: string, el: Element) => Registration
 }
 
 /**
@@ -505,7 +507,7 @@ export const useShowHide = (
     machine.dispose()
   })
 
-  const { registerTrigger, unregisterTrigger } = useShowHideRegistration({
+  const { registerTrigger } = useShowHideRegistration({
     id,
     isExpanded: () => visible.value,
     value: visible,
@@ -533,6 +535,5 @@ export const useShowHide = (
     syncHidden,
     buildTriggerableEvent,
     registerTrigger,
-    unregisterTrigger,
   }
 }

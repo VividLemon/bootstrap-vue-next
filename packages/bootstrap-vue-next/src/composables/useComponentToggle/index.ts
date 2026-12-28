@@ -106,16 +106,11 @@ export const useComponentToggle = (
   watch(
     [triggerElements, targets],
     ([elements, currentTargets], _old, onCleanup) => {
-      for (const el of elements) {
-        for (const target of currentTargets) {
-          target.unregisterTrigger('click', el, false)
-          target.registerTrigger('click', el)
-        }
-      }
+      const registrations = [...elements].flatMap((el) =>
+        currentTargets.map((target) => target.registerTrigger('click', el)),
+      )
       onCleanup(() => {
-        for (const el of elements) {
-          for (const target of currentTargets) target.unregisterTrigger('click', el, true)
-        }
+        for (const { unregister } of registrations) unregister()
       })
     },
     { immediate: true, flush: 'post' },

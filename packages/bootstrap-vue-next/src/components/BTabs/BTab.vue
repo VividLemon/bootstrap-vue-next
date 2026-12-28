@@ -95,11 +95,8 @@ const tab = computed(
       onClick: attrs.onClick,
     }) as TabType,
 )
-parentData?.registerTab(tab)
-
-onUnmounted(() => {
-  parentData?.unregisterTab(tab)
-})
+const registration = parentData?.registerTab(tab)
+onUnmounted(() => registration?.unregister())
 
 const isActive = computed(() => parentData?.activeInternalId.value === internalId.value)
 
