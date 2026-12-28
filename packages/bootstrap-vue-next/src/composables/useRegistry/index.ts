@@ -38,7 +38,7 @@ export const useRegistry = () => {
 export const _newShowHideRegistry = (): RegisterShowHideValue => {
   const values: Ref<Map<string, RegisterShowHideInstances>> = ref(new Map())
 
-  const register = (entry: RegisterShowHideMapValue) => {
+  const add = (entry: RegisterShowHideMapValue) => {
     const holder = values.value.get(entry.id)
     if (holder) {
       holder.instances.push(entry)
@@ -52,7 +52,7 @@ export const _newShowHideRegistry = (): RegisterShowHideValue => {
     })
   }
 
-  const unregister = (entry: RegisterShowHideMapValue) => {
+  const remove = (entry: RegisterShowHideMapValue) => {
     const holder = values.value.get(entry.id)
     const index = holder?.instances.indexOf(entry) ?? -1
     if (!holder || index === -1) return
@@ -61,12 +61,17 @@ export const _newShowHideRegistry = (): RegisterShowHideValue => {
     if (holder.instances.length === 0) values.value.delete(entry.id)
   }
 
-  const updateId = (entry: RegisterShowHideMapValue, newId: string) => {
-    if (!values.value.get(entry.id)?.instances.includes(entry)) return
-    unregister(entry)
-    entry.id = newId
-    register(entry)
+  const register = (entry: RegisterShowHideMapValue) => {
+    add(entry)
+    return { unregister: () => remove(entry) }
   }
 
-  return { register, unregister, updateId, values }
+  const updateId = (entry: RegisterShowHideMapValue, newId: string) => {
+    if (!values.value.get(entry.id)?.instances.includes(entry)) return
+    remove(entry)
+    entry.id = newId
+    add(entry)
+  }
+
+  return { register, updateId, values }
 }

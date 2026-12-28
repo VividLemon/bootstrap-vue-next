@@ -69,18 +69,18 @@ Props read: `visible`, `show`, `initialAnimation`, `lazy`, `unmountLazy`, `delay
 
 Returns:
 
-| Name                                                            | Meaning                                                                                                                                                                         |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `state`                                                         | `'hidden' \| 'showing' \| 'shown' \| 'hiding'`, read-only. See [State machine](#state-machine)                                                                                  |
-| `visible`                                                       | The state class is applied. Flips at the start of a show/hide (after the cancelable event and any `delay`). Drives the state class, `aria-expanded` and the `visible` slot prop |
-| `isActive`                                                      | `true` from the start of a show until `hidden`. Use for `v-if` of transient elements; the `active` slot prop                                                                    |
-| `instant`                                                       | `true` while the current change must skip the transition (initial render of an initially shown component, `visible` prop changes). Add the `-instant` class while set           |
-| `contentShowing`                                                | Default content should render (`lazy` / `unmountLazy`)                                                                                                                          |
-| `show(resolveOnHide?)`                                          | Resolves `true` after `shown`, `'show-prevented'`, or `false` when superseded. With `resolveOnHide` it resolves with the trigger once hidden again, or `'dispose'` on unmount   |
-| `hide(trigger?, noTriggerEmit?)`                                | Resolves `trigger ?? ''` after `hidden`, `'hide-prevented'`, or `false` when superseded                                                                                         |
-| `toggle(resolveOnHide?)`                                        | Emits `toggle` (cancelable), then hides (trigger `'toggle-function'`) or shows; `false` without events while `disabled`                                                         |
-| `toggleFrom(hideTrigger)`                                       | `toggle()` for the component's own toggle element: a hide reports `hideTrigger` (`BMenu`: `'toggle'`)                                                                           |
-| `buildTriggerableEvent`, `registerTrigger`, `unregisterTrigger` | Helpers / registry                                                                                                                                                              |
+| Name                                       | Meaning                                                                                                                                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `state`                                    | `'hidden' \| 'showing' \| 'shown' \| 'hiding'`, read-only. See [State machine](#state-machine)                                                                                  |
+| `visible`                                  | The state class is applied. Flips at the start of a show/hide (after the cancelable event and any `delay`). Drives the state class, `aria-expanded` and the `visible` slot prop |
+| `isActive`                                 | `true` from the start of a show until `hidden`. Use for `v-if` of transient elements; the `active` slot prop                                                                    |
+| `instant`                                  | `true` while the current change must skip the transition (initial render of an initially shown component, `visible` prop changes). Add the `-instant` class while set           |
+| `contentShowing`                           | Default content should render (`lazy` / `unmountLazy`)                                                                                                                          |
+| `show(resolveOnHide?)`                     | Resolves `true` after `shown`, `'show-prevented'`, or `false` when superseded. With `resolveOnHide` it resolves with the trigger once hidden again, or `'dispose'` on unmount   |
+| `hide(trigger?, noTriggerEmit?)`           | Resolves `trigger ?? ''` after `hidden`, `'hide-prevented'`, or `false` when superseded                                                                                         |
+| `toggle(resolveOnHide?)`                   | Emits `toggle` (cancelable), then hides (trigger `'toggle-function'`) or shows; `false` without events while `disabled`                                                         |
+| `toggleFrom(hideTrigger)`                  | `toggle()` for the component's own toggle element: a hide reports `hideTrigger` (`BMenu`: `'toggle'`)                                                                           |
+| `buildTriggerableEvent`, `registerTrigger` | Helpers / registry                                                                                                                                                              |
 
 Event order:
 
@@ -186,10 +186,10 @@ Checklist: check the `-instant` class exists in `node_modules/bootstrap/dist/css
 
 Registration is **opt-in**: binding `useComponentToggle(id).props` registers the element with the target through the app-wide show/hide registry (`showHideRegistryKey`). Unregistered triggers must manage their own ARIA attributes.
 
-| Attribute       | Owner                     | Lifecycle                                                                                                |
-| --------------- | ------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `aria-controls` | `useComponentToggle`      | From the ids passed (or the found parent's id), rendered through `props`; leaves with the element        |
-| `aria-expanded` | `useShowHideRegistration` | Dynamic: set on registration, updated on every visibility change, removed on unregister (`clean = true`) |
+| Attribute       | Owner                     | Lifecycle                                                                                         |
+| --------------- | ------------------------- | ------------------------------------------------------------------------------------------------- |
+| `aria-controls` | `useComponentToggle`      | From the ids passed (or the found parent's id), rendered through `props`; leaves with the element |
+| `aria-expanded` | `useShowHideRegistration` | Dynamic: set on registration, updated on every visibility change, removed on unregister           |
 
 There are **no trigger state classes**. The v5 `collapsed` / `not-collapsed` classes were removed; style triggers with `[aria-expanded="true"]` / `[aria-expanded="false"]`.
 
@@ -219,16 +219,16 @@ any source (trigger click, v-model, slot function, exposed method, useComponentT
 ```
 a bound element unmounts (the ref gets null) or the composable's scope stops
   → after the patch, elements no longer in the document leave the set
-  → the watch cleanup: target.unregisterTrigger('click', el, true) → remove listener and aria-expanded
+  → the watch cleanup: unregister() of each registration → remove listener and aria-expanded
 ```
 
-`unregisterTrigger(..., false)` keeps `aria-expanded`; `useComponentToggle` uses it before re-registering so a re-run never stacks a second click listener.
+`registerTrigger` returns `{ unregister }`. The cleanup runs before the watch re-registers, so a re-run never stacks a second click listener. An element registered twice (two `useComponentToggle` with the same target) keeps its listener and `aria-expanded` until both are unregistered.
 
 ### `useShowHideRegistration`
 
 ```ts
 useShowHideRegistration({ id, isExpanded, value, show, hide, toggle, triggerToggle })
-// → {registerTrigger, unregisterTrigger}
+// → { registerTrigger }
 ```
 
 Registers the component in the app registry (for `useComponentToggle`), follows `id` changes, keeps `aria-expanded` of registered triggers in sync with `isExpanded()`, and removes listeners and the registry entry before unmount.

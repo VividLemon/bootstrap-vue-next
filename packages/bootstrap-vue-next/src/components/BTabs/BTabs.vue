@@ -270,9 +270,11 @@ provide(tabsInjectionKey, {
   activeInternalId,
   registerTab: (tab) => {
     tabsInternal.value = [...tabsInternal.value, tab]
-  },
-  unregisterTab: (tab) => {
-    tabsInternal.value = tabsInternal.value.filter((t) => t !== tab)
+    return {
+      unregister: () => {
+        tabsInternal.value = tabsInternal.value.filter((t) => t !== tab)
+      },
+    }
   },
 })
 </script>

@@ -20,10 +20,10 @@ const log = ref('')
 const onSlide = (event: BvCarouselEvent) => {
   if (locked.value) {
     event.preventDefault()
-    log.value = `Prevented ${event.from} → ${event.to}`
+    log.value = `Prevented ${event.prevValue} → ${event.newValue}`
   }
 }
 const onSlid = (event: BvCarouselEvent) => {
-  log.value = `Slid ${event.from} → ${event.to} (${event.direction})`
+  log.value = `Slid ${event.prevValue} → ${event.newValue} (${event.direction})`
 }
 </script>
