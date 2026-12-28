@@ -9,8 +9,8 @@
     @toggle="onToggle"
   >
     <summary class="accordion-header" v-bind="props.headerAttrs">
-      <slot name="title" :open="isOpen">{{ props.title }}</slot>
-      <slot name="icon" :open="isOpen" :props="iconProps">
+      <slot name="title" :visible="visible">{{ props.title }}</slot>
+      <slot name="icon" :visible="visible" :props="iconProps">
         <svg
           v-bind="iconProps"
           viewBox="0 0 16 16"
@@ -75,7 +75,7 @@ const parentItem = parentData?.bindItem(computed(() => props.value ?? computedId
 // native `open` attribute, so the server renders the same content as the client
 const standaloneOpen = ref(attrs.open === '' || !!attrs.open)
 
-const isOpen = computed(() => (parentItem ? parentItem.open.value : standaloneOpen.value))
+const visible = computed(() => (parentItem ? parentItem.open.value : standaloneOpen.value))
 
 const syncFromElement = async (el: HTMLDetailsElement) => {
   const { open } = el
@@ -97,12 +97,12 @@ const onToggle = (event: Event) => {
   emit('toggle', event as ToggleEvent)
 }
 
-const hasOpened = ref(isOpen.value)
-watch(isOpen, (open) => {
+const hasOpened = ref(visible.value)
+watch(visible, (open) => {
   if (open) hasOpened.value = true
 })
 const renderBody = computed(
-  () => !(props.lazy || parentData?.lazy.value) || hasOpened.value || isOpen.value,
+  () => !(props.lazy || parentData?.lazy.value) || hasOpened.value || visible.value,
 )
 
 const computedStyle = computed<StyleValue>(() =>

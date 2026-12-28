@@ -51,11 +51,11 @@ describe('accordion-item', () => {
       expect(icon.attributes('aria-hidden')).toBe('true')
     })
 
-    it('title slot overrides title prop and receives open', () => {
+    it('title slot overrides title prop and receives visible', () => {
       const wrapper = mount(BAccordionItem, {
         props: { title: 'Prop' },
         attrs: { open: '' },
-        slots: { title: (p: { open: boolean }) => h('b', `Slot ${p.open}`) },
+        slots: { title: (p: { visible: boolean }) => h('b', `Slot ${p.visible}`) },
       })
       expect(wrapper.get('summary b').text()).toBe('Slot true')
       expect(wrapper.get('summary').text()).not.toContain('Prop')
@@ -130,7 +130,7 @@ describe('accordion-item', () => {
 
     it('opens and closes by itself, and emits toggle', async () => {
       const wrapper = mount(BAccordionItem, {
-        slots: { title: (p: { open: boolean }) => String(p.open) },
+        slots: { title: (p: { visible: boolean }) => String(p.visible) },
       })
       await nativeToggle(wrapper.element, true)
       expect(wrapper.get('summary').text()).toBe('true')
@@ -151,7 +151,11 @@ describe('accordion-item', () => {
     it('follows a bound open attribute that changes', async () => {
       const open = ref(false)
       const wrapper = mount(() =>
-        h(BAccordionItem, { open: open.value }, { title: (p: { open: boolean }) => `${p.open}` }),
+        h(
+          BAccordionItem,
+          { open: open.value },
+          { title: (p: { visible: boolean }) => `${p.visible}` },
+        ),
       )
       const el = wrapper.get('details').element as HTMLDetailsElement
       open.value = true
@@ -229,12 +233,12 @@ describe('accordion-item', () => {
     })
   })
 
-  it('icon slot gets the class and aria-hidden under props, next to open', () => {
+  it('icon slot gets the class and aria-hidden under props, next to visible', () => {
     const wrapper = mount(BAccordionItem, {
       attrs: { open: '' },
       slots: {
-        icon: ({ open, props }: { open: boolean; props: AccordionIconProps }) =>
-          h('i', props, String(open)),
+        icon: ({ visible, props }: { visible: boolean; props: AccordionIconProps }) =>
+          h('i', props, String(visible)),
       },
     })
     const icon = wrapper.get('i')

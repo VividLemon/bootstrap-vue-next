@@ -61,7 +61,7 @@ The `color` prop's `theme` key colors the header and border of open items.
 ### Custom title and icon
 
 The `title` slot replaces the `title` prop and the `icon` slot replaces the default chevron. Both
-receive `open`. Bind the `icon` slot's `props` on your icon: its class sizes it, puts it at the end of
+receive `visible`. Bind the `icon` slot's `props` on your icon: its class sizes it, puts it at the end of
 the header and turns it over while the item is open.
 
 <<< DEMO ./demo/AccordionIcon.vue#template{vue-html}
