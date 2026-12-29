@@ -51,6 +51,11 @@ In BootstrapVue, similar UIs were commonly built with `BCollapse` plus the `acco
 working unchanged. With `free`, closing the last open item sets the model to `[]`, not `undefined`:
 check `!model?.length` instead of `!model`.
 
+`BAccordionItem` has no `v-model`, `visible` or `show`. Inside a `BAccordion`, start with an item open
+through the accordion's model: `<BAccordion v-model="open">` with `const open = ref('first')` and
+`<BAccordionItem value="first">`. A standalone item opens and closes by itself: set the `open` prop to
+start open, and listen to `toggle` (`event.newState`). `open` has no effect inside a `BAccordion`.
+
 See [BCollapse](/docs/migration-data/components/bcollapse) and [Show and Hide](/docs/migration-data/patterns/show-hide) for the underlying visibility changes.
 
 ## Migration Notes

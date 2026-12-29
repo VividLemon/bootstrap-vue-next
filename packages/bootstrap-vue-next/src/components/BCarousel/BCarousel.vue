@@ -256,7 +256,7 @@ watch(keys, () => {
 
 watch(
   () => props.autoplay,
-  (value) => engine.setPlaying(value),
+  (value) => (value ? engine.cycle() : engine.pause()),
 )
 
 const computedClasses = computed(() => ({
@@ -277,13 +277,13 @@ const computedStyle = computed<CSSProperties | undefined>(() => {
 const hasBar = computed(() => props.indicators || props.controls || props.playPause)
 const buttonClasses = computed(() => (props.overlay ? 'btn-subtle theme-secondary' : undefined))
 
-// Every control is an explicit interaction: it stops autoplay for good (WCAG 2.2.2)
+// Every control is an explicit interaction: it stops autoplay until `cycle()` (WCAG 2.2.2)
 const onControl = (action: () => void) => {
-  engine.pauseFromInteraction()
+  engine.pause()
   action()
 }
 const onIndicator = (index: number) => {
-  engine.pauseFromInteraction()
+  engine.pause()
   engine.to(index)
 }
 
@@ -317,7 +317,7 @@ const controlsSlotProps = computed<CarouselControlsSlotProps>(() => ({
   prev: () => onControl(engine.prev),
   next: () => onControl(engine.next),
   to: (index: number) => onIndicator(index),
-  cycle: () => engine.setPlaying(true),
+  cycle: engine.cycle,
   pause: engine.pause,
   togglePlay: engine.togglePlay,
   playing: engine.playing.value,
@@ -335,7 +335,9 @@ defineExpose({
     const index = indexOfKey(key)
     if (index !== -1) engine.to(index)
   },
-  cycle: () => engine.setPlaying(true),
+  /** Turns autoplay on */
+  cycle: engine.cycle,
+  /** Turns autoplay off until `cycle()`. The end of a hover does not resume it */
   pause: engine.pause,
   nextWhenVisible: engine.nextWhenVisible,
   playing: engine.playing,

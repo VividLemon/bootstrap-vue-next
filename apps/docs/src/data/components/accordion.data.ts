@@ -113,15 +113,16 @@ export default {
           description:
             'Renders the body content on the first open and keeps it afterwards. Lazy content cannot be found with find-in-page',
         },
-        modelValue: {
-          type: 'boolean',
-          default: false,
-          description: 'Whether the item is open (the `open` attribute of the `<details>`)',
-        },
         noTransition: {
           type: 'boolean',
           default: false,
           description: 'Disables the open/close and header transitions of this item',
+        },
+        open: {
+          type: 'boolean',
+          default: undefined,
+          description:
+            'Opens or closes a standalone item: its initial state, then applied again when the value changes. The user can still toggle the item. No effect inside a `BAccordion`, whose `v-model` decides',
         },
         title: {
           type: 'string',
@@ -136,18 +137,9 @@ export default {
         },
       } satisfies PropRecord<keyof BAccordionItemProps>,
       emits: {
-        'update:model-value': {
-          description: 'Emitted when the item opens or closes, including browser-driven changes',
-          args: {
-            value: {
-              type: 'boolean',
-              description: 'Whether the item is open',
-            },
-          },
-        },
         toggle: {
           description:
-            'The native `toggle` event of the `<details>`. Fired after the state changed and not cancelable',
+            'The native `toggle` event of the `<details>`. Fired after the state changed, including browser-driven changes, and not cancelable',
           args: {
             value: {
               type: 'ToggleEvent',
@@ -155,7 +147,7 @@ export default {
             },
           },
         },
-      } satisfies EmitRecord<keyof BAccordionItemEmits | 'update:model-value'>,
+      } satisfies EmitRecord<keyof BAccordionItemEmits>,
       slots: {
         default: {
           description: 'Content of the accordion body',
@@ -168,7 +160,7 @@ export default {
               description:
                 'Bind with `v-bind="props"` on the icon for `aria-hidden` and the `.accordion-icon` class, which sizes it, puts it at the end of the header and turns it over while the item is open',
             },
-            open: {
+            visible: {
               type: 'boolean',
               description: 'Whether the item is open',
             },
@@ -177,7 +169,7 @@ export default {
         title: {
           description: 'Content of the `<summary>` header. Overrides the `title` prop',
           scope: {
-            open: {
+            visible: {
               type: 'boolean',
               description: 'Whether the item is open',
             },

@@ -231,8 +231,8 @@ export interface AccordionIconProps {
 export type BAccordionItemSlots = {
   default?: (props: Record<string, never>) => any
   /** Replaces the chevron. Bind `props` on the icon: `<svg v-bind="props">` */
-  icon?: (props: { open: boolean; props: AccordionIconProps }) => any
-  title?: (props: { open: boolean }) => any
+  icon?: (props: { visible: boolean; props: AccordionIconProps }) => any
+  title?: (props: { visible: boolean }) => any
 }
 
 export type BComboboxSlots<Value = unknown> = {

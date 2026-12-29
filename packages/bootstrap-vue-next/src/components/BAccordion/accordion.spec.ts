@@ -155,16 +155,48 @@ describe('accordion', () => {
       expect(isOpen(wrapper, 'a')).toBe(false)
     })
 
-    it('an item with v-model true opens in the parent', () => {
+    it('the model decides over the open prop of an item', () => {
       const wrapper = mount(BAccordion, {
+        props: { modelValue: 'a' },
         slots: {
           default: () => [
-            h(BAccordionItem, { id: 'a' }),
-            h(BAccordionItem, { id: 'b', modelValue: true }),
+            h(BAccordionItem, { id: 'a', open: false }),
+            h(BAccordionItem, { id: 'b', open: true }),
           ],
         },
       })
-      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['b'])
+      expect(isOpen(wrapper, 'a')).toBe(true)
+      expect(isOpen(wrapper, 'b')).toBe(false)
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    })
+
+    it('model-value without a listener is only the initial state: items still open and close', async () => {
+      const wrapper = mount(() => h(BAccordion, { modelValue: 'a' }, { default: () => items() }))
+      const openIds = () => wrapper.findAll('details[open]').map((d) => d.attributes('id'))
+      expect(openIds()).toEqual(['a'])
+      await nativeToggle(wrapper.get('#b').element, true)
+      await nextTick()
+      expect(openIds()).toEqual(['b'])
+      await nativeToggle(wrapper.get('#b').element, false)
+      await nextTick()
+      expect(openIds()).toEqual([])
+    })
+
+    it('puts an item back when the parent does not accept the change', async () => {
+      const wrapper = mount(() =>
+        h(
+          BAccordion,
+          { modelValue: 'a', 'onUpdate:modelValue': () => {} },
+          { default: () => items() },
+        ),
+      )
+      const isItemOpen = (id: string) => (wrapper.get(`#${id}`).element as HTMLDetailsElement).open
+      await nativeToggle(wrapper.get('#a').element, false)
+      await nextTick()
+      expect(isItemOpen('a')).toBe(true)
+      await nativeToggle(wrapper.get('#b').element, true)
+      await nextTick()
+      expect(isItemOpen('b')).toBe(false)
     })
 
     it('opens only the first id of an array model, and emits it as one id', () => {

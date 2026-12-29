@@ -69,9 +69,9 @@ const easeInOutCubic = (progress: number): number =>
 export const useCarouselEngine = (options: CarouselEngineOptions) => {
   const { root, viewport, activeIndex } = options
 
-  /** Runtime autoplay intent: starts from `autoplay`, turned off for good on user interaction */
+  /** Runtime autoplay intent: starts from `autoplay`; `pause()` and user interaction turn it off */
   const playing = ref(false)
-  /** Whether the autoplay timer runs (renders `.carousel-playing`) */
+  /** Whether the autoplay timer runs (renders `.carousel-playing`). Hovering stops only the timer */
   const cycling = ref(false)
   /** Wait of the current autoplay tick, for `--bs-carousel-interval` */
   const currentInterval = ref(toValue(options.interval))
@@ -409,7 +409,7 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
       // re-arming (twbs/bootstrap#43561)
       if (timer !== current) return
       if (upcoming === null) {
-        pause()
+        stopTimer()
         return
       }
       scheduleAutoplay(upcoming)
@@ -417,30 +417,34 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     timer = current
   }
 
-  const pause = () => {
+  const stopTimer = () => {
     clearTimer()
     cycling.value = false
   }
 
-  const cycle = () => {
+  const startTimer = () => {
     clearTimer()
     scheduleAutoplay()
     cycling.value = true
   }
 
-  /** Stops autoplay for good once the user takes control (WCAG 2.2.2) */
-  const pauseFromInteraction = () => {
+  /**
+   * Turns autoplay off until `cycle()`. Also called once the user takes control (WCAG 2.2.2).
+   * Bootstrap's `pause()` only stops the timer, so there the end of a hover starts it again
+   */
+  const pause = () => {
     playing.value = false
-    pause()
+    stopTimer()
+  }
+
+  const cycle = () => {
+    playing.value = true
+    startTimer()
   }
 
   const togglePlay = () => {
-    if (playing.value) {
-      pauseFromInteraction()
-      return
-    }
-    playing.value = true
-    cycle()
+    if (playing.value) pause()
+    else cycle()
   }
 
   const onKeydown = (event: KeyboardEvent) => {
@@ -450,19 +454,19 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     const isRight = event.key === 'ArrowRight'
     if (!isLeft && !isRight) return
     event.preventDefault()
-    pauseFromInteraction()
+    pause()
     // ArrowLeft moves back in LTR and forward in RTL
     if (isLeft !== isRTL()) prev()
     else next()
   }
 
   const onMouseenter = () => {
-    if (toValue(options.pauseOnHover)) pause()
+    if (toValue(options.pauseOnHover)) stopTimer()
   }
   const onMouseleave = () => {
-    if (toValue(options.pauseOnHover) && playing.value) cycle()
+    if (toValue(options.pauseOnHover) && playing.value) startTimer()
   }
-  const onPointerdown = () => pauseFromInteraction()
+  const onPointerdown = () => pause()
 
   const handleIntersection = (entries: IntersectionObserverEntry[]) => {
     if (looping) return
@@ -519,8 +523,7 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   onMounted(() => {
     syncScroll()
     refresh()
-    playing.value = toValue(options.autoplay)
-    if (playing.value) cycle()
+    if (toValue(options.autoplay)) cycle()
   })
 
   onBeforeUnmount(() => {
@@ -544,12 +547,6 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     cycle,
     pause,
     togglePlay,
-    pauseFromInteraction,
-    setPlaying: (value: boolean) => {
-      playing.value = value
-      if (value) cycle()
-      else pause()
-    },
     refresh,
     syncScroll,
     onKeydown,

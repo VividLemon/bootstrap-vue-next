@@ -58,6 +58,8 @@ Give the slides a `value` when the model must stay with a slide that moves, for 
   `prevValue` (the key of the slide it leaves, `null` when no slide was active), `direction` and
   `relatedTarget`. BootstrapVue's `sliding-start` / `sliding-end` received the slide index: use
   `event.newValue`.
+- `cycle()` replaces `start()` and turns autoplay on, also without `autoplay`. `pause()` lasts until
+  `cycle()`: autoplay does not resume when the pointer leaves the carousel.
 - The indicators and the `controls` slot's `to(index)` / `index` stay positional.
 
 See the [v-html](/docs/migration-data/patterns/v-html-props) section for information on deprecation of the `caption-html` and `text-html` props

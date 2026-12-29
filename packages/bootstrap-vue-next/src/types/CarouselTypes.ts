@@ -12,7 +12,9 @@ export interface CarouselControlsSlotProps {
   prev: () => void
   next: () => void
   to: (index: number) => void
+  /** Turns autoplay on */
   cycle: () => void
+  /** Turns autoplay off until `cycle()` or `togglePlay()` */
   pause: () => void
   togglePlay: () => void
   playing: boolean

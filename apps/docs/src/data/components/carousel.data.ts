@@ -39,7 +39,7 @@ export default {
           type: 'boolean',
           default: false,
           description:
-            'Advances the slides every `interval`. Stops for good once the user interacts with the carousel. Use with `play-pause` (WCAG 2.2.2)',
+            'Advances the slides every `interval`. Stops once the user interacts with the carousel, until it is started again. Use with `play-pause` (WCAG 2.2.2)',
         },
         center: {
           type: 'boolean',
@@ -119,7 +119,8 @@ export default {
         pause: {
           type: "'hover' | false",
           default: 'hover',
-          description: 'Pauses autoplay while the pointer is over the carousel',
+          description:
+            'Pauses autoplay while the pointer is over the carousel. Leaving resumes it, unless it was turned off (`pause()`, or user interaction)',
         },
         pauseLabel: {
           type: 'string',
@@ -172,8 +173,11 @@ export default {
               type: '(index: number) => void',
               description: 'Goes to the slide at this position, like the indicators',
             },
-            cycle: { type: '() => void', description: 'Starts autoplay' },
-            pause: { type: '() => void', description: 'Pauses autoplay' },
+            cycle: { type: '() => void', description: 'Turns autoplay on' },
+            pause: {
+              type: '() => void',
+              description: 'Turns autoplay off until `cycle()` or `togglePlay()`',
+            },
             togglePlay: { type: '() => void', description: 'Toggles autoplay' },
             playing: { type: 'boolean', description: 'Whether autoplay is on' },
             index: { type: 'number', description: 'Position of the active slide' },
@@ -194,10 +198,11 @@ export default {
           description:
             'Goes to the slide with this key (its `value`, else its index). Does nothing for a key that no slide has',
         },
-        cycle: { type: '() => void', description: 'Starts autoplay' },
+        cycle: { type: '() => void', description: 'Turns autoplay on' },
         pause: {
           type: '() => void',
-          description: 'Pauses autoplay (it resumes after a hover if it was playing)',
+          description:
+            'Turns autoplay off until `cycle()` (or the play/pause button). The end of a hover does not resume it, unlike in Bootstrap',
         },
         nextWhenVisible: {
           type: '() => void',

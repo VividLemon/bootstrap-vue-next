@@ -43,6 +43,12 @@
             Don't close other items when this one is opened.
           </BAccordionItem>
         </BAccordion>
+        <div class="accordion mt-3">
+          <BAccordionItem open lazy title="Standalone item" @toggle="standalone = $event.newState">
+            Uncontrolled, starts open through the `open` prop.
+          </BAccordionItem>
+        </div>
+        <p>standalone: {{ standalone }}</p>
       </BCol>
     </BRow>
   </BContainer>
@@ -56,4 +62,5 @@ const openId = ref<string | undefined>('id1')
 const freeIds = ref<SelectionKey | readonly SelectionKey[] | undefined>([1])
 const isFree = ref(true)
 const toggles = ref(0)
+const standalone = ref('')
 </script>

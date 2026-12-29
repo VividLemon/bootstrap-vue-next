@@ -78,7 +78,7 @@
             Opened by the accordion v-model
           </BAccordionItem>
 
-          <BAccordionItem v-model="collapseState" title="Openned with v-model">
+          <BAccordionItem title="Accordion Item #2">
             <strong>This is the second item's accordion body.</strong> It is hidden by default,
             until the collapse plugin adds the appropriate classes that we use to style each
             element. These classes control the overall appearance, as well as the showing and hiding
