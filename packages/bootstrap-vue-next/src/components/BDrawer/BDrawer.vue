@@ -23,7 +23,7 @@
                 :aria-label="props.headerClose?.label"
                 :autofocus="props.focus === 'close' ? true : undefined"
                 v-bind="props.headerClose?.attrs"
-                @click="close"
+                @click="hide('close')"
               >
                 <slot name="header-close" v-bind="sharedSlots" />
               </BButton>
@@ -32,7 +32,7 @@
                 :aria-label="props.headerClose?.label ?? 'Close'"
                 :autofocus="props.focus === 'close' ? true : undefined"
                 v-bind="props.headerClose?.attrs"
-                @click="close"
+                @click="hide('close')"
               />
             </slot>
           </template>
@@ -240,10 +240,6 @@ const computedClasses = computed(() => [
   },
 ])
 
-const close = () => {
-  void hide('close')
-}
-
 const headerTitleProps = computed<HeaderTitleProps>(() => ({ id: `${computedId.value}-label` }))
 
 const headerCloseWrapperProps = computed<CloseWrapperProps>(() => ({
@@ -251,12 +247,13 @@ const headerCloseWrapperProps = computed<CloseWrapperProps>(() => ({
   class: 'ms-auto',
   'aria-label': props.headerClose?.label,
   autofocus: props.focus === 'close' ? true : undefined,
-  onClick: close,
+  onClick: () => {
+    void hide('close')
+  },
 }))
 
 const sharedSlots = computed<BDrawerSlotsData>(() => ({
   id: computedId.value,
-  close,
   hide: (trigger) => hide(trigger),
   show: () => show(),
   toggle: () => toggle(),

@@ -84,7 +84,7 @@ export default {
           type: 'boolean',
           default: false,
           description:
-            'Lifts the card and deepens its shadow on hover and keyboard focus (`hover-lift`). Tune it with the `--bs-hover-lift-*` CSS variables; the motion is skipped with reduced motion',
+            'Lifts the card and deepens its shadow on hover and keyboard focus (`hover-lift`). Tune it with the `--bs-hover-lift-*` CSS variables; with reduced motion it lifts without the animation',
         },
         imgAlt: {
           type: 'string',

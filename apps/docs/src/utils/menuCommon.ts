@@ -156,7 +156,7 @@ export const menuSlots = {
     scope: {
       ...showHideSlotsData,
       props: {
-        type: 'BMenuToggleProps',
+        type: 'MenuActivatorProps',
         description:
           'Bind with `v-bind="props"` on the opener: `ref`, `id`, `class` (`show`), `aria-expanded`, `aria-controls`, `aria-haspopup` (with `menu-attrs` role `menu`), `onClick` and `onKeydown`',
       },

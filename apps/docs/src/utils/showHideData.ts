@@ -1,5 +1,6 @@
 import type { showHide } from 'bootstrap-vue-next'
 import type { PropRecord, SlotScopeReference } from '../types'
+import { omit } from './objectUtils'
 
 /**
  * Shared argument definition for BvTriggerableEvent event args.
@@ -144,12 +145,12 @@ export const clickToggleEmit = {
     "Emitted once just before the component is toggled by a click on its toggle, the exposed 'toggle()' function or the useComponentToggle composable. Cancelable: preventing it leaves the component as it is. Not emitted while `disabled`",
 } as const
 
-/** Slot scope of the dismissible components (BAlert and BToast): `active` is the countdown */
+/** Slot scope of the dismissible components (BAlert and BToast) */
 export const dismissibleSlotsData = {
-  ...showHideSlotsData,
-  active: {
+  ...omit(showHideSlotsData, ['active']),
+  countdownActive: {
     type: 'boolean',
-    description: 'Indicates if the auto-dismiss countdown is running',
+    description: 'Whether the auto-dismiss countdown is running. `false` while it is paused',
   },
 } as const satisfies SlotScopeReference
 

@@ -188,7 +188,7 @@ The scoped variables available to modal slots have changed between BootstrapVue 
 
 <<< FRAGMENT ../../demo/ModalSlotScopeBootstrapVue.ts#snippet{typescript}
 
-**BootstrapVueNext slot scope (BModalSlotsData):**
+**BootstrapVueNext slot scope (BDialogSlotsData):**
 
 <<< FRAGMENT ../../demo/ModalSlotScopeBootstrapVueNext.ts#snippet{typescript}
 
@@ -196,7 +196,7 @@ The scoped variables available to modal slots have changed between BootstrapVue 
 
 - **New properties**: `id`, `show()`, `toggle()` are now available
 - **Enhanced `hide()` method**: Now accepts optional `noTriggerEmit` parameter
-- **Trigger value change**: `close()` now emits trigger `'close'` instead of `'headerclose'`
+- **`close()` removed**: use `hide('close')`, which is what the header close button does (its trigger is `'close'` instead of `'headerclose'`)
 - **Dual visibility properties**: Both `active` and `visible` provide the same visibility state
 
 ### Modal Z-Index and Stacking Changes

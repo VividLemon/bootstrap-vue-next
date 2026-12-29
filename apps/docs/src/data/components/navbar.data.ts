@@ -199,7 +199,7 @@ export default {
         default: {
           description: 'Alternate content to replace the default `.navbar-toggler-icon` hamburger',
           scope: {
-            expanded: {
+            visible: {
               type: 'boolean',
               description: '`true` if the `target` is shown, `false` otherwise',
             },

@@ -2,7 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vite-plus/test'
 import { h, nextTick } from 'vue'
 import BDialog from './BDialog.vue'
-import type { CloseWrapperProps, HeaderTitleProps } from '../../types'
+import type { BDialogSlotsData, CloseWrapperProps, HeaderTitleProps } from '../../types'
 import BDialogActions from './BDialogActions.vue'
 import type { BvTriggerableEvent } from '../../utils'
 
@@ -121,11 +121,11 @@ describe('dialog', () => {
     })
 
     it('renders a scoped footer slot that destructures its scope', () => {
-      // A compiled `#footer="{ close }"` destructures its argument: the content check must pass it
+      // A compiled `#footer="{ hide }"` destructures its argument: the content check must pass it
       const wrapper = mount(BDialog, {
         slots: {
-          footer: ({ close }: { close: () => void }) =>
-            h('button', { class: 'close-footer', onClick: close }, 'Close'),
+          footer: ({ hide }: BDialogSlotsData) =>
+            h('button', { class: 'close-footer', onClick: () => hide('close') }, 'Close'),
         },
       })
       expect(wrapper.find('.dialog-footer .close-footer').exists()).toBe(true)
@@ -539,20 +539,24 @@ describe('dialog', () => {
       expect(wrapper.emitted('hidden')).toBeUndefined()
     })
 
-    it.each(['cancel', 'close'] as const)(
-      '%s() hides with that trigger and has no event of its own',
-      async (name) => {
-        let scope!: Record<'cancel' | 'close', () => void>
+    it.each([
+      ['cancel', (scope: BDialogSlotsData) => scope.cancel()],
+      ['close', (scope: BDialogSlotsData) => scope.hide('close')],
+    ] as const)(
+      'the slot scope hides with trigger %s, which has no event of its own',
+      async (name, act) => {
+        let scope!: BDialogSlotsData
         const wrapper = await mountOpen(
           {},
           {
-            default: (s: typeof scope) => {
+            default: (s: BDialogSlotsData) => {
               scope = s
               return 'Body'
             },
           },
         )
-        scope[name]()
+        expect(scope).not.toHaveProperty('close')
+        void act(scope)
         await flush()
         expect(events(wrapper, 'hide')[0]?.trigger).toBe(name)
         expect(events(wrapper, 'hidden')[0]?.trigger).toBe(name)

@@ -1,12 +1,12 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { h } from 'vue'
+import { h, nextTick } from 'vue'
 import BAlert from './BAlert.vue'
 import BCloseButton from '../BButton/BCloseButton.vue'
 import BButton from '../BButton/BButton.vue'
 import BLink from '../BLink/BLink.vue'
 import BProgress from '../BProgress/BProgress.vue'
-import type { CloseWrapperProps } from '../../types'
+import type { CloseWrapperProps, DismissibleSlotsData } from '../../types'
 import type { BvTriggerableEvent } from '../../utils'
 
 describe('alert', () => {
@@ -745,6 +745,29 @@ describe('alert', () => {
     expect($progress.props('striped')).toBe(true)
     expect($progress.props('color')).toEqual({ bg: 'danger' })
     expect($progress.props('max')).toBe(5000)
+  })
+
+  it('passes countdownActive, and no active, to its slots', async () => {
+    let scope!: DismissibleSlotsData
+    const wrapper = mount(BAlert, {
+      props: { modelValue: 5000 },
+      slots: {
+        default: (s: DismissibleSlotsData) => {
+          scope = s
+          return 'content'
+        },
+      },
+    })
+    await nextTick()
+    expect(scope.countdownActive).toBe(true)
+    expect(scope).not.toHaveProperty('active')
+
+    wrapper.vm.pause()
+    await nextTick()
+    expect(scope.countdownActive).toBe(false)
+    wrapper.vm.resume()
+    await nextTick()
+    expect(scope.countdownActive).toBe(true)
   })
 
   // close-countdown emit

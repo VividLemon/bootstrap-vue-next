@@ -134,7 +134,7 @@ Please see [useToast](/docs/composables/useToast) for the modern method of progr
 - `hide()` - Function to hide the toast
 - `toggle()` - Function to toggle visibility
 - `visible` - Current visibility state
-- `active` - Whether countdown timer is active
+- `countdownActive` - Whether the countdown is running
 
 ### Accessibility Improvements
 

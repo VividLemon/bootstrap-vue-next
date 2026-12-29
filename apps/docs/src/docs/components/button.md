@@ -119,6 +119,18 @@ Prefer buttons with a more square corner style? Just set the prop `squared` to t
 The `squared` prop adds the Bootstrap v5 utility class `.rounded-0` on the rendered button. The
 `pill` prop takes precedence over the `squared` prop.
 
+## Hover lift
+
+Set `hover-lift` to lift the button and deepen its shadow on hover and keyboard focus. It renders
+Bootstrap's `.hover-lift` helper, so the `--bs-hover-lift-*` CSS variables tune it. It works the same
+on buttons rendered as links, and a disabled button does not lift. See
+[Utility classes](/docs/reference/utility-classes#hover-lift) for the variables.
+
+<<< DEMO ./demo/ButtonHoverLift.vue#template{vue-html}
+
+The helper replaces the button's own `transition`, so the background and border colors change at once
+on hover instead of fading.
+
 ## Disabled state
 
 Set the `disabled` prop to disable button default functionality. `disabled` also works with buttons

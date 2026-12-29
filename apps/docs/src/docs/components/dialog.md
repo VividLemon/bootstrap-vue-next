@@ -62,7 +62,7 @@ It also shows and hides the dialog from code:
 
 ### Using slot scope methods
 
-Every slot receives `show`, `hide`, `toggle`, `ok`, `cancel` and `close`. See
+Every slot receives `show`, `hide`, `toggle`, `ok` and `cancel`. See
 [Custom rendering with slots](#custom-rendering-with-slots).
 
 ## OK and Cancel buttons
@@ -103,7 +103,7 @@ with a `trigger`:
 | ------------ | --------------------------------------------------------------------------------- |
 | `'ok'`       | `ok()`                                                                            |
 | `'cancel'`   | `cancel()` (the `<BDialogActions>` Cancel button)                                 |
-| `'close'`    | `close()` (the header close button)                                               |
+| `'close'`    | The header close button, or `hide('close')`                                       |
 | `'esc'`      | The <kbd>Esc</kbd> key                                                            |
 | `'backdrop'` | A click on the backdrop                                                           |
 | `'submit'`   | A `<form method="dialog">` inside the dialog was submitted                        |
@@ -273,15 +273,14 @@ mode.
 
 All slots receive this scope:
 
-| Method or Property       | Description                                                                    |
-| ------------------------ | ------------------------------------------------------------------------------ |
-| `ok(value?)`             | Emits `ok` (cancelable), then hides with `trigger = 'ok'`                      |
-| `cancel()`               | Hides with `trigger = 'cancel'`                                                |
-| `close()`                | Hides with `trigger = 'close'`                                                 |
-| `hide(trigger?, value?)` | Hides with the given `trigger`                                                 |
-| `show()`, `toggle()`     | Shows / toggles the dialog                                                     |
-| `visible`, `active`      | Whether the dialog is shown, and whether it is on screen (also while it hides) |
-| `id`                     | The id of the dialog element                                                   |
+| Method or Property       | Description                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------ |
+| `ok(value?)`             | Emits `ok` (cancelable), then hides with `trigger = 'ok'`                            |
+| `cancel()`               | Hides with `trigger = 'cancel'`                                                      |
+| `hide(trigger?, value?)` | Hides with the given `trigger`: `hide('close')` is what the header close button does |
+| `show()`, `toggle()`     | Shows / toggles the dialog                                                           |
+| `visible`, `active`      | Whether the dialog is shown, and whether it is on screen (also while it hides)       |
+| `id`                     | The id of the dialog element                                                         |
 
 `header` replaces the title and the close button. Bind its extra `props` value to your title: it has
 the `id` that the dialog's `aria-labelledby` points to.

@@ -33,8 +33,8 @@
     >
       <p>Last hide trigger: {{ lastTrigger ?? 'none' }}</p>
       <BFormInput placeholder="Focus me" />
-      <template #footer="{ close }">
-        <BButton @click="close()">Close</BButton>
+      <template #footer="{ hide }">
+        <BButton @click="hide('close')">Close</BButton>
       </template>
     </BDrawer>
 

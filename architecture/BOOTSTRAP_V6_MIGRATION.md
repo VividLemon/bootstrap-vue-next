@@ -373,7 +373,7 @@ Decided 2026-11-24 ([#183](https://github.com/VividLemon/bootstrap-vue-next/pull
 
 - `BCard`: `img-placement="end"` renders the image after the body; pass `bodyTheme` / body color to `BCardBody`. Add `subtle` and `translucent`. Fix demos `CardOverlayImage.vue` + `card.md` (`img-placement="overlay"`), `CardNavComponent.vue` (`tag`), `CardHorizontal.vue`.
 - `BBreadcrumb`: add a `divider` slot and a `BBreadcrumbDivider` component; auto dividers get `aria-hidden`.
-- `BCard`: `hoverLift` renders v6 `.hover-lift` (G6, Q8).
+- `BCard`: `hoverLift` renders v6 `.hover-lift` (G6, Q8). `BButton` and `BLink` have it too (A13); the other components built on `BLink` omit it.
 
 ## Deferred components
 

@@ -168,7 +168,7 @@ Docs (`navbar.md`) still describe v5: `<BCollapse is-nav>`, `navbar-nav-scroll`,
 | `disabled`                      | keep                           | Render native `disabled` only; drop the extra `.disabled` class (v6 `.btn:disabled` styles it). |
 | _new_ markup                    | replace with v6 equivalent     | `class="btn-icon navbar-toggler"`, `aria-controls`, `aria-expanded`, icon `aria-hidden="true"`. |
 | Emit `click`                    | keep                           |                                                                                                 |
-| Slot `default({expanded})`      | keep                           | Custom icon.                                                                                    |
+| Slot `default({visible})`       | keep                           | Custom icon. Was `expanded` in 1.x.                                                             |
 
 ### Related components (changes driven by the navbar)
 

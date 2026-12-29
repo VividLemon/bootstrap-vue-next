@@ -51,7 +51,7 @@ that, changes to the `reactive()` object are no longer picked up, so prefer a `r
 Props cover most situations, but you cannot put markup into a slot through props alone. The second
 argument of `create` takes `component`, to render another component (an imported SFC or an inline
 render function), and `slots`, to fill slots. `slots` maps a slot name to a render function or
-component; render functions receive the slot's scope (`ok`, `cancel`, `close`, `hide`, `visible`,
+component; render functions receive the slot's scope (`ok`, `cancel`, `hide`, `visible`,
 ...). Both are read once, when the dialog is created.
 
 <<< DEMO ./demo/UseDialogAdvanced.vue

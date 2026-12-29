@@ -33,7 +33,7 @@ export default {
           scope: {
             ...showHideSlotsData,
             props: {
-              type: 'ActivatorProps',
+              type: 'PopoverActivatorProps',
               description:
                 'Bind on the activator element with `v-bind="props"`: its ref, the listeners for the active triggers and `aria-describedby` while the popover is on screen',
             },

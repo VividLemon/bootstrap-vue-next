@@ -140,6 +140,11 @@ export interface BLinkProps {
   activeClass?: string
   disabled?: boolean
   exactActiveClass?: string
+  /**
+   * Lifts the link and deepens its shadow on hover and keyboard focus (`.hover-lift`). Only `BLink`
+   * and `BButton` take it: the other components built on `BLink` omit it
+   */
+  hoverLift?: boolean
   href?: string
   icon?: boolean | 'hover'
   noRel?: boolean
@@ -297,7 +302,7 @@ export interface BMenuHeaderProps {
   text?: string
 }
 
-export interface BMenuItemProps extends Omit<BLinkProps, 'color'> {
+export interface BMenuItemProps extends Omit<BLinkProps, 'color' | 'hoverLift'> {
   /** Only `theme` applies to menu items (`theme-*` on `.menu-item`) */
   color?: Pick<ColorExtendables, 'theme'> | null
   /** Secondary text below the item's content (`.menu-item-description`) */
@@ -801,7 +806,7 @@ export interface BListGroupProps {
   tag?: string
 }
 
-export interface BListGroupItemProps extends BLinkProps {
+export interface BListGroupItemProps extends Omit<BLinkProps, 'hoverLift'> {
   action?: boolean
   button?: boolean
   tag?: string
@@ -826,7 +831,7 @@ export interface BNavFormProps extends BFormProps {
   formAttrs?: Readonly<AttrsValue>
 }
 
-export interface BNavItemProps extends BLinkProps {
+export interface BNavItemProps extends Omit<BLinkProps, 'hoverLift'> {
   /** Inside `BNavOverflow`: the item never moves to the More menu (`.nav-overflow-keep`) */
   keep?: boolean
   linkAttrs?: Readonly<AttrsValue>
@@ -880,7 +885,7 @@ export interface BNavbarProps {
   translucent?: boolean
 }
 
-export interface BNavbarBrandProps extends BLinkProps {
+export interface BNavbarBrandProps extends Omit<BLinkProps, 'hoverLift'> {
   tag?: string
 }
 
@@ -1171,7 +1176,7 @@ export interface BSpinnerProps {
   color?: (Omit<ColorExtendables, 'theme'> & { theme?: ThemeColor | null }) | null
 }
 
-export interface BAlertProps extends BLinkProps, ShowHideProps {
+export interface BAlertProps extends Omit<BLinkProps, 'hoverLift'>, ShowHideProps {
   alertAttrs?: Readonly<AttrsValue>
   body?: string
   bodyAttrs?: Readonly<AttrsValue>
@@ -1206,7 +1211,7 @@ export interface BAvatarGroupProps {
   tag?: string
 }
 
-export interface BBadgeProps extends BLinkProps {
+export interface BBadgeProps extends Omit<BLinkProps, 'hoverLift'> {
   dotIndicator?: boolean
   pill?: boolean
   placement?: CombinedPlacement
@@ -1220,7 +1225,7 @@ export interface BBreadcrumbProps {
   olAttrs?: Readonly<AttrsValue>
 }
 
-export interface BBreadcrumbItemProps extends BLinkProps {
+export interface BBreadcrumbItemProps extends Omit<BLinkProps, 'hoverLift'> {
   ariaCurrent?: string
   text?: string
 }
@@ -1602,7 +1607,7 @@ export interface BMenuProps extends ShowHideProps {
   variant?: ButtonVariant | null
 }
 
-export interface BToastProps extends BLinkProps, ShowHideProps {
+export interface BToastProps extends Omit<BLinkProps, 'hoverLift'>, ShowHideProps {
   body?: string
   bodyAttrs?: Readonly<AttrsValue>
   close?: CloseButtonOptions

@@ -76,6 +76,7 @@ const _props = withDefaults(defineProps<BLinkProps>(), {
   activeClass: 'router-link-active',
   disabled: false,
   exactActiveClass: 'router-link-exact-active',
+  hoverLift: false,
   href: undefined,
   icon: false,
   opacity: undefined,
@@ -240,6 +241,8 @@ const anchorClasses = computed(() => [
   {
     [defaultActiveClass]: props.active,
     disabled: props.disabled,
+    // Bootstrap leaves pointer events on for disabled links, so the class would still lift them
+    'hover-lift': props.hoverLift && !props.disabled,
     'stretched-link': props.stretched,
   },
 ])

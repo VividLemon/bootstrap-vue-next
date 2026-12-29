@@ -16,20 +16,22 @@ the viewport. A few component classes use container queries instead; see
 [Container queries](/docs/reference/container-queries).
 
 The library only adds a prop when a component clearly benefits from it. The helpers below are used as
-classes, except hover lift on cards.
+classes, except hover lift on buttons, cards and links.
 
 ## Hover lift
 
-`.hover-lift` lifts an element and deepens its shadow on `:hover` and `:focus-visible`. The motion is
-skipped when the user prefers reduced motion. Tune it with the `--bs-hover-lift-transform`,
+`.hover-lift` lifts an element and deepens its shadow on `:hover` and `:focus-visible`. When the
+user prefers reduced motion the change is not animated: the element lifts at once. Tune it with the `--bs-hover-lift-transform`,
 `--bs-hover-lift-box-shadow`, `--bs-hover-lift-transition-duration` and
 `--bs-hover-lift-transition-timing` CSS variables.
 
-`BCard` has a `hover-lift` prop for it. On other components add the class:
+`BButton`, `BCard` and `BLink` have a `hover-lift` prop for it. On other components add the class:
 
 ```vue-html
 <BCard hover-lift title="Lifted card">…</BCard>
-<BButton class="hover-lift">Lifted button</BButton>
+<BButton hover-lift>Lifted button</BButton>
+<BLink href="#" hover-lift class="d-inline-block">Lifted link</BLink>
+<BAvatar class="hover-lift" text="BV" />
 ```
 
 ## Theme utilities

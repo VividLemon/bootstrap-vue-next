@@ -59,6 +59,7 @@ const _props = withDefaults(defineProps<Omit<BButtonProps, 'pressed'>>(), {
   activeClass: undefined,
   disabled: undefined,
   exactActiveClass: undefined,
+  hoverLift: false,
   stretched: false,
   href: undefined,
   icon: false,
@@ -89,6 +90,7 @@ const pressedValue = defineModel<BButtonProps['pressed']>('pressed', { default: 
 const { computedLink, computedLinkProps } = useBLinkHelper(props, [
   'activeClass',
   'exactActiveClass',
+  'hoverLift',
   'replace',
   'routerComponentName',
   'prefetch',
@@ -145,6 +147,8 @@ const computedClasses = computed(() => [
     [`btn-${props.size}`]: props.size !== undefined,
     'input-group-btn': inInputGroup,
     active: props.active || pressedValue.value,
+    // With `to`, `BLink` renders the button and adds the class
+    'hover-lift': props.hoverLift && !isBLink.value,
     'rounded-pill': props.pill,
     'rounded-0': props.squared,
     disabled: props.disabled,

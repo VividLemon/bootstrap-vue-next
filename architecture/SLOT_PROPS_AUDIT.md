@@ -25,6 +25,8 @@ Handled in other PRs: `BApp` default (#264), `BFormFloatingLabel` default (#266)
 
 Also done in #271 (C12): the row slots `cell()` and `row-expansion` of `BTableLite` and `BTable` get `expansion` (`{props, toggle, visible}`), and those of `BTable` also `selection` (`{select, unselect, toggle, selected}`), at the root of the scope. They replace `toggleExpansion`, `expansionShowing`, `selectRow`, `unselectRow` and `rowSelected` (**breaking**), and the `expansionProps` proposed below.
 
+**Names (2026-12-28, #278):** Q5, `close()` of Q6, Q8 and Q9 are done. `BAlert` / `BToast` `active` is `countdownActive`, `BNavbarToggle` `expanded` is `visible`, and `BDialog` / `BDrawer` / `BNavbarDrawer` lost `close()` (use `hide('close')`), all **breaking**. `ActivatorProps` is `PopoverActivatorProps`, `BMenuToggleProps` is `MenuActivatorProps`, and `BDatepicker`'s variant is `DatepickerActivatorProps`. `BSubmenu` and `BNavItemMenu` stay without `#activator`, as the docs now say. `BAccordionItem` `open` is renamed in its own PR.
+
 ## Summary
 
 - **Already conforming (7):** `BPopover` / `BTooltip` `#activator`, `BMenu` `#activator`, `BDatepicker` `#activator`, `BCombobox` `#chip`, `BAvatar` `#img`, `BChip` `#img`, `BFormField` default.
