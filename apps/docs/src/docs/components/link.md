@@ -83,6 +83,17 @@ also move the icon on hover and focus (`.icon-link-hover`).
 
 <<< DEMO ./demo/LinkIconHover.vue#template{vue-html}
 
+## Hover lift
+
+Set `hover-lift` to lift the link and deepen its shadow on hover and keyboard focus. It renders
+Bootstrap's `.hover-lift` helper, so the `--bs-hover-lift-*` CSS variables tune it. A disabled link
+does not lift. See [Utility classes](/docs/reference/utility-classes#hover-lift) for the variables.
+
+Browsers don't move inline elements, and a plain link is one: on its own it only gets the shadow. Add
+a display class such as `d-inline-block`, or use `icon`, which already makes the link a flex box.
+
+<<< DEMO ./demo/LinkHoverLift.vue#template{vue-html}
+
 ## Colored Links
 
 You can use the `color` prop's `theme` key to colorize links (rendered as `.theme-<theme>`, which v6 anchors read through `--theme-fg`). Some of the link styles use a relatively light foreground color, and should only be used on a dark background in order to have sufficient contrast. The `underline` prop's `color` key colors the underline (`.underline-<theme>`). See [registering custom themes](/docs/components/button#custom-themes) to add your own.

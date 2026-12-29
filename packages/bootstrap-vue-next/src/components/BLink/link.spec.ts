@@ -669,4 +669,31 @@ describe('link', () => {
     })
     expect(wrapper.exists()).toBe(true)
   })
+
+  // --- hoverLift prop ---
+
+  it('does not have class hover-lift by default', () => {
+    const wrapper = mount(BLink, { props: { href: '#foo' } })
+    expect(wrapper.classes()).not.toContain('hover-lift')
+    expect(wrapper.attributes('hover-lift')).toBeUndefined()
+  })
+
+  it.each([{ href: '#foo' }, { to: '/about' }])(
+    'has class hover-lift when hoverLift: %o',
+    (link) => {
+      const wrapper = mount(BLink, {
+        props: { ...link, hoverLift: true },
+        attrs: { class: 'd-inline-block' },
+        global: { plugins: [router] },
+      })
+      expect(wrapper.classes()).toEqual(['d-inline-block', 'hover-lift'])
+    },
+  )
+
+  it('does not have class hover-lift while disabled', async () => {
+    const wrapper = mount(BLink, { props: { href: '#foo', hoverLift: true, disabled: true } })
+    expect(wrapper.classes()).not.toContain('hover-lift')
+    await wrapper.setProps({ disabled: false })
+    expect(wrapper.classes()).toContain('hover-lift')
+  })
 })

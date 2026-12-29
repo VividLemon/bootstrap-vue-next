@@ -3,6 +3,10 @@ import type { PropRecord, PropRecordWithOptions } from '../types'
 
 export const linkTo = '/docs/components/link'
 
+/**
+ * The `BLink` props that the components built on it share. `hoverLift` is missing on purpose: only
+ * `BLink` and `BButton` have it, and each documents it itself
+ */
 export const linkProps = {
   active: {
     type: 'boolean',
@@ -107,7 +111,7 @@ export const linkProps = {
       "The link's underline in one object: `color` (a theme, `underline-*`), `offset` (`HoverState<UnderlineOffset>`, `underline-offset-*`, values `1` to `3`) `opacity` (`HoverState<UnderlineOpacity>`, `underline-opacity-*`, values `10` to `100`) and `thickness` (`HoverState<UnderlineThickness>`, `underline-thickness-*`, values `1` to `5`). In the `HoverState` keys, `xs` applies at all times and `hover` adds the `hover:` prefix",
   },
   // TODO: remove the hard-coded NYI props below when they are implemented
-} as const satisfies PropRecord<keyof BLinkProps | 'prefetch' | 'prefetchedClass'>
+} as const satisfies PropRecord<Exclude<keyof BLinkProps, 'hoverLift'>>
 
 export const linkedBLinkSection = {
   _opts: {
