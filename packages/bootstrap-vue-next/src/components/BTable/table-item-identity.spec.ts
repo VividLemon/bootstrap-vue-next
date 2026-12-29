@@ -17,13 +17,10 @@ type Tracker = {
   clear: () => void
   toggle: (item: unknown) => void
 }
-/** The slot functions, by their names before and after the `expansion` and `selection` groups */
 type Scope = {
   item: unknown
-  toggleExpansion?: () => void
-  selectRow?: () => void
-  unselectRow?: () => void
-  expansion?: { toggle: () => void }
+  expansion: { toggle: () => void }
+  /** Not in `BTableLite` */
   selection?: { select: () => void; unselect: () => void }
 }
 
@@ -92,12 +89,12 @@ const mountTable = ({ component = BTable, items, selected, expanded, props }: Op
             h('b', nameOf(scope.item)),
             h('button', {
               class: 'expand',
-              onClick: scope.expansion?.toggle ?? scope.toggleExpansion,
+              onClick: scope.expansion.toggle,
             }),
-            h('button', { class: 'select', onClick: scope.selection?.select ?? scope.selectRow }),
+            h('button', { class: 'select', onClick: scope.selection?.select }),
             h('button', {
               class: 'unselect',
-              onClick: scope.selection?.unselect ?? scope.unselectRow,
+              onClick: scope.selection?.unselect,
             }),
           ],
           'row-expansion': ({ item }: Scope) => h('i', nameOf(item)),

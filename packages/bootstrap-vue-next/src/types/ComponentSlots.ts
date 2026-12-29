@@ -57,7 +57,11 @@ export interface BCollapseSlots {
   header?: (props: ShowHideSlotsData & { props: CollapseToggleProps }) => any
 }
 
-export type BMenuToggleProps = {
+/**
+ * Props for the element in the `activator` slot of `BMenu`. Bind them with `v-bind="props"` on that
+ * one element
+ */
+export type MenuActivatorProps = {
   ref: (el: Element | ComponentPublicInstance | null) => void
   id: string
   class: { show: boolean }
@@ -73,7 +77,7 @@ export interface BMenuActivatorSlotsData extends ShowHideSlotsData {
    * Bind with `v-bind="props"` on the element that opens the menu. It wires the click and
    * keyboard handlers, `aria-expanded`, `aria-controls` and `.show`
    */
-  props: BMenuToggleProps
+  props: MenuActivatorProps
 }
 export type BMenuHeaderSlots = {
   default?: (props: Record<string, never>) => any
@@ -96,10 +100,9 @@ export type BMenuTextSlots = {
 export interface BDialogSlotsData extends Omit<ShowHideSlotsData, 'hide'> {
   /** Hides with trigger `'cancel'` */
   cancel: () => void
-  /** Hides with trigger `'close'` */
-  close: () => void
   /**
-   * Hides with the given trigger and `returnValue`. Resolves like `ShowHideSlotsData['hide']`
+   * Hides with the given trigger (`hide('close')` is what the header close button does) and
+   * `returnValue`. Resolves like `ShowHideSlotsData['hide']`
    */
   hide: (trigger?: string, value?: unknown) => Promise<boolean | string>
   /** Emits `ok` (cancelable), then hides with trigger `'ok'` */
@@ -147,9 +150,10 @@ export interface BDialogActionsSlots {
 }
 
 export interface BDrawerSlotsData extends Omit<ShowHideSlotsData, 'hide'> {
-  /** Hides with trigger `'close'` */
-  close: () => void
-  /** Hides with the given trigger. Resolves like `ShowHideSlotsData['hide']` */
+  /**
+   * Hides with the given trigger (`hide('close')` is what the header close button does). Resolves
+   * like `ShowHideSlotsData['hide']`
+   */
   hide: (trigger?: string) => Promise<boolean | string>
   /**
    * `true` while the drawer renders in the page instead of sliding in: a `responsive` drawer at or
@@ -172,10 +176,11 @@ export interface BDrawerSlots {
 }
 
 /**
- * Props for the element an `activator` slot renders. Bind them with `v-bind="props"` on that one
- * element: they carry its ref, the trigger listeners and the ARIA attributes.
+ * Props for the element in the `activator` slot of `BPopover` and `BTooltip`. Bind them with
+ * `v-bind="props"` on that one element: they carry its ref, the trigger listeners and the ARIA
+ * attributes.
  */
-export interface ActivatorProps {
+export interface PopoverActivatorProps {
   ref: (el: Element | ComponentPublicInstance | null) => void
   'aria-describedby'?: string
   onClick?: (event: MouseEvent) => void
@@ -185,24 +190,31 @@ export interface ActivatorProps {
   onBlur?: (event: FocusEvent) => void
 }
 
-export interface ActivatorSlotsData extends ShowHideSlotsData {
+/** Scope of the `activator` slot of `BPopover` and `BTooltip` */
+export interface BPopoverActivatorSlotsData extends ShowHideSlotsData {
   /** Bind with `v-bind="props"` on the element that opens the popover / tooltip */
-  props: ActivatorProps
+  props: PopoverActivatorProps
 }
 
 export interface BPopoverSlots {
   default?: (props: ShowHideSlotsData) => any
-  activator?: (props: ActivatorSlotsData) => any
+  activator?: (props: BPopoverActivatorSlotsData) => any
   title?: (props: ShowHideSlotsData) => any
 }
 
+/** Slot scope of `BAlert` and `BToast` */
+export interface DismissibleSlotsData extends Omit<ShowHideSlotsData, 'active'> {
+  /** Whether the auto-dismiss countdown is running. `false` while it is paused */
+  countdownActive: boolean
+}
+
 export interface BToastSlots {
-  default?: (props: ShowHideSlotsData) => any
-  title?: (props: ShowHideSlotsData) => any
+  default?: (props: DismissibleSlotsData) => any
+  title?: (props: DismissibleSlotsData) => any
   /** Fills the close button */
-  close?: (props: ShowHideSlotsData) => any
+  close?: (props: DismissibleSlotsData) => any
   /** Replaces the close button: bind `props` to your element */
-  'close-wrapper'?: (props: ShowHideSlotsData & { props: CloseWrapperProps }) => any
+  'close-wrapper'?: (props: DismissibleSlotsData & { props: CloseWrapperProps }) => any
 }
 
 export type BAlertSlots = BToastSlots
@@ -747,7 +759,8 @@ export type BNavOverflowSlots = {
 export type BNavbarDrawerSlots = BDrawerSlots
 
 export type BNavbarToggleSlots = {
-  default?: (props: { expanded: boolean }) => any
+  /** `visible`: whether the `target` is shown */
+  default?: (props: { visible: boolean }) => any
 }
 
 /** Props for the spinner in `BOverlay`'s `overlay` slot: the resolved `spinner` prop */
@@ -984,7 +997,8 @@ export type BPaginationSlots = {
   ellipsis?: (props: Record<string, never>) => any
 }
 
-export type BDatepickerToggleProps = Omit<BMenuToggleProps, 'aria-haspopup'> & {
+/** `MenuActivatorProps` for the `activator` slot of `BDatepicker`, whose popup is a dialog */
+export type DatepickerActivatorProps = Omit<MenuActivatorProps, 'aria-haspopup'> & {
   'aria-haspopup': 'dialog'
 }
 export interface BDatepickerActivatorSlotsData extends Omit<BMenuActivatorSlotsData, 'props'> {
@@ -992,7 +1006,7 @@ export interface BDatepickerActivatorSlotsData extends Omit<BMenuActivatorSlotsD
    * Bind with `v-bind="props"` on the element that opens the calendar. It wires the click and
    * keyboard handlers, `aria-haspopup`, `aria-expanded`, `aria-controls` and `.show`
    */
-  props: BDatepickerToggleProps
+  props: DatepickerActivatorProps
   /** The selected dates, formatted */
   text: string
 }

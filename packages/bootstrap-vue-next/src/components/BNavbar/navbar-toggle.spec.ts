@@ -156,26 +156,26 @@ describe('navbar-toggle', () => {
     expect(wrapper.emitted()).not.toHaveProperty('click')
   })
 
-  it('provides expanded slot prop as false when no target', () => {
+  it('provides visible slot prop as false when no target', () => {
     const wrapper = mount(BNavbarToggle, {
       slots: {
-        default: `<template #default="{ expanded }">{{ expanded }}</template>`,
+        default: `<template #default="{ visible }">{{ visible }}</template>`,
       },
     })
     expect(wrapper.text()).toBe('false')
   })
 
-  it('provides expanded slot prop as false when target has no showHideData', () => {
+  it('provides visible slot prop as false when target has no showHideData', () => {
     const wrapper = mount(BNavbarToggle, {
       props: { target: 'my-collapse' },
       slots: {
-        default: `<template #default="{ expanded }">{{ expanded }}</template>`,
+        default: `<template #default="{ visible }">{{ visible }}</template>`,
       },
     })
     expect(wrapper.text()).toBe('false')
   })
 
-  it('provides expanded slot prop as false when target is not in registry', () => {
+  it('provides visible slot prop as false when target is not in registry', () => {
     const values = ref(new Map<string, RegisterShowHideInstances>())
 
     const wrapper = mount(BNavbarToggle, {
@@ -189,13 +189,13 @@ describe('navbar-toggle', () => {
         },
       },
       slots: {
-        default: `<template #default="{ expanded }">{{ expanded }}</template>`,
+        default: `<template #default="{ visible }">{{ visible }}</template>`,
       },
     })
     expect(wrapper.text()).toBe('false')
   })
 
-  it('provides expanded slot prop as true when target is shown in registry', () => {
+  it('provides visible slot prop as true when target is shown in registry', () => {
     const instance = createMockShowHideInstance(true)
     const values = ref(new Map([['my-collapse', createRegistryHolder([instance])]]))
 
@@ -210,13 +210,13 @@ describe('navbar-toggle', () => {
         },
       },
       slots: {
-        default: `<template #default="{ expanded }">{{ expanded }}</template>`,
+        default: `<template #default="{ visible }">{{ visible }}</template>`,
       },
     })
     expect(wrapper.text()).toBe('true')
   })
 
-  it('provides expanded slot prop as false when target is hidden in registry', () => {
+  it('provides visible slot prop as false when target is hidden in registry', () => {
     const instance = createMockShowHideInstance(false)
     const values = ref(new Map([['my-collapse', createRegistryHolder([instance])]]))
 
@@ -231,7 +231,7 @@ describe('navbar-toggle', () => {
         },
       },
       slots: {
-        default: `<template #default="{ expanded }">{{ expanded }}</template>`,
+        default: `<template #default="{ visible }">{{ visible }}</template>`,
       },
     })
     expect(wrapper.text()).toBe('false')

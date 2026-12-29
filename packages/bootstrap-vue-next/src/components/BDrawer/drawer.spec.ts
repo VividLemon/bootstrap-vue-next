@@ -269,17 +269,7 @@ describe('drawer', () => {
       )
       expect(scopes[0]).toMatchObject({ id: 's', placement: 'end', visible: false, active: false })
       expect(Object.keys(scopes[0] ?? {}).sort()).toEqual(
-        [
-          'active',
-          'close',
-          'hide',
-          'id',
-          'inline',
-          'placement',
-          'show',
-          'toggle',
-          'visible',
-        ].sort(),
+        ['active', 'hide', 'id', 'inline', 'placement', 'show', 'toggle', 'visible'].sort(),
       )
     })
 

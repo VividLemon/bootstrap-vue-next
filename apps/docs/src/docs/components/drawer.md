@@ -33,7 +33,8 @@ close button; a footer is rendered when the `footer` slot is used.
   is the preferred way to _open_ a drawer: it sets `aria-controls`, registers the trigger, and the
   drawer keeps the trigger's `aria-expanded` in sync. Most examples on this page use it.
 - The exposed `show()`, `hide()` and `toggle()` methods (through a template ref), and the `show`,
-  `hide`, `toggle` and `close` functions of the slot scope.
+  `hide` and `toggle` functions of the slot scope. `hide('close')` does what the header close button
+  does.
 
 For managing ARIA attributes yourself when using `v-model`, see
 [ARIA Trigger Registration for Component Visibility](/docs/reference/accessibility#aria-trigger-registration-for-component-visibility).

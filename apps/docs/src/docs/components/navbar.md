@@ -91,7 +91,7 @@ Navbars may contain bits of text with the help of `BNavText`. This component adj
 
 ### `BNavItemMenu`
 
-`BNavItemMenu` renders Bootstrap's navbar menu markup: an `li.nav-item` holding a `button.nav-link` toggle and a [`BMenu`](./menu.md) `.menu`. It takes `BMenu`'s props, slots and events (see the [nav docs](./nav.md#menus)), so items, headers, dividers and [submenus](./menu.md#submenus) work the same way. Use `placement="bottom-end"` for a menu at the end of the navbar.
+`BNavItemMenu` renders Bootstrap's navbar menu markup: an `li.nav-item` holding a `button.nav-link` toggle and a [`BMenu`](./menu.md) `.menu`. It takes `BMenu`'s props, slots (except `activator`) and events (see the [nav docs](./nav.md#menus)), so items, headers, dividers and [submenus](./menu.md#submenus) work the same way. Use `placement="bottom-end"` for a menu at the end of the navbar.
 
 <<< DEMO ./demo/NavbarItemMenu.vue#template{vue-html}
 
@@ -207,7 +207,7 @@ A `BCollapse` also works as the toggled content, but Bootstrap's CSS doesn't sho
 
 ### Custom navbar toggle
 
-You can supply your own toggle content (such as an icon) via the scoped default slot. The slot scope contains `expanded`, which is `true` while the `target` is shown.
+You can supply your own toggle content (such as an icon) via the scoped default slot. The slot scope contains `visible`, which is `true` while the `target` is shown.
 
 <<< DEMO ./demo/NavbarToggle.vue
 

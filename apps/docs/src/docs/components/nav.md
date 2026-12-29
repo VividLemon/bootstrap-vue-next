@@ -89,10 +89,13 @@ also stretches each item to the full width of the nav:
 Use `<BNavItemMenu>` to place a [menu](/docs/components/menu) in your nav. It renders an
 `li.nav-item` with a `button.nav-link` toggle and the `.menu`, and takes the
 [`BMenu`](/docs/components/menu) props (`placement`, `auto-close`, `lazy`, `submenu-triggers`, ...),
-except the toggle's button styling (`variant`, `color`, `size`), plus its emits, slots and exposed
-methods. The `li`, the toggle and the menu get `.show` while the menu is open.
+except the toggle's button styling (`variant`, `color`, `size`), plus its emits, exposed methods and slots
+(except `activator`). The `li`, the toggle and the menu get `.show` while the menu is open.
 
 <<< DEMO ./demo/NavMenu.vue#template{vue-html}
+
+`<BNavItemMenu>` has no `activator` slot, unlike `BMenu`: its toggle is always the `button.nav-link`.
+Change what it shows with the `button-content` slot, and its attributes with `toggle-attrs`.
 
 Attributes and classes on `BNavItemMenu` go to the `li.nav-item`; use `toggle-attrs` for the
 toggle and `menu-attrs` for the menu. The demo above renders HTML similar to:

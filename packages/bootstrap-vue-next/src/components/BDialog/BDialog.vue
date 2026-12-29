@@ -201,9 +201,6 @@ const ok = (value?: unknown) => {
 const cancel = () => {
   void hide('cancel')
 }
-const close = () => {
-  void hide('close')
-}
 
 provide(dialogInjectionKey, {
   id: computedId,
@@ -225,13 +222,14 @@ const headerCloseWrapperProps = computed<CloseWrapperProps>(() => ({
   class: 'ms-auto',
   'aria-label': props.headerClose?.label,
   autofocus: props.focus === 'close' ? true : undefined,
-  onClick: close,
+  onClick: () => {
+    void hide('close')
+  },
 }))
 
 const sharedSlots = computed<BDialogSlotsData>(() => ({
   id: computedId.value,
   cancel,
-  close,
   hide: (trigger, value) => hide(trigger, value),
   show: () => show(),
   toggle: () => toggle(),
