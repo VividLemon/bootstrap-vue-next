@@ -84,7 +84,7 @@ import { useMouse } from '../../composables/useMouse'
 import { useId } from '../../composables/useId'
 import type {
   PopoverActivatorProps,
-  ActivatorSlotsData,
+  BPopoverActivatorSlotsData,
   BPopoverEmits,
   BPopoverProps,
   BPopoverSlots,
@@ -512,7 +512,7 @@ const activatorProps = computed<PopoverActivatorProps>(() => {
     ...(triggers.focus ? { onFocus: localShow, onBlur: tryHide } : {}),
   }
 })
-const activatorSlotData = computed<ActivatorSlotsData>(() => ({
+const activatorSlotData = computed<BPopoverActivatorSlotsData>(() => ({
   ...sharedSlots.value,
   props: activatorProps.value,
 }))

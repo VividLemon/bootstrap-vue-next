@@ -190,14 +190,15 @@ export interface PopoverActivatorProps {
   onBlur?: (event: FocusEvent) => void
 }
 
-export interface ActivatorSlotsData extends ShowHideSlotsData {
+/** Scope of the `activator` slot of `BPopover` and `BTooltip` */
+export interface BPopoverActivatorSlotsData extends ShowHideSlotsData {
   /** Bind with `v-bind="props"` on the element that opens the popover / tooltip */
   props: PopoverActivatorProps
 }
 
 export interface BPopoverSlots {
   default?: (props: ShowHideSlotsData) => any
-  activator?: (props: ActivatorSlotsData) => any
+  activator?: (props: BPopoverActivatorSlotsData) => any
   title?: (props: ShowHideSlotsData) => any
 }
 
