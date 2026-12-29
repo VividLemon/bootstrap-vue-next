@@ -53,8 +53,7 @@ describe('accordion-item', () => {
 
     it('title slot overrides title prop and receives visible', () => {
       const wrapper = mount(BAccordionItem, {
-        props: { title: 'Prop' },
-        attrs: { open: '' },
+        props: { title: 'Prop', open: true },
         slots: { title: (p: { visible: boolean }) => h('b', `Slot ${p.visible}`) },
       })
       expect(wrapper.get('summary b').text()).toBe('Slot true')
@@ -116,8 +115,8 @@ describe('accordion-item', () => {
       expect((wrapper.element as HTMLDetailsElement).open).toBe(false)
     })
 
-    it('the open attribute opens the details', () => {
-      const wrapper = mount(BAccordionItem, { attrs: { open: '' } })
+    it('the open prop opens the details', () => {
+      const wrapper = mount(BAccordionItem, { props: { open: true } })
       expect((wrapper.element as HTMLDetailsElement).open).toBe(true)
     })
 
@@ -140,15 +139,24 @@ describe('accordion-item', () => {
       expect(wrapper.emitted('toggle')).toHaveLength(2)
     })
 
-    it('stays closed by the user when it re-renders with the open attribute', async () => {
-      const wrapper = mount(BAccordionItem, { props: { title: 'One' }, attrs: { open: '' } })
+    it('stays closed by the user when it re-renders with open set', async () => {
+      const wrapper = mount(BAccordionItem, { props: { title: 'One', open: true } })
       await nativeToggle(wrapper.element, false)
       await wrapper.setProps({ title: 'Two' })
       expect(wrapper.get('summary').text()).toBe('Two')
       expect((wrapper.element as HTMLDetailsElement).open).toBe(false)
     })
 
-    it('follows a bound open attribute that changes', async () => {
+    it('stays opened by the user when it re-renders without the open prop', async () => {
+      const wrapper = mount(BAccordionItem, { props: { title: 'One' } })
+      expect(wrapper.props('open')).toBeUndefined()
+      await nativeToggle(wrapper.element, true)
+      await wrapper.setProps({ title: 'Two' })
+      expect(wrapper.get('summary').text()).toBe('Two')
+      expect((wrapper.element as HTMLDetailsElement).open).toBe(true)
+    })
+
+    it('applies the open prop when it changes', async () => {
       const open = ref(false)
       const wrapper = mount(() =>
         h(
@@ -195,8 +203,7 @@ describe('accordion-item', () => {
 
     it('lazy renders immediately when initially open', () => {
       const wrapper = mount(BAccordionItem, {
-        props: { lazy: true },
-        attrs: { open: '' },
+        props: { lazy: true, open: true },
         slots: { default: 'Body' },
       })
       expect(wrapper.get('.accordion-body').text()).toBe('Body')
@@ -221,7 +228,7 @@ describe('accordion-item', () => {
   describe('ssr', () => {
     it('renders the open attribute on the server', async () => {
       const html = await renderToString(
-        h(BAccordionItem, { id: 'x', open: '', lazy: true, title: 'T' }, { default: () => 'B' }),
+        h(BAccordionItem, { id: 'x', open: true, lazy: true, title: 'T' }, { default: () => 'B' }),
       )
       expect(html).toMatch(/<details[^>]*\sopen/)
       expect(html).toMatch(/accordion-body"[^>]*>(<!--.*?-->)*B/)
@@ -235,7 +242,7 @@ describe('accordion-item', () => {
 
   it('icon slot gets the class and aria-hidden under props, next to visible', () => {
     const wrapper = mount(BAccordionItem, {
-      attrs: { open: '' },
+      props: { open: true },
       slots: {
         icon: ({ visible, props }: { visible: boolean; props: AccordionIconProps }) =>
           h('i', props, String(visible)),

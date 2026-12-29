@@ -118,6 +118,12 @@ export default {
           default: false,
           description: 'Disables the open/close and header transitions of this item',
         },
+        open: {
+          type: 'boolean',
+          default: undefined,
+          description:
+            'Opens or closes a standalone item: its initial state, then applied again when the value changes. The user can still toggle the item. No effect inside a `BAccordion`, whose `v-model` decides',
+        },
         title: {
           type: 'string',
           default: undefined,

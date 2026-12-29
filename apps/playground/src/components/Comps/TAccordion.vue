@@ -45,7 +45,7 @@
         </BAccordion>
         <div class="accordion mt-3">
           <BAccordionItem open lazy title="Standalone item" @toggle="standalone = $event.newState">
-            Uncontrolled, starts open through the native attribute.
+            Uncontrolled, starts open through the `open` prop.
           </BAccordionItem>
         </div>
         <p>standalone: {{ standalone }}</p>

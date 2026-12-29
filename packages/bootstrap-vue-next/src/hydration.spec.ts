@@ -322,9 +322,9 @@ describe('value-keyed first paint', () => {
     expect(document.querySelector('details[open] summary')?.textContent).toContain('Two')
   })
 
-  it('a standalone BAccordionItem with the `open` attribute hydrates open, without a mismatch', async () => {
+  it('a standalone BAccordionItem with the `open` prop hydrates open, without a mismatch', async () => {
     const { client, warnings, html } = await hydrate(() =>
-      h(Components.BAccordionItem, { open: '', lazy: true, title: 'One' }, () => 'Body'),
+      h(Components.BAccordionItem, { open: true, lazy: true, title: 'One' }, () => 'Body'),
     )
     apps.push(client)
     expect(hydrationWarnings(warnings)).toEqual([])

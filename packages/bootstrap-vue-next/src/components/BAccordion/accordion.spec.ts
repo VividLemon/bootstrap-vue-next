@@ -155,19 +155,31 @@ describe('accordion', () => {
       expect(isOpen(wrapper, 'a')).toBe(false)
     })
 
-    it('the model decides over the open attribute of an item', () => {
+    it('the model decides over the open prop of an item', () => {
       const wrapper = mount(BAccordion, {
         props: { modelValue: 'a' },
         slots: {
           default: () => [
             h(BAccordionItem, { id: 'a', open: false }),
-            h(BAccordionItem, { id: 'b', open: '' }),
+            h(BAccordionItem, { id: 'b', open: true }),
           ],
         },
       })
       expect(isOpen(wrapper, 'a')).toBe(true)
       expect(isOpen(wrapper, 'b')).toBe(false)
       expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    })
+
+    it('model-value without a listener is only the initial state: items still open and close', async () => {
+      const wrapper = mount(() => h(BAccordion, { modelValue: 'a' }, { default: () => items() }))
+      const openIds = () => wrapper.findAll('details[open]').map((d) => d.attributes('id'))
+      expect(openIds()).toEqual(['a'])
+      await nativeToggle(wrapper.get('#b').element, true)
+      await nextTick()
+      expect(openIds()).toEqual(['b'])
+      await nativeToggle(wrapper.get('#b').element, false)
+      await nextTick()
+      expect(openIds()).toEqual([])
     })
 
     it('puts an item back when the parent does not accept the change', async () => {

@@ -287,6 +287,11 @@ export interface BAccordionItemProps {
   id?: string
   lazy?: boolean
   noTransition?: boolean
+  /**
+   * Opens or closes a standalone item: its initial state, then applied again when the value changes.
+   * The user can still toggle the item. No effect inside a BAccordion, whose `v-model` decides
+   */
+  open?: boolean
   title?: string
   /**
    * The key the BAccordion `v-model` holds when this item is open. Without it, the item's `id`

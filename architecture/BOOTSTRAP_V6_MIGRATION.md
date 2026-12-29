@@ -411,7 +411,7 @@ These map to components Bootstrap marks "New" in v6 and need large structural ch
 ### BAccordion / BAccordionItem
 
 - **Done (G5, `bootstrap-v6-g5-accordion`):** native `<details>` / `<summary>` markup, no `BCollapse`; `name`-based exclusivity; `v-model` of ids only (`index` removed); native `toggle` event only; `lazy` kept, `unmountLazy` / `initialAnimation` removed; `gap`, `size`, `color`, `name`, `noTransition` on `BAccordion`; `headerAttrs` / `bodyAttrs` only (see `BOOTSTRAP_V6_DISPLAY.md`).
-- **Item state (E1, C5):** items have no `v-model`. In a `BAccordion` its `v-model` is the only source of truth; a standalone item is uncontrolled (native `open` attribute, native `toggle`). The `title` / `icon` slots get `visible`.
+- **Item state (E1, C5):** items have no `v-model`. In a `BAccordion` its `v-model` is the only source of truth; a standalone item is uncontrolled (`open` prop, no effect in a `BAccordion`; native `toggle`). The `title` / `icon` slots get `visible`.
 
 ### BCarousel
 
