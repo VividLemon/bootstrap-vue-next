@@ -241,6 +241,23 @@ describe('carousel', () => {
       expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([0])
     })
 
+    it('RTL: ArrowLeft goes to the next slide and ArrowRight back', async () => {
+      const wrapper = mount(BCarousel, {
+        attrs: { style: 'direction: rtl' },
+        slots: { default: () => slides() },
+        attachTo: document.body,
+      })
+      await wrapper.trigger('keydown', { key: 'ArrowLeft' })
+      expect(activeSlide(wrapper)).toBe(1)
+      await wrapper.trigger('keydown', { key: 'ArrowRight' })
+      expect(activeSlide(wrapper)).toBe(0)
+      const events = wrapper.emitted<[BvCarouselEvent]>('slide')
+      expect(events?.map(([event]) => event.direction)).toEqual(['right', 'left'])
+      // Past the start: loops to the last slide
+      await wrapper.trigger('keydown', { key: 'ArrowRight' })
+      expect(activeSlide(wrapper)).toBe(2)
+    })
+
     it('keyboard false ignores arrows', async () => {
       const wrapper = mount(BCarousel, {
         props: { keyboard: false, modelValue: 0 },
