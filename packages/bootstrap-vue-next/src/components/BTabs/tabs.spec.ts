@@ -1,5 +1,5 @@
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {h, nextTick, ref} from 'vue'
+import {h, mergeProps, nextTick, ref} from 'vue'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import BTabs from './BTabs.vue'
 import BTab from './BTab.vue'
@@ -1506,4 +1506,53 @@ describe('tabs', () => {
     expect(wrapper.findAll('button')[1]?.classes()).toContain('active')
     expect(errorHandler).not.toHaveBeenCalled()
   })
+
+  it('runs every merged click listener of a BTab in order, then activates it', async () => {
+    const calls: string[] = []
+    const wrapper = mount({
+      components: {BTabs, BTab},
+      setup: () => ({
+        load: () => calls.push('load'),
+        trackAttrs: {onClick: () => calls.push('track')},
+      }),
+      template: `
+        <BTabs>
+          <BTab title="First" />
+          <BTab title="Second" v-bind="trackAttrs" @click="load" />
+        </BTabs>
+      `,
+    })
+    await nextTick()
+    const second = wrapper.findAll('button')[1]!
+    await second.trigger('click')
+
+    expect(calls).toEqual(['track', 'load'])
+    expect(second.classes()).toContain('active')
+  })
+
+  it.each([0, 1])(
+    'does not activate a BTab when merged click listener %i calls preventDefault',
+    async (preventing) => {
+      const calls: number[] = []
+      const listener = (i: number) => (event: Event) => {
+        calls.push(i)
+        if (i === preventing) event.preventDefault()
+      }
+      const wrapper = mount(BTabs, {
+        slots: {
+          default: () => [
+            h(BTab, {title: 'First'}),
+            h(BTab, mergeProps({title: 'Second', onClick: listener(0)}, {onClick: listener(1)})),
+          ],
+        },
+      })
+      await nextTick()
+      const buttons = wrapper.findAll('button')
+      await buttons[1]!.trigger('click')
+
+      expect(calls).toEqual([0, 1])
+      expect(buttons[0]!.classes()).toContain('active')
+      expect(buttons[1]!.classes()).not.toContain('active')
+    }
+  )
 })
