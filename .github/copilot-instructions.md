@@ -208,7 +208,7 @@ templates/
 
 ### Engine Version Warnings
 
-- Repository requires Node.js >=22.0.0 but works with 20.x (shows warnings)
+- Repository requires Node.js >=24.0.0
 - Warnings are safe to ignore during development
 
 ### Generated Files
