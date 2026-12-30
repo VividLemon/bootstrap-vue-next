@@ -82,6 +82,8 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   let observer: IntersectionObserver | null = null
   let scrollFrame: number | null = null
   let looping = false
+  /** `cycle()` is going back to the first slide */
+  let restarting = false
   /** The slide an animated scroll is heading for. The slides it passes are not reported */
   let jumpTarget: HTMLElement | null = null
 
@@ -173,12 +175,12 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   }
 
   // The index `next()` and autoplay go to. At the end of the scroll range it is one past the last
-  // slide, so `wrap` / `loop` return to the start: with several slides visible, the last slides can
-  // never become the active (left-most) one, and `navIndex() + 1` would ask for a slide the viewport
-  // cannot scroll to. From twbs/bootstrap#43538 (open, at 80e1351)
+  // slide, so `wrap` / `loop` return to the start and `stop` stops: with several slides visible, the
+  // last slides can never become the active (left-most) one, and `navIndex() + 1` would ask for a slide
+  // the viewport cannot scroll to. From twbs/bootstrap#43538 (open, at 80e1351), which leaves out `stop`
   const nextIndex = (): number => {
     const vp = viewport.value
-    if (vp && wrapsAround() && !toValue(options.fade)) {
+    if (vp && !toValue(options.fade)) {
       const maxScroll = vp.scrollWidth - vp.clientWidth
       if (maxScroll > 0 && Math.abs(vp.scrollLeft) >= maxScroll - Math.min(1, maxScroll / 2)) {
         return getItems().length
@@ -400,6 +402,13 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     return 'started'
   }
 
+  /** Whether there is no slide to advance to. An empty carousel is still waiting for its slides */
+  const hasEnded = () => {
+    const { length } = getItems()
+    const upcoming = jumpTarget ? headingIndex() + 1 : nextIndex()
+    return length > 0 && normalizeIndex(upcoming, length) === null
+  }
+
   const next = () => {
     to(nextIndex())
   }
@@ -428,21 +437,19 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     return Number.isNaN(value) ? toValue(options.interval) : value
   }
 
-  const scheduleAutoplay = (index = activeIndex.value) => {
+  const scheduleAutoplay = (index: number) => {
     const wait = itemInterval(index)
     currentInterval.value = wait
     const current = setTimeout(() => {
       // Capture where the advance lands before navigating; the active index updates asynchronously
-      const upcoming = normalizeIndex(nextIndex(), getItems().length)
+      const ended = hasEnded()
+      const upcoming = normalizeIndex(nextIndex(), getItems().length) ?? index
       nextWhenVisible()
       // A `slide` listener may have called `pause()` or `cycle()`; respect that instead of
       // re-arming (twbs/bootstrap#43561)
       if (timer !== current) return
-      if (upcoming === null) {
-        stopTimer()
-        return
-      }
-      scheduleAutoplay(upcoming)
+      if (ended) pause()
+      else scheduleAutoplay(upcoming)
     }, wait)
     timer = current
   }
@@ -452,14 +459,15 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     cycling.value = false
   }
 
-  const startTimer = () => {
+  const startTimer = (index = headingIndex()) => {
     clearTimer()
-    scheduleAutoplay()
+    scheduleAutoplay(index)
     cycling.value = true
   }
 
   /**
-   * Turns autoplay off until `cycle()`. Also called once the user takes control (WCAG 2.2.2).
+   * Turns autoplay off until `cycle()`. Also called once the user takes control (WCAG 2.2.2), and when
+   * autoplay ends on the last slide (`ends: 'stop'`).
    * Bootstrap's `pause()` only stops the timer, so there the end of a hover starts it again
    */
   const pause = () => {
@@ -467,9 +475,20 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     stopTimer()
   }
 
+  /** Turns autoplay on. Where it has nowhere to go (the end with `ends: 'stop'`), from the first slide */
   const cycle = () => {
     playing.value = true
-    startTimer()
+    if (!hasEnded()) {
+      startTimer()
+      return
+    }
+    // The timer starts first, so a `slide` listener that calls `pause()` or `cycle()` has the last word
+    startTimer(0)
+    if (restarting) return
+    restarting = true
+    const result = to(0)
+    restarting = false
+    if (result === 'prevented') pause()
   }
 
   const togglePlay = () => {
@@ -549,7 +568,11 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   onMounted(() => {
     syncScroll()
     refresh()
-    if (toValue(options.autoplay)) cycle()
+    if (toValue(options.autoplay)) {
+      // Not `cycle()`, which would leave a last slide that the model starts on
+      playing.value = true
+      startTimer()
+    }
   })
 
   onBeforeUnmount(() => {

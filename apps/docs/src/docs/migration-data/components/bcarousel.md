@@ -60,6 +60,8 @@ Give the slides a `value` when the model must stay with a slide that moves, for 
   `event.newValue`.
 - `cycle()` replaces `start()` and turns autoplay on, also without `autoplay`. `pause()` lasts until
   `cycle()`: autoplay does not resume when the pointer leaves the carousel.
+- With `ends="stop"` (was `no-wrap`), autoplay turns off after the last slide. `cycle()` or the
+  play/pause button then starts again from the first slide.
 - The indicators and the `controls` slot's `to(index)` / `index` stay positional.
 
 See the [v-html](/docs/migration-data/patterns/v-html-props) section for information on deprecation of the `caption-html` and `text-html` props

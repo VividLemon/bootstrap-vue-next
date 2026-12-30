@@ -433,6 +433,115 @@ describe('carousel', () => {
       expect(wrapper.classes()).toContain('carousel-playing')
     })
 
+    describe("the end with ends: 'stop'", () => {
+      type Vm = { pause: () => void; cycle: () => void; playing: boolean }
+      const mountStop = async (props: Record<string, unknown> = {}, count = 2) => {
+        const wrapper = mount(BCarousel, {
+          props: { autoplay: true, interval: 1000, ends: 'stop', playPause: true, ...props },
+          slots: { default: () => slides(count) },
+        })
+        await nextTick()
+        return {
+          wrapper,
+          vm: wrapper.vm as unknown as Vm,
+          button: wrapper.get('.carousel-control-play-pause'),
+          wait: async (ms: number) => {
+            vi.advanceTimersByTime(ms)
+            await nextTick()
+          },
+        }
+      }
+
+      it('counts as paused once the last slide had its interval, and hovering does not resume', async () => {
+        const { wrapper, vm, button, wait } = await mountStop()
+        await wait(1000)
+        expect(activeSlide(wrapper)).toBe(1)
+        expect(vm.playing).toBe(true)
+        await wait(1000)
+        expect(vm.playing).toBe(false)
+        expect(button.attributes('aria-label')).toBe('Play')
+        expect(wrapper.classes()).not.toContain('carousel-playing')
+        await wrapper.trigger('mouseenter')
+        await wrapper.trigger('mouseleave')
+        expect(wrapper.classes()).not.toContain('carousel-playing')
+        expect(vi.getTimerCount()).toBe(0)
+      })
+
+      it('Play starts again from the first slide', async () => {
+        const { wrapper, vm, button, wait } = await mountStop()
+        await wait(2000)
+        await button.trigger('click')
+        expect(vm.playing).toBe(true)
+        expect(activeSlide(wrapper)).toBe(0)
+        expect(button.attributes('aria-label')).toBe('Pause')
+        await wait(1000)
+        expect(activeSlide(wrapper)).toBe(1)
+        await wait(1000)
+        expect(vm.playing).toBe(false)
+      })
+
+      it('Play before the end goes on from the current slide', async () => {
+        const { wrapper, button, wait } = await mountStop({ autoplay: false, modelValue: 1 }, 3)
+        await button.trigger('click')
+        expect(activeSlide(wrapper)).toBe(1)
+        await wait(1000)
+        expect(activeSlide(wrapper)).toBe(2)
+      })
+
+      it('starting on the last slide does not leave it', async () => {
+        const { wrapper, vm, wait } = await mountStop({ modelValue: 1 })
+        expect(vm.playing).toBe(true)
+        await wait(1000)
+        expect(activeSlide(wrapper)).toBe(1)
+        expect(vm.playing).toBe(false)
+      })
+
+      it('waits for slides that are not there yet', async () => {
+        const { vm, wait } = await mountStop({}, 0)
+        await wait(3000)
+        expect(vm.playing).toBe(true)
+      })
+
+      it.each([
+        ['advances', { modelValue: 0 }, 1000],
+        ['starts again from the first slide', { modelValue: 1, autoplay: false }, 0],
+      ])('a slide listener that calls pause() wins when autoplay %s', async (_, props, ms) => {
+        const { wrapper, vm, button, wait } = await mountStop({
+          ...props,
+          onSlide: () => vm.pause(),
+        })
+        if (ms) await wait(ms)
+        else await button.trigger('click')
+        expect(wrapper.emitted('slide')).toHaveLength(1)
+        expect(vm.playing).toBe(false)
+        expect(vi.getTimerCount()).toBe(0)
+      })
+
+      it('a slide listener that calls cycle() keeps one timer when it starts again', async () => {
+        const { wrapper, vm, button } = await mountStop({
+          modelValue: 1,
+          autoplay: false,
+          onSlide: () => vm.cycle(),
+        })
+        await button.trigger('click')
+        expect(wrapper.emitted('slide')).toHaveLength(1)
+        expect(activeSlide(wrapper)).toBe(0)
+        expect(vm.playing).toBe(true)
+        expect(vi.getTimerCount()).toBe(1)
+      })
+
+      it('stays paused on the last slide when a slide listener prevents the restart', async () => {
+        const { wrapper, vm, button } = await mountStop({
+          modelValue: 1,
+          autoplay: false,
+          onSlide: (event: BvCarouselEvent) => event.preventDefault(),
+        })
+        await button.trigger('click')
+        expect(activeSlide(wrapper)).toBe(1)
+        expect(vm.playing).toBe(false)
+      })
+    })
+
     it('pause false does not pause on hover', async () => {
       const wrapper = mount(BCarousel, {
         props: { autoplay: true, pause: false },
@@ -523,6 +632,19 @@ describe('carousel', () => {
       ;(wrapper.vm as unknown as { next: () => void }).next()
       await nextTick()
       expect(wrapper.emitted('update:modelValue')?.at(-1)).not.toEqual([0])
+    })
+
+    it('ends stop: autoplay ends at the end of the scroll range', async () => {
+      vi.useFakeTimers()
+      vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
+        {} as DOMRect,
+      ] as unknown as DOMRectList)
+      const wrapper = mountAtEnd('stop', { autoplay: true, interval: 1000 })
+      await nextTick()
+      vi.advanceTimersByTime(3000)
+      await nextTick()
+      expect(wrapper.emitted('slide')).toBeUndefined()
+      expect((wrapper.vm as unknown as { playing: boolean }).playing).toBe(false)
     })
 
     it('autoplay wraps to the first slide from the end of the scroll range', async () => {

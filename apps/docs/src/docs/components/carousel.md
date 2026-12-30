@@ -59,7 +59,8 @@ hidden and not focusable.
   applies to single-slide layouts without peek, `center` or `auto`, and not with reduced motion or
   `no-transition`; otherwise it behaves like `'wrap'`.
 - `'wrap'` jumps to the other end.
-- `'stop'` stops at the ends and disables the prev / next control there.
+- `'stop'` stops at the ends and disables the prev / next control there. Autoplay
+  [ends on the last slide](#autoplay-with-ends-stop).
 
 <<< DEMO ./demo/CarouselEnds.vue
 
@@ -107,6 +108,13 @@ play/pause button and `playing`: after `pause()` the button shows Play.
 
 This differs from Bootstrap, whose `pause()` only stops the timer, so autoplay resumes there the next
 time the pointer leaves the carousel.
+
+### Autoplay with `ends="stop"`
+
+With `ends="stop"`, autoplay ends once the last slide was shown for its interval. That counts as a
+pause: `playing` is `false`, the button shows Play, and hovering does not start it again. Play (or
+`cycle()`) on the last slide starts again from the first one. In Bootstrap the button keeps showing
+Pause there, and the end of a hover starts the timer again.
 
 ### Interval per slide
 

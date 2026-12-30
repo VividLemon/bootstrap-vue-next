@@ -39,7 +39,7 @@ export default {
           type: 'boolean',
           default: false,
           description:
-            'Advances the slides every `interval`. Stops once the user interacts with the carousel, until it is started again. Use with `play-pause` (WCAG 2.2.2)',
+            "Advances the slides every `interval`. Stops once the user interacts with the carousel, or on the last slide with `ends: 'stop'`, until it is started again. Use with `play-pause` (WCAG 2.2.2)",
         },
         center: {
           type: 'boolean',
@@ -67,7 +67,7 @@ export default {
           type: 'CarouselEnds',
           default: 'loop',
           description:
-            "Behavior past the first or last slide: `'loop'` continues seamlessly (falls back to `'wrap'` where it can't), `'wrap'` jumps to the other end, `'stop'` stops and disables the prev / next button",
+            "Behavior past the first or last slide: `'loop'` continues seamlessly (falls back to `'wrap'` where it can't), `'wrap'` jumps to the other end, `'stop'` stops and disables the prev / next button; autoplay then ends paused on the last slide",
         },
         fade: {
           type: 'boolean',
@@ -215,7 +215,11 @@ export default {
           description:
             'Goes to the slide with this key (its `value`, else its index). Does nothing for a key that no slide has',
         },
-        cycle: { type: '() => void', description: 'Turns autoplay on' },
+        cycle: {
+          type: '() => void',
+          description:
+            "Turns autoplay on. On the last slide with `ends: 'stop'`, it starts again from the first",
+        },
         pause: {
           type: '() => void',
           description:
@@ -225,7 +229,11 @@ export default {
           type: '() => void',
           description: 'Goes to the next slide only when the page and the carousel are visible',
         },
-        playing: { type: 'Readonly<Ref<boolean>>', description: 'Whether autoplay is on' },
+        playing: {
+          type: 'Readonly<Ref<boolean>>',
+          description:
+            "Whether autoplay is on. `false` once it ended on the last slide with `ends: 'stop'`",
+        },
       } satisfies ExposedRecord,
     },
     BCarouselSlide: {
