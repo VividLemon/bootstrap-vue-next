@@ -143,7 +143,7 @@ Answered by the maintainer on 2026-11-09, restated with `value` on 2026-12-17 (#
 
 ## Implementation split
 
-1. **`BTabs` id-only model** (independent of the new-components work; ready to start, #168 has merged into `bootstrap-v6`): remove `index`, refactor selection onto `activeId`, update specs, `tabs.data.ts`, demos, playground, `tabs.md` and the `btabs.md` migration notes. Done in [#244](https://github.com/VividLemon/bootstrap-vue-next/pull/244). BTabs exposes no positional methods after all: the nav lists tabs in registration order (no sorting), so "next" is only defined for the user's own list of ids; `BTab` `active` / `activate()` / `deactivate()` were removed too, leaving `v-model` as the one way to select.
+1. **`BTabs` id-only model** (independent of the new-components work; ready to start, #168 has merged into `bootstrap-v6`): remove `index`, refactor selection onto `activeId`, update specs, `tabs.data.ts`, demos, playground, `tabs.md` and the `btabs.md` migration notes. Done in [#244](https://github.com/VividLemon/bootstrap-vue-next/pull/244). BTabs exposes no positional methods after all: "next" is only defined for the user's own list of ids; `BTab` `active` / `activate()` / `deactivate()` were removed too, leaving `v-model` as the one way to select.
 2. **`BAccordion`**: ids only with the v6 Accordion rewrite (#193); `BAccordionItem` `value` keys in #249.
 3. **`BCarousel`**: the v6 rewrite (G5) shipped with the index model; `BCarouselSlide` `value` keys (index fallback), `to(key)` and the `newValue` / `prevValue` payload in #249.
 4. **`BStepper`**: built per Q2 in its G5 PR.

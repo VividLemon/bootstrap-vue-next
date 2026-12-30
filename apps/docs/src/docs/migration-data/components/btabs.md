@@ -59,9 +59,6 @@ instead of positional arguments; it carries no tab indexes. It is no
 longer emitted when the active tab only changes position (tabs added or removed before it), nor for
 a `v-model` change from the parent.
 
-The tab buttons are listed in the order the `BTab` components were created: a tab inserted before
-existing ones gets its button at the end.
-
 ## Migration Notes
 
 - Extracted from the canonical BootstrapVue → BootstrapVueNext migration guide.

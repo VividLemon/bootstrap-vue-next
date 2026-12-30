@@ -264,9 +264,10 @@ There is no index model, and neither `<BTabs>` nor `<BTab>` exposes methods to a
 build "previous" / "next" controls, keep the tab values in your own list and set the `v-model` from it
 (see the example below). The keyboard moves through the tab buttons as they are shown.
 
-The tab buttons are listed in the order the `<BTab>` components were created. A tab added before
-existing ones (for example with `unshift` on a `v-for` list) gets its button at the end; reordering
-a list does not reorder the buttons.
+The tab buttons always follow the order the `<BTab>` components are written in, also when tabs are
+added, removed, replaced or reordered later (for example with `unshift` or a sort on a `v-for` list),
+and when a component of yours renders the `<BTab>`. The keyboard and the fallback to the first enabled
+tab use the same order. A change of order alone never changes the active tab or the `v-model`.
 
 With server-side rendering, the server renders the tab panes, with the active one shown, and the
 tab buttons render once the tabs exist on the client.

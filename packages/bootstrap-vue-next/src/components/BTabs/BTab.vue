@@ -2,6 +2,7 @@
   <component
     :is="props.tag"
     :id="computedId"
+    ref="pane"
     class="tab-pane"
     :class="computedClasses"
     role="tabpanel"
@@ -15,6 +16,7 @@
 
 <script setup lang="ts">
 import {
+  type ComponentPublicInstance,
   computed,
   inject,
   mergeProps,
@@ -23,8 +25,10 @@ import {
   ref,
   shallowRef,
   useAttrs,
+  useTemplateRef,
   watch,
 } from 'vue'
+import { unrefElement } from '@vueuse/core'
 import { useId } from '../../composables/useId'
 import { useDefaults } from '../../composables/useDefaults'
 import type { TabType } from '../../types/Tab'
@@ -95,7 +99,10 @@ const tab = computed(
       onClick: attrs.onClick,
     }) as TabType,
 )
-const registration = parentData?.registerTab(tab)
+// `tag` can name a globally registered component, whose ref is its instance
+const paneRef = useTemplateRef<HTMLElement | ComponentPublicInstance>('pane')
+const el = computed(() => (unrefElement(paneRef) as HTMLElement | null | undefined) ?? null)
+const registration = parentData?.registerTab({ tab, el })
 onUnmounted(() => registration?.unregister())
 
 const isActive = computed(() => parentData?.activeInternalId.value === internalId.value)
