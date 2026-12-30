@@ -221,6 +221,7 @@ See also:
 `BFormDatalist` uses generic type parameters to validate that the `value`, `text`, and
 `disabled` keys of its `fields` prop reference actual keys of your option type. Since `BFormDatalist` is a native
 `<datalist>` element (no `v-model`), the type safety focus is on field name validation.
+
 <<< DEMO ./demo/DatalistTypeSafeBasic.vue{vue}
 
 See the [Type-Safe Options](/docs/reference/type-safe-options#bformdatalist) reference for more details.
