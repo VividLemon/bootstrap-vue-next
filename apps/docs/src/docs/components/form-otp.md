@@ -14,7 +14,7 @@ example `autocomplete` can be overridden; use `wrapper-attrs` for other attribut
 
 ### `v-model` Support
 
-The `v-model` binds to a single `string` containing the whole code. Separators are visual only and are never part of the value. As with any `v-model` control, a native form `reset` keeps the current value (Vue mirrors the bound value into the `value` attribute that a reset restores); set the model to `''` or call `clear()` instead.
+The `v-model` binds to a single `string` containing the whole code. Separators are visual only and are never part of the value. As with any `v-model` control, a native form `reset` keeps the current value (Vue mirrors the bound value into the `value` attribute that a reset restores); set the model to `''` or call `clear()` instead (see [Resetting a form](/docs/components/form#resetting-a-form)).
 
 ## With a form label
 

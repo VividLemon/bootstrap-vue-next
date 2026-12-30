@@ -208,6 +208,11 @@ Debouncing will _not_ occur if the `lazy` prop is set.
 
 <<< DEMO ./demo/FormInputDatalist.vue
 
+## Resetting
+
+A form's reset button doesn't change the value, because your `v-model` owns it. Set the model back
+instead: see [Resetting a form](/docs/components/form#resetting-a-form).
+
 ## Autofocus
 
 When the `autofocus` prop is set, the input will be auto-focused when it is inserted (i.e.

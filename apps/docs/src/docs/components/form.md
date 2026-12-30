@@ -89,6 +89,19 @@ disappears once a form field has content) will benefit assistive technology user
 still be problematic for certain users. Some form of visible label is generally the best approach,
 both for accessibility and usability.
 
+## Resetting a form
+
+A reset button (`<BButton type="reset">`) doesn't change `BFormInput`, `BFormRange` or `BFormOtp`:
+your `v-model` owns the value, so both the field and the model keep it. `BFormCheckbox`
+and `BFormTextarea` do change on screen, but their model doesn't. To reset a form, prevent the native
+reset and set the model back yourself:
+
+<<< DEMO ./demo/FormReset.vue
+
+With [`validate`](#validation), a field the user already left invalid keeps its `:user-invalid`
+styling, because only a native reset clears that. Give the `BForm` a `:key` and change it in the
+handler to render the form anew.
+
 ## Related form control and layout components
 
 See also:
