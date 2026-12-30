@@ -248,9 +248,11 @@ export interface BFormOtpProps {
   id?: string
   length?: Numberish
   mask?: boolean
+  minlength?: Numberish
   modelValue?: string | null
   name?: string
   pasteTransformer?: (text: string) => string
+  placeholder?: string
   readonly?: boolean
   required?: boolean
   separator?: string

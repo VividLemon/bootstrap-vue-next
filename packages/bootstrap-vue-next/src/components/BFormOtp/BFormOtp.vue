@@ -9,6 +9,8 @@
       ref="input"
       autocomplete="one-time-code"
       :maxlength="computedLength"
+      :minlength="computedMinlength"
+      :placeholder="props.placeholder"
       :inputmode="typeConfig.inputmode"
       :pattern="computedPattern"
       spellcheck="false"
@@ -104,8 +106,10 @@ const _props = withDefaults(defineProps<Omit<BFormOtpProps, 'modelValue'>>(), {
   id: undefined,
   length: lengthDefault,
   mask: false,
+  minlength: undefined,
   name: undefined,
   pasteTransformer: undefined,
+  placeholder: undefined,
   readonly: false,
   required: false,
   separator: '·',
@@ -123,6 +127,8 @@ const attrs = useAttrs()
 // `class` and `style` go to the wrapper, like `BFormCheckbox`'s `class`; the rest to the input
 const processedAttrs = computed(() => {
   const { class: wrapperClass, style: wrapperStyle, ...inputAttrs } = attrs
+  // Bound through `computedMinlength`
+  delete inputAttrs.minLength
   return { wrapperClass, wrapperStyle: wrapperStyle as StyleValue, inputAttrs }
 })
 const input = useTemplateRef<HTMLInputElement>('input')
@@ -139,10 +145,15 @@ const lengthNumber = useToNumber(() => props.length, { nanToZero: true, method: 
 const computedLength = computed(() => (lengthNumber.value > 0 ? lengthNumber.value : lengthDefault))
 const typeConfig = computed(() => typeConfigs[props.type] ?? typeConfigs.numeric)
 
-// A `minlength` attribute raises the pattern's minimum (Chromium checks the pattern after a
+// Vue doesn't match `minLength` in a template to the `minlength` prop, so it arrives as an attribute
+const computedMinlength = computed(
+  () => props.minlength ?? (attrs.minLength as BFormOtpProps['minlength']),
+)
+
+// `minlength` raises the pattern's minimum (Chromium checks the pattern after a
 // formatted paste even when it skips `minlength`); an author `pattern` attribute still wins
 const computedPattern = computed(() => {
-  const minLength = Number.parseInt(String(attrs.minlength ?? attrs.minLength ?? ''), 10)
+  const minLength = Number.parseInt(String(computedMinlength.value ?? ''), 10)
   const { pattern } = typeConfig.value
   return minLength > 0 ? `${pattern.slice(0, -1)}{${minLength},}` : pattern
 })
@@ -197,14 +208,10 @@ const focused = ref(false)
 const selectionStart = ref(0)
 const selectionEnd = ref(0)
 const activeIndex = computed(() => Math.min(selectionStart.value, computedLength.value - 1))
-// The native `placeholder` attribute draws one character per slot while the value is empty
-const placeholder = computed(() => {
-  const value = attrs.placeholder
-  return typeof value === 'string' || typeof value === 'number' ? String(value) : ''
-})
 const slotText = (index: number) => {
   const char = computedValue.value[index] ?? ''
-  if (!char) return computedValue.value ? '' : (placeholder.value[index] ?? '')
+  // The placeholder draws one character per slot while the value is empty
+  if (!char) return computedValue.value ? '' : (props.placeholder?.[index] ?? '')
   return props.mask ? maskCharacter : char
 }
 
