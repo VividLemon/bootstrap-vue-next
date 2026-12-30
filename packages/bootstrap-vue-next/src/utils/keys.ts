@@ -382,6 +382,7 @@ export const formGroupKey: InjectionKey<{
 }> = createBvnInjectionKey('formGroup')
 
 export const formSelectKey: InjectionKey<{
+  multiple: Readonly<Ref<boolean>>
   modelValue: Readonly<Ref<unknown>>
 }> = createBvnInjectionKey('formSelect')
 // BTable keyboard navigation

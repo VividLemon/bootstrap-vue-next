@@ -26,10 +26,11 @@ const formSelectContext = inject(formSelectKey, null)
 
 // Without a `value`, none is bound (a bound `undefined` would be the value): the browser then uses the
 // option's text, and `v-model` on the select reads it from there
-const isSelected = computed(
-  () =>
-    !!formSelectContext &&
-    props.value !== undefined &&
-    formSelectContext.modelValue.value === props.value,
-)
+const isSelected = computed(() => {
+  if (!formSelectContext || props.value === undefined) return false
+  const model = formSelectContext.modelValue.value
+  return formSelectContext.multiple.value
+    ? Array.isArray(model) && model.includes(props.value)
+    : model === props.value
+})
 </script>
