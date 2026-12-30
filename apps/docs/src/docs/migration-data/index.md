@@ -14,6 +14,7 @@ This is the canonical BootstrapVue to BootstrapVueNext migration knowledge base.
 - [Component Alias Migration](/docs/migration-data/patterns/component-aliases) — `component-aliases`
 - [HTML Prop to Slot Migration](/docs/migration-data/patterns/v-html-props) — `v-html-props`
 - [Native Event Documentation Migration](/docs/migration-data/patterns/native-events) — `native-events`
+- [Setup and Installation Migration](/docs/migration-data/patterns/setup-and-installation) — `setup`
 - [Show and Hide Prop Migration](/docs/migration-data/patterns/show-hide) — `show-hide`
 - [Sync Modifier Migration](/docs/migration-data/patterns/sync-modifier) — `sync-modifier`
 
@@ -25,11 +26,13 @@ This is the canonical BootstrapVue to BootstrapVueNext migration knowledge base.
 
 - [BAccordion Migration](/docs/migration-data/components/baccordion) — `baccordion`
 - [BAlert Migration](/docs/migration-data/components/balert) — `balert`
+- [BAspect Migration](/docs/migration-data/components/baspect) — `baspect`
 - [BAvatar Migration](/docs/migration-data/components/bavatar) — `bavatar`
 - [BBadge Migration](/docs/migration-data/components/bbadge) — `bbadge`
 - [BBreadcrumb Migration](/docs/migration-data/components/bbreadcrumb) — `bbreadcrumb`
 - [BButton Migration](/docs/migration-data/components/bbutton) — `bbutton`
 - [BButtonClose Migration](/docs/migration-data/components/bbuttonclose) — `bbuttonclose`
+- [BButtonGroup Migration](/docs/migration-data/components/bbuttongroup) — `bbuttongroup`
 - [BCalendar Migration](/docs/migration-data/components/bcalendar) — `bcalendar`
 - [BCard Migration](/docs/migration-data/components/bcard) — `bcard`
 - [BCardGroup Migration](/docs/migration-data/components/bcardgroup) — `bcardgroup`
@@ -68,8 +71,9 @@ This is the canonical BootstrapVue to BootstrapVueNext migration knowledge base.
 - [BProgressBar Migration](/docs/migration-data/components/bprogressbar) — `bprogressbar`
 - [BSidebar to BOffcanvas Migration](/docs/migration-data/components/bsidebar) — `bsidebar`
 - [BSkeleton Migration](/docs/migration-data/components/bskeleton) — `bskeleton`
+- [BSpinner Migration](/docs/migration-data/components/bspinner) — `bspinner`
 - [BTable Migration](/docs/migration-data/components/btable) — `btable`
-- [BTableLight Migration](/docs/migration-data/components/btablelight) — `btablelight`
+- [BTableLite Migration](/docs/migration-data/components/btablelight) — `btablelight`
 - [BTableSimple Migration](/docs/migration-data/components/btablesimple) — `btablesimple`
 - [BTabs Migration](/docs/migration-data/components/btabs) — `btabs`
 - [BTime Migration](/docs/migration-data/components/btime) — `btime`
@@ -83,5 +87,7 @@ This is the canonical BootstrapVue to BootstrapVueNext migration knowledge base.
 - [v-b-hover Migration](/docs/migration-data/directives/v-b-hover) — `v-b-hover`
 - [v-b-modal Migration](/docs/migration-data/directives/v-b-modal) — `v-b-modal`
 - [v-b-popover Migration](/docs/migration-data/directives/v-b-popover) — `v-b-popover`
+- [v-b-scrollspy Migration](/docs/migration-data/directives/v-b-scrollspy) — `v-b-scrollspy`
+- [v-b-toggle Migration](/docs/migration-data/directives/v-b-toggle) — `v-b-toggle`
 - [v-b-tooltip Migration](/docs/migration-data/directives/v-b-tooltip) — `v-b-tooltip`
 - [v-b-visible Migration](/docs/migration-data/directives/v-b-visible) — `v-b-visible`

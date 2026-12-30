@@ -5,12 +5,15 @@ description: 'Migration notes for BTabs from BootstrapVue to BootstrapVueNext.'
 category: components
 components:
   - BTabs
+  - BTab
 match:
   - BTabs
   - v-model
   - "v-model:index"
   - activate-tab
   - <BTabs>
+  - BTab
+  - title-link-attributes
 tags:
   - migration
   - components
@@ -31,6 +34,7 @@ Migration notes for BTabs from BootstrapVue to BootstrapVueNext.
 ## Affected APIs
 
 - BTabs
+- BTab
 
 ## Breaking Change
 
@@ -43,6 +47,12 @@ The `changed` event on `BTabs` is deprecated.
 
 `activate-tab` now emits a single payload object (`{newTabId, prevTabId, newTabIndex, prevTabIndex, event}`)
 instead of positional arguments.
+
+If you called `firstTab()`, `previousTab()`, `nextTab()` or `lastTab()` through a template ref, use `v-model:index` instead.
+
+### BTab
+
+`title-link-attributes` has been renamed to `title-link-attrs`. The `activate()` and `deactivate()` methods are unchanged.
 
 ## Migration Notes
 

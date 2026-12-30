@@ -15,14 +15,21 @@ match:
   - BFormSelect
   - v-model
   - <BFormRadio>
+  - "@input"
+  - "@change"
+  - "@update:model-value"
+  - html-field
 tags:
   - migration
   - components
   - bformradio
-safeRewrite: true
+safeRewrite: false
 migrationType: component-migration
 introducedIn: bootstrap-vue-next
-manualReviewRequired: false
+manualReviewRequired: true
+related:
+  - native-events
+  - v-html-props
 confidence: high
 ---
 
@@ -47,14 +54,27 @@ See [BForm Components](/docs/components/form-radio)
 the `v-model` type is inferred from the option values. See the
 [Type-Safe Options](/docs/reference/type-safe-options) reference for details.
 
+### Input events
+
+`@input` and `@change` listeners receive a native `Event`, not the checked value. See [Native events](/docs/migration-data/patterns/native-events#form-events) for the replacement.
+
+### Default value
+
+The `value` prop of `BFormRadio` now defaults to `true`. It had no default in BootstrapVue. Set `value` on every radio.
+
+### BFormRadioGroup options
+
+The `html-field` prop and the `html` key on option objects are removed. Use the `option` slot, see [Form options](/docs/migration-data/patterns/v-html-props#form-options).
+
 ## Migration Notes
 
 - Extracted from the canonical BootstrapVue → BootstrapVueNext migration guide.
 
 ## Safe Automatic Rewrite
 
-Yes. This entry is mostly mechanical and can usually be rewritten automatically when the surrounding code matches the documented patterns.
+No. This entry includes behavioral or structural changes and should be reviewed manually before applying automated transforms.
 
 ## Related Migrations
 
-- None
+- [v-html-props](/docs/migration-data/patterns/v-html-props)
+- [native-events](/docs/migration-data/patterns/native-events)

@@ -12,14 +12,20 @@ match:
   - $path
   - drop-placeholder
   - <BFormFile>
+  - "@input"
+  - "@change"
+  - "@update:model-value"
+  - filesTraversed
 tags:
   - migration
   - components
   - bformfile
-safeRewrite: true
+safeRewrite: false
 migrationType: component-migration
 introducedIn: bootstrap-vue-next
 manualReviewRequired: true
+related:
+  - native-events
 confidence: high
 ---
 
@@ -61,9 +67,17 @@ The `webkitRelativePath` property allows you to reconstruct directory structure 
 
 ### Drop Placeholder Slot
 
-The `drop-placeholder` slot no longer receives a `dropAllowed` scope property. VueUse's `useDropZone` handles file type validation internally, and we don't have access to its validation state. The slot now simply displays the drop placeholder text.
+The `drop-placeholder` slot no longer receives the `allowed` scope property. VueUse's `useDropZone` handles file type validation internally, and we don't have access to its validation state. The slot now simply displays the drop placeholder text.
 
-The `noDropPlaceholder` prop has been removed as it was only used when `dropAllowed` was `false`, which never occurred.
+The `noDropPlaceholder` prop has been removed as it was only used when `allowed` was `false`, which never occurred.
+
+### Input events
+
+The selected file is no longer passed to `@input`, and `@change` receives an `Event`. See [Native events](/docs/migration-data/patterns/native-events#form-events) for the replacement.
+
+### File Name Slot
+
+The scope of the `file-name` slot no longer has `filesTraversed`. It has `files` and `names`.
 
 ## Migration Notes
 
@@ -71,8 +85,8 @@ The `noDropPlaceholder` prop has been removed as it was only used when `dropAllo
 
 ## Safe Automatic Rewrite
 
-Yes. This entry is mostly mechanical, but review the result when surrounding behavior or adjacent props may affect the final markup.
+No. This entry includes behavioral or structural changes and should be reviewed manually before applying automated transforms.
 
 ## Related Migrations
 
-- None
+- [native-events](/docs/migration-data/patterns/native-events)

@@ -28,6 +28,12 @@ match:
   - sort-compare
   - multi-sort
   - table-variant
+  - tbody-tr-attr
+  - tbody-transition-props
+  - sort-compare-locale
+  - sort-compare-options
+  - row-details
+  - emptyfiltered
 tags:
   - migration
   - components
@@ -106,10 +112,17 @@ Sorting has been significantly reworked. Read the [sorting section](/docs/compon
 - `sort-changed` event is replaced by the `update:sort-by` event.
 - `sort-direction` has been renamed `initial-sort-direction` for clarity.
 - The sort icons have been changed.
-- The internal `sort-compare` routine has been simplified, if you need to customize sorting for localization, the documentation on [custom sort comparers](/docs/components/table#custom-sort-comparers) for details.
+- The `sort-compare` function has a new signature, see [Custom sort functions](#custom-sort-functions).
+- `sort-compare-locale` and `sort-compare-options` are removed.
 - `multi-sort` functionality has been implemented.
 
-`table-variant` is replaced with `variant` for consistency.
+`table-variant` is replaced with `variant` for consistency. `BThead` and `BTfoot` also use `variant` instead of `head-variant` and `foot-variant`.
+`BTable` itself still has `head-variant` and `foot-variant`.
+
+`tbody-tr-attr` has been renamed to `tbody-tr-attrs`. In the function form of `tbody-tr-attrs` and `tbody-tr-class`, the `type` argument of an
+expanded row is `row-expansion` instead of `row-details`.
+
+`tbody-transition-props` and `tbody-transition-handlers` are removed.
 
 The slot scope for `table-colgroup` slot now only contains the `fields` prop, with the `columns` prop removed.
 
@@ -143,6 +156,26 @@ The `filtered` event has a single argument `Item[]` rather than two arguments wi
 
 Heading and data row accessibility is implemented via keyboard navigation (tab and arrow keys for sortable headers and selectable rows) and proper semantic HTML structure.
 
+### Custom sort functions
+
+::: warning No error or warning is shown
+An old `sort-compare` function still runs, but with different arguments.
+:::
+
+`sort-compare` now receives `(a, b, key)`, where `a` and `b` are the row items. Write it for ascending order; the table reverses the result for descending order.
+
+- The `sortDesc`, `formatter`, `localeOptions` and `locale` arguments are removed. Do locale-aware sorting inside the function.
+- The function must always return a number. BootstrapVue used its default sorting when the function returned `null` or `false`. BootstrapVueNext does not.
+- You can now also set `sortCompare` on a single field.
+
+<<< FRAGMENT ../../demo/TableSortCompareBefore.ts#snippet{typescript}
+
+becomes
+
+<<< FRAGMENT ../../demo/TableSortCompareAfter.ts#snippet{typescript}
+
+See [custom sort comparers](/docs/components/table#custom-sort-comparers) for details.
+
 ### Row Expansion (formerly Row Details)
 
 **Terminology changes:** BootstrapVue used "details" terminology for expanding rows, which has been changed to "expansion" for clarity and linguistic correctness. The following changes have been made:
@@ -167,7 +200,7 @@ When using a `primary-key`, expansion state persists across item array updates (
 
 <<< DEMO ../../demo/TableRowExpansionPrimaryKey.vue
 
-The slot name remains `row-expansion` (changed from `row-details` in earlier versions).
+The `row-details` slot has been renamed to `row-expansion`.
 
 ### Template Ref API
 

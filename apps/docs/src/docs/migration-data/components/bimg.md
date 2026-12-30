@@ -12,6 +12,7 @@ match:
   - BImgLazy
   - BCardImgLazy
   - <BImg>
+  - placement
 tags:
   - migration
   - components
@@ -40,6 +41,14 @@ Migration notes for BImg from BootstrapVue to BootstrapVueNext.
 ## Breaking Change
 
 See the [Rounding](/docs/migration-data/props/rounded-radius-element) section.
+
+The `left`, `center` and `right` props have been replaced by a single `placement` prop:
+
+| BootstrapVue | BootstrapVueNext     |
+| ------------ | -------------------- |
+| `left`       | `placement="start"`  |
+| `center`     | `placement="center"` |
+| `right`      | `placement="end"`    |
 
 Lazy loading is now achieved through the native `loading` attribute rather than a separate component.
 

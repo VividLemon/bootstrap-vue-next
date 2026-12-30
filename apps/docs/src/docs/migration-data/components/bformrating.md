@@ -10,6 +10,10 @@ match:
   - BFormRating
   - v-model
   - <BFormRating>
+  - "@input"
+  - "@change"
+  - "@update:model-value"
+  - stars
 tags:
   - migration
   - components
@@ -18,6 +22,8 @@ safeRewrite: false
 migrationType: component-migration
 introducedIn: bootstrap-vue-next
 manualReviewRequired: true
+related:
+  - native-events
 confidence: high
 ---
 
@@ -41,6 +47,8 @@ See the [Vue 3 migration guide](https://v3-migration.vuejs.org/breaking-changes/
   The `locale` prop for localized display and RTL support will not be implemented for v1 due to insufficient demand.
 </DeprecatedFeature>
 
+The `stars` prop has been renamed to `length`.
+
 ### Icon System Changes
 
 <DeprecatedFeature :reason="DeprecationReason.MODERN_ALTERNATIVE" what="Icon-related props on form components" :plural="true">
@@ -63,6 +71,14 @@ Instead, BootstrapVueNext provides two approaches for customizing icons:
 
 **Important:** When using custom icons via scoped slots, the `variant`, `color`, and `size` props do not apply. You must handle all styling in your custom CSS.
 
+### Input events
+
+`@input` and `@change` never fire. See [Native events](/docs/migration-data/patterns/native-events#form-events) for the replacement.
+
+### Exposed methods
+
+`focus()` and `blur()` are no longer available through a template ref.
+
 ## Migration Notes
 
 - Extracted from the canonical BootstrapVue → BootstrapVueNext migration guide.
@@ -73,8 +89,7 @@ No. This entry includes behavioral or structural changes and should be reviewed 
 
 ## Related Migrations
 
-- None
-
+- [native-events](/docs/migration-data/patterns/native-events)
 <script setup lang="ts">
 import { withBase } from 'vitepress'
 import {DeprecationReason} from '../../../types/deprecation'

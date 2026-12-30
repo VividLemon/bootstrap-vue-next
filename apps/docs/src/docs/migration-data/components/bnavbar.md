@@ -5,11 +5,17 @@ description: 'Migration notes for BNavbar from BootstrapVue to BootstrapVueNext.
 category: components
 components:
   - BNavbar
+  - BNavbarBrand
+  - BNavbarNav
+  - BNavbarToggle
 match:
   - BNavbar
   - v-b-color-mode
   - useColorMode
   - <BNavbar>
+  - BNavbarBrand
+  - BNavbarNav
+  - BNavbarToggle
 tags:
   - migration
   - components
@@ -20,6 +26,7 @@ introducedIn: bootstrap-vue-next
 manualReviewRequired: false
 related:
   - show-hide
+  - blink
 confidence: high
 ---
 
@@ -32,6 +39,9 @@ Migration notes for BNavbar from BootstrapVue to BootstrapVueNext.
 ## Affected APIs
 
 - BNavbar
+- BNavbarBrand
+- BNavbarNav
+- BNavbarToggle
 
 ## Breaking Change
 
@@ -42,6 +52,14 @@ The `type` prop is deprecated. Use the `v-b-color-mode` directive or `useColorMo
 `align` prop now takes values from [`AlignmentJustifyContent`](/docs/types#alignment): `start`, `center`, `end`, `between`, `around`, and `evenly`
 
 See [Show and Hide](/docs/migration-data/patterns/show-hide) shared properties.
+
+### BNavbarBrand
+
+The `append`, `exact`, `exact-path` and `exact-path-active-class` router props are removed from `BNavbarBrand`, as they are from [BLink](/docs/migration-data/components/blink).
+
+### BNavbarToggle
+
+The props, the `click` event and the default slot are unchanged.
 
 ## Migration Notes
 
@@ -54,4 +72,5 @@ Yes. This entry is mostly mechanical and can usually be rewritten automatically 
 
 ## Related Migrations
 
+- [blink](/docs/migration-data/components/blink)
 - [show-hide](/docs/migration-data/patterns/show-hide)

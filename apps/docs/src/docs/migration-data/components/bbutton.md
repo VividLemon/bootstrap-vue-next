@@ -17,6 +17,8 @@ safeRewrite: true
 migrationType: component-migration
 introducedIn: bootstrap-vue-next
 manualReviewRequired: false
+related:
+  - blink
 confidence: high
 ---
 
@@ -39,6 +41,8 @@ Migration notes for BButton from BootstrapVue to BootstrapVueNext.
   details on creating block-level buttons with utility classes such as `d-grid` or width utilities.
 </DeprecatedFeature>
 
+The `append`, `exact`, `exact-path` and `exact-path-active-class` router props are removed from `BButton`, as they are from [BLink](/docs/migration-data/components/blink).
+
 ## Migration Notes
 
 - Extracted from the canonical BootstrapVue → BootstrapVueNext migration guide.
@@ -49,8 +53,7 @@ Yes. This entry is mostly mechanical and can usually be rewritten automatically 
 
 ## Related Migrations
 
-- None
-
+- [blink](/docs/migration-data/components/blink)
 <script setup lang="ts">
 import { withBase } from 'vitepress'
 import {DeprecationReason} from '../../../types/deprecation'

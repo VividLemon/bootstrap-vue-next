@@ -22,6 +22,8 @@ match:
   - v-model
   - "{show: 100, hide: 300}"
   - fallback-placement
+  - boundary
+  - boundary-padding
 tags:
   - migration
   - components
@@ -37,6 +39,7 @@ deprecated:
 related:
   - show-hide
   - v-html-props
+  - bdropdown
 confidence: high
 ---
 
@@ -171,6 +174,13 @@ The `disabled` and `enabled` events have been deprecated along with the `disable
 
 See the [Popover documentation](/docs/components/popover) for complete details on all available features.
 
+### Boundary
+
+The default `boundary` has changed from `scrollParent` to `clippingAncestors`. See [BDropdown](/docs/migration-data/components/bdropdown) for the
+closest replacements for the old values.
+
+`boundary-padding` has no default. It was `50` in BootstrapVue.
+
 ## Migration Notes
 
 - Extracted from the canonical BootstrapVue → BootstrapVueNext migration guide.
@@ -182,5 +192,6 @@ No. This entry includes behavioral or structural changes and should be reviewed 
 
 ## Related Migrations
 
+- [bdropdown](/docs/migration-data/components/bdropdown)
 - [show-hide](/docs/migration-data/patterns/show-hide)
 - [v-html-props](/docs/migration-data/patterns/v-html-props)

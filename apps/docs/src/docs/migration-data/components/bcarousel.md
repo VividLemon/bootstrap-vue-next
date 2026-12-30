@@ -16,6 +16,7 @@ match:
   - text-html
   - BCarouselSlide
   - <BCarousel>
+  - setSlide
 tags:
   - migration
   - components
@@ -47,6 +48,11 @@ The `label-indicators` prop has been renamed to `indicators-button-label`.
 
 See the [v-html](/docs/migration-data/patterns/v-html-props) section for information on deprecation of the `caption-html` and `text-html` props
 on `BCarouselSlide`.
+
+### Exposed methods
+
+If you call methods through a template ref, `setSlide(index)` is now `slideTo(index)` and `start()` is now `resume()`.
+`pause()`, `next()` and `prev()` are unchanged.
 
 ## Migration Notes
 

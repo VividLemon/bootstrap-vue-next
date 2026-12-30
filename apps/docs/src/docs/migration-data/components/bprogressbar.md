@@ -5,10 +5,12 @@ description: 'Migration notes for BProgressBar from BootstrapVue to BootstrapVue
 category: components
 components:
   - BProgressBar
+  - BProgress
 match:
   - BProgressBar
   - label-html
   - <BProgressBar>
+  - BProgress
 tags:
   - migration
   - components
@@ -31,10 +33,13 @@ Migration notes for BProgressBar from BootstrapVue to BootstrapVueNext.
 ## Affected APIs
 
 - BProgressBar
+- BProgress
 
 ## Breaking Change
 
 See the [v-html](/docs/migration-data/patterns/v-html-props) section for information on deprecation of the `label-html` prop.
+
+The props of `BProgress` are unchanged.
 
 ## Migration Notes
 

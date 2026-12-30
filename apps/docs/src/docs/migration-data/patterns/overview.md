@@ -21,6 +21,7 @@ migrationType: pattern-migration
 introducedIn: bootstrap-vue-next
 manualReviewRequired: true
 related:
+  - setup
   - sync-modifier
   - show-hide
   - v-html-props
@@ -57,6 +58,10 @@ Similarly, `left` and `right` props and values in the `bootstrap-vue-next` API a
 
 Bootstrap-vue-next will commit to breaking changes whenever Bootstrap marks something as "deprecated". These changes may be resolved automatically, or they might necessitate manual action from the library's users.
 
+### Setup
+
+Start with [Setup and Installation](/docs/migration-data/patterns/setup-and-installation). It covers packages, styles, app setup, configuration and type names.
+
 ### Nuxt
 
 `bootstrap-vue-next` integrates with `nuxt 3` so if you are using `nuxt`, please read their
@@ -89,6 +94,7 @@ No. This entry includes behavioral or structural changes and should be reviewed 
 
 ## Related Migrations
 
+- [setup](/docs/migration-data/patterns/setup-and-installation)
 - [sync-modifier](/docs/migration-data/patterns/sync-modifier)
 - [show-hide](/docs/migration-data/patterns/show-hide)
 - [v-html-props](/docs/migration-data/patterns/v-html-props)

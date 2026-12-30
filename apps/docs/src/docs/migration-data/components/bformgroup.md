@@ -8,8 +8,9 @@ components:
 match:
   - BFormGroup
   - label-visually-hidden
-  - label-sronly
+  - label-sr-only
   - <BFormGroup>
+  - label-align
 tags:
   - migration
   - components
@@ -18,6 +19,10 @@ safeRewrite: true
 migrationType: component-migration
 introducedIn: bootstrap-vue-next
 manualReviewRequired: false
+replacement:
+  label-sr-only: label-visually-hidden
+deprecated:
+  - label-sr-only
 confidence: high
 ---
 
@@ -33,8 +38,10 @@ Migration notes for BFormGroup from BootstrapVue to BootstrapVueNext.
 
 ## Breaking Change
 
-Use `label-visually-hidden` instead of `label-sronly` per
+Use `label-visually-hidden` instead of `label-sr-only` per
 [Bootstrap Migration Guide](https://getbootstrap.com/docs/5.3/migration/#helpers-2)
+
+The values `left` and `right` of `label-align` and `label-align-{sm,md,lg,xl}` are now `start` and `end`. `center` is unchanged.
 
 ## Migration Notes
 
