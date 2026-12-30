@@ -17,9 +17,10 @@ technology (`aria-hidden="true"`). The wrapper is a `<label>`, so clicking an ad
 input.
 
 ::: warning
-Don't put interactive content (buttons, links) inside `BFormAdorn`: the wrapper is a `<label>` and
-adornments ignore pointer events. Use [`BInputGroup`](/docs/components/input-group) for buttons and
-addons.
+Don't put interactive content (buttons, links) in the `start` and `end` slots: adornments ignore
+pointer events and are hidden from assistive technology. The default wrapper is also a `<label>`,
+which can't hold a button. For a small button in the field, follow [With a button](#with-a-button);
+for other buttons and addons, use [`BInputGroup`](/docs/components/input-group).
 :::
 
 ## Position
@@ -36,6 +37,19 @@ can be used together.
 and domain parts.
 
 <<< DEMO ./demo/FormAdornText.vue#template{vue-html}
+
+## With a button
+
+Bootstrap styles a `.btn-icon` button that is a direct child of the wrapper, for example to clear the
+field. Three things differ from an adornment:
+
+- Set `tag="div"`, and give the input its own `<label for>`: a `<label>` can't hold a button.
+- Put the button in the default slot, after the input, not in the `end` slot.
+- Give the button an `aria-label`, and move the focus back to the input if the button disappears.
+
+<<< DEMO ./demo/FormAdornButton.vue
+
+With `tag="div"`, a click on a `start` adornment no longer focuses the input.
 
 ## With a label
 
