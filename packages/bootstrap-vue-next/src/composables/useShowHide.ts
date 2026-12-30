@@ -398,8 +398,9 @@ export const useShowHide = (
     )
     return _Promise as Promise<string>
   }
-  const throttleHide = useThrottleFn((a) => hide(a), 500)
-  const throttleShow = useThrottleFn(() => show(), 500)
+  // `false` = no trailing call: a repeated hide or show must not run again after the delay
+  const throttleHide = useThrottleFn((a) => hide(a), 500, false)
+  const throttleShow = useThrottleFn(() => show(), 500, false)
 
   const toggle = (resolveOnHide: boolean = false): Promise<boolean | string> => {
     const e = buildTriggerableEvent('toggle', {cancelable: true})
