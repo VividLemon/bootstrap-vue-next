@@ -1,5 +1,5 @@
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, describe, expect, it} from 'vitest'
+import {afterEach, describe, expect, it, vi} from 'vitest'
 import BTableLite from './BTableLite.vue'
 
 class Person {
@@ -1633,5 +1633,24 @@ describe('btablelite', () => {
       expect(wrapper.vm.expansion).toBeDefined()
       expect(wrapper.vm.expansion.expandedItems).toBeDefined()
     })
+  })
+
+  it('calls a thAttr function for the header and footer cells', () => {
+    const thAttr = vi.fn<
+      (obj: {value: unknown; key: string; item: unknown; type: string}) => Record<string, string>
+    >(({key, type}) => ({'data-cell': `${key}-${type}`}))
+    const wrapper = mount(BTableLite, {
+      props: {
+        items: [{a: 1}],
+        fields: [{key: 'a', thAttr}],
+        footClone: true,
+      },
+    })
+    const head = wrapper.get('thead th')
+    const foot = wrapper.get('tfoot th')
+    expect(head.attributes('data-cell')).toBe('a-top')
+    expect(foot.attributes('data-cell')).toBe('a-bottom')
+    expect(thAttr).toHaveBeenCalledWith({value: null, key: 'a', item: null, type: 'top'})
+    expect(thAttr).toHaveBeenCalledWith({value: null, key: 'a', item: null, type: 'bottom'})
   })
 })

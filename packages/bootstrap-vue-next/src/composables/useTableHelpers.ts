@@ -31,6 +31,7 @@ import {
   type TablePrimaryKey,
   type TableSelectedReturn,
 } from '../types/TableTypes'
+import type {AttrsValue} from '../types/AnyValuedAttributes'
 import {deepEqual, set} from '../utils/object'
 import {startCase} from '../utils/stringUtils'
 import {formatItem, getDataLabelAttr, getWithGetter, type StackedProps} from '../utils/tableUtils'
@@ -116,10 +117,16 @@ export const useTableMapper = <Item>({
 
       return {
         ...(el as TableField<Item>),
-        thAttr: {
-          'aria-sort': sortValue,
-          ...el.thAttr,
-        },
+        thAttr:
+          typeof el.thAttr === 'function'
+            ? (obj: unknown) => ({
+                'aria-sort': sortValue,
+                ...(el.thAttr as (obj: unknown) => AttrsValue)(obj),
+              })
+            : {
+                'aria-sort': sortValue,
+                ...el.thAttr,
+              },
         thClass: [
           el.thClass,
           {
