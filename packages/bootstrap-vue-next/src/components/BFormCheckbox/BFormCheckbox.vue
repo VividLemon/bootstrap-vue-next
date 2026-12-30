@@ -37,15 +37,15 @@
       />
     </ConditionalWrapper>
     <slot v-if="resolvedProps.button" />
-    <!-- Plain mode without a default slot renders no label. Slots are checked here, not in script,
-      so the check follows a slot added or removed after mount. With a description, v6 wraps the
-      label and its `.form-text` in `.form-field-content` -->
+    <!-- Plain mode without a default slot renders no label, but still its description. Slots are
+      checked here, not in script, so the check follows a slot added or removed after mount. With a
+      description, v6 wraps the label and its `.form-text` in `.form-field-content` -->
     <ConditionalWrapper
-      v-else-if="slots.default || !resolvedProps.plain"
+      v-else-if="slots.default || !resolvedProps.plain || slots.description || props.description"
       :skip="!(slots.description || props.description)"
       class="form-field-content"
     >
-      <label :for="computedId">
+      <label v-if="slots.default || !resolvedProps.plain" :for="computedId">
         <slot />
       </label>
       <div v-if="slots.description || props.description" :id="descriptionId" class="form-text">
