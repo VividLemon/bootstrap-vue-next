@@ -346,4 +346,29 @@ describe('col', () => {
     })
     expect(wrapper.classes()).toContain('align-self-stretch')
   })
+
+  it.each(['sm', 'md', 'lg', 'xl', 'xxl'])(
+    'applies a numeric zero offset and order at %s',
+    (bp) => {
+      const suffix = `${bp.charAt(0).toUpperCase()}${bp.slice(1)}`
+      const wrapper = mount(BCol, {
+        props: {[`offset${suffix}`]: 0, [`order${suffix}`]: 0},
+      })
+      expect(wrapper.classes()).toContain(`offset-${bp}-0`)
+      expect(wrapper.classes()).toContain(`order-${bp}-0`)
+    }
+  )
+
+  it('has class order-0 when prop order is a numeric zero', () => {
+    const wrapper = mount(BCol, {props: {order: 0}})
+    expect(wrapper.classes()).toContain('order-0')
+  })
+
+  it('ignores a numeric zero column size, which has no Bootstrap class', () => {
+    const wrapper = mount(BCol, {
+      // @ts-expect-error 0 is not a valid column size
+      props: {md: 0},
+    })
+    expect(wrapper.classes()).toEqual(['col'])
+  })
 })

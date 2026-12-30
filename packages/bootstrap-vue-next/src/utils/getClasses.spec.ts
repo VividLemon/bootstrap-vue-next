@@ -32,4 +32,11 @@ describe('getClasses', () => {
     const result = getClasses(props, ['textVariant'], 'text', 'txt')
     expect(result).toContain('txt-variant-danger')
   })
+
+  it('skips a numeric zero unless allowZero is set', () => {
+    const props = {offsetMd: 0, offsetLg: false, offsetXl: undefined}
+    const els = ['offsetMd', 'offsetLg', 'offsetXl']
+    expect(getClasses(props, els, 'offset')).toEqual([])
+    expect(getClasses(props, els, 'offset', 'offset', true)).toEqual(['offset-md-0'])
+  })
 })

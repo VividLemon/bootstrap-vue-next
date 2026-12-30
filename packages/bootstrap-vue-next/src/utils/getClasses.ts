@@ -2,13 +2,17 @@ export const getClasses = (
   props: Readonly<Record<PropertyKey, unknown>>,
   els: string[],
   propPrefix: string,
-  classPrefix = propPrefix
+  classPrefix = propPrefix,
+  // Only for class families where Bootstrap has a `-0` class, such as `offset-md-0`
+  allowZero = false
 ): string[] =>
   els.reduce((arr: string[], prop) => {
-    if (!props[prop]) return arr
+    const value = props[prop]
+    const isAllowedZero = allowZero && value === 0
+    if (!value && !isAllowedZero) return arr
 
     arr.push(
-      [classPrefix, prop.replace(propPrefix, ''), props[prop]]
+      [classPrefix, prop.replace(propPrefix, ''), isAllowedZero ? '0' : value]
         .filter((e) => e && typeof e !== 'boolean')
         .join('-')
         .toLowerCase()
