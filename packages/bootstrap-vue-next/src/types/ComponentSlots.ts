@@ -520,13 +520,12 @@ export interface RatingIconProps {
 /** Props for the icon in `BFormRating`'s `icon-clear` slot */
 export interface RatingClearIconProps {
   class: string
-  role: 'img'
-  /** The `clearLabel` prop */
-  'aria-label': string
+  /** The button around the icon has the name (the `clearLabel` prop) */
+  'aria-hidden': 'true'
 }
 
 export type BFormRatingSlots = {
-  /** Replaces the clear icon. Bind `props` on yours: `<svg v-bind="props">` */
+  /** Replaces the icon in the clear button. Bind `props` on yours: `<svg v-bind="props">` */
   'icon-clear'?: (props: { props: RatingClearIconProps }) => any
   /** Replaces the icon of a rating item. Bind `props` on yours: `<svg v-bind="props">` */
   default?: (props: {

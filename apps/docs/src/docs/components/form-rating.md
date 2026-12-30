@@ -105,19 +105,24 @@ of _half icons_ when the `value` is not a whole number (the half icon threshold 
 
 ### Clear button
 
-Optionally show a clear icon via the `show-clear` prop. The value will be set to `null` when the clear icon is clicked.
+Optionally show a clear button via the `show-clear` prop. Clicking it sets the value to `0`. Its
+accessible name is the `clear-label` prop, "Clear rating" by default.
 
 <<< DEMO ./demo/RatingClear.vue
 
 **Notes:**
 
-- The clear icon will not be shown when the props `readonly` or `disabled` are set.
+- The clear button will not be shown when the props `readonly` or `disabled` are set.
+- A button can't be inside the slider, so with `show-clear` the root element is a `<div>` that holds
+  the button and the slider. `class` and `style` go to the `<div>`; the `id` and all other attributes
+  go to the slider, so a `<label for>` and `aria-describedby` keep working.
 
 #### Custom clear icon
 
-You can replace the default clear icon using the `#icon-clear` slot.
-For an icon, bind the slot's `props` on it: they carry the clear icon's class, its role and the
-`clear-label`. Other content, such as the button below, doesn't need them.
+You can replace the default clear icon using the `#icon-clear` slot. For an icon, bind the slot's
+`props` on it: they carry the clear icon's class and hide it from assistive technology, because the
+button around it has the name. Text doesn't need them, but keep that text part of the `clear-label`.
+Don't put a button in the slot: it is already inside one.
 
 <<< DEMO ./demo/RatingCustomClear.vue
 
@@ -156,7 +161,8 @@ desired form field name. A hidden input will be generated with the current value
 if there is no value). You can also use the `form` prop to associate the rating with a form by its
 `id` when the rating is not a descendant of the form.
 
-The root element of `BFormRating` is an `<output>` element, which is a form-associated element.
+The slider of `BFormRating` is an `<output>` element, which is a form-associated element. It is the root
+element, unless `show-clear` is set.
 
 <<< DEMO ./demo/RatingFormSubmission.vue
 
@@ -180,6 +186,8 @@ Keyboard navigation is employed to select the rating value, and mimics the keybo
 
 - <kbd>Left</kbd> or <kbd>Down</kbd> will decrement the rating value by `1`
 - <kbd>Right</kbd> or <kbd>Up</kbd> will increment the rating value by `1`
+- <kbd>Tab</kbd> also reaches the clear button of `show-clear`; <kbd>Enter</kbd> or <kbd>Space</kbd>
+  clears the rating
 - When the [`locale`](#internationalization) resolves to a right-to-left language, the
   <kbd>Left</kbd> and <kbd>Right</kbd> behaviour is reversed. When the browser can't tell the
   locale's direction, the page's `<html dir>` decides.

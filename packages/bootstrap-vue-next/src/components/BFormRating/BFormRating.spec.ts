@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { h } from 'vue'
+import { h, nextTick, ref } from 'vue'
 import BFormRating from './BFormRating.vue'
 import type { RatingClearIconProps, RatingIconProps } from '../../types'
 
@@ -493,6 +493,60 @@ describe('form-rating', () => {
     })
   })
 
+  describe('clear button markup', () => {
+    it('is a named button next to the slider, not in it', () => {
+      const wrapper = mount(BFormRating, { props: { showClear: true, clearLabel: 'Reset' } })
+      const button = wrapper.get('button')
+      expect(button.attributes('type')).toBe('button')
+      expect(button.attributes('aria-label')).toBe('Reset')
+      expect(button.element.closest('[role="slider"]')).toBeNull()
+      expect(button.element.nextElementSibling).toBe(wrapper.get('[role="slider"]').element)
+      expect(button.get('svg').attributes('aria-hidden')).toBe('true')
+    })
+
+    it('puts class and style on the box, and the id and other attributes on the slider', () => {
+      const wrapper = mount(BFormRating, {
+        props: { showClear: true, id: 'stars', inline: true },
+        attrs: { class: 'foo', style: 'color: red', 'aria-label': 'Rate it' },
+      })
+      expect(wrapper.element.tagName).toBe('DIV')
+      expect(wrapper.classes()).toEqual(
+        expect.arrayContaining(['form-control', 'b-form-rating', 'b-form-rating-inline', 'foo']),
+      )
+      expect(wrapper.attributes('style')).toContain('color: red')
+      expect(wrapper.attributes('id')).toBeUndefined()
+      const slider = wrapper.get('[role="slider"]')
+      expect(slider.element.tagName).toBe('OUTPUT')
+      expect(slider.attributes('id')).toBe('stars')
+      expect(slider.attributes('aria-label')).toBe('Rate it')
+      expect(slider.classes()).toEqual(['b-form-rating-slider'])
+    })
+
+    it('keeps the slider as the only root without showClear', () => {
+      const wrapper = mount(BFormRating, { attrs: { class: 'foo', 'data-x': '1' } })
+      expect(wrapper.element.tagName).toBe('OUTPUT')
+      expect(wrapper.classes()).toEqual(expect.arrayContaining(['form-control', 'foo']))
+      expect(wrapper.attributes()).toMatchObject({ role: 'slider', 'data-x': '1' })
+    })
+
+    it.each([true, false])('follows attributes added later (showClear: %s)', async (showClear) => {
+      const later = ref({})
+      const wrapper = mount(() => h(BFormRating, { showClear, ...later.value }))
+      later.value = { class: 'foo', 'data-x': '1' }
+      await nextTick()
+      expect(wrapper.get('.b-form-rating').classes()).toContain('foo')
+      expect(wrapper.get('[role="slider"]').attributes('data-x')).toBe('1')
+    })
+
+    it.each(['readonly', 'disabled'])('keeps the slider element when %s changes', async (prop) => {
+      const wrapper = mount(BFormRating, { props: { showClear: true } })
+      const slider = wrapper.get('[role="slider"]').element
+      await wrapper.setProps({ [prop]: true })
+      expect(wrapper.find('button').exists()).toBe(false)
+      expect(wrapper.get('[role="slider"]').element).toBe(slider)
+    })
+  })
+
   describe('keyboard navigation', () => {
     it('increments value by 1 on ArrowRight', async () => {
       const wrapper = mount(BFormRating, { props: { modelValue: 2 } })
@@ -765,15 +819,15 @@ describe('form-rating', () => {
       expect(icon.classes()).toEqual(['is-disabled'])
     })
 
-    it('icon-clear slot gets the class and the label under props', () => {
+    it('icon-clear slot gets the class under props, and the button keeps the label', () => {
       const wrapper = mount(BFormRating, {
         props: { showClear: true, clearLabel: 'Reset' },
         slots: { 'icon-clear': ({ props }: { props: RatingClearIconProps }) => h('i', props) },
       })
       const icon = wrapper.get('.rating-clear-button i')
       expect(icon.classes()).toEqual(['clear-icon'])
-      expect(icon.attributes('role')).toBe('img')
-      expect(icon.attributes('aria-label')).toBe('Reset')
+      expect(icon.attributes('aria-hidden')).toBe('true')
+      expect(wrapper.get('button').attributes('aria-label')).toBe('Reset')
     })
   })
 })
