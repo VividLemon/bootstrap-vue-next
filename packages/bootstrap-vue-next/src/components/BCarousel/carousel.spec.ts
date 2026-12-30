@@ -4,6 +4,7 @@ import { defineComponent, Fragment, h, nextTick, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import BCarousel from './BCarousel.vue'
 import BCarouselSlide from './BCarouselSlide.vue'
+import BButton from '../BButton/BButton.vue'
 import type { BvCarouselEvent } from '../../utils/classes'
 import type { CarouselControlsSlotProps } from '../../types'
 
@@ -540,23 +541,161 @@ describe('carousel', () => {
   })
 
   describe('controls slot and exposed', () => {
-    it('the controls slot replaces the bar and receives navigation props', async () => {
+    const mountControls = (
+      controls: (scope: CarouselControlsSlotProps) => unknown,
+      props: Record<string, unknown> = {},
+      count = 3,
+    ) => {
       let scope: CarouselControlsSlotProps | undefined
       const wrapper = mount(BCarousel, {
-        props: { controls: true, indicators: true },
+        props: { controls: true, indicators: true, id: 'c1', ...props },
         slots: {
-          default: () => slides(),
-          controls: (p: CarouselControlsSlotProps) => {
-            scope = p
-            return h('button', { class: 'custom', onClick: p.next }, 'Go')
+          default: () => slides(count),
+          controls: (slotScope: CarouselControlsSlotProps) => {
+            scope = slotScope
+            return controls(slotScope)
           },
         },
+        attachTo: document.body,
       })
+      return { wrapper, scope: () => scope! }
+    }
+
+    it('the controls slot replaces the bar', () => {
+      const { wrapper, scope } = mountControls(() => h('i', { class: 'custom' }))
+      expect(wrapper.find('.custom').exists()).toBe(true)
       expect(wrapper.find('.carousel-indicators').exists()).toBe(false)
-      expect(scope?.count).toBe(3)
-      expect(scope?.index).toBe(0)
-      await wrapper.get('.custom').trigger('click')
-      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([1])
+      expect(wrapper.find('button').exists()).toBe(false)
+      expect(Object.keys(scope()).sort()).toEqual([
+        'count',
+        'cycle',
+        'index',
+        'indicators',
+        'next',
+        'pause',
+        'play',
+        'playing',
+        'prev',
+        'to',
+      ])
+      expect(scope()).toMatchObject({ count: 3, index: 0, playing: false })
+    })
+
+    it('buttons bound to prev.props and next.props navigate and stop autoplay', async () => {
+      const { wrapper, scope } = mountControls(
+        ({ prev, next }) => [
+          h('button', { ...prev.props, id: 'prev' }, 'Back'),
+          h('button', { ...next.props, id: 'next' }, 'Forward'),
+        ],
+        { autoplay: true },
+      )
+      await nextTick()
+      expect(scope().playing).toBe(true)
+      const next = wrapper.get('#next')
+      expect(next.attributes('type')).toBe('button')
+      // The text names the button
+      expect(next.attributes('aria-label')).toBeUndefined()
+      expect(next.attributes('class')).toBeUndefined()
+      await next.trigger('click')
+      expect(activeSlide(wrapper)).toBe(1)
+      expect(scope().playing).toBe(false)
+      await wrapper.get('#prev').trigger('click')
+      expect(activeSlide(wrapper)).toBe(0)
+    })
+
+    it('labels reach the slot once their props are set', async () => {
+      const { scope } = mountControls(() => [], {
+        controlsPrevText: 'Zurück',
+        controlsNextText: 'Weiter',
+        playLabel: 'Abspielen',
+        pauseLabel: 'Anhalten',
+        indicatorsButtonLabel: 'Bild',
+      })
+      expect(scope().prev.props['aria-label']).toBe('Zurück')
+      expect(scope().next.props['aria-label']).toBe('Weiter')
+      expect(scope().play.props['aria-label']).toBe('Abspielen')
+      expect(scope().indicators[1]?.props['aria-label']).toBe('Bild 2')
+      scope().cycle()
+      await nextTick()
+      expect(scope().play.props['aria-label']).toBe('Anhalten')
+    })
+
+    it('a disabled control does nothing, also on an element that is not a button', async () => {
+      const { wrapper, scope } = mountControls(
+        ({ prev, next }) => [
+          h('span', { ...prev.props, id: 'prev' }),
+          h('span', { ...next.props, id: 'next' }),
+        ],
+        { ends: 'stop', autoplay: true },
+        2,
+      )
+      await nextTick()
+      expect(scope().prev).toMatchObject({ disabled: true, props: { disabled: true } })
+      expect(scope().next).toMatchObject({ disabled: false, props: { disabled: false } })
+      scope().prev.props.onClick()
+      await nextTick()
+      expect(scope().playing).toBe(true)
+      expect(wrapper.emitted('slide')).toBeUndefined()
+      scope().next.props.onClick()
+      await nextTick()
+      expect(scope().next.disabled).toBe(true)
+      scope().next.props.onClick()
+      expect(wrapper.emitted('slide')).toHaveLength(1)
+    })
+
+    it.each([
+      ['native buttons', 'button'],
+      ['components', BButton],
+    ])('%s keep focus in the carousel when they get disabled', async (_, tag) => {
+      const { wrapper } = mountControls(
+        ({ prev, next }) => [
+          h(tag as typeof BButton, { ...prev.props, id: 'prev' }, () => 'Back'),
+          h(tag as typeof BButton, { ...next.props, id: 'next' }, () => 'Forward'),
+        ],
+        { ends: 'stop' },
+      )
+      await nextTick()
+      const next = wrapper.get<HTMLElement>('#next')
+      next.element.focus()
+      await next.trigger('click')
+      expect(document.activeElement?.id).toBe('next')
+      await next.trigger('click')
+      await nextTick()
+      expect(next.attributes('disabled')).toBeDefined()
+      expect(document.activeElement?.id).toBe('prev')
+    })
+
+    it('a button bound to play.props toggles autoplay', async () => {
+      const { wrapper, scope } = mountControls(({ play }) => h('button', play.props))
+      const button = wrapper.get('button')
+      expect(button.attributes('type')).toBe('button')
+      expect(button.classes()).toEqual(['carousel-control-play-pause', 'paused'])
+      await button.trigger('click')
+      expect(scope().playing).toBe(true)
+      expect(button.classes()).toEqual(['carousel-control-play-pause'])
+      await button.trigger('click')
+      expect(scope().playing).toBe(false)
+    })
+
+    it('indicators have one entry per slide, with what Bootstrap styles them through', async () => {
+      const { wrapper, scope } = mountControls(({ indicators }) =>
+        indicators.map(({ props }, i) => h('button', { key: i, ...props })),
+      )
+      const buttons = wrapper.findAll('button')
+      expect(buttons.map((b) => b.attributes('aria-label'))).toEqual([
+        'Slide 1',
+        'Slide 2',
+        'Slide 3',
+      ])
+      expect(buttons.every((b) => b.attributes('data-bs-target') === '#c1')).toBe(true)
+      expect(buttons.map((b) => b.classes('active'))).toEqual([true, false, false])
+      await buttons[2]?.trigger('click')
+      expect(scope().index).toBe(2)
+      expect(buttons.map((b) => b.attributes('aria-current'))).toEqual([
+        undefined,
+        undefined,
+        'true',
+      ])
     })
 
     it('exposes to, next, prev', async () => {

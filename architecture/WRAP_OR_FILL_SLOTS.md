@@ -99,7 +99,7 @@ Components without an entry for `default` have a default slot that fills the com
 | BCardBody                                                                                                                                                              | `title`, `subtitle`         | fills                                                             |
 | BPlaceholderTable                                                                                                                                                      | `thead`, `tfoot`, `default` | exception                                                         |
 | BPlaceholderWrapper                                                                                                                                                    | `loading`                   | adds, instead of the default slot                                 |
-| BCarousel                                                                                                                                                              | `controls`                  | exception, see [BCarousel controls](#bcarousel-controls-k11-open) |
+| BCarousel                                                                                                                                                              | `controls`                  | exception, see [BCarousel controls, K11](#bcarousel-controls-k11) |
 | BAccordionItem                                                                                                                                                         | `title`                     | fills                                                             |
 | BAccordionItem                                                                                                                                                         | `icon`                      | exception                                                         |
 | BAvatar                                                                                                                                                                | `img`                       | exception, has `props`                                            |
@@ -129,144 +129,30 @@ Components without an entry for `default` have a default slot that fills the com
 | BContainer, BRow, BCol, BGrid, BGridItem, BAspect | `default` | fills                                  |
 | BApp                                              | `default` | renders the app; `BApp` has no element |
 
-## BCarousel controls (K11, open)
+## BCarousel controls (K11)
 
-**Recommendation: keep one `#controls` slot, and give it ready-made `props` for each button.** The built-in bar is one unit, and users usually change all its buttons at once. Separate slots can't change the layout, so `#controls` would have to stay next to them anyway. 1.x had no slot for the controls, so neither option breaks 1.x users.
-
-### Today's boilerplate
-
-To replace all buttons and keep what the built-in ones do, you write this:
+Decided (2026-12-30): one `#controls` slot, with a named group per button that holds ready-made `props`. The built-in bar is one unit, and users usually change all its buttons at once. Separate slots can't change the layout or add something such as "2 / 5", so `#controls` would have to stay next to them anyway. 1.x had no slot for the controls.
 
 ```vue-html
-<template #controls="{ prev, next, to, togglePlay, playing, index, count, canPrev, canNext }">
+<template #controls="{ prev, next, play, playing, indicators }">
   <div class="d-flex justify-content-between align-items-center">
     <div class="carousel-indicators" aria-label="Select a slide to display">
-      <button
-        v-for="i in count"
-        :key="i"
-        type="button"
-        data-bs-target="#my-carousel"
-        :class="{ active: i - 1 === index }"
-        :aria-current="i - 1 === index ? 'true' : undefined"
-        :aria-label="`Slide ${i}`"
-        @click="to(i - 1)"
-      />
+      <button v-for="(indicator, i) in indicators" :key="i" v-bind="indicator.props" />
     </div>
     <div class="d-flex gap-1">
-      <MyButton
-        :icon="playing ? 'pause' : 'play'"
-        :aria-label="playing ? 'Pause' : 'Play'"
-        @click="togglePlay"
-      />
-      <MyButton icon="left" aria-label="Previous" :disabled="!canPrev" @click="prev" />
-      <MyButton icon="right" aria-label="Next" :disabled="!canNext" @click="next" />
+      <MyButton v-bind="play.props">{{ playing ? 'Pause' : 'Play' }}</MyButton>
+      <MyButton v-bind="prev.props">Previous</MyButton>
+      <MyButton v-bind="next.props">Next</MyButton>
     </div>
   </div>
 </template>
 ```
 
-It is easy to get wrong:
-
-- **Our own demo does.** Bootstrap styles indicators through `.carousel-indicators [data-bs-target]`. `CarouselStackedControls.vue` leaves that attribute out, so its indicators miss their size, border and shape.
-- **Focus can't be kept.** With `ends="stop"`, the carousel moves focus off a button before disabling it. It finds the button through its own template ref, which a custom button doesn't have.
-- **Label props are ignored.** `controlsPrevText`, `playLabel` and the others don't reach the slot.
-
-### Changing all buttons
-
-One slot with `props` (recommended):
-
-```vue-html
-<template #controls="{ props, playing, count }">
-  <div class="d-flex justify-content-between align-items-center">
-    <div v-bind="props.indicators">
-      <button v-for="i in count" :key="i" v-bind="props.indicator(i - 1)" />
-    </div>
-    <div class="d-flex gap-1">
-      <MyButton v-bind="props.play" :icon="playing ? 'pause' : 'play'" />
-      <MyButton v-bind="props.prev" icon="left" />
-      <MyButton v-bind="props.next" icon="right" />
-    </div>
-  </div>
-</template>
-```
-
-Separate slots:
-
-```vue-html
-<template #indicator-wrapper="{ props }">
-  <button v-bind="props" />
-</template>
-<template #play-wrapper="{ props, playing }">
-  <MyButton v-bind="props" :icon="playing ? 'pause' : 'play'" />
-</template>
-<template #prev-wrapper="{ props }">
-  <MyButton v-bind="props" icon="left" />
-</template>
-<template #next-wrapper="{ props }">
-  <MyButton v-bind="props" icon="right" />
-</template>
-```
-
-### Changing one button
-
-One slot: the whole block above, because replacing the bar means rebuilding all of it.
-
-Separate slots:
-
-```vue-html
-<template #next-wrapper="{ props }">
-  <MyButton v-bind="props" icon="right" />
-</template>
-```
-
-### Changing the layout (indicators above centered buttons)
-
-One slot:
-
-```vue-html
-<template #controls="{ props, count }">
-  <div v-bind="props.indicators">
-    <button v-for="i in count" :key="i" v-bind="props.indicator(i - 1)" />
-  </div>
-  <div class="d-flex justify-content-center gap-2">
-    <BButton v-bind="props.prev">Previous</BButton>
-    <BButton v-bind="props.next">Next</BButton>
-  </div>
-</template>
-```
-
-Separate slots: not possible.
-
-### Comparison
-
-|                                | One slot with `props` | Separate slots            |
-| ------------------------------ | --------------------- | ------------------------- |
-| Change all buttons             | one template          | four templates            |
-| Change one button              | rebuild the bar       | **one template**          |
-| Change the layout              | **yes**               | no, needs `#controls` too |
-| Add something, such as "2 / 5" | **yes**               | no                        |
-| New API                        | one scope key         | four slots                |
-
-If changing one button turns out to be common, separate slots can be added later inside the default bar without a break. Under the standard they would be wrapper slots.
-
-### Proposed scope
-
-Not prototyped. The current functions and state stay as they are.
-
-```ts
-export interface CarouselControlsSlotProps {
-  // prev, next, to, cycle, pause, togglePlay, playing, index, count, canPrev, canNext: unchanged
-  props: {
-    prev: CarouselButtonProps // ref, type, aria-label, disabled, onClick
-    next: CarouselButtonProps
-    play: CarouselPlayProps // type, class (play / pause icon state), aria-label, onClick
-    indicators: { class: string; 'aria-label': string }
-    indicator: (index: number) => CarouselIndicatorProps // type, data-bs-target, class, aria-*, onClick
-  }
-}
-```
-
-The `ref` in `prev` / `next` fixes the focus problem.
+- **In the groups:** `props`, and `disabled` for `prev` / `next`. No action, because the listener in `props` is the action. The parent can also use the exposed `prev()` / `next()`.
+- **Flat:** `index`, `count`, `playing`, `to(index)`, `cycle()`, `pause()`.
+- **Removed:** `prev()`, `next()`, `canPrev`, `canNext` (now in the groups) and `togglePlay()` (`play.props`, or `playing ? pause() : cycle()`).
+- **`aria-label`:** the indicators always have it. `prev`, `next` and `play` have it only when their label prop is set.
+- **`ref` in `prev.props` / `next.props`:** the carousel moves focus off a button that `ends="stop"` disables.
 
 ## Other libraries
 

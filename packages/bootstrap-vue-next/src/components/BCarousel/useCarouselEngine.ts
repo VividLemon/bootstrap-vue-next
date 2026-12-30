@@ -213,18 +213,18 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     viewport.value?.scrollBy?.({ left: delta, top: 0, behavior: 'instant' })
   }
 
+  // Moves focus off a control that is about to be disabled. Vue has not re-rendered yet, so the
+  // opposite control may still be disabled or not be focusable: focus then stays, and goes to the
+  // viewport
   const releaseFocus = (
     control: HTMLElement | null,
     opposite: HTMLElement | null,
     disabled: boolean,
   ) => {
-    // Move focus off a control that is about to be disabled. Vue has not re-rendered yet, so the
-    // opposite control may still be disabled; focusing it would do nothing, so use the viewport
-    if (disabled && control && control === getSafeDocument()?.activeElement) {
-      const target =
-        opposite && !(opposite as HTMLButtonElement).disabled ? opposite : viewport.value
-      target?.focus({ preventScroll: true })
-    }
+    const doc = getSafeDocument()
+    if (!disabled || !control || control !== doc?.activeElement) return
+    opposite?.focus({ preventScroll: true })
+    if (control === doc.activeElement) viewport.value?.focus({ preventScroll: true })
   }
 
   const updateEndControls = () => {

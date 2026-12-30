@@ -142,16 +142,25 @@ free scrolling; a multi-slide scroll can emit intermediate `slid` events.
 
 ## Custom controls
 
-The `controls` slot replaces the control bar. It receives `prev`, `next`, `to`, `cycle`, `pause`,
-`togglePlay`, `playing`, `index`, `count`, `canPrev` and `canNext`. Like the indicators, `to` and
+The `controls` slot replaces the control bar. It has a group for each button, whose `props` you bind
+to your own element: `prev.props`, `next.props`, `play.props`, and `indicators`, a list with one
+`{props}` per slide. They hold what makes the button work (`type`, the disabled state, the click
+listener, ARIA attributes) and leave its looks to you. Next to them are `index`, `count`, `playing`,
+`to()`, `cycle()` and `pause()`, and `prev.disabled` / `next.disabled`. Like the indicators, `to()` and
 `index` are positions, not keys.
 
 <<< DEMO ./demo/CarouselCustomControls.vue#template{vue-html}
 
-The slot can also rearrange the built-in pieces, here with the indicators stacked above centered
-previous / next buttons:
+The slot can also rearrange the pieces, here with the indicators stacked above centered previous /
+next buttons. Bootstrap styles the indicators inside a `.carousel-indicators` element:
 
 <<< DEMO ./demo/CarouselStackedControls.vue#template{vue-html}
+
+Your text names the button. For a button with only an icon, set `controls-prev-text`,
+`controls-next-text`, `play-label` and `pause-label`: `props` then has them as `aria-label`. The
+indicators are always labelled (`indicators-button-label`). For Bootstrap's icons, put
+`<span class="carousel-icon-prev" aria-hidden="true" />` in the button (or `-next`; for `play.props`,
+both `-play` and `-pause`, and the matching one shows).
 
 ## Exposed methods
 

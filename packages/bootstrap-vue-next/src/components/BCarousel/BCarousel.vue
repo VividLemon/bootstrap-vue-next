@@ -28,51 +28,41 @@
             :aria-label="props.labelIndicators"
           >
             <button
-              v-for="i in slideCount"
+              v-for="(indicator, i) in controlsSlotProps.indicators"
               :key="i"
-              type="button"
-              :data-bs-target="`#${computedId}`"
-              :class="{ active: i - 1 === renderedIndex }"
-              :aria-current="i - 1 === renderedIndex ? 'true' : undefined"
-              :aria-label="`${props.indicatorsButtonLabel} ${i}`"
-              @click="onIndicator(i - 1)"
+              v-bind="indicator.props"
             />
           </div>
           <span v-else />
           <div v-if="props.playPause || props.controls" class="d-flex gap-1">
             <button
               v-if="props.playPause"
-              type="button"
-              class="btn-icon btn-sm carousel-control-play-pause"
-              :class="[buttonClasses, { paused: !engine.playing.value }]"
-              :aria-label="engine.playing.value ? props.pauseLabel : props.playLabel"
-              @click="engine.togglePlay"
+              v-bind="controlsSlotProps.play.props"
+              class="btn-icon btn-sm"
+              :class="buttonClasses"
+              :aria-label="
+                engine.playing.value ? (props.pauseLabel ?? 'Pause') : (props.playLabel ?? 'Play')
+              "
             >
               <span class="carousel-icon-pause" aria-hidden="true" />
               <span class="carousel-icon-play" aria-hidden="true" />
             </button>
             <template v-if="props.controls">
               <button
-                ref="prev"
-                type="button"
+                v-bind="controlsSlotProps.prev.props"
                 class="btn-icon btn-sm"
                 :class="buttonClasses"
-                :disabled="!engine.canPrev.value || undefined"
-                @click="onControl(engine.prev)"
               >
                 <span class="carousel-icon-prev" aria-hidden="true" />
-                <span class="visually-hidden">{{ props.controlsPrevText }}</span>
+                <span class="visually-hidden">{{ props.controlsPrevText ?? 'Previous' }}</span>
               </button>
               <button
-                ref="next"
-                type="button"
+                v-bind="controlsSlotProps.next.props"
                 class="btn-icon btn-sm"
                 :class="buttonClasses"
-                :disabled="!engine.canNext.value || undefined"
-                @click="onControl(engine.next)"
               >
                 <span class="carousel-icon-next" aria-hidden="true" />
-                <span class="visually-hidden">{{ props.controlsNextText }}</span>
+                <span class="visually-hidden">{{ props.controlsNextText ?? 'Next' }}</span>
               </button>
             </template>
           </div>
@@ -84,6 +74,7 @@
 
 <script setup lang="ts">
 import {
+  type ComponentPublicInstance,
   computed,
   type CSSProperties,
   nextTick,
@@ -91,6 +82,7 @@ import {
   onUpdated,
   provide,
   ref,
+  type ShallowRef,
   shallowRef,
   useTemplateRef,
   watch,
@@ -115,8 +107,8 @@ const _props = withDefaults(defineProps<Omit<BCarouselProps, 'modelValue'>>(), {
   autoplay: false,
   center: false,
   controls: false,
-  controlsNextText: 'Next',
-  controlsPrevText: 'Previous',
+  controlsNextText: undefined,
+  controlsPrevText: undefined,
   ends: 'loop',
   fade: false,
   id: undefined,
@@ -128,8 +120,8 @@ const _props = withDefaults(defineProps<Omit<BCarouselProps, 'modelValue'>>(), {
   noTransition: false,
   overlay: false,
   pause: 'hover',
-  pauseLabel: 'Pause',
-  playLabel: 'Play',
+  pauseLabel: undefined,
+  playLabel: undefined,
   playPause: false,
 })
 const props = useDefaults(_props, 'BCarousel')
@@ -143,8 +135,17 @@ const computedId = useId(() => props.id, 'carousel')
 
 const root = useTemplateRef<HTMLElement>('root')
 const viewport = useTemplateRef<HTMLElement>('viewport')
-const prevControl = useTemplateRef<HTMLElement>('prev')
-const nextControl = useTemplateRef<HTMLElement>('next')
+const prevControl = shallowRef<HTMLElement | null>(null)
+const nextControl = shallowRef<HTMLElement | null>(null)
+// Stable functions, so Vue doesn't detach and attach the ref on every render. The element may be a
+// component of the `controls` slot
+const refSetter =
+  (target: ShallowRef<HTMLElement | null>) => (el: Element | ComponentPublicInstance | null) => {
+    const node: unknown = el instanceof Element ? el : el?.$el
+    target.value = node instanceof HTMLElement ? node : null
+  }
+const setPrevControl = refSetter(prevControl)
+const setNextControl = refSetter(nextControl)
 
 // The slides, in render order during setup and in DOM order after updates
 const slides = shallowRef<readonly CarouselSlideRegistration[]>([])
@@ -313,19 +314,66 @@ provide(carouselInjectionKey, {
   },
 })
 
-const controlsSlotProps = computed<CarouselControlsSlotProps>(() => ({
-  prev: () => onControl(engine.prev),
-  next: () => onControl(engine.next),
-  to: (index: number) => onIndicator(index),
-  cycle: engine.cycle,
-  pause: engine.pause,
-  togglePlay: engine.togglePlay,
-  playing: engine.playing.value,
-  index: renderedIndex.value,
-  count: slideCount.value,
-  canPrev: engine.canPrev.value,
-  canNext: engine.canNext.value,
-}))
+// The built-in bar binds the same objects. The listeners check the disabled state themselves, because
+// the element in the slot may not be a native button
+const controlsSlotProps = computed<CarouselControlsSlotProps>(() => {
+  const playing = engine.playing.value
+  const canPrev = engine.canPrev.value
+  const canNext = engine.canNext.value
+  return {
+    prev: {
+      disabled: !canPrev,
+      props: {
+        ref: setPrevControl,
+        type: 'button',
+        'aria-label': props.controlsPrevText,
+        disabled: !canPrev,
+        onClick: () => {
+          if (engine.canPrev.value) onControl(engine.prev)
+        },
+      },
+    },
+    next: {
+      disabled: !canNext,
+      props: {
+        ref: setNextControl,
+        type: 'button',
+        'aria-label': props.controlsNextText,
+        disabled: !canNext,
+        onClick: () => {
+          if (engine.canNext.value) onControl(engine.next)
+        },
+      },
+    },
+    play: {
+      props: {
+        type: 'button',
+        class: { 'carousel-control-play-pause': true, paused: !playing },
+        'aria-label': playing ? props.pauseLabel : props.playLabel,
+        onClick: () => engine.togglePlay(),
+      },
+    },
+    indicators: Array.from({ length: slideCount.value }, (_, index) => {
+      const active = index === renderedIndex.value
+      return {
+        props: {
+          type: 'button',
+          'data-bs-target': `#${computedId.value}`,
+          class: { active },
+          'aria-current': active ? 'true' : undefined,
+          'aria-label': `${props.indicatorsButtonLabel} ${index + 1}`,
+          onClick: () => onIndicator(index),
+        },
+      }
+    }),
+    index: renderedIndex.value,
+    count: slideCount.value,
+    playing,
+    to: onIndicator,
+    cycle: engine.cycle,
+    pause: engine.pause,
+  }
+})
 
 defineExpose({
   next: engine.next,
