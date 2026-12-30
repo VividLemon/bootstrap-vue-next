@@ -1,16 +1,10 @@
 <template>
   <div>
-    <BFormInput
-      v-model="selectedUserId"
-      type="text"
-      list="user-list"
-      placeholder="Type to search users..."
-    />
-    <BFormDatalist
-      id="user-list"
-      :options="users"
-      :fields="{ value: 'id', text: 'name', disabled: 'inactive' }"
-    />
+    <BFormDatalist :options="users" :fields="{ value: 'id', text: 'name', disabled: 'inactive' }">
+      <template #input="{ props }">
+        <BFormInput v-model="selectedUserId" v-bind="props" placeholder="Type to search users..." />
+      </template>
+    </BFormDatalist>
     <div class="mt-3">Selected user ID: <strong>{{ selectedUserId }}</strong></div>
   </div>
 </template>

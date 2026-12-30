@@ -1,5 +1,8 @@
 <template>
-  <datalist :id="computedId" :class="{ 'input-group-ignore': inInputGroup }">
+  <DatalistRoot :id="computedId" :class="{ 'input-group-ignore': inInputGroup }">
+    <template v-if="slots.input" #input>
+      <slot name="input" :props="inputProps" />
+    </template>
     <slot name="first" />
     <BFormSelectOption
       v-for="(option, index) in slotOptions"
@@ -11,12 +14,12 @@
       </slot>
     </BFormSelectOption>
     <slot />
-  </datalist>
+  </DatalistRoot>
 </template>
 
 <script setup lang="ts">
-import type { BFormDatalistBaseProps, BFormDatalistSlots } from '../../types'
-import { computed, inject } from 'vue'
+import type { BFormDatalistBaseProps, BFormDatalistSlots, DatalistInputProps } from '../../types'
+import { computed, type FunctionalComponent, h, inject } from 'vue'
 import { inputGroupKey } from '../../utils/keys'
 import BFormSelectOption from '../BFormSelect/BFormSelectOption.vue'
 import { useDefaults } from '../../composables/useDefaults'
@@ -41,9 +44,10 @@ const _props = withDefaults(defineProps<BFormDatalistBaseProps>(), {
 })
 const props = useDefaults(_props, 'BFormDatalist')
 const optionFields = computed(() => resolveOptionFields(props.fields))
-defineSlots<BFormDatalistSlots>()
+const slots = defineSlots<BFormDatalistSlots>()
 
 const computedId = useId(() => props.id, 'datalist')
+const inputProps = computed<DatalistInputProps>(() => ({ list: computedId.value }))
 
 const { normalizedOptions, isComplex } = useFormSelect(() => props.options, optionFields)
 
@@ -54,4 +58,12 @@ const slotOptions = computed(() =>
 
 // Inside a BInputGroup, v6 `.input-group-ignore` keeps this out of the joined border radii
 const inInputGroup = inject(inputGroupKey, false)
+
+// The `input` slot goes before the `<datalist>`, without a wrapper. Without the slot, the
+// `<datalist>` stays the only root, so `$el` and directives keep working
+const DatalistRoot: FunctionalComponent = (_, { attrs, slots: rootSlots }) => {
+  const datalist = h('datalist', attrs, rootSlots.default?.())
+  return rootSlots.input ? [rootSlots.input(), datalist] : datalist
+}
+DatalistRoot.inheritAttrs = false
 </script>

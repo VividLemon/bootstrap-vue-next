@@ -1,6 +1,10 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { h } from 'vue'
 import BFormDatalist from './BFormDatalist.vue'
+import BFormField from '../BFormField/BFormField.vue'
+import BFormInput from '../BFormInput/BFormInput.vue'
+import type { DatalistInputProps } from '../../types'
 
 describe('form-datalist', () => {
   enableAutoUnmount(afterEach)
@@ -277,5 +281,49 @@ describe('form-datalist', () => {
     })
     const options = wrapper.findAll('option')
     expect(options[0].text()).toBe('')
+  })
+
+  describe('input slot', () => {
+    const slots = {
+      input: ({ props }: { props: DatalistInputProps }) => h('input', { type: 'text', ...props }),
+    }
+
+    it('hands the generated id to the input, before the datalist and without a wrapper', () => {
+      const wrapper = mount(BFormDatalist, { props: { options: ['Apple'] }, slots })
+      const input = wrapper.get('input')
+      const datalist = wrapper.get('datalist')
+      expect(datalist.attributes('id')).toBeTruthy()
+      expect(input.attributes('list')).toBe(datalist.attributes('id'))
+      expect(input.element.nextElementSibling).toBe(datalist.element)
+    })
+
+    it('hands out an explicit id, and follows it', async () => {
+      const wrapper = mount(BFormDatalist, { props: { id: 'fruits' }, slots })
+      expect(wrapper.get('input').attributes('list')).toBe('fruits')
+      await wrapper.setProps({ id: 'vegetables' })
+      expect(wrapper.get('input').attributes('list')).toBe('vegetables')
+      expect(wrapper.get('datalist').attributes('id')).toBe('vegetables')
+    })
+
+    it('keeps attributes on the datalist', () => {
+      const wrapper = mount(BFormDatalist, { attrs: { class: 'foo', 'data-x': '1' }, slots })
+      expect(wrapper.get('datalist').attributes()).toMatchObject({ class: 'foo', 'data-x': '1' })
+      expect(wrapper.get('input').attributes('data-x')).toBeUndefined()
+    })
+
+    it('connects a BFormInput inside a BFormField', () => {
+      const wrapper = mount({
+        components: { BFormDatalist, BFormField, BFormInput },
+        template: `<BFormField label="Fruit" description="Pick one"><template #default="{ props: field }">
+          <BFormDatalist :options="['Apple']"><template #input="{ props }">
+            <BFormInput v-bind="{ ...field, ...props }" />
+          </template></BFormDatalist>
+        </template></BFormField>`,
+      })
+      const input = wrapper.get('input')
+      expect(input.attributes('list')).toBe(wrapper.get('datalist').attributes('id'))
+      expect(wrapper.get('label').attributes('for')).toBe(input.attributes('id'))
+      expect(input.attributes('aria-describedby')).toBeTruthy()
+    })
   })
 })

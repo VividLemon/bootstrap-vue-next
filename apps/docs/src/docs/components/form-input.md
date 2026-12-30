@@ -174,7 +174,7 @@ that it offers choices.
 
 The above is a 'native' implementation of `datalist`. BootstrapVueNext provides the form helper component
 [`<BFormDatalist>`](/docs/components/form#datalist-helper) for quickly creating a `<datalist>`
-from an array of options using the same options object as [`<BFormSelect>`](/docs/components/form-select#options-property).
+from an array of options and connecting it to the input, using the same options object as [`<BFormSelect>`](/docs/components/form-select#options-property).
 
 **Notes:**
 

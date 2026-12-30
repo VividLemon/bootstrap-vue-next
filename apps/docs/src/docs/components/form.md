@@ -170,7 +170,30 @@ above the generated options. The `option` slot sets the content of the generated
 `BFormSelect`, [extra fields](/docs/components/form-select#extra-option-properties) are also rendered as
 attributes of the `<option>`.
 
+The browser only shows the options on an input whose `list` attribute is the datalist's `id`. The
+`input` slot takes care of that: bind its `props` on your input. The input renders right before the
+`<datalist>`, with no element around them.
+
 <<< DEMO ./demo/FormDataHelper.vue
+
+Inside a [`BFormField`](/docs/components/form-field), bind the `props` of both slots:
+
+<<< DEMO ./demo/FormDatalistField.vue#template{vue-html}
+
+A native `<input>` works the same way:
+
+<<< DEMO ./demo/FormDatalistNative.vue#template{vue-html}
+
+When the input and the datalist are in different places, set `id` on the datalist and the same value
+as `list` on the input. Vue's `useId()` gives you a unique one:
+
+<<< DEMO ./demo/FormDatalistId.vue
+
+::: warning
+A `BFormDatalist` without a connected input shows nothing, and there is no error or warning about it.
+If the options don't appear, check that the input has a `list` attribute that matches the `id` of the
+`<datalist>`.
+:::
 
 See also:
 
@@ -185,7 +208,6 @@ See also:
 `BFormDatalist` uses generic type parameters to validate that the `value`, `text`, and
 `disabled` keys of its `fields` prop reference actual keys of your option type. Since `BFormDatalist` is a native
 `<datalist>` element (no `v-model`), the type safety focus is on field name validation.
-
 <<< DEMO ./demo/DatalistTypeSafeBasic.vue{vue}
 
 See the [Type-Safe Options](/docs/reference/type-safe-options#bformdatalist) reference for more details.

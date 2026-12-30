@@ -406,10 +406,22 @@ export type BMenuItemSlots = {
 export type BFormSlots = {
   default?: (props: Record<string, never>) => any
 }
+/**
+ * Props for the input in `BFormDatalist`'s `input` slot. Bind them with `v-bind="props"` on the
+ * input: `list` connects it to the datalist.
+ */
+export interface DatalistInputProps {
+  /** The `id` of the `<datalist>` */
+  list: string
+}
+
 export type BFormDatalistSlots<Item = unknown, ValueKey extends PropertyKey = 'value'> = {
   default?: (props: Record<string, never>) => any
 
   first?: (props: Record<string, never>) => any
+
+  /** The input that uses the options, before the `<datalist>`. Bind `props` on it: `<BFormInput v-bind="props" />` */
+  input?: (props: { props: DatalistInputProps }) => any
 
   option?: (props: FormOptionSlotScope<Item, ValueKey>) => any
 }
