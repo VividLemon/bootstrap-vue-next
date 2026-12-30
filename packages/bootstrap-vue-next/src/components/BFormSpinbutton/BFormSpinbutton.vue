@@ -63,7 +63,7 @@
 
 <script setup lang="ts">
 import { useGroupMerged } from '../../composables/useGroup'
-import { computed, onUnmounted, useTemplateRef } from 'vue'
+import { computed, onUnmounted, useTemplateRef, watch } from 'vue'
 import {
   CODE_DOWN,
   CODE_END,
@@ -501,7 +501,19 @@ const buttons = computed(() => {
     : { top: decrement, bottom: increment }
 })
 
+// Becoming inert during a hold stops the repeat. The `mouseup` listener stays, so releasing the
+// button still emits `change` for the steps already made
+watch(
+  () => isDisabled.value || props.readonly,
+  (isInert) => {
+    if (!isInert) return
+    resetTimers()
+    $_keyIsDown = false
+  },
+)
+
 onUnmounted(() => {
+  resetTimers()
   // Cleanup event listeners
   setMouseup('removeEventListener')
 })

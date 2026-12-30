@@ -994,4 +994,52 @@ describe('form-spinbutton', () => {
       expect(wrapper.emitted('update:modelValue')![0]).toEqual([6])
     })
   })
+
+  describe('stopping a hold', () => {
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    const hold = async () => {
+      vi.useFakeTimers()
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5 } })
+      await wrapper.findAll('button')[1].trigger('mousedown')
+      vi.advanceTimersByTime(650)
+      return wrapper
+    }
+
+    it.each(['readonly', 'disabled'])('stops the repeat when it becomes %s', async (prop) => {
+      const wrapper = await hold()
+      const steps = wrapper.emitted('update:modelValue')!.length
+      expect(steps).toBeGreaterThan(1)
+      await wrapper.setProps({ [prop]: true })
+      expect(vi.getTimerCount()).toBe(0)
+      vi.advanceTimersByTime(1000)
+      expect(wrapper.emitted('update:modelValue')).toHaveLength(steps)
+      // Releasing the button still reports the steps already made
+      document.body.dispatchEvent(new MouseEvent('mouseup'))
+      expect(wrapper.emitted('change')).toHaveLength(1)
+    })
+
+    it('stops a key hold too, and the keys work again afterwards', async () => {
+      vi.useFakeTimers()
+      const wrapper = mount(BFormSpinbutton, { props: { modelValue: 5 } })
+      await nextTick()
+      await wrapper.trigger('keydown', { key: 'ArrowUp', code: 'ArrowUp' })
+      await wrapper.setProps({ readonly: true })
+      vi.advanceTimersByTime(1000)
+      expect(wrapper.emitted('update:modelValue')).toHaveLength(1)
+      await wrapper.trigger('keyup', { key: 'ArrowUp', code: 'ArrowUp' })
+      await wrapper.setProps({ readonly: false })
+      await wrapper.trigger('keydown', { key: 'ArrowUp', code: 'ArrowUp' })
+      expect(wrapper.emitted('update:modelValue')).toHaveLength(2)
+    })
+
+    it('leaves no timer running after unmount', async () => {
+      const wrapper = await hold()
+      expect(vi.getTimerCount()).toBeGreaterThan(0)
+      wrapper.unmount()
+      expect(vi.getTimerCount()).toBe(0)
+    })
+  })
 })
