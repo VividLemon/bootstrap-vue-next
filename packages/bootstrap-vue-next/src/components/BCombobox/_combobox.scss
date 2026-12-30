@@ -1,0 +1,6 @@
+// Bootstrap limits the menu's height with `.combobox + .menu`, which a teleported menu
+// (`teleport-to`) does not match. The same values, on a class the menu always has
+.b-combobox-menu {
+  --bs-menu-max-height: 300px;
+  --bs-menu-overflow-y: auto;
+}

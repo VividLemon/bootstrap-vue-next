@@ -106,7 +106,6 @@ const _props = withDefaults(defineProps<Omit<BMenuProps, 'modelValue'>>(), {
   noTransition: false,
   noFlip: false,
   noShift: false,
-  noSize: false,
   offset: 2,
   placement: 'bottom-start',
   reference: undefined,
@@ -142,9 +141,17 @@ const setToggle = (el: Element | ComponentPublicInstance | null) => {
   toggleElement.value = node instanceof HTMLElement ? node : null
 }
 
+// How many hides and toggles listeners prevented so far, so `onDocumentEvent` can tell that the
+// current event already asked
+let refusals = 0
+const countedEmit: EmitFn = (name: string, ...args: unknown[]) => {
+  if (name === 'hide-prevented' || name === 'toggle-prevented') refusals++
+  ;(emit as EmitFn)(name, ...args)
+}
+
 const { run } = useCssTransition(menuElement)
 const { visible, isActive, instant, contentShowing, show, hide, toggle, toggleFrom } = useShowHide(
-  { modelValue, props, emit: emit as EmitFn, element: menuElement, id: computedId },
+  { modelValue, props, emit: countedEmit, element: menuElement, id: computedId },
   {
     transition: () => run(),
     // A disabled menu can't be opened by `show()`, `v-model` or an injected `show`, renders closed,
@@ -205,29 +212,27 @@ const floatingMiddleware = computed<readonly Middleware[]>(() => {
     )
   }
   if (!props.noShift) middleware.push(shift(overflow))
-  if (!props.noSize) {
-    // v6 alpha.2: the space left in the boundary goes to `--bs-menu-available-width` /
-    // `--bs-menu-available-height`, which v6's CSS uses as `max-width` / `max-height`
-    middleware.push(
-      size({
-        ...overflow,
-        apply: ({ availableWidth, availableHeight, elements }) => {
-          const menu = menuElement.value
-          if (!menu || elements.floating !== menu || !visible.value) return
-          if (getSafeWindow()?.getComputedStyle(menu).position === 'static') return
-          menu.style.setProperty(
-            '--bs-menu-available-width',
-            `${Math.max(0, Math.floor(availableWidth))}px`,
-          )
-          menu.style.setProperty(
-            '--bs-menu-available-height',
-            `${Math.max(0, Math.floor(availableHeight))}px`,
-          )
-          syncLayout()
-        },
-      }),
-    )
-  }
+  // v6 alpha.2: the space left in the boundary goes to `--bs-menu-available-width` /
+  // `--bs-menu-available-height`, which v6's CSS uses as `max-width` / `max-height`
+  middleware.push(
+    size({
+      ...overflow,
+      apply: ({ availableWidth, availableHeight, elements }) => {
+        const menu = menuElement.value
+        if (!menu || elements.floating !== menu || !visible.value) return
+        if (getSafeWindow()?.getComputedStyle(menu).position === 'static') return
+        menu.style.setProperty(
+          '--bs-menu-available-width',
+          `${Math.max(0, Math.floor(availableWidth))}px`,
+        )
+        menu.style.setProperty(
+          '--bs-menu-available-height',
+          `${Math.max(0, Math.floor(availableHeight))}px`,
+        )
+        syncLayout()
+      },
+    }),
+  )
   return middleware
 })
 
@@ -452,13 +457,15 @@ const itemClick = (event: Event) => {
 // Auto-close: a port of v6 `Menu.clearMenus`, listening on the document only while open.
 // Vue renders between the listeners of one user click, so a menu opened by a button outside it is
 // already listening when that click reaches the document. Only events that began while the menu was
-// open can close it: those also passed the capture listener on their way down
-const eventsWhileOpen = new WeakSet<Event>()
+// open can close it: those also passed the capture listener on their way down. One event asks once:
+// when a listener below already asked (an outside button calling `toggle()`) and was refused, the
+// count differs from the one at the capture listener
+const refusalsAtStart = new WeakMap<Event, number>()
 const onDocumentCapture = (event: Event) => {
-  eventsWhileOpen.add(event)
+  refusalsAtStart.set(event, refusals)
 }
 const onDocumentEvent = (event: Event) => {
-  if (!eventsWhileOpen.has(event)) return
+  if (refusalsAtStart.get(event) !== refusals) return
   if (!visible.value || props.autoClose === false || itemClicks.has(event)) return
   const isKeyup = event.type === 'keyup'
   if ((event as MouseEvent).button === 2 || (isKeyup && (event as KeyboardEvent).key !== 'Tab')) {

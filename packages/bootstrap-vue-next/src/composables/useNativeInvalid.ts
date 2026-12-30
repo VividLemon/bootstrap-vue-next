@@ -1,5 +1,14 @@
 import { useEventListener } from '@vueuse/core'
-import { computed, type ComputedRef, inject, type MaybeRef, shallowRef, unref, watch } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  inject,
+  type MaybeRef,
+  shallowRef,
+  unref,
+  watch,
+  type WatchSource,
+} from 'vue'
 import { formValidationKey } from '../utils/keys'
 
 type ValidatableElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -18,11 +27,14 @@ type ValidatableElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectEle
  * inside are caught on it (`invalid` in the capture phase, `focusout` for `blur`), and it is invalid
  * while any control inside is.
  *
+ * `value` is for controls whose value also changes without an `input` event (an option picked in
+ * `BCombobox`): a change acts like `input`, once rendered.
+ *
  * @internal
  */
 export const useNativeInvalid = (
   element: MaybeRef<ValidatableElement | HTMLElement | null | undefined>,
-  { container = false }: { container?: boolean } = {},
+  { container = false, value }: { container?: boolean; value?: WatchSource<unknown> } = {},
 ): ComputedRef<boolean | undefined> => {
   const context = inject(formValidationKey, null)
   const invalid = shallowRef<boolean | undefined>(undefined)
@@ -49,9 +61,12 @@ export const useNativeInvalid = (
   useEventListener(target, [container ? 'focusout' : 'blur', 'change'], () => {
     invalid.value = readValidity()
   })
-  useEventListener(target, 'input', () => {
+  const update = () => {
     if (invalid.value !== undefined) invalid.value = readValidity()
-  })
+  }
+  useEventListener(target, 'input', update)
+  // `deep: 1`: the app can change an array value in place
+  if (value) watch(value, update, { flush: 'post', deep: 1 })
   watch(
     () => context.resets.value,
     () => {

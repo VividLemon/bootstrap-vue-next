@@ -142,6 +142,9 @@ option can't be selected.
 
 <<< DEMO ./demo/ComboboxSizing.vue#template{vue-html}
 
+The menu is at most 300px high and scrolls. Change that with Bootstrap's CSS variable, for example
+`:menu-attrs="{ style: '--bs-menu-max-height: 500px' }"`.
+
 ## Button combobox
 
 `button` renders Bootstrap's button variant: a `button.form-control.combobox-toggle` that shows
@@ -180,7 +183,9 @@ Set `name` to submit the value with a form. Hidden inputs are rendered before th
   empty. Commas in values are kept.
 
 Values are converted with `String()`. `required` is set on the input while nothing is selected
-(the button combobox gets `aria-required`). Set `state` for the validation style.
+(the button combobox gets `aria-required`). In a [`BForm` with `validate`](/docs/components/form),
+an empty required input gets `aria-invalid="true"` until a value is selected; browsers don't validate
+the button combobox. Set `state` for the validation style.
 
 <<< DEMO ./demo/ComboboxForm.vue
 

@@ -8,6 +8,7 @@ import BNavOverflow from './BNavOverflow.vue'
 import BNavText from './BNavText.vue'
 import BNavbarNav from '../BNavbar/BNavbarNav.vue'
 import BMenuItem from '../BMenu/BMenuItem.vue'
+import type { ShowHideSlotsData } from '../../types'
 
 // jsdom has no layout: the wrapper's width is `wrapperWidth`, every nav item is 100px wide and the
 // More item 60px
@@ -400,6 +401,63 @@ describe('nav-overflow', () => {
       await resize(1000)
       expect(wrapper.find('.nav-overflow-menu > .submenu').exists()).toBe(false)
       expect(original.find('.menu').text()).toBe('Laptops')
+    })
+
+    it("an overflowed BNavItemMenu's slot scope is about its submenu", async () => {
+      let scope!: ShowHideSlotsData
+      const wrapper = mountOverflow({}, () => [
+        h(BNavItem, null, () => 'One'),
+        h(BNavItemMenu, { text: 'Products' }, (data: ShowHideSlotsData) => {
+          scope = data
+          return h('span', 'content')
+        }),
+      ])
+      await flush()
+      await resize(100)
+      await moreItem(wrapper).get('.nav-overflow-toggle').trigger('click')
+      await flush()
+      const more = wrapper.get('.nav-overflow-menu')
+      const submenu = more.get('.submenu')
+      expect(more.classes()).toContain('show')
+      expect(scope.visible).toBe(false)
+      expect(scope.active).toBe(false)
+      expect(submenu.get(':scope > .menu-item').attributes('id')).toBe(scope.id)
+
+      expect(await scope.show()).toBe(true)
+      await flush()
+      expect(submenu.classes()).toContain('show')
+      expect(scope.visible).toBe(true)
+
+      expect(await scope.hide('mine')).toBe('mine')
+      await flush()
+      expect(submenu.classes()).not.toContain('show')
+      expect(scope.visible).toBe(false)
+      expect(more.classes()).toContain('show')
+
+      await scope.toggle()
+      await flush()
+      expect(scope.visible).toBe(true)
+      await scope.toggle()
+      await flush()
+      expect(scope.visible).toBe(false)
+      expect(more.classes()).toContain('show')
+    })
+
+    it("a disabled BNavItemMenu's submenu can't be shown from its slot scope", async () => {
+      let scope!: ShowHideSlotsData
+      const wrapper = mountOverflow({}, () => [
+        h(BNavItem, null, () => 'One'),
+        h(BNavItemMenu, { text: 'Products', disabled: true }, (data: ShowHideSlotsData) => {
+          scope = data
+          return h('span', 'content')
+        }),
+      ])
+      await flush()
+      await resize(100)
+      expect(await scope.show()).toBe('show-prevented')
+      expect(await scope.toggle()).toBe(false)
+      await flush()
+      expect(wrapper.get('.nav-overflow-menu > .submenu').classes()).not.toContain('show')
     })
 
     it('a BNavItemMenu button-content slot is the submenu trigger', async () => {

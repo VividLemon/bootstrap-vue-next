@@ -203,9 +203,9 @@ feedback.
 
 With `validate`, the form also keeps `aria-invalid` in sync for assistive technology, as Bootstrap's
 validation starter script does: `BFormInput`, `BFormTextarea`, `BFormSelect`, `BFormOtp`,
-`BFormRange`, `BFormCheckbox` and `BFormRadio` get `aria-invalid="true"` when the browser reports
-them invalid on submit, or when they are left or changed while invalid, and lose it as soon as the
-value becomes valid or the form is reset. A control with its own non-null `state` (or
+`BFormRange`, `BFormCheckbox`, `BFormRadio` and the editable `BCombobox` get `aria-invalid="true"`
+when the browser reports them invalid on submit, or when they are left or changed while invalid, and
+lose it as soon as the value becomes valid or the form is reset. A control with its own non-null `state` (or
 `aria-invalid` prop) keeps that instead.
 
 Where the attribute goes for checks and radios:
