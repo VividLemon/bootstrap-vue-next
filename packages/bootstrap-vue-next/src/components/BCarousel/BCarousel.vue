@@ -236,7 +236,8 @@ watch(
   (key) => {
     if (!isMounted.value) return
     const index = indexOfKey(key)
-    if (index === activeIndex.value) return
+    // During a jump, the slide it started from is a change too
+    if (index === engine.headingIndex()) return
     // An unknown key, or a change that is prevented or impossible, reverts the model to the active slide
     const result = index === -1 ? 'invalid' : engine.to(index)
     if (result === 'prevented' || result === 'invalid') syncModel()

@@ -82,7 +82,8 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   let observer: IntersectionObserver | null = null
   let scrollFrame: number | null = null
   let looping = false
-  const visibility = new Map<Element, number>()
+  /** The slide an animated scroll is heading for. The slides it passes are not reported */
+  let jumpTarget: HTMLElement | null = null
 
   const getItems = (): HTMLElement[] =>
     viewport.value ? Array.from(viewport.value.querySelectorAll<HTMLElement>(ITEM_SELECTOR)) : []
@@ -139,6 +140,22 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
       : rect.left - (viewportRect.left + padStart)
   }
 
+  // The slide the viewport shows: the left-most one that is near fully visible (not the strict maximum,
+  // see Bootstrap). `null` without layout. Measured rather than read from the observer's entries, which
+  // arrive after the scroll
+  const visibleIndex = (): number | null => {
+    const vp = viewport.value
+    if (!vp) return null
+    const bounds = vp.getBoundingClientRect()
+    const ratios = getItems().map((item) => {
+      const rect = item.getBoundingClientRect()
+      const overlap = Math.min(rect.right, bounds.right) - Math.max(rect.left, bounds.left)
+      return rect.width > 0 ? Math.max(overlap, 0) / rect.width : 0
+    })
+    const maxRatio = Math.max(0, ...ratios)
+    return maxRatio > 0 ? ratios.findIndex((r) => r >= maxRatio - ACTIVE_RATIO_TOLERANCE) : null
+  }
+
   // The index a step is measured from. Scroll layouts read the live scroll position, because the
   // observer updates the active index asynchronously.
   const navIndex = (): number => {
@@ -178,13 +195,15 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     if (viewport.value) viewport.value.style.scrollSnapType = value
   }
 
+  const cancelScroll = () => {
+    if (scrollFrame !== null) cancelAnimationFrame(scrollFrame)
+    scrollFrame = null
+    jumpTarget = null
+  }
+
   const animateScroll = (targetLeft: number, onComplete: () => void) => {
     const vp = viewport.value
     if (!vp) return
-    if (scrollFrame !== null) {
-      cancelAnimationFrame(scrollFrame)
-      scrollFrame = null
-    }
     const startLeft = vp.scrollLeft
     const distance = targetLeft - startLeft
     if (prefersReducedMotion() || typeof requestAnimationFrame === 'undefined') {
@@ -269,9 +288,12 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   const scrollToIndex = (index: number) => {
     const item = getItems()[index]
     if (!item) return
+    // A jump during another one replaces it
+    cancelScroll()
     const left = scrollDelta(item)
     if (Math.abs(left) < 1) {
       // Already resting there (or no layout): nothing to scroll, settle right away
+      setSnap('')
       setActive(index)
       updateEndControls()
       return
@@ -280,9 +302,12 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     if (!vp) return
     // `scroll-snap-stop: always` would clamp a multi-slide jump; suspend snapping while animating
     setSnap('none')
+    jumpTarget = item
     animateScroll(vp.scrollLeft + left, () => {
       setSnap('')
-      if (!observer) setActive(index)
+      jumpTarget = null
+      // With several slides visible, the scroll can end before it reaches the target
+      setActive(toValue(options.fade) ? index : (visibleIndex() ?? index))
       updateEndControls()
     })
   }
@@ -308,13 +333,15 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     if (!vp) return 'invalid'
     const items = getItems()
     const last = items.length - 1
-    const fromIndex = activeIndex.value
+    // Not the active index: during a jump it is still the slide the jump started from
+    const fromIndex = isNext ? last : 0
     const toIndex = isNext ? 0 : last
     const dir: CarouselDirection = isRTL() ? (isNext ? 'right' : 'left') : isNext ? 'left' : 'right'
     const target = items[toIndex] as HTMLElement
     if (!options.onSlide({ from: fromIndex, to: toIndex, direction: dir, relatedTarget: target })) {
       return 'prevented'
     }
+    cancelScroll()
     looping = true
     const clone = target.cloneNode(true) as HTMLElement
     clone.classList.add(CLONE_CLASS)
@@ -352,7 +379,9 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
       if (raw < 0) return loopTransition(false)
     }
     const target = normalizeIndex(raw, items.length)
-    const current = navIndex()
+    // During a jump the slide it heads for counts, not the one it is passing: going to the passed one
+    // is a new jump, and going to the same target again is nothing
+    const current = jumpTarget ? items.indexOf(jumpTarget) : navIndex()
     if (target === null) return 'invalid'
     if (target === current) return 'noop'
     const proceed = options.onSlide({
@@ -363,6 +392,7 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     })
     if (!proceed) return 'prevented'
     if (toValue(options.fade)) {
+      cancelScroll()
       setActive(target)
       return 'started'
     }
@@ -468,17 +498,10 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   }
   const onPointerdown = () => pause()
 
-  const handleIntersection = (entries: IntersectionObserverEntry[]) => {
+  // The user's own scrolling reports each slide it passes. A jump reports the slide it lands on
+  const handleIntersection = () => {
     if (looping) return
-    for (const entry of entries) {
-      visibility.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0)
-    }
-    const ratios = getItems().map((item) => visibility.get(item) ?? 0)
-    const maxRatio = Math.max(...ratios)
-    let best = activeIndex.value
-    // Left-most slide that is near fully visible (not the strict maximum, see Bootstrap)
-    if (maxRatio > 0) best = ratios.findIndex((r) => r >= maxRatio - ACTIVE_RATIO_TOLERANCE)
-    setActive(best)
+    if (jumpTarget === null) setActive(visibleIndex() ?? activeIndex.value)
     updateEndControls()
   }
 
@@ -486,7 +509,6 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   const refresh = () => {
     observer?.disconnect()
     observer = null
-    visibility.clear()
     const vp = viewport.value
     if (vp && !toValue(options.fade) && typeof IntersectionObserver !== 'undefined') {
       observer = new IntersectionObserver(handleIntersection, {
@@ -498,23 +520,27 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     updateEndControls()
   }
 
+  /** The slide the carousel rests on, or the one a jump is heading for */
+  const headingIndex = () => (jumpTarget ? getItems().indexOf(jumpTarget) : activeIndex.value)
+
   /** Jumps to the active slide without animation (initial render, layout changes) */
   const syncScroll = () => {
     if (toValue(options.fade)) return
-    // A scroll still animating heads for a position measured before the change: stop it, or it would
-    // carry the viewport off the active slide. A loop finishes by itself on its target's element
+    // A scroll still animating heads for a position measured before the change: finish the jump at once
+    // on its slide, if that is still there. A loop finishes by itself on its target's element
+    const jumpIndex = jumpTarget ? headingIndex() : -1
     if (scrollFrame !== null && !looping) {
-      cancelAnimationFrame(scrollFrame)
-      scrollFrame = null
+      cancelScroll()
       setSnap('')
     }
-    const item = getItems()[activeIndex.value]
+    const item = getItems()[jumpIndex === -1 ? activeIndex.value : jumpIndex]
     if (!item) return
     const delta = scrollDelta(item)
     if (Math.abs(delta) >= 1) {
       jumpScroll(delta)
       setSnap('')
     }
+    if (jumpIndex !== -1) setActive(jumpIndex)
   }
 
   // `ends` decides which controls can be disabled; no re-render is needed to recompute them
@@ -529,7 +555,7 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   onBeforeUnmount(() => {
     clearTimer()
     observer?.disconnect()
-    if (scrollFrame !== null) cancelAnimationFrame(scrollFrame)
+    cancelScroll()
     viewport.value?.querySelectorAll(`.${CLONE_CLASS}`).forEach((clone) => clone.remove())
     setSnap('')
   })
@@ -547,6 +573,7 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     cycle,
     pause,
     togglePlay,
+    headingIndex,
     refresh,
     syncScroll,
     onKeydown,

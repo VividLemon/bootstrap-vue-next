@@ -136,7 +136,13 @@ change caused by `v-model` reverts the model. `slid` fires when the slide has se
 `BvCarouselEvent` with `newValue` (the key of the target slide), `prevValue` (the key of the slide it
 leaves, `null` when no slide was active), `direction` and `relatedTarget`. `slide` is only emitted for
 navigation the carousel starts (controls, indicators, keyboard, autoplay, `to()`, `v-model`), not for
-free scrolling; a multi-slide scroll can emit intermediate `slid` events.
+free scrolling.
+
+Going from slide 1 to slide 4 with an indicator, `to()` or `v-model` reports only slide 4: one `slid`,
+and one `v-model` update. This differs from Bootstrap, which also reports the slides it passes. A
+second jump during the first replaces it, and only its slide is reported. If that is the slide the
+carousel started from, there is no `slid`. When the user swipes or scrolls, `slid` and `v-model` do
+report each slide on the way.
 
 <<< DEMO ./demo/CarouselEvents.vue
 

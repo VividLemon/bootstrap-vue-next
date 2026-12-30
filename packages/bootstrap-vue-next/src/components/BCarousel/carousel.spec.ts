@@ -540,6 +540,236 @@ describe('carousel', () => {
     })
   })
 
+  describe('jumps', () => {
+    const WIDTH = 100
+    let observed: () => void
+    let reducedMotion: boolean
+
+    // No layout in happy-dom: slides of 100px, one per view. Each scroll runs the observer's callback,
+    // as a browser does for every slide that a scroll passes
+    beforeEach(() => {
+      vi.useFakeTimers()
+      observed = () => {}
+      reducedMotion = false
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          targets = new Set<Element>()
+          constructor(callback: (entries: Partial<IntersectionObserverEntry>[]) => void) {
+            observed = () =>
+              callback(
+                [...this.targets].map((target) => {
+                  const { left } = target.getBoundingClientRect()
+                  const intersectionRatio = Math.max(0, 1 - Math.abs(left) / WIDTH)
+                  return { target, intersectionRatio, isIntersecting: intersectionRatio > 0 }
+                }),
+              )
+          }
+          observe = (target: Element) => this.targets.add(target)
+          disconnect = () => this.targets.clear()
+        },
+      )
+      vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+        setTimeout(() => callback(performance.now()), 16),
+      )
+      vi.stubGlobal('cancelAnimationFrame', (handle: number) => clearTimeout(handle))
+      vi.stubGlobal('matchMedia', () => ({ matches: reducedMotion }))
+      vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
+        {},
+      ] as unknown as DOMRectList)
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        const track = this.parentElement
+        if (!track || !this.classList.contains('carousel-item')) return new DOMRect(0, 0, WIDTH, 10)
+        const index = Array.from(track.children).indexOf(this)
+        return new DOMRect(index * WIDTH - track.scrollLeft, 0, WIDTH, 10)
+      })
+    })
+
+    const layout = (wrapper: ReturnType<typeof mount>) => {
+      const track = wrapper.get<HTMLElement>('.carousel-inner').element
+      let left = 0
+      const max = () => (track.children.length - 1) * WIDTH
+      const scroll = (value: number) => {
+        left = Math.min(Math.max(value, 0), max())
+        observed()
+      }
+      Object.defineProperties(track, {
+        clientWidth: { configurable: true, get: () => WIDTH },
+        scrollWidth: { configurable: true, get: () => max() + WIDTH },
+        scrollLeft: { configurable: true, get: () => left },
+      })
+      track.scrollTo = ((options: ScrollToOptions) =>
+        scroll(options.left ?? left)) as HTMLElement['scrollTo']
+      track.scrollBy = ((options: ScrollToOptions) =>
+        scroll(left + (options.left ?? 0))) as HTMLElement['scrollBy']
+      return { scroll, position: () => left / WIDTH }
+    }
+
+    const mountTrack = async (props: Record<string, unknown> = {}, count = 5) => {
+      const wrapper = mount(BCarousel, {
+        props: {
+          modelValue: 0,
+          'onUpdate:modelValue': (modelValue: unknown) => void wrapper.setProps({ modelValue }),
+          indicators: true,
+          controls: true,
+          ...props,
+        },
+        slots: { default: () => slides(count) },
+      })
+      const track = layout(wrapper)
+      await nextTick()
+      const events = (name: 'slide' | 'slid') =>
+        (wrapper.emitted<[BvCarouselEvent]>(name) ?? []).map(([event]) => [
+          event.prevValue,
+          event.newValue,
+        ])
+      return {
+        wrapper,
+        track,
+        events,
+        model: () => (wrapper.emitted('update:modelValue') ?? []).map(([value]) => value),
+        indicator: (index: number) =>
+          wrapper.findAll('.carousel-indicators button')[index]!.trigger('click'),
+        wait: async (ms: number) => {
+          await vi.advanceTimersByTimeAsync(ms)
+          await nextTick()
+        },
+      }
+    }
+
+    it('an indicator reports only the slide it lands on', async () => {
+      const { events, model, indicator, track, wait, wrapper } = await mountTrack()
+      await indicator(3)
+      await wait(200)
+      expect(track.position()).toBeGreaterThan(1)
+      expect(events('slid')).toEqual([])
+      expect(activeSlide(wrapper)).toBe(0)
+      await wait(400)
+      expect(track.position()).toBe(3)
+      expect(events('slide')).toEqual([[0, 3]])
+      expect(events('slid')).toEqual([[0, 3]])
+      expect(model()).toEqual([3])
+      expect(activeSlide(wrapper)).toBe(3)
+    })
+
+    it('to() and a model change report only the slide they land on', async () => {
+      const { events, model, wait, wrapper } = await mountTrack()
+      ;(wrapper.vm as unknown as { to: (key: number) => void }).to(3)
+      await wait(400)
+      await wrapper.setProps({ modelValue: 1 })
+      await wait(400)
+      expect(events('slid')).toEqual([
+        [0, 3],
+        [3, 1],
+      ])
+      expect(model()).toEqual([3])
+    })
+
+    it("the user's own scrolling reports each slide it passes", async () => {
+      const { events, model, track } = await mountTrack()
+      for (let left = 0; left <= 300; left += 20) track.scroll(left)
+      expect(events('slide')).toEqual([])
+      expect(events('slid')).toEqual([
+        [0, 1],
+        [1, 2],
+        [2, 3],
+      ])
+      expect(model()).toEqual([1, 2, 3])
+    })
+
+    it.each([
+      ['another slide', 4],
+      ['the slide being passed', 2],
+    ])('a second jump to %s replaces the first', async (_, target) => {
+      const { events, indicator, track, wait } = await mountTrack()
+      await indicator(3)
+      while (track.position() < 1.6) await wait(16)
+      expect(Math.round(track.position())).toBe(2)
+      await indicator(target)
+      await wait(400)
+      expect(track.position()).toBe(target)
+      expect(events('slide')).toEqual([
+        [0, 3],
+        [3, target],
+      ])
+      expect(events('slid')).toEqual([[0, target]])
+    })
+
+    it('the same target again during a jump does nothing', async () => {
+      const { events, indicator, wait } = await mountTrack()
+      await indicator(3)
+      await wait(150)
+      await indicator(3)
+      await wait(400)
+      expect(events('slide')).toEqual([[0, 3]])
+      expect(events('slid')).toEqual([[0, 3]])
+    })
+
+    it('setting the model back during a jump returns to that slide', async () => {
+      const { events, track, wait, wrapper } = await mountTrack()
+      await wrapper.setProps({ modelValue: 3 })
+      await wait(150)
+      await wrapper.setProps({ modelValue: 0 })
+      await wait(400)
+      expect(track.position()).toBe(0)
+      expect(events('slid')).toEqual([])
+      expect(wrapper.props('modelValue')).toBe(0)
+    })
+
+    it('loop: going past the end during a jump to the last slide', async () => {
+      const { events, indicator, track, wait, wrapper } = await mountTrack({}, 4)
+      await indicator(3)
+      while (track.position() < 2.6) await wait(16)
+      ;(wrapper.vm as unknown as { next: () => void }).next()
+      await wait(400)
+      expect(track.position()).toBe(0)
+      expect(events('slide')).toEqual([
+        [0, 3],
+        [3, 0],
+      ])
+      expect(activeSlide(wrapper)).toBe(0)
+      expect(wrapper.find('.carousel-item-clone').exists()).toBe(false)
+    })
+
+    it('reduced motion: one report, at once', async () => {
+      reducedMotion = true
+      const { events, indicator, track } = await mountTrack()
+      await indicator(3)
+      expect(track.position()).toBe(3)
+      expect(events('slid')).toEqual([[0, 3]])
+    })
+
+    it('slides added during a jump: it finishes on its slide', async () => {
+      const count = ref(4)
+      const model = ref<string | number | undefined>(0)
+      const wrapper = mount(
+        defineComponent(
+          () => () =>
+            h(
+              BCarousel,
+              {
+                modelValue: model.value,
+                'onUpdate:modelValue': (value) => (model.value = value),
+                indicators: true,
+                // A lazy list: more slides once the user goes to the last one
+                onSlide: () => (count.value = 8),
+              },
+              { default: () => slides(count.value) },
+            ),
+        ),
+      )
+      const track = layout(wrapper)
+      await nextTick()
+      await wrapper.findAll('.carousel-indicators button')[3]?.trigger('click')
+      await vi.advanceTimersByTimeAsync(400)
+      expect(wrapper.findAll('.carousel-item')).toHaveLength(8)
+      expect(track.position()).toBe(3)
+      expect(model.value).toBe(3)
+    })
+  })
+
   describe('controls slot and exposed', () => {
     const mountControls = (
       controls: (scope: CarouselControlsSlotProps) => unknown,

@@ -160,7 +160,7 @@ export default {
         },
         slid: {
           description:
-            'Fired when the slide has settled. A multi-slide scroll can fire intermediate `slid` events',
+            "Fired when the slide has settled. A jump over several slides (an indicator, `to()`, `v-model`) fires it once, for the slide it lands on, unlike in Bootstrap. The user's own scrolling fires it for each slide on the way",
           args: navArgs,
         },
       } satisfies EmitRecord<keyof BCarouselEmits | 'update:model-value'>,
