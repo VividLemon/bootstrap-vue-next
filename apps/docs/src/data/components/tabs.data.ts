@@ -1,4 +1,4 @@
-import type { BTabProps, BTabsEmits, BTabsProps, BTabsSlots } from 'bootstrap-vue-next'
+import type { BTabEmits, BTabProps, BTabsEmits, BTabsProps, BTabsSlots } from 'bootstrap-vue-next'
 import {
   type ComponentReference,
   type EmitRecord,
@@ -233,6 +233,18 @@ export default {
             "Attributes to apply to the tab's control button (`.nav-link`). `class` and `style` merge with the component's own",
         },
       } satisfies PropRecord<keyof BTabProps>,
+      emits: {
+        click: {
+          description:
+            "Emitted when the tab's button is clicked, before the tab is activated. `preventDefault()` keeps the tab from being activated. Not emitted for a disabled tab",
+          args: {
+            value: {
+              type: 'MouseEvent',
+              description: 'Native click event object',
+            },
+          },
+        },
+      } satisfies EmitRecord<keyof BTabEmits>,
     },
   }),
 }

@@ -290,7 +290,9 @@ describe('BTabs written order', () => {
         Components.BTabs,
         { modelValue: 'b', 'onUpdate:modelValue': (key: unknown) => updates.push(key) },
         () =>
-          keys.value.map((key) => h(Components.BTab, { key, value: key, title: key }, () => key)),
+          keys.value.map((key) =>
+            h(Components.BTab, { key, value: key, title: key, onClick: () => {} }, () => key),
+          ),
       ),
     )
     apps.push(client)

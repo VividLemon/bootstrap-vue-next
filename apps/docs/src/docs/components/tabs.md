@@ -276,7 +276,11 @@ tab buttons render once the tabs exist on the client.
 
 To prevent a tab from activating, simply set the `disabled` prop on the `<BTab>` component.
 
-Alternatively, you can listen for the `activate-tab` event, which provides an option to prevent the
+To react to a click on one tab's button, listen for `click` on its `<BTab>`. Calling
+`event.preventDefault()` in a listener keeps the tab from being activated. A keyboard move or a
+`v-model` change does not emit it.
+
+Alternatively, you can listen for the `activate-tab` event on `<BTabs>`, which provides an option to prevent the
 tab from activating. It is emitted when `<BTabs>` itself activates a tab: a click, the keyboard, or
 the URL hash. A `v-model` change from the parent is applied as it is, without the event, and so is
 the fallback to the first enabled tab. Its single payload object has the following properties:

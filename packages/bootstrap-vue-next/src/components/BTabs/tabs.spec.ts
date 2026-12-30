@@ -1375,6 +1375,79 @@ describe('tabs', () => {
     expect(wrapper.findAll('button')[1].classes()).not.toContain('active')
   })
 
+  describe('BTab `click` event', () => {
+    /** Two tabs, the second with a listener of its own merged with one from a wrapper (`mergeProps`) */
+    const mountMerged = (second: (event: MouseEvent) => void = () => {}) => {
+      const calls: string[] = []
+      const Wrapper = defineComponent({
+        components: { BTab },
+        inheritAttrs: false,
+        setup: () => ({ first: () => calls.push('own') }),
+        template: `<BTab value="b" title="b" v-bind="$attrs" @click="first" />`,
+      })
+      const wrapper = mount(
+        () =>
+          h(BTabs, null, () => [
+            h(BTab, { value: 'a', title: 'a' }),
+            h(Wrapper, {
+              onClick: (event: MouseEvent) => {
+                calls.push('outer')
+                second(event)
+              },
+            }),
+          ]),
+        { attachTo: document.body },
+      )
+      return { calls, wrapper }
+    }
+
+    it('runs merged listeners in order and activates the tab', async () => {
+      const { calls, wrapper } = mountMerged()
+      await nextTick()
+      await wrapper.findAll('.nav-link')[1]!.trigger('click')
+      expect(calls).toEqual(['outer', 'own'])
+      expect(wrapper.findAll('.nav-link')[1]!.classes()).toContain('active')
+    })
+
+    it('stays closed when one of the merged listeners calls preventDefault', async () => {
+      const { calls, wrapper } = mountMerged((event) => event.preventDefault())
+      await nextTick()
+      await wrapper.findAll('.nav-link')[1]!.trigger('click')
+      expect(calls).toEqual(['outer', 'own'])
+      expect(wrapper.findAll('.nav-link')[0]!.classes()).toContain('active')
+    })
+
+    it('emits the native event, also for the active tab, and not for a disabled one', async () => {
+      const wrapper = mount(BTabs, {
+        slots: {
+          default: () => [
+            h(BTab, { value: 'a', title: 'a' }),
+            h(BTab, { value: 'b', title: 'b', disabled: true }),
+          ],
+        },
+      })
+      await nextTick()
+      const [first, disabled] = wrapper.findAll('.nav-link')
+      await first!.trigger('click')
+      disabled!.element.dispatchEvent(new MouseEvent('click'))
+      const tabs = wrapper.findAllComponents(BTab)
+      expect(tabs[0]!.emitted('click')).toHaveLength(1)
+      expect(tabs[0]!.emitted('click')![0]![0]).toBeInstanceOf(MouseEvent)
+      expect(tabs[1]!.emitted('click')).toBeUndefined()
+    })
+
+    it('runs a `.once` listener once', async () => {
+      const onClick = vi.fn<() => void>()
+      const wrapper = mount(BTabs, {
+        slots: { default: () => h(BTab, { value: 'a', title: 'a', onClickOnce: onClick }) },
+      })
+      await nextTick()
+      await wrapper.get('.nav-link').trigger('click')
+      await wrapper.get('.nav-link').trigger('click')
+      expect(onClick).toHaveBeenCalledOnce()
+    })
+  })
+
   // --- Id-only selection (ID_BASED_V_MODELS) ---
 
   describe('selection by key (`value`, else `id`)', () => {

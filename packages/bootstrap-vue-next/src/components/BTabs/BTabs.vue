@@ -233,15 +233,13 @@ const enabledFrom = (step: number) => {
   return enabled[Math.max(0, Math.min(enabled.length - 1, current + step))]
 }
 
-const handleClick = (event: Readonly<MouseEvent>, index: number) => {
+const handleClick = (event: MouseEvent, index: number) => {
   const tab = tabs.value[index]
   if (!tab || tab.disabled) return
-  if (typeof tab.onClick === 'function') {
-    tab.onClick(event)
-    if (event.defaultPrevented) {
-      getSafeDocument()?.getElementById(tab.buttonId)?.blur()
-      return
-    }
+  tab.onClick(event)
+  if (event.defaultPrevented) {
+    getSafeDocument()?.getElementById(tab.buttonId)?.blur()
+    return
   }
   requestActivate(tab)
 }
