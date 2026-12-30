@@ -457,6 +457,10 @@ properties:
 | `selectAllRows`   | `() => void`               | Select all rows (applicable if the table is in [`selectable`](#row-select-support) mode                  |
 | `clearSelected`   | `() => void`               | Unselect all rows (applicable if the table is in [`selectable`](#row-select-support) mode                |
 
+On sortable columns, `BTable` adds a visually hidden hint such as "Click to sort ascending" after the
+content of these slots, so you don't need to add one. Change its text with the `labels` prop. With
+`no-footer-sorting`, footer cells have no hint.
+
 When placing inputs, buttons, selects or links within a `head(...)` or `foot(...)` slot, note that
 `head-clicked` event will not be emitted when the input, select, textarea is clicked (unless they
 are disabled). `head-clicked` will never be emitted when clicking on links or buttons inside the
@@ -681,7 +685,8 @@ Users can easily change the selecting mode by setting the `select-mode` prop.
   <kbd>Ctrl</kbd> / <kbd>Cmd</kbd>), so further <kbd>Shift</kbd> clicks adjust the same range, as
   in file managers. <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>Shift</kbd> + click adds that range
   to the selection. With no anchor on the page (none yet, or its row is filtered or paged out),
-  <kbd>Shift</kbd> + click selects only the clicked row.
+  <kbd>Shift</kbd> + click selects only the clicked row, and <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> +
+  <kbd>Shift</kbd> + click toggles it.
 
 When a table is `selectable` and the user clicks on a row, `<BTable>` will emit the `update:selected-items`
 event, passing a single argument which is the complete list of selected items. **This argument

@@ -31,7 +31,7 @@ import {
   type SlotScopeReference,
   StyleKind,
 } from '../../types'
-import { pick } from '../../utils/objectUtils'
+import { omit, pick } from '../../utils/objectUtils'
 import { buildCommonProps, colorBorderProp } from '../../utils/commonProps'
 import { containerQueryNote } from '../../utils/containerQueries'
 
@@ -725,7 +725,8 @@ export default {
         >
       >,
       slots: {
-        ...BTableLite.slots,
+        // BTable fills `custom-body` itself, for the busy and empty rows
+        ...omit(BTableLite.slots, ['custom-body']),
         // BTable adds row selection to the scopes of these BTableLite slots
         'thead-top': {
           ...BTableLite.slots['thead-top'],

@@ -28,17 +28,6 @@ export const titleCase = (str: string): string =>
     .replace(RX_START_SPACE_WORD, (_, $1, $2) => $1 + $2.toUpperCase())
 
 /**
- * Uppercases the first letter of a string and returns a new string
- *
- * @param str
- * @returns
- */
-export const upperFirst = (str: string): string => {
-  const trim = str.trim()
-  return trim.charAt(0).toUpperCase() + trim.slice(1)
-}
-
-/**
  * Escapes a string for RegExp usage.
  *
  * @param str
