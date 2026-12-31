@@ -479,6 +479,15 @@ Released 2026-11-23. **The library moved to alpha.2 in [#230](https://github.com
 
 **Alpha.2 features not ported yet** (follow-ups): menu sizing and stacked submenus, `data-bs-hash` (tabs / collapse hash sync), dialog `closedby`. The chip input → editable Combobox is ported by G2 `BCombobox` (#240).
 
+## When Bootstrap 6.0.0-alpha.3 is released
+
+We reported two alpha.2 bugs upstream. Check both in alpha.3. If one isn't fixed, leave its row as it is.
+
+| Bootstrap issue                                                                                             | If alpha.3 fixes it                                                                                                                                                                                                                                            |
+| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [#43855](https://github.com/twbs/bootstrap/issues/43855): a dialog opens without its fade                   | Delete `BDialog/_dialog.scss` (it holds only this workaround) and its `load-css` line in `src/styles/styles.scss`. Then check in a browser that the dialog fades in and that focus lands inside it: an entry state with `visibility: hidden` would break focus |
+| [#43856](https://github.com/twbs/bootstrap/issues/43856): `.hover-lift` removes a button's color transition | We ship no workaround. Remove the sentence in the "Hover lift" section of `apps/docs/src/docs/components/button.md` that says the colors change at once                                                                                                        |
+
 ## Cleanup and verification (end of the current migration)
 
 - **Audit slot scopes against the slot props rule** ([Slot props for elements the component controls](#slot-props-for-elements-the-component-controls)), once the open component PRs have merged (doing it earlier would conflict with them). For every slot: does it render an element the component controls? Then its bindable attributes go under a typed `props` object, never flat, with state and functions next to it; content-only slots get none. Work through the candidates listed in the rule, check slots added after this note, and record each scope change in the ledger.
