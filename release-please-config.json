@@ -16,11 +16,5 @@
       "release-type": "node"
     }
   },
-  "plugins": [
-    {
-      "type": "node-workspace",
-      "merge": false
-    }
-  ],
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json"
 }
