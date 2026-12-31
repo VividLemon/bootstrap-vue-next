@@ -25,41 +25,22 @@ jobs:
 
     steps:
       - name: Use Release Please
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@v5
         id: release
 
       # The logic below handles the npm publication:
 
       - name: Clone Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         if: ${{ steps.release.outputs.releases_created == 'true' }}
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
+      # No store cache here: this job publishes to npm, so it should not run a pnpm
+      # executable or packages restored from a cache that other jobs can write.
+      - name: Install pnpm and Node.js
+        uses: pnpm/setup@v3
         with:
-          node-version: 24.x.x
-          registry-url: 'https://registry.npmjs.org'
-        if: ${{ steps.release.outputs.releases_created == 'true' }}
-
-      - name: Install PNPM
-        uses: pnpm/action-setup@v4
-        id: pnpm-install
-        if: ${{ steps.release.outputs.releases_created == 'true' }}
-
-      - name: Get PNPM Store Directory
-        id: pnpm-cache
-        shell: bash
-        run: |
-          echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
-        if: ${{ steps.release.outputs.releases_created == 'true' }}
-
-      - name: Setup PNPM Cache
-        uses: actions/cache@v3
-        with:
-          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
+          runtime: node@24
+          install: false
         if: ${{ steps.release.outputs.releases_created == 'true' }}
 
       - name: Install Dependencies
@@ -70,6 +51,8 @@ jobs:
         run: pnpm run build --filter bootstrap-vue-next --filter @bootstrap-vue-next/nuxt --filter @bootstrap-vue-next/mcp
         if: ${{ steps.release.outputs.releases_created == 'true' }}
 
+      # pnpm publishes without the npm CLI. With `id-token: write` it uses npm trusted
+      # publishing (OIDC) and attaches provenance on its own, so no token is needed.
       - name: Publish Main
         run: pnpm publish --tag latest --filter bootstrap-vue-next --access=public
         if: ${{ steps.release.outputs.releases_created == 'true' && steps.release.outputs['packages/bootstrap-vue-next--release_created'] == 'true' }}
@@ -82,11 +65,49 @@ jobs:
         run: pnpm publish --tag latest --filter @bootstrap-vue-next/mcp --access=public
         if: ${{ steps.release.outputs.releases_created == 'true' && steps.release.outputs['packages/mcp--release_created'] == 'true' }}
 
-  deploy-docs:
+  # Building and deploying the docs are separate jobs on purpose: when
+  # upload-pages-artifact and deploy-pages run in the same job, deploy-pages can
+  # list the run's artifacts before the just-finalized upload is visible and fail
+  # with 'No artifacts named "github-pages"' (actions/deploy-pages#451).
+  build-docs:
     needs: release-please
     if: ${{ needs.release-please.outputs.releases_created == 'true' && needs.release-please.outputs.bootstrap_vue_next_release_created == 'true' }}
     permissions:
       contents: read
+      pages: read # configure-pages reads the Pages site config
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install pnpm and Node.js
+        uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          cache: true
+          install: false
+
+      - name: Install Dependencies
+        run: pnpm install --ignore-scripts --frozen-lockfile
+
+      - name: Build Documentation
+        run: pnpm run build --filter docs
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload Artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./apps/docs/.vitepress/dist
+
+  deploy-docs:
+    needs: build-docs
+    permissions:
       pages: write
       id-token: write
 
@@ -99,48 +120,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Clone Repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24.x.x
-
-      - name: Install PNPM
-        uses: pnpm/action-setup@v4
-        id: pnpm-install
-
-      - name: Get PNPM Store Directory
-        id: pnpm-cache
-        shell: bash
-        run: |
-          echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
-
-      - name: Setup PNPM Cache
-        uses: actions/cache@v4
-        with:
-          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-
-      - name: Install Dependencies
-        run: pnpm install --ignore-scripts --frozen-lockfile
-
-      - name: Build Documentation
-        run: pnpm run build --filter docs
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./apps/docs/.vitepress/dist
-
       - name: Deploy Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
