@@ -481,12 +481,12 @@ Released 2026-11-23. **The library moved to alpha.2 in [#230](https://github.com
 
 ## When Bootstrap 6.0.0-alpha.3 is released
 
-We reported two alpha.2 bugs upstream. Check both in alpha.3. If one isn't fixed, leave its row as it is.
+We reported two alpha.2 bugs upstream. The library ships no temporary fix for either (decided 2026-12-30), so check both in alpha.3:
 
-| Bootstrap issue                                                                                             | If alpha.3 fixes it                                                                                                                                                                                                                                            |
-| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [#43855](https://github.com/twbs/bootstrap/issues/43855): a dialog opens without its fade                   | Delete `BDialog/_dialog.scss` (it holds only this workaround) and its `load-css` line in `src/styles/styles.scss`. Then check in a browser that the dialog fades in and that focus lands inside it: an entry state with `visibility: hidden` would break focus |
-| [#43856](https://github.com/twbs/bootstrap/issues/43856): `.hover-lift` removes a button's color transition | We ship no workaround. Remove the sentence in the "Hover lift" section of `apps/docs/src/docs/components/button.md` that says the colors change at once                                                                                                        |
+| Bootstrap issue                                                                                             | What to check                                                                                                                 | If it is fixed                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [#43855](https://github.com/twbs/bootstrap/issues/43855): a dialog opens without its fade                   | In a browser, the dialog fades in and focus still lands inside it. An entry state with `visibility: hidden` would break focus | Nothing to change                                                                                                                |
+| [#43856](https://github.com/twbs/bootstrap/issues/43856): `.hover-lift` removes a button's color transition | A lifted button fades its colors on hover                                                                                     | Remove the sentence in the "Hover lift" section of `apps/docs/src/docs/components/button.md` that says the colors change at once |
 
 ## Cleanup and verification (end of the current migration)
 
