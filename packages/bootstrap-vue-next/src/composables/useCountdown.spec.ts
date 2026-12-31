@@ -1,21 +1,6 @@
-import type {UseTimestampOptions} from '@vueuse/core'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {nextTick, ref} from 'vue'
 import {useCountdown} from './useCountdown'
-
-// VueUse 15 removed the interval and immediate options of useTimestamp, drop them like it does
-vi.mock('@vueuse/core', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@vueuse/core')>()
-  return {
-    ...actual,
-    useTimestamp: ({
-      interval: _interval,
-      immediate: _immediate,
-      ...options
-    }: UseTimestampOptions<true> & {interval?: unknown; immediate?: unknown}) =>
-      actual.useTimestamp(options),
-  }
-})
 
 describe('useCountdown', () => {
   beforeEach(() => {

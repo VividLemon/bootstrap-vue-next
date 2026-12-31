@@ -342,4 +342,29 @@ describe('useShowHide', () => {
     expect(mounted.state.showRef.value).toBe(true)
     mounted.wrapper.unmount()
   })
+
+  it('does not run a throttled show or hide again after the throttle delay', async () => {
+    vi.useFakeTimers()
+    // A prevented request leaves the state alone, so every call that runs emits
+    const preventing = (prevented: string) =>
+      vi.fn<(name: string, event: BvTriggerableEvent) => void>((name, event) => {
+        if (name === prevented) event.preventDefault()
+      })
+
+    const showEmit = preventing('show')
+    const hidden = mountShowHide(showEmit)
+    hidden.state.throttleShow()
+    hidden.state.throttleShow()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(count(showEmit, 'show')).toBe(1)
+    hidden.wrapper.unmount()
+
+    const hideEmit = preventing('hide')
+    const visible = mountShowHide(hideEmit, {}, true)
+    visible.state.throttleHide('close-on-hide')
+    visible.state.throttleHide('close-on-hide')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(count(hideEmit, 'hide')).toBe(1)
+    visible.wrapper.unmount()
+  })
 })

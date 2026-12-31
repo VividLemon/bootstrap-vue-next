@@ -15,7 +15,7 @@
     "format": "oxfmt src/"
   },
   "dependencies": {
-    "@vueuse/core": "~14.2.1",
+    "@vueuse/core": "^15.1.0",
     "bootstrap": "^5.3.8",
     "bootstrap-vue-next": "workspace:^",
     "vue": "3.5.41",
