@@ -10,7 +10,9 @@ match:
   - BCarousel
   - sliding-start
   - sliding-end
-  - label-indicators
+  - label-goto-slide
+  - label-next
+  - label-prev
   - indicators-button-label
   - caption-html
   - text-html
@@ -44,7 +46,16 @@ Migration notes for BCarousel from BootstrapVue to BootstrapVueNext.
 ## Breaking Change
 
 The `sliding-start` and `sliding-end` events have been renamed to `slide` and `slid`.
-The `label-indicators` prop has been renamed to `indicators-button-label`.
+
+The label props have been renamed:
+
+| BootstrapVue       | BootstrapVueNext          | Default in BootstrapVue | Default in BootstrapVueNext |
+| ------------------ | ------------------------- | ----------------------- | --------------------------- |
+| `label-goto-slide` | `indicators-button-label` | `Goto slide`            | `Slide`                     |
+| `label-next`       | `controls-next-text`      | `Next slide`            | `Next`                      |
+| `label-prev`       | `controls-prev-text`      | `Previous slide`        | `Previous`                  |
+
+`label-indicators` is unchanged.
 
 See the [v-html](/docs/migration-data/patterns/v-html-props) section for information on deprecation of the `caption-html` and `text-html` props
 on `BCarouselSlide`.

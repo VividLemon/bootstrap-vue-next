@@ -128,11 +128,7 @@ has been replaced by a `split-click` which provides the native mouse event. This
 naming the event 'click' was hiding the native `click` event so supressing the that event for
 parents that might have unexpected actions (such as a link navigating to a new page) was difficult.
 
-<DeprecatedFeature :reason="DeprecationReason.INSUFFICIENT_DEMAND" what="`toggleAttrs` prop on `BDropdown`">
-  This prop will not be implemented for v1 due to insufficient demand.
-</DeprecatedFeature>
-
-The `toggle-tag` prop is removed. The toggle is always a `<button>`.
+The `toggle-tag` prop is removed. The toggle is always a `<button>`. The `toggle-attrs` prop is unchanged.
 
 If you call methods through a template ref, `updatePopper()` is gone. `show()`, `hide()` and `toggle()` are unchanged.
 

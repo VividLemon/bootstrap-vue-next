@@ -22,6 +22,7 @@ match:
   - selected-variant
   - selection-variant
   - sort-changed
+  - context-changed
   - "update:sort-by"
   - sort-direction
   - initial-sort-direction
@@ -84,20 +85,15 @@ The slot `emptyfiltered` has been renamed to `empty-filtered` for consistency.
 The following features are not included in v1:
 
 <DeprecatedFeature :reason="DeprecationReason.INSUFFICIENT_DEMAND">
-  The <code>no-footer-sorting</code> prop. Footer sorting can be controlled through table structure.
-</DeprecatedFeature>
-
-<DeprecatedFeature :reason="DeprecationReason.INSUFFICIENT_DEMAND">
   RegExp support for the <code>filter</code> prop. Use the <code>filterFunction</code> prop for complex filtering logic.
-</DeprecatedFeature>
-
-<DeprecatedFeature :reason="DeprecationReason.VUE3_BOOTSTRAP5_CHANGES">
-  The <code>context-changed</code> event. Use the <code>change</code> event and the exposed <code>displayItems</code> function as demonstrated in [the documentation](/docs/components/table#complete-example).
 </DeprecatedFeature>
 
 <DeprecatedFeature :reason="DeprecationReason.VUE3_BOOTSTRAP5_CHANGES">
   The <code>refreshed</code> event. Call the exposed <code>refresh()</code> method and watch <code>change</code> or <code>filtered</code> events.
 </DeprecatedFeature>
+
+The `context-changed` event still exists, but its payload is different. It is `{filter, sortBy, currentPage, perPage}`, where `sortBy` is the
+array from the `sort-by` model. `sortDesc` and `apiUrl` are removed.
 
 `filter-included-fields` and `filter-ignored-fields` have been replaced by a single `filterable` prop.
 
@@ -115,6 +111,7 @@ Sorting has been significantly reworked. Read the [sorting section](/docs/compon
 - The `sort-compare` function has a new signature, see [Custom sort functions](#custom-sort-functions).
 - `sort-compare-locale` and `sort-compare-options` are removed.
 - `multi-sort` functionality has been implemented.
+- `no-footer-sorting`, `label-sort-asc`, `label-sort-desc` and `label-sort-clear` are unchanged.
 
 `table-variant` is replaced with `variant` for consistency. `BThead` and `BTfoot` also use `variant` instead of `head-variant` and `foot-variant`.
 `BTable` itself still has `head-variant` and `foot-variant`.
@@ -144,10 +141,6 @@ BootstrapVue adds utility classes to the `<table>` including `b-table-select-sin
 
 <DeprecatedFeature :reason="DeprecationReason.INSUFFICIENT_DEMAND">
   The <code>aria-multiselect</code> attribute. Modern screen readers handle table selection adequately.
-</DeprecatedFeature>
-
-<DeprecatedFeature :reason="DeprecationReason.MODERN_ALTERNATIVE">
-  The <code>label-sort-clear</code>, <code>label-sort-asc</code>, and <code>label-sort-desc</code> props. These provided hidden text for screen readers to indicate sorting actions. BTable now uses proper ARIA attributes (<code>aria-label</code>, <code>aria-sort</code>) on header elements which provide the same accessibility information in a modern, standards-compliant way.
 </DeprecatedFeature>
 
 Helper components (`BTbody`, `BThead`, `BTfoot`, `BTr`, `BTh`, `BTd`) use semantic HTML elements that provide implicit ARIA roles. `BTh` automatically calculates the `scope` attribute based on `colspan` and `rowspan` props.
@@ -293,7 +286,7 @@ of a method in the component is deprecated.
 
 `sortKey` and `sortDirection` are deprecated, use the table's `sortBy` model as documented [here](/docs/components/table#sorting) instead.
 
-`filterByFormatted` is implemented, but does not take a format function as an argument.
+`filterByFormatted` still accepts `true` or a function. The function now receives `{value, key, item}`, like `formatter`.
 
 ## Migration Notes
 

@@ -47,6 +47,8 @@ Migration notes for BNavbar from BootstrapVue to BootstrapVueNext.
 
 The `type` prop is deprecated. Use the `v-b-color-mode` directive or `useColorMode` composable instead. Details in our [docs](/docs/components/navbar#color-schemes)
 
+The `sticky` prop is no longer a boolean. Replace `sticky` with `sticky="top"`. `sticky="bottom"` is new.
+
 ### BNavbarNav
 
 `align` prop now takes values from [`AlignmentJustifyContent`](/docs/types#alignment): `start`, `center`, `end`, `between`, `around`, and `evenly`

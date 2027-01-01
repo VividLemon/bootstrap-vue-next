@@ -43,9 +43,7 @@ Migration notes for BFormRating from BootstrapVue to BootstrapVueNext.
 `BFormRating` is now available in BootstrapVueNext, preserving most of the original BootstrapVue functionality under Vue 3's v-model conventions.
 See the [Vue 3 migration guide](https://v3-migration.vuejs.org/breaking-changes/v-model.html) for details on the new `v-model` syntax.
 
-<DeprecatedFeature :reason="DeprecationReason.INSUFFICIENT_DEMAND" what="the internationalization feature">
-  The `locale` prop for localized display and RTL support will not be implemented for v1 due to insufficient demand.
-</DeprecatedFeature>
+The `locale` prop still formats the displayed value and sets the text direction. It accepts a single locale, while BootstrapVue also accepted an array of locales.
 
 The `stars` prop has been renamed to `length`.
 
