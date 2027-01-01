@@ -367,4 +367,5 @@ Written 2026-12-30 from the answers. PRs in one round touch different components
 - Development warnings, after the global defaults: D2, D4, E3.
 - Hydration tests from #229 and their fixes: O14.
 - Phase 3 and release: O33 before the docs, O32 before the first release, O34 with the API docs, then the dependency upgrade and VueUse 15 (O4).
+- At the end, after every migration: update the docs to v100, fix their glitches and tour the whole site ([plan and known glitches](./BOOTSTRAP_V6_MIGRATION.md#post-migration-fix-up-and-tour-the-docs-site)).
 - Bootstrap bug reports: O40, N5. Both filed. The library ships no temporary fix, so `BDialog/_dialog.scss` is removed in its own PR. What to check in alpha.3 is in `BOOTSTRAP_V6_MIGRATION.md`.

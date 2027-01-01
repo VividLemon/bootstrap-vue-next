@@ -552,6 +552,27 @@ Decided 2026-12-23. Turn on type-aware rules in the root Vite+ lint config (`lin
 3. Pick the rules. Calls that ignore a promise on purpose (`show()`, `hide()`, `toggle()`) need a `void` in front.
 4. Fix or annotate the existing code and turn it on in its own PR. `vue-tsc` keeps doing the type check.
 
+## Post-migration: fix up and tour the docs site
+
+Decided 2026-12-31. This step comes after every component migration and after the two post-migration steps above, so the tour sees the final components and the generated API tables. Until then, docs glitches are collected here instead of being fixed one by one.
+
+1. **Update the content to v100.** Go through every page under `apps/docs/src/docs` and every demo. The text, code examples and links must describe the v100 API, with no v1 names, props, classes or markup left. The [v1 migration guide](./MIGRATION_GUIDES.md) is the exception: it describes v1 on purpose.
+2. **Fix the known glitches** in the list below.
+3. **Tour the whole site in a browser.** Open every page in light and dark mode, at desktop and phone width. Use each demo with the mouse and the keyboard, and check the navbar, sidebar, "On this page" list, search, copy button, StackBlitz button and "Migration Notes" button. Watch the console for errors and hydration warnings. Add what you find to the list, then fix it.
+4. **Check the built site with a script:** no broken internal link or anchor, no empty code block, and no page wider than a phone screen.
+
+### Known glitches
+
+Add to this list when you notice a docs problem during the migration.
+
+- [ ] **Info, tip and warning boxes are unreadable in dark mode.** The text keeps its light-mode color (`rgb(60, 60, 67)`) on a dark background. See `/docs/components/app`, which has all three. VitePress switches its colors on a `.dark` class on `<html>`, but the docs only set `data-bs-theme="dark"`. Either keep `.dark` in step with the color mode or map the variables under `[data-bs-theme='dark']`, without a flash on load.
+- [ ] **Code examples are hard to read in dark mode**, for the same reason: Shiki's `--shiki-light` colors are used instead of `--shiki-dark`. The `.vp-code-light` / `.vp-code-dark` rules in `Layout.vue` were written for an older VitePress.
+- [ ] **25 examples show their whole file** instead of only the template. Their pages asked for a `#template` region that the demo file doesn't have, which VitePress now rejects, so the region was removed from the page. Add the region to the demo and to the page where the short version reads better. Pages: app, button, combobox, form-file, placeholder, popover, spinner, tabs, tooltip, and the v1 guide's `v-b-tooltip`.
+- [ ] **Links to a missing anchor:** `button#comp-ref-b-close-button` in `drawer.md`, `#comp-ref--props` in `LinkExternal.vue`, and three on `/docs/components` (`#v-model-support`, `#simple-tables`, `#light-weight-tables`).
+- [ ] **"On this page" puts a nested entry beside its parent** instead of below it ("Overview" and "v-model Support" on `/docs/components/alert`), which can add a horizontal scrollbar.
+- [ ] **The navbar is collapsed behind its button on every screen width.** In 1.x it opens into a row at `lg`. `Layout.vue` got `:expand="false"` in [#226](https://github.com/VividLemon/bootstrap-vue-next/pull/226) and still holds its links in a `BCollapse`, which v6 never expands. Move the links to a `BNavbarDrawer` and set `expand="lg"`.
+- [ ] **The docs build prints "Unexpected header structure"** many times, with an empty header list. Find out which pages cause it and whether anything is missing from them.
+
 ## Final step: consolidate the library rules for agents
 
 The second-to-last step of the v6 migration, after everything above (including Post-migration) and before the [code comment audit](#absolute-last-step-audit-code-comments). Its goal is to consolidate the library-wide rules decided during the migration so they outlive this plan. Write rules, not reasoning: the reasoning stays in git history and the architecture docs.
