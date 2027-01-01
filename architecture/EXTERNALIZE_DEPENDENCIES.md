@@ -26,8 +26,8 @@ With a package in `external`, `dist` keeps `import {useEventListener} from '@vue
 | Situation                                                      | Result                                                                 |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | App doesn't use the package                                    | One copy (installed as our dependency); bundle size unchanged          |
-| App's version satisfies our range (we `^14.2.1`, app `14.3.0`) | One shared copy; the app's bug fixes reach the library; smaller bundle |
-| App's version is outside our range (app `15.x`)                | Two copies, as today                                                   |
+| App's version satisfies our range (we `^15.1.0`, app `15.2.0`) | One shared copy; the app's bug fixes reach the library; smaller bundle |
+| App's version is outside our range (app `14.x`)                | Two copies, as today                                                   |
 
 npm and yarn deduplicate compatible versions on install; pnpm usually does too, and `pnpm dedupe` / `npm dedupe` merges a stale lockfile copy. The library's tested compatibility is expressed by the `dependencies` range, exactly as `peerDependencies.vue` does for Vue.
 
@@ -75,7 +75,7 @@ The saving grows with how much vueuse and Floating UI the app and the library bo
 
 2. **`package.json`**:
    - `dependencies` holds every package imported at runtime: `@vueuse/core`, `@floating-ui/vue`, plus `@vueuse/integrations` and `focus-trap` while `BModal` / `BOffcanvas` still use `useActivatedFocusTrap` (the v6 Dialog work removes them, G1 Q9), and `reka-ui` (it stays: `BCombobox` and `BDatepicker` are built on it, G2 / G4). `@floating-ui/core` stays only if imported directly.
-   - Widen ranges to caret: `@vueuse/core: ^14.2.1` (today `~14.2.1`, which blocks deduplication with any 14.3+ app).
+   - Widen ranges to caret: `@vueuse/core: ^15.1.0` (done; `~15.0.0` blocked deduplication with any 15.1+ app).
    - Remove from optional `peerDependencies` every package that is now in `dependencies`; keep `vue` (required) and `vue-router` (optional, type-only). (`vanilla-calendar-pro` is no longer used: G4's Datepicker moved to reka-ui on 2026-11-20.)
    - `@internationalized/date` stays an optional peer (reka-ui depends on it, and `BDatepicker` converts its ISO strings through it).
 
