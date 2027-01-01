@@ -1,0 +1,306 @@
+---
+id: btable
+title: 'v1: BTable Migration'
+description: 'Migration notes for BTable from BootstrapVue to BootstrapVueNext.'
+category: components
+components:
+  - BTable
+  - BTbody
+  - BThead
+  - BTfoot
+  - BTr
+  - BTh
+  - BTd
+match:
+  - BTable
+  - empty-filtered
+  - filter-included-fields
+  - filter-ignored-fields
+  - filter-debounce
+  - no-sort-reset
+  - must-sort
+  - selected-variant
+  - selection-variant
+  - sort-changed
+  - context-changed
+  - 'update:sort-by'
+  - sort-direction
+  - initial-sort-direction
+  - sort-compare
+  - multi-sort
+  - table-variant
+  - tbody-tr-attr
+  - tbody-transition-props
+  - sort-compare-locale
+  - sort-compare-options
+  - row-details
+  - emptyfiltered
+tags:
+  - migration
+  - components
+  - btable
+safeRewrite: false
+migrationType: component-migration
+introducedIn: v1
+replacement:
+  clearSelected(): selection.clearSelected()
+  selectAll(): selection.selectAll()
+  toggleSelectAll(): selection.toggleSelectAll()
+  selectedItems: selection.selectedItems
+  expandedItems: expansion.expandedItems
+manualReviewRequired: true
+deprecated:
+  - clearSelected()
+  - selectAll()
+  - toggleSelectAll()
+  - selectedItems
+  - expandedItems
+related:
+  - v-html-props
+confidence: high
+---
+
+# v1: BTable Migration
+
+## Summary
+
+Migration notes for BTable from BootstrapVue to BootstrapVueNext.
+
+## Affected APIs
+
+- BTable
+- BTbody
+- BThead
+- BTfoot
+- BTr
+- BTh
+- BTd
+
+## Breaking Change
+
+See the [v-html](/docs/migration-guide/v1/patterns/v-html-props) section for information on deprecation of the `html` prop.
+
+The slot `emptyfiltered` has been renamed to `empty-filtered` for consistency.
+
+The following features are not included in v1:
+
+<DeprecatedFeature :reason="DeprecationReason.INSUFFICIENT_DEMAND">
+  RegExp support for the <code>filter</code> prop. Use the <code>filterFunction</code> prop for complex filtering logic.
+</DeprecatedFeature>
+
+<DeprecatedFeature :reason="DeprecationReason.VUE3_BOOTSTRAP5_CHANGES">
+  The <code>refreshed</code> event. Call the exposed <code>refresh()</code> method and watch <code>change</code> or <code>filtered</code> events.
+</DeprecatedFeature>
+
+The `context-changed` event still exists, but its payload is different. It is `{filter, sortBy, currentPage, perPage}`, where `sortBy` is the
+array from the `sort-by` model. `sortDesc` and `apiUrl` are removed.
+
+`filter-included-fields` and `filter-ignored-fields` have been replaced by a single `filterable` prop.
+
+`filter-debounce` has been replaced by `debounce`.
+
+`no-sort-reset` is deprecated. Use `must-sort`. By default, sortability can be reset by clicking (3) times [asc => desc => undefined => asc...]
+
+`selected-variant` has been renamed to `selection-variant` for internal consistency.
+
+Sorting has been significantly reworked. Read the [sorting section](https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/components/table#sorting) of our documentation. Some specific changes include the following:
+
+- `sort-changed` event is replaced by the `update:sort-by` event.
+- `sort-direction` has been renamed `initial-sort-direction` for clarity.
+- The sort icons have been changed.
+- The `sort-compare` function has a new signature, see [Custom sort functions](#custom-sort-functions).
+- `sort-compare-locale` and `sort-compare-options` are removed.
+- `multi-sort` functionality has been implemented.
+- `no-footer-sorting`, `label-sort-asc`, `label-sort-desc` and `label-sort-clear` are unchanged.
+
+`table-variant` is replaced with `variant` for consistency. `BThead` and `BTfoot` also use `variant` instead of `head-variant` and `foot-variant`.
+`BTable` itself still has `head-variant` and `foot-variant`.
+
+`tbody-tr-attr` has been renamed to `tbody-tr-attrs`. In the function form of `tbody-tr-attrs` and `tbody-tr-class`, the `type` argument of an
+expanded row is `row-expansion` instead of `row-details`.
+
+`tbody-transition-props` and `tbody-transition-handlers` are removed.
+
+The slot scope for `table-colgroup` slot now only contains the `fields` prop, with the `columns` prop removed.
+
+BootstrapVue used the main v-model binding to expose a readonly version of the displayed items. This is deprecated. Instead,
+use the exposed function `displayedItems` as demonstrated in [the documentation](https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/components/table#complete-example).
+
+The semantics of the `row-selected` event have changed. `row-selected` is now emitted for each selected
+row and sends the single row's item as it's parameter. There is a new matching event called `row-unselected`
+that is emitted for each row that is unselected. There is also a named model `selectedItems` that behaves
+like the BSV `row-selected` event, emitting an array of all seleted rows. An example of this is available
+in [the documentation](https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/components/table#row-select-support)
+
+All row-level events (`row-clicked`, `row-dblclicked`, `row-hovered`, `row-unhovered`,
+`row-contextmenu`, `row-middle-clicked`) now emit a single payload object with `{item, index, event}`
+instead of positional arguments. The `head-clicked` event likewise now emits
+`{key, field, event, isFooter}` as one object payload.
+
+BootstrapVue adds utility classes to the `<table>` including `b-table-select-single`,`b-table-select-multi`, and `b-table-select-range`, these have been deprecated, as the functionality should be easily replicated by the developer without adding to the API surface.
+
+<DeprecatedFeature :reason="DeprecationReason.INSUFFICIENT_DEMAND">
+  The <code>aria-multiselect</code> attribute. Modern screen readers handle table selection adequately.
+</DeprecatedFeature>
+
+Helper components (`BTbody`, `BThead`, `BTfoot`, `BTr`, `BTh`, `BTd`) use semantic HTML elements that provide implicit ARIA roles. `BTh` automatically calculates the `scope` attribute based on `colspan` and `rowspan` props.
+
+The `filtered` event has a single argument `Item[]` rather than two arguments with an array and length. The semantics haven't changed.
+
+Heading and data row accessibility is implemented via keyboard navigation (tab and arrow keys for sortable headers and selectable rows) and proper semantic HTML structure.
+
+### Custom sort functions
+
+::: warning No error or warning is shown
+An old `sort-compare` function still runs, but with different arguments.
+:::
+
+`sort-compare` now receives `(a, b, key)`, where `a` and `b` are the row items. Write it for ascending order; the table reverses the result for descending order.
+
+- The `sortDesc`, `formatter`, `localeOptions` and `locale` arguments are removed. Do locale-aware sorting inside the function.
+- The function must always return a number. BootstrapVue used its default sorting when the function returned `null` or `false`. BootstrapVueNext does not.
+- You can now also set `sortCompare` on a single field.
+
+<<< FRAGMENT ../snippets/TableSortCompareBefore.ts#snippet{typescript}
+
+becomes
+
+<<< FRAGMENT ../snippets/TableSortCompareAfter.ts#snippet{typescript}
+
+See [custom sort comparers](https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/components/table#custom-sort-comparers) for details.
+
+### Row Expansion (formerly Row Details)
+
+**Terminology changes:** BootstrapVue used "details" terminology for expanding rows, which has been changed to "expansion" for clarity and linguistic correctness. The following changes have been made:
+
+- Scoped slot variable `detailsShowing` is now `expansionShowing`
+- Scoped slot function `toggleDetails` is now `toggleExpansion`
+- The concept of "detailed items" is now "expanded items"
+
+**v-model instead of object property:** The expansion state is no longer tracked using a property on item objects. Instead, use the `v-model:expanded-items` binding to manage which rows are expanded.
+
+**Before (BootstrapVue):**
+
+<<< FRAGMENT ../snippets/TableRowExpansionBefore.vue{vue}
+
+**After (BootstrapVueNext):**
+
+<<< FRAGMENT ../snippets/TableRowExpansionAfter.vue{vue}
+
+**Using with Primary Key:**
+
+When using a `primary-key`, expansion state persists across item array updates (like pagination or "Load more"). To set default expanded items with a `primary-key`, you must use the table's template ref `expansion.get()` function:
+
+<<< FRAGMENT ../snippets/TableRowExpansionPrimaryKey.vue{vue}
+
+The `row-details` slot has been renamed to `row-expansion`.
+
+### Template Ref API
+
+**BREAKING: Template ref API reorganized into namespaced structure**
+
+The BTable template ref API has been reorganized from a flat structure to a namespaced structure with `expansion` and `selection` properties. This improves organization and makes it clearer which methods and properties relate to which feature.
+
+**Selection API changes:**
+
+Methods and properties related to row selection are now accessed via `ref.selection.*`:
+
+- `clearSelected()` → `selection.clearSelected()`
+- `selectAll()` → `selection.selectAll()`
+- `toggleSelectAll()` → `selection.toggleSelectAll()`
+- `selectedItems` → `selection.selectedItems`
+
+**Expansion API changes:**
+
+Methods and properties related to row expansion are now accessed via `ref.expansion.*`:
+
+- `expandedItems` → `expansion.expandedItems`
+- New methods available: `expansion.expandAll()`, `expansion.collapseAll()`, `expansion.toggleExpandAll()`
+
+**Before (flat structure):**
+
+<<< FRAGMENT ../snippets/TableRefApiBefore.vue{vue}
+
+**After (namespaced structure):**
+
+<<< FRAGMENT ../snippets/TableRefApiAfter.vue{vue}
+
+**Expansion API example:**
+
+<<< FRAGMENT ../snippets/TableExpansionApi.vue{vue}
+
+### Item Provider Functions
+
+To use an items provider, set the `provider` prop to a provider function and leave the
+`items` prop undefined (unlike in BootstrapVue, where the `items` prop was overloaded). See
+our [documentation](https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/components/table#using-items-provider-functions) for details.
+
+The items provider function `ctx` parameter now contains `sortBy` array rather than `sortBy` and `sortDesc` fields -
+see the [sorting docs](https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/components/table#sorting) for details
+
+The table prop `api-url` and the items provider function `ctx` parameter `apiUrl` field are both deperecdated
+as they are easily replaced by direct management of the api call by the user.
+
+The items provider no longer includes an optional callback parameter, use the async method of calling instead.
+
+### Field Definitions
+
+**BREAKING: `field.key` no longer supports nested paths**
+
+In BootstrapVue, the `field.key` property could be set to nested string paths like `name.firstName` to access nested properties. This is no longer supported. The `key` property must now be a simple string identifier used only for column identification and slot names.
+
+**New `accessor` property for data access**
+
+To access nested or computed data, use the new optional `accessor` property:
+
+- For root-level properties: The `accessor` can be a string matching a root property name (e.g., `'email'`)
+- For nested or computed values: The `accessor` should be a function that receives the row item and returns the value
+- If omitted, the `key` property is used by default (for root-level properties only)
+
+**Before (BootstrapVue):**
+
+<<< FRAGMENT ../snippets/TableFieldDefinitionsBefore.ts#snippet{typescript}
+
+**After (BootstrapVueNext):**
+
+<<< FRAGMENT ../snippets/TableFieldDefinitionsAfter.ts#snippet{typescript}
+
+**BREAKING: Function signatures changed to use single parameter objects**
+
+The following TableField properties now accept a single parameter object instead of multiple positional parameters:
+
+- `formatter`: Now receives `{value, key, item}` instead of `(value, key, item)`
+- `tdAttr`: Now receives `{value, key, item}` instead of `(value, key, item)`
+- `thAttr`: Now receives `{value, key, item, type}` instead of `(value, key, item, type)`
+
+**Before (BootstrapVue):**
+
+<<< FRAGMENT ../snippets/TableFieldFunctionsBefore.ts#snippet{typescript}
+
+**After (BootstrapVueNext):**
+
+<<< FRAGMENT ../snippets/TableFieldFunctionsAfter.ts#snippet{typescript}
+
+`formatter` Only the callback function value for this field is implemented, adding the name
+of a method in the component is deprecated.
+
+`sortKey` and `sortDirection` are deprecated, use the table's `sortBy` model as documented [here](https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/components/table#sorting) instead.
+
+`filterByFormatted` still accepts `true` or a function. The function now receives `{value, key, item}`, like `formatter`.
+
+## Migration Notes
+
+- Extracted from the canonical BootstrapVue → BootstrapVueNext migration guide.
+- Review related migrations for shared prop, event, and slot changes.
+
+## Safe Automatic Rewrite
+
+No. This entry includes behavioral or structural changes and should be reviewed manually before applying automated transforms.
+
+## Related Migrations
+
+- [v-html-props](/docs/migration-guide/v1/patterns/v-html-props)
+
+<script setup lang="ts">
+import {DeprecationReason} from '../../../../types/deprecation'
+</script>

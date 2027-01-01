@@ -1,6 +1,7 @@
 ---
 title: Menu
 description: 'Menus are toggleable overlays for lists of links, actions and free content, positioned next to their toggle with Floating UI.'
+migrationGuide: 'v100-bdropdown'
 ---
 
 `BMenu` renders Bootstrap's Menu: a toggle button and a `.menu` panel next to it. The menu opens on click (or with the arrow keys), not on hover, and is positioned with [Floating UI](https://floating-ui.com/). It replaces the `BDropdown` component of earlier versions.

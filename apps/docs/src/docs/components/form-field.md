@@ -1,6 +1,7 @@
 ---
 title: Form Field
 description: '`BFormField` pairs one form control with its label, description and validation feedback, and `BFormGroup` gathers several fields or controls under one label. They render Bootstrap v6 Field markup.'
+migrationGuide: 'v100-bformgroup'
 ---
 
 <<< DEMO ./demo/FormFieldOverview.vue

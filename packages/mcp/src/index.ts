@@ -12,7 +12,9 @@ import packageJson from '../package.json' with { type: 'json' }
 import { DEFAULT_DOCS_BASE_URL, DOCS_BASE_URL_ENV_VAR, DocsSource } from './docs-source.js'
 import {
   MigrationKnowledgeBase,
+  migrationGuides,
   type MigrationCategory,
+  type MigrationGuide,
   type MigrationMatch,
 } from './migration-knowledge-base.js'
 
@@ -34,6 +36,13 @@ interface CreateServerOptions {
   fetch?: typeof fetch
 }
 
+const guideProperty = {
+  description:
+    'Which migration guide to use. "v100": BootstrapVueNext v1 to v100 and later v100 releases such as v101. "v1": BootstrapVue to BootstrapVueNext v1.',
+  enum: migrationGuides,
+  type: 'string',
+} as const
+
 const toolDefinitions = [
   {
     annotations: {
@@ -41,9 +50,11 @@ const toolDefinitions = [
       readOnlyHint: true,
     },
     description:
-      'Fetch the migration knowledge-base overview plus the primary cross-cutting migration overview entry.',
+      'Fetch the overview of a migration guide (v100 by default) plus its primary cross-cutting entry.',
     inputSchema: {
-      properties: {},
+      properties: {
+        guide: guideProperty,
+      },
       type: 'object',
     },
     name: 'fetch_migration_overview',
@@ -54,9 +65,10 @@ const toolDefinitions = [
       readOnlyHint: true,
     },
     description:
-      'Fetch a migration entry by id or alias such as "bmodal", "v-b-tooltip", or "migration guide".',
+      'Fetch a migration entry by id or alias such as "bmodal", "v100-bmodal", or "migration guide". Ids of the v100 guide start with "v100-".',
     inputSchema: {
       properties: {
+        guide: guideProperty,
         id: {
           description: 'Migration entry id or alias.',
           type: 'string',
@@ -78,9 +90,10 @@ const toolDefinitions = [
       properties: {
         category: {
           description: 'Optional category filter.',
-          enum: ['patterns', 'props', 'components', 'directives'],
+          enum: ['patterns', 'props', 'components', 'directives', 'composables'],
           type: 'string',
         },
+        guide: guideProperty,
         limit: {
           description: 'Maximum number of matches to return. Defaults to 8.',
           minimum: 1,
@@ -104,6 +117,7 @@ const toolDefinitions = [
     description: 'Expand the related migration entries for a specific entry id or alias.',
     inputSchema: {
       properties: {
+        guide: guideProperty,
         id: {
           description: 'Migration entry id or alias.',
           type: 'string',
@@ -122,6 +136,7 @@ const toolDefinitions = [
     description: 'Identify likely migration entries from a list of user-provided terms.',
     inputSchema: {
       properties: {
+        guide: guideProperty,
         includeRelated: {
           description: 'Whether to expand directly related migration entries.',
           type: 'boolean',
@@ -148,6 +163,7 @@ const toolDefinitions = [
       'Generate an upgrade checklist that splits likely safe rewrites from manual-review migrations.',
     inputSchema: {
       properties: {
+        guide: guideProperty,
         includeRelated: {
           description: 'Whether to expand directly related migration entries.',
           type: 'boolean',
@@ -200,10 +216,14 @@ const getCategoryArgument = (
   return value === 'patterns' ||
     value === 'props' ||
     value === 'components' ||
-    value === 'directives'
+    value === 'directives' ||
+    value === 'composables'
     ? value
     : undefined
 }
+
+const getGuideArgument = (arguments_: ToolArguments): MigrationGuide | undefined =>
+  migrationGuides.find((guide) => guide === arguments_?.guide)
 
 const toTextResult = (
   text: string,
@@ -235,13 +255,14 @@ const formatMigrationMatch = (match: MigrationMatch): string => {
 
 const formatMigrationOverview = async (
   knowledgeBase: MigrationKnowledgeBase,
+  guide?: MigrationGuide,
 ): Promise<string | undefined> => {
-  const overview = await knowledgeBase.loadOverview()
+  const overview = await knowledgeBase.loadOverview(guide)
   if (overview === undefined) {
     return
   }
 
-  const primaryEntry = await knowledgeBase.getEntry('migration guide')
+  const primaryEntry = await knowledgeBase.getEntry('migration guide', { guide: overview.guide })
 
   return [
     `# ${overview.title}`,
@@ -262,8 +283,9 @@ const formatMigrationOverview = async (
 const formatMigrationEntry = async (
   knowledgeBase: MigrationKnowledgeBase,
   idOrAlias: string,
+  guide?: MigrationGuide,
 ): Promise<{ entryId?: string; text: string }> => {
-  const entry = await knowledgeBase.getEntry(idOrAlias)
+  const entry = await knowledgeBase.getEntry(idOrAlias, { guide })
   if (entry === undefined) {
     return {
       text: `No migration entry matched "${idOrAlias}".`,
@@ -276,6 +298,7 @@ const formatMigrationEntry = async (
       `# ${entry.title}`,
       '',
       `ID: \`${entry.metadata.id}\``,
+      `Guide: ${entry.metadata.guide}`,
       `Category: ${entry.metadata.category}`,
       `Safe rewrite: ${entry.metadata.safeRewrite ? 'yes' : 'no'}`,
       `Manual review required: ${entry.metadata.manualReviewRequired ? 'yes' : 'no'}`,
@@ -324,7 +347,7 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
           uri: FULL_CORPUS_RESOURCE_URI,
         },
         {
-          description: 'Top-level migration knowledge-base overview page.',
+          description: 'Overview page of the v100 migration guide.',
           mimeType: 'text/markdown',
           name: 'migration-overview',
           title: 'Migration knowledge-base overview',
@@ -416,8 +439,7 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
 
     switch (name) {
       case 'fetch_migration_overview': {
-        const overview = await migrationKnowledgeBase.loadOverview()
-        const primaryEntry = await migrationKnowledgeBase.getEntry('migration guide')
+        const overview = await migrationKnowledgeBase.loadOverview(getGuideArgument(arguments_))
 
         if (overview === undefined) {
           return toTextResult(
@@ -430,8 +452,12 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
         }
 
         const overviewText =
-          (await formatMigrationOverview(migrationKnowledgeBase)) ??
+          (await formatMigrationOverview(migrationKnowledgeBase, overview.guide)) ??
           'Unable to render the migration overview from the configured docs base URL.'
+
+        const primaryEntry = await migrationKnowledgeBase.getEntry('migration guide', {
+          guide: overview.guide,
+        })
 
         return toTextResult(overviewText, {
           docsBaseUrl: migrationKnowledgeBase.docsBaseUrl,
@@ -446,12 +472,13 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
           return toTextResult('The "id" argument is required.', undefined, true)
         }
 
-        const entry = await migrationKnowledgeBase.getEntry(id)
+        const guide = getGuideArgument(arguments_)
+        const entry = await migrationKnowledgeBase.getEntry(id, { guide })
         if (entry === undefined) {
           return toTextResult(`No migration entry matched "${id}".`, undefined, true)
         }
 
-        return toTextResult((await formatMigrationEntry(migrationKnowledgeBase, id)).text, {
+        return toTextResult((await formatMigrationEntry(migrationKnowledgeBase, id, guide)).text, {
           entry,
         })
       }
@@ -464,6 +491,7 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
 
         const matches = await migrationKnowledgeBase.searchEntries(query, {
           category: getCategoryArgument(arguments_, 'category'),
+          guide: getGuideArgument(arguments_),
           limit: getPositiveNumberArgument(arguments_, 'limit'),
         })
 
@@ -497,7 +525,9 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
           return toTextResult('The "id" argument is required.', undefined, true)
         }
 
-        const relatedEntries = await migrationKnowledgeBase.expandRelatedEntries(id)
+        const relatedEntries = await migrationKnowledgeBase.expandRelatedEntries(id, {
+          guide: getGuideArgument(arguments_),
+        })
         if (relatedEntries.length === 0) {
           return toTextResult(`No migration entry matched "${id}".`, undefined, true)
         }
@@ -527,6 +557,7 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
         }
 
         const matches = await migrationKnowledgeBase.identifyEntries(terms, {
+          guide: getGuideArgument(arguments_),
           includeRelated: getBooleanArgument(arguments_, 'includeRelated'),
         })
         const identifyText =
@@ -551,6 +582,7 @@ export const createServer = (options: CreateServerOptions = {}): Server => {
         }
 
         const checklist = await migrationKnowledgeBase.generateUpgradeChecklist(terms, {
+          guide: getGuideArgument(arguments_),
           includeRelated: getBooleanArgument(arguments_, 'includeRelated'),
         })
 

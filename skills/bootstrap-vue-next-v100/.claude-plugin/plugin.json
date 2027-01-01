@@ -1,0 +1,13 @@
+{
+  "name": "bootstrap-vue-next-v100",
+  "displayName": "BootstrapVueNext v100 migration",
+  "description": "Upgrade an app that uses BootstrapVueNext v1 (Bootstrap 5) to v100 (Bootstrap 6), and from there to later v100 releases such as v101. Not for migrating from BootstrapVue: use bootstrap-vue-next-v1.",
+  "author": {
+    "name": "BootstrapVueNext",
+    "url": "https://github.com/bootstrap-vue-next/bootstrap-vue-next"
+  },
+  "homepage": "https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/migration-guide/v100/",
+  "repository": "https://github.com/bootstrap-vue-next/bootstrap-vue-next",
+  "license": "MIT",
+  "keywords": ["bootstrap-vue-next", "bootstrap-6", "vue", "migration"]
+}

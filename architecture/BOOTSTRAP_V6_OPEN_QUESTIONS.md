@@ -312,7 +312,7 @@ Every session was asked for questions that are still open. Checked against `f59d
 - `formOtp.data.ts`: list the exposed `focus`, `clear`, `blur` and `element`.
 - `table.md`: say that Ctrl/Cmd+Shift+click with no anchor on the page toggles the clicked row.
 - `app.data.ts`: wrong default for `teleportTo`; other data files list the string `'undefined'` as a default.
-- `BOOTSTRAP_V6_MIGRATION.md` still lists `data-bs-hash` as not ported; `migration-data` for `BAccordion` is outdated.
+- `BOOTSTRAP_V6_MIGRATION.md` still lists `data-bs-hash` as not ported.
 - `resolvers` types need `unplugin-vue-components`, which is not an optional peer dependency (both branches).
 - No spec covers the carousel's RTL arrows, and the popover's size near a screen edge was never checked in a browser.
 

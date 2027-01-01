@@ -1,11 +1,11 @@
 ---
 title: Grid System
-migrationGuide: 'grid'
 description: >
   Use the powerful mobile-first flexbox grid (via the `<BContainer>`, `<BRow>` and
   `<BCol>` components) to build layouts of all shapes and sizes thanks to a twelve column system,
   five default responsive tiers, CSS Sass variables and mixins, and dozens of predefined classes.
   The CSS Grid alternative is available through `<BGrid>` and `<BGridItem>`.
+migrationGuide: 'v100-bgrid'
 ---
 
 ## Overview
@@ -113,7 +113,7 @@ column widths account for that gap.
 You can remove the gutters by setting the `no-gutters` prop on `<BRow>` (`g-0`).
 
 ::: info
-`<BFormRow>` is deprecated, see our [migration knowledge base](/docs/migration-data/components/bform) for details.
+`<BFormRow>` is deprecated, see our [migration knowledge base](/docs/migration-guide/v1/components/bform) for details.
 :::
 
 ## Columns

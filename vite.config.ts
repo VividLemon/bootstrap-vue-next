@@ -27,7 +27,14 @@ export default defineConfig({
     // templates/vite is the consumer StackBlitz starter for pkg-pr-new (plain Vite, not a
     // workspace member); docs demos (and .github/demo) are rendered as examples; architecture/ holds
     // prototype scripts
-    ignorePatterns: ['templates/**', 'apps/docs/**/demo/**', '.github/demo/**', 'architecture/**'],
+    ignorePatterns: [
+      'templates/**',
+      'apps/docs/**/demo/**',
+      // v1 API on purpose
+      'apps/docs/src/docs/migration-guide/v1/snippets/**',
+      '.github/demo/**',
+      'architecture/**',
+    ],
     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
     rules: { 'vite-plus/prefer-vite-plus-imports': 'error' },
   },
