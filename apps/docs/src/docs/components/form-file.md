@@ -42,13 +42,13 @@ Drag and drop support uses the browsers default behavior. You can explicitly dis
 
 You can modify the size of the form control by using the `size` prop
 
-<<< DEMO ./demo/FormFileSizing.vue#template{vue-html}
+<<< DEMO ./demo/FormFileSizing.vue{vue-html}
 
 ## Label
 
 You can add a label above the input by using the `label` prop or the `label` slot
 
-<<< DEMO ./demo/FormFileLabel.vue#template{vue-html}
+<<< DEMO ./demo/FormFileLabel.vue{vue-html}
 
 ## Customizing Text and Placeholders
 
@@ -113,13 +113,13 @@ The `webkitRelativePath` property is available in all browsers that support dire
 
 If you set the `autofocus` prop to true, the input will be focused when the component is inserted
 
-<<< DEMO ./demo/FormFileAutofocus.vue#template{vue-html}
+<<< DEMO ./demo/FormFileAutofocus.vue{vue-html}
 
 ## Contextual State
 
 You can use the `state` prop to provide visual feedback on the state of the input
 
-<<< DEMO ./demo/FormFileState.vue#template{vue-html}
+<<< DEMO ./demo/FormFileState.vue{vue-html}
 
 ## Important Notes
 

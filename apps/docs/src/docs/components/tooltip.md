@@ -4,6 +4,7 @@ description: >
   Easily add tooltips to an interactive element or component via the `<BTooltip>` component.
   Tooltips can also be created and programmatically controlled via the composable
   [`usePopover`](/docs/composables/usePopover)
+migrationGuide: 'v100-bpopover'
 ---
 
 <<< DEMO ./demo/TooltipOverview.vue#template{vue-html}
@@ -160,7 +161,7 @@ while setting it to false will hide the tooltip.
 
 To make the tooltip show on initial render, simply add prop `show` to `<BTooltip>`:
 
-<<< DEMO ./demo/TooltipStartOpen.vue#template{vue-html}
+<<< DEMO ./demo/TooltipStartOpen.vue{vue-html}
 
 Tooltips can also be controlled via [Exposed functions](#exposed-functions).
 

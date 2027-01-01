@@ -1,6 +1,7 @@
 ---
 title: Combobox
 description: 'A field that filters a list of options as you type, with single or multiple selection (as chips), free entry, and a button variant, built on the Bootstrap v6 Combobox.'
+migrationGuide: 'v100-bautocomplete'
 ---
 
 <<< DEMO ./demo/ComboboxOverview.vue
@@ -41,7 +42,7 @@ An option's `description` is shown under its text (`.menu-item-content` and
 
 Each group starts with a `.menu-header`.
 
-<<< DEMO ./demo/ComboboxGroups.vue#template{vue-html}
+<<< DEMO ./demo/ComboboxGroups.vue{vue-html}
 
 ## Multiple selections as chips
 
@@ -140,7 +141,7 @@ results.
 `size` adds `.form-control-sm` / `.form-control-lg`. `disabled` disables the field; a disabled
 option can't be selected.
 
-<<< DEMO ./demo/ComboboxSizing.vue#template{vue-html}
+<<< DEMO ./demo/ComboboxSizing.vue{vue-html}
 
 ## Button combobox
 
@@ -156,7 +157,7 @@ focus onto the options, and <kbd>Enter</kbd> / <kbd>Space</kbd> select one.
 - The `value` and `caret` slots replace the value text and the caret. Bind the `caret` slot's
   `props` on your icon: `<template #caret="{ props }"><MyIcon v-bind="props" /></template>`.
 
-<<< DEMO ./demo/ComboboxButton.vue#template{vue-html}
+<<< DEMO ./demo/ComboboxButton.vue{vue-html}
 
 ## Opening the menu
 

@@ -151,7 +151,7 @@ The `pressed` prop can be set to one of three values:
 
 To create a button that can be toggled between active and non-active states, use the `v-model` (available in Vue 3.0+) on the `pressed` property by specifying `v-model:pressed`.
 
-<<< DEMO ./demo/ButtonPressedState.vue#template{vue-html}
+<<< DEMO ./demo/ButtonPressedState.vue{vue-html}
 
 If using toggle button style for a radio or checkbox style interface, it is best to use the built-in
 `button` style support of [`BFormRadioGroup`](/docs/components/form-radio) and

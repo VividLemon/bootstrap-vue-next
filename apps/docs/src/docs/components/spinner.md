@@ -1,6 +1,5 @@
 ---
 title: Spinner
-migrationGuide: false
 description: >
   The `<BSpinner>` component can be used to show the loading state in your projects. They're
   rendered only with basic HTML and CSS as a lightweight Vue component. Their appearance,
@@ -37,7 +36,7 @@ classes or styles on the component to change its color.
 The `theme` key translates the theme name to the Bootstrap v6 class `.fg-{theme}`, so if
 you have [registered custom themes](/docs/components/button#custom-themes) that also define `fg-*` utilities, feel free to use them via the `theme` key.
 
-<<< DEMO ./demo/SpinnerColors.vue#template{vue-html}
+<<< DEMO ./demo/SpinnerColors.vue{vue-html}
 
 ::: info
 **Why not use `border-color` utilities?** Each `border` spinner specifies a `transparent` border for
