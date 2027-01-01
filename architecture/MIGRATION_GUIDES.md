@@ -34,6 +34,10 @@ How the migration guides in the docs and the public migration skills are split b
 
 **Why one skill with a folder per step, and not one skill per step?** An agent picks a skill by its description. Two skills for almost the same job compete, and going from v1 to v101 would need both. With one skill, the version check is in one place, and the agent loads only the folders it needs.
 
+## Checking the skill
+
+The v100 skill has not been tried on a real app yet. Before the release it is tested on our own docs: an agent migrates the v1 docs from `main` with only the skill, and the result is compared with the v100 docs. See [the plan](./BOOTSTRAP_V6_MIGRATION.md#post-migration-verify-the-migration-guide-and-skill-on-the-docs).
+
 ## Adding a breaking change
 
 1. Add the row to the ledger ([`BOOTSTRAP_V6_BREAKING_CHANGES.md`](./BOOTSTRAP_V6_BREAKING_CHANGES.md) until v100 is released).

@@ -573,6 +573,30 @@ Add to this list when you notice a docs problem during the migration.
 - [ ] **The navbar is collapsed behind its button on every screen width.** In 1.x it opens into a row at `lg`. `Layout.vue` got `:expand="false"` in [#226](https://github.com/VividLemon/bootstrap-vue-next/pull/226) and still holds its links in a `BCollapse`, which v6 never expands. Move the links to a `BNavbarDrawer` and set `expand="lg"`.
 - [ ] **The docs build prints "Unexpected header structure"** many times, with an empty header list. Find out which pages cause it and whether anything is missing from them.
 
+## Post-migration: verify the migration guide and skill on the docs
+
+Decided 2026-12-31. This is the last step of the migration guide. It comes after the docs fix-up above, because the finished v100 docs are the answer key.
+
+Goal: prove that the v100 skill is accurate. The docs app exists in both versions: on `main` for v1, and on `bootstrap-v6`, migrated by hand. Migrate the `main` version again using only the skill, then compare the two results. The skill's references are a copy of the guide, so this tests both at once.
+
+1. **Prepare the v1 docs.** Merge `origin/main` into `bootstrap-v6` first and note the `origin/main` commit. Copy `apps/docs` from exactly that commit, so that newer work on `main` doesn't show up as a difference. Check that it builds with v1.
+2. **Hide the answers.** Put the copy outside the repository, without its git history. Give it the built v100 package (`dist` with its types), not the library source. The agent that migrates it starts in a new session and gets the v100 skill as its only migration source: no ledger, architecture files, published v100 docs or `bootstrap-v6` checkout.
+3. **Migrate.** The agent follows the skill from start to finish, including its own checks, and lists every place where the skill was missing, unclear or wrong. Keep this first result unchanged. It is the one to compare.
+4. **Compare it with the v100 docs.** Format both the same way, then compare the demos, docs components, theme and code examples. Leave out what the skill doesn't cover: the build tools, the API data files, pages and demos for new components, rewritten prose and the migration guides themselves. Build both sites and compare the pages in a browser too, because **Behavior** rows don't show up in a code diff.
+5. **Sort every difference:**
+
+   | Cause                                                      | What to do                                                                                                     |
+   | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+   | The guide or skill is missing a change, or states it wrong | Fix the guide page and the ledger row, then run `sync-guide.mts`. Fix `SKILL.md` if its instructions caused it |
+   | The guide is right, but the agent missed it                | Make it easier to find: the search commands or "Mistakes to avoid" in `SKILL.md`, or the wording of the row    |
+   | The v100 docs are wrong or still use v1 code               | Fix the docs                                                                                                   |
+   | Both are valid, or the docs were redesigned on purpose     | Nothing                                                                                                        |
+
+6. **Repeat with a fresh copy and a new session** after the fixes, until no difference is left that the guide or skill caused.
+7. **List what the docs did not test.** Go through the ledger and mark the rows that the v1 docs never use. Check those rows against the library's code and types, or with a small v1 example.
+
+Record the commit, the number of runs and the untested rows in [`MIGRATION_GUIDES.md`](./MIGRATION_GUIDES.md).
+
 ## Final step: consolidate the library rules for agents
 
 The second-to-last step of the v6 migration, after everything above (including Post-migration) and before the [code comment audit](#absolute-last-step-audit-code-comments). Its goal is to consolidate the library-wide rules decided during the migration so they outlive this plan. Write rules, not reasoning: the reasoning stays in git history and the architecture docs.
