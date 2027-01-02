@@ -615,7 +615,7 @@ The dropdown lists "Latest (v100.x.x)", "v1.x.x" and a link to the changelog. Li
 3. **Deploy all versions together.** A Pages deployment replaces the whole site. Every docs deployment (`release-main.yaml` and `docs-deploy.yaml`) must therefore put the latest docs at the root and the v1 archive in `v1/`. A 1.x release after v100 must not put v1 back at the root. Use the same `concurrency` group for all docs deployments, because the current one is per branch.
 4. **Dropdown.** Add it to the v1 and v100 docs. Both read the list from one `versions.json` at the root of the site, so older docs also learn about newer versions. Links to another version need a `target` attribute, such as `target="_self"`. Without it, VitePress looks for the page inside the current version and shows its 404 page.
 5. **Old docs say they are old.** The v1 docs show an alert that links to the latest version. The 404 page links to the v1 docs, for old links such as `/docs/components/modal`.
-6. **Check that v1 examples stay on v1.** The StackBlitz button takes its versions from `templates/vite/package.json` at build time. Make sure that range can't install v100.
+6. **Pin the StackBlitz examples.** They use `templates/vite/package.json`, which asks for `"bootstrap-vue-next": "*"`, so the v1 examples would install v100. Give each version of the docs the range of its own major version, for Bootstrap too.
 7. **Point the v1 migration guide at `/v1/`.** Replace its links to the published docs, and do the same in the copy inside the v1 skill.
 8. **Test it on the fork's GitHub Pages** before the release: both versions, the dropdown in both directions, search, and a 1.x deployment after a v100 deployment.
 
