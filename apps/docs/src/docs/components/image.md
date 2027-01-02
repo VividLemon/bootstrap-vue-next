@@ -1,7 +1,7 @@
 ---
 title: Image
-migrationGuide: 'bimg'
 description: 'Documentation and examples for opting images (via `BImg` component) into responsive behavior (so they never become larger than their parent elements), optionally adding lightweight styles to them — all via props.'
+migrationGuide: 'v100-bimg'
 ---
 
 BootstrapVueNext's image components support rounded images, thumbnail styling, alignment, and even the
@@ -49,7 +49,7 @@ A number from `0` to `9` picks a step of Bootstrap's radius scale (`rounded-0` t
 a step can be a number or a string, so `rounded="7"` and `:rounded="7"` are the same. `none` is the same as `0`.
 When set to `circle`, it uses a border radius of 50%, resulting in a circle, and `pill` gives fully rounded ends.
 Rounding specific edges is accomplished via the `rounded-sides` prop, an object with `top`, `bottom`,
-`start` and `end` keys (for example `:rounded-sides="{ top: 7 }"`). See the [migration knowledge base](/docs/migration-data/props/rounded-radius-element) for differences
+`start` and `end` keys (for example `:rounded-sides="{ top: 7 }"`). See the [migration knowledge base](/docs/migration-guide/v1/props/rounded-radius-element) for differences
 from `bootstrap-vue`
 
 <<< DEMO ./demo/ImageRounded.vue
@@ -124,7 +124,7 @@ guide.
 
 ## Lazy loaded images
 
-Lazy loaded images are activated through the `lazy` prop. Eventually, the component will be expanded to include placeholder slots, but are not available at this time. See the [migration knowledge base](/docs/migration-data/components/bimg) for details.
+Lazy loaded images are activated through the `lazy` prop. Eventually, the component will be expanded to include placeholder slots, but are not available at this time. See the [migration knowledge base](/docs/migration-guide/v1/components/bimg) for details.
 
 We implement this `lazy` prop using the native `loading` attribute. See the [MDN docs](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/loading) for details including how this effect how the native [`load` event](https://developer.mozilla.org/en-US/docs/Web/API/Window/load_event) works.
 

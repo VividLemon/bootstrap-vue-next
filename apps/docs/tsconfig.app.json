@@ -9,6 +9,8 @@
     "src/**/*",
     "src/**/*.vue"
   ],
+  // Example code of the v1 migration guide: it uses the v1 API on purpose
+  "exclude": ["node_modules", "dist", "src/docs/migration-guide/v1/snippets"],
   "compilerOptions": {
     "noUncheckedIndexedAccess": true,
 

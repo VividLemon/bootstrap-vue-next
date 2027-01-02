@@ -54,7 +54,7 @@ describe('BTable range selection', () => {
   const ctrlShift = { shiftKey: true, ctrlKey: true }
   const metaShift = { shiftKey: true, metaKey: true }
 
-  describe.each([
+  describe.each<[string, { primaryKey?: string }]>([
     ['without primary-key', {}],
     ['with primary-key', { primaryKey: 'id' }],
   ])('%s', (_, key) => {
@@ -152,6 +152,20 @@ describe('BTable range selection', () => {
       await t.click(2, ctrlShift)
       expect(t.ids()).toEqual(['b', 'f', 'e'])
     })
+
+    it.each([
+      ['Ctrl', ctrlShift],
+      ['Cmd', metaShift],
+    ])(
+      'toggles the clicked row with %s + Shift when there is no anchor yet',
+      async (_name, mods) => {
+        const t = mountTable({ ...key, selectedItems: key.primaryKey ? ['e'] : [rows[4]] })
+        await t.click(2, mods) // e
+        expect(t.ids()).toEqual([])
+        await t.click(3, mods)
+        expect(t.ids()).toEqual(['f'])
+      },
+    )
 
     it('still has the anchor after paging away and back', async () => {
       const t = mountTable({ ...key, currentPage: 1 })

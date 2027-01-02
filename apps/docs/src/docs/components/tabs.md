@@ -175,7 +175,7 @@ The `active` class is automatically applied to the active tab's `<button>` eleme
 need to accommodate your custom classes for this.
 :::
 
-<<< DEMO ./demo/TabsCustomLinks.vue#template{vue-html}
+<<< DEMO ./demo/TabsCustomLinks.vue{vue-html}
 
 ## Lazy loading tab content
 

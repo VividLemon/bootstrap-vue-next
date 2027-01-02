@@ -820,7 +820,13 @@ type EmptySlotScope<Item> = {
 
 export interface BTableSlots<Item> extends Omit<
   BTableLiteSlots<Item>,
-  'thead-top' | 'row-expansion' | `head(${string})` | `foot(${string})` | `cell(${string})`
+  // `BTable` fills `custom-body` itself, for the busy and empty rows
+  | 'custom-body'
+  | 'thead-top'
+  | 'row-expansion'
+  | `head(${string})`
+  | `foot(${string})`
+  | `cell(${string})`
 > {
   // BTableLite
   'thead-top'?: (props: {
@@ -839,7 +845,8 @@ export interface BTableSlots<Item> extends Omit<
     label: string | undefined
     column: LiteralUnion<keyof Item>
     field: TableField<Item>
-    isFoot: false
+    /** `true` in the footer, which `foot-clone` fills with this slot when there is no `foot()` slot */
+    isFoot: boolean
     /**
      * `true` when every item that `selectAllRows` selects is selected: the filtered items on all
      * pages. `false` for an empty table and when the table isn't `selectable`
@@ -914,7 +921,8 @@ export type BTableLiteSlots<Item> = {
     label: string | undefined
     column: LiteralUnion<keyof Item>
     field: TableField<Item>
-    isFoot: false
+    /** `true` in the footer, which `foot-clone` fills with this slot when there is no `foot()` slot */
+    isFoot: boolean
   }) => any
   'thead-sub'?: (props: {
     items: readonly Item[]

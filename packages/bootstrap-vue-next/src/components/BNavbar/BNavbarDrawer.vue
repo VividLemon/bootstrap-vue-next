@@ -12,7 +12,7 @@
     @toggle-prevented="emit('toggle-prevented', $event)"
     @toggle="emit('toggle', $event)"
   >
-    <template v-for="name in slotNames" :key="name" #[name]="scope">
+    <template v-for="(_, name) in slots" :key="name" #[name]="scope">
       <!-- Each slot gets the scope of the drawer slot it is named after -->
       <slot
         :name="name"
@@ -68,8 +68,6 @@ const slots = defineSlots<BNavbarDrawerSlots>()
 const modelValue = defineModel<Exclude<BNavbarDrawerProps['modelValue'], undefined>>({
   default: false,
 })
-
-const slotNames = computed(() => Object.keys(slots) as (keyof BNavbarDrawerSlots)[])
 
 const drawer = useTemplateRef('drawer')
 

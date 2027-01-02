@@ -23,7 +23,7 @@ BCarouselSlide (value-key audit, 2026-12).
    updating the `v-model` with the key. Unknown-key fallbacks: BTabs shows the first enabled tab,
    BAccordion opens nothing, BCarousel stays on its current slide (the first one at mount). BTabs and
    BCarousel emit the fallback's key, so the model follows what is shown.
-3. **Duplicate keys.** No warning; the first registered child with the key wins (BTabs, BCarousel).
+3. **Duplicate keys.** No warning; the first child with the key wins (BTabs, BCarousel).
    BAccordion matches every item with the key, so keys must be unique there too.
 4. **Payloads.** Change events carry keys as `newValue` / `prevValue` (`prevValue` is `null`, not
    `undefined`, when nothing was active): BTabs `activate-tab` `{ newValue, prevValue, event }`,

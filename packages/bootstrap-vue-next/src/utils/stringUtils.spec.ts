@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
-import {
-  escapeRegExp,
-  escapeRegExpChars,
-  startCase,
-  titleCase,
-  toPascalCase,
-  upperFirst,
-} from './stringUtils'
+import { escapeRegExp, escapeRegExpChars, startCase, titleCase, toPascalCase } from './stringUtils'
 
 describe('stringUtils', () => {
   describe('startCase', () => {
@@ -30,18 +23,6 @@ describe('stringUtils', () => {
       { input: '', expected: '', description: 'an empty string' },
     ])('converts $description to title case', ({ input, expected }) => {
       expect(titleCase(input)).toBe(expected)
-    })
-  })
-
-  describe('upperFirst', () => {
-    it.each([
-      { input: 'hello', expected: 'Hello', description: 'a lowercase word' },
-      { input: 'Hello', expected: 'Hello', description: 'an already capitalized word' },
-      { input: '', expected: '', description: 'an empty string' },
-      { input: '  hello', expected: 'Hello', description: 'leading whitespace' },
-      { input: 'a', expected: 'A', description: 'a single character' },
-    ])('handles $description', ({ input, expected }) => {
-      expect(upperFirst(input)).toBe(expected)
     })
   })
 

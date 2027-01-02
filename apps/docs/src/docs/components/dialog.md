@@ -1,6 +1,7 @@
 ---
 title: Dialog
 description: 'Dialogs are prompts built on the native <dialog> element: modal by default, with a backdrop, focus containment and Escape handling from the browser. They replace the modal of earlier versions.'
+migrationGuide: 'v100-bmodal'
 ---
 
 ## Usage
@@ -330,7 +331,7 @@ To create dialogs from code and await their result, see [useDialog](/docs/compos
 A dialog created without a `footer` slot gets `<BDialogActions>` as its footer.
 
 If you are looking for replacements for `$bvModal.msgBoxOk` and `$bvModal.msgBoxConfirm`, see the
-[migration knowledge base](/docs/migration-data/components/bmodal#replacement-for-modal-message-boxes).
+[migration knowledge base](/docs/migration-guide/v1/components/bmodal#replacement-for-modal-message-boxes).
 
 ## Accessibility
 

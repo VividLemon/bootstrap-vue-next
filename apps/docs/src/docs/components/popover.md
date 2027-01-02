@@ -136,7 +136,7 @@ while setting it to false will hide the popover.
 
 To make the popover shown on initial render, simply add prop `show` to `<BPopover>`:
 
-<<< DEMO ./demo/PopoverStartOpen.vue#template{vue-html}
+<<< DEMO ./demo/PopoverStartOpen.vue{vue-html}
 
 Popovers can also be controlled via [Exposed functions](#exposed-functions).
 

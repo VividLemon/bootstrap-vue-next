@@ -80,6 +80,35 @@ const mountNavbar = (
 
 enableAutoUnmount(afterEach)
 
+describe('navbar drawer slots', () => {
+  it('renders a slot that appears after mount and drops one that disappears', async () => {
+    const show = ref(false)
+    const wrapper = mount(
+      defineComponent({
+        components: { BNavbarDrawer },
+        setup: () => ({ show }),
+        template: `
+          <BNavbarDrawer title="Menu">
+            Links
+            <template v-if="show" #title>Custom</template>
+            <template v-if="show" #footer>Foot</template>
+          </BNavbarDrawer>`,
+      }),
+    )
+    const title = () => wrapper.get('.drawer-title').text()
+    expect(title()).toBe('Menu')
+    expect(wrapper.find('.drawer-footer').exists()).toBe(false)
+    show.value = true
+    await nextTick()
+    expect(title()).toBe('Custom')
+    expect(wrapper.get('.drawer-footer').text()).toBe('Foot')
+    show.value = false
+    await nextTick()
+    expect(title()).toBe('Menu')
+    expect(wrapper.find('.drawer-footer').exists()).toBe(false)
+  })
+})
+
 describe('navbar drawer', () => {
   beforeEach(() => {
     inline = false

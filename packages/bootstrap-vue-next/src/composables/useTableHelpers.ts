@@ -707,12 +707,9 @@ export const useTableSort = <Item>({
 
     // Get the last sorted direction from the current sort model (last entry with a defined order)
     //   Exclude the current column if it's already in the sortBy array
-    const getLastSortDirection = (): BTableSortByOrder => {
-      const lastSorted = [...(sortBy.value ?? [])]
-        .reverse()
-        .find((sort) => sort.order !== undefined && sort.key !== fieldKey)
-      return lastSorted?.order ?? 'asc'
-    }
+    const getLastSortDirection = (): BTableSortByOrder =>
+      sortBy.value?.findLast((sort) => sort.order !== undefined && sort.key !== fieldKey)?.order ??
+      'asc'
 
     // Determine initial sort direction for new sorts
     const getInitialSortDirection = (): BTableSortByOrder => {

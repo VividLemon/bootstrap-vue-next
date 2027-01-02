@@ -36,10 +36,10 @@
     <template v-if="slots['table-caption']" #table-caption>
       <slot name="table-caption" />
     </template>
-    <template v-for="name in dynamicCellSlots" #[name]="scope">
+    <template v-for="name in getCellSlotNames()" #[name]="scope">
       <slot :name v-bind="scope" :selection="getRowSelection(scope.expansion, scope.item)" />
     </template>
-    <template v-for="name in dynamicFootSlots" #[name]="scope">
+    <template v-for="name in getFootSlotNames()" :key="name" #[name]="scope">
       <slot
         :name
         v-bind="scope"
@@ -47,6 +47,9 @@
         :select-all-rows="selectedItemsController.setAll"
         :clear-selected="selectedItemsController.clear"
       />
+      <span v-if="showSortLabel(scope.field, scope.isFoot)" class="visually-hidden">{{
+        getSortLabel(scope.field)
+      }}</span>
     </template>
 
     <template
@@ -66,10 +69,10 @@
         :clear-selected="selectedItemsController.clear"
       >
         {{ getTableFieldHeadLabel(field) }}
-        <span v-if="sortController.isSortable.value && field.sort" class="visually-hidden">{{
-          getSortLabel(field)
-        }}</span>
       </slot>
+      <span v-if="showSortLabel(field, scope.isFoot)" class="visually-hidden">{{
+        getSortLabel(field)
+      }}</span>
     </template>
     <template #custom-body="scope">
       <BTr
@@ -206,12 +209,12 @@ const selectionColor = computed(() => resolvePartColor(props.selectionColor, { t
 const emit = defineEmits<BTableEmits<Item>>()
 const slots = defineSlots<BTableSlots<Item>>()
 
-const dynamicCellSlots = computed(
-  () => Object.keys(slots).filter((key) => key.startsWith('cell(')) as 'cell()'[],
-)
-const dynamicFootSlots = computed(
-  () => Object.keys(slots).filter((key) => key.startsWith('foot(')) as 'foot()'[],
-)
+// Functions and not `computed`: `slots` isn't reactive, so a `computed` would miss a slot that
+// appears or disappears later. The template calls each once per render
+const getCellSlotNames = () =>
+  Object.keys(slots).filter((key) => key.startsWith('cell(')) as 'cell()'[]
+const getFootSlotNames = () =>
+  Object.keys(slots).filter((key) => key.startsWith('foot(')) as 'foot()'[]
 
 const sortByModel = defineModel<BTableProps<Item>['sortBy']>('sortBy', {
   default: undefined,
@@ -512,9 +515,13 @@ const showEmptyFiltered = computed(
   () => isFilterableTable.value && props.filter !== undefined && props.filter !== '',
 )
 
+// Whether clicking the header or footer cell of this field sorts the table. The template renders the
+// label after the `head()` and `foot()` slots, not as their default content, so custom content keeps it
+const showSortLabel = (field: TableField<Item>, isFoot: boolean) =>
+  sortController.isSortable.value && !!field.sort && !(isFoot && props.noFooterSorting)
+
 // Compute sr-only sort label for each field based on current sort state
 const getSortLabel = (field: TableField<Item>): string => {
-  if (!sortController.isSortable.value || !field.sort) return ''
   const currentSort = sortByModel.value?.find((s) => s.key === field.key)
   if (!currentSort || currentSort.order === undefined) {
     return computedLabels.value.sortAsc

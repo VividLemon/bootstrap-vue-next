@@ -106,7 +106,7 @@ The following field properties (defined as [TableField](/docs/types#tableitem)) 
 
 | Property            | Type                                | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `key`               | `string`                            | **Required.** Unique identifier for the column. Used for generating slot names (e.g., `head(<key>)`, `cell(<key>)`) and tracking column state. This value must be a simple string and does **not** support nested paths like `name.firstName`. For nested or computed data access, use the `accessor` property. See the [migration knowledge base](/docs/migration-data/components/btable) for details on migrating from nested keys.                                                                                                                        |
+| `key`               | `string`                            | **Required.** Unique identifier for the column. Used for generating slot names (e.g., `head(<key>)`, `cell(<key>)`) and tracking column state. This value must be a simple string and does **not** support nested paths like `name.firstName`. For nested or computed data access, use the `accessor` property. See the [migration knowledge base](/docs/migration-guide/v1/components/btable) for details on migrating from nested keys.                                                                                                                    |
 | `accessor`          | `string \| ((item: T) => unknown)`  | **Optional.** Specifies how to read the value from each row item. Can be a string representing a root-level property name (e.g., `'email'`), or a function that receives the row item and returns the value (recommended for nested or computed values). If omitted, defaults to using the `key` property. **Note:** String accessors only work for root-level properties; use a function for nested paths (e.g., `(item) => item.name.first`).                                                                                                              |
 | `label`             | `string`                            | Appears in the columns table header (and footer if `foot-clone` is set). Defaults to the field's key (in humanized format) if not provided. It's possible to use empty labels by assigning an empty string `""` but be sure you also set `headerTitle` to provide non-sighted users a hint about the column contents.                                                                                                                                                                                                                                        |
 | `header`            | `{ title?: string; abbr?: string }` | Attributes for the field's header `<th>`: `title` sets its `title` attribute; `abbr` sets its `abbr` attribute (set it to the unabbreviated label when the label is abbreviated).                                                                                                                                                                                                                                                                                                                                                                            |
@@ -457,6 +457,10 @@ properties:
 | `selectAllRows`   | `() => void`               | Select all rows (applicable if the table is in [`selectable`](#row-select-support) mode                  |
 | `clearSelected`   | `() => void`               | Unselect all rows (applicable if the table is in [`selectable`](#row-select-support) mode                |
 
+On sortable columns, `BTable` adds a visually hidden hint such as "Click to sort ascending" after the
+content of these slots, so you don't need to add one. Change its text with the `labels` prop. With
+`no-footer-sorting`, footer cells have no hint.
+
 When placing inputs, buttons, selects or links within a `head(...)` or `foot(...)` slot, note that
 `head-clicked` event will not be emitted when the input, select, textarea is clicked (unless they
 are disabled). `head-clicked` will never be emitted when clicking on links or buttons inside the
@@ -533,7 +537,7 @@ following properties:
 ::: info NOTE
 If you previously used the `emptyHtml` or `emtpyFilteredHtml` scoped slots or the `empty-html` or
 `empty-filtered-html` props, please convert to using the `empty` prop's `text` / `filteredText` keys or the `empty` / `empty-filtered` slots
-instead. See our [migration knowledge base](/docs/migration-data/patterns/v-html-props) for details.
+instead. See our [migration knowledge base](/docs/migration-guide/v1/patterns/v-html-props) for details.
 :::
 
 ## Advanced Features
@@ -681,7 +685,8 @@ Users can easily change the selecting mode by setting the `select-mode` prop.
   <kbd>Ctrl</kbd> / <kbd>Cmd</kbd>), so further <kbd>Shift</kbd> clicks adjust the same range, as
   in file managers. <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>Shift</kbd> + click adds that range
   to the selection. With no anchor on the page (none yet, or its row is filtered or paged out),
-  <kbd>Shift</kbd> + click selects only the clicked row.
+  <kbd>Shift</kbd> + click selects only the clicked row, and <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> +
+  <kbd>Shift</kbd> + click toggles it.
 
 When a table is `selectable` and the user clicks on a row, `<BTable>` will emit the `update:selected-items`
 event, passing a single argument which is the complete list of selected items. **This argument
