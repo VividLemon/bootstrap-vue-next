@@ -1,12 +1,13 @@
 <template>
-  <div class="tab-content" v-bind="props.contentAttrs">
+  <div ref="content" class="tab-content" v-bind="props.contentAttrs">
     <slot />
     <EmptyPane />
   </div>
 </template>
 
 <script setup lang="ts">
-import { h } from 'vue'
+import { h, useTemplateRef } from 'vue'
+import { useMutationObserver } from '@vueuse/core'
 import type { AttrsValue } from '../types/AnyValuedAttributes'
 
 const props = defineProps<{
@@ -15,6 +16,17 @@ const props = defineProps<{
   isEmpty: () => boolean
   card: boolean
 }>()
+
+const emit = defineEmits<{
+  /** Panes were added, removed or moved in the DOM */
+  'panes-moved': []
+}>()
+
+// Vue has no hook for a keyed `BTab` that only moves, and when a wrapper component renders the `BTab`s
+// neither BTabs nor this component updates. Panes are direct children (Bootstrap's
+// `.tab-content > .tab-pane`), so changes inside a pane are not observed. Runs before the next paint
+const content = useTemplateRef<HTMLElement>('content')
+useMutationObserver(content, () => emit('panes-moved'), { childList: true })
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const slots = defineSlots<{

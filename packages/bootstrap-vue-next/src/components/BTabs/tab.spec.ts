@@ -209,6 +209,15 @@ describe('tab', () => {
 
   // --- processedAttrs / inheritAttrs ---
 
+  it('updates an attribute added after mount', async () => {
+    const attrs = ref<Record<string, unknown>>({})
+    const wrapper = mount(() => h(BTab, attrs.value))
+    attrs.value = { class: 'late', 'data-x': 'y' }
+    await nextTick()
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['tab-pane', 'late']))
+    expect(wrapper.attributes('data-x')).toBe('y')
+  })
+
   it('passes through non-onClick attributes', () => {
     const wrapper = mount(BTab, {
       attrs: { 'data-testid': 'my-tab', 'aria-label': 'test' },
@@ -222,7 +231,7 @@ describe('tab', () => {
     const wrapper = mount(BTab, {
       attrs: { onClick },
     })
-    // onClick should be stripped from processedAttrs
+    // `click` is a declared event of the tab button, not a listener on the pane
     wrapper.trigger('click')
     expect(onClick).not.toHaveBeenCalled()
   })

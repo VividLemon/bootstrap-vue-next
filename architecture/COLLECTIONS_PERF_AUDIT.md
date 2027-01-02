@@ -427,7 +427,7 @@ is a single pass, and `createBootstrap`/`useProvideDefaults` run once per app.
     SSR and client can differ in both, so this introduces no new hydration risk.
 - **Order.**
   - Map/Set preserve insertion order.
-  - Registries keep their existing order rules: tabs use registration order, carousel and scrollspy
+  - Registries keep their existing order rules: tabs, carousel and scrollspy
     use DOM order, and dialogs use stack order (LIFO).
   - DSU sort is stable, the same as `Array.prototype.sort`.
 - **Readability.** The table changes add a small "plan" step before sort and filter. Everything else

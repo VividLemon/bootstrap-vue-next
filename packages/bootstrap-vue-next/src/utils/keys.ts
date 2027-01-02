@@ -56,11 +56,17 @@ export interface CarouselSlideRegistration {
 }
 
 // BTabs
+export interface TabRegistration {
+  readonly tab: ComputedRef<TabType>
+  /** The pane. `null` until the BTab is mounted */
+  readonly el: Readonly<Ref<HTMLElement | null>>
+}
+
 export const tabsInjectionKey: InjectionKey<{
   lazy: Readonly<Ref<boolean>>
   card: Readonly<Ref<boolean>>
   noTransition: Readonly<Ref<boolean>>
-  registerTab: (tab: ComputedRef<TabType>) => Registration
+  registerTab: (tab: TabRegistration) => Registration
   activeTabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
   inactiveTabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>
   tabAttrs: Readonly<Ref<Readonly<AttrsValue> | undefined>>

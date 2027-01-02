@@ -19,6 +19,7 @@ export interface TabType {
   titleComponent?: Slot
   titleItemAttrs?: Readonly<AttrsValue>
   titleLinkAttrs?: Readonly<AttrsValue>
-  onClick?: (event: Event) => void
+  /** Emits the BTab's `click` */
+  onClick: (event: MouseEvent) => void
   navLinkAttrs?: Readonly<AttrsValue>
 }

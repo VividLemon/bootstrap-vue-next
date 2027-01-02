@@ -167,6 +167,11 @@ export type BPaginationEmits = {
   'page-click': [event: BvEvent, pageNumber: number]
 }
 
+export type BTabEmits = {
+  /** The tab's button was clicked. `preventDefault()` keeps the tab from being activated */
+  click: [value: MouseEvent]
+}
+
 export type BTabsEmits = {
   'activate-tab': [
     obj: {
