@@ -626,6 +626,17 @@ describe('form-input', () => {
         await wrapper.trigger('blur')
         expect(wrapper.emitted('update:modelValue')![0]).toEqual(['hello'])
       })
+
+      it('keeps typed text visible when re-rendered before the change event', async () => {
+        const wrapper = mount(BFormInput, {
+          props: { modelValue: '', modelModifiers: { lazy: true } },
+        })
+        wrapper.element.value = 'hello'
+        await wrapper.trigger('input')
+        await wrapper.setProps({ placeholder: 're-render' })
+        expect(wrapper.element.value).toBe('hello')
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+      })
     })
 
     describe('.trim modifier', () => {
@@ -652,6 +663,24 @@ describe('form-input', () => {
           props: { modelValue: '', modelModifiers: { trim: true } },
         })
         wrapper.element.value = '  hello  '
+        await wrapper.trigger('blur')
+        expect(wrapper.element.value).toBe('hello')
+      })
+
+      it('keeps the whitespace visible when re-rendered while typing', async () => {
+        const wrapper = mount(BFormInput, {
+          props: {
+            modelValue: '',
+            modelModifiers: { trim: true },
+            'onUpdate:modelValue': (modelValue: unknown) =>
+              wrapper.setProps({ modelValue: modelValue as string }),
+          },
+        })
+        wrapper.element.value = 'hello '
+        await wrapper.trigger('input')
+        await wrapper.setProps({ placeholder: 're-render' })
+        expect(wrapper.element.value).toBe('hello ')
+        expect(wrapper.props('modelValue')).toBe('hello')
         await wrapper.trigger('blur')
         expect(wrapper.element.value).toBe('hello')
       })
