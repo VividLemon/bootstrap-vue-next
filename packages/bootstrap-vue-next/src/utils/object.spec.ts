@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { deepEqual, get, isReadOnlyArray, omit, pick, set } from './object'
+import { deepEqual, get, getField, isReadOnlyArray, omit, pick, set } from './object'
 
 describe('object utils', () => {
   describe('isReadOnlyArray', () => {
@@ -61,6 +61,20 @@ describe('object utils', () => {
     it('picks single key', () => {
       const obj = { a: 1, b: 2, c: 3 }
       expect(pick(obj, ['b'])).toEqual({ b: 2 })
+    })
+  })
+
+  describe('getField', () => {
+    it('reads a key, then a path', () => {
+      expect(getField({ id: 1 }, 'id')).toBe(1)
+      expect(getField({ meta: { id: 1 } }, 'meta.id')).toBe(1)
+      expect(getField({ 'meta.id': 2, meta: { id: 1 } }, 'meta.id')).toBe(2)
+    })
+
+    it('is undefined for a missing field', () => {
+      expect(getField({ id: 1 }, 'meta.id')).toBeUndefined()
+      expect(getField({ id: 1 }, '')).toBeUndefined()
+      expect(getField({ '': 1 }, '')).toBe(1)
     })
   })
 

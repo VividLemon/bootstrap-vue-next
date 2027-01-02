@@ -30,7 +30,9 @@
     )[]
   "
 >
+import { useDefaults } from '../../composables/useDefaults'
 import { resolveOptionFields } from '../../composables/useFormSelect'
+import { getField, omit } from '../../utils/object'
 import { computed, useTemplateRef } from 'vue'
 import BFormSelectBase from './BFormSelectBase.vue'
 import type {
@@ -56,7 +58,7 @@ import type {
  * - Object arrays with 'value' field: modelValue is union of value field types
  * - Use 'as const' on options for literal type inference
  */
-const props = withDefaults(defineProps<Omit<BFormSelectProps<Options>, 'modelValue'>>(), {
+const _props = withDefaults(defineProps<Omit<BFormSelectProps<Options>, 'modelValue'>>(), {
   fields: undefined,
   ariaInvalid: undefined,
   autofocus: false,
@@ -71,6 +73,7 @@ const props = withDefaults(defineProps<Omit<BFormSelectProps<Options>, 'modelVal
   size: undefined,
   state: undefined,
 })
+const props = useDefaults(_props, 'BFormSelect')
 const optionFields = computed(() => resolveOptionFields(props.fields))
 defineSlots<BFormSelectSlots<FlatOptions<Options>>>()
 
@@ -82,16 +85,14 @@ const modelValue = defineModel<OptionsValues<Options> | OptionsValues<Options>[]
   default: '' as any,
 })
 
-// Normalize a single simple option using custom field names
+// Normalize a single simple option using custom field names. Its own `options` key is left out: the
+// base would read it as a group
 const normalizeSimpleOption = (el: object): SelectOption =>
   ({
-    ...(el as Record<string, unknown>),
-    value: (el as Record<string, unknown>)[optionFields.value.valueField],
-    text:
-      ((el as Record<string, unknown>)[optionFields.value.textField] as string | undefined) ?? '',
-    disabled:
-      ((el as Record<string, unknown>)[optionFields.value.disabledField] as boolean | undefined) ??
-      false,
+    ...omit(el as Record<string, unknown>, ['options']),
+    value: getField(el, optionFields.value.valueField),
+    text: (getField(el, optionFields.value.textField) as string | undefined) ?? '',
+    disabled: (getField(el, optionFields.value.disabledField) as boolean | undefined) ?? false,
   }) as SelectOption
 
 const normalizePrimitive = (el: string | number | boolean): SelectOption =>
@@ -105,7 +106,7 @@ const normalizedOptions = computed(() => {
       typeof el !== 'string' &&
       typeof el !== 'number' &&
       typeof el !== 'boolean' &&
-      (el as Record<string, unknown>)[optionFields.value.optionsField] !== undefined,
+      getField(el as object, optionFields.value.optionsField) !== undefined,
   )
 
   if (hasComplexOptions) {
@@ -115,12 +116,12 @@ const normalizedOptions = computed(() => {
       }
 
       // Check if this is a complex (grouped) option
-      const optionsField = (el as Record<string, unknown>)[optionFields.value.optionsField]
+      const optionsField = getField(el as object, optionFields.value.optionsField)
       if (optionsField !== undefined && Array.isArray(optionsField)) {
         // Complex option with nested options
         const label =
-          ((el as Record<string, unknown>)[optionFields.value.labelField] as string | undefined) ??
-          ((el as Record<string, unknown>)[optionFields.value.textField] as string | undefined) ??
+          (getField(el as object, optionFields.value.labelField) as string | undefined) ??
+          (getField(el, optionFields.value.textField) as string | undefined) ??
           ''
         return {
           label,
@@ -151,12 +152,14 @@ const normalizedOptions = computed(() => {
   })
 })
 
-// Forward all props except options (which we normalize), modelValue (handled separately),
-// and field mappings (already used for normalization)
+// Forward all props except options (which we normalize) and modelValue (handled separately).
+// The options are normalized here, so `fields` is empty: unset, the base would read the field names
+// of the global defaults a second time
 const forwardedProps = computed(() => ({
   ariaInvalid: props.ariaInvalid,
   autofocus: props.autofocus,
   disabled: props.disabled,
+  fields: {},
   form: props.form,
   id: props.id,
   multiple: props.multiple,

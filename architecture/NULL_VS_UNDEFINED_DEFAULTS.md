@@ -2,6 +2,8 @@
 
 Investigation for D6 / H3, on `bootstrap-v6` at `378ec1035`, Vue 3.5.45. No source was changed. Experiments ran in a throwaway copy outside the repository.
 
+> **Status:** questions 1 to 5 are decided (K19 to K24 in [`BOOTSTRAP_V6_OPEN_QUESTIONS.md`](./BOOTSTRAP_V6_OPEN_QUESTIONS.md)). #298 removed the 18 `null` defaults (§4), made a global `null` clear a default (§5) and fixed the form wrappers (§4, §10). The text below describes the state before it.
+
 ## 1. Answer
 
 **Rule:** _Give an optional prop no entry in `withDefaults` when it has no default, write `undefined` only when its type includes Boolean, and keep `null` for a value the user passes to turn something off._

@@ -30,6 +30,7 @@
     )[]
   "
 >
+import { useDefaults } from '../../composables/useDefaults'
 import { resolveOptionFields } from '../../composables/useFormSelect'
 import type {
   BFormRadioGroupExposes,
@@ -54,7 +55,7 @@ import BFormRadioGroupBase from './BFormRadioGroupBase.vue'
  * - Object arrays with 'value' field: modelValue is union of value field types
  * - Use 'as const' on options for literal type inference
  */
-const props = withDefaults(defineProps<Omit<BFormRadioGroupProps<Options>, 'modelValue'>>(), {
+const _props = withDefaults(defineProps<Omit<BFormRadioGroupProps<Options>, 'modelValue'>>(), {
   fields: undefined,
   ariaInvalid: undefined,
   autofocus: false,
@@ -72,6 +73,7 @@ const props = withDefaults(defineProps<Omit<BFormRadioGroupProps<Options>, 'mode
   stacked: false,
   state: undefined,
 })
+const props = useDefaults(_props, 'BFormRadioGroup')
 const optionFields = computed(() => resolveOptionFields(props.fields))
 defineSlots<BFormRadioGroupSlots<Options[number]>>()
 

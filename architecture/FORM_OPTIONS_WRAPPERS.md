@@ -34,8 +34,8 @@ Applies identically to `BFormSelect`/`BFormSelectBase` and `BFormCheckboxGroup`/
 
 **Why this pattern:**
 
-- Generic components can't use `useDefaults` (runtime Proxy breaks compile-time inference)
-- Base components get `useDefaults` for free — all props support global defaults
+- Base components read the global defaults with `useDefaults`
+- Wrapper components call `useDefaults` too: they forward every prop, and the base only applies a global default to a prop it did not receive. They pass `fields: {}` to the select and datalist bases, because the options are already normalized and the base would read the field names of the global defaults a second time
 - Wrapper components handle type-safe option normalization and value extraction
 - Base components are not exported from the public API
 
@@ -504,16 +504,16 @@ These index signatures ensure the interfaces are structurally compatible with `o
 
 ### Base/Wrapper Benefits Beyond Types
 
-The base/wrapper split was primarily motivated by `useDefaults` incompatibility with generics:
+The base/wrapper split keeps the generic types out of the rendering code:
 
 | Aspect            | Base Component         | Wrapper Component         |
 | ----------------- | ---------------------- | ------------------------- |
 | **Generics**      | ❌ No                  | ✅ Yes                    |
-| **useDefaults**   | ✅ Works               | N/A (delegates)           |
+| **useDefaults**   | ✅ Works               | ✅ Before forwarding      |
 | **Rendering**     | ✅ Handles all         | ❌ No (delegates)         |
 | **Normalization** | ❌ Receives normalized | ✅ Performs normalization |
 
-This means ALL props on the base component get global defaults support via `createBootstrap()`, without manual computed chains.
+Both read the same global defaults, so all props support `createBootstrap()` defaults.
 
 ### Potential Improvement: Typed modelValue
 

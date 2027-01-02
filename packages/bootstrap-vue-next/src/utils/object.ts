@@ -78,6 +78,14 @@ export const get = <TDefault = unknown>(
 }
 
 /**
+ * Reads a field of an option. A key with that exact name wins over a path such as `meta.id`
+ */
+export const getField = (option: object, field: string): unknown =>
+  field in option || field === ''
+    ? (option as Record<string, unknown>)[field]
+    : get<unknown>(option, field)
+
+/**
  * Opposite of get, dynamically set a nested value into
  * an object using a key path. Does not modify the given
  * initial object.
