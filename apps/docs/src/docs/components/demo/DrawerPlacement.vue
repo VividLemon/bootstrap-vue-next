@@ -6,7 +6,8 @@
   </div>
 
   <BDrawer v-model="show" :title="`Drawer ${placement}`" :placement="placement">
-    Swipe towards the edge on a touch screen to dismiss it.
+    On a touch screen, swipe {{ placement === 'fullscreen' ? 'left' : 'towards the edge' }} to
+    dismiss it.
   </BDrawer>
 </template>
 

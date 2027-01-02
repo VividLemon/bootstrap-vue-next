@@ -21,7 +21,8 @@ migrationGuide: 'v100-boffcanvas'
   and the client.
 - The slide-in and slide-out are CSS transitions on the element (`[open]` and `.hiding`). Set
   `no-transition` to render `.drawer-instant` and skip them.
-- On touch screens, a swipe towards the edge the drawer came from dismisses it.
+- On touch screens, a swipe towards the edge the drawer came from dismisses it. A `fullscreen`
+  drawer takes a swipe to the left (to the right in right-to-left documents), as in Bootstrap.
 
 The content goes in the default slot. The header holds a title (`title` prop or `title` slot) and a
 close button; a footer is rendered when the `footer` slot is used.
@@ -35,6 +36,9 @@ close button; a footer is rendered when the `footer` slot is used.
 - The exposed `show()`, `hide()` and `toggle()` methods (through a template ref), and the `show`,
   `hide` and `toggle` functions of the slot scope. `hide('close')` does what the header close button
   does.
+
+Several drawers can be open at once: unlike with Bootstrap's toggle button, opening one does not
+close another.
 
 For managing ARIA attributes yourself when using `v-model`, see
 [ARIA Trigger Registration for Component Visibility](/docs/reference/accessibility#aria-trigger-registration-for-component-visibility).
@@ -87,6 +91,15 @@ so browsers that support it don't close it on other close requests either, and `
 otherwise. A `closedby` of your own is restored when the drawer closes.
 
 <<< DEMO ./demo/DrawerStatic.vue
+
+### Back gesture and close requests
+
+- On Android, going back closes an open modal drawer. With `:keyboard="false"`, or on a non-modal
+  drawer, it leaves the page instead, with the drawer still open.
+- On iOS, swiping back from the edge of the screen leaves the page, and nothing can stop it.
+- Preventing `hide` can't keep a drawer open forever: browsers close it on the second close request
+  (such as Android back) without a tap in between. That `hide` has the trigger `'native'` and can't
+  be prevented.
 
 ## Header and footer
 

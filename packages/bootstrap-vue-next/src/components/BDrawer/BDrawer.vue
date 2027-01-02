@@ -209,10 +209,13 @@ watch(
   },
 )
 
-/** The swipe that dismisses the drawer: towards the edge it slides out to */
+/**
+ * The swipe that dismisses the drawer: towards its edge, and for `fullscreen` as for `start`
+ * (Bootstrap v6 alpha.2 has no rule for it), although it slides out downwards
+ */
 const dismissDirection = (): UseSwipeDirection => {
   if (props.placement === 'top') return 'up'
-  if (props.placement === 'bottom' || props.placement === 'fullscreen') return 'down'
+  if (props.placement === 'bottom') return 'down'
   const el = element.value
   const rtl = el?.ownerDocument.defaultView?.getComputedStyle(el).direction === 'rtl'
   if (props.placement === 'end') return rtl ? 'left' : 'right'
@@ -222,7 +225,9 @@ const dismissDirection = (): UseSwipeDirection => {
 // the body
 useSwipe(() => header.value ?? element.value, {
   threshold: 40,
-  onSwipeEnd: (_event, direction) => {
+  onSwipeEnd: (event, direction) => {
+    // VueUse also ends the swipe when the system takes the gesture over, e.g. for "back"
+    if (event.type === 'touchcancel') return
     if (!visible.value || isInline.value || direction !== dismissDirection()) return
     void hide('swipe')
   },

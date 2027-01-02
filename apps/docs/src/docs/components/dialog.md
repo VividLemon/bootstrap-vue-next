@@ -129,6 +129,10 @@ Call `preventDefault()` on `hide` (or on `ok` / `cancel`) to keep the dialog ope
 
 <<< DEMO ./demo/DialogPrevent.vue
 
+This can't keep a dialog open forever: browsers close it on the second close request (such as
+Android back) without a tap in between. That `hide` has the trigger `'native'` and can't be
+prevented.
+
 ### Async work in event handlers
 
 `preventDefault()` has to be called synchronously, so to validate or save before closing, prevent the
@@ -171,6 +175,12 @@ otherwise. So browsers that support it pass close requests other than a key pres
 gesture, assistive technology) through the same checks, and never light-dismiss the dialog past its
 exit transition. A `closedby` you set on the dialog applies while it is closed and is restored when
 it closes.
+
+### Back gesture
+
+- On Android, going back closes an open modal dialog. With `:keyboard="false"`, or on a non-modal
+  dialog, it leaves the page instead, with the dialog still open.
+- On iOS, swiping back from the edge of the screen leaves the page, and nothing can stop it.
 
 ## Forms
 
