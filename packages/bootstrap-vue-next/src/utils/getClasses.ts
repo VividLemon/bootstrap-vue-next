@@ -1,6 +1,5 @@
 interface GetClassesInput {
-  props: Readonly<Record<PropertyKey, unknown>>
-  elements: readonly string[]
+  props: Readonly<Record<string, unknown>>
   propPrefix: string
 }
 
@@ -12,11 +11,10 @@ interface GetClassesOptions {
 }
 
 export const getClasses = (
-  {props, elements, propPrefix}: GetClassesInput,
+  {props, propPrefix}: GetClassesInput,
   {classPrefix = propPrefix, allowZero = false}: GetClassesOptions = {}
 ): string[] =>
-  elements.reduce((arr: string[], prop) => {
-    const value = props[prop]
+  Object.entries(props).reduce((arr: string[], [prop, value]) => {
     const isAllowedZero = allowZero && value === 0
     if (!value && !isAllowedZero) return arr
 
