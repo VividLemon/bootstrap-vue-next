@@ -45,7 +45,6 @@ const classList = computed(() => [
       xl: props.xl,
       xxl: props.xxl,
     },
-    elements: ['sm', 'md', 'lg', 'xl', 'xxl'],
     propPrefix: 'col',
   }),
   ...getClasses(
@@ -58,7 +57,6 @@ const classList = computed(() => [
         orderXl: props.orderXl,
         orderXxl: props.orderXxl,
       },
-      elements: ['order', 'orderLg', 'orderMd', 'orderSm', 'orderXl', 'orderXxl'],
       propPrefix: 'order',
     },
     {allowZero: true}
@@ -73,7 +71,6 @@ const classList = computed(() => [
         offsetXl: props.offsetXl,
         offsetXxl: props.offsetXxl,
       },
-      elements: ['offset', 'offsetLg', 'offsetMd', 'offsetSm', 'offsetXl', 'offsetXxl'],
       propPrefix: 'offset',
     },
     {allowZero: true}
