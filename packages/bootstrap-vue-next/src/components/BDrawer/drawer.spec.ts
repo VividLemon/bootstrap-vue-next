@@ -99,15 +99,21 @@ const clickBackdrop = (el: Element, init: MouseEventInit = {}) => {
 
 const touch = (el: Element, type: string, x: number, y: number) => {
   const event = new Event(type, { bubbles: true, cancelable: true })
-  const touches = type === 'touchend' ? [] : [{ clientX: x, clientY: y }]
+  const ended = type === 'touchend' || type === 'touchcancel'
+  const touches = ended ? [] : [{ clientX: x, clientY: y }]
   Object.defineProperty(event, 'touches', { value: touches })
   el.dispatchEvent(event)
 }
 /** A one-finger swipe from (x1, y1) to (x2, y2) */
-const swipe = (el: Element, [x1, y1]: [number, number], [x2, y2]: [number, number]) => {
+const swipe = (
+  el: Element,
+  [x1, y1]: [number, number],
+  [x2, y2]: [number, number],
+  end: 'touchend' | 'touchcancel' = 'touchend',
+) => {
   touch(el, 'touchstart', x1, y1)
   touch(el, 'touchmove', x2, y2)
-  touch(el, 'touchend', x2, y2)
+  touch(el, end, x2, y2)
 }
 
 enableAutoUnmount(afterEach)
@@ -431,14 +437,29 @@ describe('drawer', () => {
   })
 
   describe('swipe', () => {
-    it.each([
+    /** happy-dom doesn't derive the computed `direction` from `dir` */
+    const stubRtl = () => {
+      const original = window.getComputedStyle
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+        const style = original.call(window, el, pseudo)
+        return new Proxy(style, {
+          get: (target, key) =>
+            key === 'direction' ? 'rtl' : (Reflect.get(target, key, target) as unknown),
+        })
+      })
+    }
+
+    const dismissSwipes = [
       ['start', [200, 100], [100, 100]],
       ['end', [100, 100], [200, 100]],
       ['top', [100, 200], [100, 100]],
       ['bottom', [100, 100], [100, 200]],
-      ['fullscreen', [100, 100], [100, 200]],
-    ] as const)(
-      'a %s drawer is dismissed by a swipe towards its edge',
+      // As `start`, like Bootstrap, although it slides in from the bottom
+      ['fullscreen', [200, 100], [100, 100]],
+    ] as const
+
+    it.each(dismissSwipes)(
+      'a %s drawer is dismissed by a swipe in its direction',
       async (placement, from, to) => {
         const wrapper = await mountOpen({ placement })
         swipe(wrapper.get('.drawer-header').element, from as never, to as never)
@@ -447,6 +468,33 @@ describe('drawer', () => {
         expect(dialogOf(wrapper).open).toBe(false)
       },
     )
+
+    it.each(dismissSwipes)(
+      'a %s drawer stays open when its swipe is interrupted (touchcancel)',
+      async (placement, from, to) => {
+        const wrapper = await mountOpen({ placement })
+        const header = wrapper.get('.drawer-header').element
+        swipe(header, from as never, to as never, 'touchcancel')
+        await flush()
+        expect(wrapper.emitted('hide')).toBeUndefined()
+        expect(dialogOf(wrapper).open).toBe(true)
+
+        // The next complete swipe still works
+        swipe(header, from as never, to as never)
+        await flush()
+        expect(events(wrapper, 'hide')[0]?.trigger).toBe('swipe')
+      },
+    )
+
+    it('a fullscreen drawer ignores swipes down, up and right', async () => {
+      const wrapper = await mountOpen({ placement: 'fullscreen' })
+      const header = wrapper.get('.drawer-header').element
+      swipe(header, [100, 100], [100, 200])
+      swipe(header, [100, 200], [100, 100])
+      swipe(header, [100, 100], [200, 100])
+      await flush()
+      expect(wrapper.emitted('hide')).toBeUndefined()
+    })
 
     it('ignores a swipe away from the edge or below the threshold', async () => {
       const wrapper = await mountOpen({ placement: 'start' })
@@ -464,17 +512,18 @@ describe('drawer', () => {
       expect(events(wrapper, 'hide')[0]?.trigger).toBe('swipe')
     })
 
-    it('uses the mirrored direction in RTL', async () => {
-      const wrapper = await mountOpen({ placement: 'start', dir: 'rtl', style: 'direction: rtl' })
-      const original = window.getComputedStyle
-      vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
-        const style = original.call(window, el, pseudo)
-        return new Proxy(style, {
-          get: (target, key) =>
-            key === 'direction' ? 'rtl' : (Reflect.get(target, key, target) as unknown),
-        })
-      })
-      swipe(wrapper.get('.drawer-header').element, [100, 100], [200, 100])
+    it.each([
+      ['start', [100, 100], [200, 100]],
+      ['end', [200, 100], [100, 100]],
+      ['fullscreen', [100, 100], [200, 100]],
+    ] as const)('a %s drawer uses the mirrored direction in RTL', async (placement, from, to) => {
+      const wrapper = await mountOpen({ placement, dir: 'rtl' })
+      stubRtl()
+      const header = wrapper.get('.drawer-header').element
+      swipe(header, to as never, from as never)
+      await flush()
+      expect(wrapper.emitted('hide')).toBeUndefined()
+      swipe(header, from as never, to as never)
       await flush()
       expect(events(wrapper, 'hide')[0]?.trigger).toBe('swipe')
     })
