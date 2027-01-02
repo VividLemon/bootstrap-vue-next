@@ -6,13 +6,25 @@ import type {
   TableRowEvent,
 } from './TableTypes'
 import type { DatepickerSelectionMode, DatepickerValue } from './DatepickerTypes'
+import type {
+  BAlertHideTrigger,
+  BDialogHideTrigger,
+  BDrawerHideTrigger,
+  BMenuHideTrigger,
+  BPopoverHideTrigger,
+  BToastHideTrigger,
+  HideTrigger,
+} from './HideTriggers'
 import type { PasswordStrengthChange } from './PasswordStrength'
 import type { SelectionKey } from './Tab'
 
-export interface showHideEmits {
-  hide: [value: BvTriggerableEvent]
-  'hide-prevented': [value: BvTriggerableEvent]
-  hidden: [value: BvTriggerableEvent]
+/** An event with a hide trigger: the known ones are suggested, and any string is allowed */
+type HideEvent<Trigger extends string> = BvTriggerableEvent<Trigger | (string & {})>
+
+export interface showHideEmits<Trigger extends string = HideTrigger> {
+  hide: [value: HideEvent<Trigger>]
+  'hide-prevented': [value: HideEvent<Trigger>]
+  hidden: [value: HideEvent<Trigger>]
   show: [value: BvTriggerableEvent]
   'show-prevented': [value: BvTriggerableEvent]
   shown: [value: BvTriggerableEvent]
@@ -22,7 +34,7 @@ export interface showHideEmits {
 
 export type BCollapseEmits = showHideEmits
 
-export interface BComboboxEmits<Value = unknown> extends showHideEmits {
+export interface BComboboxEmits<Value = unknown> extends showHideEmits<BMenuHideTrigger> {
   /** Before a value is added. Cancelable */
   add: [value: Value, event: BvEvent]
   /** After the model changed, with the new model value */
@@ -33,18 +45,18 @@ export interface BComboboxEmits<Value = unknown> extends showHideEmits {
   select: [labels: string[]]
 }
 
-export type BMenuEmits = showHideEmits
+export type BMenuEmits = showHideEmits<BMenuHideTrigger>
 export type BNavItemMenuEmits = BMenuEmits
-export interface BDialogEmits extends showHideEmits {
+export interface BDialogEmits extends showHideEmits<BDialogHideTrigger> {
   /** Escape or another close request, before `hide`. Cancelable */
   cancel: [value: BvTriggerableEvent]
   /** `ok()` was called, before `hide`. Cancelable */
   ok: [value: BvTriggerableEvent]
 }
 
-export type BDrawerEmits = showHideEmits
+export type BDrawerEmits = showHideEmits<BDrawerHideTrigger>
 
-export interface BPopoverEmits extends showHideEmits {
+export interface BPopoverEmits extends showHideEmits<BPopoverHideTrigger> {
   click: [value: BvTriggerableEvent]
   pointerleave: [value: BvTriggerableEvent]
   blur: [value: BvTriggerableEvent]
@@ -52,10 +64,12 @@ export interface BPopoverEmits extends showHideEmits {
   'close-on-hide': [value: BvTriggerableEvent]
 }
 
-export interface BToastEmits extends showHideEmits {
+interface DismissibleEmits<Trigger extends string> extends showHideEmits<Trigger> {
   close: [value: BvTriggerableEvent]
   'close-countdown': [value: number]
 }
+
+export type BToastEmits = DismissibleEmits<BToastHideTrigger>
 
 export interface BTableEmits<Item> extends BTableLiteEmits<Item> {
   filtered: [value: readonly Item[]]
@@ -78,7 +92,7 @@ export interface BTableLiteEmits<Item> {
   'row-middle-clicked': TableRowEvent<Item>
 }
 
-export type BAlertEmits = BToastEmits
+export type BAlertEmits = DismissibleEmits<BAlertHideTrigger>
 
 export type BAccordionItemEmits = {
   toggle: [value: ToggleEvent]
@@ -186,7 +200,7 @@ export type BTooltipEmits = BPopoverEmits
 
 export interface BDatepickerEmits<
   Mode extends DatepickerSelectionMode = DatepickerSelectionMode,
-> extends showHideEmits {
+> extends showHideEmits<BMenuHideTrigger> {
   /** The user picked dates: one date, or both ends of a range (v6 `change.bs.datepicker`) */
   change: [value: DatepickerValue<Mode>]
 }

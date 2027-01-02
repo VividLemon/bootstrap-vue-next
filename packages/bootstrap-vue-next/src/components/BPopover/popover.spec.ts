@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { h, nextTick } from 'vue'
 import BPopover from './BPopover.vue'
 import BButton from '../BButton/BButton.vue'
+import { BvTriggerableEvent } from '../../utils'
 
 // The activator slot binds its `props` (ref, listeners, aria-describedby) on the trigger
 const activatorButton =
@@ -510,6 +511,56 @@ describe('popover', () => {
       expect(wrapper.emitted('show')).toHaveLength(1)
       wrapper.unmount()
       button.remove()
+    })
+  })
+
+  describe('hide triggers', () => {
+    // [triggers, opening event, closing event, trigger reported, the trigger's own event]
+    const cases = [
+      ['click', 'click', 'click', 'toggle', 'click'],
+      ['hover', 'pointerenter', 'pointerleave', 'hover', 'pointerleave'],
+      ['focus', 'focus', 'blur', 'focus', 'blur'],
+    ] as const
+    it.each(cases)(
+      'triggers %s: %s opens it, and %s hides it with trigger %s',
+      async (triggers, open, close, trigger, event) => {
+        // Nothing has a size here, so only `noninteractive` with a negative margin is "outside"
+        const wrapper = mount(BPopover, {
+          attachTo: document.body,
+          props: { triggers, body: 'test', noninteractive: true, hideMargin: -1, noHide: true },
+          slots: { activator: activatorButton },
+        })
+        const button = wrapper.get('button')
+        await button.trigger(open)
+        await flush()
+        await button.trigger(close)
+        await flush()
+
+        expect(wrapper.emitted('hide')).toHaveLength(1)
+        expect(wrapper.emitted('hide')?.[0]?.[0]).toMatchObject({ trigger })
+        expect(wrapper.emitted('hidden')?.[0]?.[0]).toMatchObject({ trigger })
+        // The event of the trigger keeps its name, and `toggle` is only emitted by `toggle()`
+        expect(
+          wrapper.emitted(event)?.filter(([e]) => e instanceof BvTriggerableEvent),
+        ).toHaveLength(1)
+        expect(wrapper.emitted('toggle')).toBeUndefined()
+      },
+    )
+
+    it('reports the same triggers for an activator prop', async () => {
+      const activator = document.createElement('button')
+      document.body.append(activator)
+      const wrapper = mount(BPopover, {
+        attachTo: document.body,
+        props: { activator, triggers: 'hover', noninteractive: true, hideMargin: -1, noHide: true },
+      })
+      await flush()
+      activator.dispatchEvent(new Event('pointerenter'))
+      await flush()
+      activator.dispatchEvent(new Event('pointerleave'))
+      await flush()
+      expect(wrapper.emitted('hide')?.[0]?.[0]).toMatchObject({ trigger: 'hover' })
+      activator.remove()
     })
   })
 

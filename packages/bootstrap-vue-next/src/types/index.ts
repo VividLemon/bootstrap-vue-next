@@ -108,6 +108,16 @@ export type { PlaceholderAnimation, PlaceholderSize } from './PlaceholderTypes'
 export type { DialogSize, DialogSlide } from './DialogTypes'
 export type { DrawerPlacement } from './DrawerTypes'
 export type { MenuAutoClose, MenuOffset } from './MenuTypes'
+export type {
+  BAlertHideTrigger,
+  BDialogHideTrigger,
+  BDrawerHideTrigger,
+  BMenuHideTrigger,
+  BPopoverHideTrigger,
+  BToastHideTrigger,
+  HideTrigger,
+  OrchestratorHideTrigger,
+} from './HideTriggers'
 export type { ResolvedTriggers, Trigger, TriggerDelay, Triggers } from './Triggers'
 export type { PopoverPlacement } from './PopoverPlacement'
 export type { Position } from './Position'

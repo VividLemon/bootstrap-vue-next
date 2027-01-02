@@ -6,6 +6,7 @@ import type { BDialogProps, BPopoverProps, BToastProps, BTooltipProps } from './
 import type { ContainerPosition } from './Alignment'
 import type { BDialogSlots, BPopoverSlots, BToastSlots, BTooltipSlots } from './ComponentSlots'
 import type { BDialogEmits, BPopoverEmits, BToastEmits, BTooltipEmits } from './ComponentEmits'
+import type { BDialogHideTrigger } from './HideTriggers'
 import type { BvTriggerableEvent } from '../utils'
 import type { ShowHideState } from '../composables/showHideMachine'
 
@@ -60,7 +61,7 @@ export interface DialogResult<T = unknown> {
    * `'show-prevented'` (a `show` listener prevented the show; nothing was shown), or `null` (no
    * trigger)
    */
-  trigger: string | null
+  trigger: BDialogHideTrigger | 'dispose' | 'show-prevented' | (string & {}) | null
   /** `true` for the trigger `'ok'`, `false` for `'cancel'`, otherwise `null` */
   ok: boolean | null
   /**

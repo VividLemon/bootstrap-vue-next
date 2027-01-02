@@ -192,13 +192,15 @@ export const popoverSharedEmits = (
 const sharedEmits = {
   ...showHideEmits,
   blur: {
-    description: 'Emitted when the target element loses focus.',
+    description:
+      "Emitted when the {component} is hidden because its activator lost focus (trigger `'focus'`), before `hide`. Cancelable",
     args: {
       value: bvTriggerableEventArg,
     },
   },
   click: {
-    description: 'Emitted when the {component} is hidden by a click on the trigger element.',
+    description:
+      "Emitted when the {component} is hidden by a click on its activator (trigger `'toggle'`), before `hide`. Cancelable",
     args: {
       value: bvTriggerableEventArg,
     },
@@ -217,7 +219,7 @@ const sharedEmits = {
   },
   pointerleave: {
     description:
-      'Emitted when the pointer leaves the target element, but not when leaving the popover element.',
+      "Emitted when the {component} is hidden because the pointer left its activator (trigger `'hover'`), before `hide`. Cancelable",
     args: {
       value: bvTriggerableEventArg,
     },

@@ -67,8 +67,9 @@ export class BvEvent {
   }
 }
 
-export class BvTriggerableEvent extends BvEvent {
-  readonly trigger: string | null = null
+export class BvTriggerableEvent<Trigger extends string = string> extends BvEvent {
+  /** What asked for the hide. `null` on events of a show, and when `hide()` got no trigger */
+  readonly trigger: Trigger | null = null
   /**
    * On show and hide request events (`show`, `hide`, `ok`, `cancel`, `close`, and the `-prevented`
    * events): aborted once the component commits to its next show or hide, or unmounts. Pass it to
@@ -81,7 +82,7 @@ export class BvTriggerableEvent extends BvEvent {
 
   constructor(
     eventType: string,
-    eventInit: Partial<Omit<BvTriggerableEvent, BvEventConstructorOmittables>> = {},
+    eventInit: Partial<Omit<BvTriggerableEvent<Trigger>, BvEventConstructorOmittables>> = {},
   ) {
     super(eventType, eventInit)
 

@@ -15,7 +15,7 @@ export const bvTriggerableEventArg = {
 export const showHideEmits = {
   hide: {
     description:
-      "Always emits just before the component has hidden. Cancelable (as long as component wasn't forcibly hidden)",
+      "Always emits just before the component has hidden. Cancelable (as long as component wasn't forcibly hidden). `event.trigger` says what asked for it",
     args: {
       value: bvTriggerableEventArg,
     },

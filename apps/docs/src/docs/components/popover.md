@@ -92,6 +92,22 @@ By default, popovers open and close on a `click` of the activator element, as in
 
 <<< DEMO ./demo/PopoverTriggers.vue
 
+### What hid the popover
+
+The `trigger` of the `hide`, `hide-prevented` and `hidden` events says what hid the popover:
+
+| `trigger`         | What happened                                                                     |
+| ----------------- | --------------------------------------------------------------------------------- |
+| `'toggle'`        | The activator was clicked (`'click'` in `triggers`)                               |
+| `'hover'`         | The pointer left the activator and the popover (`'hover'` in `triggers`)          |
+| `'focus'`         | The activator lost focus (`'focus'` in `triggers`)                                |
+| `'click-outside'` | A click outside the popover and its activator                                     |
+| `'esc'`           | The <kbd>Esc</kbd> key                                                            |
+| `'close-on-hide'` | The reference was scrolled out of view, with `close-on-hide`                      |
+| anything          | The argument of `hide(trigger)`; `'modelValue'` when `v-model` was set to `false` |
+
+The exported type `BPopoverHideTrigger` lists the known names.
+
 To take finer control of popover visibility, you can use the [useComponentToggle](/docs/composables/useComponentToggle) or
 [usePopover](/docs/composables/usePopover). Alternatively, you can set `:triggers="null"`
 and use the [`v-model`](#programmatic-control-via-v-model) or
