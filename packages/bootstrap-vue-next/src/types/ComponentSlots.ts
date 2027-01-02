@@ -301,12 +301,11 @@ export type BBadgeSlots = {
 }
 
 /**
- * Props for the spinner in `BButton`'s `loading-spinner` slot: props of `BSpinner`. `label` is only
- * set with `loadingFill`, where the spinner is the button's only content
+ * Props for the spinner in `BButton`'s `loading-spinner` slot: props of `BSpinner`. There is no
+ * `label`: the button renders its loading text itself, visually hidden with `loadingFill`
  */
 export interface ButtonSpinnerProps {
   small: boolean
-  label?: string
 }
 
 export type BButtonSlots = {
@@ -1007,13 +1006,59 @@ type BPaginatonSharedScope = {
   active: boolean
   content: string | number
 }
+
+/**
+ * Props for the element that replaces a `BPagination` button (`first-wrapper`, `prev-wrapper`,
+ * `page-wrapper`, `next-wrapper`, `last-wrapper`). Bind them with `v-bind="props"` on that one
+ * element: the click selects the page, and `class` styles it and lets the component find it to
+ * restore focus.
+ */
+export interface PaginationWrapperProps {
+  type: 'button'
+  class: string
+  /** The text from the `labels` prop, unless that is an empty string */
+  'aria-label'?: string
+  'aria-controls'?: string
+  /** Only on the current page */
+  'aria-current'?: 'page'
+  /** `disabled`, `aria-disabled` and `tabindex` are only set while the control is disabled */
+  disabled?: true
+  'aria-disabled'?: true
+  tabindex?: '-1'
+  onClick: (event: MouseEvent) => void
+}
+
+/** Props for the element that replaces the `BPagination` ellipsis (`ellipsis-wrapper`) */
+export interface PaginationEllipsisWrapperProps {
+  class: string
+}
+
+type BPaginationWrapperScope = BPaginatonSharedScope & { props: PaginationWrapperProps }
 export type BPaginationSlots = {
+  /** Fills each page button */
   page?: (props: BPaginatonSharedScope) => any
+  /** Replaces each page button: bind `props` to your element */
+  'page-wrapper'?: (props: BPaginationWrapperScope) => any
+  /** Fills the go-to-first-page button */
   first?: (props: BPaginatonSharedScope) => any
+  /** Replaces the go-to-first-page button: bind `props` to your element */
+  'first-wrapper'?: (props: BPaginationWrapperScope) => any
+  /** Fills the go-to-previous-page button */
   prev?: (props: BPaginatonSharedScope) => any
+  /** Replaces the go-to-previous-page button: bind `props` to your element */
+  'prev-wrapper'?: (props: BPaginationWrapperScope) => any
+  /** Fills the go-to-next-page button */
   next?: (props: BPaginatonSharedScope) => any
+  /** Replaces the go-to-next-page button: bind `props` to your element */
+  'next-wrapper'?: (props: BPaginationWrapperScope) => any
+  /** Fills the go-to-last-page button */
   last?: (props: BPaginatonSharedScope) => any
+  /** Replaces the go-to-last-page button: bind `props` to your element */
+  'last-wrapper'?: (props: BPaginationWrapperScope) => any
+  /** Fills the ellipsis */
   ellipsis?: (props: Record<string, never>) => any
+  /** Replaces the ellipsis: bind `props` to your element */
+  'ellipsis-wrapper'?: (props: { props: PaginationEllipsisWrapperProps }) => any
 }
 
 /** `MenuActivatorProps` for the `activator` slot of `BDatepicker`, whose popup is a dialog */

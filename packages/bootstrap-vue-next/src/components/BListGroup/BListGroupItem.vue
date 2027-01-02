@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 import { resolvePartColor, toColorClasses } from '../../composables/useThemeClasses'
-import { computed, inject, useAttrs } from 'vue'
+import { computed, inject } from 'vue'
 import { useDefaults } from '../../composables/useDefaults'
 import BLink from '../BLink/BLink.vue'
 import { listGroupInjectionKey } from '../../utils/keys'
@@ -49,7 +49,6 @@ const _props = withDefaults(defineProps<BListGroupItemProps>(), {
 const props = useDefaults(_props, 'BListGroupItem')
 const computedColor = computed(() => resolvePartColor(props.color, {}))
 defineSlots<BListGroupItemSlots>()
-const attrs = useAttrs()
 
 const parentData = inject(listGroupInjectionKey, null)
 
@@ -74,18 +73,8 @@ const computedClasses = computed(() => [
   },
 ])
 
-const computedAttrs = computed(() => {
-  const localAttrs = {} as { type?: string; disabled?: boolean }
-  if (props.button) {
-    if (!attrs || !attrs.type) {
-      // Add a type for button is one not provided in passed attributes
-      localAttrs.type = 'button'
-    }
-    if (props.disabled) {
-      // Set disabled attribute if button and disabled
-      localAttrs.disabled = true
-    }
-  }
-  return localAttrs
-})
+// A `type` the user passes falls through and wins over this one
+const computedAttrs = computed(() =>
+  props.button ? { type: 'button', ...(props.disabled && { disabled: true }) } : {},
+)
 </script>

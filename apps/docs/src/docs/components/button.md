@@ -161,10 +161,14 @@ If using toggle button style for a radio or checkbox style interface, it is best
 
 `BButton` supports several properties to indicate a loading state. When `loading` is true, the
 loading state is active, otherwise the normal button is displayed. When loading is active, `loading-text`
-is shown along with a spinner. If `loading-fill` is true, the button shows only the spinner and the
-`loading-text` is ignored. You can also override the spinner with an arbitrary component by
+is shown along with a spinner. If `loading-fill` is true, the button shows only the spinner, and the
+`loading-text` is visually hidden but still names the button for assistive technology. You can also override the spinner with an arbitrary component by
 using the `loading-spinner` slot or the entire content of the button with the `loading` slot. For another `BSpinner`, bind the
 `loading-spinner` slot's `props` on it: `<BSpinner v-bind="props" type="grow" />`.
+
+A custom spinner needs no label of its own: `BButton` renders the `loading-text` outside the
+`loading-spinner` slot, also with `loading-fill`. Hide a decorative icon with `aria-hidden="true"`. The
+`loading` slot replaces the text too, so content you put there has to name the button.
 
 <<< DEMO ./demo/ButtonLoading.vue#template{vue-html}
 

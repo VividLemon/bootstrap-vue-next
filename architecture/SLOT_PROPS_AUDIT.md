@@ -17,7 +17,7 @@ Sources read: `packages/bootstrap-vue-next/src/types/ComponentSlots.ts`, every `
 | `BAccordionItem`                      | `#icon`              | `{class: 'accordion-icon', 'aria-hidden'}`, next to `open` (C3)     |
 | `BCard`, `BPlaceholderCard`           | `#img`               | `{class}`: `card-img-top` and so on, by placement (C3)              |
 | `BCarouselSlide`                      | `#img`               | `{class: 'd-block w-100'}` (C3)                                     |
-| `BButton`                             | `#loading-spinner`   | `{small, label}`                                                    |
+| `BButton`                             | `#loading-spinner`   | `{small}`                                                           |
 | `BFormRating`                         | default              | `{class, width, height}`, next to `itemIndex`, `isFilled`, `isHalf` |
 | `BFormRating`                         | `#icon-clear`        | `{class: 'clear-icon', role: 'img', 'aria-label'}`                  |
 

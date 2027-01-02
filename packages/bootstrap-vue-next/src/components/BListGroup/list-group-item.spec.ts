@@ -3,6 +3,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BListGroup from './BListGroup.vue'
 import BListGroupItem from './BListGroupItem.vue'
 import BLink from '../BLink/BLink.vue'
+import { h } from 'vue'
 
 describe('list-group-item', () => {
   enableAutoUnmount(afterEach)
@@ -135,6 +136,48 @@ describe('list-group-item', () => {
         attrs: { type: 'submit' },
       })
       expect(wrapper.attributes('type')).toBe('submit')
+    })
+
+    it('keeps the type attr, and the disabled attribute, on a disabled button', () => {
+      const wrapper = mount(BListGroupItem, {
+        props: { button: true, disabled: true },
+        attrs: { type: 'reset', tabindex: '2' },
+      })
+      expect(wrapper.attributes()).toMatchObject({ type: 'reset', tabindex: '2', disabled: '' })
+    })
+
+    it('has type=button on the <li> of a numbered group, where a type attr wins too', () => {
+      const wrapper = mount(BListGroup, {
+        props: { numbered: true },
+        slots: {
+          default: () => [
+            h(BListGroupItem, { button: true }),
+            h(BListGroupItem, { button: true, type: 'submit' } as Record<string, unknown>),
+          ],
+        },
+      })
+      expect(wrapper.findAll('li').map((li) => li.attributes('type'))).toEqual(['button', 'submit'])
+    })
+
+    it.each([
+      { tag: 'div' },
+      { tag: 'li' },
+      { tag: 'a' },
+      { tag: 'button' },
+      { href: '/a' },
+      { href: '/a', disabled: true },
+    ])('without `button`, sets no type and passes a type attr on: %o', (props) => {
+      expect(mount(BListGroupItem, { props }).attributes('type')).toBeUndefined()
+      const wrapper = mount(BListGroupItem, { props, attrs: { type: 'text/html' } })
+      expect(wrapper.attributes('type')).toBe('text/html')
+    })
+
+    it('passes tabindex on to a link item, and a disabled link item leaves the tab order', () => {
+      const attrs = { tabindex: '3' }
+      const link = mount(BListGroupItem, { props: { href: '/a' }, attrs })
+      expect(link.attributes('tabindex')).toBe('3')
+      const disabled = mount(BListGroupItem, { props: { href: '/a', disabled: true }, attrs })
+      expect(disabled.attributes('tabindex')).toBe('-1')
     })
 
     it('does not have disabled attribute when button is true and disabled is not set', () => {

@@ -22,6 +22,23 @@ const sharedScope: SlotScopeReference = {
     type: 'Number',
     description: 'Page number (from `1` to `numberOfPages`)',
   },
+  active: {
+    type: 'Boolean',
+    description: 'Whether the page is the active page. Always `false` outside the page buttons',
+  },
+  content: {
+    type: 'String | Number',
+    description: 'The default content: the text of the button, or the page number',
+  },
+} as const
+
+const wrapperScope: SlotScopeReference = {
+  ...sharedScope,
+  props: {
+    type: 'PaginationWrapperProps',
+    description:
+      'Bind with `v-bind="props"` on your element: `onClick` (selects the page), `class`, `type`, `aria-label` (from `labels`), `aria-controls`, `aria-current` (the current page), and while disabled `disabled`, `aria-disabled` and `tabindex`',
+  },
 } as const
 
 export default {
@@ -168,37 +185,62 @@ export default {
       slots: {
         ellipsis: {
           scope: {},
-          description: "The '...' indicator content. Overrides the `ellipsis` prop's `text`",
+          description: "Fills the '...' indicator. Overrides the `ellipsis` prop's `text`",
         },
-        first: {
-          description: 'The go-to-first-page button content',
-          scope: sharedScope,
-        },
-        last: {
-          description: 'The go-to-last-page button content',
-          scope: sharedScope,
-        },
-        next: {
-          description: 'The go-to-next-page button content',
-          scope: sharedScope,
-        },
-        page: {
-          description: 'Page number button content',
+        'ellipsis-wrapper': {
+          description:
+            "Replaces the '...' indicator, for example with a button. Bind `props` to your element. Wins over `ellipsis`",
           scope: {
-            ...sharedScope,
-            active: {
-              type: 'Boolean',
-              description: 'Whether the page is the active page',
-            },
-            content: {
-              type: 'String',
-              description: 'Default button content',
+            props: {
+              type: 'PaginationEllipsisWrapperProps',
+              description: 'Bind with `v-bind="props"` on your element: `class`',
             },
           },
         },
-        prev: {
-          description: 'The go-to-previous-page button content',
+        first: {
+          description: 'Fills the go-to-first-page button. Do not put a button in it',
           scope: sharedScope,
+        },
+        'first-wrapper': {
+          description:
+            'Replaces the go-to-first-page button. Bind `props` to your element. Wins over `first`',
+          scope: wrapperScope,
+        },
+        last: {
+          description: 'Fills the go-to-last-page button. Do not put a button in it',
+          scope: sharedScope,
+        },
+        'last-wrapper': {
+          description:
+            'Replaces the go-to-last-page button. Bind `props` to your element. Wins over `last`',
+          scope: wrapperScope,
+        },
+        next: {
+          description: 'Fills the go-to-next-page button. Do not put a button in it',
+          scope: sharedScope,
+        },
+        'next-wrapper': {
+          description:
+            'Replaces the go-to-next-page button. Bind `props` to your element. Wins over `next`',
+          scope: wrapperScope,
+        },
+        page: {
+          description: 'Fills each page number button. Do not put a button in it',
+          scope: sharedScope,
+        },
+        'page-wrapper': {
+          description:
+            'Replaces each page number button. Bind `props` to your element. Wins over `page`',
+          scope: wrapperScope,
+        },
+        prev: {
+          description: 'Fills the go-to-previous-page button. Do not put a button in it',
+          scope: sharedScope,
+        },
+        'prev-wrapper': {
+          description:
+            'Replaces the go-to-previous-page button. Bind `props` to your element. Wins over `prev`',
+          scope: wrapperScope,
         },
       } satisfies SlotRecord<keyof BPaginationSlots>,
     },

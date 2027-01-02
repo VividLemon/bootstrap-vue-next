@@ -613,28 +613,35 @@ describe('button', () => {
     expect($spinner.props('small')).toBe(false)
   })
 
-  it('BSpinner has label equal to loadingText when loadingFill', () => {
-    const wrapper = mount(BButton, {
-      props: { loading: true, loadingFill: true },
-    })
-    const $spinner = wrapper.getComponent(BSpinner)
-    expect($spinner.props('label')).toBe('Loading...')
-  })
-
-  it('BSpinner has label equal to custom loadingText when loadingFill', () => {
+  it('hides the loading text visually when loadingFill, next to a spinner without a label', () => {
     const wrapper = mount(BButton, {
       props: { loading: true, loadingFill: true, loadingText: 'Wait...' },
     })
+    const hidden = wrapper.findAll('.visually-hidden')
+    expect(hidden).toHaveLength(1)
+    expect(hidden[0]!.text()).toBe('Wait...')
+    expect(wrapper.text()).toBe('Wait...')
     const $spinner = wrapper.getComponent(BSpinner)
-    expect($spinner.props('label')).toBe('Wait...')
+    expect($spinner.props('label')).toBeUndefined()
+    expect($spinner.attributes('aria-hidden')).toBe('true')
   })
 
-  it('BSpinner has undefined label when not loadingFill', () => {
+  it('has no hidden text when not loadingFill: the loading text is visible', () => {
     const wrapper = mount(BButton, {
       props: { loading: true, loadingFill: false },
     })
-    const $spinner = wrapper.getComponent(BSpinner)
-    expect($spinner.props('label')).toBeUndefined()
+    expect(wrapper.find('.visually-hidden').exists()).toBe(false)
+    expect(wrapper.getComponent(BSpinner).props('label')).toBeUndefined()
+  })
+
+  it('keeps the hidden loading text with a custom loading-spinner slot when loadingFill', () => {
+    const wrapper = mount(BButton, {
+      props: { loading: true, loadingFill: true, loadingText: 'Saving' },
+      slots: { 'loading-spinner': '<i class="custom-spinner" aria-hidden="true" />' },
+    })
+    expect(wrapper.find('.custom-spinner').exists()).toBe(true)
+    expect(wrapper.findComponent(BSpinner).exists()).toBe(false)
+    expect(wrapper.get('.visually-hidden').text()).toBe('Saving')
   })
 
   it('loading slot overrides default loading content', () => {
@@ -727,7 +734,7 @@ describe('button', () => {
   it.each([
     [
       { loadingFill: true, size: 'lg' },
-      { small: false, label: 'Saving' },
+      { small: false, label: undefined },
     ],
     [{ loadingFill: false }, { small: true, label: undefined }],
   ] as const)('loading-spinner slot gets the spinner props under props: %o', (props, expected) => {
@@ -739,6 +746,8 @@ describe('button', () => {
       },
     })
     expect(wrapper.getComponent(BSpinner).props()).toMatchObject({ ...expected, type: 'grow' })
+    // Once, not again inside the spinner
+    expect(wrapper.text()).toBe('Saving')
   })
 
   it('does not have class hover-lift by default', () => {
