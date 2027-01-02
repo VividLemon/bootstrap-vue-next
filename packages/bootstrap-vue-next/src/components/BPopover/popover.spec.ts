@@ -592,6 +592,14 @@ describe('popover', () => {
       expect(wrapper.get('.popover-body').text()).toBe('my body')
     })
 
+    it('does not print a content attribute after the body', () => {
+      const wrapper = mount(BPopover, {
+        props: { modelValue: true, body: 'body' },
+        attrs: { content: 'extra' },
+      })
+      expect(wrapper.get('.popover-body').text()).toBe('body')
+    })
+
     it('renders title slot with HTML content', () => {
       const wrapper = mount(BPopover, {
         props: { modelValue: true },

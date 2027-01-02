@@ -35,7 +35,7 @@
         </template>
         <template v-if="(props.tooltip && !slots.title && !props.title) || !props.tooltip">
           <div :class="props.tooltip ? 'tooltip-inner' : 'popover-body'" v-bind="props.bodyAttrs">
-            <slot v-bind="sharedSlots">{{ props.body }}{{ attrs.content }}</slot>
+            <slot v-bind="sharedSlots">{{ props.body }}</slot>
           </div>
         </template>
       </div>
