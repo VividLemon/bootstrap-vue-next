@@ -220,13 +220,27 @@ export const buildController = <
   const link: OrchestratorItemLink = {
     key,
     connect: (target) => {
+      // The component mounted before this one is no longer the one in use, so the hide that would
+      // end its open show is ignored: end the show now, as when it unmounts. A show still waiting
+      // for a component to mount goes to this one
+      if (mounted) settle(cycle, new BvTriggerableEvent('hidden', { trigger: 'dispose' }))
       showHide = target
       mounted = false
+      // Another component may connect later (a custom `component` that renders two): only the last
+      // one is the one in use, and what the earlier ones report is ignored
+      const inUse = () => showHide === target
       return {
-        ...connection,
+        onEvent: (event) => {
+          if (inUse()) connection.onEvent(event)
+        },
+        onState: (next) => {
+          if (inUse()) connection.onState(next)
+        },
+        mounted: () => {
+          if (inUse()) connection.mounted()
+        },
         disconnect: () => {
-          // Another component connected since: it is the one in use
-          if (showHide !== target) return
+          if (!inUse()) return
           showHide = undefined
           mounted = false
           // The machine settles its own requests silently when it is disposed; so does this cycle

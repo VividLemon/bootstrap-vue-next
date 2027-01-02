@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { computed, defineComponent, h, nextTick, onMounted, ref, watchEffect } from 'vue'
 import { mount } from '@vue/test-utils'
+import BAlert from '../../components/BAlert/BAlert.vue'
 import BApp from '../../components/BApp/BApp.vue'
 import BOrchestrator from '../../components/BApp/BOrchestrator.vue'
 import BCollapse from '../../components/BCollapse/BCollapse.vue'
@@ -381,6 +382,45 @@ describe('useToast', () => {
 
       expect(toastRef?.get()?.value.props.modelValue).toBe(false)
     })
+  })
+
+  it('closing another show/hide component of a custom component does not settle show()', async () => {
+    const WithAlert = defineComponent({
+      inheritAttrs: false,
+      setup: (_, { attrs }) => {
+        return () => [
+          h(BAlert, {
+            id: 'extra',
+            body: 'alert',
+            modelValue: true,
+            dismissible: true,
+            noTransition: true,
+          }),
+          h(BToast, attrs),
+        ]
+      },
+    })
+    let toast: ReturnType<ReturnType<typeof useToast>['create']> | undefined
+    const TestComponent = defineComponent({
+      setup() {
+        toast = useToast().create({ title: 'toast' }, { component: WithAlert })
+        return () => h('div')
+      },
+    })
+    const wrapper = mount(BApp, { slots: { default: () => h(TestComponent) } })
+    await nextTick()
+    const settled = vi.fn<(trigger: string | null) => void>()
+    void toast?.show().then((result) => settled(result.trigger))
+    await vi.waitFor(() => expect(stateOf(toast)).toBe('shown'))
+
+    const alert = wrapper.getComponent(BAlert)
+    await alert.get('.btn-close').trigger('click')
+    await vi.waitFor(() => expect(alert.emitted('hidden')).toHaveLength(1))
+    await nextTick()
+    expect(settled).not.toHaveBeenCalled()
+
+    toast?.hide('done')
+    await vi.waitFor(() => expect(settled).toHaveBeenCalledWith('done'))
   })
 
   it('calls onHide and onHidden from create() once per hide', async () => {

@@ -408,6 +408,69 @@ describe('buildController', () => {
     })
   })
 
+  describe('two show/hide components in one item', () => {
+    it('events of the earlier one do not settle show()', async () => {
+      const { controller, fns } = build()
+      const alert = connect(fns)
+      const toast = connect(fns)
+      alert.mount()
+      toast.mount()
+      const shown = controller.show()
+      await flush()
+      expect(toast.state.value).toBe('shown')
+
+      void alert.machine.show()
+      await flush()
+      void alert.machine.hide('close')
+      await flush()
+      expect(alert.names()).toContain('hidden')
+      expect(await isSettled(shown)).toBe(false)
+
+      controller.hide('ok')
+      expect((await shown).trigger).toBe('ok')
+    })
+
+    it('the earlier one starting to hide does not settle a resolveOnHide show()', async () => {
+      const { controller, fns } = build({}, { createOptions: { resolveOnHide: true } })
+      const alert = connect(fns)
+      const toast = connect(fns)
+      alert.mount()
+      toast.mount()
+      const shown = controller.show()
+      await flush()
+      void alert.machine.show()
+      await flush()
+      void alert.machine.hide('close')
+      expect(await isSettled(shown)).toBe(false)
+      controller.hide('ok')
+      expect((await shown).trigger).toBe('ok')
+    })
+
+    it('a waiting show goes to the last one, once that one has mounted', async () => {
+      const { controller, fns } = build()
+      const alert = connect(fns)
+      const toast = connect(fns)
+      void controller.show()
+      alert.mount()
+      expect(toast.names()).toEqual([])
+      toast.mount()
+      await flush()
+      expect(toast.state.value).toBe('shown')
+      expect(alert.names()).toEqual([])
+    })
+
+    it('one that connects while the item is shown ends the open show() with dispose', async () => {
+      const { controller, fns } = build()
+      const toast = connect(fns)
+      toast.mount()
+      const shown = controller.show()
+      await flush()
+      connect(fns).mount()
+      expect(await isSettled(shown)).toBe(true)
+      expect((await shown).trigger).toBe('dispose')
+    })
+  })
+
   describe('results', () => {
     it('maps the settling event through toResult, reading the component after its hide returned', async () => {
       const { controller, fns } = build(

@@ -68,7 +68,8 @@ const result = await create(
 ```
 
 - `component: Component`: renders this component instead of `BDialog`. It must render a `BDialog`
-  (or another show/hide component): the controller shows and hides the first one it renders.
+  (or another show/hide component): the controller shows and hides that one (the
+  last one, if it renders several next to each other).
 - `slots: Record<string, Function | Component>`: slot content, by slot name. A `BDialog` without a
   `footer` slot gets `BDialogActions` (OK / Cancel); pass `footer: undefined` for none.
 - `resolveOnHide: boolean`: `show()` resolves as soon as the dialog starts hiding (`hide`), not

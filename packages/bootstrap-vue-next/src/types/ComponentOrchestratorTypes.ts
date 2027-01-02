@@ -33,7 +33,8 @@ export type OrchestratorCreateOptions<Slots extends Record<string, any> = Record
   resolveOnHide?: boolean
   /**
    * The component to render instead of the default one (`BDialog`, `BToast`, ...). It must render
-   * a show/hide component: the controller shows and hides the first one it renders
+   * a show/hide component: the controller shows and hides that one. If it renders several
+   * next to each other, the last one
    */
   component?: Readonly<Component>
   /** Slot content, by slot name: a slot function or a component */
@@ -114,8 +115,8 @@ export interface OrchestratorItemHandle<Props> {
 }
 
 /**
- * The show/hide component an orchestrated item renders, as its controller sees it. The first
- * component using `useShowHide` inside the item connects itself.
+ * The show/hide component an orchestrated item renders, as its controller sees it. The
+ * outermost component using `useShowHide` inside the item connects itself.
  *
  * @internal
  */
