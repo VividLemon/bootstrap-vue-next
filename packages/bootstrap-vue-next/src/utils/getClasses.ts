@@ -1,10 +1,15 @@
+interface GetClassesOptions {
+  propPrefix: string
+  /** Defaults to `propPrefix` */
+  classPrefix?: string
+  /** Only for class families where Bootstrap has a `-0` class, such as `offset-md-0` */
+  allowZero?: boolean
+}
+
 export const getClasses = (
   props: Readonly<Record<PropertyKey, unknown>>,
   els: string[],
-  propPrefix: string,
-  classPrefix = propPrefix,
-  // Only for class families where Bootstrap has a `-0` class, such as `offset-md-0`
-  allowZero = false
+  {propPrefix, classPrefix = propPrefix, allowZero = false}: GetClassesOptions
 ): string[] =>
   els.reduce((arr: string[], prop) => {
     const value = props[prop]

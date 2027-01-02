@@ -42,8 +42,7 @@ const rowColsClasses = computed(() =>
       colsXxl: props.colsXxl,
     },
     ['cols', 'colsLg', 'colsMd', 'colsSm', 'colsXl', 'colsXxl'],
-    'cols',
-    'row-cols'
+    {propPrefix: 'cols', classPrefix: 'row-cols'}
   )
 )
 
