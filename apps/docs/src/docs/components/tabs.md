@@ -205,13 +205,42 @@ like Bootstrap's `data-bs-hash`. To opt in only some panes, set `hash` on those 
   The server render and the first client render never read it, so there is no hydration mismatch.
 - It goes through `v-model`: the model updates, and `activate-tab` can still cancel it. Disabled
   tabs are skipped.
-- It only reads the URL. Activating a tab (by click, keyboard or `v-model`) never changes the
-  fragment, and a fragment that names nothing leaves the active tab as it is.
+- It only reads the URL, unless you set [`hash="write"`](#writing-the-active-tab-to-the-url).
+  Activating a tab (by click, keyboard or `v-model`) never changes the fragment, and a fragment that
+  names nothing leaves the active tab as it is.
 - The tab button is scrolled into view first, then the pane once it is active.
 
 Give each pane an explicit `id`, so the links stay stable.
 
 <<< DEMO ./demo/TabsHash.vue#template{vue-html}
+
+### Writing the active tab to the URL
+
+Set `hash="write"` to also put the active pane's `id` in the URL, so a reload or a copied link opens
+the same tab. It works on `<BTabs>` for every pane, or on single `<BTab>`s. Bootstrap's `data-bs-hash`
+has no such mode.
+
+<<< DEMO ./demo/TabsHashWrite.vue#template{vue-html}
+
+- Every activation is written: a click, the keyboard, a `v-model` change, or the fallback when the
+  active tab is removed. The tab that is selected first is not, so opening a page never changes its
+  URL.
+- The current history entry is replaced. Choosing tabs adds no steps to the back button, and the page
+  does not scroll.
+- Activating a tab without an `id`, or one that does not write, removes the fragment if it names a
+  writing pane of the same `<BTabs>`. Any other fragment stays.
+- A URL has one fragment. When several components on a page write it (`<BTabs>` or
+  [`<BCollapse>`](/docs/components/collapse#writing-the-open-collapse-to-the-url)), the last one that
+  changed wins, and only that one is restored on reload. The others keep their state.
+
+**With `vue-router`**, the fragment is replaced through the router's history, so the router keeps it
+when you navigate away and back. In hash mode (`createWebHashHistory`) it comes after the route:
+`#/page#my-tab`. It is not a navigation: no guard or `scrollBehavior` runs, and `route.hash` keeps its
+value until the next navigation. To have the tab in the route, bind `v-model` to it instead of using
+`hash`.
+
+A `<RouterLink>` to a fragment of the current page fires no `hashchange`, so it does not activate the
+tab. Set the `v-model` instead.
 
 ## Keyboard navigation
 

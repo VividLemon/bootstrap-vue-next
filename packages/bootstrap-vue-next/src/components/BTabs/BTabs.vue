@@ -263,11 +263,11 @@ onMounted(() => {
 
 // Bootstrap v6 `data-bs-hash`: activate the tab whose pane id is the URL fragment, on `BTabs`
 // (`hash`, every pane) or per `BTab`. Goes through `activate-tab`, so a listener can cancel it.
-// Never writes the URL
+// Only `hash="write"` writes the URL
 const findHashTab = (id: string) =>
   tabs.value.find((t) => t.id === id && !t.disabled && (props.hash || t.hash))
-useHashTarget({
-  enabled: () => props.hash || registered().some((t) => t.hash),
+const { write: writeHash } = useHashTarget({
+  enabled: () => !!props.hash || registered().some((t) => !!t.hash),
   matches: (id) => findHashTab(id) !== undefined,
   getAnchor: (id) => getSafeDocument()?.getElementById(findHashTab(id)?.buttonId ?? ''),
   open: async (id) => {
@@ -276,7 +276,20 @@ useHashTarget({
     await nextTick()
     return accepted && activeInternalId.value === tab?.internalId
   },
+  // A generated id changes between page loads, so it is no link
+  writes: (id) =>
+    registered().some(
+      (t) => t.id === id && t.hasExplicitId && (props.hash === 'write' || t.hash === 'write'),
+    ),
 })
+// Whatever activated the tab, except the first selection: a page that was just opened keeps its URL
+watch(
+  activeInternalId,
+  (current, previous) => {
+    if (current !== undefined && previous !== undefined) writeHash(activeTab.value?.id)
+  },
+  { flush: 'post' },
+)
 
 provide(tabsInjectionKey, {
   lazy: toRef(() => props.lazy),

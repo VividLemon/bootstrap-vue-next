@@ -82,6 +82,7 @@ const tab = computed(
     ({
       internalId: internalId.value,
       id: computedId.value,
+      hasExplicitId: !!props.id,
       value: props.value ?? computedId.value,
       buttonId: computedButtonId.value,
       disabled: props.disabled,

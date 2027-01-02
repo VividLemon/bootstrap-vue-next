@@ -1092,8 +1092,11 @@ export interface BProgressProps extends Omit<BProgressBarProps, 'label'> {
 export interface BTabProps {
   buttonId?: string
   disabled?: boolean
-  /** Bootstrap `data-bs-hash`: activate this tab when the URL fragment is the pane's `id` */
-  hash?: boolean
+  /**
+   * Bootstrap `data-bs-hash`: activate this tab when the URL fragment is the pane's `id`. `'write'` also
+   * puts the `id` in the URL when the tab is activated
+   */
+  hash?: boolean | 'write'
   id?: string
   lazy?: boolean
   unmountLazy?: boolean
@@ -1117,8 +1120,11 @@ export interface BTabsProps {
   contentAttrs?: Readonly<AttrsValue>
   end?: boolean
   fill?: boolean
-  /** Bootstrap `data-bs-hash` for every pane: activate the tab whose pane `id` is the URL fragment */
-  hash?: boolean
+  /**
+   * Bootstrap `data-bs-hash` for every pane: activate the tab whose pane `id` is the URL fragment.
+   * `'write'` also puts the active pane's `id` in the URL
+   */
+  hash?: boolean | 'write'
   id?: string
   inactiveNavLinkAttrs?: Readonly<AttrsValue>
   inactiveTabAttrs?: Readonly<AttrsValue>
@@ -1141,8 +1147,11 @@ export interface BTabsProps {
 }
 
 export interface BCollapseProps extends ShowHideProps {
-  /** Bootstrap `data-bs-hash`: show when the URL fragment is the collapse's `id` */
-  hash?: boolean
+  /**
+   * Bootstrap `data-bs-hash`: show when the URL fragment is the collapse's `id`. `'write'` also puts the
+   * `id` in the URL when it opens, and removes it when it closes
+   */
+  hash?: boolean | 'write'
   horizontal?: boolean
   id?: string
   modelValue?: boolean

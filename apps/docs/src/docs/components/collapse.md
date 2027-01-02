@@ -88,11 +88,30 @@ Set the `hash` prop to show the collapse when the URL fragment (`#…`) is its `
   The server render and the first client render never read it, so there is no hydration mismatch.
 - It opens through `show()`: `v-model` updates, and the `show` event can still cancel it.
 - It only opens. It never hides the collapse when the fragment moves away, and showing or hiding
-  the collapse never changes the URL.
+  the collapse never changes the URL, unless you set
+  [`hash="write"`](#writing-the-open-collapse-to-the-url).
 - The trigger (the element whose `aria-controls` names the collapse) is scrolled into view first,
   then the collapse once it is open.
 
 <<< DEMO ./demo/CollapseHash.vue#template{vue-html}
+
+### Writing the open collapse to the URL
+
+Set `hash="write"` to also put the collapse's `id` in the URL when it opens, so a reload or a copied
+link opens it again.
+
+```vue-html
+<BCollapse id="shipping-details" hash="write">…</BCollapse>
+```
+
+- Hiding the collapse removes the fragment if it still names the collapse. Any other fragment stays.
+- A collapse that is open when the page loads is not written, and neither is one without an `id`.
+- The current history entry is replaced: no extra step for the back button, and no scrolling.
+- A URL has one fragment, so when several components write it, the last one that changed wins.
+
+`<BTabs>` has the same mode. See
+[Writing the active tab to the URL](/docs/components/tabs#writing-the-active-tab-to-the-url) for how it
+works with `vue-router`.
 
 ## Slots
 

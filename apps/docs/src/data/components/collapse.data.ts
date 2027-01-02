@@ -41,10 +41,10 @@ export default {
         ...showHideProps,
         ...pick(buildCommonProps(), ['id', 'tag']),
         hash: {
-          type: 'boolean',
+          type: "boolean | 'write'",
           default: false,
           description:
-            "Bootstrap's `data-bs-hash`: after mount and on `hashchange`, shows the collapse when the URL fragment is its `id` (through `show()`, so the `show` event can cancel it). Never writes the URL or hides",
+            "Bootstrap's `data-bs-hash`: after mount and on `hashchange`, shows the collapse when the URL fragment is its `id` (through `show()`, so the `show` event can cancel it). Never hides. `'write'` also replaces the URL fragment with the `id` when it opens, and removes it when it closes",
         },
         horizontal: {
           type: 'boolean',
