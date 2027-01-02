@@ -406,10 +406,22 @@ export type BMenuItemSlots = {
 export type BFormSlots = {
   default?: (props: Record<string, never>) => any
 }
+/**
+ * Props for the input in `BFormDatalist`'s `input` slot. Bind them with `v-bind="props"` on the
+ * input: `list` connects it to the datalist.
+ */
+export interface DatalistInputProps {
+  /** The `id` of the `<datalist>` */
+  list: string
+}
+
 export type BFormDatalistSlots<Item = unknown, ValueKey extends PropertyKey = 'value'> = {
   default?: (props: Record<string, never>) => any
 
   first?: (props: Record<string, never>) => any
+
+  /** The input that uses the options, before the `<datalist>`. Bind `props` on it: `<BFormInput v-bind="props" />` */
+  input?: (props: { props: DatalistInputProps }) => any
 
   option?: (props: FormOptionSlotScope<Item, ValueKey>) => any
 }
@@ -508,13 +520,12 @@ export interface RatingIconProps {
 /** Props for the icon in `BFormRating`'s `icon-clear` slot */
 export interface RatingClearIconProps {
   class: string
-  role: 'img'
-  /** The `clearLabel` prop */
-  'aria-label': string
+  /** The button around the icon has the name (the `clearLabel` prop) */
+  'aria-hidden': 'true'
 }
 
 export type BFormRatingSlots = {
-  /** Replaces the clear icon. Bind `props` on yours: `<svg v-bind="props">` */
+  /** Replaces the icon in the clear button. Bind `props` on yours: `<svg v-bind="props">` */
   'icon-clear'?: (props: { props: RatingClearIconProps }) => any
   /** Replaces the icon of a rating item. Bind `props` on yours: `<svg v-bind="props">` */
   default?: (props: {

@@ -174,7 +174,7 @@ that it offers choices.
 
 The above is a 'native' implementation of `datalist`. BootstrapVueNext provides the form helper component
 [`<BFormDatalist>`](/docs/components/form#datalist-helper) for quickly creating a `<datalist>`
-from an array of options using the same options object as [`<BFormSelect>`](/docs/components/form-select#options-property).
+from an array of options and connecting it to the input, using the same options object as [`<BFormSelect>`](/docs/components/form-select#options-property).
 
 **Notes:**
 
@@ -207,6 +207,11 @@ Debouncing will _not_ occur if the `lazy` prop is set.
 :::
 
 <<< DEMO ./demo/FormInputDatalist.vue
+
+## Resetting
+
+A form's reset button doesn't change the value, because your `v-model` owns it. Set the model back
+instead: see [Resetting a form](/docs/components/form#resetting-a-form).
 
 ## Autofocus
 

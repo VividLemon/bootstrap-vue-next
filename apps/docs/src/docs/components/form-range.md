@@ -58,3 +58,8 @@ example by [`BFormField`](/docs/components/form-field)) is shown by Bootstrap's
 `validate`, native `:user-invalid` styling applies too.
 
 <<< DEMO ./demo/FormRangeState.vue#template{vue-html}
+
+## Resetting
+
+A form's reset button doesn't change the value, because your `v-model` owns it. Set the model back
+instead: see [Resetting a form](/docs/components/form#resetting-a-form).

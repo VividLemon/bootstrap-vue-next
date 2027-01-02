@@ -67,6 +67,7 @@ These keep their plain name although they don't fill an element:
 | `activator`                                                                                                                       | An element the user supplies                                                                                                            |
 | Icons and images: `icon`, `caret`, `img`, `dismiss-icon`, `more-icon`, `icon-clear`, `loading-spinner`                            | The slot is the picture itself                                                                                                          |
 | `BCombobox` `#chip`, `BCarousel` `#controls`, `BPlaceholderTable` `#thead` / `#tfoot` / default (`<thead>`, `<tfoot>`, `<tbody>`) | They replace the whole part                                                                                                             |
+| `BFormDatalist` `#input`                                                                                                          | The input the user supplies, added before the `<datalist>`                                                                              |
 | `BInputGroup` `#prepend` / `#append`                                                                                              | They add anything at that position, mostly buttons. The `prepend` / `append` props put text in an `.input-group-text` box there instead |
 
 `#button-content` and `#back-content` on the menus are existing names that already fill. They stay.

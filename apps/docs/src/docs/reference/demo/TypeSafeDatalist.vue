@@ -1,11 +1,10 @@
 <template>
   <!-- #region template -->
-  <BFormInput id="user-input" list="user-list" />
-  <BFormDatalist
-    id="user-list"
-    :options="users"
-    :fields="{ value: 'id', text: 'name', disabled: 'inactive' }"
-  />
+  <BFormDatalist :options="users" :fields="{ value: 'id', text: 'name', disabled: 'inactive' }">
+    <template #input="{ props }">
+      <BFormInput v-bind="props" />
+    </template>
+  </BFormDatalist>
   <!-- #endregion template -->
 </template>
 

@@ -1,5 +1,11 @@
 import type { BFormOtpProps } from 'bootstrap-vue-next'
-import { type ComponentReference, type EmitRecord, type PropRecord, StyleKind } from '../../types'
+import {
+  type ComponentReference,
+  type EmitRecord,
+  type ExposedRecord,
+  type PropRecord,
+  StyleKind,
+} from '../../types'
 import { pick } from '../../utils/objectUtils'
 import { buildCommonProps } from '../../utils/commonProps'
 
@@ -21,6 +27,17 @@ export default {
           'size',
           'state',
         ]),
+        placeholder: {
+          type: 'string',
+          default: undefined,
+          description: 'Draws one character in each empty slot while the field is empty',
+        },
+        minlength: {
+          type: 'Numberish',
+          default: undefined,
+          description:
+            'The `minlength` of the input. Also raises the minimum of the default `pattern`',
+        },
         badgeSpace: {
           type: 'boolean',
           default: false,
@@ -70,13 +87,13 @@ export default {
           type: "'numeric' | 'alphanumeric' | 'alpha'",
           default: 'numeric',
           description:
-            'Restricts accepted characters and sets the default `inputmode` and `pattern` of the input. A `minlength` attribute raises the pattern minimum; `inputmode`, `pattern` and `spellcheck` attributes override the defaults',
+            'Restricts accepted characters and sets the default `inputmode` and `pattern` of the input. `minlength` raises the pattern minimum; `inputmode`, `pattern` and `spellcheck` attributes override the defaults',
         },
         wrapperAttrs: {
           type: 'Readonly<AttrsValue>',
           default: undefined,
           description:
-            'Attributes for the `.otp` wrapper, merged with `class` and `style`, which go there too. Other attributes go to the input, so `autocomplete` can be overridden, and a `placeholder` draws one character per empty slot',
+            'Attributes for the `.otp` wrapper, merged with `class` and `style`, which go there too. Other attributes go to the input, so `autocomplete` can be overridden',
         },
       } satisfies PropRecord<keyof BFormOtpProps>,
       emits: {
@@ -99,6 +116,24 @@ export default {
           },
         },
       } satisfies EmitRecord,
+      exposed: {
+        blur: {
+          type: '() => void',
+          description: 'Removes focus from the input',
+        },
+        clear: {
+          type: '() => void',
+          description: 'Clears the value and focuses the input',
+        },
+        element: {
+          type: 'HTMLInputElement',
+          description: 'Reference to the underlying input element',
+        },
+        focus: {
+          type: '() => void',
+          description: 'Focuses the input and selects the first empty slot',
+        },
+      } satisfies ExposedRecord,
     },
   }),
 }

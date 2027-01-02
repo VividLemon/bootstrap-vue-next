@@ -1,6 +1,10 @@
 <template>
   <BFormDatalistBase v-bind="forwardedProps" :options="normalizedOptions as any">
     <!-- Forward all slots -->
+    <template v-if="slots.input" #input="slotProps">
+      <slot name="input" v-bind="slotProps" />
+    </template>
+
     <template #first>
       <slot name="first" />
     </template>
@@ -57,7 +61,7 @@ type SlotValueKey = [ValueKey] extends [never]
   : [keyof Item] extends [ValueKey]
     ? 'value'
     : ValueKey
-defineSlots<BFormDatalistSlots<SlotItem, SlotValueKey>>()
+const slots = defineSlots<BFormDatalistSlots<SlotItem, SlotValueKey>>()
 
 // Type-safe normalization of options
 const normalizedOptions = computed(() =>

@@ -1,79 +1,84 @@
 <template>
-  <output
-    :id="computedId"
-    :class="computedClasses"
-    :dir="localeDirection"
-    :form="props.form ? props.form : undefined"
-    role="slider"
-    :aria-valuemin="0"
-    :aria-valuemax="computedLength"
-    :aria-valuenow="displayValue"
-    :aria-valuetext="props.labelValueCurrent(displayValue, computedLength)"
-    :aria-disabled="isDisabled ? true : undefined"
-    :aria-readonly="props.readonly ? true : undefined"
-    :tabindex="isDisabled ? undefined : '0'"
-    @keydown="onKeydown"
-  >
-    <input
-      v-if="props.name && !isDisabled"
-      key="hidden"
-      type="hidden"
-      :name="props.name"
-      :form="props.form"
-      :value="modelValue"
-    />
-    <span
-      v-if="props.showClear && !props.readonly && !isDisabled"
-      class="rating-clear-button"
-      @click="clearRating"
-    >
-      <slot name="icon-clear" :props="clearIconProps">
-        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" v-bind="clearIconProps">
-          <g>
-            <path :d="iconPaths.clear" />
-          </g>
-        </svg>
-      </slot>
-    </span>
-    <span
-      v-for="(itemIndex, index) in computedLength"
-      :key="itemIndex"
-      class="rating-item flex-grow-1"
-      @click="selectRating(itemIndex)"
-    >
-      <span class="b-form-rating-item">
-        <slot
-          :item-index="itemIndex"
-          :is-filled="isIconFull(index)"
-          :is-half="isIconHalf(index)"
-          :props="iconProps"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            v-bind="iconProps"
-            fill="currentColor"
-            viewBox="0 0 16 16"
-          >
-            <path :d="getIcon(index)" />
+  <RatingRoot :wrap="props.showClear" v-bind="processedAttrs.root">
+    <template #clear>
+      <button
+        v-if="props.showClear && !props.readonly && !isDisabled"
+        type="button"
+        class="rating-clear-button"
+        :aria-label="props.clearLabel"
+        @click="clearRating"
+      >
+        <slot name="icon-clear" :props="clearIconProps">
+          <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" v-bind="clearIconProps">
+            <g>
+              <path :d="iconPaths.clear" />
+            </g>
           </svg>
         </slot>
-      </span>
-    </span>
-
-    <span
-      v-if="props.showValue || props.showValueMax"
-      :style="{ fontSize: computedSize }"
-      class="rating-value-text"
+      </button>
+    </template>
+    <output
+      :id="computedId"
+      :form="props.form ? props.form : undefined"
+      role="slider"
+      :aria-valuemin="0"
+      :aria-valuemax="computedLength"
+      :aria-valuenow="displayValue"
+      :aria-valuetext="props.labelValueCurrent(displayValue, computedLength)"
+      :aria-disabled="isDisabled ? true : undefined"
+      :aria-readonly="props.readonly ? true : undefined"
+      :tabindex="isDisabled ? undefined : '0'"
+      v-bind="processedAttrs.slider"
+      @keydown="onKeydown"
     >
-      {{ displayValueText }}
-    </span>
-  </output>
+      <input
+        v-if="props.name && !isDisabled"
+        key="hidden"
+        type="hidden"
+        :name="props.name"
+        :form="props.form"
+        :value="modelValue"
+      />
+      <span
+        v-for="(itemIndex, index) in computedLength"
+        :key="itemIndex"
+        class="rating-item flex-grow-1"
+        @click="selectRating(itemIndex)"
+      >
+        <span class="b-form-rating-item">
+          <slot
+            :item-index="itemIndex"
+            :is-filled="isIconFull(index)"
+            :is-half="isIconHalf(index)"
+            :props="iconProps"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              v-bind="iconProps"
+              fill="currentColor"
+              viewBox="0 0 16 16"
+            >
+              <path :d="getIcon(index)" />
+            </svg>
+          </slot>
+        </span>
+      </span>
+
+      <span
+        v-if="props.showValue || props.showValueMax"
+        :style="{ fontSize: computedSize }"
+        class="rating-value-text"
+      >
+        {{ displayValueText }}
+      </span>
+    </output>
+  </RatingRoot>
 </template>
 
 <script setup lang="ts">
 import { useGroupMerged } from '../../composables/useGroup'
 import { getThemeColor, resolvePartColor, toColorClasses } from '../../composables/useThemeClasses'
-import { computed, ref } from 'vue'
+import { computed, type FunctionalComponent, h, ref, type StyleValue, useAttrs } from 'vue'
 import { useTextDirection, useToNumber } from '@vueuse/core'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
@@ -85,6 +90,10 @@ import type {
   RatingIconProps,
   Size,
 } from '../../types'
+
+defineOptions({
+  inheritAttrs: false,
+})
 
 const lengthDefault = 5
 const _props = withDefaults(defineProps<Omit<BFormRatingProps, 'modelValue'>>(), {
@@ -143,6 +152,33 @@ const computedClasses = computed(() => [
     'b-form-rating-inline': props.inline,
   },
 ])
+
+const attrs = useAttrs()
+// `class` and `style` go to the element that looks like the control: the slider itself, or with
+// `showClear` the box around the clear button and the slider. The rest always goes to the slider
+const processedAttrs = computed(() => {
+  const { class: rootClass, style: rootStyle, ...controlAttrs } = attrs
+  const root = {
+    class: [computedClasses.value, rootClass],
+    style: rootStyle as StyleValue,
+    dir: localeDirection.value,
+  }
+  return props.showClear
+    ? { root, slider: { class: 'b-form-rating-slider', ...controlAttrs } }
+    : { root: undefined, slider: { ...root, ...controlAttrs } }
+})
+
+// A button can't be inside `role="slider"`, so `showClear` puts both in a `<div>`. This follows
+// the prop, not whether the button shows, so `readonly` and `disabled` don't recreate the slider
+const RatingRoot: FunctionalComponent<{ wrap: boolean }> = (
+  { wrap },
+  { attrs: wrapperAttrs, slots: rootSlots },
+) => {
+  const slider = rootSlots.default?.() ?? []
+  return wrap ? h('div', wrapperAttrs, [...(rootSlots.clear?.() ?? []), ...slider]) : slider[0]
+}
+RatingRoot.props = { wrap: Boolean }
+RatingRoot.inheritAttrs = false
 
 const isIconFull = (index: number): boolean => displayValue.value - index >= 1
 const isIconHalf = (index: number): boolean => {
@@ -230,8 +266,7 @@ const iconProps = computed<RatingIconProps>(() => ({
 
 const clearIconProps = computed<RatingClearIconProps>(() => ({
   class: 'clear-icon',
-  role: 'img',
-  'aria-label': props.clearLabel,
+  'aria-hidden': 'true',
 }))
 
 //add keyboard support
