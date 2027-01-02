@@ -37,6 +37,16 @@ import { containerQueryNote } from '../../utils/containerQueries'
 
 export default {
   load: (): ComponentReference => {
+    const sectionProps = {
+      ...pick(buildCommonProps(), ['color']),
+      groupDivider: {
+        type: 'boolean',
+        default: false,
+        description:
+          'Adds a thicker border above the section, to divide it from the one before (`table-group-divider`)',
+      },
+    } as const satisfies PropRecord
+
     const tableRowEventArgs = <const T extends string>(action: T) =>
       ({
         value: {
@@ -110,6 +120,12 @@ export default {
           type: 'boolean',
           default: false,
           description: 'When set, the table caption will appear above the table',
+        },
+        card: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Gives the table a border with rounded corners (`table-card`, on the element around the table)',
         },
         fixed: {
           type: 'boolean',
@@ -231,19 +247,19 @@ export default {
           type: 'TableHeadSection',
           default: undefined,
           description:
-            'The table head: `attrs` (attributes, including `class` and `style`, for the `<thead>` element), `trAttrs` (attributes for its row), `color` and `rowColor` (color objects for the section and its row: `theme`, `bg`, `fg`)',
+            'The table head: `attrs` (attributes, including `class` and `style`, for the `<thead>` element), `trAttrs` (attributes for its row), `color` and `rowColor` (color objects for the section and its row: `theme`, `bg`, `fg`), `groupDivider` (a thicker border above the section)',
         },
         tfoot: {
           type: 'TableHeadSection',
           default: undefined,
           description:
-            'The table foot (shown with `foot-clone`): `attrs` (attributes, including `class` and `style`, for the `<tfoot>` element), `trAttrs` (attributes for its row), `color` and `rowColor` (color objects for the section and its row: `theme`, `bg`, `fg`). Each key left out falls back to the matching `thead` key',
+            'The table foot (shown with `foot-clone`): `attrs` (attributes, including `class` and `style`, for the `<tfoot>` element), `trAttrs` (attributes for its row), `color` and `rowColor` (color objects for the section and its row: `theme`, `bg`, `fg`), `groupDivider` (a thicker border above the section). Each key left out falls back to the matching `thead` key',
         },
         tbody: {
           type: 'TableBodySection<Item>',
           default: undefined,
           description:
-            'The table body: `attrs` (attributes, including `class` and `style`, for the `<tbody>` element) and `trAttrs` (attributes for every body row; pass a function `(item, type) => AttrsValue` to compute them per row and row type)',
+            'The table body: `attrs` (attributes, including `class` and `style`, for the `<tbody>` element), `trAttrs` (attributes for every body row; pass a function `(item, type) => AttrsValue` to compute them per row and row type) and `groupDivider` (a thicker border above the section)',
         },
       } satisfies PropRecord,
       slots: {
@@ -1007,7 +1023,7 @@ export default {
       },
       BTbody: {
         styleSpec: { kind: StyleKind.Tag, value: 'tbody' },
-        props: pick(buildCommonProps(), ['color']) satisfies PropRecord<keyof BTbodyProps>,
+        props: sectionProps satisfies PropRecord<keyof BTbodyProps>,
         slots: {
           default: {
             description: 'Content to place in the tbody',
@@ -1043,7 +1059,7 @@ export default {
       },
       BTfoot: {
         styleSpec: { kind: StyleKind.Tag, value: 'tfoot' },
-        props: pick(buildCommonProps(), ['color']) satisfies PropRecord<keyof BTfootProps>,
+        props: sectionProps satisfies PropRecord<keyof BTfootProps>,
         slots: {
           default: {
             description: 'Content to place in the tfoot',
@@ -1082,9 +1098,7 @@ export default {
       },
       BThead: {
         styleSpec: { kind: StyleKind.Tag, value: 'thead' },
-        props: {
-          ...pick(buildCommonProps(), ['color']),
-        } satisfies PropRecord<keyof BTheadProps>,
+        props: sectionProps satisfies PropRecord<keyof BTheadProps>,
         emits: {},
         slots: {
           default: {

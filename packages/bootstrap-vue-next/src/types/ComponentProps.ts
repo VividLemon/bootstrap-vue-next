@@ -1417,6 +1417,7 @@ export interface BTableSimpleProps {
   bordered?: boolean
   borderless?: boolean
   captionTop?: boolean
+  card?: boolean
   color?: ColorBorderExtendables | null
   fixed?: boolean
   hover?: boolean
@@ -1432,18 +1433,20 @@ export interface BTableSimpleProps {
   tableAttrs?: Readonly<AttrsValue>
 }
 
-/** The table head (`<thead>`) or foot (`<tfoot>`): attributes, row attributes and colors */
+/** The table head (`<thead>`) or foot (`<tfoot>`): attributes, row attributes, colors and divider */
 export interface TableHeadSection {
   attrs?: Readonly<AttrsValue>
   trAttrs?: Readonly<AttrsValue>
   color?: ColorExtendables
   rowColor?: ColorExtendables
+  groupDivider?: boolean
 }
 
-/** The table body (`<tbody>`): attributes and row attributes (an object, or a function of the row) */
+/** The table body (`<tbody>`): attributes, row attributes (an object, or a function of the row) and divider */
 export interface TableBodySection<Item> {
   attrs?: Readonly<AttrsValue>
   trAttrs?: ((item: Item | null, type: TableRowType) => AttrsValue) | AttrsValue
+  groupDivider?: boolean
 }
 
 /**
@@ -1521,10 +1524,12 @@ export interface BTrProps {
 
 export interface BTheadProps {
   color?: ColorExtendables | null
+  groupDivider?: boolean
 }
 
 export interface BTfootProps {
   color?: ColorExtendables | null
+  groupDivider?: boolean
 }
 
 export interface BTdProps {
@@ -1536,6 +1541,7 @@ export interface BTdProps {
 
 export interface BTbodyProps {
   color?: ColorExtendables | null
+  groupDivider?: boolean
 }
 
 export interface BThProps {

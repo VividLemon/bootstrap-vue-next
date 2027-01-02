@@ -12,6 +12,7 @@ import { computed } from 'vue'
 
 const _props = withDefaults(defineProps<BTfootProps>(), {
   color: undefined,
+  groupDivider: false,
 })
 const props = useDefaults(_props, 'BTfoot')
 const computedColor = computed(() => resolvePartColor(props.color, {}))
@@ -21,5 +22,6 @@ const computedClasses = computed(() => [
   toColorClasses('theme', computedColor.value.theme),
   toColorClasses('bg', computedColor.value.bg),
   toColorClasses('fg', computedColor.value.fg),
+  { 'table-group-divider': props.groupDivider },
 ])
 </script>

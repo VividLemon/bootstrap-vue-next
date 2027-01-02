@@ -201,6 +201,7 @@ const _props = withDefaults(
     bordered: undefined,
     borderless: undefined,
     captionTop: undefined,
+    card: undefined,
     hover: undefined,
     id: undefined,
     noBorderCollapse: undefined,

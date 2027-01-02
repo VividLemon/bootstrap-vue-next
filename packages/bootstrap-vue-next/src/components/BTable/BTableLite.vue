@@ -3,7 +3,12 @@
     <colgroup v-if="slots['table-colgroup']">
       <slot name="table-colgroup" :fields="computedFields" />
     </colgroup>
-    <BThead v-show="showComputedHeaders" :color="props.thead?.color" v-bind="props.thead?.attrs">
+    <BThead
+      v-show="showComputedHeaders"
+      :color="props.thead?.color"
+      :group-divider="props.thead?.groupDivider"
+      v-bind="props.thead?.attrs"
+    >
       <slot name="thead-top" :columns="computedFieldsTotal" :fields="computedFields" />
       <BTr :color="props.thead?.rowColor" v-bind="props.thead?.trAttrs">
         <BTh
@@ -44,7 +49,7 @@
         </BTd>
       </BTr>
     </BThead>
-    <BTbody v-bind="props.tbody?.attrs">
+    <BTbody :group-divider="props.tbody?.groupDivider" v-bind="props.tbody?.attrs">
       <slot
         name="custom-body"
         :fields="computedFields"
@@ -268,6 +273,7 @@ const _props = withDefaults(
     bordered: undefined,
     borderless: undefined,
     captionTop: undefined,
+    card: undefined,
     hover: undefined,
     id: undefined,
     noBorderCollapse: undefined,
@@ -450,6 +456,7 @@ const getCellColor = (item: Item, field: TableField<Item>) =>
 
 const footerProps = computed(() => ({
   color: computedFootColor.value,
+  groupDivider: props.tfoot?.groupDivider ?? props.thead?.groupDivider,
   ...(props.tfoot?.attrs ?? props.thead?.attrs),
 }))
 
