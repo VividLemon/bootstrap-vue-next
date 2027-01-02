@@ -3,7 +3,12 @@
     <colgroup v-if="slots['table-colgroup']">
       <slot name="table-colgroup" :fields="computedFields" />
     </colgroup>
-    <BThead v-show="showComputedHeaders" :color="props.thead?.color" v-bind="props.thead?.attrs">
+    <BThead
+      v-show="showComputedHeaders"
+      :color="props.thead?.color"
+      :group-divider="props.thead?.groupDivider"
+      v-bind="props.thead?.attrs"
+    >
       <slot name="thead-top" :columns="computedFieldsTotal" :fields="computedFields" />
       <BTr :color="props.thead?.rowColor" v-bind="props.thead?.trAttrs">
         <BTh
@@ -44,7 +49,7 @@
         </BTd>
       </BTr>
     </BThead>
-    <BTbody v-bind="props.tbody?.attrs">
+    <BTbody :group-divider="props.tbody?.groupDivider" v-bind="props.tbody?.attrs">
       <slot
         name="custom-body"
         :fields="computedFields"
@@ -194,14 +199,24 @@
   </BTableSimple>
 </template>
 
-<script setup lang="ts" generic="Item">
+<script
+  setup
+  lang="ts"
+  generic="
+    Item,
+    KeyName extends string | undefined = undefined,
+    KeyValue extends string | number = never
+  "
+>
 import { resolvePartColor } from '../../composables/useThemeClasses'
 import { computed, mergeProps, readonly, toRef } from 'vue'
 import {
   isTableItem,
   type TableField,
+  type TableInferredPrimaryKey,
   type TableRowThead,
   type TableRowType,
+  type TableTrackedItem,
 } from '../../types/TableTypes'
 import BTableSimple from './BTableSimple.vue'
 import BTbody from './BTbody.vue'
@@ -234,48 +249,63 @@ import {
   useTableKeyboardNavigation,
 } from '../../composables/useTableLiteHelpers'
 
-const _props = withDefaults(defineProps<Omit<BTableLiteProps<Item>, 'expandedItems'>>(), {
-  caption: undefined,
-  align: undefined,
-  fields: () => [],
-  footClone: false,
-  items: () => [],
-  fieldColumnAttrs: undefined,
-  detailsTdAttrs: undefined,
-  modelValue: undefined,
-  primaryKey: undefined,
-  tbody: undefined,
-  tfoot: undefined,
-  thead: undefined,
-  // BTableSimpleProps props
-  tableAttrs: undefined,
-  bordered: undefined,
-  borderless: undefined,
-  captionTop: undefined,
-  hover: undefined,
-  id: undefined,
-  noBorderCollapse: undefined,
-  outlined: undefined,
-  fixed: undefined,
-  responsive: undefined,
-  stacked: undefined,
-  striped: undefined,
-  stripedColumns: undefined,
-  small: undefined,
-  stickyHeader: undefined,
-  // End BTableSimpleProps props
-  color: undefined,
-})
-const props = useDefaults(_props, 'BTableLite')
+const _props = withDefaults(
+  defineProps<
+    Omit<BTableLiteProps<Item>, 'expandedItems' | 'primaryKey'> & {
+      primaryKey?: KeyName | ((item: Item) => KeyValue)
+    }
+  >(),
+  {
+    caption: undefined,
+    align: undefined,
+    fields: () => [],
+    footClone: false,
+    items: () => [],
+    fieldColumnAttrs: undefined,
+    detailsTdAttrs: undefined,
+    modelValue: undefined,
+    primaryKey: undefined,
+    tbody: undefined,
+    tfoot: undefined,
+    thead: undefined,
+    // BTableSimpleProps props
+    tableAttrs: undefined,
+    bordered: undefined,
+    borderless: undefined,
+    captionTop: undefined,
+    card: undefined,
+    hover: undefined,
+    id: undefined,
+    noBorderCollapse: undefined,
+    outlined: undefined,
+    fixed: undefined,
+    responsive: undefined,
+    stacked: undefined,
+    striped: undefined,
+    stripedColumns: undefined,
+    small: undefined,
+    stickyHeader: undefined,
+    // End BTableSimpleProps props
+    color: undefined,
+  },
+)
+// Read through a type without the key's type parameters: with them, `vue-tsc` types `props` in the
+// template as `unknown`
+const props = useDefaults(
+  _props as Readonly<
+    Omit<BTableLiteProps<Item>, 'expandedItems'> &
+      Required<Pick<BTableLiteProps<Item>, 'fields' | 'footClone' | 'items'>>
+  >,
+  'BTableLite',
+)
 const emit = defineEmits<BTableLiteEmits<Item>>()
 const slots = defineSlots<BTableLiteSlots<Item>>()
 
-const expandedItems = defineModel<Exclude<BTableLiteProps<Item>['expandedItems'], undefined>>(
-  'expandedItems',
-  {
-    default: () => [],
-  },
-)
+const expandedItems = defineModel<
+  readonly TableTrackedItem<Item, TableInferredPrimaryKey<Item, KeyName, KeyValue>>[]
+>('expandedItems', {
+  default: () => [],
+})
 
 const computedId = useId(() => props.id)
 const expandedItemsController = useItemExpansion({
@@ -426,6 +456,7 @@ const getCellColor = (item: Item, field: TableField<Item>) =>
 
 const footerProps = computed(() => ({
   color: computedFootColor.value,
+  groupDivider: props.tfoot?.groupDivider ?? props.thead?.groupDivider,
   ...(props.tfoot?.attrs ?? props.thead?.attrs),
 }))
 

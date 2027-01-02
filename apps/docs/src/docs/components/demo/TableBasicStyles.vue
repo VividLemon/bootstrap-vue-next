@@ -7,6 +7,7 @@
         <BFormCheckbox v-model="bordered">Bordered</BFormCheckbox>
         <BFormCheckbox v-model="borderless">Borderless</BFormCheckbox>
         <BFormCheckbox v-model="outlined">Outlined</BFormCheckbox>
+        <BFormCheckbox v-model="card">Card</BFormCheckbox>
         <BFormCheckbox v-model="small">Small</BFormCheckbox>
         <BFormCheckbox v-model="hover">Hover</BFormCheckbox>
         <BFormCheckbox v-model="dark">Dark</BFormCheckbox>
@@ -46,6 +47,7 @@
       :bordered="bordered"
       :borderless="borderless"
       :outlined="outlined"
+      :card="card"
       :small="small"
       :hover="hover"
       :data-bs-theme="dark ? 'dark' : 'light'"
@@ -77,6 +79,7 @@ const stripedColumns = ref(false)
 const bordered = ref(false)
 const borderless = ref(false)
 const outlined = ref(false)
+const card = ref(false)
 const small = ref(false)
 const hover = ref(false)
 const dark = ref(false)

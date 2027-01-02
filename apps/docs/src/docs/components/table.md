@@ -150,6 +150,20 @@ be unique** across all rows in the table.
 
 The primary key column does not need to appear in the displayed fields.
 
+With a `primary-key`, `v-model:selected-items` and `v-model:expanded-items` hold the **keys** of the
+items instead of the items themselves, and TypeScript types them that way:
+
+| `primary-key`                                                     | Type of the two models    |
+| ----------------------------------------------------------------- | ------------------------- |
+| none                                                              | the items (`Item[]`)      |
+| a field name, `primary-key="id"`                                  | the field's type          |
+| a function, `:primary-key="(user: User) => user.id"`              | what the function returns |
+| a name that isn't a field of the item or is only known at runtime | `unknown[]`               |
+
+Give the function's parameter a type when you bind one of the models: TypeScript can't work out the key
+from `(user) => user.id` there. To get the items of the keys, use `selection.resolvedItems` or
+`expansion.resolvedItems` of the table's template ref.
+
 ### Table row ID generation
 
 When provided, the `primary-key` will generate a unique ID for each item row `<tr>` element. The ID
@@ -192,6 +206,7 @@ details.
 | `bordered`           | boolean                        | For borders on all sides of the table and cells.                                                                                                                                                                                                                                                                                                                                                                                   |
 | `borderless`         | boolean                        | removes inner borders from table.                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `outlined`           | boolean                        | For a thin border on all sides of the table. Has no effect if `bordered` is set.                                                                                                                                                                                                                                                                                                                                                   |
+| `card`               | boolean                        | Gives the table a border with rounded corners (`table-card`). The class goes on an element around the table, the same one as `responsive`, `stacked` and `sticky-header` use                                                                                                                                                                                                                                                       |
 | `small`              | boolean                        | To make tables more compact by cutting cell padding in half.                                                                                                                                                                                                                                                                                                                                                                       |
 | `hover`              | boolean                        | To enable a hover highlighting state on table rows within a `<tbody>`                                                                                                                                                                                                                                                                                                                                                              |
 | `fixed`              | boolean                        | Generate a table with equal fixed-width columns (`table-layout: fixed;`)                                                                                                                                                                                                                                                                                                                                                           |
@@ -200,7 +215,8 @@ details.
 | `stacked`            | boolean \| Breakpoint          | Generate a Bootstrap stacked table (`table-stacked`). Set to `true` for an always stacked table, or set it to one of the [breakpoints](/docs/types#breakpoint) `'sm'`, `'md'`, `'lg'`, `'xl'` or `'2xl'` to stack the table only while its container is narrower than the breakpoint (`stacked="md"` renders `md:table-stacked`). See [Stacked tables](#stacked-tables) below for details.                                         |
 | `caption-top`        | boolean \| Numberish           | If the table has a caption, and this prop is set to `true`, the caption will be visually placed above the table. If `false` (the default), the caption will be visually placed below the table.                                                                                                                                                                                                                                    |
 | `color`              | ColorBorderExtendables \| null | Give the table an overall color: `theme` renders `theme-<theme>`, plus `bg`, `fg` and `border` keys.                                                                                                                                                                                                                                                                                                                               |
-| `thead`              | TableHeadSection               | The table head: `attrs`, `trAttrs` (row attributes), `color` and `rowColor` (a color different from the table)                                                                                                                                                                                                                                                                                                                     |
+| `thead`              | TableHeadSection               | The table head: `attrs`, `trAttrs` (row attributes), `color` and `rowColor` (a color different from the table), and `groupDivider`                                                                                                                                                                                                                                                                                                 |
+| `tbody`              | TableBodySection               | The table body: `attrs`, `trAttrs` (row attributes, or a function of the row) and `groupDivider`                                                                                                                                                                                                                                                                                                                                   |
 | `tfoot`              | TableHeadSection               | The table foot, with the same keys as `thead`. Keys left out fall back to `thead`. Has no effect if `foot-clone` is not set                                                                                                                                                                                                                                                                                                        |
 | `head-row-theme`     | ThemeColor \| null             | Make the only the `<tr>` part of the `<head>` a specific theme color                                                                                                                                                                                                                                                                                                                                                               |
 | `foot-theme`         | ThemeColor \| null             | Make the only the `<tr>` part of the `<foot>` a specific theme color. If not set, `head-row-theme` will be used. Has no effect if `foot-clone` is not set                                                                                                                                                                                                                                                                          |
@@ -214,6 +230,15 @@ Stacked tables use Bootstrap's own `table-stacked` CSS.
 :::
 
 <<< DEMO ./demo/TableBasicStyles.vue
+
+#### Group dividers
+
+`groupDivider` in `thead`, `tbody` or `tfoot` adds Bootstrap's `table-group-divider` to that section: a
+thicker border above it, which divides it from the section before. The body is the usual place:
+`:tbody="{ groupDivider: true }"`. In a `<BTableSimple>`, set the `group-divider` prop on `<BThead>`,
+`<BTbody>` or `<BTfoot>`.
+
+<<< DEMO ./demo/TableGroupDivider.vue
 
 ### Fixed table layout
 
@@ -630,26 +655,19 @@ page, filter, or sort and resetting your `expanded-items` binding to `[]`).
 :::
 
 ::: warning IMPORTANT: Default Expansion with Primary Key
-When using a `primary-key` and you want to set default expanded rows by including items in the initial `v-model:expanded-items` array, you **must** use the exposed `expansion.get()` function to retrieve the actual item reference from the table's template ref.
-
-**Example:**
+With a `primary-key`, `expanded-items` holds keys. To expand rows by default, put the **keys** of their items in the array, not the items:
 
 ```vue
 <template>
-  <BTable ref="tableRef" :items="items" primary-key="id" v-model:expanded-items="expandedItems">
+  <BTable v-model:expanded-items="expandedItems" :items="items" primary-key="id">
     <!-- ... -->
   </BTable>
 </template>
 
-<script setup>
-import { ref, onMounted } from 'vue'
+<script setup lang="ts">
+import { ref } from 'vue'
 
-const tableRef = ref()
-const expandedItems = ref([])
-
-onMounted(() => {
-  expandedItems.value.push(tableRef.value.expansion.get(items[1]))
-})
+const expandedItems = ref([2]) // the row whose `id` is 2
 </script>
 ```
 
@@ -684,27 +702,29 @@ Users can easily change the selecting mode by setting the `select-mode` prop.
   clicked row: the anchor is the last row clicked without <kbd>Shift</kbd> (or added with
   <kbd>Ctrl</kbd> / <kbd>Cmd</kbd>), so further <kbd>Shift</kbd> clicks adjust the same range, as
   in file managers. <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>Shift</kbd> + click adds that range
-  to the selection. With no anchor on the page (none yet, or its row is filtered or paged out),
+  to the selection. The range follows the filtered and sorted rows across
+  pages. With no anchor (none yet, its row is filtered out, or your `provider` does the paging and
+  loaded another page),
   <kbd>Shift</kbd> + click selects only the clicked row, and <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> +
   <kbd>Shift</kbd> + click toggles it.
 
 When a table is `selectable` and the user clicks on a row, `<BTable>` will emit the `update:selected-items`
-event, passing a single argument which is the complete list of selected items. **This argument
+event, passing a single argument which is the complete list of selected items (their keys, with a [`primary-key`](#primary-key)). **This argument
 is read-only.** In addition, `row-selected` or `row-unselected` events are emitted for each row.
 
 Rows can also be programmatically selected and unselected via the `selection` API on the
 `<BTable>` instance:
 
-| Member                                     | Description                                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------------- |
-| `selection.add(item: Item)`                | Selects the given item. In `single` mode, replaces any previous selection.      |
-| `selection.remove(item: Item)`             | Unselects the given item.                                                       |
-| `selection.set(items: readonly Item[])`    | Replaces the selection with the provided items.                                 |
-| `selection.setAll()`                       | Selects all items (no effect in `single` mode).                                 |
-| `selection.clear()`                        | Clears all selections.                                                          |
-| `selection.has(item: Item): boolean`       | Returns whether the given item is currently selected.                           |
-| `selection.selectedItems: readonly Item[]` | The current selected items (same values as bound via `v-model:selected-items`). |
-| `selection.isActivated: boolean`           | Indicates whether selection is active and at least one item is selected.        |
+| Member                                  | Description                                                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `selection.add(item: Item)`             | Selects the given item. In `single` mode, replaces any previous selection.                                          |
+| `selection.remove(item: Item)`          | Unselects the given item.                                                                                           |
+| `selection.set(items: readonly Item[])` | Replaces the selection with the provided items.                                                                     |
+| `selection.setAll()`                    | Selects all items (no effect in `single` mode).                                                                     |
+| `selection.clear()`                     | Clears all selections.                                                                                              |
+| `selection.has(item: Item): boolean`    | Returns whether the given item is currently selected.                                                               |
+| `selection.selectedItems`               | The current selected items, or their keys with a `primary-key` (same values as bound via `v-model:selected-items`). |
+| `selection.isActivated: boolean`        | Indicates whether selection is active and at least one item is selected.                                            |
 
 Inside a `cell()` or `row-expansion` slot, `selection` is the selection of that row. Its functions take
 no arguments:
@@ -906,6 +926,7 @@ Several options control which data the filter is applied against.
 
 - The `filterable` prop (which replaces BootstrapVue's `filter-included-fields`) accepts an array of field keys to include in filtering. When set, only the specified fields will be searchable. If not set or empty, all fields are included.
 - Note: `filter-ignored-fields` from BootstrapVue is not implemented. Use `filterable` to specify which fields to search instead.
+- A field with an [`accessor`](#accessing-nested-and-computed-data) is searched by what the accessor returns, like it is sorted, and its `key` can be used in `filterable`. If the item also has a raw value under that `key`, that value is then not searched.
 - Normally, `<BTable>` filters based on the stringified record data. If the field has a `formatter`
   function specified, you can optionally filter based on the result of the formatter by setting the
   [field definition property](#field-definition-reference) `filterByFormatted` to `true`. If the
@@ -1120,6 +1141,7 @@ helper components. Note that there are no helper components for `<caption>`, `<c
 - Table helper components `<BThead>`, `<BTfoot>`, `<BTr>`, `<BTd>` and `<BTh>` all accept a `color`
   prop, whose `theme` key applies one of the Bootstrap theme colors as a `theme-*` class (custom theme colors are supported via
   [theming](/docs/components/button#custom-themes)).
+- `<BThead>`, `<BTbody>` and `<BTfoot>` have a `group-divider` prop, see [Group dividers](#group-dividers).
 - Accessibility attributes `role` and `scope` are automatically handled. `<BTh>` automatically calculates the `scope` attribute based on `rowspan` and `colspan` props. Helper components (`<BTbody>`, `<BThead>`, `<BTfoot>`, `<BTr>`) use semantic HTML elements that provide implicit ARIA roles.
 
 ## Accessibility

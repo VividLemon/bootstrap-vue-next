@@ -85,6 +85,7 @@ import type {
   TableField,
   TableFieldRaw,
   TablePrimaryKey,
+  TableTrackedItem,
   TableRowType,
   TableThScope,
 } from './TableTypes'
@@ -1416,6 +1417,7 @@ export interface BTableSimpleProps {
   bordered?: boolean
   borderless?: boolean
   captionTop?: boolean
+  card?: boolean
   color?: ColorBorderExtendables | null
   fixed?: boolean
   hover?: boolean
@@ -1431,21 +1433,30 @@ export interface BTableSimpleProps {
   tableAttrs?: Readonly<AttrsValue>
 }
 
-/** The table head (`<thead>`) or foot (`<tfoot>`): attributes, row attributes and colors */
+/** The table head (`<thead>`) or foot (`<tfoot>`): attributes, row attributes, colors and divider */
 export interface TableHeadSection {
   attrs?: Readonly<AttrsValue>
   trAttrs?: Readonly<AttrsValue>
   color?: ColorExtendables
   rowColor?: ColorExtendables
+  groupDivider?: boolean
 }
 
-/** The table body (`<tbody>`): attributes and row attributes (an object, or a function of the row) */
+/** The table body (`<tbody>`): attributes, row attributes (an object, or a function of the row) and divider */
 export interface TableBodySection<Item> {
   attrs?: Readonly<AttrsValue>
   trAttrs?: ((item: Item | null, type: TableRowType) => AttrsValue) | AttrsValue
+  groupDivider?: boolean
 }
 
-export interface BTableLiteProps<Item> extends BTableSimpleProps {
+/**
+ * `PrimaryKey` is the type of the `primaryKey` prop, which decides what `expandedItems` holds. Left
+ * out, it can be any key or none, so `expandedItems` is `readonly unknown[]`
+ */
+export interface BTableLiteProps<
+  Item,
+  PrimaryKey extends TablePrimaryKey<Item> | undefined = TablePrimaryKey<Item> | undefined,
+> extends BTableSimpleProps {
   align?: VerticalAlign
   caption?: string
   detailsTdAttrs?: Readonly<AttrsValue>
@@ -1455,16 +1466,22 @@ export interface BTableLiteProps<Item> extends BTableSimpleProps {
   items?: readonly Item[]
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   modelValue?: any
-  expandedItems?: readonly Item[]
+  /** The expanded items, or their keys with a `primaryKey` */
+  expandedItems?: readonly TableTrackedItem<Item, PrimaryKey>[]
   // primaryKey?: Item extends object ? TablePrimaryKey<Item> : string
-  primaryKey?: TablePrimaryKey<Item>
+  primaryKey?: PrimaryKey
   tbody?: TableBodySection<Item>
   /** Keys left out fall back to the matching `thead` key */
   tfoot?: TableHeadSection
   thead?: TableHeadSection
 }
 
-export interface BTableProps<Item> extends BTableLiteProps<Item>, FormDebounceOptions {
+/** `PrimaryKey` decides what `expandedItems` and `selectedItems` hold, see `BTableLiteProps` */
+export interface BTableProps<
+  Item,
+  PrimaryKey extends TablePrimaryKey<Item> | undefined = TablePrimaryKey<Item> | undefined,
+>
+  extends BTableLiteProps<Item, PrimaryKey>, FormDebounceOptions {
   provider?: BTableProvider<Item>
   noProvider?: readonly NoProviderTypes[]
   noProviderPaging?: boolean
@@ -1493,7 +1510,8 @@ export interface BTableProps<Item> extends BTableLiteProps<Item>, FormDebounceOp
   noLocalSorting?: boolean
   noSelectOnClick?: boolean
   sortNullLast?: boolean
-  selectedItems?: readonly Item[]
+  /** The selected items, or their keys with a `primaryKey` */
+  selectedItems?: readonly TableTrackedItem<Item, PrimaryKey>[]
   noSortableIcon?: boolean
   sortIconLeft?: boolean
   empty?: { text?: string; filteredText?: string }
@@ -1506,10 +1524,12 @@ export interface BTrProps {
 
 export interface BTheadProps {
   color?: ColorExtendables | null
+  groupDivider?: boolean
 }
 
 export interface BTfootProps {
   color?: ColorExtendables | null
+  groupDivider?: boolean
 }
 
 export interface BTdProps {
@@ -1521,6 +1541,7 @@ export interface BTdProps {
 
 export interface BTbodyProps {
   color?: ColorExtendables | null
+  groupDivider?: boolean
 }
 
 export interface BThProps {

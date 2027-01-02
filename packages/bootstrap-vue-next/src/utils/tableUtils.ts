@@ -37,6 +37,7 @@ export const bTableSimpleProps = Object.freeze(
     bordered: 0,
     borderless: 0,
     captionTop: 0,
+    card: 0,
     fixed: 0,
     hover: 0,
     id: 0,

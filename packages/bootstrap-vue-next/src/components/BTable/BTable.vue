@@ -1,5 +1,5 @@
 <template>
-  <BTableLite v-bind="computedLiteProps" v-model:expanded-items="expandedItems">
+  <BTableLite v-bind="computedLiteProps" v-model:expanded-items="liteExpandedItems">
     <template v-if="slots['table-colgroup']" #table-colgroup="scope">
       <slot name="table-colgroup" v-bind="scope" />
     </template>
@@ -85,10 +85,7 @@
         </BTd>
       </BTr>
 
-      <BTr
-        v-else-if="!busyModel && props.showEmpty === true && computedItems.length === 0"
-        class="b-table-empty-row"
-      >
+      <BTr v-else-if="showEmptyRow" class="b-table-empty-row">
         <BTd :colspan="computedFields.length">
           <div role="alert" aria-live="polite">
             <div class="text-center my-2">
@@ -106,10 +103,18 @@
   </BTableLite>
 </template>
 
-<script setup lang="ts" generic="Item">
+<script
+  setup
+  lang="ts"
+  generic="
+    Item,
+    KeyName extends string | undefined = undefined,
+    KeyValue extends string | number = never
+  "
+>
 import { resolvePartColor, toColorClasses } from '../../composables/useThemeClasses'
 import { useToNumber } from '@vueuse/core'
-import { computed, mergeProps, readonly, toRaw, toRef, watch } from 'vue'
+import { computed, mergeProps, readonly, type Ref, toRaw, toRef, watch } from 'vue'
 import BTableLite from './BTableLite.vue'
 import BTd from './BTd.vue'
 import BTr from './BTr.vue'
@@ -121,6 +126,7 @@ import type {
   CamelCase,
   TableRowExpansion,
   TableRowSelection,
+  TableTrackedItem,
 } from '../../types'
 import { type TableField, type TableFieldRaw, type TableRowType } from '../../types'
 import { useDefaults } from '../../composables/useDefaults'
@@ -135,11 +141,16 @@ import {
   useTableSort,
 } from '../../composables/useTableHelpers'
 import { toRawSet, useItemExpansion } from '../../composables/useTableLiteHelpers'
-import { isFieldMustSort } from '../../types/TableTypes'
+import { isFieldMustSort, type TableInferredPrimaryKey } from '../../types/TableTypes'
 
 const _props = withDefaults(
   defineProps<
-    Omit<BTableProps<Item>, 'sortBy' | 'busy' | 'selectedItems' | 'items' | 'currentPage'>
+    Omit<
+      BTableProps<Item>,
+      'sortBy' | 'busy' | 'selectedItems' | 'expandedItems' | 'items' | 'currentPage' | 'primaryKey'
+    > & {
+      primaryKey?: KeyName | ((item: Item) => KeyValue)
+    }
   >(),
   {
     noSortableIcon: false,
@@ -190,6 +201,7 @@ const _props = withDefaults(
     bordered: undefined,
     borderless: undefined,
     captionTop: undefined,
+    card: undefined,
     hover: undefined,
     id: undefined,
     noBorderCollapse: undefined,
@@ -222,18 +234,20 @@ const sortByModel = defineModel<BTableProps<Item>['sortBy']>('sortBy', {
 const busyModel = defineModel<Exclude<BTableProps<Item>['busy'], undefined>>('busy', {
   default: false,
 })
-const selectedItemsModel = defineModel<Exclude<BTableProps<Item>['selectedItems'], undefined>>(
-  'selectedItems',
-  {
-    default: () => [],
-  },
-)
-const expandedItems = defineModel<Exclude<BTableProps<Item>['expandedItems'], undefined>>(
-  'expandedItems',
-  {
-    default: () => [],
-  },
-)
+const selectedItemsModel = defineModel<
+  readonly TableTrackedItem<Item, TableInferredPrimaryKey<Item, KeyName, KeyValue>>[]
+>('selectedItems', {
+  default: () => [],
+})
+const expandedItems = defineModel<
+  readonly TableTrackedItem<Item, TableInferredPrimaryKey<Item, KeyName, KeyValue>>[]
+>('expandedItems', {
+  default: () => [],
+})
+// `BTableLite` gets a key that can be any of the kinds, so it can't know that its model holds the
+// same as this one
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const liteExpandedItems = expandedItems as Ref<readonly any[]>
 const itemsModel = defineModel<Exclude<BTableProps<Item>['items'], undefined>>('items', {
   default: () => [],
 })
@@ -299,6 +313,7 @@ const expandedItemsController = useItemExpansion({
 const {
   items: computedItems,
   displayItems: computedDisplayItems,
+  pageOffset,
   getStringValue,
   fields: computedFields,
   isFilterableTable,
@@ -340,7 +355,7 @@ const selectedItemsController = useTableSelectedItems({
   primaryKey: toRef(() => props.primaryKey),
   selectedItems: selectedItemsModel,
   allItems: computedItems,
-  displayItems: computedDisplayItems,
+  pageOffset,
   selectMode: () => props.selectMode,
   events: {
     onRowSelected: (item) => {
@@ -502,6 +517,12 @@ const computedEmpty = computed(() => ({
   text: props.empty?.text ?? 'There are no records to show',
   filteredText: props.empty?.filteredText ?? 'There are no records matching your request',
 }))
+
+// Not in the template: there, `vue-tsc` types `props` as `unknown` because of the type parameters of
+// `primaryKey`
+const showEmptyRow = computed(
+  () => !busyModel.value && props.showEmpty === true && computedItems.value.length === 0,
+)
 
 const emptySlotScope = computed(() => ({
   empty: computedEmpty.value,

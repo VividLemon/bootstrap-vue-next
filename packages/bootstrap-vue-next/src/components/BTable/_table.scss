@@ -12,6 +12,8 @@
 }
 
 .b-table-sticky-header {
+  // `.table-card` on the same element hides the overflow in both directions
+  overflow-x: auto;
   overflow-y: auto;
   // Annoyingly, when overflow-y is set, browsers convert
   // 'overflow-x: visible' to 'overflow-x: auto' - so it becomes

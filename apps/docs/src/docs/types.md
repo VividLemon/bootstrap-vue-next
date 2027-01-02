@@ -719,6 +719,26 @@ type TableItem<T = Record<string, unknown>> = T & {
 
 </BCard>
 
+## TableTrackedItem
+
+What the table's `selectedItems` and `expandedItems` hold: the items, or their keys when the table has a `primary-key`. See [Primary Key](/docs/components/table#primary-key).
+
+<BCard class="bg-1">
+
+```ts
+type TableTrackedItem<Item, PrimaryKey> = PrimaryKey extends undefined
+  ? Item
+  : Item extends object
+    ? PrimaryKey extends (item: never) => infer Key
+      ? Key
+      : PrimaryKey extends keyof Item
+        ? Item[PrimaryKey]
+        : unknown
+    : Item
+```
+
+</BCard>
+
 ## TableProvider
 
 ```ts

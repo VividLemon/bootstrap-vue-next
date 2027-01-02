@@ -1,6 +1,6 @@
 <template>
   <!-- tables definitions are shared. Can't use createReusableTemplate cause it becomes a non-root node -->
-  <div v-if="isResponsive" :class="responsiveClasses" :style="responsiveStyles">
+  <div v-if="hasWrapper" :class="wrapperClasses" :style="wrapperStyles">
     <table v-bind="computedTableAttrs">
       <slot />
     </table>
@@ -24,6 +24,7 @@ const _props = withDefaults(defineProps<BTableSimpleProps>(), {
   bordered: false,
   borderless: false,
   captionTop: false,
+  card: false,
   hover: false,
   id: undefined,
   noBorderCollapse: false,
@@ -85,13 +86,14 @@ const stickyIsValid = computed(() => props.stickyHeader !== false)
 
 const isStacked = computed(() => props.stacked !== false)
 // Bootstrap's stacked tables use container queries: the `table-responsive` wrapper is the query container
-const isResponsive = computed(
-  () => props.responsive !== false || stickyIsValid.value || isStacked.value,
+const hasWrapper = computed(
+  () => props.card || props.responsive !== false || stickyIsValid.value || isStacked.value,
 )
-const responsiveStyles = computed<StyleValue | undefined>(() =>
+const wrapperStyles = computed<StyleValue | undefined>(() =>
   stickyIsValid.value ? { maxHeight: computedSticky.value } : undefined,
 )
-const responsiveClasses = computed(() => ({
+const wrapperClasses = computed(() => ({
+  'table-card': props.card,
   'table-responsive': props.responsive === true || (props.responsive === false && isStacked.value),
   [`${props.responsive}:table-responsive`]: typeof props.responsive === 'string',
   'b-table-sticky-header': stickyIsValid.value,

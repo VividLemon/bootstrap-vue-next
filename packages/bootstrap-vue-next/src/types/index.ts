@@ -18,6 +18,7 @@ export type {
   BTableInitialSortDirection,
   TableHeadClickedEventObject,
   TableRowEventObject,
+  BTableSortByComparerFunction,
   BTableSortByOrder,
   BTableSelectMode,
   BTableFilterFunction,
@@ -38,6 +39,7 @@ export type {
   TableRowThead,
   TableRowType,
   TableStrictClassValue,
+  TableTrackedItem,
 } from './TableTypes'
 export { isTableField, isTableFieldRaw } from './TableTypes'
 export type {

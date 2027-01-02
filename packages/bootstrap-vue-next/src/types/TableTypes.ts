@@ -272,7 +272,31 @@ export type MaybeGetter<Obj extends object, Key extends PropertyKey, Output = un
 // ? Key | ((obj: Obj) => Output)
 // : Key
 
-export type TablePrimaryKey<Item> = string | ((item: Item) => string)
+export type TablePrimaryKey<Item> = string | ((item: Item) => string | number)
 // export type TablePrimaryKey<Item> = Item extends object
 // ? MaybeGetter<Item, keyof Item & string, string>
 // : MaybeGetter<Item, string>
+
+/**
+ * What `selectedItems` and `expandedItems` hold: the items themselves, or the value of each item's
+ * `primaryKey` when the table has one. `unknown` for a key that can't be looked up in the type of
+ * the item, such as a name only known at runtime
+ */
+export type TableTrackedItem<Item, PrimaryKey> = PrimaryKey extends undefined
+  ? Item
+  : Item extends object
+    ? PrimaryKey extends (item: never) => infer Key
+      ? Key
+      : PrimaryKey extends keyof Item
+        ? Item[PrimaryKey]
+        : unknown
+    : Item
+
+/**
+ * The type of a table's `primaryKey`, from the two type parameters it is inferred with: `KeyName`
+ * for a field name and `KeyValue` for what a function returns. One parameter for both can't be
+ * inferred from a function whose parameter has no type
+ */
+export type TableInferredPrimaryKey<Item, KeyName, KeyValue> = [KeyValue] extends [never]
+  ? KeyName
+  : (item: Item) => KeyValue
