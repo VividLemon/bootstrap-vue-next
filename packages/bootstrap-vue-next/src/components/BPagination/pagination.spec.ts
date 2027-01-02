@@ -1,7 +1,8 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import BPagination from './BPagination.vue'
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
+import type { PaginationEllipsisWrapperProps, PaginationWrapperProps } from '../../types'
 
 describe('pagination', () => {
   enableAutoUnmount(afterEach)
@@ -740,6 +741,177 @@ describe('pagination', () => {
     separators.forEach((el) => {
       expect(el.classes()).toEqual(expect.arrayContaining(['page-item', 'disabled', 'is-ellipsis']))
     })
+  })
+
+  // --- wrapper slots ---
+
+  type WrapperScope = {
+    disabled: boolean
+    page: number
+    index: number
+    active: boolean
+    content: string | number
+    props: PaginationWrapperProps
+  }
+  const controls = ['first', 'prev', 'page', 'next', 'last'] as const
+  const linkSlots = () =>
+    Object.fromEntries(
+      controls.map((name) => [
+        `${name}-wrapper`,
+        ({ props, content, page }: WrapperScope) =>
+          h('div', { class: 'around' }, [
+            h('a', { href: `#page-${page}`, 'data-control': name, ...props }, String(content)),
+          ]),
+      ]),
+    )
+  // happy-dom has no layout, and hidden controls are skipped
+  const mockLayout = () =>
+    vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, 10, 10))
+
+  it.each(controls)('%s-wrapper replaces the button and wins over the content slot', (name) => {
+    const wrapper = mount(BPagination, {
+      props: { totalRows: 4, perPage: 1, modelValue: 2 },
+      slots: { [name]: 'fills', [`${name}-wrapper`]: '<b class="mine">mine</b>' },
+    })
+    const mine = wrapper.findAll('li > b.mine')
+    expect(mine).toHaveLength(name === 'page' ? 4 : 1)
+    expect(wrapper.text()).not.toContain('fills')
+    expect(mine[0]!.element.parentElement?.children).toHaveLength(1)
+  })
+
+  it('the wrapper slots get the scope of the content slots, with what to bind under props', () => {
+    const scopes: Record<string, WrapperScope> = {}
+    const contentScopes: Record<string, unknown> = {}
+    const record = (target: Record<string, unknown>, suffix: string) =>
+      Object.fromEntries(
+        controls.map((name) => [
+          `${name}${suffix}`,
+          (scope: WrapperScope) => {
+            target[`${name}-${scope.page}`] = scope
+            return []
+          },
+        ]),
+      )
+    const props = { totalRows: 3, perPage: 1, modelValue: 1, ariaControls: 'my-table' }
+    mount(BPagination, { props, slots: record(scopes, '-wrapper') })
+    mount(BPagination, { props, slots: record(contentScopes, '') })
+
+    expect(Object.keys(scopes)).toEqual(Object.keys(contentScopes))
+    for (const [key, { props: _, ...state }] of Object.entries(scopes)) {
+      expect(state).toEqual(contentScopes[key])
+    }
+    expect(scopes['page-1']).toEqual({
+      disabled: false,
+      page: 1,
+      index: 0,
+      active: true,
+      content: 1,
+      props: {
+        type: 'button',
+        class: 'page-link text-center',
+        'aria-label': 'Go to page 1',
+        'aria-controls': 'my-table',
+        'aria-current': 'page',
+        onClick: expect.any(Function),
+      },
+    })
+    expect(scopes['prev-1']!.props).toEqual({
+      type: 'button',
+      class: 'page-link text-center',
+      'aria-label': 'Go to previous page',
+      'aria-controls': 'my-table',
+      disabled: true,
+      'aria-disabled': true,
+      tabindex: '-1',
+      onClick: expect.any(Function),
+    })
+  })
+
+  it('an element bound to the wrapper props selects its page', async () => {
+    const wrapper = mount(BPagination, {
+      props: { totalRows: 10, perPage: 1, modelValue: 5 },
+      slots: linkSlots(),
+    })
+    await wrapper.get('[data-control="next"]').trigger('click')
+    expect(wrapper.emitted('update:modelValue')).toEqual([[6]])
+    expect(wrapper.emitted('page-click')![0]![1]).toBe(6)
+    await wrapper.get('[data-control="page"][href="#page-7"]').trigger('click')
+    expect(wrapper.emitted('update:modelValue')).toEqual([[6], [7]])
+    expect(wrapper.get('[aria-current="page"]').text()).toBe('7')
+  })
+
+  it('a disabled element in a wrapper slot does nothing, also when it is not a button', async () => {
+    const wrapper = mount(BPagination, {
+      props: { totalRows: 10, perPage: 1, modelValue: 5, disabled: true },
+      slots: linkSlots(),
+    })
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true })
+    wrapper.get('[data-control="next"]').element.dispatchEvent(event)
+    await nextTick()
+    expect(event.defaultPrevented).toBe(true)
+    expect(wrapper.emitted('page-click')).toBeUndefined()
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+
+  it.each([
+    ['first', 2, '1'],
+    ['prev', 2, '1'],
+    ['next', 9, '10'],
+    ['last', 9, '10'],
+  ] as const)(
+    'moves focus from the %s control, which gets disabled, to the page: %i -> %s',
+    async (name, modelValue, text) => {
+      const layout = mockLayout()
+      for (const slots of [{}, linkSlots()]) {
+        const wrapper = mount(BPagination, {
+          props: { totalRows: 10, perPage: 1, modelValue },
+          slots,
+          attachTo: document.body,
+        })
+        const label = { first: 'first', prev: 'previous', next: 'next', last: 'last' }[name]
+        await wrapper.get(`[aria-label="Go to ${label} page"]`).trigger('click')
+        await nextTick()
+        await nextTick()
+        expect(document.activeElement?.textContent?.trim()).toBe(text)
+        expect(document.activeElement?.getAttribute('aria-current')).toBe('page')
+        wrapper.unmount()
+      }
+      layout.mockRestore()
+    },
+  )
+
+  it('removes the label of a control whose `labels` key is an empty string', () => {
+    const props = { totalRows: 9, perPage: 1, modelValue: 5, labels: { nextPage: '', page: '' } }
+    for (const slots of [{}, linkSlots()]) {
+      const wrapper = mount(BPagination, { props, slots })
+      // First, previous and last
+      expect(wrapper.findAll('[aria-label^="Go to"]')).toHaveLength(3)
+      expect(wrapper.find('[aria-label=""]').exists()).toBe(false)
+    }
+  })
+
+  it('ellipsis-wrapper replaces the ellipsis, and its item is not disabled', () => {
+    const props = { totalRows: 20, perPage: 1, modelValue: 10 }
+    const wrapper = mount(BPagination, {
+      props,
+      slots: {
+        ellipsis: 'fills',
+        'ellipsis-wrapper': ({ props }: { props: PaginationEllipsisWrapperProps }) =>
+          h('button', { type: 'button', ...props }, 'jump'),
+      },
+    })
+    const items = wrapper.findAll('.b-pagination-ellipsis')
+    expect(items).toHaveLength(2)
+    for (const item of items) {
+      expect(item.get('button.page-link').text()).toBe('jump')
+      expect(item.classes()).not.toContain('disabled')
+    }
+    expect(wrapper.text()).not.toContain('fills')
+    expect(mount(BPagination, { props }).get('.b-pagination-ellipsis').classes()).toContain(
+      'disabled',
+    )
   })
 })
 

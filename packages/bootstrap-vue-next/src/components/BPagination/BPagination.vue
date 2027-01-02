@@ -6,33 +6,40 @@
         :key="`page-${page.id}`"
         v-bind="page.li"
         ref="pageElements"
+        :class="{ disabled: 'ellipsisProps' in page && !slots['ellipsis-wrapper'] }"
         :[dataDisplayNameCustomAttribute]="index"
       >
-        <span
-          v-if="page.id === FIRST_ELLIPSIS || page.id === LAST_ELLIPSIS"
-          v-bind="ellipsisProps.span"
+        <slot v-if="'ellipsisProps' in page" name="ellipsis-wrapper" :props="page.ellipsisProps">
+          <span v-bind="page.ellipsisProps">
+            <slot name="ellipsis">
+              {{ (props.ellipsis?.text ?? '\u2026') || '...' }}
+            </slot>
+          </span>
+        </slot>
+        <!-- The scope is listed key by key: inside `v-for`, `v-bind` adds `ref_for` to it -->
+        <slot
+          v-else
+          :name="page.wrapperSlot"
+          :disabled="page.scope.disabled"
+          :page="page.scope.page"
+          :index="page.scope.index"
+          :active="page.scope.active"
+          :content="page.scope.content"
+          :props="page.wrapperProps"
         >
-          <slot name="ellipsis">
-            {{ (props.ellipsis?.text ?? '\u2026') || '...' }}
-          </slot>
-        </span>
-        <component
-          v-bind="page.button"
-          :is="page.button.is"
-          v-else-if="'button' in page"
-          @click="page.clickHandler"
-        >
-          <slot
-            :name="page.text.name"
-            :disabled="page.text.disabled"
-            :page="page.text.page"
-            :index="page.text.index"
-            :active="page.text.active ?? false"
-            :content="page.text.value"
-          >
-            {{ page.text.value }}
-          </slot>
-        </component>
+          <component :is="page.tag" v-bind="page.builtIn">
+            <slot
+              :name="page.slot"
+              :disabled="page.scope.disabled"
+              :page="page.scope.page"
+              :index="page.scope.index"
+              :active="page.scope.active"
+              :content="page.scope.content"
+            >
+              {{ page.scope.content }}
+            </slot>
+          </component>
+        </slot>
       </li>
     </ul>
   </nav>
@@ -46,7 +53,13 @@ import { useToNumber } from '@vueuse/core'
 import { useDefaults } from '../../composables/useDefaults'
 import { toColorClasses, resolvePartColor } from '../../composables/useThemeClasses'
 import type { AttrsValue } from '../../types/AnyValuedAttributes'
-import { type BPaginationEmits, type BPaginationProps, type BPaginationSlots } from '../../types'
+import type {
+  BPaginationEmits,
+  BPaginationProps,
+  BPaginationSlots,
+  PaginationEllipsisWrapperProps,
+  PaginationWrapperProps,
+} from '../../types'
 
 // Threshold of limit size when we start/stop showing ellipsis
 const ELLIPSIS_THRESHOLD = 3
@@ -92,7 +105,7 @@ const computedLabels = computed(() => ({
 }))
 const computedColor = computed(() => resolvePartColor(props.color, {}))
 const emit = defineEmits<BPaginationEmits>()
-defineSlots<BPaginationSlots>()
+const slots = defineSlots<BPaginationSlots>()
 
 const modelValue = defineModel<Exclude<BPaginationProps['modelValue'], undefined>>({
   default: 1,
@@ -137,7 +150,6 @@ const getBaseButtonProps = ({
   slotName,
   textValue,
   label,
-  position,
   isActive,
   hidden,
   isSmHidden,
@@ -148,7 +160,6 @@ const getBaseButtonProps = ({
   slotName: 'first' | 'prev' | 'next' | 'last' | 'page'
   textValue?: string
   label?: string
-  position?: number
   isActive?: boolean
   hidden?: boolean
   isSmHidden?: boolean
@@ -169,27 +180,61 @@ const getBaseButtonProps = ({
     },
     itemAttrs ?? {},
   ),
-  button: {
-    is: disabled ? 'span' : 'button',
-    class: ['page-link', 'text-center', { 'flex-grow-1': !disabled && computedFill.value }],
-    'aria-label': label,
-    'aria-controls': props.ariaControls || undefined,
-    'aria-disabled': disabled ? true : undefined,
-    // v6 Pagination: the current page is marked with `aria-current`, every link is a tab stop
-    'aria-current': position !== undefined && isActive ? ('page' as const) : undefined,
-    type: disabled ? undefined : 'button',
-  },
-  text: {
-    name: slotName,
-    active: isActive,
-    value: textValue ?? page,
-    page,
+  slot: slotName,
+  wrapperSlot: `${slotName}-wrapper` as const,
+  scope: {
     disabled,
+    page,
     index: page - 1,
-    content: textValue ? undefined : String(page),
+    active: isActive ?? false,
+    content: textValue ?? page,
   },
-  clickHandler: (e: Readonly<MouseEvent>) => pageClick(e, page),
+  ...getControlProps({ page, disabled, label, isActive }),
 })
+
+const getControlProps = ({
+  page,
+  disabled,
+  label,
+  isActive,
+}: {
+  page: number
+  disabled: boolean
+  label?: string
+  isActive?: boolean
+}) => {
+  const shared = {
+    class:
+      !disabled && computedFill.value
+        ? 'page-link text-center flex-grow-1'
+        : 'page-link text-center',
+    ...(label && { 'aria-label': label }),
+    ...(props.ariaControls && { 'aria-controls': props.ariaControls }),
+    // v6 Pagination: the current page is marked with `aria-current`, every link is a tab stop
+    ...(isActive && { 'aria-current': 'page' as const }),
+    onClick: (event: MouseEvent) => {
+      // An element from a wrapper slot may not be a native button, which ignores clicks by itself
+      if (disabled) {
+        event.preventDefault()
+        return
+      }
+      pageClick(event, page)
+    },
+  }
+  const wrapperProps: PaginationWrapperProps = {
+    type: 'button',
+    ...shared,
+    ...(disabled && { disabled: true, 'aria-disabled': true, tabindex: '-1' }),
+  }
+  return {
+    wrapperProps,
+    tag: disabled ? 'span' : 'button',
+    builtIn: {
+      ...shared,
+      ...(disabled ? { 'aria-disabled': true } : { type: 'button' as const }),
+    },
+  }
+}
 
 const getButtonProps = ({
   page,
@@ -214,7 +259,6 @@ const getPageButtonProps = (page: number, isSmHidden?: boolean) =>
     itemAttrs: props.pageAttrs,
     slotName: 'page',
     label: computedLabels.value.page ? `${computedLabels.value.page} ${page}` : undefined,
-    position: page,
     isActive: isActivePage(page),
     isSmHidden,
   })
@@ -265,7 +309,6 @@ const ellipsisProps = computed(() => ({
     {
       class: [
         'page-item',
-        'disabled',
         'text-center',
         'bv-d-sm-down-none',
         'b-pagination-ellipsis',
@@ -274,9 +317,7 @@ const ellipsisProps = computed(() => ({
     },
     props.ellipsis?.attrs ?? {},
   ),
-  span: {
-    class: ['page-link'],
-  },
+  ellipsisProps: { class: 'page-link' } satisfies PaginationEllipsisWrapperProps,
 }))
 
 const computedWrapperClasses = computed(() => [
@@ -322,44 +363,36 @@ const pageClick = (event: Readonly<MouseEvent>, pageNumber: number) => {
   // })
 }
 
-const isDisabled = (el: HTMLButtonElement) => {
-  const isElement = el && el.nodeType === Node.ELEMENT_NODE
-  const hasAttr = isElement ? el.hasAttribute('disabled') : null
-  const hasClass = isElement && el.classList ? el.classList.contains('disabled') : false
-
-  return !isElement || el.disabled || hasAttr || hasClass
-}
-
-const getButtons = (): HTMLButtonElement[] =>
+/**
+ * The enabled controls in their visual order, including elements from the wrapper slots: those have
+ * `.page-link` from `props` and can be any element, at any depth
+ */
+const getEnabledControls = (): HTMLElement[] =>
   (pageElements.value ?? [])
     .toSorted(
       (a, b) =>
         Number.parseInt(a.getAttribute(dataDisplayNameCustomAttribute) || '0') -
         Number.parseInt(b.getAttribute(dataDisplayNameCustomAttribute) || '0'),
     )
-    .map((page) => page.children[0])
+    .filter((item) => !item.classList.contains('b-pagination-ellipsis'))
+    .map((item) =>
+      item.querySelector<HTMLElement>('.page-link:not(:disabled, [aria-disabled="true"])'),
+    )
+    .filter((el) => el !== null)
     .filter((el) => {
-      if (el?.getAttribute('display') === 'none' || el?.tagName.toUpperCase() !== 'BUTTON') {
-        return false
-      }
-
-      const bcr = el?.getBoundingClientRect()
-
-      return !!(bcr && bcr.height > 0 && bcr.width > 0)
+      const { height, width } = el.getBoundingClientRect()
+      return height > 0 && width > 0
     })
-    .map((el) => el as HTMLButtonElement)
 
 const focusFirst = () => {
   nextTick(() => {
-    const btn = getButtons().find((el) => !isDisabled(el))
-    btn?.focus()
+    getEnabledControls().at(0)?.focus()
   })
 }
 
 const focusLast = () => {
   nextTick(() => {
-    const btn = getButtons().findLast((el) => !isDisabled(el))
-    btn?.focus()
+    getEnabledControls().at(-1)?.focus()
   })
 }
 

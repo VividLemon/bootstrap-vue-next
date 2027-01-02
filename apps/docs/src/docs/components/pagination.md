@@ -49,6 +49,9 @@ For a full list of all available slots see the [Slots](#comp-reference-bpaginati
 
 <<< DEMO ./demo/PaginationButtonContent.vue
 
+These slots fill the built-in buttons, so don't put a whole button in them. To use your own elements, see
+[Your own buttons and links](#your-own-buttons-and-links).
+
 The slot `page` is always scoped, while the slots `first`, `prev`, `next` and
 `last` are optionally scoped. The `ellipsis` slot is not scoped.
 
@@ -70,6 +73,24 @@ The slot `page` is always scoped, while the slots `first`, `prev`, `next` and
 | `page`     | Number  | Page number (from `1` to `numberOfPages`)            |
 | `index`    | Number  | Page number (indexed from `0` to `numberOfPages -1`) |
 | `disabled` | Boolean | If the page button is disabled                       |
+
+### Your own buttons and links
+
+To replace a control instead of filling it, use `first-wrapper`, `prev-wrapper`, `page-wrapper`,
+`next-wrapper` or `last-wrapper`, and bind the slot's `props` to your element. They select the page on
+click, style the element, and set the ARIA attributes and the disabled state. The rest of the scope is
+the same as in the slot that fills the button.
+
+`ellipsis-wrapper` replaces the ellipsis, for example with a button that jumps to a page. Its `props`
+only have the class.
+
+<<< DEMO ./demo/PaginationWrapperSlots.vue
+
+- `aria-label` comes from the `labels` prop ("Go to next page"). If your element has a different text, set that label to match
+  it, or to an empty string so that the text names the element.
+- Use an element that the keyboard can reach and activate: a `<button>`, or a link with an `href`.
+- On a link, the click selects the page and then follows the `href`. Add `@click.prevent` to stay on the
+  page.
 
 ### Goto first/last button type
 
@@ -163,6 +184,9 @@ button in each. The current page's button has `aria-current="page"`. Disabled co
 Every enabled button is in the tab order: <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> move
 between them, and <kbd>Enter</kbd> or <kbd>Space</kbd> selects the focused one. There is no arrow-key
 navigation and no menubar role (v1 used the roving tabindex pattern).
+
+Selecting the first or the last page disables the controls that go there. Focus then moves to the button of the
+selected page, so it is not lost. This includes elements from the `*-wrapper` slots.
 
 Attributes on `BPagination` land on the `<nav>`; use `list-attrs` for the `<ul>`.
 
