@@ -56,7 +56,7 @@ const items = [
   { isActive: true, age: 38, first_name: 'Jami', last_name: 'Carney' },
 ]
 // The third row (Geneva Wilson) defaults to having details shown
-const expandedItems = ref([items[2]])
+const expandedItems = ref(items.slice(2, 3))
 // If we were using primary keys we would need the following
 /*
 const table = useTemplateRef<ComponentExposed<typeof BTable>>('table')

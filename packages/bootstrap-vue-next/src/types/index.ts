@@ -38,6 +38,7 @@ export type {
   TableRowThead,
   TableRowType,
   TableStrictClassValue,
+  TableTrackedItem,
 } from './TableTypes'
 export { isTableField, isTableFieldRaw } from './TableTypes'
 export type {

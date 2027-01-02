@@ -216,13 +216,13 @@ export default {
           default: undefined,
         },
         expandedItems: {
-          type: 'readonly unknown[]',
+          type: 'readonly TableTrackedItem<Item, PrimaryKey>[]',
           default: '() => []',
           description:
-            'Array of items that are currently expanded (have their row-expansion slot visible). Use v-model:expanded-items to bind this. When a primary-key is provided, expansion state persists across item array updates',
+            'Array of the items that are currently expanded (have their row-expansion slot visible), or of their keys when a primary-key is provided. Use v-model:expanded-items to bind this. With a primary-key, expansion state persists across item array updates',
         },
         primaryKey: {
-          type: 'string | ((item: Item) => string)',
+          type: 'string | ((item: Item) => string | number)',
           default: undefined,
           description:
             'Name of a table field that contains a guaranteed unique value per row. For row expansion and selection to persist across item updates. Also speeds up table rendering and enables proper item tracking.',
@@ -666,10 +666,10 @@ export default {
           description: 'When set, places the table body rows in selectable mode',
         },
         selectedItems: {
-          type: 'readonly unknown[]',
+          type: 'readonly TableTrackedItem<Item, PrimaryKey>[]',
           default: '() => []',
           description:
-            'Array of currently selected items. Use v-model:selected-items to bind this. When a primary-key is provided, selection state persists across item array updates',
+            'Array of the currently selected items, or of their keys when a primary-key is provided. Use v-model:selected-items to bind this. With a primary-key, selection state persists across item array updates',
         },
         selectHead: {
           type: 'boolean | string',
@@ -855,7 +855,7 @@ export default {
                 description: 'Whether the expansion tracker is activated (has any expanded items)',
               },
               expandedItems: {
-                type: 'Readonly<Ref<readonly unknown[]>>',
+                type: 'Readonly<Ref<readonly TableTrackedItem<Item, PrimaryKey>[]>>',
                 description: 'Readonly ref of the currently expanded items',
               },
             },
@@ -911,7 +911,7 @@ export default {
                 description: 'Whether the selection tracker is activated (has any selected items)',
               },
               selectedItems: {
-                type: 'Readonly<Ref<readonly unknown[]>>',
+                type: 'Readonly<Ref<readonly TableTrackedItem<Item, PrimaryKey>[]>>',
                 description: 'Readonly ref of the currently selected items',
               },
             },
@@ -994,7 +994,7 @@ export default {
                 description: 'Whether the expansion tracker is activated (has any expanded items)',
               },
               expandedItems: {
-                type: 'Readonly<Ref<readonly unknown[]>>',
+                type: 'Readonly<Ref<readonly TableTrackedItem<Item, PrimaryKey>[]>>',
                 description: 'Readonly ref of the currently expanded items',
               },
             },

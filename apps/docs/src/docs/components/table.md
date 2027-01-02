@@ -150,6 +150,20 @@ be unique** across all rows in the table.
 
 The primary key column does not need to appear in the displayed fields.
 
+With a `primary-key`, `v-model:selected-items` and `v-model:expanded-items` hold the **keys** of the
+items instead of the items themselves, and TypeScript types them that way:
+
+| `primary-key`                                                     | Type of the two models    |
+| ----------------------------------------------------------------- | ------------------------- |
+| none                                                              | the items (`Item[]`)      |
+| a field name, `primary-key="id"`                                  | the field's type          |
+| a function, `:primary-key="(user: User) => user.id"`              | what the function returns |
+| a name that isn't a field of the item or is only known at runtime | `unknown[]`               |
+
+Give the function's parameter a type when you bind one of the models: TypeScript can't work out the key
+from `(user) => user.id` there. To get the items of the keys, use `selection.resolvedItems` or
+`expansion.resolvedItems` of the table's template ref.
+
 ### Table row ID generation
 
 When provided, the `primary-key` will generate a unique ID for each item row `<tr>` element. The ID
@@ -630,26 +644,19 @@ page, filter, or sort and resetting your `expanded-items` binding to `[]`).
 :::
 
 ::: warning IMPORTANT: Default Expansion with Primary Key
-When using a `primary-key` and you want to set default expanded rows by including items in the initial `v-model:expanded-items` array, you **must** use the exposed `expansion.get()` function to retrieve the actual item reference from the table's template ref.
-
-**Example:**
+With a `primary-key`, `expanded-items` holds keys. To expand rows by default, put the **keys** of their items in the array, not the items:
 
 ```vue
 <template>
-  <BTable ref="tableRef" :items="items" primary-key="id" v-model:expanded-items="expandedItems">
+  <BTable v-model:expanded-items="expandedItems" :items="items" primary-key="id">
     <!-- ... -->
   </BTable>
 </template>
 
-<script setup>
-import { ref, onMounted } from 'vue'
+<script setup lang="ts">
+import { ref } from 'vue'
 
-const tableRef = ref()
-const expandedItems = ref([])
-
-onMounted(() => {
-  expandedItems.value.push(tableRef.value.expansion.get(items[1]))
-})
+const expandedItems = ref([2]) // the row whose `id` is 2
 </script>
 ```
 
@@ -689,22 +696,22 @@ Users can easily change the selecting mode by setting the `select-mode` prop.
   <kbd>Shift</kbd> + click toggles it.
 
 When a table is `selectable` and the user clicks on a row, `<BTable>` will emit the `update:selected-items`
-event, passing a single argument which is the complete list of selected items. **This argument
+event, passing a single argument which is the complete list of selected items (their keys, with a [`primary-key`](#primary-key)). **This argument
 is read-only.** In addition, `row-selected` or `row-unselected` events are emitted for each row.
 
 Rows can also be programmatically selected and unselected via the `selection` API on the
 `<BTable>` instance:
 
-| Member                                     | Description                                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------------- |
-| `selection.add(item: Item)`                | Selects the given item. In `single` mode, replaces any previous selection.      |
-| `selection.remove(item: Item)`             | Unselects the given item.                                                       |
-| `selection.set(items: readonly Item[])`    | Replaces the selection with the provided items.                                 |
-| `selection.setAll()`                       | Selects all items (no effect in `single` mode).                                 |
-| `selection.clear()`                        | Clears all selections.                                                          |
-| `selection.has(item: Item): boolean`       | Returns whether the given item is currently selected.                           |
-| `selection.selectedItems: readonly Item[]` | The current selected items (same values as bound via `v-model:selected-items`). |
-| `selection.isActivated: boolean`           | Indicates whether selection is active and at least one item is selected.        |
+| Member                                  | Description                                                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `selection.add(item: Item)`             | Selects the given item. In `single` mode, replaces any previous selection.                                          |
+| `selection.remove(item: Item)`          | Unselects the given item.                                                                                           |
+| `selection.set(items: readonly Item[])` | Replaces the selection with the provided items.                                                                     |
+| `selection.setAll()`                    | Selects all items (no effect in `single` mode).                                                                     |
+| `selection.clear()`                     | Clears all selections.                                                                                              |
+| `selection.has(item: Item): boolean`    | Returns whether the given item is currently selected.                                                               |
+| `selection.selectedItems`               | The current selected items, or their keys with a `primary-key` (same values as bound via `v-model:selected-items`). |
+| `selection.isActivated: boolean`        | Indicates whether selection is active and at least one item is selected.                                            |
 
 Inside a `cell()` or `row-expansion` slot, `selection` is the selection of that row. Its functions take
 no arguments:
