@@ -314,15 +314,13 @@ const navTabsClasses = computed(() => ({
 }))
 
 const handleClick = (event: Readonly<MouseEvent>, index: number) => {
-  if (
-    index >= 0 &&
-    !tabs.value[index]?.disabled &&
-    tabs.value[index]?.onClick &&
-    typeof tabs.value[index].onClick === 'function'
-  ) {
-    tabs.value[index].onClick?.(event)
+  const tab = tabs.value[index]
+  // Vue passes an array when it merges several click listeners, e.g. `v-bind` together with `@click`
+  const listeners = [tab?.onClick].flat().filter((listener) => typeof listener === 'function')
+  if (tab && !tab.disabled && listeners.length > 0) {
+    listeners.forEach((listener) => listener(event))
     if (event.defaultPrevented) {
-      getSafeDocument()?.getElementById(tabs.value[index].buttonId)?.blur()
+      getSafeDocument()?.getElementById(tab.buttonId)?.blur()
       return
     }
   }

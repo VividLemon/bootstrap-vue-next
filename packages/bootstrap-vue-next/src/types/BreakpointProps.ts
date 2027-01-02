@@ -4,24 +4,10 @@ export type Breakpoint = 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
 export type ColsBaseNumbers = 1 | 2 | 3 | 4 | 5 | '1' | '2' | '3' | '4' | '5'
 
 export type ColsNumbers =
-  | ColsBaseNumbers
-  | 6
-  | 7
-  | 8
-  | 9
-  | 10
-  | 11
-  | 12
-  | '6'
-  | '7'
-  | '8'
-  | '9'
-  | '10'
-  | '11'
-  | '12'
+  ColsBaseNumbers | 6 | 7 | 8 | 9 | 10 | 11 | 12 | '6' | '7' | '8' | '9' | '10' | '11' | '12'
 
 export type GutterNumbers = ColsBaseNumbers | 0 | '0'
-export type ColsOrderNumbers = ColsBaseNumbers | 'first' | 'last'
+export type ColsOrderNumbers = ColsBaseNumbers | 0 | '0' | 'first' | 'last'
 export type ColsOffsetNumbers = ColsNumbers | 0 | '0'
 
 // Vue bug. Cant do this https://github.com/vuejs/core/issues/10962

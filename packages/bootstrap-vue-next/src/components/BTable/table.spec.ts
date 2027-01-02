@@ -1573,7 +1573,9 @@ describe('provider debouncing', () => {
   it('supports AbortSignal in provider context', async () => {
     let receivedSignal: AbortSignal | undefined
 
-    const provider = vi.fn<(context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>>(async (context: Readonly<BTableProviderContext>) => {
+    const provider = vi.fn<
+      (context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>
+    >(async (context: Readonly<BTableProviderContext>) => {
       receivedSignal = context.signal
       return simpleItems
     })
@@ -1595,7 +1597,9 @@ describe('provider debouncing', () => {
 
   it('cancels previous provider call when new one is triggered', async () => {
     let abortedCount = 0
-    const provider = vi.fn<(context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>>(
+    const provider = vi.fn<
+      (context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>
+    >(
       async (context: Readonly<BTableProviderContext>) =>
         new Promise<typeof simpleItems>((resolve, reject) => {
           const timeout = setTimeout(() => resolve(simpleItems), 100)
@@ -1635,7 +1639,9 @@ describe('provider debouncing', () => {
   it('does not set busy to false when first provider finishes while second is still running', async () => {
     let callCount = 0
 
-    const provider = vi.fn<(context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>>(async (context: Readonly<BTableProviderContext>) => {
+    const provider = vi.fn<
+      (context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>
+    >(async (context: Readonly<BTableProviderContext>) => {
       callCount++
       const currentCall = callCount
 
@@ -2925,7 +2931,9 @@ describe('BTable additional event emissions', () => {
 
 describe('tbodyTrClass as function', () => {
   it('calls tbodyTrClass function with item and row type', () => {
-    const trClassFn = vi.fn<(item: {name: string} | null) => string>((item: {name: string} | null) => (item ? 'has-item' : 'no-item'))
+    const trClassFn = vi.fn<(item: {name: string} | null) => string>(
+      (item: {name: string} | null) => (item ? 'has-item' : 'no-item')
+    )
     mount(BTable, {
       props: {
         items: [{name: 'test'}],
@@ -3091,7 +3099,9 @@ describe('provider context', () => {
   it('sends sortBy in provider context', async () => {
     let receivedContext: BTableProviderContext | undefined
 
-    const provider = vi.fn<(context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>>(async (context: Readonly<BTableProviderContext>) => {
+    const provider = vi.fn<
+      (context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>
+    >(async (context: Readonly<BTableProviderContext>) => {
       receivedContext = {...context}
       return simpleItems
     })
@@ -3112,7 +3122,9 @@ describe('provider context', () => {
   it('sends filter in provider context', async () => {
     let receivedContext: BTableProviderContext | undefined
 
-    const provider = vi.fn<(context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>>(async (context: Readonly<BTableProviderContext>) => {
+    const provider = vi.fn<
+      (context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>
+    >(async (context: Readonly<BTableProviderContext>) => {
       receivedContext = {...context}
       return simpleItems
     })
@@ -3133,7 +3145,9 @@ describe('provider context', () => {
   it('sends currentPage and perPage in provider context', async () => {
     let receivedContext: BTableProviderContext | undefined
 
-    const provider = vi.fn<(context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>>(async (context: Readonly<BTableProviderContext>) => {
+    const provider = vi.fn<
+      (context: Readonly<BTableProviderContext>) => Promise<TableItem<SimplePerson>[]>
+    >(async (context: Readonly<BTableProviderContext>) => {
       receivedContext = {...context}
       return simpleItems
     })
@@ -3635,5 +3649,41 @@ describe('filterByFormatted as function', () => {
     const rows = wrapper.findAll('tbody tr')
     expect(rows).toHaveLength(1)
     expect(rows[0].find('td').text()).toBe('92') // raw value shown since no formatter
+  })
+})
+
+describe('field thAttr as function', () => {
+  it('calls a thAttr function for the header and footer cells and keeps aria-sort', async () => {
+    const thAttr = vi.fn<
+      (obj: {value: unknown; key: string; item: unknown; type: string}) => Record<string, string>
+    >(({key, type}) => ({'data-cell': `${key}-${type}`}))
+    const wrapper = mount(BTable, {
+      props: {
+        items: [{a: 1}],
+        fields: [{key: 'a', sortable: true, thAttr}],
+        footClone: true,
+      },
+    })
+    const head = wrapper.get('thead th')
+    const foot = wrapper.get('tfoot th')
+    expect(head.attributes('data-cell')).toBe('a-top')
+    expect(foot.attributes('data-cell')).toBe('a-bottom')
+    expect(thAttr).toHaveBeenCalledWith({value: null, key: 'a', item: null, type: 'top'})
+    expect(thAttr).toHaveBeenCalledWith({value: null, key: 'a', item: null, type: 'bottom'})
+    expect(head.attributes('aria-sort')).toBe('none')
+
+    await head.trigger('click')
+    expect(head.attributes('aria-sort')).toBe('ascending')
+    expect(head.attributes('data-cell')).toBe('a-top')
+  })
+
+  it('lets a thAttr function override aria-sort, like a thAttr object', () => {
+    const wrapper = mount(BTable, {
+      props: {
+        items: [{a: 1}],
+        fields: [{key: 'a', sortable: true, thAttr: () => ({'aria-sort': 'other'})}],
+      },
+    })
+    expect(wrapper.get('thead th').attributes('aria-sort')).toBe('other')
   })
 })

@@ -220,7 +220,7 @@ export type ColsNumbers =
 
 export type GutterNumbers = ColsBaseNumbers | 0 | '0'
 
-export type ColsOrderNumbers = ColsBaseNumbers | 'first' | 'last'
+export type ColsOrderNumbers = ColsBaseNumbers | 0 | '0' | 'first' | 'last'
 
 export type ColsOffsetNumbers = ColsNumbers | 0 | '0'
 ```
