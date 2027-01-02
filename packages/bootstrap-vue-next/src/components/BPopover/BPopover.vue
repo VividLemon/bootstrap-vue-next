@@ -125,13 +125,13 @@ const _props = withDefaults(defineProps<Omit<BPopoverProps, 'modelValue'>>(), {
   noShift: false,
   noSize: false,
   noninteractive: false,
-  offset: null,
+  offset: undefined,
   unmountLazy: false,
   placement: 'right',
   realtime: false,
-  reference: null,
+  reference: undefined,
   strategy: 'absolute',
-  activator: null,
+  activator: undefined,
   title: undefined,
   titleAttrs: undefined,
   show: false,
@@ -194,7 +194,8 @@ const floatingMiddleware = computed<readonly Middleware[]>(() => {
   if (props.floatingMiddleware !== undefined) {
     return props.floatingMiddleware
   }
-  const off = props.offset !== null ? offsetNumber.value : props.tooltip ? 6 : 8
+  const off =
+    props.offset !== null && props.offset !== undefined ? offsetNumber.value : props.tooltip ? 6 : 8
   const arr: Middleware[] = [offsetMiddleware(off)]
   if (!props.noFlip && !isAutoPlacement.value) {
     arr.push(

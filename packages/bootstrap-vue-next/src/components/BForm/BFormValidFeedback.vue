@@ -24,7 +24,7 @@ const _props = withDefaults(defineProps<BFormValidFeedbackProps>(), {
   forceShow: false,
   id: undefined,
   role: undefined,
-  state: null,
+  state: undefined,
   tag: 'div',
   text: undefined,
   tooltip: false,

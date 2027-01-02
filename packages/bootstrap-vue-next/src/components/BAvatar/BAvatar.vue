@@ -34,7 +34,7 @@ const _props = withDefaults(defineProps<BAvatarProps>(), {
   status: undefined,
   statusLabel: undefined,
   text: undefined,
-  variant: null,
+  variant: undefined,
 })
 const props = useDefaults(_props, 'BAvatar')
 const emit = defineEmits<BAvatarEmits>()

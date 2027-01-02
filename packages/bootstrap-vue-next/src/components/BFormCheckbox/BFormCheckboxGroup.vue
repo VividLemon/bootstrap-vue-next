@@ -30,6 +30,7 @@
     )[]
   "
 >
+import { useDefaults } from '../../composables/useDefaults'
 import { resolveOptionFields } from '../../composables/useFormSelect'
 import type {
   BFormCheckboxGroupExposes,
@@ -55,7 +56,7 @@ import BFormCheckboxGroupBase from './BFormCheckboxGroupBase.vue'
  */
 
 // Generic props - type safety happens here
-const props = withDefaults(defineProps<Omit<BFormCheckboxGroupProps<Options>, 'modelValue'>>(), {
+const _props = withDefaults(defineProps<Omit<BFormCheckboxGroupProps<Options>, 'modelValue'>>(), {
   fields: undefined,
   ariaInvalid: undefined,
   autofocus: false,
@@ -71,9 +72,10 @@ const props = withDefaults(defineProps<Omit<BFormCheckboxGroupProps<Options>, 'm
   required: false,
   size: undefined,
   stacked: false,
-  state: null,
+  state: undefined,
   switches: false,
 })
+const props = useDefaults(_props, 'BFormCheckboxGroup')
 const optionFields = computed(() => resolveOptionFields(props.fields))
 defineSlots<BFormCheckboxGroupSlots<Options[number]>>()
 

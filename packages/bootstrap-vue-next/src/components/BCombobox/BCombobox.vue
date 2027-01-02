@@ -289,7 +289,7 @@ const _props = withDefaults(
     form: undefined,
     id: undefined,
     inputAttrs: undefined,
-    maxItems: null,
+    maxItems: undefined,
     menuAttrs: undefined,
     multiple: false,
     multipleText: (count: number) => `${count} selected`,
@@ -305,7 +305,7 @@ const _props = withDefaults(
     searchAttrs: undefined,
     searchNormalize: false,
     searchPlaceholder: 'Search…',
-    separator: null,
+    separator: undefined,
     size: undefined,
     state: undefined,
     teleportTo: undefined,
@@ -650,7 +650,7 @@ const selectOption = (option: Option): boolean => {
       commit(values.filter((_, i) => i !== index))
       chipField.afterRemove(new Set([index]))
     } else {
-      if (props.maxItems !== null && values.length >= props.maxItems) return false
+      if (typeof props.maxItems === 'number' && values.length >= props.maxItems) return false
       if (!emitCancelable('add', option.value)) return false
       commit([...values, option.value])
     }

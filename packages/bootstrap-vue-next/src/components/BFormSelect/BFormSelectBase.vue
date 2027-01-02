@@ -75,7 +75,7 @@ const _props = withDefaults(defineProps<Omit<BFormSelectBaseProps, 'modelValue'>
   required: false,
   selectSize: 0,
   size: undefined,
-  state: null,
+  state: undefined,
 })
 const props = useDefaults(_props, 'BFormSelect')
 const optionFields = computed(() => resolveOptionFields(props.fields))

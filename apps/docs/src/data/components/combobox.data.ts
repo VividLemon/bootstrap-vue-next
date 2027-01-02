@@ -96,7 +96,7 @@ export default {
         },
         maxItems: {
           type: 'number | null',
-          default: null,
+          default: undefined,
           description: 'The most values `multiple` accepts',
         },
         menuAttrs: {
@@ -152,7 +152,7 @@ export default {
         },
         separator: {
           type: 'string | null',
-          default: null,
+          default: undefined,
           description:
             'With `allow-custom`, typing or pasting this text splits it into several values. Commas stay part of a value by default',
         },

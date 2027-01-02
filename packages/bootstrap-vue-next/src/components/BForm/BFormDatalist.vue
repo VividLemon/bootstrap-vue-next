@@ -26,7 +26,9 @@
       Item extends Record<string, unknown> ? keyof Item : never
   "
 >
+import { useDefaults } from '../../composables/useDefaults'
 import { resolveOptionFields } from '../../composables/useFormSelect'
+import { getField } from '../../utils/object'
 import { computed } from 'vue'
 import BFormDatalistBase from './BFormDatalistBase.vue'
 import type {
@@ -43,12 +45,13 @@ import type {
  * Normalizes typed options and forwards to BFormDatalistBase for rendering.
  * Supports both complex objects and simple scalar types (string, number).
  */
-const props = withDefaults(defineProps<BFormDatalistProps<Item, ValueKey>>(), {
+const _props = withDefaults(defineProps<BFormDatalistProps<Item, ValueKey>>(), {
   fields: undefined,
   disabled: false,
   id: undefined,
   options: () => [],
 })
+const props = useDefaults(_props, 'BFormDatalist')
 // ValueKey is a key of Item, which may not be a string; the fields hold plain key names at runtime
 const optionFields = computed(() =>
   resolveOptionFields(props.fields as GroupedOptionFields | undefined),
@@ -77,20 +80,19 @@ const normalizedOptions = computed(() =>
     }
     return {
       ...(el as Record<string, unknown>),
-      value: (el as Record<string, unknown>)[optionFields.value.valueField],
-      text:
-        ((el as Record<string, unknown>)[optionFields.value.textField] as string | undefined) ?? '',
+      value: getField(el as object, optionFields.value.valueField),
+      text: (getField(el as object, optionFields.value.textField) as string | undefined) ?? '',
       disabled:
-        ((el as Record<string, unknown>)[optionFields.value.disabledField] as
-          | boolean
-          | undefined) ?? false,
+        (getField(el as object, optionFields.value.disabledField) as boolean | undefined) ?? false,
     } as SelectOption
   }),
 )
 
-// Forward all props except options (which we normalize) and field mappings (already used)
+// Forward all props except options (which we normalize). `fields` is empty: unset, the base would read
+// the field names of the global defaults a second time
 const forwardedProps = computed(() => ({
   disabled: props.disabled,
+  fields: {},
   id: props.id,
 }))
 </script>

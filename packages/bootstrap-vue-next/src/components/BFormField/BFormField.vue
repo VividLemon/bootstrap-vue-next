@@ -51,7 +51,7 @@ const _props = withDefaults(defineProps<BFormFieldProps>(), {
   labelAttrs: undefined,
   labelFor: undefined,
   labelVisuallyHidden: false,
-  state: null,
+  state: undefined,
   tooltip: false,
   validFeedback: undefined,
 })
