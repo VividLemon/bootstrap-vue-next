@@ -39,7 +39,7 @@ export default {
           type: 'boolean',
           default: false,
           description:
-            'Advances the slides every `interval`. Stops once the user interacts with the carousel, until it is started again. Use with `play-pause` (WCAG 2.2.2)',
+            "Advances the slides every `interval`. Stops once the user interacts with the carousel, or on the last slide with `ends: 'stop'`, until it is started again. Use with `play-pause` (WCAG 2.2.2)",
         },
         center: {
           type: 'boolean',
@@ -53,19 +53,21 @@ export default {
         },
         controlsNextText: {
           type: 'string',
-          default: 'Next',
-          description: 'Visually hidden label of the next button',
+          default: undefined,
+          description:
+            "Label of the next button. The built-in button falls back to `'Next'`; the `controls` slot gets it only when it is set",
         },
         controlsPrevText: {
           type: 'string',
-          default: 'Previous',
-          description: 'Visually hidden label of the previous button',
+          default: undefined,
+          description:
+            "Label of the previous button. The built-in button falls back to `'Previous'`; the `controls` slot gets it only when it is set",
         },
         ends: {
           type: 'CarouselEnds',
           default: 'loop',
           description:
-            "Behavior past the first or last slide: `'loop'` continues seamlessly (falls back to `'wrap'` where it can't), `'wrap'` jumps to the other end, `'stop'` stops and disables the prev / next button",
+            "Behavior past the first or last slide: `'loop'` continues seamlessly (falls back to `'wrap'` where it can't), `'wrap'` jumps to the other end, `'stop'` stops and disables the prev / next button; autoplay then ends paused on the last slide",
         },
         fade: {
           type: 'boolean',
@@ -124,13 +126,15 @@ export default {
         },
         pauseLabel: {
           type: 'string',
-          default: 'Pause',
-          description: 'Label of the play/pause button while playing',
+          default: undefined,
+          description:
+            "Label of the play/pause button while playing. The built-in button falls back to `'Pause'`; the `controls` slot gets it only when it is set",
         },
         playLabel: {
           type: 'string',
-          default: 'Play',
-          description: 'Label of the play/pause button while paused',
+          default: undefined,
+          description:
+            "Label of the play/pause button while paused. The built-in button falls back to `'Play'`; the `controls` slot gets it only when it is set",
         },
         playPause: {
           type: 'boolean',
@@ -156,7 +160,7 @@ export default {
         },
         slid: {
           description:
-            'Fired when the slide has settled. A multi-slide scroll can fire intermediate `slid` events',
+            "Fired when the slide has settled. A jump over several slides (an indicator, `to()`, `v-model`) fires it once, for the slide it lands on, unlike in Bootstrap. The user's own scrolling fires it for each slide on the way",
           args: navArgs,
         },
       } satisfies EmitRecord<keyof BCarouselEmits | 'update:model-value'>,
@@ -167,26 +171,39 @@ export default {
         controls: {
           description: 'Replaces the control bar (indicators, play/pause, prev/next)',
           scope: {
-            prev: { type: '() => void', description: 'Goes to the previous slide' },
-            next: { type: '() => void', description: 'Goes to the next slide' },
+            prev: {
+              type: 'CarouselStepControl',
+              description:
+                "The previous button. Bind `prev.props` on yours (type, label, disabled state, click listener, and a ref to keep keyboard focus in the carousel when it gets disabled). `prev.disabled` is `true` at the start with `ends: 'stop'`",
+            },
+            next: {
+              type: 'CarouselStepControl',
+              description:
+                "The next button, like `prev`. `next.disabled` is `true` at the end with `ends: 'stop'`",
+            },
+            play: {
+              type: '{props: CarouselPlayButtonProps}',
+              description:
+                'The play/pause button. Bind `play.props` on yours (type, label, click listener, and the classes that show `.carousel-icon-play` or `.carousel-icon-pause` in it)',
+            },
+            indicators: {
+              type: 'readonly {props: CarouselIndicatorProps}[]',
+              description:
+                'One entry per slide. Bind its `props` on a button in a `.carousel-indicators` element (type, label, `data-bs-target`, `.active`, `aria-current`, click listener)',
+            },
+            index: { type: 'number', description: 'Position of the active slide' },
+            count: { type: 'number', description: 'Number of slides' },
+            playing: { type: 'boolean', description: 'Whether autoplay is on' },
             to: {
               type: '(index: number) => void',
-              description: 'Goes to the slide at this position, like the indicators',
+              description:
+                'Goes to the slide at this position and turns autoplay off, like the indicators',
             },
             cycle: { type: '() => void', description: 'Turns autoplay on' },
             pause: {
               type: '() => void',
-              description: 'Turns autoplay off until `cycle()` or `togglePlay()`',
+              description: 'Turns autoplay off until `cycle()` or the play/pause button',
             },
-            togglePlay: { type: '() => void', description: 'Toggles autoplay' },
-            playing: { type: 'boolean', description: 'Whether autoplay is on' },
-            index: { type: 'number', description: 'Position of the active slide' },
-            count: { type: 'number', description: 'Number of slides' },
-            canPrev: {
-              type: 'boolean',
-              description: "`false` at the start with `ends: 'stop'`",
-            },
-            canNext: { type: 'boolean', description: "`false` at the end with `ends: 'stop'`" },
           },
         },
       } satisfies SlotRecord<keyof BCarouselSlots>,
@@ -198,7 +215,11 @@ export default {
           description:
             'Goes to the slide with this key (its `value`, else its index). Does nothing for a key that no slide has',
         },
-        cycle: { type: '() => void', description: 'Turns autoplay on' },
+        cycle: {
+          type: '() => void',
+          description:
+            "Turns autoplay on. On the last slide with `ends: 'stop'`, it starts again from the first",
+        },
         pause: {
           type: '() => void',
           description:
@@ -208,7 +229,11 @@ export default {
           type: '() => void',
           description: 'Goes to the next slide only when the page and the carousel are visible',
         },
-        playing: { type: 'Readonly<Ref<boolean>>', description: 'Whether autoplay is on' },
+        playing: {
+          type: 'Readonly<Ref<boolean>>',
+          description:
+            "Whether autoplay is on. `false` once it ended on the last slide with `ends: 'stop'`",
+        },
       } satisfies ExposedRecord,
     },
     BCarouselSlide: {

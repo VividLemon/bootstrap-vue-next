@@ -82,7 +82,10 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   let observer: IntersectionObserver | null = null
   let scrollFrame: number | null = null
   let looping = false
-  const visibility = new Map<Element, number>()
+  /** `cycle()` is going back to the first slide */
+  let restarting = false
+  /** The slide an animated scroll is heading for. The slides it passes are not reported */
+  let jumpTarget: HTMLElement | null = null
 
   const getItems = (): HTMLElement[] =>
     viewport.value ? Array.from(viewport.value.querySelectorAll<HTMLElement>(ITEM_SELECTOR)) : []
@@ -139,6 +142,22 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
       : rect.left - (viewportRect.left + padStart)
   }
 
+  // The slide the viewport shows: the left-most one that is near fully visible (not the strict maximum,
+  // see Bootstrap). `null` without layout. Measured rather than read from the observer's entries, which
+  // arrive after the scroll
+  const visibleIndex = (): number | null => {
+    const vp = viewport.value
+    if (!vp) return null
+    const bounds = vp.getBoundingClientRect()
+    const ratios = getItems().map((item) => {
+      const rect = item.getBoundingClientRect()
+      const overlap = Math.min(rect.right, bounds.right) - Math.max(rect.left, bounds.left)
+      return rect.width > 0 ? Math.max(overlap, 0) / rect.width : 0
+    })
+    const maxRatio = Math.max(0, ...ratios)
+    return maxRatio > 0 ? ratios.findIndex((r) => r >= maxRatio - ACTIVE_RATIO_TOLERANCE) : null
+  }
+
   // The index a step is measured from. Scroll layouts read the live scroll position, because the
   // observer updates the active index asynchronously.
   const navIndex = (): number => {
@@ -156,12 +175,12 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   }
 
   // The index `next()` and autoplay go to. At the end of the scroll range it is one past the last
-  // slide, so `wrap` / `loop` return to the start: with several slides visible, the last slides can
-  // never become the active (left-most) one, and `navIndex() + 1` would ask for a slide the viewport
-  // cannot scroll to. From twbs/bootstrap#43538 (open, at 80e1351)
+  // slide, so `wrap` / `loop` return to the start and `stop` stops: with several slides visible, the
+  // last slides can never become the active (left-most) one, and `navIndex() + 1` would ask for a slide
+  // the viewport cannot scroll to. From twbs/bootstrap#43538 (open, at 80e1351), which leaves out `stop`
   const nextIndex = (): number => {
     const vp = viewport.value
-    if (vp && wrapsAround() && !toValue(options.fade)) {
+    if (vp && !toValue(options.fade)) {
       const maxScroll = vp.scrollWidth - vp.clientWidth
       if (maxScroll > 0 && Math.abs(vp.scrollLeft) >= maxScroll - Math.min(1, maxScroll / 2)) {
         return getItems().length
@@ -178,13 +197,15 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     if (viewport.value) viewport.value.style.scrollSnapType = value
   }
 
+  const cancelScroll = () => {
+    if (scrollFrame !== null) cancelAnimationFrame(scrollFrame)
+    scrollFrame = null
+    jumpTarget = null
+  }
+
   const animateScroll = (targetLeft: number, onComplete: () => void) => {
     const vp = viewport.value
     if (!vp) return
-    if (scrollFrame !== null) {
-      cancelAnimationFrame(scrollFrame)
-      scrollFrame = null
-    }
     const startLeft = vp.scrollLeft
     const distance = targetLeft - startLeft
     if (prefersReducedMotion() || typeof requestAnimationFrame === 'undefined') {
@@ -213,18 +234,18 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     viewport.value?.scrollBy?.({ left: delta, top: 0, behavior: 'instant' })
   }
 
+  // Moves focus off a control that is about to be disabled. Vue has not re-rendered yet, so the
+  // opposite control may still be disabled or not be focusable: focus then stays, and goes to the
+  // viewport
   const releaseFocus = (
     control: HTMLElement | null,
     opposite: HTMLElement | null,
     disabled: boolean,
   ) => {
-    // Move focus off a control that is about to be disabled. Vue has not re-rendered yet, so the
-    // opposite control may still be disabled; focusing it would do nothing, so use the viewport
-    if (disabled && control && control === getSafeDocument()?.activeElement) {
-      const target =
-        opposite && !(opposite as HTMLButtonElement).disabled ? opposite : viewport.value
-      target?.focus({ preventScroll: true })
-    }
+    const doc = getSafeDocument()
+    if (!disabled || !control || control !== doc?.activeElement) return
+    opposite?.focus({ preventScroll: true })
+    if (control === doc.activeElement) viewport.value?.focus({ preventScroll: true })
   }
 
   const updateEndControls = () => {
@@ -269,9 +290,12 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   const scrollToIndex = (index: number) => {
     const item = getItems()[index]
     if (!item) return
+    // A jump during another one replaces it
+    cancelScroll()
     const left = scrollDelta(item)
     if (Math.abs(left) < 1) {
       // Already resting there (or no layout): nothing to scroll, settle right away
+      setSnap('')
       setActive(index)
       updateEndControls()
       return
@@ -280,9 +304,12 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     if (!vp) return
     // `scroll-snap-stop: always` would clamp a multi-slide jump; suspend snapping while animating
     setSnap('none')
+    jumpTarget = item
     animateScroll(vp.scrollLeft + left, () => {
       setSnap('')
-      if (!observer) setActive(index)
+      jumpTarget = null
+      // With several slides visible, the scroll can end before it reaches the target
+      setActive(toValue(options.fade) ? index : (visibleIndex() ?? index))
       updateEndControls()
     })
   }
@@ -308,13 +335,15 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     if (!vp) return 'invalid'
     const items = getItems()
     const last = items.length - 1
-    const fromIndex = activeIndex.value
+    // Not the active index: during a jump it is still the slide the jump started from
+    const fromIndex = isNext ? last : 0
     const toIndex = isNext ? 0 : last
     const dir: CarouselDirection = isRTL() ? (isNext ? 'right' : 'left') : isNext ? 'left' : 'right'
     const target = items[toIndex] as HTMLElement
     if (!options.onSlide({ from: fromIndex, to: toIndex, direction: dir, relatedTarget: target })) {
       return 'prevented'
     }
+    cancelScroll()
     looping = true
     const clone = target.cloneNode(true) as HTMLElement
     clone.classList.add(CLONE_CLASS)
@@ -352,7 +381,9 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
       if (raw < 0) return loopTransition(false)
     }
     const target = normalizeIndex(raw, items.length)
-    const current = navIndex()
+    // During a jump the slide it heads for counts, not the one it is passing: going to the passed one
+    // is a new jump, and going to the same target again is nothing
+    const current = jumpTarget ? items.indexOf(jumpTarget) : navIndex()
     if (target === null) return 'invalid'
     if (target === current) return 'noop'
     const proceed = options.onSlide({
@@ -363,11 +394,19 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     })
     if (!proceed) return 'prevented'
     if (toValue(options.fade)) {
+      cancelScroll()
       setActive(target)
       return 'started'
     }
     scrollToIndex(target)
     return 'started'
+  }
+
+  /** Whether there is no slide to advance to. An empty carousel is still waiting for its slides */
+  const hasEnded = () => {
+    const { length } = getItems()
+    const upcoming = jumpTarget ? headingIndex() + 1 : nextIndex()
+    return length > 0 && normalizeIndex(upcoming, length) === null
   }
 
   const next = () => {
@@ -398,21 +437,19 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     return Number.isNaN(value) ? toValue(options.interval) : value
   }
 
-  const scheduleAutoplay = (index = activeIndex.value) => {
+  const scheduleAutoplay = (index: number) => {
     const wait = itemInterval(index)
     currentInterval.value = wait
     const current = setTimeout(() => {
       // Capture where the advance lands before navigating; the active index updates asynchronously
-      const upcoming = normalizeIndex(nextIndex(), getItems().length)
+      const ended = hasEnded()
+      const upcoming = normalizeIndex(nextIndex(), getItems().length) ?? index
       nextWhenVisible()
       // A `slide` listener may have called `pause()` or `cycle()`; respect that instead of
       // re-arming (twbs/bootstrap#43561)
       if (timer !== current) return
-      if (upcoming === null) {
-        stopTimer()
-        return
-      }
-      scheduleAutoplay(upcoming)
+      if (ended) pause()
+      else scheduleAutoplay(upcoming)
     }, wait)
     timer = current
   }
@@ -422,14 +459,15 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     cycling.value = false
   }
 
-  const startTimer = () => {
+  const startTimer = (index = headingIndex()) => {
     clearTimer()
-    scheduleAutoplay()
+    scheduleAutoplay(index)
     cycling.value = true
   }
 
   /**
-   * Turns autoplay off until `cycle()`. Also called once the user takes control (WCAG 2.2.2).
+   * Turns autoplay off until `cycle()`. Also called once the user takes control (WCAG 2.2.2), and when
+   * autoplay ends on the last slide (`ends: 'stop'`).
    * Bootstrap's `pause()` only stops the timer, so there the end of a hover starts it again
    */
   const pause = () => {
@@ -437,9 +475,20 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     stopTimer()
   }
 
+  /** Turns autoplay on. Where it has nowhere to go (the end with `ends: 'stop'`), from the first slide */
   const cycle = () => {
     playing.value = true
-    startTimer()
+    if (!hasEnded()) {
+      startTimer()
+      return
+    }
+    // The timer starts first, so a `slide` listener that calls `pause()` or `cycle()` has the last word
+    startTimer(0)
+    if (restarting) return
+    restarting = true
+    const result = to(0)
+    restarting = false
+    if (result === 'prevented') pause()
   }
 
   const togglePlay = () => {
@@ -468,17 +517,10 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   }
   const onPointerdown = () => pause()
 
-  const handleIntersection = (entries: IntersectionObserverEntry[]) => {
+  // The user's own scrolling reports each slide it passes. A jump reports the slide it lands on
+  const handleIntersection = () => {
     if (looping) return
-    for (const entry of entries) {
-      visibility.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0)
-    }
-    const ratios = getItems().map((item) => visibility.get(item) ?? 0)
-    const maxRatio = Math.max(...ratios)
-    let best = activeIndex.value
-    // Left-most slide that is near fully visible (not the strict maximum, see Bootstrap)
-    if (maxRatio > 0) best = ratios.findIndex((r) => r >= maxRatio - ACTIVE_RATIO_TOLERANCE)
-    setActive(best)
+    if (jumpTarget === null) setActive(visibleIndex() ?? activeIndex.value)
     updateEndControls()
   }
 
@@ -486,7 +528,6 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   const refresh = () => {
     observer?.disconnect()
     observer = null
-    visibility.clear()
     const vp = viewport.value
     if (vp && !toValue(options.fade) && typeof IntersectionObserver !== 'undefined') {
       observer = new IntersectionObserver(handleIntersection, {
@@ -498,23 +539,27 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     updateEndControls()
   }
 
+  /** The slide the carousel rests on, or the one a jump is heading for */
+  const headingIndex = () => (jumpTarget ? getItems().indexOf(jumpTarget) : activeIndex.value)
+
   /** Jumps to the active slide without animation (initial render, layout changes) */
   const syncScroll = () => {
     if (toValue(options.fade)) return
-    // A scroll still animating heads for a position measured before the change: stop it, or it would
-    // carry the viewport off the active slide. A loop finishes by itself on its target's element
+    // A scroll still animating heads for a position measured before the change: finish the jump at once
+    // on its slide, if that is still there. A loop finishes by itself on its target's element
+    const jumpIndex = jumpTarget ? headingIndex() : -1
     if (scrollFrame !== null && !looping) {
-      cancelAnimationFrame(scrollFrame)
-      scrollFrame = null
+      cancelScroll()
       setSnap('')
     }
-    const item = getItems()[activeIndex.value]
+    const item = getItems()[jumpIndex === -1 ? activeIndex.value : jumpIndex]
     if (!item) return
     const delta = scrollDelta(item)
     if (Math.abs(delta) >= 1) {
       jumpScroll(delta)
       setSnap('')
     }
+    if (jumpIndex !== -1) setActive(jumpIndex)
   }
 
   // `ends` decides which controls can be disabled; no re-render is needed to recompute them
@@ -523,13 +568,17 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
   onMounted(() => {
     syncScroll()
     refresh()
-    if (toValue(options.autoplay)) cycle()
+    if (toValue(options.autoplay)) {
+      // Not `cycle()`, which would leave a last slide that the model starts on
+      playing.value = true
+      startTimer()
+    }
   })
 
   onBeforeUnmount(() => {
     clearTimer()
     observer?.disconnect()
-    if (scrollFrame !== null) cancelAnimationFrame(scrollFrame)
+    cancelScroll()
     viewport.value?.querySelectorAll(`.${CLONE_CLASS}`).forEach((clone) => clone.remove())
     setSnap('')
   })
@@ -547,6 +596,7 @@ export const useCarouselEngine = (options: CarouselEngineOptions) => {
     cycle,
     pause,
     togglePlay,
+    headingIndex,
     refresh,
     syncScroll,
     onKeydown,

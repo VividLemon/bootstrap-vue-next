@@ -59,7 +59,8 @@ hidden and not focusable.
   applies to single-slide layouts without peek, `center` or `auto`, and not with reduced motion or
   `no-transition`; otherwise it behaves like `'wrap'`.
 - `'wrap'` jumps to the other end.
-- `'stop'` stops at the ends and disables the prev / next control there.
+- `'stop'` stops at the ends and disables the prev / next control there. Autoplay
+  [ends on the last slide](#autoplay-with-ends-stop).
 
 <<< DEMO ./demo/CarouselEnds.vue
 
@@ -108,6 +109,13 @@ play/pause button and `playing`: after `pause()` the button shows Play.
 This differs from Bootstrap, whose `pause()` only stops the timer, so autoplay resumes there the next
 time the pointer leaves the carousel.
 
+### Autoplay with `ends="stop"`
+
+With `ends="stop"`, autoplay ends once the last slide was shown for its interval. That counts as a
+pause: `playing` is `false`, the button shows Play, and hovering does not start it again. Play (or
+`cycle()`) on the last slide starts again from the first one. In Bootstrap the button keeps showing
+Pause there, and the end of a hover starts the timer again.
+
 ### Interval per slide
 
 `interval` on a `BCarouselSlide` overrides the carousel interval for that slide.
@@ -136,22 +144,37 @@ change caused by `v-model` reverts the model. `slid` fires when the slide has se
 `BvCarouselEvent` with `newValue` (the key of the target slide), `prevValue` (the key of the slide it
 leaves, `null` when no slide was active), `direction` and `relatedTarget`. `slide` is only emitted for
 navigation the carousel starts (controls, indicators, keyboard, autoplay, `to()`, `v-model`), not for
-free scrolling; a multi-slide scroll can emit intermediate `slid` events.
+free scrolling.
+
+Going from slide 1 to slide 4 with an indicator, `to()` or `v-model` reports only slide 4: one `slid`,
+and one `v-model` update. This differs from Bootstrap, which also reports the slides it passes. A
+second jump during the first replaces it, and only its slide is reported. If that is the slide the
+carousel started from, there is no `slid`. When the user swipes or scrolls, `slid` and `v-model` do
+report each slide on the way.
 
 <<< DEMO ./demo/CarouselEvents.vue
 
 ## Custom controls
 
-The `controls` slot replaces the control bar. It receives `prev`, `next`, `to`, `cycle`, `pause`,
-`togglePlay`, `playing`, `index`, `count`, `canPrev` and `canNext`. Like the indicators, `to` and
+The `controls` slot replaces the control bar. It has a group for each button, whose `props` you bind
+to your own element: `prev.props`, `next.props`, `play.props`, and `indicators`, a list with one
+`{props}` per slide. They hold what makes the button work (`type`, the disabled state, the click
+listener, ARIA attributes) and leave its looks to you. Next to them are `index`, `count`, `playing`,
+`to()`, `cycle()` and `pause()`, and `prev.disabled` / `next.disabled`. Like the indicators, `to()` and
 `index` are positions, not keys.
 
 <<< DEMO ./demo/CarouselCustomControls.vue#template{vue-html}
 
-The slot can also rearrange the built-in pieces, here with the indicators stacked above centered
-previous / next buttons:
+The slot can also rearrange the pieces, here with the indicators stacked above centered previous /
+next buttons. Bootstrap styles the indicators inside a `.carousel-indicators` element:
 
 <<< DEMO ./demo/CarouselStackedControls.vue#template{vue-html}
+
+Your text names the button. For a button with only an icon, set `controls-prev-text`,
+`controls-next-text`, `play-label` and `pause-label`: `props` then has them as `aria-label`. The
+indicators are always labelled (`indicators-button-label`). For Bootstrap's icons, put
+`<span class="carousel-icon-prev" aria-hidden="true" />` in the button (or `-next`; for `play.props`,
+both `-play` and `-pause`, and the matching one shows).
 
 ## Exposed methods
 

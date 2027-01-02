@@ -117,7 +117,14 @@ export type { SpinnerType } from './SpinnerType'
 export type { AccordionSize } from './AccordionTypes'
 export type { AvatarImgProps, AvatarSize, AvatarStatus, AvatarVariant } from './AvatarTypes'
 export type { BadgeVariant } from './BadgeTypes'
-export type { CarouselControlsSlotProps, CarouselEnds } from './CarouselTypes'
+export type {
+  CarouselControlsSlotProps,
+  CarouselEnds,
+  CarouselIndicatorProps,
+  CarouselPlayButtonProps,
+  CarouselStepButtonProps,
+  CarouselStepControl,
+} from './CarouselTypes'
 export type { SelectionKey, TabType } from './Tab'
 export type { TransitionMode } from './TransitionMode'
 export type * from './ComponentExposes'
