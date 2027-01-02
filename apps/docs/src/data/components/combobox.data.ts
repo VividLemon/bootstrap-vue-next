@@ -103,7 +103,7 @@ export default {
           type: 'Readonly<AttrsValue>',
           default: undefined,
           description:
-            'Attributes for the `.menu` listbox, for example an `aria-label` (`role="listbox"` is set)',
+            'Attributes for the `.menu` listbox, for example an `aria-label` (`role="listbox"` is set). `class` and `style` merge with the component\'s own',
         },
         multiple: {
           type: 'boolean',

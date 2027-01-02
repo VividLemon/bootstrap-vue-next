@@ -1,7 +1,8 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { h, nextTick, ref } from 'vue'
 import BCombobox from './BCombobox.vue'
+import BForm from '../BForm/BForm.vue'
 import type { BvEvent } from '../../utils'
 
 /** Let Vue patch and a few animation frames pass */
@@ -992,6 +993,95 @@ describe('combobox', () => {
       await wrapper.setProps({ modelValue: ['us', 'fr'] })
       vm.clear()
       expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([[]])
+    })
+  })
+
+  describe('menuAttrs', () => {
+    it('merges class, style and listeners with its own', async () => {
+      const onKeydown = vi.fn<(event: KeyboardEvent) => void>()
+      const wrapper = mountCombobox({
+        teleportTo: 'body',
+        open: true,
+        menuAttrs: { class: 'mine', style: '--bs-menu-max-height: 150px', onKeydown },
+      })
+      await flush()
+      // `.b-combobox-menu` carries the height limit, for teleported menus too
+      expect(menuOf().parentElement).toBe(document.body)
+      expect(menuOf().classList).toContain('b-combobox-menu')
+      expect(menuOf().classList).toContain('mine')
+      expect(menuOf().style.getPropertyValue('--bs-menu-max-height')).toBe('150px')
+      menuOf().dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }))
+      await flush()
+      expect(onKeydown).toHaveBeenCalledTimes(1)
+      expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false])
+    })
+  })
+
+  describe('in a validating BForm', () => {
+    const mountInForm = async (props: Record<string, unknown> = {}) => {
+      const value = ref<unknown>(props.multiple ? [] : null)
+      const wrapper = mount(BForm, {
+        props: { validate: true },
+        slots: {
+          default: () =>
+            h(BCombobox, {
+              id: 'cb',
+              options: countries,
+              required: true,
+              ...props,
+              modelValue: value.value as string,
+              'onUpdate:modelValue': (next: unknown) => {
+                value.value = next
+              },
+            }),
+        },
+        attachTo: document.body,
+      })
+      await flush()
+      return { form: wrapper.element as HTMLFormElement, value }
+    }
+    const invalid = () => editor().getAttribute('aria-invalid')
+
+    it.each([
+      ['single', {}],
+      ['multiple', { multiple: true }],
+    ])('marks an empty required %s combobox until an option is picked', async (_, props) => {
+      const { form } = await mountInForm(props)
+      expect(invalid()).toBeNull()
+      form.checkValidity()
+      await flush()
+      expect(invalid()).toBe('true')
+      items()[0]!.click()
+      await flush()
+      expect(invalid()).toBeNull()
+    })
+
+    it('marks it again when the value is cleared, and a reset clears it', async () => {
+      const { form, value } = await mountInForm()
+      editor().dispatchEvent(new FocusEvent('blur'))
+      await flush()
+      expect(invalid()).toBe('true')
+      value.value = 'us'
+      await flush()
+      expect(invalid()).toBeNull()
+      value.value = null
+      await flush()
+      expect(invalid()).toBe('true')
+      form.reset()
+      await flush()
+      expect(invalid()).toBeNull()
+    })
+
+    it('a value set before any interaction marks nothing, and state wins', async () => {
+      const { form, value } = await mountInForm({ state: true })
+      value.value = 'us'
+      await flush()
+      value.value = null
+      await flush()
+      expect(invalid()).toBeNull()
+      form.checkValidity()
+      await flush()
+      expect(invalid()).toBeNull()
     })
   })
 })

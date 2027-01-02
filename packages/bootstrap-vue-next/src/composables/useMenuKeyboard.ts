@@ -106,7 +106,8 @@ export interface UseMenuKeyboardOptions {
  * - ↑ / ↓ open the menu and move focus; entering the list from outside goes to the first (↓) or
  *   last (↑) item, inside the list there is no wrap
  * - Home / End go to the first / last item (inside the menu only, as v6 alpha.2)
- * - Escape closes the menu and returns focus to the toggle, also with `autoClose: false`
+ * - Escape closes the menu and returns focus to the toggle, also with `autoClose: false`. When the
+ *   `hide` is prevented, focus stays where it is
  * - ↑ / ↓ / Home / End only act on the toggle and on `.menu-item`s, never in inputs, selects,
  *   textareas or contenteditable hosts (v6 alpha.2)
  * - Keys are ignored while an IME composes text (`isComposing`, `keyCode` 229)
@@ -170,7 +171,8 @@ export const useMenuKeyboard = ({
       event.preventDefault()
       event.stopPropagation()
       void hide('esc')
-      toggle.value?.focus()
+      // `visible` flips synchronously when the hide is accepted; a prevented one leaves focus alone
+      if (!visible.value) toggle.value?.focus()
     }
   }
 

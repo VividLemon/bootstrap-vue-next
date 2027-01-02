@@ -22,6 +22,7 @@
   @include meta.load-css("../components/BToast/toast");
   @include meta.load-css("../components/BOverlay/overlay");
   @include meta.load-css("../components/BDatepicker/datepicker");
+  @include meta.load-css("../components/BCombobox/combobox");
 
   .container,
   .container-fluid {
