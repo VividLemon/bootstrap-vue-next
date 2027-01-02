@@ -269,11 +269,21 @@ export const buildController = <
       return
     }
     // Nothing is on screen: cancel the show waiting for the component
+    const wasPending = showPending
     showPending = false
     // A `modelValue` from the item's props would still show it when it mounts
     const item = findItem()
-    if (item?.value.props.modelValue) controller.set({ modelValue: false } as never)
-    settle(cycle, new BvTriggerableEvent('hidden', { trigger: trigger ?? null }))
+    const hadModel = !!item?.value.props.modelValue
+    if (hadModel) controller.set({ modelValue: false } as never)
+    const event = new BvTriggerableEvent('hidden', {
+      cancelable: false,
+      componentId: typeof id === 'string' ? id : null,
+      trigger: trigger ?? null,
+    })
+    settle(cycle, event)
+    // No component emits `hidden` for a show that was cancelled before it mounted, so the listener
+    // is called here. One that is set up already emits it itself when its `modelValue` turns false
+    if (hadModel ? !showHide : wasPending) item?.value.props.onHidden?.(event)
   }
 
   /** The `create({signal})` was aborted */

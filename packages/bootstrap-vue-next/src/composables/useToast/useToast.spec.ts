@@ -511,6 +511,71 @@ describe('useToast', () => {
       await new Promise((resolve) => setTimeout(resolve, 20))
       expect(settled).toBe(true)
     })
+
+    /** Creates a toast and runs `act` before the orchestrator gets to render it */
+    const beforeRender = async (
+      props: Parameters<ReturnType<typeof useToast>['create']>[0],
+      act: (
+        api: ReturnType<typeof useToast>,
+        toast: ReturnType<ReturnType<typeof useToast>['create']>,
+      ) => void,
+    ) => {
+      const TestComponent = defineComponent({
+        setup() {
+          const api = useToast()
+          onMounted(() => act(api, api.create(props)))
+          return () => h('div')
+        },
+      })
+      const wrapper = mount(BApp, { slots: { default: () => h(TestComponent) } })
+      await vi.waitFor(() => expect(wrapper.findComponent(BToast).exists()).toBe(true))
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      return wrapper
+    }
+
+    it('hide(trigger, id) keeps the trigger, in the result and in onHidden', async () => {
+      const onHidden = vi.fn<(event: BvTriggerableEvent) => void>()
+      let shown: Promise<BvTriggerableEvent> | undefined
+      const wrapper = await beforeRender({ id: 'early', onHidden }, ({ hide }, toast) => {
+        shown = toast.show()
+        hide('route-change', 'early')
+      })
+      expect((await shown)?.trigger).toBe('route-change')
+      expect(onHidden).toHaveBeenCalledTimes(1)
+      expect(onHidden.mock.calls[0]?.[0]).toMatchObject({
+        eventType: 'hidden',
+        trigger: 'route-change',
+        componentId: 'early',
+      })
+      // It never shows
+      expect(wrapper.find('.toast').exists()).toBe(false)
+    })
+
+    it('calls onHidden for a toast its modelValue would have shown', async () => {
+      const onHidden = vi.fn<(event: BvTriggerableEvent) => void>()
+      await beforeRender({ modelValue: 5000, onHidden }, ({ hideAll }) => hideAll('logout'))
+      expect(onHidden.mock.calls.map(([event]) => event.trigger)).toEqual(['logout'])
+    })
+
+    it('does not call onHidden for a toast that was not going to show', async () => {
+      const onHidden = vi.fn<(event: BvTriggerableEvent) => void>()
+      await beforeRender({ onHidden }, ({ hideAll }) => hideAll('logout'))
+      expect(onHidden).not.toHaveBeenCalled()
+    })
+
+    it('onHidden can show the toast again', async () => {
+      let toast: ReturnType<ReturnType<typeof useToast>['create']> | undefined
+      const onHidden = vi.fn<() => void>(() => {
+        if (onHidden.mock.calls.length === 1) void toast?.show()
+      })
+      const wrapper = await beforeRender({ onHidden }, (_, created) => {
+        toast = created
+        void toast.show()
+        toast.hide('early')
+      })
+      expect(onHidden).toHaveBeenCalledTimes(1)
+      expect(wrapper.find('.toast').exists()).toBe(true)
+    })
   })
 
   describe('create before any orchestrator mounts', () => {

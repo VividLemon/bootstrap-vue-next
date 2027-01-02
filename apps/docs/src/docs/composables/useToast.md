@@ -84,6 +84,8 @@ Toasts can also be hidden from anywhere in the app, without holding on to the co
   Hides every toast that was created through the composable
 
 `hide(trigger, id)` also hides a `BToast` that was declared in a template with a matching `id`.
+
+A toast hidden before it was rendered never shows: `show()` resolves with the trigger, and `onHidden` is called with it (`onHide` is not).
 `hideAll` and `hide` without an `id` only cover the toasts that were created through the composable.
 
 A toast that the orchestrator has not rendered yet is hidden through its controller, so it never
