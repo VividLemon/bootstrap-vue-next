@@ -597,6 +597,30 @@ Goal: prove that the v100 skill is accurate. The docs app exists in both version
 
 Record the commit, the number of runs and the untested rows in [`MIGRATION_GUIDES.md`](./MIGRATION_GUIDES.md).
 
+## Post-migration: publish the docs of more than one version
+
+Decided 2027-01-01. Must be live when v100 is released: v100 replaces the docs at the current address, and people who stay on v1 still need theirs. The v1 migration guide also links to v1 pages, and 9 of the 32 pages it links to don't exist in v100.
+
+Goal: a version dropdown in the navbar, like the one on the BootstrapVue site. GitHub Pages can do this, because each version is just a folder of static files.
+
+| Address                   | Docs            |
+| ------------------------- | --------------- |
+| `/bootstrap-vue-next/`    | Latest release  |
+| `/bootstrap-vue-next/v1/` | Last v1 release |
+
+The dropdown lists "Latest (v100.x.x)", "v1.x.x" and a link to the changelog. Like the migration guides, there is one entry per major version: v101 replaces v100 as the latest and gets no folder of its own.
+
+1. **Base path.** `baseUrl` in `apps/docs/.vitepress/config.mts` is fixed to `/bootstrap-vue-next/`. Read it from an environment variable, in v1 and v100, so that v1 can be built for `/bootstrap-vue-next/v1/`. Check links, images, search, the sitemap and the `llms.txt` files in that build.
+2. **Keep the built v1 docs.** v1 is built with pnpm and older tools, so don't rebuild it on every v100 release. Each 1.x release builds its docs once for `/v1/` and attaches them to its GitHub release as an archive.
+3. **Deploy all versions together.** A Pages deployment replaces the whole site. Every docs deployment (`release-main.yaml` and `docs-deploy.yaml`) must therefore put the latest docs at the root and the v1 archive in `v1/`. A 1.x release after v100 must not put v1 back at the root. Use the same `concurrency` group for all docs deployments, because the current one is per branch.
+4. **Dropdown.** Add it to the v1 and v100 docs. Both read the list from one `versions.json` at the root of the site, so older docs also learn about newer versions. Links to another version need a `target` attribute, such as `target="_self"`. Without it, VitePress looks for the page inside the current version and shows its 404 page.
+5. **Old docs say they are old.** The v1 docs show an alert that links to the latest version. The 404 page links to the v1 docs, for old links such as `/docs/components/modal`.
+6. **Check that v1 examples stay on v1.** The StackBlitz button takes its versions from `templates/vite/package.json` at build time. Make sure that range can't install v100.
+7. **Point the v1 migration guide at `/v1/`.** Replace its links to the published docs, and do the same in the copy inside the v1 skill.
+8. **Test it on the fork's GitHub Pages** before the release: both versions, the dropdown in both directions, search, and a 1.x deployment after a v100 deployment.
+
+Steps 1, 2, 3, 4, 5 and 6 also need a PR for 1.x on `main`, released before v100.
+
 ## Final step: consolidate the library rules for agents
 
 The second-to-last step of the v6 migration, after everything above (including Post-migration) and before the [code comment audit](#absolute-last-step-audit-code-comments). Its goal is to consolidate the library-wide rules decided during the migration so they outlive this plan. Write rules, not reasoning: the reasoning stays in git history and the architecture docs.
