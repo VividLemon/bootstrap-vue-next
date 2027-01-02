@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, type EmitFn, provide, useTemplateRef } from 'vue'
+import { computed, type EmitFn, provide, useTemplateRef, watch } from 'vue'
 import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import { collapseInjectionKey } from '../../utils/keys'
@@ -68,14 +68,17 @@ const { visible, isActive, instant, contentShowing, show, hide, toggle } = useSh
 )
 
 // Bootstrap v6 `data-bs-hash`: show when the URL fragment is this collapse's id. Goes through
-// `show()`, so a cancelled `show` event keeps it closed. Never writes the URL
-useHashTarget({
-  enabled: () => props.hash,
+// `show()`, so a cancelled `show` event keeps it closed. Only `hash="write"` writes the URL
+const { write: writeHash } = useHashTarget({
+  enabled: () => !!props.hash,
   matches: (id) => id === computedId.value,
   getAnchor: (id) =>
     getSafeDocument()?.querySelector<HTMLElement>(`[aria-controls~="${CSS.escape(id)}"]`),
   open: async () => visible.value || (await show()) === true,
+  // A generated id changes between page loads, so it is no link
+  writes: (id) => props.hash === 'write' && id === props.id,
 })
+watch(visible, (value) => writeHash(value ? computedId.value : undefined))
 
 const isInstant = computed(() => props.noTransition || instant.value)
 

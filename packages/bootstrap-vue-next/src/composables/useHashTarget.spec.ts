@@ -1,6 +1,13 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { h, nextTick, ref } from 'vue'
+import { h, KeepAlive, nextTick, ref } from 'vue'
+import {
+  createRouter,
+  createWebHashHistory,
+  createWebHistory,
+  type RouterHistory,
+  RouterView,
+} from 'vue-router'
 import BTabs from '../components/BTabs/BTabs.vue'
 import BTab from '../components/BTabs/BTab.vue'
 import BCollapse from '../components/BCollapse/BCollapse.vue'
@@ -281,5 +288,299 @@ describe('BCollapse hash', () => {
     await flush()
     expect(wrapper.find('.collapse').classes()).not.toContain('show')
     expect(window.location.hash).toBe('#details')
+  })
+})
+
+describe("hash='write'", () => {
+  // happy-dom fires `hashchange` for `replaceState`, which browsers never do. `changeHash` sends a
+  // plain `Event`, so only happy-dom's own events are stopped
+  const stopNative = (event: Event) => {
+    if (event instanceof HashChangeEvent) event.stopImmediatePropagation()
+  }
+  beforeEach(() => window.addEventListener('hashchange', stopNative))
+  afterEach(() => window.removeEventListener('hashchange', stopNative))
+
+  const collapse = (props: Record<string, unknown> = {}) =>
+    mount(BCollapse, {
+      attachTo: document.body,
+      props: { id: 'details', noTransition: true, hash: 'write', ...props },
+      slots: { default: () => 'Details' },
+    })
+  const clickTab = async (wrapper: ReturnType<typeof mount>, index: number) => {
+    await wrapper.findAll('[role="tab"]')[index]?.trigger('click')
+    await flush()
+  }
+  const hash = () => window.location.hash
+
+  it('BTabs still reads the hash, and the first selection is not written', async () => {
+    const first = threeTabs({ hash: 'write' })
+    await flush()
+    expect(activePane(first)).toBe('one')
+    expect(hash()).toBe('')
+    first.unmount()
+
+    setHash('#two')
+    const second = threeTabs({ hash: 'write' })
+    await flush()
+    expect(activePane(second)).toBe('two')
+    expect(hash()).toBe('#two')
+  })
+
+  it('a bare `hash` attribute is still `true`: it reads and never writes', async () => {
+    setHash('#two')
+    const wrapper = mount(BTabs, {
+      attachTo: document.body,
+      // What a template passes for `<BTabs hash>`
+      attrs: { hash: '' },
+      slots: { default: () => [h(BTab, { id: 'one' }), h(BTab, { id: 'two' })] },
+    })
+    await flush()
+    expect(activePane(wrapper)).toBe('two')
+    await clickTab(wrapper, 0)
+    expect(hash()).toBe('#two')
+  })
+
+  it('BTabs replaces the history entry, keeps its state and does not scroll', async () => {
+    window.history.replaceState({ app: 1 }, '', '?q=1')
+    const wrapper = threeTabs({ hash: 'write' })
+    await flush()
+    const { length } = window.history
+    scrollIntoView.mockClear()
+    await clickTab(wrapper, 2)
+    expect(hash()).toBe('#three')
+    expect(window.location.search).toBe('?q=1')
+    expect(window.history.state).toEqual({ app: 1 })
+    expect(window.history.length).toBe(length)
+    expect(scrollIntoView).not.toHaveBeenCalled()
+    window.history.replaceState(null, '', window.location.pathname)
+  })
+
+  it('does not scroll on `load` to a tab chosen before it', async () => {
+    const readyState = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive')
+    const wrapper = threeTabs({ hash: 'write' })
+    await flush()
+    await clickTab(wrapper, 2)
+    scrollIntoView.mockClear()
+    window.dispatchEvent(new Event('load'))
+    await flush()
+    expect(scrollIntoView).not.toHaveBeenCalled()
+    readyState.mockRestore()
+  })
+
+  it('BTabs writes a `v-model` change, and not a cancelled activation', async () => {
+    const wrapper = threeTabs({
+      hash: 'write',
+      'onActivate-tab': (e: { event: BvEvent }) => e.event.preventDefault(),
+    })
+    await flush()
+    await clickTab(wrapper, 2)
+    expect(hash()).toBe('')
+    await wrapper.setProps({ modelValue: 'two' })
+    await flush()
+    expect(hash()).toBe('#two')
+  })
+
+  it('BTabs writes the pane id, not the `value`, and encodes it', async () => {
+    const wrapper = mount(BTabs, {
+      attachTo: document.body,
+      props: { hash: 'write' },
+      slots: {
+        default: () => [
+          h(BTab, { id: 'a', value: 1, title: 'One' }),
+          h(BTab, { id: 'b é', value: 2, title: 'Two' }),
+        ],
+      },
+    })
+    await flush()
+    await clickTab(wrapper, 1)
+    expect(hash()).toBe('#b%20%C3%A9')
+    changeHash('#a')
+    await flush()
+    expect(activePane(wrapper)).toBe('a')
+    changeHash('#b%20%C3%A9')
+    await flush()
+    expect(activePane(wrapper)).toBe('b é')
+  })
+
+  it('a tab without an id removes only a hash of the same BTabs', async () => {
+    const wrapper = mount(BTabs, {
+      attachTo: document.body,
+      props: { hash: 'write' },
+      slots: {
+        default: () => [h(BTab, { id: 'one', title: 'One' }), h(BTab, { title: 'No id' })],
+      },
+    })
+    await flush()
+    setHash('#elsewhere')
+    await clickTab(wrapper, 1)
+    expect(hash()).toBe('#elsewhere')
+    await clickTab(wrapper, 0)
+    expect(hash()).toBe('#one')
+    await clickTab(wrapper, 1)
+    expect(hash()).toBe('')
+  })
+
+  it('BTab hash="write" writes only that pane', async () => {
+    const wrapper = mount(BTabs, {
+      attachTo: document.body,
+      slots: {
+        default: () => [
+          h(BTab, { id: 'one', title: 'One', hash: true }),
+          h(BTab, { id: 'two', title: 'Two', hash: 'write' }),
+        ],
+      },
+    })
+    await flush()
+    await clickTab(wrapper, 1)
+    expect(hash()).toBe('#two')
+    await clickTab(wrapper, 0)
+    expect(hash()).toBe('')
+  })
+
+  it('tabs added after mount do not replace the hash', async () => {
+    setHash('#section')
+    const ids = ref<string[]>([])
+    mount(
+      () => h(BTabs, { hash: 'write' }, () => ids.value.map((id) => h(BTab, { id, key: id }))),
+      {
+        attachTo: document.body,
+      },
+    )
+    await flush()
+    ids.value = ['one', 'two']
+    await flush()
+    expect(hash()).toBe('#section')
+  })
+
+  it('BCollapse writes its id when it opens and removes it when it closes', async () => {
+    const wrapper = collapse()
+    await flush()
+    await wrapper.vm.show()
+    expect(hash()).toBe('#details')
+    await wrapper.vm.hide()
+    expect(hash()).toBe('')
+    expect(window.location.href).not.toContain('#')
+  })
+
+  it('BCollapse leaves the hash alone when it starts open, has no id, or only reads', async () => {
+    setHash('#elsewhere')
+    const open = collapse({ modelValue: true })
+    const noId = collapse({ id: undefined })
+    const reads = collapse({ id: 'reads', hash: true })
+    await flush()
+    await noId.vm.show()
+    await reads.vm.show()
+    await open.vm.hide()
+    expect(hash()).toBe('#elsewhere')
+  })
+
+  it('BCollapse does not replace a deep link when the `show` prop opens it on mount', async () => {
+    setHash('#elsewhere')
+    const wrapper = collapse({ show: true })
+    await flush()
+    expect(wrapper.vm.visible).toBe(true)
+    expect(hash()).toBe('#elsewhere')
+  })
+
+  it('components share the URL: the last one wins, and none reacts to the others', async () => {
+    const tabs = threeTabs({ hash: 'write' })
+    const first = collapse()
+    const second = collapse({ id: 'more' })
+    await flush()
+    await first.vm.show()
+    await clickTab(tabs, 1)
+    await second.vm.show()
+    await flush()
+    expect(hash()).toBe('#more')
+    expect(activePane(tabs)).toBe('two')
+    expect(first.vm.visible).toBe(true)
+    // Not the one in the URL
+    await first.vm.hide()
+    expect(hash()).toBe('#more')
+  })
+
+  it('does not write while deactivated in KeepAlive', async () => {
+    const shown = ref(true)
+    const model = ref('one')
+    const Page = {
+      render: () =>
+        h(BTabs, { hash: 'write', modelValue: model.value }, () => [
+          h(BTab, { id: 'one' }),
+          h(BTab, { id: 'two' }),
+        ]),
+    }
+    mount(() => h(KeepAlive, null, () => (shown.value ? h(Page) : h('p'))), {
+      attachTo: document.body,
+    })
+    await flush()
+    shown.value = false
+    await flush()
+    model.value = 'two'
+    await flush()
+    expect(hash()).toBe('')
+    shown.value = true
+    await flush()
+    model.value = 'one'
+    await flush()
+    expect(hash()).toBe('#one')
+  })
+
+  describe('with vue-router', () => {
+    const page = {
+      render: () =>
+        h(BTabs, { hash: 'write' }, () => [
+          h(BTab, { id: 'one', title: 'One' }),
+          h(BTab, { id: 'two', title: 'Two' }),
+        ]),
+    }
+    const mountApp = async (createHistory: () => RouterHistory, start: string) => {
+      const scrollBehavior = vi.fn<() => false>(() => false)
+      const guard = vi.fn<() => void>()
+      const router = createRouter({
+        history: createHistory(),
+        scrollBehavior,
+        routes: [
+          { path: '/page', component: page },
+          { path: '/other', component: { render: () => h('p') } },
+        ],
+      })
+      router.beforeEach(guard)
+      await router.replace(start)
+      const wrapper = mount(RouterView, {
+        attachTo: document.body,
+        global: { plugins: [router] },
+      })
+      await flush()
+      guard.mockClear()
+      scrollBehavior.mockClear()
+      return { router, wrapper, guard, scrollBehavior }
+    }
+    afterEach(() => window.history.replaceState(null, '', '/'))
+
+    it.each([
+      { mode: 'history', create: () => createWebHistory('/app/'), url: '/app/page?q=1' },
+      { mode: 'hash', create: () => createWebHashHistory('/app/'), url: '/app/#/page?q=1' },
+    ])('$mode mode: keeps the route and runs no navigation', async ({ create, url }) => {
+      window.history.replaceState(null, '', '/app/')
+      const { router, wrapper, guard, scrollBehavior } = await mountApp(create, '/page?q=1')
+      const fullUrl = () => window.location.href.replace(window.location.origin, '')
+      expect(fullUrl()).toBe(url)
+      await clickTab(wrapper, 1)
+      expect(fullUrl()).toBe(`${url}#two`)
+      expect(guard).not.toHaveBeenCalled()
+      expect(scrollBehavior).not.toHaveBeenCalled()
+      // The router knows the written URL, so the entry keeps it when the app navigates on
+      expect(router.options.history.location).toBe('/page?q=1#two')
+      await router.push('/other')
+      expect(window.history.state.back).toBe('/page?q=1#two')
+      router.options.history.destroy()
+    })
+
+    it('hash mode reads the id after the route', async () => {
+      const { router, wrapper } = await mountApp(() => createWebHashHistory('/app/'), '/page#two')
+      expect(window.location.hash).toBe('#/page#two')
+      expect(activePane(wrapper)).toBe('two')
+      router.options.history.destroy()
+    })
   })
 })

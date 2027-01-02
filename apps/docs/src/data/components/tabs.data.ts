@@ -58,10 +58,10 @@ export default {
             'Proportionately fills horizontal space with nav items, with varying widths.',
         },
         hash: {
-          type: 'boolean',
+          type: "boolean | 'write'",
           default: false,
           description:
-            "Bootstrap's `data-bs-hash` for every pane: after mount and on `hashchange`, activates the tab whose pane `id` is the URL fragment (through the model, so `activate-tab` can cancel it). Never writes the URL",
+            "Bootstrap's `data-bs-hash` for every pane: after mount and on `hashchange`, activates the tab whose pane `id` is the URL fragment (through the model, so `activate-tab` can cancel it). `'write'` also replaces the URL fragment with the `id` of each newly active pane",
         },
         inactiveNavLinkAttrs: {
           type: 'Readonly<AttrsValue>',
@@ -203,10 +203,10 @@ export default {
             "Use a specific ID for this tab's tab control button. If not provided, one will automatically be generated",
         },
         hash: {
-          type: 'boolean',
+          type: "boolean | 'write'",
           default: false,
           description:
-            "Bootstrap's `data-bs-hash` for this pane only: activates the tab when the URL fragment is the pane's `id`. Never writes the URL",
+            "Bootstrap's `data-bs-hash` for this pane only: activates the tab when the URL fragment is the pane's `id`. `'write'` also replaces the URL fragment with the `id` when the tab is activated",
         },
         noBody: {
           type: 'boolean',
