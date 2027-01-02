@@ -22,7 +22,7 @@ export default {
           type: 'string',
           default: undefined,
           description:
-            'The accessible name of the progressbar (`aria-label`). With several bars in the default slot, name each `BProgressBar` instead',
+            'The accessible name of the progressbar (`aria-label`). With several bars in the default slot it is not rendered: give each `BProgressBar` its own',
         },
         height: {
           type: 'string',

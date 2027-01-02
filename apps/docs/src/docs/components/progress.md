@@ -69,9 +69,29 @@ Place several `BProgressBar` sub-components in the default slot of `BProgress` t
 horizontally stacked set of bars. `BProgress` then renders Bootstrap v6's `.progress-stacked`
 wrapper, and each `BProgressBar` renders its own `.progress` element with `role="progressbar"` and
 `aria-valuenow` / `aria-valuemin` / `aria-valuemax`, wrapping its `.progress-bar`, so every segment is
-announced on its own. Give each bar a name with `aria-label`.
+announced on its own. Give each bar its own `aria-label`, as in this example.
 
 <<< DEMO ./demo/ProgressMultipleBars.vue
+
+::: warning
+An `aria-label` on a `BProgress` with several bars is not rendered: the wrapper is not a progressbar.
+Each bar needs its own label.
+
+```vue-html
+<!-- Wrong: the label is dropped, and neither bar has a name -->
+<BProgress aria-label="Storage">
+  <BProgressBar :value="15" />
+  <BProgressBar :value="30" />
+</BProgress>
+
+<!-- Right -->
+<BProgress>
+  <BProgressBar :value="15" aria-label="Storage: photos" />
+  <BProgressBar :value="30" aria-label="Storage: videos" />
+</BProgress>
+```
+
+:::
 
 ::: info NOTE
 
@@ -88,4 +108,4 @@ announced on its own. Give each bar a name with `aria-label`.
 
 A single `BProgress` is the progressbar: name it with `aria-label` (the `ariaLabel` prop) or
 `aria-labelledby`. With several bars, the `.progress-stacked` wrapper has no role, and each
-`BProgressBar` is a progressbar to name.
+`BProgressBar` is a progressbar to name with its own `aria-label`; one on the `BProgress` is dropped.
