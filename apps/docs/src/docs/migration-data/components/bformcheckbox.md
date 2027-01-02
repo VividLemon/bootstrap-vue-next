@@ -5,20 +5,29 @@ description: '`BFormCheckbox` mostly follows the shared Vue 3 form-model migrati
 category: components
 components:
   - BFormCheckbox
+  - BFormCheckboxGroup
 match:
   - BFormCheckbox
   - v-model
   - model-value
   - update:model-value
   - <BFormCheckbox>
+  - "@input"
+  - "@change"
+  - "@update:model-value"
+  - BFormCheckboxGroup
+  - html-field
 tags:
   - migration
   - components
   - bformcheckbox
-safeRewrite: true
+safeRewrite: false
 migrationType: component-migration
 introducedIn: bootstrap-vue-next
-manualReviewRequired: false
+manualReviewRequired: true
+related:
+  - native-events
+  - v-html-props
 confidence: high
 ---
 
@@ -31,12 +40,21 @@ confidence: high
 ## Affected APIs
 
 - BFormCheckbox
+- BFormCheckboxGroup
 
 ## Breaking Change
 
 `BFormCheckbox` follows the shared BootstrapVueNext form input model changes.
 
 BootstrapVue's `value`/`input`/`change` patterns move to Vue 3's `model-value` and `update:model-value`, which makes this migration mostly mechanical. See [BForm Components](/docs/components/form-checkbox) for the component reference.
+
+### Input events
+
+`@input` and `@change` listeners receive a native `Event`, not the checked value. See [Native events](/docs/migration-data/patterns/native-events#form-events) for the replacement.
+
+### BFormCheckboxGroup options
+
+The `html-field` prop and the `html` key on option objects are removed. Use the `option` slot, see [Form options](/docs/migration-data/patterns/v-html-props#form-options).
 
 ## Migration Notes
 
@@ -45,8 +63,9 @@ BootstrapVue's `value`/`input`/`change` patterns move to Vue 3's `model-value` a
 
 ## Safe Automatic Rewrite
 
-Yes. This entry is mostly mechanical and can usually be rewritten automatically when the surrounding code matches the documented patterns.
+No. This entry includes behavioral or structural changes and should be reviewed manually before applying automated transforms.
 
 ## Related Migrations
 
-- None
+- [v-html-props](/docs/migration-data/patterns/v-html-props)
+- [native-events](/docs/migration-data/patterns/native-events)

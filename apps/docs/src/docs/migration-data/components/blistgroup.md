@@ -5,9 +5,11 @@ description: 'Migration notes for BListGroup from BootstrapVue to BootstrapVueNe
 category: components
 components:
   - BListGroup
+  - BListGroupItem
 match:
   - BListGroup
   - <BListGroup>
+  - BListGroupItem
 tags:
   - migration
   - components
@@ -30,10 +32,13 @@ Migration notes for BListGroup from BootstrapVue to BootstrapVueNext.
 ## Affected APIs
 
 - BListGroup
+- BListGroupItem
 
 ## Breaking Change
 
 See [BLink](/docs/migration-data/components/blink) for changes to link and router behavior.
+
+The `append`, `exact`, `exact-path` and `exact-path-active-class` router props are removed from `BListGroupItem`, as they are from [BLink](/docs/migration-data/components/blink).
 
 ## Migration Notes
 

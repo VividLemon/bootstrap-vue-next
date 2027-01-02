@@ -130,6 +130,10 @@ The `close-label` prop been renamed to `header-close-label` for consistency
 
 The `change` event is no longer emitted. Use `update:model-value` instead for v-model compatibility, or use the `show`/`hide`/`shown`/`hidden` events to track state changes.
 
+### Slot Scope
+
+The scope of the `default`, `header`, `footer` and `title` slots has `placement` (a string) instead of `right` (a boolean).
+
 ## Migration Notes
 
 - Extracted from the canonical BootstrapVue → BootstrapVueNext migration guide.

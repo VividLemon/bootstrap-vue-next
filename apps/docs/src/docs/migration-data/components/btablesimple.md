@@ -8,7 +8,7 @@ components:
 match:
   - BTableSimple
   - table-attrs
-  - caption-html
+  - table-variant
   - foot-variant
   - head-variant
   - <BTableSimple>
@@ -20,8 +20,6 @@ safeRewrite: true
 migrationType: component-migration
 introducedIn: bootstrap-vue-next
 manualReviewRequired: false
-related:
-  - v-html-props
 confidence: high
 ---
 
@@ -39,7 +37,7 @@ Migration notes for BTableSimple from BootstrapVue to BootstrapVueNext.
 
 Use `table-attrs` to apply additional attributes to the `<table>` element in responsive mode.
 
-See the [v-html](/docs/migration-data/patterns/v-html-props) section for information on deprecation of the `caption-html` prop.
+`table-variant` has been renamed to `variant`.
 
 ### BTBody
 
@@ -66,7 +64,7 @@ Yes. This entry is mostly mechanical and can usually be rewritten automatically 
 
 ## Related Migrations
 
-- [v-html-props](/docs/migration-data/patterns/v-html-props)
+- None
 
 <script setup lang="ts">
 import {DeprecationReason} from '../../../types/deprecation'

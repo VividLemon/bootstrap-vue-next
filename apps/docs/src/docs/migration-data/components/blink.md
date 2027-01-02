@@ -5,6 +5,14 @@ description: 'Migration notes for BLink from BootstrapVue to BootstrapVueNext.'
 category: components
 components:
   - BLink
+  - BAvatar
+  - BBadge
+  - BBreadcrumbItem
+  - BButton
+  - BDropdownItem
+  - BListGroupItem
+  - BNavItem
+  - BNavbarBrand
 match:
   - BLink
   - "href=\"#navbar-overview\""
@@ -34,6 +42,14 @@ Migration notes for BLink from BootstrapVue to BootstrapVueNext.
 ## Affected APIs
 
 - BLink
+- BAvatar
+- BBadge
+- BBreadcrumbItem
+- BButton
+- BDropdownItem
+- BListGroupItem
+- BNavItem
+- BNavbarBrand
 
 ## Breaking Change
 
@@ -70,6 +86,16 @@ and `exact-path-active-class` props on `BLink`. See the [`Vue Router` migration 
 ### $root events
 
 BootstrapVueNext no longer emits the `bv::link::clicked` event on `$root`.
+
+### Components that render a link
+
+The `append`, `exact`, `exact-path` and `exact-path-active-class` props are also removed from every component that can render a link:
+`BAvatar`, `BBadge`, `BBreadcrumbItem`, `BButton`, `BDropdownItem`, `BListGroupItem`, `BNavItem` and `BNavbarBrand`. `active-class` and
+`exact-active-class` are unchanged.
+
+### Exposed methods
+
+`focus()` and `blur()` are no longer available through a template ref. Call them on the element, for example `linkRef.value?.$el.focus()`.
 
 ## Migration Notes
 

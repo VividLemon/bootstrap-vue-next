@@ -8,16 +8,20 @@ components:
 match:
   - BPagination
   - <BPagination>
+  - "@input"
+  - "@change"
+  - "@update:model-value"
 tags:
   - migration
   - components
   - bpagination
-safeRewrite: true
+safeRewrite: false
 migrationType: component-migration
 introducedIn: bootstrap-vue-next
-manualReviewRequired: false
+manualReviewRequired: true
 related:
   - show-hide
+  - native-events
 confidence: high
 ---
 
@@ -35,6 +39,18 @@ Migration notes for BPagination from BootstrapVue to BootstrapVueNext.
 
 See [Show and Hide](/docs/migration-data/patterns/show-hide) shared properties.
 
+### Input events
+
+`@input` and `@change` never fire. `@page-click` is still available. See [Native events](/docs/migration-data/patterns/native-events#form-events) for the replacement.
+
+### Alignment
+
+The values `left` and `right` of the `align` prop are now `start` and `end`. `center` and `fill` are unchanged. The default is `start`.
+
+### Exposed methods
+
+If you called `focusFirst()`, `focusLast()`, `focusNext()`, `focusPrev()` or `focusCurrent()` through a template ref, they are no longer available.
+
 ## Migration Notes
 
 - Extracted from the canonical BootstrapVue → BootstrapVueNext migration guide.
@@ -42,8 +58,9 @@ See [Show and Hide](/docs/migration-data/patterns/show-hide) shared properties.
 
 ## Safe Automatic Rewrite
 
-Yes. This entry is mostly mechanical and can usually be rewritten automatically when the surrounding code matches the documented patterns.
+No. This entry includes behavioral or structural changes and should be reviewed manually before applying automated transforms.
 
 ## Related Migrations
 
+- [native-events](/docs/migration-data/patterns/native-events)
 - [show-hide](/docs/migration-data/patterns/show-hide)

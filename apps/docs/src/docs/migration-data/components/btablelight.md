@@ -1,14 +1,17 @@
 ---
 id: btablelight
-title: BTableLight Migration
-description: 'Migration notes for BTableLight from BootstrapVue to BootstrapVueNext.'
+title: BTableLite Migration
+description: 'Migration notes for BTableLite from BootstrapVue to BootstrapVueNext.'
 category: components
 components:
-  - BTableLight
+  - BTableLite
 match:
-  - BTableLight
+  - BTableLite
   - table-colgroup
-  - <BTableLight>
+  - <BTableLite>
+  - BTableLight
+  - table-variant
+  - tbody-tr-attr
 tags:
   - migration
   - components
@@ -22,19 +25,23 @@ related:
 confidence: high
 ---
 
-# BTableLight Migration
+# BTableLite Migration
 
 ## Summary
 
-Migration notes for BTableLight from BootstrapVue to BootstrapVueNext.
+Migration notes for BTableLite from BootstrapVue to BootstrapVueNext.
 
 ## Affected APIs
 
-- BTableLight
+- BTableLite
 
 ## Breaking Change
 
 See the [v-html](/docs/migration-data/patterns/v-html-props) section for information on deprecation of the `html` prop.
+
+`table-variant` has been renamed to `variant`, and `tbody-tr-attr` has been renamed to `tbody-tr-attrs`.
+
+The scope of the `thead-top` slot only has `columns` and `fields`. `selectAllRows` and `clearSelected` are removed.
 
 The slot scope for `table-colgroup` slot now only contains the `fields` prop, with the `columns` prop removed.
 

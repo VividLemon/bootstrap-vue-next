@@ -28,6 +28,7 @@ introducedIn: bootstrap-vue-next
 manualReviewRequired: true
 related:
   - show-hide
+  - v-b-toggle
 confidence: high
 ---
 
@@ -54,10 +55,10 @@ Migration notes for BCollapse from BootstrapVue to BootstrapVueNext.
 The prop `toggle` has replaced the prop `appear` with slightly different semantics. In order to create a
 collapse that is closed and transitions to open on the initial mount, set `visible` to false and `toggle` to true.
 
-The `close` scoped slot element has been replaced by `hide` for consistency with the other props and
-events on this component.
+The `close` function in the default slot scope has been replaced by `hide` for consistency with the other props and
+events on this component. `visible` is unchanged, and the scope now also has `show`, `toggle`, `active` and `id`.
 
-`$root` instance events `bv::collapse::state` and `bv::toggle::collapse` are deprecated.
+`$root` instance events `bv::collapse::state` and `bv::toggle::collapse` are deprecated. See [v-b-toggle](/docs/migration-data/directives/v-b-toggle) for replacements.
 
 See [Show and Hide](/docs/migration-data/patterns/show-hide) shared properties.
 
@@ -72,6 +73,7 @@ Yes. This entry is mostly mechanical, but review the result when surrounding beh
 
 ## Related Migrations
 
+- [v-b-toggle](/docs/migration-data/directives/v-b-toggle)
 - [show-hide](/docs/migration-data/patterns/show-hide)
 
 <script setup lang="ts">

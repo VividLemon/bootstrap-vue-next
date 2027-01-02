@@ -11,6 +11,8 @@ components:
   - BCardFooter
   - BCardTitle
   - BCardText
+  - BCardSubTitle
+  - BCardSubtitle
 match:
   - BCard
   - img-placement
@@ -28,6 +30,11 @@ match:
   - BCardFooter
   - BCardTitle
   - BCardText
+  - BCardSubTitle
+  - BCardSubtitle
+  - body-tag
+  - header-tag
+  - footer-tag
 tags:
   - migration
   - components
@@ -56,6 +63,8 @@ Migration notes for BCard from BootstrapVue to BootstrapVueNext.
 - BCardFooter
 - BCardTitle
 - BCardText
+- BCardSubTitle
+- BCardSubtitle
 
 ## Breaking Change
 
@@ -69,8 +78,16 @@ Image placement is accomplished by the single `img-placement` prop, which takes 
   If these placements are needed, custom CSS will be required.
 </DeprecatedFeature>
 
-The `sub-title`, `sub-title-tag` and `sub-title-text-variant` props have been renamed to
+On `BCard` and `BCardBody`, the `sub-title`, `sub-title-tag` and `sub-title-text-variant` props have been renamed to
 `subtitle`, `subtitle-tag` and `subtitle-text-variant`, respectively.
+
+The `BCardSubTitle` component has been renamed to `BCardSubtitle` (lower-case "t"). Its props have been renamed too:
+
+| `BCardSubTitle`          | `BCardSubtitle` |
+| ------------------------ | --------------- |
+| `sub-title`              | `text`          |
+| `sub-title-tag`          | `tag`           |
+| `sub-title-text-variant` | `text-variant`  |
 
 <DeprecatedFeature :reason="DeprecationReason.VUE3_BOOTSTRAP5_CHANGES" what="Component-specific variant props (e.g. `footer-bg-variant`)" :plural="true">
   For `BCardBody`, `BCardHeader`, `BCardFooter`, `BCardTitle`, and `BCardText` components, the component name specific
@@ -82,8 +99,23 @@ Similarly the `text-tag` and `title-tag` props have been replaced by `tag` on th
 and `BCardTitle` components.
 </DeprecatedFeature>
 
+The other props on the header, footer and body components change as follows. `BCard` itself keeps the `header-*`, `footer-*` and `body-*` props.
+
+| Component     | BootstrapVue   | BootstrapVueNext                  |
+| ------------- | -------------- | --------------------------------- |
+| `BCardHeader` | `header`       | `text`, or the default slot       |
+| `BCardHeader` | `header-tag`   | `tag`                             |
+| `BCardHeader` | `header-class` | A normal `class` on the component |
+| `BCardFooter` | `footer`       | `text`, or the default slot       |
+| `BCardFooter` | `footer-tag`   | `tag`                             |
+| `BCardFooter` | `footer-class` | A normal `class` on the component |
+| `BCardBody`   | `body-tag`     | `tag`                             |
+| `BCardBody`   | `body-class`   | A normal `class` on the component |
+
 See the [v-html](/docs/migration-data/patterns/v-html-props) section for information on deprecation of the `footer-html` and `header-html` props on
 `BCard` and the `html` props on `BCardFooter` and `BCardHeader`.
+
+The values `left` and `right` of the `align` prop on `BCard` are now `start` and `end`. `center` is unchanged.
 
 ## Migration Notes
 

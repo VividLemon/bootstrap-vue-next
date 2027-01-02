@@ -8,6 +8,9 @@ components:
 match:
   - BOverlay
   - <BOverlay>
+  - spinnerType
+  - spinnerVariant
+  - spinnerSmall
 tags:
   - migration
   - components
@@ -36,6 +39,8 @@ Migration notes for BOverlay from BootstrapVue to BootstrapVueNext.
 See the [Rounding](/docs/migration-data/props/rounded-radius-element) section.
 
 prop `blur` does not work when the prop `bgColor` is defined. It also will not work if the prop `variant` is anything other than `white` or `transparent`. This overcomes a browser change.
+
+The scope of the `overlay` slot has shorter names: `spinnerType` is now `type`, `spinnerVariant` is now `variant` and `spinnerSmall` is now `small`.
 
 ## Migration Notes
 

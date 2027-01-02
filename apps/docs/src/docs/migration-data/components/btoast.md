@@ -8,11 +8,11 @@ components:
 match:
   - BToast
   - $bvToast
-  - this.$bvToast.show(options)
+  - this.$bvToast.toast(message, options)
+  - this.$bvToast.show(id)
   - useToast
-  - this.$bvToast.hide(target)
+  - this.$bvToast.hide(id)
   - .hide()
-  - this.$bvToast.hideAll()
   - <b-toaster>
   - model-value
   - no-auto-hide
@@ -58,9 +58,16 @@ Migration notes for BToast from BootstrapVue to BootstrapVueNext.
 
 **`$bvToast` instance methods are deprecated:**
 
-- `this.$bvToast.show(options)` → Use `useToast` composable with `create()` method
-- `this.$bvToast.hide(target)` → Use `useToast` composable or template refs with `.hide()`
-- `this.$bvToast.hideAll()` → Use `useToast` composable
+- `this.$bvToast.toast(message, options)` → `useToast().create({body: message, ...options}).show()`. `create()` alone only registers the toast. Some options have [new names](#props-changes)
+- `this.$bvToast.show(id)` → Use `v-model` or `.show()` on a template ref. `useToast` has no `show`
+- `this.$bvToast.hide(id)` → `useToast().hide(undefined, id)`, or `.hide()` on a template ref
+- `this.$bvToast.hide()` → `useToast().hideAll()`
+
+::: warning The id is the second argument of `hide`
+The signature is `hide(trigger?, id?)`. `hide(id)` passes the id as the trigger and hides every toast created with `useToast`, not the one you named.
+:::
+
+Call `useToast()` in `setup`, then use the returned functions in your handlers.
 
 **Named toaster system is deprecated:**
 
@@ -81,11 +88,16 @@ Please see [useToast](/docs/composables/useToast) for the modern method of progr
 
 **Removed props (not implemented in BootstrapVueNext):**
 
-- `href` and `to` - Use `useToast` with BLink props or see [BLink Integration](/docs/components/toast#blink-integration) in the toast documentation
 - `toaster` - Use `Teleport` or `useToast` positioning instead
 - `append-toast` - Available on `useToast` instead
 - `b-toaster-*` related props - Use modern positioning with `Teleport`
 - `static` - BToast renders in place by default (no teleporting behavior)
+
+`href` and `to` still work. See [BLink Integration](/docs/components/toast#blink-integration).
+
+**Changed defaults:**
+
+- `header-tag` - Now `div` instead of `header`
 
 **New props in BootstrapVueNext:**
 

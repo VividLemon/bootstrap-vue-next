@@ -44,6 +44,8 @@ Migration notes for BButtonClose from BootstrapVue to BootstrapVueNext.
   See <BLink href="https://getbootstrap.com/docs/5.3/migration/#close-button-1">their migration guide</BLink> for details.
 </DeprecatedFeature>
 
+The default slot is removed too, so custom close content is no longer supported. `aria-label` and `disabled` are unchanged.
+
 ## Migration Notes
 
 - Extracted from the canonical BootstrapVue → BootstrapVueNext migration guide.

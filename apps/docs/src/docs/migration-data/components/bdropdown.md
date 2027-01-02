@@ -10,6 +10,11 @@ components:
   - BForm
   - BLink
   - BDropdownGroup
+  - BDropdownHeader
+  - BDropdownItem
+  - BDropdownItemButton
+  - BDropdownText
+  - BNavItemDropdown
 match:
   - BDropdown
   - floating-middleware
@@ -27,6 +32,14 @@ match:
   - "bv::dropdown::hide"
   - "bv::dropdown::show"
   - split-click
+  - BDropdownHeader
+  - BDropdownItem
+  - BDropdownItemButton
+  - BDropdownText
+  - BNavItemDropdown
+  - toggle-tag
+  - header-classes
+  - scrollParent
 tags:
   - migration
   - components
@@ -38,6 +51,7 @@ manualReviewRequired: true
 related:
   - show-hide
   - v-html-props
+  - blink
 confidence: high
 ---
 
@@ -55,6 +69,11 @@ Migration notes for BDropdown from BootstrapVue to BootstrapVueNext.
 - BForm
 - BLink
 - BDropdownGroup
+- BDropdownHeader
+- BDropdownItem
+- BDropdownItemButton
+- BDropdownText
+- BNavItemDropdown
 
 ## Breaking Change
 
@@ -75,6 +94,15 @@ See [floating-ui's docs](https://floating-ui.com/docs/computeposition#placement)
 | `dropleft`        | `left-start`                       |
 
 Additionally, BootstrapVueNext supports new placement options that were not available in BootstrapVue, such as `bottom` for center alignment, `top-end`, `left-end`, `right-end`, and others.
+
+The default `boundary` has changed from `scrollParent` to `clippingAncestors`. These are the closest replacements for the old values.
+The positioning library is different, so check menus near the edge of a scroll area by hand.
+
+| BootstrapVue `boundary` | BootstrapVueNext `boundary` |
+| ----------------------- | --------------------------- |
+| `scrollParent`          | `clippingAncestors`         |
+| `viewport`              | `viewport`                  |
+| `window`                | `document`                  |
 
 <DeprecatedFeature :reason="DeprecationReason.BOOTSTRAP_DEPRECATED" what="`block` prop on `BDropdown`">
   See our <BLink :href="withBase('/docs/components/dropdown#block-level-dropdowns')">`BDropdown` documentation</BLink>
@@ -100,9 +128,9 @@ has been replaced by a `split-click` which provides the native mouse event. This
 naming the event 'click' was hiding the native `click` event so supressing the that event for
 parents that might have unexpected actions (such as a link navigating to a new page) was difficult.
 
-<DeprecatedFeature :reason="DeprecationReason.INSUFFICIENT_DEMAND" what="`toggleAttrs` prop on `BDropdown`">
-  This prop will not be implemented for v1 due to insufficient demand.
-</DeprecatedFeature>
+The `toggle-tag` prop is removed. The toggle is always a `<button>`. The `toggle-attrs` prop is unchanged.
+
+If you call methods through a template ref, `updatePopper()` is gone. `show()`, `hide()` and `toggle()` are unchanged.
 
 ### Dropdown sub-components
 
@@ -138,13 +166,34 @@ a header id.
 #### BDropdownForm
 
 <DeprecatedFeature :reason="DeprecationReason.BOOTSTRAP_DEPRECATED" what="`inline` prop on `BDropdownForm`">
-  See the <BLink href="#bform">BForm</BLink> migration information. To add classes to the `&lt;form&gt;` tag in `BDropdownForm`
+  See the <BLink :href="withBase('/docs/migration-data/components/bform')">BForm</BLink> migration information. To add classes to the `&lt;form&gt;` tag in `BDropdownForm`
   use the `form-class` prop.
 </DeprecatedFeature>
 
 <DeprecatedFeature :reason="DeprecationReason.VUE3_BOOTSTRAP5_CHANGES" what="`disabled` prop on `BDropdownForm`">
   Set the disabled prop on individual components as you do with `BForm`.
 </DeprecatedFeature>
+
+#### BDropdownGroup
+
+`header-classes` has been renamed to `header-class`.
+
+#### BDropdownHeader and BDropdownText
+
+The default tags have changed. Set `tag` to get the old element back.
+
+| Component         | BootstrapVue `tag` | BootstrapVueNext `tag` |
+| ----------------- | ------------------ | ---------------------- |
+| `BDropdownHeader` | `header`           | `h6`                   |
+| `BDropdownText`   | `p`                | `span`                 |
+
+#### BDropdownItem and BDropdownItemButton
+
+The `append`, `exact`, `exact-path` and `exact-path-active-class` router props are removed from `BDropdownItem`, as they are from [BLink](/docs/migration-data/components/blink). The props of `BDropdownItemButton` are unchanged.
+
+#### BNavItemDropdown
+
+Everything on this page also applies to `BNavItemDropdown`.
 
 ## Migration Notes
 
@@ -157,6 +206,7 @@ No. This entry includes behavioral or structural changes and should be reviewed 
 
 ## Related Migrations
 
+- [blink](/docs/migration-data/components/blink)
 - [show-hide](/docs/migration-data/patterns/show-hide)
 - [v-html-props](/docs/migration-data/patterns/v-html-props)
 

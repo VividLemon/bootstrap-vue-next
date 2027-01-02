@@ -24,6 +24,7 @@ match:
   - "$root.$emit('bv::show::modal', id)"
   - "$root.$emit('bv::hide::modal', id)"
   - "$root.$emit('bv::toggle::modal', id)"
+  - useModal().hide
 tags:
   - migration
   - components
@@ -78,8 +79,8 @@ Migration notes for BModal from BootstrapVue to BootstrapVueNext.
 
 <DeprecatedFeature :reason="DeprecationReason.VUE3_BOOTSTRAP5_CHANGES" what="`$bvModal` instance methods" :plural="true">
 
-- `this.$bvModal.show(id)` → Use `useModal` composable or template refs with `.show()`
-- `this.$bvModal.hide(id)` → Use `useModal` composable or template refs with `.hide()`
+- `this.$bvModal.show(id)` → `useModal().show(id)`, or `.show()` on a template ref
+- `this.$bvModal.hide(id)` → `useModal().hide(undefined, id)`, or `.hide()` on a template ref
 - `this.$bvModal.msgBoxOk()` → Use `useModal().create()` with `ok-only` prop - see [below](#replacement-for-modal-message-boxes)
 - `this.$bvModal.msgBoxConfirm()` → Use `useModal().create()`- see [below](#replacement-for-modal-message-boxes)
 
@@ -95,6 +96,12 @@ Please see [useModal](/docs/composables/useModal) and [useToggle](/docs/composab
 accessing modals globally.
 
 </DeprecatedFeature>
+
+::: warning The id is the second argument of `hide`
+The signature is `hide(trigger?, id?)`. `hide(id)` passes the id as the trigger and hides the topmost modal, not the one you named.
+:::
+
+Call `useModal()` in `setup`, then use the returned functions in your handlers.
 
 ### Modal Event System Changes
 
@@ -259,6 +266,10 @@ eliminating the need for:
 - `title-visually-hidden` replaces `title-sr-only` with better semantic naming
 - Standard HTML `aria-*` attributes work directly on the component
 - Enhanced screen reader support with proper labeling
+
+### Exposed methods
+
+`focusFirst()` is no longer available through a template ref. Use the `focus` prop.
 
 ## Migration Notes
 

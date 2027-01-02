@@ -54,6 +54,8 @@ BootstrapVueNext removes the `BSkeleton` family in favor of Bootstrap 5 placehol
 `animation` values have changed from `Wave`, `Fade`, `Throb` and `None` to `wave`, `glow`,
 and `undefined` to reflect the [Bootstrap 5 animations](https://getbootstrap.com/docs/5.3/components/placeholders/#animation)
 
+`BSkeleton` used the `wave` animation by default. `BPlaceholder` has no animation by default, so set `animation="wave"` to keep it.
+
 `type` has been deprecated. [`BPlaceholderButton`](/docs/components/placeholder#placeholder-buttons) is a replacement for the button type. Because Bootstrap 5 placeholder styling differs from the BootstrapVue skeleton styling, review the visual result even when the API mapping is straightforward.
 If you find a need for the other types (Avatar or Input), please open an issue or propose a pull request.
 
