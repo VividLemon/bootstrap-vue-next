@@ -926,6 +926,7 @@ Several options control which data the filter is applied against.
 
 - The `filterable` prop (which replaces BootstrapVue's `filter-included-fields`) accepts an array of field keys to include in filtering. When set, only the specified fields will be searchable. If not set or empty, all fields are included.
 - Note: `filter-ignored-fields` from BootstrapVue is not implemented. Use `filterable` to specify which fields to search instead.
+- A field with an [`accessor`](#accessing-nested-and-computed-data) is searched by what the accessor returns, like it is sorted, and its `key` can be used in `filterable`. If the item also has a raw value under that `key`, that value is then not searched.
 - Normally, `<BTable>` filters based on the stringified record data. If the field has a `formatter`
   function specified, you can optionally filter based on the result of the formatter by setting the
   [field definition property](#field-definition-reference) `filterByFormatted` to `true`. If the

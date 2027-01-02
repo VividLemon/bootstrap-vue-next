@@ -39,7 +39,7 @@ import type { TableRowThead } from '../types/TableTypes'
 import type { AttrsValue } from '../types/AnyValuedAttributes'
 import { deepEqual, set } from '../utils/object'
 import { startCase } from '../utils/stringUtils'
-import { formatItem, getDataCellAttr, getWithGetter } from '../utils/tableUtils'
+import { formatItem, getByFieldKey, getDataCellAttr, getWithGetter } from '../utils/tableUtils'
 import { useDebounceFn } from '../utils/debounce'
 import { toRawSet, useItemTracker } from './useTableLiteHelpers'
 import type { Breakpoint } from '../types/BreakpointProps'
@@ -192,6 +192,40 @@ export const useTableMapper = <Item>({
     const filterableKeys = filterableValue?.length ? new Set(filterableValue) : undefined
     const needle = filterResolved.value?.toLowerCase() ?? ''
 
+    const isSearchableKey = (key: string) =>
+      key[0] !== '_' && (filterableKeys === undefined || filterableKeys.has(key))
+
+    const shouldFilter =
+      isFilterableTable.value &&
+      (!usesProviderResolved.value || toValue(provider.noProviderFiltering))
+
+    // Searched by what the accessor returns, and not by the item's own value under the field's key.
+    // Resolved once per run, so a table without accessors does no extra work per item
+    const accessorFields = shouldFilter
+      ? [...fieldByKey.value.values()].filter((field) => field.accessor !== undefined)
+      : []
+    const accessorKeys = new Set(accessorFields.map((field) => field.key))
+    const searchableAccessorFields = accessorFields.filter((field) => isSearchableKey(field.key))
+
+    const matchesFilter = (item: Item, key: string, val: unknown): boolean => {
+      if (val === null || val === undefined) return false
+
+      const getText = (): string => {
+        const filterField = fieldByKey.value.get(key)
+        if (filterField?.filterByFormatted) {
+          const formatter = getFilterFormatter(filterField)
+          if (formatter) {
+            return String(formatter({ value: val, key: String(filterField.key), item }))
+          }
+        }
+        // A `Date` has no values of its own; this is the text the cell shows
+        return typeof val === 'object' && !(val instanceof Date)
+          ? JSON.stringify(Object.values(val))
+          : String(val)
+      }
+      return getText().toLowerCase().includes(needle)
+    }
+
     const filterItem = (item: Item): boolean => {
       if (!isTableItem(item)) return true
 
@@ -200,32 +234,17 @@ export const useTableMapper = <Item>({
         return filterFunctionValue(item, filterResolved.value)
       }
 
-      return Object.entries(item).some(([key, val]) => {
-        if (
-          val === null ||
-          val === undefined ||
-          key[0] === '_' ||
-          (filterableKeys !== undefined && !filterableKeys.has(key))
+      return (
+        Object.entries(item).some(
+          ([key, val]) =>
+            isSearchableKey(key) && !accessorKeys.has(key) && matchesFilter(item, key, val),
+        ) ||
+        // Last, so an accessor only runs for an item that nothing else matches
+        searchableAccessorFields.some((field) =>
+          matchesFilter(item, field.key, getByFieldKey(item, field)),
         )
-          return false
-
-        const realVal = (): string => {
-          const filterField = fieldByKey.value.get(key)
-          if (filterField?.filterByFormatted) {
-            const formatter = getFilterFormatter(filterField)
-            if (formatter) {
-              return String(formatter({ value: val, key: String(filterField.key), item }))
-            }
-          }
-          return typeof val === 'object' ? JSON.stringify(Object.values(val)) : val.toString()
-        }
-        return realVal().toLowerCase().includes(needle)
-      })
+      )
     }
-    const noProviderFilteringValue = toValue(provider.noProviderFiltering)
-
-    const shouldFilter =
-      isFilterableTable.value && (!usesProviderResolved.value || noProviderFilteringValue)
 
     const mappedItems = itemsValue.reduce((acc, val) => {
       const item = mapItem(val)
