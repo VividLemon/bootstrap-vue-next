@@ -32,6 +32,12 @@ export type OrchestratorCreateOptions<Slots extends Record<string, any> = Record
    */
   resolveOnHide?: boolean
   /**
+   * Destroys the item when aborted, as `destroy()` does: a shown item hides first, with the trigger
+   * `'destroy'`. If it is already aborted, the item is not created: nothing renders, and `show()`
+   * resolves with the trigger `'dispose'`
+   */
+  signal?: AbortSignal
+  /**
    * The component to render instead of the default one (`BDialog`, `BToast`, ...). It must render
    * a show/hide component: the controller shows and hides that one. If it renders several
    * next to each other, the last one

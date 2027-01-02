@@ -35,11 +35,12 @@ The `create` method accepts an object with `BToast`’s props, `position` and `a
 
 The `position` value affects placement; its type is [ContainerPosition](/docs/types#containerposition).
 
-The second argument is read once: `create(props, { component, slots, resolveOnHide })`.
+The second argument is read once: `create(props, { component, slots, resolveOnHide, signal })`.
 
 - `component` renders this component instead of `BToast`. It must render a `BToast` (or another show/hide component): the controller shows and hides that one (the last one, if it renders several next to each other).
 - `slots` maps a slot name to a render function or component.
 - `resolveOnHide` resolves the promise when hide starts instead of after the full hide lifecycle; `show({ resolveOnHide })` overrides it for one show.
+- `signal` destroys the toast when the `AbortSignal` is aborted, as `destroy()` does: a shown toast hides first, with the trigger `'destroy'`. If it is already aborted, no toast is created. To hide without destroying, pass a signal to `show({ signal })`.
 
 ### Reactivity Within create
 

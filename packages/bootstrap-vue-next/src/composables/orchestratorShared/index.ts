@@ -276,9 +276,15 @@ export const buildController = <
     settle(cycle, new BvTriggerableEvent('hidden', { trigger: trigger ?? null }))
   }
 
+  /** The `create({signal})` was aborted */
+  const destroyOnAbort = () => {
+    void controller.destroy()
+  }
+
   /** The item left the store. A mounted component settles the open cycle when it unmounts */
   const release = () => {
     released = true
+    createOptions.signal?.removeEventListener('abort', destroyOnAbort)
     if (showHide && mounted) return
     showPending = false
     settle(cycle, new BvTriggerableEvent('hidden', { trigger: 'dispose' }))
@@ -378,6 +384,13 @@ export const buildController = <
     },
   } as InternalComponentController<TComponent, Item, TResult>
 
+  // Already aborted: `addItem` does not store the item, so there is nothing to listen for
+  if (createOptions.signal?.aborted) {
+    destroyOnAbort()
+  } else {
+    createOptions.signal?.addEventListener('abort', destroyOnAbort, { once: true })
+  }
+
   return {
     controller,
     fns: {
@@ -397,13 +410,16 @@ export const buildController = <
 
 /**
  * Adds a created item to the store. It replaces an item with the same id, whose controller is told
- * so: a `show()` waiting for that item to mount would never settle
+ * so: a `show()` waiting for that item to mount would never settle. With an aborted `signal` (of
+ * the `create()` options) nothing is added or replaced: the item was destroyed already
  */
 export const addItem = <TItem extends Ref<OrchestratorArrayValue>>(
   items: Map<ControllerKey, TItem>,
   id: ControllerKey,
   item: TItem,
+  signal?: AbortSignal,
 ): void => {
+  if (signal?.aborted) return
   const replaced = items.get(id)
   items.set(id, item)
   replaced?.value.fns.release()

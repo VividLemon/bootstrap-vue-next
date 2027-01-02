@@ -423,6 +423,25 @@ describe('useToast', () => {
     await vi.waitFor(() => expect(settled).toHaveBeenCalledWith('done'))
   })
 
+  it('create({signal}) removes the toast when aborted, and an aborted one creates none', async () => {
+    const scope = new AbortController()
+    let api: ReturnType<typeof useToast> | undefined
+    const TestComponent = defineComponent({
+      setup() {
+        api = useToast()
+        api.create({ id: 'scoped', modelValue: true }, { signal: scope.signal })
+        api.create({ id: 'late', modelValue: true }, { signal: AbortSignal.abort() })
+        return () => h('div')
+      },
+    })
+    const wrapper = mount(BApp, { slots: { default: () => h(TestComponent) } })
+    await vi.waitFor(() => expect(wrapper.findAllComponents(BToast)).toHaveLength(1))
+    expect(api?.list().map((toast) => toast.id)).toEqual(['scoped'])
+
+    scope.abort()
+    await vi.waitFor(() => expect(api?.list()).toHaveLength(0))
+  })
+
   it('calls onHide and onHidden from create() once per hide', async () => {
     const onHide = vi.fn<(event: BvTriggerableEvent) => void>()
     const onHidden = vi.fn<(event: BvTriggerableEvent) => void>()

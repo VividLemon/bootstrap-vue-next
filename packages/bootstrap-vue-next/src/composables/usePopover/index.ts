@@ -105,7 +105,7 @@ export const usePopover = () => {
       },
     })
 
-    addItem(pickedItems, storeId, value)
+    addItem(pickedItems, storeId, value, createOptions.signal)
 
     onScopeDispose(async () => {
       await controller[Symbol.asyncDispose]()

@@ -74,6 +74,8 @@ const result = await create(
   `footer` slot gets `BDialogActions` (OK / Cancel); pass `footer: undefined` for none.
 - `resolveOnHide: boolean`: `show()` resolves as soon as the dialog starts hiding (`hide`), not
   after `hidden`. `show({ resolveOnHide })` overrides it for one show.
+- `signal: AbortSignal`: destroys the dialog when aborted. See
+  [Cancelling with a signal](#cancelling-with-a-signal).
 
 ## The result
 
@@ -168,6 +170,14 @@ component that opened it unmounting. When the signal aborts, the dialog hides wi
 
 Built-in signals work too: `AbortSignal.timeout(30_000)` closes an unanswered dialog, and
 `AbortSignal.any([a, b])` closes it on whichever comes first.
+
+Pass the signal to `create()` instead to destroy the dialog when it aborts, as `.destroy()` does: an
+open dialog hides first, and its `show()` resolves with the trigger `'destroy'`. If the signal is
+already aborted, no dialog is created, and `show()` resolves with the trigger `'dispose'`.
+
+```ts
+const controller = create({ title: 'Hello World!' }, { signal: scope.signal })
+```
 
 ## Showing and hiding dialogs
 

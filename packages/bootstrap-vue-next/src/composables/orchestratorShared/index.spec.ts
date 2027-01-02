@@ -25,6 +25,7 @@ const build = (
     store,
     id,
     ref({ component: {} as never, id, fns: built.fns, props } as DialogOrchestratorArrayValue),
+    options.createOptions?.signal,
   )
   return { ...built, store }
 }
@@ -760,6 +761,62 @@ describe('buildController', () => {
       scope.abort()
       await flush()
       expect(stateOf(controller)).toBe('shown')
+    })
+  })
+
+  describe('create({signal})', () => {
+    it('destroys the item when the signal aborts: hides it with trigger destroy, then removes it', async () => {
+      const scope = new AbortController()
+      const { controller, fns, store } = build({}, { createOptions: { signal: scope.signal } })
+      const item = connect(fns)
+      item.mount()
+      const shown = controller.show()
+      await flush()
+
+      scope.abort()
+      expect((await shown).trigger).toBe('destroy')
+      await flush()
+      expect(store.has('item')).toBe(false)
+      expect((await controller.show()).trigger).toBe('dispose')
+    })
+
+    it('destroys an item that has not mounted yet', async () => {
+      const scope = new AbortController()
+      const { controller, store } = build({}, { createOptions: { signal: scope.signal } })
+      const shown = controller.show()
+      scope.abort()
+      expect((await shown).trigger).toBe('destroy')
+      expect(store.has('item')).toBe(false)
+    })
+
+    it('does not create the item when the signal is already aborted', async () => {
+      const { controller, store } = build({}, { createOptions: { signal: AbortSignal.abort() } })
+      expect(store.has('item')).toBe(false)
+      expect(controller.get()).toBeUndefined()
+      expect((await controller.show()).trigger).toBe('dispose')
+      await controller.destroy()
+    })
+
+    it('an already aborted signal leaves the item under the same id alone', async () => {
+      const store = newStore()
+      const first = build({ title: 'first' }, {}, { store })
+      build({}, { createOptions: { signal: AbortSignal.abort() } }, { store })
+      await flush()
+      expect(first.controller.get()?.value.props.title).toBe('first')
+    })
+
+    it.each(['destroyed', 'replaced'])('stops listening once the item is %s', async (how) => {
+      const { signal } = new AbortController()
+      const add = vi.spyOn(signal, 'addEventListener')
+      const remove = vi.spyOn(signal, 'removeEventListener')
+      const store = newStore()
+      const { controller } = build({}, { createOptions: { signal } }, { store })
+      expect(add).toHaveBeenCalledTimes(1)
+      expect(remove).not.toHaveBeenCalled()
+
+      if (how === 'destroyed') await controller.destroy()
+      else build({}, {}, { store })
+      expect(remove).toHaveBeenCalledWith('abort', add.mock.calls[0]?.[1])
     })
   })
 
