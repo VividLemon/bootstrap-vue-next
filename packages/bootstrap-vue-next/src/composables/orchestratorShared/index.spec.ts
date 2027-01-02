@@ -165,6 +165,19 @@ describe('buildController', () => {
       expect(controller.get()).toBe(store.get('item'))
     })
 
+    it('ref is the instance BOrchestrator sets, and cannot be assigned', () => {
+      const { controller, fns } = build()
+      expect(controller.ref).toBeNull()
+      const instance = {} as never
+      fns.setRef(instance)
+      expect(controller.ref).toBe(instance)
+      expect(() => {
+        // @ts-expect-error `ref` is read-only
+        controller.ref = null
+      }).toThrow(TypeError)
+      expect(controller.ref).toBe(instance)
+    })
+
     it('controller implements AsyncDisposable', () => {
       const { controller } = build()
       expect(typeof controller[Symbol.asyncDispose]).toBe('function')
@@ -479,7 +492,7 @@ describe('buildController', () => {
         { toResult: (event, instance) => ({ trigger: event.trigger, instance }) },
       )
       const item = connect(fns)
-      controller.ref = { returnValue: 'saved' } as never
+      fns.setRef({ returnValue: 'saved' } as never)
       item.mount()
       const shown = controller.show()
       await flush()

@@ -300,13 +300,9 @@ export const buildController = <
 
   const controller = {
     id,
-    // A getter so the public API keeps returning the instance itself rather than the ref
-    // v100 TODO: expose it as `ref: readonly(instance)`. Exposing a Ref is a breaking change, so it waits for a major
+    // No setter: only the item `BOrchestrator` renders sets it, through `fns.setRef`
     get ref() {
       return instance.value
-    },
-    set ref(value: ComponentPublicInstance<TComponent> | null) {
-      instance.value = value
     },
     get state() {
       return state()
@@ -396,7 +392,7 @@ export const buildController = <
     fns: {
       link,
       setRef: (value) => {
-        controller.ref = value as ComponentPublicInstance<TComponent> | null
+        instance.value = value as ComponentPublicInstance<TComponent> | null
       },
       destroy: controller.destroy,
       release,

@@ -86,7 +86,8 @@ export interface ComponentController<
   Result extends object = BvTriggerableEvent,
 > extends AsyncDisposable {
   id: ControllerKey
-  ref: ComponentPublicInstance<Component> | null
+  /** The mounted component's instance, `null` while there is none. Read-only */
+  readonly ref: ComponentPublicInstance<Component> | null
   show: (options?: OrchestratorShowOptions) => Promise<Result & AsyncDisposable>
   hide: (trigger?: string) => void
   toggle: () => void
