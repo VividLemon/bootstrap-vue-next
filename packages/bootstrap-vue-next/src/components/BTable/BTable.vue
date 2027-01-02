@@ -313,6 +313,7 @@ const expandedItemsController = useItemExpansion({
 const {
   items: computedItems,
   displayItems: computedDisplayItems,
+  pageOffset,
   getStringValue,
   fields: computedFields,
   isFilterableTable,
@@ -354,7 +355,7 @@ const selectedItemsController = useTableSelectedItems({
   primaryKey: toRef(() => props.primaryKey),
   selectedItems: selectedItemsModel,
   allItems: computedItems,
-  displayItems: computedDisplayItems,
+  pageOffset,
   selectMode: () => props.selectMode,
   events: {
     onRowSelected: (item) => {

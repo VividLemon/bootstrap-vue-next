@@ -702,7 +702,9 @@ Users can easily change the selecting mode by setting the `select-mode` prop.
   clicked row: the anchor is the last row clicked without <kbd>Shift</kbd> (or added with
   <kbd>Ctrl</kbd> / <kbd>Cmd</kbd>), so further <kbd>Shift</kbd> clicks adjust the same range, as
   in file managers. <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>Shift</kbd> + click adds that range
-  to the selection. With no anchor on the page (none yet, or its row is filtered or paged out),
+  to the selection. The range follows the filtered and sorted rows across
+  pages. With no anchor (none yet, its row is filtered out, or your `provider` does the paging and
+  loaded another page),
   <kbd>Shift</kbd> + click selects only the clicked row, and <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> +
   <kbd>Shift</kbd> + click toggles it.
 

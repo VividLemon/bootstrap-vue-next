@@ -5,8 +5,8 @@ import BTable from './BTable.vue'
 import type { BTableSortBy } from '../../types'
 
 /**
- * `select-mode="range"`: the anchor and the clicked row are both positions on the displayed page.
- * Counting one of them in all items selected the wrong rows on every page but the first
+ * `select-mode="range"`: the anchor and the clicked row are both positions in the filtered and sorted
+ * rows of all pages, so a range can span pages
  */
 describe('BTable range selection', () => {
   enableAutoUnmount(afterEach)
@@ -132,25 +132,67 @@ describe('BTable range selection', () => {
       expect(t.ids()).toEqual(['e', 'g'])
     })
 
-    it('selects only the clicked row when the anchor is on another page', async () => {
+    it('selects across pages, in both directions', async () => {
       const t = mountTable({ ...key, currentPage: 1 })
       await t.click(2) // b
+      await t.wrapper.setProps({ currentPage: 3 })
+      await t.click(2, shift) // h
+      expect(t.ids()).toEqual(['b', 'c', 'd', 'e', 'f', 'g', 'h'])
+      expect(t.shown()).toEqual(['g', 'h'])
+      // The anchor stays on page 1, so the same range shrinks
       await t.wrapper.setProps({ currentPage: 2 })
-      await t.click(3, shift)
-      expect(t.ids()).toEqual(['f'])
-      // And that row is the new anchor
-      await t.click(2, shift)
-      expect(t.ids()).toEqual(['e', 'f'])
+      expect(t.shown()).toEqual(['d', 'e', 'f'])
+      await t.click(1, shift) // d
+      expect(t.ids()).toEqual(['b', 'c', 'd'])
+
+      await t.click(3) // f
+      await t.wrapper.setProps({ currentPage: 1 })
+      await t.click(3, shift) // c
+      expect(t.ids()).toEqual(['c', 'd', 'e', 'f'])
     })
 
-    it('toggles the clicked row with Ctrl + Shift when the anchor is on another page', async () => {
+    it.each([
+      ['Ctrl', ctrlShift],
+      ['Cmd', metaShift],
+    ])('adds a range across pages with %s + Shift', async (_name, mods) => {
       const t = mountTable({ ...key, currentPage: 1 })
-      await t.click(2) // b
+      await t.click(1) // a
+      await t.click(3, { ctrlKey: true }) // c
       await t.wrapper.setProps({ currentPage: 2 })
-      await t.click(3, ctrlShift)
-      expect(t.ids()).toEqual(['b', 'f'])
-      await t.click(2, ctrlShift)
-      expect(t.ids()).toEqual(['b', 'f', 'e'])
+      await t.click(2, mods) // e
+      expect(t.ids()).toEqual(['a', 'c', 'd', 'e'])
+    })
+
+    it('selects across pages in the sorted order, also when sorted after the first click', async () => {
+      const t = mountTable({
+        ...key,
+        fields: [{ key: 'id', sort: true }],
+        sortBy: [{ key: 'id', order: 'desc' }] as BTableSortBy[],
+        currentPage: 1,
+      }) // i h g | f e d | c b a
+      await t.click(3) // g
+      await t.wrapper.setProps({ currentPage: 2 })
+      await t.click(2, shift)
+      expect(t.ids()).toEqual(['g', 'f', 'e'])
+
+      await t.wrapper.setProps({ sortBy: [{ key: 'id', order: 'asc' }] }) // a b c | d e f | g h i
+      await t.click(3, shift) // f
+      expect(t.ids()).toEqual(['f', 'g'])
+    })
+
+    it('leaves filtered out rows out of a range across pages', async () => {
+      const t = mountTable({
+        ...key,
+        items: rows.map(({ id }, i) => row(id, i % 2 === 0 ? 'keep' : 'drop')),
+        filter: 'keep',
+        filterable: ['group'],
+        perPage: 2,
+        currentPage: 1,
+      }) // a c | e g | i
+      await t.click(2) // c
+      await t.wrapper.setProps({ currentPage: 3 })
+      await t.click(1, shift) // i
+      expect(t.ids()).toEqual(['c', 'e', 'g', 'i'])
     })
 
     it.each([

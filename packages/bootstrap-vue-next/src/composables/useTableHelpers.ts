@@ -293,21 +293,23 @@ export const useTableMapper = <Item>({
     return mappedItems
   })
 
-  const computedDisplayItems = computed<Item[]>(() => {
+  /** The rows of the current page, and the index of its first row in `computedItems` */
+  const computedPage = computed<{ items: Item[]; offset: number }>(() => {
     const perPageNumber = toValue(pagination.perPage)
     const currentPageNumber = toValue(pagination.currentPage)
     if (
       Number.isNaN(perPageNumber) ||
       (usesProviderResolved.value && !toValue(provider.noProviderPaging))
     ) {
-      return computedItems.value
+      return { items: computedItems.value, offset: 0 }
     }
 
-    return computedItems.value.slice(
-      (currentPageNumber - 1) * (perPageNumber || Number.POSITIVE_INFINITY),
-      currentPageNumber * (perPageNumber || Number.POSITIVE_INFINITY),
-    )
+    const pageSize = perPageNumber || Number.POSITIVE_INFINITY
+    // `0 * Infinity` is NaN, so the first page is handled apart
+    const offset = currentPageNumber === 1 ? 0 : (currentPageNumber - 1) * pageSize
+    return { items: computedItems.value.slice(offset, currentPageNumber * pageSize), offset }
   })
+  const computedDisplayItems = computed(() => computedPage.value.items)
 
   watch(filterResolved, () => {
     pagination.currentPage.value = 1
@@ -319,6 +321,7 @@ export const useTableMapper = <Item>({
   return {
     items: computedItems,
     displayItems: computedDisplayItems,
+    pageOffset: computed(() => computedPage.value.offset),
     getStringValue,
     fields: computedFields,
     isFilterableTable,
@@ -351,11 +354,12 @@ export const useTableSelectedItems = <Item>({
   events,
   primaryKey,
   allItems,
-  displayItems,
+  pageOffset,
 }: {
+  /** The rows of all pages, filtered and sorted */
   allItems: MaybeRefOrGetter<readonly Item[]>
-  /** The rows on the page, in the order shown: what the `index` of a clicked row counts in */
-  displayItems: MaybeRefOrGetter<readonly Item[]>
+  /** The index in `allItems` of the page's first row. The `index` of a clicked row counts from it */
+  pageOffset: MaybeRefOrGetter<number>
   selectable: MaybeRefOrGetter<boolean>
   selectMode: MaybeRefOrGetter<BTableSelectMode>
   primaryKey: MaybeRef<TablePrimaryKey<Item> | undefined>
@@ -396,14 +400,17 @@ export const useTableSelectedItems = <Item>({
 
   /**
    * `range` mode: the row a Shift range starts from, by its key (`utils.get`), so it survives
-   * sorting, and its index on the page, which tells equal rows (duplicate primitives) apart. Set
+   * sorting, and its index in all rows, which tells equal rows (duplicate primitives) apart. Set
    * by a click without Shift (and a Ctrl / Cmd click that selects a row); Shift clicks keep it, so
    * a range can be adjusted from the same start. Dropped when the selection empties or the primary
    * key changes
    */
   let anchor: { key: unknown; index: number } | undefined
   const getAnchorKey = (item: Item) => toRaw(utils.get(item))
-  /** Where the anchor is on the page now, or -1: none yet, or its row is filtered or paged out */
+  /**
+   * Where the anchor is in all rows now, or -1: none yet, its row is filtered out, or a provider
+   * loaded another page
+   */
   const getAnchorIndex = (rows: readonly Item[]) => {
     if (anchor === undefined) return -1
     const { key, index } = anchor
@@ -453,12 +460,16 @@ export const useTableSelectedItems = <Item>({
         }
       }
     } else {
-      // The anchor and `index` are both positions on the page, not in all items
-      const rows = toValue(displayItems)
+      // The anchor and the clicked row are both positions in all rows, so a range can span pages
+      const rows = allItemsResolved.value
+      const rowIndex = toValue(pageOffset) + index
       const anchorIndex = getAnchorIndex(rows)
       if (shiftClicked && anchorIndex !== -1) {
         // Range from the anchor to the clicked row. The anchor stays where it is
-        const range = rows.slice(Math.min(anchorIndex, index), Math.max(anchorIndex, index) + 1)
+        const range = rows.slice(
+          Math.min(anchorIndex, rowIndex),
+          Math.max(anchorIndex, rowIndex) + 1,
+        )
         if (ctrlClicked || metaClicked) {
           // Ctrl / Cmd + Shift adds the range to the selection
           const selected = toRawSet(selectedItems.value)
@@ -475,13 +486,12 @@ export const useTableSelectedItems = <Item>({
           utils.remove(item)
         } else {
           utils.add(item)
-          anchor = { key: getAnchorKey(item), index }
+          anchor = { key: getAnchorKey(item), index: rowIndex }
         }
       } else {
-        // A plain click, or Shift with no anchor on the page (none yet, or its row is filtered or
-        // paged out): select just this row and anchor there
+        // A plain click, or Shift with no anchor in the rows: select just this row and anchor there
         utils.set([item])
-        anchor = { key: getAnchorKey(item), index }
+        anchor = { key: getAnchorKey(item), index: rowIndex }
       }
     }
   }
