@@ -34,15 +34,18 @@ const alignment = useAlignment(() => props.alignH)
 const rowColsClasses = computed(() =>
   getClasses(
     {
-      cols: props.cols,
-      colsLg: props.colsLg,
-      colsMd: props.colsMd,
-      colsSm: props.colsSm,
-      colsXl: props.colsXl,
-      colsXxl: props.colsXxl,
+      props: {
+        cols: props.cols,
+        colsLg: props.colsLg,
+        colsMd: props.colsMd,
+        colsSm: props.colsSm,
+        colsXl: props.colsXl,
+        colsXxl: props.colsXxl,
+      },
+      elements: ['cols', 'colsLg', 'colsMd', 'colsSm', 'colsXl', 'colsXxl'],
+      propPrefix: 'cols',
     },
-    ['cols', 'colsLg', 'colsMd', 'colsSm', 'colsXl', 'colsXxl'],
-    {propPrefix: 'cols', classPrefix: 'row-cols'}
+    {classPrefix: 'row-cols'}
   )
 )
 

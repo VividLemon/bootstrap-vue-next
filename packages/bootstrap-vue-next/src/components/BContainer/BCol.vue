@@ -37,40 +37,46 @@ const props = useDefaults(_props, 'BCol')
 defineSlots<BColSlots>()
 
 const classList = computed(() => [
-  ...getClasses(
-    {
+  ...getClasses({
+    props: {
       sm: props.sm,
       md: props.md,
       lg: props.lg,
       xl: props.xl,
       xxl: props.xxl,
     },
-    ['sm', 'md', 'lg', 'xl', 'xxl'],
-    {propPrefix: 'col'}
+    elements: ['sm', 'md', 'lg', 'xl', 'xxl'],
+    propPrefix: 'col',
+  }),
+  ...getClasses(
+    {
+      props: {
+        order: props.order,
+        orderLg: props.orderLg,
+        orderMd: props.orderMd,
+        orderSm: props.orderSm,
+        orderXl: props.orderXl,
+        orderXxl: props.orderXxl,
+      },
+      elements: ['order', 'orderLg', 'orderMd', 'orderSm', 'orderXl', 'orderXxl'],
+      propPrefix: 'order',
+    },
+    {allowZero: true}
   ),
   ...getClasses(
     {
-      order: props.order,
-      orderLg: props.orderLg,
-      orderMd: props.orderMd,
-      orderSm: props.orderSm,
-      orderXl: props.orderXl,
-      orderXxl: props.orderXxl,
+      props: {
+        offset: props.offset,
+        offsetLg: props.offsetLg,
+        offsetMd: props.offsetMd,
+        offsetSm: props.offsetSm,
+        offsetXl: props.offsetXl,
+        offsetXxl: props.offsetXxl,
+      },
+      elements: ['offset', 'offsetLg', 'offsetMd', 'offsetSm', 'offsetXl', 'offsetXxl'],
+      propPrefix: 'offset',
     },
-    ['order', 'orderLg', 'orderMd', 'orderSm', 'orderXl', 'orderXxl'],
-    {propPrefix: 'order', allowZero: true}
-  ),
-  ...getClasses(
-    {
-      offset: props.offset,
-      offsetLg: props.offsetLg,
-      offsetMd: props.offsetMd,
-      offsetSm: props.offsetSm,
-      offsetXl: props.offsetXl,
-      offsetXxl: props.offsetXxl,
-    },
-    ['offset', 'offsetLg', 'offsetMd', 'offsetSm', 'offsetXl', 'offsetXxl'],
-    {propPrefix: 'offset', allowZero: true}
+    {allowZero: true}
   ),
 ])
 

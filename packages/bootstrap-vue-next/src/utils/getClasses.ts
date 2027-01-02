@@ -1,5 +1,10 @@
-interface GetClassesOptions {
+interface GetClassesInput {
+  props: Readonly<Record<PropertyKey, unknown>>
+  elements: readonly string[]
   propPrefix: string
+}
+
+interface GetClassesOptions {
   /** Defaults to `propPrefix` */
   classPrefix?: string
   /** Only for class families where Bootstrap has a `-0` class, such as `offset-md-0` */
@@ -7,11 +12,10 @@ interface GetClassesOptions {
 }
 
 export const getClasses = (
-  props: Readonly<Record<PropertyKey, unknown>>,
-  els: string[],
-  {propPrefix, classPrefix = propPrefix, allowZero = false}: GetClassesOptions
+  {props, elements, propPrefix}: GetClassesInput,
+  {classPrefix = propPrefix, allowZero = false}: GetClassesOptions = {}
 ): string[] =>
-  els.reduce((arr: string[], prop) => {
+  elements.reduce((arr: string[], prop) => {
     const value = props[prop]
     const isAllowedZero = allowZero && value === 0
     if (!value && !isAllowedZero) return arr
