@@ -250,9 +250,6 @@ const anchorClasses = computed(() => [
 const computedRel = computed(() =>
   props.target === '_blank' ? (!props.rel && props.noRel ? 'noopener' : props.rel) : undefined,
 )
-const computedTabIndex = computed(() =>
-  props.disabled ? '-1' : (attrs.tabindex as string | number | undefined),
-)
 
 /** Everything on the anchor that does not depend on the router. `class` is bound separately */
 const anchorAttrs = computed(() => {
@@ -265,8 +262,7 @@ const anchorAttrs = computed(() => {
     ...rest,
     ...(props.target !== undefined && { target: props.target }),
     ...(computedRel.value !== undefined && { rel: computedRel.value }),
-    ...(computedTabIndex.value !== undefined && { tabindex: computedTabIndex.value }),
-    ...(props.disabled && { 'aria-disabled': true }),
+    ...(props.disabled && { tabindex: '-1', 'aria-disabled': true }),
   }
 })
 

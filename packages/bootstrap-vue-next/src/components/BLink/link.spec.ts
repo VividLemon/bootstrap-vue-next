@@ -463,7 +463,28 @@ describe('link', () => {
     expect(wrapper.attributes('tabindex')).toBe('0')
   })
 
-  it('has tabindex -1 when disabled regardless of explicit tabindex', () => {
+  it('passes tabindex through with the component router strategy', () => {
+    const wrapper = mount(BLink, {
+      props: { to: '/a', routerComponentName: 'custom-link' },
+      attrs: { tabindex: '2' },
+      global: { components: { CustomLink: { template: '<a><slot /></a>' } } },
+    })
+    expect(wrapper.attributes('tabindex')).toBe('2')
+  })
+
+  it.each([{ href: '/a' }, { to: '/' }, {}])(
+    'has tabindex -1 when disabled regardless of explicit tabindex: %o',
+    (link) => {
+      const wrapper = mount(BLink, {
+        props: { ...link, disabled: true },
+        attrs: { tabindex: '3' },
+        global: { plugins: [router] },
+      })
+      expect(wrapper.attributes('tabindex')).toBe('-1')
+    },
+  )
+
+  it('has tabindex -1 when disabled without an explicit tabindex', () => {
     const wrapper = mount(BLink, {
       props: { disabled: true },
       global: { plugins: [router] },
