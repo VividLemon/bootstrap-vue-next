@@ -18,6 +18,7 @@ export type {
   BTableInitialSortDirection,
   TableHeadClickedEventObject,
   TableRowEventObject,
+  BTableSortByComparerFunction,
   BTableSortByOrder,
   BTableSelectMode,
   BTableFilterFunction,
