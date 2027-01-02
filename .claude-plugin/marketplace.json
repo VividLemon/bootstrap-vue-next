@@ -1,17 +1,24 @@
 {
   "name": "bootstrap-vue-next",
-  "description": "Agent skills published by BootstrapVueNext. Each plugin is one skill set for one migration path.",
+  "description": "Agent skills published by BootstrapVueNext. Each plugin is the migration skill set of one major version.",
   "owner": {
     "name": "BootstrapVueNext",
     "url": "https://github.com/bootstrap-vue-next/bootstrap-vue-next"
   },
   "plugins": [
     {
-      "name": "bootstrap-vue-to-bootstrap-vue-next",
-      "source": "./skills/bootstrap-vue-to-bootstrap-vue-next",
-      "description": "Migrate a Vue 2 + BootstrapVue (Bootstrap 4) app to Vue 3 + BootstrapVueNext v1 (Bootstrap 5). Not for upgrading between BootstrapVueNext versions.",
+      "name": "bootstrap-vue-next-v1",
+      "source": "./skills/bootstrap-vue-next-v1",
+      "description": "Migrate a Vue 2 + BootstrapVue (Bootstrap 4) app to Vue 3 + BootstrapVueNext v1 (Bootstrap 5). Not for upgrading between BootstrapVueNext versions: use bootstrap-vue-next-v100.",
       "category": "migration",
       "tags": ["bootstrap-vue", "bootstrap-vue-next", "vue", "migration"]
+    },
+    {
+      "name": "bootstrap-vue-next-v100",
+      "source": "./skills/bootstrap-vue-next-v100",
+      "description": "Upgrade an app that uses BootstrapVueNext v1 (Bootstrap 5) to v100 (Bootstrap 6), and from there to later v100 releases such as v101. Not for migrating from BootstrapVue: use bootstrap-vue-next-v1.",
+      "category": "migration",
+      "tags": ["bootstrap-vue-next", "bootstrap-6", "vue", "migration"]
     }
   ]
 }

@@ -2,12 +2,13 @@
   <component
     :is="props.tag"
     :id="computedId"
+    ref="pane"
     class="tab-pane"
     :class="computedClasses"
     role="tabpanel"
     tabindex="0"
     :aria-labelledby="computedButtonId"
-    v-bind="computedAttrs"
+    v-bind="mergeProps(parentAttrs, $attrs)"
   >
     <slot v-if="showSlot" />
   </component>
@@ -15,6 +16,7 @@
 
 <script setup lang="ts">
 import {
+  type ComponentPublicInstance,
   computed,
   inject,
   mergeProps,
@@ -22,12 +24,14 @@ import {
   onUnmounted,
   ref,
   shallowRef,
-  useAttrs,
+  useTemplateRef,
   watch,
 } from 'vue'
+import { unrefElement } from '@vueuse/core'
 import { useId } from '../../composables/useId'
 import { useDefaults } from '../../composables/useDefaults'
 import type { TabType } from '../../types/Tab'
+import type { BTabEmits } from '../../types/ComponentEmits'
 import type { BTabProps } from '../../types/ComponentProps'
 import { tabsInjectionKey } from '../../utils/keys'
 import type { BTabSlots } from '../../types/ComponentSlots'
@@ -51,8 +55,8 @@ const _props = withDefaults(defineProps<BTabProps>(), {
   value: undefined,
 })
 const props = useDefaults(_props, 'BTab')
+const emit = defineEmits<BTabEmits>()
 const slots = defineSlots<BTabSlots>()
-const attrs = useAttrs()
 
 const parentData = inject(tabsInjectionKey, null)
 
@@ -61,12 +65,6 @@ const computedId = useId(() => props.id, 'tabpane')
 const computedButtonId = useId(() => props.buttonId, 'tab')
 
 const lazyRenderCompleted = ref(false)
-
-const processedAttrs = computed(() => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { onClick: _, ...tabAttrs } = attrs
-  return tabAttrs
-})
 
 // `slots` is not reactive: a parent render can swap, add or remove the title slot (`v-for`, `v-if`,
 // render functions), so it is read again on each update
@@ -92,10 +90,13 @@ const tab = computed(
       titleComponent: hasTitleSlot.value ? TitleContent : undefined,
       titleItemAttrs: props.titleItemAttrs,
       titleLinkAttrs: props.titleLinkAttrs,
-      onClick: attrs.onClick,
-    }) as TabType,
+      onClick: (event) => emit('click', event),
+    }) satisfies TabType,
 )
-const registration = parentData?.registerTab(tab)
+// `tag` can name a globally registered component, whose ref is its instance
+const paneRef = useTemplateRef<HTMLElement | ComponentPublicInstance>('pane')
+const el = computed(() => (unrefElement(paneRef) as HTMLElement | null | undefined) ?? null)
+const registration = parentData?.registerTab({ tab, el })
 onUnmounted(() => registration?.unregister())
 
 const isActive = computed(() => parentData?.activeInternalId.value === internalId.value)
@@ -126,13 +127,11 @@ const computedClasses = computed(() => ({
   'tab-pane-instant': parentData?.noTransition.value,
 }))
 
-// Parent `tabAttrs` / `activeTabAttrs` / `inactiveTabAttrs`, then the tab's own attrs.
-// `class` and `style` merge
-const computedAttrs = computed(() =>
+// Parent `tabAttrs` / `activeTabAttrs` / `inactiveTabAttrs`. The tab's own attrs merge after them
+const parentAttrs = computed(() =>
   mergeProps(
     parentData?.tabAttrs.value ?? {},
     (isActive.value ? parentData?.activeTabAttrs.value : parentData?.inactiveTabAttrs.value) ?? {},
-    processedAttrs.value,
   ),
 )
 </script>

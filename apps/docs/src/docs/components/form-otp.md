@@ -14,7 +14,7 @@ example `autocomplete` can be overridden; use `wrapper-attrs` for other attribut
 
 ### `v-model` Support
 
-The `v-model` binds to a single `string` containing the whole code. Separators are visual only and are never part of the value. As with any `v-model` control, a native form `reset` keeps the current value (Vue mirrors the bound value into the `value` attribute that a reset restores); set the model to `''` or call `clear()` instead.
+The `v-model` binds to a single `string` containing the whole code. Separators are visual only and are never part of the value. As with any `v-model` control, a native form `reset` keeps the current value (Vue mirrors the bound value into the `value` attribute that a reset restores); set the model to `''` or call `clear()` instead (see [Resetting a form](/docs/components/form#resetting-a-form)).
 
 ## With a form label
 
@@ -22,7 +22,7 @@ Give the field a visible label and connect any help text through `aria-described
 
 <<< DEMO ./demo/FormOtpLabel.vue#template{vue-html}
 
-The input gets `inputmode`, `pattern` and `spellcheck="false"` from `type` unless you set those attributes yourself. A `minlength` attribute raises the minimum of the default pattern (`minlength="4"` gives `[0-9]{4,}`), because Chromium checks the pattern after a formatted paste even when it skips `minlength`.
+The input gets `inputmode`, `pattern` and `spellcheck="false"` from `type` unless you set those attributes yourself. `minlength` raises the minimum of the default pattern (`minlength="4"` gives `[0-9]{4,}`), because Chromium checks the pattern after a formatted paste even when it skips `minlength`.
 
 ## Input length
 
@@ -46,7 +46,7 @@ Use `groups` to split slots into groups, and `separator` to change the text rend
 
 <<< DEMO ./demo/FormOtpGroups.vue#template{vue-html}
 
-A `placeholder` attribute (for example `placeholder="000000"`) draws one character in each empty slot while the field is empty.
+A `placeholder` (for example `placeholder="000000"`) draws one character in each empty slot while the field is empty.
 
 Password managers can draw a badge inside the end of the input. Set `badge-space` to add `.otp-badge-space`, which leaves room for it so it doesn't cover the last slot.
 

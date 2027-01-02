@@ -150,7 +150,9 @@ An overflowed `<BNavItemMenu>` closes, and its menu content moves into a submenu
 (its `button-content` slot or `text` is the submenu trigger), nested submenus included. The item's
 own menu content is unmounted while it is overflowed, so the content exists once: state inside
 it (a form field's value, for example) resets when the item moves in or out. Its default slot
-scope is then the More menu's (`hide()` closes the More menu).
+scope is then about the submenu: `visible` is `true` while the submenu is open, and `hide()` closes
+only the submenu. A click on a button in the submenu still closes the whole More menu, as in any
+menu; use `@click.stop="hide()"` to keep the More menu open.
 
 <<< DEMO ./demo/NavOverflowMenus.vue#template{vue-html}
 

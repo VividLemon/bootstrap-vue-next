@@ -1,6 +1,5 @@
 ---
 title: App
-migrationGuide: false
 description: 'The `BApp` component is the new recommended way to configure bootstrap-vue-next. It replaces the plugin-based approach and provides better defaults management, orchestrator integration, and improved type safety.'
 ---
 
@@ -44,19 +43,19 @@ For advanced use cases, you can provide a custom merge function:
 
 By default, orchestrators render inline with your `BApp` component. Use `teleportTo` to render them elsewhere in the DOM:
 
-<<< FRAGMENT ./demo/AppTeleport.vue#template{vue-html}
+<<< FRAGMENT ./demo/AppTeleport.vue{vue-html}
 
 ### Disabling Orchestrators
 
 If you don't need the built-in orchestrators (for example, if you're using custom implementations), you can disable them:
 
-<<< FRAGMENT ./demo/AppNoOrchestrator.vue#template{vue-html}
+<<< FRAGMENT ./demo/AppNoOrchestrator.vue{vue-html}
 
 ### Toast Configuration
 
 Control how toasts are added to the list:
 
-<<< FRAGMENT ./demo/AppToastConfig.vue#template{vue-html}
+<<< FRAGMENT ./demo/AppToastConfig.vue{vue-html}
 
 ## Right-to-left pages
 

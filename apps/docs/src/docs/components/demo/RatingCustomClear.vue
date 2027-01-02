@@ -1,9 +1,7 @@
 <template>
   <div>
     <BFormRating v-model="rating" show-clear>
-      <template #icon-clear>
-        <BButton :color="{ theme: 'inverse' }"> Clear </BButton>
-      </template>
+      <template #icon-clear>Clear</template>
     </BFormRating>
     <p>Current rating: {{ rating }}</p>
   </div>

@@ -1,8 +1,8 @@
 ---
 title: Drawer
-migrationGuide: 'bsidebar'
 description: >
   Drawers slide in from an edge of the viewport for navigation, menus or details. They are built on the native <dialog> element, can render inline above a breakpoint, and replace the offcanvas of earlier versions.
+migrationGuide: 'v100-boffcanvas'
 ---
 
 ## Usage

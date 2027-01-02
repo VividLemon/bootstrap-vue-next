@@ -196,7 +196,7 @@ describe('form-select-option', () => {
       props: { value: 'foo' },
       global: {
         provide: {
-          [formSelectKey as unknown as symbol]: { modelValue },
+          [formSelectKey as unknown as symbol]: { modelValue, multiple: ref(false) },
         },
       },
     })
@@ -209,7 +209,7 @@ describe('form-select-option', () => {
       props: { value: 'foo' },
       global: {
         provide: {
-          [formSelectKey as unknown as symbol]: { modelValue },
+          [formSelectKey as unknown as symbol]: { modelValue, multiple: ref(false) },
         },
       },
     })
@@ -229,7 +229,7 @@ describe('form-select-option', () => {
       props: { value: 42 },
       global: {
         provide: {
-          [formSelectKey as unknown as symbol]: { modelValue },
+          [formSelectKey as unknown as symbol]: { modelValue, multiple: ref(false) },
         },
       },
     })
@@ -242,7 +242,7 @@ describe('form-select-option', () => {
       props: { value: 42 },
       global: {
         provide: {
-          [formSelectKey as unknown as symbol]: { modelValue },
+          [formSelectKey as unknown as symbol]: { modelValue, multiple: ref(false) },
         },
       },
     })

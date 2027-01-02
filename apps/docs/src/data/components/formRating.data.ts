@@ -12,7 +12,7 @@ export default {
           type: 'string',
           default: 'Clear rating',
           description:
-            'The `aria-label` for the clear button icon. Override this for non-English applications',
+            'The `aria-label` of the clear button. Override this for non-English applications',
         },
         disabled: {
           type: 'boolean',
@@ -74,7 +74,8 @@ export default {
         showClear: {
           type: 'boolean',
           default: 'false',
-          description: 'When `true`, shows a clear button to reset the rating',
+          description:
+            'When `true`, shows a clear button that sets the rating to `0`. The root element is then a `<div>` around the button and the slider: `class` and `style` go there, `id` and other attributes to the slider',
         },
         showValue: {
           type: 'boolean',
@@ -137,12 +138,13 @@ export default {
           },
         },
         'icon-clear': {
-          description: 'Replaces the clear icon. Bind `props` on yours',
+          description:
+            'Replaces the icon in the clear button. Bind `props` on yours. Do not put a button here',
           scope: {
             props: {
               type: 'RatingClearIconProps',
               description:
-                'Bind with `v-bind="props"` on the icon: the `.clear-icon` class, `role="img"` and the `clear-label` as `aria-label`',
+                'Bind with `v-bind="props"` on the icon: the `.clear-icon` class and `aria-hidden="true"`',
             },
           },
         },

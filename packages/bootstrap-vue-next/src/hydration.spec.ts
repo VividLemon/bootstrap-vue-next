@@ -6,6 +6,7 @@ import {
   Fragment,
   h,
   nextTick,
+  ref,
   type VNode,
 } from 'vue'
 import { renderToString, type SSRContext } from 'vue/server-renderer'
@@ -278,6 +279,42 @@ describe('BTabs first paint', () => {
       }
     },
   )
+})
+
+describe('BTabs written order', () => {
+  it('keeps the order of the server panes on hydration, then follows a replaced list', async () => {
+    const keys = ref(['a', 'b', 'c'])
+    const updates: unknown[] = []
+    const { client, warnings, html } = await hydrate(() =>
+      h(
+        Components.BTabs,
+        { modelValue: 'b', 'onUpdate:modelValue': (key: unknown) => updates.push(key) },
+        () =>
+          keys.value.map((key) =>
+            h(Components.BTab, { key, value: key, title: key, onClick: () => {} }, () => key),
+          ),
+      ),
+    )
+    apps.push(client)
+    expect(hydrationWarnings(warnings)).toEqual([])
+    const texts = (selector: string) =>
+      [...document.querySelectorAll(selector)].map((node) => node.textContent?.trim())
+    expect(
+      [...html.matchAll(/role="tabpanel"[^>]*>(?:<!--.*?-->)*(\w)/g)].map((m) => m[1]),
+    ).toEqual(['a', 'b', 'c'])
+    await nextTick()
+    await nextTick()
+    expect(texts('.nav-link')).toEqual(['a', 'b', 'c'])
+    expect(texts('.tab-pane.active')).toEqual(['b'])
+    expect(updates).toEqual([])
+
+    keys.value = ['x', 'b', 'y']
+    await nextTick()
+    await nextTick()
+    expect(texts('.nav-link')).toEqual(['x', 'b', 'y'])
+    expect(texts('.tab-pane.active')).toEqual(['b'])
+    expect(updates).toEqual([])
+  })
 })
 
 describe('value-keyed first paint', () => {

@@ -50,12 +50,6 @@ export const menuProps = {
     default: false,
     description: 'Turns off shifting the menu to stay inside the boundary',
   },
-  noSize: {
-    type: 'boolean',
-    default: false,
-    description:
-      'Turns off sizing the menu to the space left in the boundary (`--bs-menu-available-width` / `--bs-menu-available-height`), which wraps long labels and scrolls a menu that does not fit',
-  },
   offset: {
     type: 'OffsetOptions | string',
     default: 2,

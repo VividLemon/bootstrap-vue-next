@@ -40,7 +40,7 @@
           </slot>
         </button>
       </template>
-      <template #default="scope">
+      <template #default>
         <template v-for="entry in entries" :key="entry.id">
           <BMenuItem
             v-if="entry.kind === 'item'"
@@ -52,14 +52,21 @@
           </BMenuItem>
           <BSubmenu
             v-else
-            :ref="(el) => setCopy(entry.id, el)"
+            :id="submenuId(entry)"
+            :ref="(el) => setSubmenu(entry.id, el)"
             :text="entry.text"
             :disabled="entry.disabled"
           >
             <template v-if="entry.buttonContent" #button-content>
               <component :is="entry.buttonContent" />
             </template>
-            <component :is="entry.content" v-if="entry.content" v-bind="scope" />
+            <template #default="{ visible }">
+              <component
+                :is="entry.content"
+                v-if="entry.content"
+                v-bind="submenuScope(entry, visible)"
+              />
+            </template>
           </BSubmenu>
         </template>
       </template>
@@ -73,7 +80,7 @@ import BMenu from '../BMenu/BMenu.vue'
 import BMenuItem from '../BMenu/BMenuItem.vue'
 import BSubmenu from '../BMenu/BSubmenu.vue'
 import type { NavOverflowEntry } from '../../utils/keys'
-import type { BNavOverflowProps, BNavOverflowSlots } from '../../types'
+import type { BNavOverflowProps, BNavOverflowSlots, ShowHideSlotsData } from '../../types'
 
 // Internal: the More item that `BNavOverflow` teleports to the end of its nav. v6 markup:
 // `li.nav-item.nav-overflow-item > button.nav-link.nav-overflow-toggle + .nav-overflow-menu.menu`.
@@ -111,6 +118,38 @@ const setCopy = (id: string, copy: Element | ComponentPublicInstance | null) => 
   const el = copy instanceof Element ? copy : copy?.$el
   if (el instanceof Element) copies.set(id, el)
   else copies.delete(id)
+}
+
+const submenus = new Map<string, InstanceType<typeof BSubmenu>>()
+const setSubmenu = (id: string, submenu: Element | ComponentPublicInstance | null) => {
+  setCopy(id, submenu)
+  if (submenu) submenus.set(id, submenu as InstanceType<typeof BSubmenu>)
+  else submenus.delete(id)
+}
+
+type MenuEntry = Extract<NavOverflowEntry, { kind: 'menu' }>
+const submenuId = (entry: MenuEntry) => `${entry.id}-submenu`
+
+/**
+ * What the item's default slot gets while it is a submenu: the `BNavItemMenu` scope, about the
+ * submenu. A submenu has no show/hide events, so nothing can refuse a change except `disabled`
+ */
+const submenuScope = (entry: MenuEntry, visible: boolean): ShowHideSlotsData => {
+  const show = async () => {
+    if (entry.disabled) return 'show-prevented'
+    submenus.get(entry.id)?.show()
+    return true
+  }
+  const hide = async (trigger?: string) => {
+    submenus.get(entry.id)?.hide()
+    // Ignore event objects from `@click="hide"`
+    return typeof trigger === 'string' ? trigger : ''
+  }
+  const toggle = async () => {
+    if (entry.disabled) return false
+    return visible ? hide() : show()
+  }
+  return { id: submenuId(entry), visible, active: visible, show, hide, toggle }
 }
 
 defineExpose({

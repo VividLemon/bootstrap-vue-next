@@ -68,6 +68,17 @@ export default {
         first: {
           description: "Slot to place options above options provided via the 'options' prop",
         },
+        input: {
+          description:
+            'The input that uses the options, rendered before the `<datalist>`. Bind `props` on it',
+          scope: {
+            props: {
+              type: 'DatalistInputProps',
+              description:
+                'Bind with `v-bind="props"` on the input: `list`, the `id` of the `<datalist>`',
+            },
+          },
+        },
         option: {
           description:
             'Use this slot to have finer control over the content rendered inside each data item',

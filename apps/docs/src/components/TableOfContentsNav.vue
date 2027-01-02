@@ -105,7 +105,7 @@ const headerLinks = [
     label: 'Reference',
   },
   {
-    route: withBase('/docs/migration-data/'),
+    route: withBase('/docs/migration-guide/v100/'),
     label: 'Migrate',
   },
 ]

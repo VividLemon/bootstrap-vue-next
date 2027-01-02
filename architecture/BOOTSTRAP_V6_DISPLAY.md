@@ -287,19 +287,19 @@ Slots: `default` keep, `img` keep (Q6 = A) or remove (Q6 = B), `caption` / `text
 
 ### Emits, slots, exposed
 
-| Item                               | Disposition                                                                                                           |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `slide`                            | keep, now **cancelable** (v6). `BvCarouselEvent` keeps `from`, `to`, `direction`, `relatedTarget`                     |
-| `slid`                             | keep. In scroll mode fires when the observer settles; a multi-slide jump may emit intermediate `slid` (v6)            |
-| `prev-click`, `next-click`         | remove (cancel through `slide`)                                                                                       |
-| `update:modelValue`                | keep                                                                                                                  |
-| slot `default`                     | keep (slides)                                                                                                         |
-| new slot `controls`                | Replaces the default bar. Props `{prev, next, to, cycle, pause, togglePlay, playing, index, count, canPrev, canNext}` |
-| new slots `prev-icon`, `next-icon` | optional; low value, can wait                                                                                         |
-| exposed `next`, `prev`, `pause`    | keep                                                                                                                  |
-| exposed `resume`                   | rename → `cycle` (v6)                                                                                                 |
-| exposed `slideTo`                  | rename → `to` (v6)                                                                                                    |
-| new exposed                        | `nextWhenVisible`, `playing` (readonly ref)                                                                           |
+| Item                               | Disposition                                                                                                                 |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `slide`                            | keep, now **cancelable** (v6). `BvCarouselEvent` keeps `from`, `to`, `direction`, `relatedTarget`                           |
+| `slid`                             | keep. In scroll mode fires when the observer settles; a multi-slide jump may emit intermediate `slid` (v6)                  |
+| `prev-click`, `next-click`         | remove (cancel through `slide`)                                                                                             |
+| `update:modelValue`                | keep                                                                                                                        |
+| slot `default`                     | keep (slides)                                                                                                               |
+| new slot `controls`                | Replaces the default bar. Groups `prev`, `next`, `play`, `indicators` with `props`; `index`, `count`, `playing`, ... (#288) |
+| new slots `prev-icon`, `next-icon` | optional; low value, can wait                                                                                               |
+| exposed `next`, `prev`, `pause`    | keep                                                                                                                        |
+| exposed `resume`                   | rename → `cycle` (v6)                                                                                                       |
+| exposed `slideTo`                  | rename → `to` (v6)                                                                                                          |
+| new exposed                        | `nextWhenVisible`, `playing` (readonly ref)                                                                                 |
 
 `slide` is emitted only for navigation the component starts (controls, keyboard, indicators, `to`, autoplay, model change), not for free scrolling by the user, as in v6. A prevented `slide` caused by a `v-model` change reverts the model.
 

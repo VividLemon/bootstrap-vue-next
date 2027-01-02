@@ -248,9 +248,11 @@ export interface BFormOtpProps {
   id?: string
   length?: Numberish
   mask?: boolean
+  minlength?: Numberish
   modelValue?: string | null
   name?: string
   pasteTransformer?: (text: string) => string
+  placeholder?: string
   readonly?: boolean
   required?: boolean
   separator?: string
@@ -1578,12 +1580,6 @@ export interface BMenuProps extends ShowHideProps {
   modelValue?: boolean
   noFlip?: boolean
   noShift?: boolean
-  /**
-   * Turns off sizing: by default the menu is limited to the space left in its boundary
-   * (`--bs-menu-available-width` / `--bs-menu-available-height`), so long labels wrap and a menu
-   * taller than that space scrolls
-   */
-  noSize?: boolean
   offset?: MenuOffset
   placement?: FloatingPlacement
   /** The element to position against (an id, selector, element or component). Default: the toggle */

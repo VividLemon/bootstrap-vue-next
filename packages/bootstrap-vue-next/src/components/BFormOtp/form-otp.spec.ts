@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 import BFormOtp from './BFormOtp.vue'
+import { createBootstrap } from '../../plugins/createBootstrap'
 
 describe('form-otp', () => {
   enableAutoUnmount(afterEach)
@@ -546,6 +547,32 @@ describe('form-otp', () => {
       expect(new FormData(form).get('code')).toBe('123456')
       w.unmount()
       form.remove()
+    })
+  })
+
+  describe('placeholder and minlength props', () => {
+    it.each([
+      ['minlength', { minlength: '4' }],
+      ['minLength', { minLength: '4' }],
+    ])('%s in a template sets the attribute and the pattern', (_, attrs) => {
+      const wrapper = mount(() => h(BFormOtp, attrs))
+      const input = wrapper.get('input')
+      expect(input.attributes('minlength')).toBe('4')
+      expect(input.attributes('pattern')).toBe('[0-9]{4,}')
+    })
+
+    it('take global defaults', () => {
+      const wrapper = mount(BFormOtp, {
+        global: {
+          plugins: [
+            createBootstrap({ components: { BFormOtp: { placeholder: '000000', minlength: 6 } } }),
+          ],
+        },
+      })
+      const input = wrapper.get('input')
+      expect(input.attributes('placeholder')).toBe('000000')
+      expect(input.attributes('minlength')).toBe('6')
+      expect(wrapper.findAll('.otp-slot').map((slot) => slot.text())).toEqual(Array(6).fill('0'))
     })
   })
 })

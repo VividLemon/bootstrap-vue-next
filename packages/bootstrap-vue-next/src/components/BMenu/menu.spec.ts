@@ -312,13 +312,6 @@ describe('menu', () => {
       expect(style.getPropertyValue('--bs-menu-available-height')).toBe('')
     })
 
-    it('does not size with noSize', async () => {
-      const wrapper = mountMenu({ modelValue: true, noSize: true })
-      await flush(5)
-      const style = (wrapper.get('.menu').element as HTMLElement).style
-      expect(style.getPropertyValue('--bs-menu-available-height')).toBe('')
-    })
-
     it('marks a menu that overflows constrained, and a scrolling menu stacked', async () => {
       const wrapper = mountMenu({ modelValue: false })
       const menu = wrapper.get('.menu').element as HTMLElement
@@ -558,7 +551,7 @@ describe('menu', () => {
       expect(lastTrigger(wrapper)).toBe('click-outside')
     })
 
-    describe('opened by an event outside it', () => {
+    describe('opened or refused by an event outside it', () => {
       // A browser runs microtasks, and so Vue's render, between the listeners of one user event;
       // `dispatchEvent` doesn't. So this walks one event through the document by hand: its capture
       // listeners, the opener, a render, then the bubble listeners the document has by then
@@ -629,6 +622,38 @@ describe('menu', () => {
         await click()
         expect(wrapper.get('.menu').classes()).not.toContain('show')
         expect(lastTrigger(wrapper)).toBe('click-outside')
+      })
+
+      it.each([
+        ['v-model', (w: ReturnType<typeof mountMenu>) => void w.setProps({ modelValue: false })],
+        [
+          'toggle()',
+          (w: ReturnType<typeof mountMenu>) => void (w.vm as unknown as Exposed).toggle(),
+        ],
+      ])('a click asks to hide once when its %s hide is prevented', async (_, closeMenu) => {
+        const onHide = vi
+          .fn<(event: BvTriggerableEvent) => void>()
+          .mockImplementationOnce((event) => event.preventDefault())
+        const wrapper = mountMenu({ modelValue: true, onHide })
+        await flush()
+        await click(() => closeMenu(wrapper))
+        expect(onHide).toHaveBeenCalledTimes(1)
+        expect(wrapper.get('.menu').classes()).toContain('show')
+        // The next outside click asks again
+        await click()
+        expect(onHide).toHaveBeenCalledTimes(2)
+        expect(wrapper.get('.menu').classes()).not.toContain('show')
+      })
+
+      it('a click whose toggle is prevented does not ask to hide', async () => {
+        const wrapper = mountMenu({
+          modelValue: true,
+          onToggle: (event: BvTriggerableEvent) => event.preventDefault(),
+        })
+        await flush()
+        await click(() => void (wrapper.vm as unknown as Exposed).toggle())
+        expect(wrapper.emitted('hide')).toBeUndefined()
+        expect(wrapper.get('.menu').classes()).toContain('show')
       })
 
       it('stays open after the click that mounted it open', async () => {
@@ -810,6 +835,20 @@ describe('menu', () => {
       await flush()
       expect(wrapper.get('.menu').classes()).not.toContain('show')
       expect(document.activeElement).toBe(wrapper.get('#m').element)
+    })
+
+    it('Escape leaves focus alone when the hide is prevented', async () => {
+      const wrapper = mountMenu({
+        modelValue: true,
+        onHide: (event: BvTriggerableEvent) => event.preventDefault(),
+      })
+      await flush()
+      const item = wrapper.get<HTMLElement>('.menu-item')
+      item.element.focus()
+      await item.trigger('keydown', { key: 'Escape' })
+      await flush()
+      expect(wrapper.get('.menu').classes()).toContain('show')
+      expect(document.activeElement).toBe(item.element)
     })
 
     it('leaves arrow keys alone in inputs', async () => {

@@ -3,14 +3,19 @@
     <BListGroup>
       <strong :class="headerClasses">
         <BLink
-          :to="withBase('/docs/migration-data/')"
-          :active="isRouteActive('/docs/migration-data/')"
+          :to="withBase(migrationGuideUrl(guide))"
+          :active="isRouteActive(migrationGuideUrl(guide))"
           :class="headerInsideClasses"
         >
           <ArrowLeftCircleIcon class="me-2" />
-          Migration overview
+          {{ guide }} overview
         </BLink>
       </strong>
+      <BListGroupItem v-for="other in otherGuides" :key="other" :class="listGroupItemClasses">
+        <BLink :to="withBase(migrationGuideUrl(other))" :class="linkClasses">
+          Go to the {{ other }} guide
+        </BLink>
+      </BListGroupItem>
     </BListGroup>
     <BListGroup v-for="group in groupedItems" :key="group.label">
       <strong :class="headerClasses">
@@ -35,8 +40,10 @@ import CollectionIcon from '~icons/bi/collection'
 import GridIcon from '~icons/bi/grid'
 import InputCursorTextIcon from '~icons/bi/input-cursor-text'
 import CodeSlashIcon from '~icons/bi/code-slash'
+import BoxesIcon from '~icons/bi/boxes'
 import ArrowLeftCircleIcon from '~icons/bi/arrow-left-circle'
 import { data as migrationData } from '../data/migration.data'
+import { getMigrationGuide, migrationGuides, migrationGuideUrl } from '../utils/migrationGuide'
 
 const route = useRoute()
 
@@ -56,28 +63,27 @@ const headerInsideClasses = [
   'text-decoration-none',
 ] as const
 
-const groupedItems = computed(() => [
-  {
-    label: 'Patterns',
-    icon: () => CollectionIcon,
-    children: migrationData.filter((item) => item.category === 'patterns'),
-  },
-  {
-    label: 'Props',
-    icon: () => InputCursorTextIcon,
-    children: migrationData.filter((item) => item.category === 'props'),
-  },
-  {
-    label: 'Components',
-    icon: () => GridIcon,
-    children: migrationData.filter((item) => item.category === 'components'),
-  },
-  {
-    label: 'Directives',
-    icon: () => CodeSlashIcon,
-    children: migrationData.filter((item) => item.category === 'directives'),
-  },
-])
+const guide = computed(() => getMigrationGuide(route.path) ?? 'v100')
+const otherGuides = computed(() => migrationGuides.filter((other) => other !== guide.value))
+
+const groups = [
+  { label: 'Patterns', category: 'patterns', icon: () => CollectionIcon },
+  { label: 'Props', category: 'props', icon: () => InputCursorTextIcon },
+  { label: 'Components', category: 'components', icon: () => GridIcon },
+  { label: 'Directives', category: 'directives', icon: () => CodeSlashIcon },
+  { label: 'Composables', category: 'composables', icon: () => BoxesIcon },
+] as const
+
+const groupedItems = computed(() =>
+  groups
+    .map((group) => ({
+      ...group,
+      children: migrationData.filter(
+        (item) => item.guide === guide.value && item.category === group.category,
+      ),
+    }))
+    .filter((group) => group.children.length > 0),
+)
 </script>
 
 <style lang="scss" scoped>

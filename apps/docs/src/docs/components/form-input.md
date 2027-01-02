@@ -174,7 +174,7 @@ that it offers choices.
 
 The above is a 'native' implementation of `datalist`. BootstrapVueNext provides the form helper component
 [`<BFormDatalist>`](/docs/components/form#datalist-helper) for quickly creating a `<datalist>`
-from an array of options using the same options object as [`<BFormSelect>`](/docs/components/form-select#options-property).
+from an array of options and connecting it to the input, using the same options object as [`<BFormSelect>`](/docs/components/form-select#options-property).
 
 **Notes:**
 
@@ -208,6 +208,11 @@ Debouncing will _not_ occur if the `lazy` prop is set.
 
 <<< DEMO ./demo/FormInputDatalist.vue
 
+## Resetting
+
+A form's reset button doesn't change the value, because your `v-model` owns it. Set the model back
+instead: see [Resetting a form](/docs/components/form#resetting-a-form).
+
 ## Autofocus
 
 When the `autofocus` prop is set, the input will be auto-focused when it is inserted (i.e.
@@ -219,7 +224,7 @@ input becomes visible.
 
 All native events are supported, without the need for the `.native` modifier.
 
-See the [migration knowledge base](/docs/migration-data/components/bform#bform-components) for changes handling of the `change` and `input` events from bootstrap-vue.
+See the [migration knowledge base](/docs/migration-guide/v1/components/bform#bform-components) for changes handling of the `change` and `input` events from bootstrap-vue.
 
 ## Exposed input element
 

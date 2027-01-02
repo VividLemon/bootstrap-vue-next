@@ -38,25 +38,15 @@
 </template>
 
 <script setup lang="ts">
-import {
-  computed,
-  type ComputedRef,
-  mergeProps,
-  nextTick,
-  onMounted,
-  provide,
-  shallowRef,
-  toRef,
-  watch,
-} from 'vue'
+import { computed, mergeProps, nextTick, onMounted, provide, shallowRef, toRef, watch } from 'vue'
 import { BvEvent } from '../../utils/classes'
 import { useAlignment } from '../../composables/useAlignment'
 import type { BTabsEmits, BTabsProps, BTabsSlots, SelectionKey, TabType } from '../../types'
 import type { AttrsValue } from '../../types/AnyValuedAttributes'
-import { tabsInjectionKey } from '../../utils/keys'
+import { type TabRegistration, tabsInjectionKey } from '../../utils/keys'
 import { useDefaults } from '../../composables/useDefaults'
 import { useHashTarget } from '../../composables/useHashTarget'
-import { getSafeDocument } from '../../utils/dom'
+import { getSafeDocument, sortSlotElementsByPosition } from '../../utils/dom'
 import BTabsTabContent from '../BTabsTabContent.vue'
 import BTabsNavItems from '../BTabsNavItems.vue'
 
@@ -96,11 +86,29 @@ const modelValue = defineModel<BTabsProps['modelValue']>({
   default: undefined,
 })
 
-// The tabs, in the order they registered (their `BTab` was created)
-const tabsInternal = shallowRef<readonly ComputedRef<TabType>[]>([])
-const registered = () => tabsInternal.value.map((tab) => tab.value)
+// The tabs, in the order they are written. In the first render (server and client) they register in
+// that order. After that Vue may create them in another one (a replaced `v-for` list is created last
+// to first), so they are sorted by the DOM position of their panes once a render is complete
+const tabsInternal = shallowRef<readonly TabRegistration[]>([])
+const registered = () => tabsInternal.value.map(({ tab }) => tab.value)
 
-// The first registered tab with the key wins
+/** `false` from when a tab is added or removed after mount until the tabs are sorted again */
+const isOrdered = shallowRef(true)
+let isMounted = false
+const setTabs = (value: readonly TabRegistration[]) => {
+  tabsInternal.value = value
+  if (isMounted) isOrdered.value = false
+}
+const sortTabs = () => {
+  const sorted = tabsInternal.value.toSorted((a, b) =>
+    sortSlotElementsByPosition(a.el.value, b.el.value),
+  )
+  if (sorted.some((tab, i) => tab !== tabsInternal.value[i])) tabsInternal.value = sorted
+  isOrdered.value = true
+}
+watch(tabsInternal, sortTabs, { flush: 'post' })
+
+// The first tab with the key wins
 const findByKey = (key: SelectionKey | undefined) =>
   key === undefined ? undefined : registered().find((tab) => tab.value === key)
 const firstEnabled = () => registered().find((tab) => !tab.disabled)
@@ -121,14 +129,15 @@ watch(
 /**
  * The active tab: the `v-model` tab when it is enabled, else the first enabled tab. While a new key is
  * being rendered, its tab may still register or be enabled, so the previous tab stays active until
- * then (before mount there is none: no tab is active for a key that no tab has)
+ * then (before mount there is none: no tab is active for a key that no tab has). The first enabled tab
+ * is only known once the tabs are in order, so until then the previous tab stays active too
  */
 const activeTab = computed<TabType | undefined>((previous) => {
   const named = findByKey(modelValue.value)
   if (named && !named.disabled) return named
-  if (modelValue.value === renderedKey.value) return firstEnabled()
+  if (isOrdered.value && modelValue.value === renderedKey.value) return firstEnabled()
   const current = registered().find((tab) => tab.internalId === previous?.internalId)
-  return current ?? (named && firstEnabled())
+  return current ?? (isOrdered.value && named ? firstEnabled() : undefined)
 })
 const activeInternalId = computed(() => activeTab.value?.internalId)
 
@@ -137,7 +146,16 @@ const syncModel = () => {
   const key = activeTab.value?.value
   if (key !== undefined && key !== modelValue.value) modelValue.value = key
 }
-watch(() => activeTab.value?.value, syncModel)
+// After the render (`post`) and sorted first: a tab disabled together with a reorder falls back to the
+// first enabled tab of the new order
+watch(
+  () => activeTab.value?.value,
+  () => {
+    sortTabs()
+    syncModel()
+  },
+  { flush: 'post' },
+)
 
 // Attributes for a tab's `.nav-link` button. `class` and `style` from every source merge
 const getNavLinkAttrs = (active: boolean, titleLinkAttrs: Readonly<AttrsValue> | undefined) =>
@@ -162,6 +180,7 @@ const isEmpty = () => tabsInternal.value.length === 0
 const tabContentProps = computed(() => ({
   contentAttrs: props.contentAttrs,
   isEmpty,
+  onPanesMoved: sortTabs,
   card: props.card,
 }))
 
@@ -214,15 +233,13 @@ const enabledFrom = (step: number) => {
   return enabled[Math.max(0, Math.min(enabled.length - 1, current + step))]
 }
 
-const handleClick = (event: Readonly<MouseEvent>, index: number) => {
+const handleClick = (event: MouseEvent, index: number) => {
   const tab = tabs.value[index]
   if (!tab || tab.disabled) return
-  if (typeof tab.onClick === 'function') {
-    tab.onClick(event)
-    if (event.defaultPrevented) {
-      getSafeDocument()?.getElementById(tab.buttonId)?.blur()
-      return
-    }
+  tab.onClick(event)
+  if (event.defaultPrevented) {
+    getSafeDocument()?.getElementById(tab.buttonId)?.blur()
+    return
   }
   requestActivate(tab)
 }
@@ -239,6 +256,7 @@ const keynav = (e: Event, direction: number) => {
 }
 
 onMounted(() => {
+  isMounted = true
   renderedKey.value = modelValue.value
   syncModel()
 })
@@ -249,7 +267,7 @@ onMounted(() => {
 const findHashTab = (id: string) =>
   tabs.value.find((t) => t.id === id && !t.disabled && (props.hash || t.hash))
 useHashTarget({
-  enabled: () => props.hash || tabsInternal.value.some((t) => t.value.hash),
+  enabled: () => props.hash || registered().some((t) => t.hash),
   matches: (id) => findHashTab(id) !== undefined,
   getAnchor: (id) => getSafeDocument()?.getElementById(findHashTab(id)?.buttonId ?? ''),
   open: async (id) => {
@@ -269,10 +287,10 @@ provide(tabsInjectionKey, {
   tabAttrs: toRef(() => props.tabAttrs),
   activeInternalId,
   registerTab: (tab) => {
-    tabsInternal.value = [...tabsInternal.value, tab]
+    setTabs([...tabsInternal.value, tab])
     return {
       unregister: () => {
-        tabsInternal.value = tabsInternal.value.filter((t) => t !== tab)
+        setTabs(tabsInternal.value.filter((t) => t !== tab))
       },
     }
   },

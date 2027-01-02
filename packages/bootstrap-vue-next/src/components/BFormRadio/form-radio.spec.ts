@@ -1146,4 +1146,16 @@ describe('form-radio', () => {
       expect(root(wrapper).classes()).toEqual([])
     })
   })
+
+  it('plain mode without a label still renders the description it points to', () => {
+    const wrapper = mount(BFormRadio, {
+      props: { plain: true, description: 'Details', ariaLabel: 'Name' },
+    })
+    const describedby = wrapper.get('input').attributes('aria-describedby')
+    expect(describedby).toBeTruthy()
+    const description = wrapper.get('.form-text')
+    expect(description.attributes('id')).toBe(describedby)
+    expect(description.text()).toBe('Details')
+    expect(wrapper.find('label').exists()).toBe(false)
+  })
 })

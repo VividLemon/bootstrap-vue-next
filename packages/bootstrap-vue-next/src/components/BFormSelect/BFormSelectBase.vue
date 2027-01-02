@@ -136,6 +136,7 @@ const localValue = computed({
 
 // Provide the current model value for child components to inject
 provide(formSelectKey, {
+  multiple: computed(() => props.multiple),
   modelValue: readonly(localValue),
 })
 

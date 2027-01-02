@@ -231,6 +231,7 @@ import { useElementSize } from '@vueuse/core'
 import {
   type ComponentPublicInstance,
   computed,
+  mergeProps,
   nextTick,
   onMounted,
   provide,
@@ -245,6 +246,7 @@ import { useDefaults } from '../../composables/useDefaults'
 import { useId } from '../../composables/useId'
 import { useGroupMerged } from '../../composables/useGroup'
 import { useAriaInvalid } from '../../composables/useAriaInvalid'
+import { useNativeInvalid } from '../../composables/useNativeInvalid'
 import { useStateClass } from '../../composables/useStateClass'
 import { resolveOptionFields, useFormSelect } from '../../composables/useFormSelect'
 import { useChipField } from './useChipField'
@@ -333,7 +335,6 @@ const optionId = (option: Option) =>
 const { disabled: isDisabled } = useGroupMerged(props)
 const computedState = computed(() => props.state ?? null)
 const { stateClass } = useStateClass(computedState)
-const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(() => props.ariaInvalid, computedState)
 const sizeClass = computed(() => (props.size ? `form-control-${props.size}` : undefined))
 
 const caretProps: ComboboxCaretProps = { class: 'combobox-caret', 'aria-hidden': 'true' }
@@ -399,6 +400,13 @@ const selectedValues = computed<Value[]>(() => {
   if (props.multiple) return Array.isArray(value) ? (value as Value[]) : []
   return value === null || value === undefined ? [] : [value as Value]
 })
+
+// The browser validates the editable input (`required` while nothing is selected), not the button
+const { ariaInvalid: computedAriaInvalid } = useAriaInvalid(
+  () => props.ariaInvalid,
+  computedState,
+  useNativeInvalid(input, { value: selectedValues }),
+)
 
 // Values typed with `allowCustom` that match no option are listed after the options, as v6
 // appends their items to the menu
@@ -491,14 +499,20 @@ const onMenuMousedown = (event: MouseEvent) => {
   if (!props.button && (event.target as Element).closest('.menu-item')) event.preventDefault()
 }
 
-const computedMenuAttrs = computed(() => ({
-  role: 'listbox',
-  'aria-multiselectable': props.multiple ? 'true' : undefined,
-  ...props.menuAttrs,
-  style: !props.button && anchorWidth.value ? { minWidth: `${anchorWidth.value}px` } : undefined,
-  onKeydown: onMenuKeydown,
-  onMousedown: onMenuMousedown,
-}))
+const computedMenuAttrs = computed(() =>
+  mergeProps(
+    {
+      role: 'listbox',
+      'aria-multiselectable': props.multiple ? 'true' : undefined,
+      class: 'b-combobox-menu',
+      style:
+        !props.button && anchorWidth.value ? { minWidth: `${anchorWidth.value}px` } : undefined,
+      onKeydown: onMenuKeydown,
+      onMousedown: onMenuMousedown,
+    },
+    props.menuAttrs ?? {},
+  ),
+)
 
 // Active option of the editable combobox (`aria-activedescendant`, `.active`); focus stays in the
 // input

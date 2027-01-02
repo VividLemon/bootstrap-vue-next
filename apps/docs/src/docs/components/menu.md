@@ -1,6 +1,7 @@
 ---
 title: Menu
 description: 'Menus are toggleable overlays for lists of links, actions and free content, positioned next to their toggle with Floating UI.'
+migrationGuide: 'v100-bdropdown'
 ---
 
 `BMenu` renders Bootstrap's Menu: a toggle button and a `.menu` panel next to it. The menu opens on click (or with the arrow keys), not on hover, and is positioned with [Floating UI](https://floating-ui.com/). It replaces the `BDropdown` component of earlier versions.
@@ -145,7 +146,7 @@ By default the menu closes on any click, except on its toggle and on form contro
 - `'outside'`: only clicks outside the menu
 - `false`: only the toggle, <kbd>Esc</kbd> and the methods close it
 
-Moving focus out of the menu with <kbd>Tab</kbd> also closes it (except with `false`). <kbd>Esc</kbd> always closes it. A click elsewhere on the page that opens the menu, through `v-model` or its methods, does not close it again.
+Moving focus out of the menu with <kbd>Tab</kbd> also closes it (except with `false`). <kbd>Esc</kbd> always closes it. A click elsewhere on the page that opens the menu, through `v-model` or its methods, does not close it again. A click that asks to close the menu this way asks once: when your app prevents that `toggle` or `hide`, the menu stays open.
 
 <<< DEMO ./demo/MenuAutoClose.vue#template{vue-html}
 
@@ -155,7 +156,7 @@ A click on the toggle emits `toggle` before `show` or `hide`, as `toggle()` does
 
 ## Sizing and scrolling
 
-An open menu is limited to the space left in its `boundary`: Floating UI's `size` step writes it to the `--bs-menu-available-width` and `--bs-menu-available-height` CSS variables, which Bootstrap's CSS uses as the menu's maximum width and height. Long labels wrap instead of overflowing the page, and a menu taller than the space it has gets `data-bs-menu-constrained` and scrolls (and then [stacks its submenus](#stacked-submenus)). `no-size` turns this off, like `no-flip` and `no-shift` do for flipping and shifting.
+An open menu is limited to the space left in its `boundary`: Floating UI's `size` step writes it to the `--bs-menu-available-width` and `--bs-menu-available-height` CSS variables, which Bootstrap's CSS uses as the menu's maximum width and height. Long labels wrap instead of overflowing the page, and a menu taller than the space it has gets `data-bs-menu-constrained` and scrolls (and then [stacks its submenus](#stacked-submenus)).
 
 <<< DEMO ./demo/MenuLongContent.vue#template{vue-html}
 

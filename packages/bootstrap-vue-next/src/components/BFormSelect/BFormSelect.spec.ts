@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BFormSelect from './BFormSelect.vue'
 import BFormSelectOption from './BFormSelectOption.vue'
-import { h, ref } from 'vue'
+import { createSSRApp, h, nextTick, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 describe('BFormSelect', () => {
   enableAutoUnmount(afterEach)
@@ -814,5 +815,44 @@ describe('BFormSelect', () => {
   it('forwards exposed blur method', () => {
     const wrapper = mount(BFormSelect)
     expect(typeof wrapper.vm.blur).toBe('function')
+  })
+
+  describe('server HTML', () => {
+    const options = ['a', 'b', { label: 'Group', options: ['c', 'd'] }]
+    const render = (props: Record<string, unknown>) => () => h(BFormSelect, { options, ...props })
+    const selected = (html: string) =>
+      [...html.matchAll(/<option([^>]*)>/g)]
+        .filter(([, attrs]) => / selected/.test(attrs))
+        .map(([, attrs]) => /value="([^"]*)"/.exec(attrs)?.[1])
+
+    it.each([
+      [{ multiple: true, modelValue: ['a', 'd'] }, ['a', 'd']],
+      [{ multiple: true, modelValue: [] }, []],
+      [{ modelValue: 'b' }, ['b']],
+    ])('%o selects %o, and hydrates without a mismatch', async (props, expected) => {
+      const html = await renderToString(createSSRApp(render(props)))
+      expect(selected(html)).toEqual(expected)
+
+      const container = document.createElement('div')
+      container.innerHTML = html
+      const warnings: string[] = []
+      const app = createSSRApp(render(props))
+      app.config.warnHandler = (message) => warnings.push(message)
+      app.mount(container)
+      await nextTick()
+      expect(warnings).toEqual([])
+      const select = container.querySelector('select')!
+      expect([...select.selectedOptions].map((option) => option.value)).toEqual(expected)
+      app.unmount()
+    })
+
+    it('a multiple select follows the model after mount', async () => {
+      const wrapper = mount(BFormSelect, {
+        props: { options, multiple: true, modelValue: ['a'] as string[] },
+      })
+      await wrapper.setProps({ modelValue: ['b', 'c'] })
+      const select = wrapper.element as HTMLSelectElement
+      expect([...select.selectedOptions].map((option) => option.value)).toEqual(['b', 'c'])
+    })
   })
 })

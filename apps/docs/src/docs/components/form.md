@@ -89,6 +89,19 @@ disappears once a form field has content) will benefit assistive technology user
 still be problematic for certain users. Some form of visible label is generally the best approach,
 both for accessibility and usability.
 
+## Resetting a form
+
+A reset button (`<BButton type="reset">`) doesn't change `BFormInput`, `BFormRange` or `BFormOtp`:
+your `v-model` owns the value, so both the field and the model keep it. `BFormCheckbox`
+and `BFormTextarea` do change on screen, but their model doesn't. To reset a form, prevent the native
+reset and set the model back yourself:
+
+<<< DEMO ./demo/FormReset.vue
+
+With [`validate`](#validation), a field the user already left invalid keeps its `:user-invalid`
+styling, because only a native reset clears that. Give the `BForm` a `:key` and change it in the
+handler to render the form anew.
+
 ## Related form control and layout components
 
 See also:
@@ -170,7 +183,30 @@ above the generated options. The `option` slot sets the content of the generated
 `BFormSelect`, [extra fields](/docs/components/form-select#extra-option-properties) are also rendered as
 attributes of the `<option>`.
 
+The browser only shows the options on an input whose `list` attribute is the datalist's `id`. The
+`input` slot takes care of that: bind its `props` on your input. The input renders right before the
+`<datalist>`, with no element around them.
+
 <<< DEMO ./demo/FormDataHelper.vue
+
+Inside a [`BFormField`](/docs/components/form-field), bind the `props` of both slots:
+
+<<< DEMO ./demo/FormDatalistField.vue#template{vue-html}
+
+A native `<input>` works the same way:
+
+<<< DEMO ./demo/FormDatalistNative.vue#template{vue-html}
+
+When the input and the datalist are in different places, set `id` on the datalist and the same value
+as `list` on the input. Vue's `useId()` gives you a unique one:
+
+<<< DEMO ./demo/FormDatalistId.vue
+
+::: warning
+A `BFormDatalist` without a connected input shows nothing, and there is no error or warning about it.
+If the options don't appear, check that the input has a `list` attribute that matches the `id` of the
+`<datalist>`.
+:::
 
 See also:
 
@@ -203,9 +239,9 @@ feedback.
 
 With `validate`, the form also keeps `aria-invalid` in sync for assistive technology, as Bootstrap's
 validation starter script does: `BFormInput`, `BFormTextarea`, `BFormSelect`, `BFormOtp`,
-`BFormRange`, `BFormCheckbox` and `BFormRadio` get `aria-invalid="true"` when the browser reports
-them invalid on submit, or when they are left or changed while invalid, and lose it as soon as the
-value becomes valid or the form is reset. A control with its own non-null `state` (or
+`BFormRange`, `BFormCheckbox`, `BFormRadio` and the editable `BCombobox` get `aria-invalid="true"`
+when the browser reports them invalid on submit, or when they are left or changed while invalid, and
+lose it as soon as the value becomes valid or the form is reset. A control with its own non-null `state` (or
 `aria-invalid` prop) keeps that instead.
 
 Where the attribute goes for checks and radios:
