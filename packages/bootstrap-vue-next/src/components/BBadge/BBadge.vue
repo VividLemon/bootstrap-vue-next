@@ -24,7 +24,7 @@ const _props = withDefaults(defineProps<BBadgeProps>(), {
   pill: false,
   tag: 'span',
   placement: undefined,
-  variant: null,
+  variant: undefined,
   // Link props
   // All others use defaults
   active: undefined,

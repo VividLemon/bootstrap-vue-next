@@ -71,7 +71,7 @@ const props = withDefaults(defineProps<Omit<BFormCheckboxGroupProps<Options>, 'm
   required: false,
   size: undefined,
   stacked: false,
-  state: null,
+  state: undefined,
   switches: false,
 })
 const optionFields = computed(() => resolveOptionFields(props.fields))

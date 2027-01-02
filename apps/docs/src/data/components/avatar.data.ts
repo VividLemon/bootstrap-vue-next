@@ -68,7 +68,7 @@ export default {
         },
         variant: {
           type: 'AvatarVariant | null',
-          default: null,
+          default: undefined,
           description: "Avatar style: `'subtle'` renders `.avatar-subtle`",
         },
       } satisfies PropRecord<keyof BAvatarProps>,

@@ -174,7 +174,7 @@ const _props = withDefaults(defineProps<Omit<BFormFileProps, 'modelValue'>>(), {
   required: false,
   showFileNames: false,
   size: undefined,
-  state: null,
+  state: undefined,
 })
 const props = useDefaults(_props, 'BFormFile')
 const { disabled: isDisabled } = useGroupMerged(props)

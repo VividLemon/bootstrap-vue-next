@@ -61,7 +61,7 @@ const _props = withDefaults(defineProps<Omit<BFormRadioGroupBaseProps, 'modelVal
   required: false,
   size: undefined,
   stacked: false,
-  state: null,
+  state: undefined,
 })
 const props = useDefaults(_props, 'BFormRadioGroup')
 defineSlots<BFormRadioGroupSlots>()

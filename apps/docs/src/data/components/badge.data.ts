@@ -45,7 +45,7 @@ export default {
           },
           variant: {
             type: 'BadgeVariant | null',
-            default: null,
+            default: undefined,
             description:
               "Badge style: `'subtle'` (`.badge-subtle`, subtle theme background) or `'outline'` (`.badge-outline`, theme border on a transparent background). Leave unset for the solid default",
           },

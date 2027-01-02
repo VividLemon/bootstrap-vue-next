@@ -69,7 +69,7 @@ const props = withDefaults(defineProps<Omit<BFormSelectProps<Options>, 'modelVal
   required: false,
   selectSize: 0,
   size: undefined,
-  state: null,
+  state: undefined,
 })
 const optionFields = computed(() => resolveOptionFields(props.fields))
 defineSlots<BFormSelectSlots<FlatOptions<Options>>>()

@@ -103,7 +103,7 @@ const _props = withDefaults(defineProps<Omit<BFormSpinbuttonProps, 'modelValue'>
   repeat: undefined,
   required: false,
   size: undefined,
-  state: null,
+  state: undefined,
   step: defaultValues.step,
   vertical: false,
   wrap: false,

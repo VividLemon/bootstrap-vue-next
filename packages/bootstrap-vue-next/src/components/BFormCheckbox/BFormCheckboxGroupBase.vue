@@ -55,7 +55,7 @@ const _props = withDefaults(defineProps<Omit<BFormCheckboxGroupBaseProps, 'model
   required: false,
   size: undefined,
   stacked: false,
-  state: null,
+  state: undefined,
   switches: false,
 })
 const props = useDefaults(_props, 'BFormCheckboxGroup')

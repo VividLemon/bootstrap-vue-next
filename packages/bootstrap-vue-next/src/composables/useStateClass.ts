@@ -1,7 +1,7 @@
 import { computed, type MaybeRefOrGetter, toValue } from 'vue'
 import type { ValidationState } from '../types/CommonTypes'
 
-export const useStateClass = (value: MaybeRefOrGetter<ValidationState>) => {
+export const useStateClass = (value: MaybeRefOrGetter<ValidationState | undefined>) => {
   const stateClass = computed(() => {
     const resolvedValue = toValue(value)
 

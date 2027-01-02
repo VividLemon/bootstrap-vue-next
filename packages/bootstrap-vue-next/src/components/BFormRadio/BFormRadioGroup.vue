@@ -70,7 +70,7 @@ const props = withDefaults(defineProps<Omit<BFormRadioGroupProps<Options>, 'mode
   required: false,
   size: undefined,
   stacked: false,
-  state: null,
+  state: undefined,
 })
 const optionFields = computed(() => resolveOptionFields(props.fields))
 defineSlots<BFormRadioGroupSlots<Options[number]>>()
