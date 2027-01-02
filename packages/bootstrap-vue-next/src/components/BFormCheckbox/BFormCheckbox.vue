@@ -168,8 +168,13 @@ const resolvedProps = computed(() => ({
   switch: props.switch ?? parentData?.switch.value ?? propDefaults.switch,
   state: props.state ?? parentData?.state.value ?? propDefaults.state,
   size: props.size ?? parentData?.size.value ?? propDefaults.size,
+  // Only an unset variant falls back; `null` clears it
   buttonVariant:
-    props.buttonVariant ?? parentData?.buttonVariant.value ?? propDefaults.buttonVariant,
+    props.buttonVariant !== undefined
+      ? props.buttonVariant
+      : parentData
+        ? parentData.buttonVariant.value
+        : propDefaults.buttonVariant,
   buttonColor: resolvePartColor(
     props.buttonColor,
     parentData?.buttonColor.value ?? propDefaults.buttonColor,

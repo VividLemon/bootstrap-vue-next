@@ -30,6 +30,10 @@ In the above example, each key of the components object corresponds to a Vue com
 
 The special key `global` can be used to set a default value for a prop across all components. For example, if you set type: 'grow' under global, all components that have a type prop will default to 'grow', regardless of whether the component's prop definition accepts it.
 
+A prop you set on a component always wins over a global default, also when you set it to `false` or `null`. A default under the component's name wins over one under `global`.
+
+A global default of `null` clears the component's own default, as passing `null` to the prop does. For example, `BButton: { variant: null }` renders buttons without the `btn-solid` class. `undefined` means "not set", so the next default applies.
+
 Please note that using global is a significant decision that can have wide-ranging effects on your application, so use it judiciously. For example, one use case is the Nuxt plugin, which sets `teleportsTo` to the Nuxt `#teleports` target, providing a designated area for teleporting components.
 
 ## Limitations with `modelValues`

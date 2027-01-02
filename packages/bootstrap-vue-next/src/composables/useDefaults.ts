@@ -106,9 +106,12 @@ function internalUseDefaults(props: Record<string, any> = {}, name?: string) {
       if (prop === 'class' || prop === 'style') {
         return [componentDefaults.value?.[prop], propValue].filter((v) => v != null)
       } else if (typeof prop === 'string' && !propIsDefined(vm.vnode, prop)) {
-        return (
-          componentDefaults.value?.[prop] ?? (defaults.value as any)?.global?.[prop] ?? propValue
-        )
+        // Only `undefined` means "not set": a default of `null` clears the component's own default,
+        // as passing `null` to the prop does
+        const componentDefault = componentDefaults.value?.[prop]
+        if (componentDefault !== undefined) return componentDefault
+        const globalDefault = (defaults.value as any)?.global?.[prop]
+        return globalDefault !== undefined ? globalDefault : propValue
       }
       return propValue
     },
