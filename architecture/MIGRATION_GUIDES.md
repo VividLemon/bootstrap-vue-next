@@ -12,7 +12,7 @@ How the migration guides in the docs and the public migration skills are split b
 - **One guide per major version.** A minor breaking version (v100 → v101) never gets its own guide: there will never be a v101 guide. Its items go into the v100 guide.
 - **Each item names its version.** The frontmatter has `introducedIn: v101`, and the title, the `#` heading and the entry in the guide's list start with `v101: `. A page holds the changes of one version, so a v101 change to `BAlert` is a new page, `v100/components/balert-v101.md` with the id `v101-balert`, not a new row on the v100 page.
 - **Each guide describes its own version only.** The v1 guide uses the v1 API in its text and examples, and links to the published v1 docs. Those links move to `/v1/` once [the docs of more than one version are published](./BOOTSTRAP_V6_MIGRATION.md#post-migration-publish-the-docs-of-more-than-one-version). Don't update it to a newer API. Its examples are in `v1/snippets/`, which is not type-checked, linted or rendered, because they would not run on a newer version.
-- **Ids are unique across guides.** Ids of the v1 guide have no prefix. All others start with their version (`v100-balert`). The MCP server looks entries up by id.
+- **Ids are unique across guides.** Ids of the v1 guide have no prefix. All others start with their version (`v100-balert`). Component pages link to their item by id (`migrationGuide` in the frontmatter).
 - The **Migrate** button in the navbar opens the newest guide. Its entry page starts with an alert that links to the v1 guide.
 
 `apps/docs/src/utils/migrationGuide.ts` lists the guides. `apps/docs/tests/migration-guide.test.ts` checks the folders, prefixes, ids and lists.

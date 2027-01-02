@@ -21,7 +21,6 @@ jobs:
     outputs:
       releases_created: ${{ steps.release.outputs.releases_created }}
       bootstrap_vue_next_release_created: ${{ steps.release.outputs['packages/bootstrap-vue-next--release_created'] }}
-      mcp_release_created: ${{ steps.release.outputs['packages/mcp--release_created'] }}
 
     steps:
       - name: Use Release Please
@@ -48,7 +47,7 @@ jobs:
         if: ${{ steps.release.outputs.releases_created == 'true' }}
 
       - name: Build Library
-        run: vp run --filter bootstrap-vue-next --filter @bootstrap-vue-next/nuxt --filter @bootstrap-vue-next/mcp build
+        run: vp run --filter bootstrap-vue-next --filter @bootstrap-vue-next/nuxt build
         if: ${{ steps.release.outputs.releases_created == 'true' }}
 
       # bun publish supports neither npm trusted publishing (OIDC) nor provenance, so Bun only packs
@@ -68,13 +67,6 @@ jobs:
           bun pm pack --destination "$RUNNER_TEMP/pack-nuxt" --ignore-scripts
           npm publish "$RUNNER_TEMP"/pack-nuxt/*.tgz --tag latest --access public
         if: ${{ steps.release.outputs.releases_created == 'true' && steps.release.outputs['packages/nuxt--release_created'] == 'true' }}
-
-      - name: Publish MCP
-        working-directory: packages/mcp
-        run: |
-          bun pm pack --destination "$RUNNER_TEMP/pack-mcp" --ignore-scripts
-          npm publish "$RUNNER_TEMP"/pack-mcp/*.tgz --tag latest --access public
-        if: ${{ steps.release.outputs.releases_created == 'true' && steps.release.outputs['packages/mcp--release_created'] == 'true' }}
 
   # Building and deploying the docs are separate jobs on purpose: when
   # upload-pages-artifact and deploy-pages run in the same job, deploy-pages can

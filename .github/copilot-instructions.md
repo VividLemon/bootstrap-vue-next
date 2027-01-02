@@ -21,7 +21,6 @@ Always reference these instructions first and fallback to search or bash command
 
 - Bootstrap Vue Next core package: `bun run --filter bootstrap-vue-next build` -- 27 seconds
 - Nuxt package: `bun run --filter @bootstrap-vue-next/nuxt build` -- 25 seconds
-- MCP package: `bun run --filter @bootstrap-vue-next/mcp build` -- ~5 seconds
 - Playground app: `bun run --filter playground build` -- 8 seconds
 - **NEVER** try to build docs app directly - it fails due to network connectivity (OpenCollective API)
 
@@ -91,8 +90,7 @@ add new props to the core packages' components, you must build the documentation
 ```plaintext
 packages/
 ├── bootstrap-vue-next/     # Main Vue 3 component library
-├── nuxt/                   # Nuxt 3 module
-└── mcp/                    # MCP (Model Context Protocol) server, published to npm
+└── nuxt/                   # Nuxt 3 module
 
 apps/
 ├── docs/                   # VitePress documentation site
@@ -110,7 +108,6 @@ templates/
 - `packages/bootstrap-vue-next/src/styles/` - SCSS styles
 - `packages/nuxt/` - Nuxt 3 integration module
 - `packages/nuxt/test/` - Nuxt e2e tests (SSR and Nuxt-specific)
-- `packages/mcp/src/` - MCP server source code
 - `apps/playground/src/` - User scenario testing
 
 ### Important Files

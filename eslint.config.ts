@@ -41,7 +41,7 @@ export default defineConfigWithVueTs(
 
   {
     name: 'bvn/node',
-    files: ['packages/mcp/**/*.ts', '**/*.config.{ts,mts,js,mjs}'],
+    files: ['**/*.config.{ts,mts,js,mjs}'],
     languageOptions: { globals: globals.node },
   },
 
@@ -56,8 +56,6 @@ export default defineConfigWithVueTs(
     ...pluginVitest.configs.recommended,
     name: 'bvn/tests',
     files: ['**/*.spec.{ts,tsx}', '**/*.test.{ts,tsx}', '**/__tests__/**/*.{ts,tsx}'],
-    // packages/mcp tests run on node:test, not Vitest
-    ignores: ['packages/mcp/**'],
     rules: {
       ...pluginVitest.configs.recommended.rules,
       'vue/one-component-per-file': 'off',
