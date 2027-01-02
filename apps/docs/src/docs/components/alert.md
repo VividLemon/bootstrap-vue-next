@@ -65,6 +65,8 @@ The **interval** prop determines how frequently the timer updates. While the def
 
 <<< DEMO ./demo/AlertAutoDismissible.vue
 
+The `trigger` of the `hide` and `hidden` events tells what closed the alert: `'timeout'` (the countdown ended), `'close'` (the close button), `'link'` (the link of a dismissible alert was clicked), `'modelValue'` (`v-model` was set to `false`), or what you passed to `hide()`.
+
 ## Transitions
 
 Like Bootstrap's alerts, `BAlert` only animates its exit: when it is dismissed, the `.hiding` class fades it out, then the alert is removed from the DOM and `hidden` is emitted. Showing an alert is instant.

@@ -25,6 +25,7 @@ const build = (
     store,
     id,
     ref({ component: {} as never, id, fns: built.fns, props } as DialogOrchestratorArrayValue),
+    options.createOptions?.signal,
   )
   return { ...built, store }
 }
@@ -162,6 +163,19 @@ describe('buildController', () => {
     it('get returns the current store item', () => {
       const { controller, store } = build({ title: 'Hello' })
       expect(controller.get()).toBe(store.get('item'))
+    })
+
+    it('ref is the instance BOrchestrator sets, and cannot be assigned', () => {
+      const { controller, fns } = build()
+      expect(controller.ref).toBeNull()
+      const instance = {} as never
+      fns.setRef(instance)
+      expect(controller.ref).toBe(instance)
+      expect(() => {
+        // @ts-expect-error `ref` is read-only
+        controller.ref = null
+      }).toThrow(TypeError)
+      expect(controller.ref).toBe(instance)
     })
 
     it('controller implements AsyncDisposable', () => {
@@ -408,6 +422,69 @@ describe('buildController', () => {
     })
   })
 
+  describe('two show/hide components in one item', () => {
+    it('events of the earlier one do not settle show()', async () => {
+      const { controller, fns } = build()
+      const alert = connect(fns)
+      const toast = connect(fns)
+      alert.mount()
+      toast.mount()
+      const shown = controller.show()
+      await flush()
+      expect(toast.state.value).toBe('shown')
+
+      void alert.machine.show()
+      await flush()
+      void alert.machine.hide('close')
+      await flush()
+      expect(alert.names()).toContain('hidden')
+      expect(await isSettled(shown)).toBe(false)
+
+      controller.hide('ok')
+      expect((await shown).trigger).toBe('ok')
+    })
+
+    it('the earlier one starting to hide does not settle a resolveOnHide show()', async () => {
+      const { controller, fns } = build({}, { createOptions: { resolveOnHide: true } })
+      const alert = connect(fns)
+      const toast = connect(fns)
+      alert.mount()
+      toast.mount()
+      const shown = controller.show()
+      await flush()
+      void alert.machine.show()
+      await flush()
+      void alert.machine.hide('close')
+      expect(await isSettled(shown)).toBe(false)
+      controller.hide('ok')
+      expect((await shown).trigger).toBe('ok')
+    })
+
+    it('a waiting show goes to the last one, once that one has mounted', async () => {
+      const { controller, fns } = build()
+      const alert = connect(fns)
+      const toast = connect(fns)
+      void controller.show()
+      alert.mount()
+      expect(toast.names()).toEqual([])
+      toast.mount()
+      await flush()
+      expect(toast.state.value).toBe('shown')
+      expect(alert.names()).toEqual([])
+    })
+
+    it('one that connects while the item is shown ends the open show() with dispose', async () => {
+      const { controller, fns } = build()
+      const toast = connect(fns)
+      toast.mount()
+      const shown = controller.show()
+      await flush()
+      connect(fns).mount()
+      expect(await isSettled(shown)).toBe(true)
+      expect((await shown).trigger).toBe('dispose')
+    })
+  })
+
   describe('results', () => {
     it('maps the settling event through toResult, reading the component after its hide returned', async () => {
       const { controller, fns } = build(
@@ -415,7 +492,7 @@ describe('buildController', () => {
         { toResult: (event, instance) => ({ trigger: event.trigger, instance }) },
       )
       const item = connect(fns)
-      controller.ref = { returnValue: 'saved' } as never
+      fns.setRef({ returnValue: 'saved' } as never)
       item.mount()
       const shown = controller.show()
       await flush()
@@ -697,6 +774,62 @@ describe('buildController', () => {
       scope.abort()
       await flush()
       expect(stateOf(controller)).toBe('shown')
+    })
+  })
+
+  describe('create({signal})', () => {
+    it('destroys the item when the signal aborts: hides it with trigger destroy, then removes it', async () => {
+      const scope = new AbortController()
+      const { controller, fns, store } = build({}, { createOptions: { signal: scope.signal } })
+      const item = connect(fns)
+      item.mount()
+      const shown = controller.show()
+      await flush()
+
+      scope.abort()
+      expect((await shown).trigger).toBe('destroy')
+      await flush()
+      expect(store.has('item')).toBe(false)
+      expect((await controller.show()).trigger).toBe('dispose')
+    })
+
+    it('destroys an item that has not mounted yet', async () => {
+      const scope = new AbortController()
+      const { controller, store } = build({}, { createOptions: { signal: scope.signal } })
+      const shown = controller.show()
+      scope.abort()
+      expect((await shown).trigger).toBe('destroy')
+      expect(store.has('item')).toBe(false)
+    })
+
+    it('does not create the item when the signal is already aborted', async () => {
+      const { controller, store } = build({}, { createOptions: { signal: AbortSignal.abort() } })
+      expect(store.has('item')).toBe(false)
+      expect(controller.get()).toBeUndefined()
+      expect((await controller.show()).trigger).toBe('dispose')
+      await controller.destroy()
+    })
+
+    it('an already aborted signal leaves the item under the same id alone', async () => {
+      const store = newStore()
+      const first = build({ title: 'first' }, {}, { store })
+      build({}, { createOptions: { signal: AbortSignal.abort() } }, { store })
+      await flush()
+      expect(first.controller.get()?.value.props.title).toBe('first')
+    })
+
+    it.each(['destroyed', 'replaced'])('stops listening once the item is %s', async (how) => {
+      const { signal } = new AbortController()
+      const add = vi.spyOn(signal, 'addEventListener')
+      const remove = vi.spyOn(signal, 'removeEventListener')
+      const store = newStore()
+      const { controller } = build({}, { createOptions: { signal } }, { store })
+      expect(add).toHaveBeenCalledTimes(1)
+      expect(remove).not.toHaveBeenCalled()
+
+      if (how === 'destroyed') await controller.destroy()
+      else build({}, {}, { store })
+      expect(remove).toHaveBeenCalledWith('abort', add.mock.calls[0]?.[1])
     })
   })
 

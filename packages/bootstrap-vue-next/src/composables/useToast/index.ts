@@ -100,7 +100,7 @@ export const useToast = () => {
       },
     })
 
-    addItem(toastItems, storeId, value)
+    addItem(toastItems, storeId, value, createOptions.signal)
 
     onScopeDispose(async () => {
       await controller[Symbol.asyncDispose]()

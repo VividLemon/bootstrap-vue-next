@@ -880,6 +880,26 @@ describe('alert', () => {
     expect($div.classes()).not.toContain('hiding')
   })
 
+  it('hides with trigger timeout when its countdown ends', async () => {
+    const wrapper = mount(BAlert, { props: { modelValue: 50, interval: 10 } })
+    await vi.waitFor(() => expect(wrapper.emitted('hidden')).toHaveLength(1))
+    expect(wrapper.emitted('hide')?.[0]?.[0]).toMatchObject({ trigger: 'timeout' })
+    expect(wrapper.emitted('hidden')?.[0]?.[0]).toMatchObject({ trigger: 'timeout' })
+    expect(wrapper.emitted('timeout')).toBeUndefined()
+  })
+
+  it('hides with trigger link when its link is clicked', async () => {
+    const wrapper = mount(BAlert, {
+      props: { modelValue: true, href: '#', dismissible: true },
+      slots: { default: 'link content' },
+    })
+    await wrapper.getComponent(BLink).trigger('click')
+    await vi.waitFor(() => expect(wrapper.emitted('hidden')).toHaveLength(1))
+    expect(wrapper.emitted('hide')?.[0]?.[0]).toMatchObject({ trigger: 'link' })
+    expect(wrapper.emitted('hidden')?.[0]?.[0]).toMatchObject({ trigger: 'link' })
+    expect(wrapper.emitted('link')).toBeUndefined()
+  })
+
   // BLink rendering
   it('renders BLink when href prop is provided', () => {
     const wrapper = mount(BAlert, {

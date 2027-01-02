@@ -220,13 +220,27 @@ export const buildController = <
   const link: OrchestratorItemLink = {
     key,
     connect: (target) => {
+      // The component mounted before this one is no longer the one in use, so the hide that would
+      // end its open show is ignored: end the show now, as when it unmounts. A show still waiting
+      // for a component to mount goes to this one
+      if (mounted) settle(cycle, new BvTriggerableEvent('hidden', { trigger: 'dispose' }))
       showHide = target
       mounted = false
+      // Another component may connect later (a custom `component` that renders two): only the last
+      // one is the one in use, and what the earlier ones report is ignored
+      const inUse = () => showHide === target
       return {
-        ...connection,
+        onEvent: (event) => {
+          if (inUse()) connection.onEvent(event)
+        },
+        onState: (next) => {
+          if (inUse()) connection.onState(next)
+        },
+        mounted: () => {
+          if (inUse()) connection.mounted()
+        },
         disconnect: () => {
-          // Another component connected since: it is the one in use
-          if (showHide !== target) return
+          if (!inUse()) return
           showHide = undefined
           mounted = false
           // The machine settles its own requests silently when it is disposed; so does this cycle
@@ -255,16 +269,32 @@ export const buildController = <
       return
     }
     // Nothing is on screen: cancel the show waiting for the component
+    const wasPending = showPending
     showPending = false
     // A `modelValue` from the item's props would still show it when it mounts
     const item = findItem()
-    if (item?.value.props.modelValue) controller.set({ modelValue: false } as never)
-    settle(cycle, new BvTriggerableEvent('hidden', { trigger: trigger ?? null }))
+    const hadModel = !!item?.value.props.modelValue
+    if (hadModel) controller.set({ modelValue: false } as never)
+    const event = new BvTriggerableEvent('hidden', {
+      cancelable: false,
+      componentId: typeof id === 'string' ? id : null,
+      trigger: trigger ?? null,
+    })
+    settle(cycle, event)
+    // No component emits `hidden` for a show that was cancelled before it mounted, so the listener
+    // is called here. One that is set up already emits it itself when its `modelValue` turns false
+    if (hadModel ? !showHide : wasPending) item?.value.props.onHidden?.(event)
+  }
+
+  /** The `create({signal})` was aborted */
+  const destroyOnAbort = () => {
+    void controller.destroy()
   }
 
   /** The item left the store. A mounted component settles the open cycle when it unmounts */
   const release = () => {
     released = true
+    createOptions.signal?.removeEventListener('abort', destroyOnAbort)
     if (showHide && mounted) return
     showPending = false
     settle(cycle, new BvTriggerableEvent('hidden', { trigger: 'dispose' }))
@@ -280,13 +310,9 @@ export const buildController = <
 
   const controller = {
     id,
-    // A getter so the public API keeps returning the instance itself rather than the ref
-    // v100 TODO: expose it as `ref: readonly(instance)`. Exposing a Ref is a breaking change, so it waits for a major
+    // No setter: only the item `BOrchestrator` renders sets it, through `fns.setRef`
     get ref() {
       return instance.value
-    },
-    set ref(value: ComponentPublicInstance<TComponent> | null) {
-      instance.value = value
     },
     get state() {
       return state()
@@ -364,12 +390,19 @@ export const buildController = <
     },
   } as InternalComponentController<TComponent, Item, TResult>
 
+  // Already aborted: `addItem` does not store the item, so there is nothing to listen for
+  if (createOptions.signal?.aborted) {
+    destroyOnAbort()
+  } else {
+    createOptions.signal?.addEventListener('abort', destroyOnAbort, { once: true })
+  }
+
   return {
     controller,
     fns: {
       link,
       setRef: (value) => {
-        controller.ref = value as ComponentPublicInstance<TComponent> | null
+        instance.value = value as ComponentPublicInstance<TComponent> | null
       },
       destroy: controller.destroy,
       release,
@@ -383,13 +416,16 @@ export const buildController = <
 
 /**
  * Adds a created item to the store. It replaces an item with the same id, whose controller is told
- * so: a `show()` waiting for that item to mount would never settle
+ * so: a `show()` waiting for that item to mount would never settle. With an aborted `signal` (of
+ * the `create()` options) nothing is added or replaced: the item was destroyed already
  */
 export const addItem = <TItem extends Ref<OrchestratorArrayValue>>(
   items: Map<ControllerKey, TItem>,
   id: ControllerKey,
   item: TItem,
+  signal?: AbortSignal,
 ): void => {
+  if (signal?.aborted) return
   const replaced = items.get(id)
   items.set(id, item)
   replaced?.value.fns.release()

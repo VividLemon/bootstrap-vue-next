@@ -115,6 +115,8 @@ tooltip on `click` events, set `triggers="click"`.
 
 <<< DEMO ./demo/TooltipTriggers.vue#template{vue-html}
 
+The `trigger` of the `hide` and `hidden` events says what hid the tooltip: `'hover'`, `'focus'`, `'toggle'` (a click on the activator) and the others [listed for `BPopover`](/docs/components/popover#what-hid-the-popover).
+
 To take finer control of tooltip visibility, you can use the [useComponentToggle](/docs/composables/useComponentToggle) or
 [usePopover](/docs/composables/usePopover). Alternately, you can set `:triggers="null"`
 and use the [`v-model`](#programmatic-control-via-v-model) or

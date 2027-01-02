@@ -43,7 +43,7 @@ that, changes to the `reactive()` object are no longer picked up, so prefer a `r
 
 ### Advanced Creation
 
-For more control, pass a second argument (read once): `component` renders a custom component, and `slots` defines slot content. It also takes `resolveOnHide`. A custom `component` must render a `BPopover` or `BTooltip`: the controller shows and hides the first show/hide component it renders.
+For more control, pass a second argument (read once): `component` renders a custom component, and `slots` defines slot content. It also takes `resolveOnHide`, and `signal`, an `AbortSignal` that destroys the popover when aborted (an already aborted one creates none). A custom `component` must render a `BPopover` or `BTooltip`: the controller shows and hides that one (the last one, if it renders several show/hide components next to each other).
 
 <<< DEMO ./demo/UsePopoverAdvanced.vue
 

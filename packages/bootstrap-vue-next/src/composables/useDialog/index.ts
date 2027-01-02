@@ -148,7 +148,7 @@ export const useDialog = () => {
       },
     })
 
-    addItem(dialogItems, storeId, value)
+    addItem(dialogItems, storeId, value, createOptions.signal)
 
     onScopeDispose(async () => {
       await controller[Symbol.asyncDispose]()

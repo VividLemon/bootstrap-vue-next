@@ -35,7 +35,7 @@
         </template>
         <template v-if="(props.tooltip && !slots.title && !props.title) || !props.tooltip">
           <div :class="props.tooltip ? 'tooltip-inner' : 'popover-body'" v-bind="props.bodyAttrs">
-            <slot v-bind="sharedSlots">{{ props.body }}{{ attrs.content }}</slot>
+            <slot v-bind="sharedSlots">{{ props.body }}</slot>
           </div>
         </template>
       </div>
@@ -86,6 +86,7 @@ import type {
   PopoverActivatorProps,
   BPopoverActivatorSlotsData,
   BPopoverEmits,
+  BPopoverHideTrigger,
   BPopoverProps,
   BPopoverSlots,
   ShowHideSlotsData,
@@ -301,6 +302,12 @@ const startAutoUpdate = () => {
 // Bootstrap v6 fades tooltips and popovers in CSS: `.show` is toggled and `shown` / `hidden`
 // fire once the element's own transition ended. `.popover-instant` / `.tooltip-instant` skip it.
 const { run } = useCssTransition(floatingElement)
+/** The events of these triggers are not named like them: `toggle` is emitted by `toggle()` */
+const triggerEvents: Readonly<Record<string, string>> = {
+  toggle: 'click',
+  hover: 'pointerleave',
+  focus: 'blur',
+} satisfies Partial<Record<BPopoverHideTrigger, keyof BPopoverEmits>>
 const { state, visible, isActive, instant, contentShowing, show, hide, toggle } = useShowHide(
   { modelValue, props, emit: emit as EmitFn, element: floatingElement, id: computedId },
   {
@@ -308,6 +315,7 @@ const { state, visible, isActive, instant, contentShowing, show, hide, toggle } 
       if (value) startAutoUpdate()
       return run()
     },
+    triggerEvent: (trigger) => triggerEvents[trigger] ?? trigger,
   },
 )
 watch(isActive, (value) => {
@@ -381,7 +389,7 @@ const isElementAndTriggerOutside = () => {
 }
 
 let looptimeout: ReturnType<typeof setTimeout> | undefined
-const tryHide = (e?: Readonly<Event>) => {
+const tryHide = (trigger: 'hover' | 'focus') => {
   const { triggerIsOutside, isOutside } = isElementAndTriggerOutside()
   const doc = getSafeDocument()
   if (
@@ -393,13 +401,19 @@ const tryHide = (e?: Readonly<Event>) => {
       (!computedTriggers.value.focus || !triggerElement.value?.contains(doc.activeElement))) ||
     (props.noninteractive && triggerIsOutside)
   ) {
-    void hide(e?.type)
+    void hide(trigger)
   } else {
     if (looptimeout) clearTimeout(looptimeout)
     looptimeout = setTimeout(() => {
-      tryHide(e)
+      tryHide(trigger)
     }, 50)
   }
+}
+const onPointerleave = () => {
+  tryHide('hover')
+}
+const onBlur = () => {
+  tryHide('focus')
 }
 
 watch(visible, () => {
@@ -412,9 +426,9 @@ defineExpose({
   toggle,
 })
 
-const localToggle = (e: Event) => {
+const localToggle = () => {
   if (isShowing()) {
-    void hide(e.type === 'click' ? 'click' : 'toggle')
+    void hide('toggle')
   } else {
     void show()
   }
@@ -453,11 +467,11 @@ const bind = () => {
   }
   if (triggers.hover) {
     el.addEventListener('pointerenter', localShow)
-    el.addEventListener('pointerleave', tryHide)
+    el.addEventListener('pointerleave', onPointerleave)
   }
   if (triggers.focus) {
     el.addEventListener('focus', localShow)
-    el.addEventListener('blur', tryHide)
+    el.addEventListener('blur', onBlur)
   }
   boundElement = el
 }
@@ -468,9 +482,9 @@ const unbind = () => {
   if (!el) return
   el.removeEventListener('click', localToggle)
   el.removeEventListener('pointerenter', localShow)
-  el.removeEventListener('pointerleave', tryHide)
+  el.removeEventListener('pointerleave', onPointerleave)
   el.removeEventListener('focus', localShow)
-  el.removeEventListener('blur', tryHide)
+  el.removeEventListener('blur', onBlur)
 }
 
 onClickOutside(
@@ -508,8 +522,8 @@ const activatorProps = computed<PopoverActivatorProps>(() => {
     ref: setSlotActivator,
     'aria-describedby': isActive.value ? computedId.value : undefined,
     ...(triggers.click ? { onClick: localToggle } : {}),
-    ...(triggers.hover ? { onPointerenter: localShow, onPointerleave: tryHide } : {}),
-    ...(triggers.focus ? { onFocus: localShow, onBlur: tryHide } : {}),
+    ...(triggers.hover ? { onPointerenter: localShow, onPointerleave } : {}),
+    ...(triggers.focus ? { onFocus: localShow, onBlur } : {}),
   }
 })
 const activatorSlotData = computed<BPopoverActivatorSlotsData>(() => ({

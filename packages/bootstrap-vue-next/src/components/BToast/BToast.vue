@@ -52,7 +52,7 @@
           :is="computedTag"
           class="toast-body"
           v-bind="computedBodyAttrs"
-          @click="computedLink ? hide() : () => {}"
+          @click="computedLink ? hide('link', true) : () => {}"
         >
           <slot v-bind="sharedSlots">
             {{ props.body }}
@@ -261,7 +261,8 @@ watch(isCountdownActive, (newValue) => {
     typeof modelValue.value === 'number' &&
     visible.value
   ) {
-    hide()
+    // Reported on `hide` / `hidden` only: `timeout` is not an event
+    void hide('timeout', true)
   }
 })
 

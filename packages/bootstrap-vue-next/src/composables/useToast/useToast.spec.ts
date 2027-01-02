@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { computed, defineComponent, h, nextTick, onMounted, ref, watchEffect } from 'vue'
 import { mount } from '@vue/test-utils'
+import BAlert from '../../components/BAlert/BAlert.vue'
 import BApp from '../../components/BApp/BApp.vue'
 import BOrchestrator from '../../components/BApp/BOrchestrator.vue'
 import BCollapse from '../../components/BCollapse/BCollapse.vue'
@@ -383,6 +384,64 @@ describe('useToast', () => {
     })
   })
 
+  it('closing another show/hide component of a custom component does not settle show()', async () => {
+    const WithAlert = defineComponent({
+      inheritAttrs: false,
+      setup: (_, { attrs }) => {
+        return () => [
+          h(BAlert, {
+            id: 'extra',
+            body: 'alert',
+            modelValue: true,
+            dismissible: true,
+            noTransition: true,
+          }),
+          h(BToast, attrs),
+        ]
+      },
+    })
+    let toast: ReturnType<ReturnType<typeof useToast>['create']> | undefined
+    const TestComponent = defineComponent({
+      setup() {
+        toast = useToast().create({ title: 'toast' }, { component: WithAlert })
+        return () => h('div')
+      },
+    })
+    const wrapper = mount(BApp, { slots: { default: () => h(TestComponent) } })
+    await nextTick()
+    const settled = vi.fn<(trigger: string | null) => void>()
+    void toast?.show().then((result) => settled(result.trigger))
+    await vi.waitFor(() => expect(stateOf(toast)).toBe('shown'))
+
+    const alert = wrapper.getComponent(BAlert)
+    await alert.get('.btn-close').trigger('click')
+    await vi.waitFor(() => expect(alert.emitted('hidden')).toHaveLength(1))
+    await nextTick()
+    expect(settled).not.toHaveBeenCalled()
+
+    toast?.hide('done')
+    await vi.waitFor(() => expect(settled).toHaveBeenCalledWith('done'))
+  })
+
+  it('create({signal}) removes the toast when aborted, and an aborted one creates none', async () => {
+    const scope = new AbortController()
+    let api: ReturnType<typeof useToast> | undefined
+    const TestComponent = defineComponent({
+      setup() {
+        api = useToast()
+        api.create({ id: 'scoped', modelValue: true }, { signal: scope.signal })
+        api.create({ id: 'late', modelValue: true }, { signal: AbortSignal.abort() })
+        return () => h('div')
+      },
+    })
+    const wrapper = mount(BApp, { slots: { default: () => h(TestComponent) } })
+    await vi.waitFor(() => expect(wrapper.findAllComponents(BToast)).toHaveLength(1))
+    expect(api?.list().map((toast) => toast.id)).toEqual(['scoped'])
+
+    scope.abort()
+    await vi.waitFor(() => expect(api?.list()).toHaveLength(0))
+  })
+
   it('calls onHide and onHidden from create() once per hide', async () => {
     const onHide = vi.fn<(event: BvTriggerableEvent) => void>()
     const onHidden = vi.fn<(event: BvTriggerableEvent) => void>()
@@ -451,6 +510,71 @@ describe('useToast', () => {
       })
       await new Promise((resolve) => setTimeout(resolve, 20))
       expect(settled).toBe(true)
+    })
+
+    /** Creates a toast and runs `act` before the orchestrator gets to render it */
+    const beforeRender = async (
+      props: Parameters<ReturnType<typeof useToast>['create']>[0],
+      act: (
+        api: ReturnType<typeof useToast>,
+        toast: ReturnType<ReturnType<typeof useToast>['create']>,
+      ) => void,
+    ) => {
+      const TestComponent = defineComponent({
+        setup() {
+          const api = useToast()
+          onMounted(() => act(api, api.create(props)))
+          return () => h('div')
+        },
+      })
+      const wrapper = mount(BApp, { slots: { default: () => h(TestComponent) } })
+      await vi.waitFor(() => expect(wrapper.findComponent(BToast).exists()).toBe(true))
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      return wrapper
+    }
+
+    it('hide(trigger, id) keeps the trigger, in the result and in onHidden', async () => {
+      const onHidden = vi.fn<(event: BvTriggerableEvent) => void>()
+      let shown: Promise<BvTriggerableEvent> | undefined
+      const wrapper = await beforeRender({ id: 'early', onHidden }, ({ hide }, toast) => {
+        shown = toast.show()
+        hide('route-change', 'early')
+      })
+      expect((await shown)?.trigger).toBe('route-change')
+      expect(onHidden).toHaveBeenCalledTimes(1)
+      expect(onHidden.mock.calls[0]?.[0]).toMatchObject({
+        eventType: 'hidden',
+        trigger: 'route-change',
+        componentId: 'early',
+      })
+      // It never shows
+      expect(wrapper.find('.toast').exists()).toBe(false)
+    })
+
+    it('calls onHidden for a toast its modelValue would have shown', async () => {
+      const onHidden = vi.fn<(event: BvTriggerableEvent) => void>()
+      await beforeRender({ modelValue: 5000, onHidden }, ({ hideAll }) => hideAll('logout'))
+      expect(onHidden.mock.calls.map(([event]) => event.trigger)).toEqual(['logout'])
+    })
+
+    it('does not call onHidden for a toast that was not going to show', async () => {
+      const onHidden = vi.fn<(event: BvTriggerableEvent) => void>()
+      await beforeRender({ onHidden }, ({ hideAll }) => hideAll('logout'))
+      expect(onHidden).not.toHaveBeenCalled()
+    })
+
+    it('onHidden can show the toast again', async () => {
+      let toast: ReturnType<ReturnType<typeof useToast>['create']> | undefined
+      const onHidden = vi.fn<() => void>(() => {
+        if (onHidden.mock.calls.length === 1) void toast?.show()
+      })
+      const wrapper = await beforeRender({ onHidden }, (_, created) => {
+        toast = created
+        void toast.show()
+        toast.hide('early')
+      })
+      expect(onHidden).toHaveBeenCalledTimes(1)
+      expect(wrapper.find('.toast').exists()).toBe(true)
     })
   })
 

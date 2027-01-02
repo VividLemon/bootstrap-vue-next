@@ -6,6 +6,7 @@ import type { BDialogProps, BPopoverProps, BToastProps, BTooltipProps } from './
 import type { ContainerPosition } from './Alignment'
 import type { BDialogSlots, BPopoverSlots, BToastSlots, BTooltipSlots } from './ComponentSlots'
 import type { BDialogEmits, BPopoverEmits, BToastEmits, BTooltipEmits } from './ComponentEmits'
+import type { BDialogHideTrigger } from './HideTriggers'
 import type { BvTriggerableEvent } from '../utils'
 import type { ShowHideState } from '../composables/showHideMachine'
 
@@ -31,8 +32,15 @@ export type OrchestratorCreateOptions<Slots extends Record<string, any> = Record
    */
   resolveOnHide?: boolean
   /**
+   * Destroys the item when aborted, as `destroy()` does: a shown item hides first, with the trigger
+   * `'destroy'`. If it is already aborted, the item is not created: nothing renders, and `show()`
+   * resolves with the trigger `'dispose'`
+   */
+  signal?: AbortSignal
+  /**
    * The component to render instead of the default one (`BDialog`, `BToast`, ...). It must render
-   * a show/hide component: the controller shows and hides the first one it renders
+   * a show/hide component: the controller shows and hides that one. If it renders several
+   * next to each other, the last one
    */
   component?: Readonly<Component>
   /** Slot content, by slot name: a slot function or a component */
@@ -60,7 +68,7 @@ export interface DialogResult<T = unknown> {
    * `'show-prevented'` (a `show` listener prevented the show; nothing was shown), or `null` (no
    * trigger)
    */
-  trigger: string | null
+  trigger: BDialogHideTrigger | 'dispose' | 'show-prevented' | (string & {}) | null
   /** `true` for the trigger `'ok'`, `false` for `'cancel'`, otherwise `null` */
   ok: boolean | null
   /**
@@ -78,7 +86,8 @@ export interface ComponentController<
   Result extends object = BvTriggerableEvent,
 > extends AsyncDisposable {
   id: ControllerKey
-  ref: ComponentPublicInstance<Component> | null
+  /** The mounted component's instance, `null` while there is none. Read-only */
+  readonly ref: ComponentPublicInstance<Component> | null
   show: (options?: OrchestratorShowOptions) => Promise<Result & AsyncDisposable>
   hide: (trigger?: string) => void
   toggle: () => void
@@ -113,8 +122,8 @@ export interface OrchestratorItemHandle<Props> {
 }
 
 /**
- * The show/hide component an orchestrated item renders, as its controller sees it. The first
- * component using `useShowHide` inside the item connects itself.
+ * The show/hide component an orchestrated item renders, as its controller sees it. The
+ * outermost component using `useShowHide` inside the item connects itself.
  *
  * @internal
  */

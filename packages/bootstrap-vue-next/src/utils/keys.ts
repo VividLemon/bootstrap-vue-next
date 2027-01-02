@@ -361,8 +361,9 @@ export type OrchestratorStoreObject = {
   tooltip: Map<string | symbol, Ref<TooltipOrchestratorArrayValue>>
 }
 /**
- * Provided around each item `BOrchestrator` renders. The first show/hide component inside it
- * connects its state machine to the item's controller and provides `null` to its descendants.
+ * Provided around each item `BOrchestrator` renders. A show/hide component inside it
+ * connects its state machine to the item's controller and provides `null` to its descendants. With
+ * several next to each other, the last one to connect is the one in use.
  *
  * @internal
  */
