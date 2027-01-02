@@ -51,7 +51,7 @@ export default {
             type: 'boolean',
             default: false, // TODO item not in string format
             description:
-              'When set to `true`, fills the button with the loading spinner and ignores `loading-text`',
+              'When set to `true`, fills the button with the loading spinner and hides `loading-text` visually. It still names the button for assistive technology',
           },
           loadingText: {
             type: 'string',
@@ -126,12 +126,13 @@ export default {
           description: 'The content to replace the default loader',
         },
         'loading-spinner': {
-          description: 'Replaces the default loading spinner. Bind `props` on a `BSpinner`',
+          description:
+            'Replaces the default loading spinner. Bind `props` on a `BSpinner`. The spinner needs no label: the button renders `loading-text` itself',
           scope: {
             props: {
               type: 'ButtonSpinnerProps',
               description:
-                'Bind with `v-bind="props"` on a `BSpinner`: `small` (from the button size) and `label` (the `loading-text`, only with `loading-fill`)',
+                'Bind with `v-bind="props"` on a `BSpinner`: `small` (from the button size)',
             },
           },
         },

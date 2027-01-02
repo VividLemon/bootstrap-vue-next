@@ -22,6 +22,8 @@
       <template v-if="!props.loadingFill">
         {{ props.loadingText }}
       </template>
+      <!-- Outside the spinner slot, so a custom spinner keeps the button's accessible name -->
+      <span v-else class="visually-hidden">{{ props.loadingText }}</span>
       <slot name="loading-spinner" :props="spinnerProps">
         <BSpinner v-bind="spinnerProps" />
       </slot>
@@ -80,7 +82,6 @@ defineSlots<BButtonSlots>()
 
 const spinnerProps = computed<ButtonSpinnerProps>(() => ({
   small: props.size !== 'lg',
-  label: props.loadingFill ? props.loadingText : undefined,
 }))
 
 const element = useTemplateRef<HTMLButtonElement | null>('element')

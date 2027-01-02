@@ -301,12 +301,11 @@ export type BBadgeSlots = {
 }
 
 /**
- * Props for the spinner in `BButton`'s `loading-spinner` slot: props of `BSpinner`. `label` is only
- * set with `loadingFill`, where the spinner is the button's only content
+ * Props for the spinner in `BButton`'s `loading-spinner` slot: props of `BSpinner`. There is no
+ * `label`: the button renders its loading text itself, visually hidden with `loadingFill`
  */
 export interface ButtonSpinnerProps {
   small: boolean
-  label?: string
 }
 
 export type BButtonSlots = {
