@@ -27,7 +27,7 @@
           v-if="slots.default || props.body"
           class="alert-body"
           v-bind="computedBodyAttrs"
-          @click="computedLink && props.dismissible ? hide() : () => {}"
+          @click="computedLink && props.dismissible ? hide('link', true) : () => {}"
         >
           <slot v-bind="sharedSlots">
             {{ props.body }}
@@ -236,7 +236,8 @@ watch(isCountdownActive, (newValue) => {
     typeof modelValue.value === 'number' &&
     visible.value
   ) {
-    hide()
+    // Reported on `hide` / `hidden` only: `timeout` is not an event
+    void hide('timeout', true)
   }
 })
 

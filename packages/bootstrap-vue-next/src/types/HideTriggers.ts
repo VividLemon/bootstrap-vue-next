@@ -62,6 +62,7 @@ export type BPopoverHideTrigger =
   | 'hover'
   | 'toggle'
 
-export type BAlertHideTrigger = HideTrigger | 'close'
+/** `'timeout'`: the countdown ended. `'link'`: the alert's or toast's own link was clicked */
+export type BAlertHideTrigger = HideTrigger | 'close' | 'link' | 'timeout'
 
 export type BToastHideTrigger = BAlertHideTrigger | OrchestratorHideTrigger

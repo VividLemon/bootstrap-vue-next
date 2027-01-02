@@ -64,6 +64,8 @@ The **interval** prop determines how frequently the timer updates. While the def
 
 <<< DEMO ./demo/ToastAutoDismiss.vue
 
+The `trigger` of the `hide` and `hidden` events tells what closed the toast: `'timeout'` (the countdown ended), `'close'` (the close button), `'link'` (its link was clicked), `'modelValue'` (`v-model` was set to `false`), or what you passed to `hide()`.
+
 ### Toast roles
 
 Toasts are rendered with a default `role` attribute of `'alert'` and `aria-live` attribute of
