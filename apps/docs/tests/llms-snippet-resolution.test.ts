@@ -18,8 +18,8 @@ const docsRoot = path.join(srcRoot, 'docs')
 
 describe('LLMS snippet resolution', () => {
   it('materializes fragment directives into fenced code blocks', () => {
-    const sourceMarkdownPath = path.join(docsRoot, 'migration-data/components/balert.md')
-    const content = '<<< FRAGMENT ../../demo/AlertBefore.vue#template{vue-html}'
+    const sourceMarkdownPath = path.join(docsRoot, 'migration-guide/v1/components/balert.md')
+    const content = '<<< FRAGMENT ../snippets/AlertBefore.vue#template{vue-html}'
 
     expect(resolveLLMSnippetDirectives(content, sourceMarkdownPath)).toBe(
       '```vue-html\n<BAlert show dismissible>I am an alert!</BAlert>\n```',
@@ -27,8 +27,8 @@ describe('LLMS snippet resolution', () => {
   })
 
   it('materializes demo directives into fenced code blocks', () => {
-    const sourceMarkdownPath = path.join(docsRoot, 'migration-data/components/balert.md')
-    const content = '<<< DEMO ../../demo/AlertAfter.vue#template{vue-html}'
+    const sourceMarkdownPath = path.join(docsRoot, 'migration-guide/v1/components/balert.md')
+    const content = '<<< DEMO ../snippets/AlertAfter.vue#template{vue-html}'
 
     expect(resolveLLMSnippetDirectives(content, sourceMarkdownPath)).toBe(
       '```vue-html\n<BAlert model-value dismissible>I am an alert!</BAlert>\n```',
@@ -39,32 +39,32 @@ describe('LLMS snippet resolution', () => {
     expect(toLLMOutputPath(path.join(docsRoot, 'components/index.md'), docsRoot)).toBe(
       'components.md',
     )
-    expect(toLLMOutputPath(path.join(docsRoot, 'migration-data/index.md'), docsRoot)).toBe(
-      'migration-data.md',
+    expect(toLLMOutputPath(path.join(docsRoot, 'migration-guide/v1/index.md'), docsRoot)).toBe(
+      'migration-guide/v1.md',
     )
   })
 
   it('normalizes base-prefixed request paths for LLM markdown routes', () => {
     expect(
       normalizeLLMOutputPath(
-        '/bootstrap-vue-next/docs/migration-data/components/balert.md',
+        '/bootstrap-vue-next/docs/migration-guide/v1/components/balert.md',
         '/bootstrap-vue-next/',
       ),
-    ).toBe('docs/migration-data/components/balert.md')
+    ).toBe('docs/migration-guide/v1/components/balert.md')
   })
 
   it('maps generated LLM paths back to source markdown files', () => {
-    expect(toSourceMarkdownPath('docs/migration-data/components/balert.md', srcRoot)).toBe(
-      path.join(srcRoot, 'docs/migration-data/components/balert.md'),
+    expect(toSourceMarkdownPath('docs/migration-guide/v1/components/balert.md', srcRoot)).toBe(
+      path.join(srcRoot, 'docs/migration-guide/v1/components/balert.md'),
     )
-    expect(toSourceMarkdownPath('docs/migration-data.md', srcRoot)).toBe(
-      path.join(srcRoot, 'docs/migration-data/index.md'),
+    expect(toSourceMarkdownPath('docs/migration-guide/v1.md', srcRoot)).toBe(
+      path.join(srcRoot, 'docs/migration-guide/v1/index.md'),
     )
   })
 
   it('materializes source markdown for dev LLM route fallbacks', () => {
     const materialized = getMaterializedSourceMarkdown(
-      'docs/migration-data/components/balert.md',
+      'docs/migration-guide/v1/components/balert.md',
       srcRoot,
     )
 
@@ -72,24 +72,24 @@ describe('LLMS snippet resolution', () => {
       '```vue-html\n<BAlert show dismissible>I am an alert!</BAlert>\n```',
     )
     expect(materialized?.content).not.toContain(
-      '<<< FRAGMENT ../../demo/AlertBefore.vue#template{vue-html}',
+      '<<< FRAGMENT ../snippets/AlertBefore.vue#template{vue-html}',
     )
   })
 
   it('rebuilds llms-full content from llms.txt links', () => {
     const rebuilt = rebuildLLMSFullContent(
-      `- [Guide](/bootstrap-vue-next/docs/migration-data.md)\n- [Components](/bootstrap-vue-next/components.md)`,
+      `- [Guide](/bootstrap-vue-next/docs/migration-guide/v1.md)\n- [Components](/bootstrap-vue-next/components.md)`,
       (outputPath) =>
         ({
           'components.md': '---\nurl: /bootstrap-vue-next/components.md\n---\n\n# Components',
-          'docs/migration-data.md':
-            '---\nurl: /bootstrap-vue-next/docs/migration-data.md\n---\n\n# Migration Knowledge Base',
+          'docs/migration-guide/v1.md':
+            '---\nurl: /bootstrap-vue-next/docs/migration-guide/v1.md\n---\n\n# Migration Knowledge Base',
         })[outputPath],
       '/bootstrap-vue-next/',
     )
 
     expect(rebuilt).toBe(
-      '---\nurl: /bootstrap-vue-next/docs/migration-data.md\n---\n\n# Migration Knowledge Base\n---\n\n---\nurl: /bootstrap-vue-next/components.md\n---\n\n# Components',
+      '---\nurl: /bootstrap-vue-next/docs/migration-guide/v1.md\n---\n\n# Migration Knowledge Base\n---\n\n---\nurl: /bootstrap-vue-next/components.md\n---\n\n# Components',
     )
   })
 
@@ -110,7 +110,7 @@ describe('LLMS snippet resolution', () => {
       [
         '## Breaking Change',
         '',
-        '**Icon support on `BAvatar` is deprecated:** a modern alternative exists. [Learn more about deprecation reasons](/docs/migration-data/patterns/overview#deprecation) – Use [unplugin-icons](/docs/icons) instead.',
+        '**Icon support on `BAvatar` is deprecated:** a modern alternative exists. [Learn more about deprecation reasons](/docs/migration-guide/v1/patterns/overview#deprecation) – Use [unplugin-icons](/docs/icons) instead.',
       ].join('\n'),
     )
   })
@@ -146,16 +146,16 @@ describe('LLMS snippet resolution', () => {
 
   it('materializes real migration pages with DeprecatedFeature into readable markdown', () => {
     const bembed = getMaterializedSourceMarkdown(
-      'docs/migration-data/components/bembed.md',
+      'docs/migration-guide/v1/components/bembed.md',
       srcRoot,
     )
     const bavatar = getMaterializedSourceMarkdown(
-      'docs/migration-data/components/bavatar.md',
+      'docs/migration-guide/v1/components/bavatar.md',
       srcRoot,
     )
 
     expect(bembed?.content).toContain(
-      '**`BEmbed` component is deprecated:** insufficient demand for initial release. [Learn more about deprecation reasons](/docs/migration-data/patterns/overview#deprecation) – This component will not be implemented for v1 due to insufficient demand.',
+      '**`BEmbed` component is deprecated:** insufficient demand for initial release. [Learn more about deprecation reasons](/docs/migration-guide/v1/patterns/overview#deprecation) – This component will not be implemented for v1 due to insufficient demand.',
     )
     expect(bembed?.content).not.toContain('<DeprecatedFeature')
     expect(bembed?.content).not.toContain('<script setup')
@@ -163,7 +163,9 @@ describe('LLMS snippet resolution', () => {
     expect(bavatar?.content).toContain(
       '**Icon support on `BAvatar` is deprecated:** a modern alternative exists.',
     )
-    expect(bavatar?.content).toContain('[unplugin-icons](/docs/icons)')
+    expect(bavatar?.content).toContain(
+      '[unplugin-icons](https://bootstrap-vue-next.github.io/bootstrap-vue-next/docs/icons)',
+    )
     expect(bavatar?.content).not.toContain('<BLink')
     expect(bavatar?.content).toContain('```vue-html')
   })
@@ -179,9 +181,9 @@ describe('LLMS snippet resolution', () => {
 
     expect(output).toBe(
       [
-        '**Old A is deprecated:** [Learn more about deprecation reasons](/docs/migration-data/patterns/overview#deprecation)',
+        '**Old A is deprecated:** [Learn more about deprecation reasons](/docs/migration-guide/v1/patterns/overview#deprecation)',
         '',
-        '**Old B is deprecated:** [Learn more about deprecation reasons](/docs/migration-data/patterns/overview#deprecation) – Use B.',
+        '**Old B is deprecated:** [Learn more about deprecation reasons](/docs/migration-guide/v1/patterns/overview#deprecation) – Use B.',
       ].join('\n'),
     )
   })
@@ -200,7 +202,7 @@ describe('LLMS snippet resolution', () => {
       [
         'Use `<DeprecatedFeature what="Old" />` to mark it.',
         'Write `<script setup>x</script>` at the top.',
-        '**Old is deprecated:** [Learn more about deprecation reasons](/docs/migration-data/patterns/overview#deprecation) – Write `<BLink href="/a">A</BLink>` instead.',
+        '**Old is deprecated:** [Learn more about deprecation reasons](/docs/migration-guide/v1/patterns/overview#deprecation) – Write `<BLink href="/a">A</BLink>` instead.',
         'Replace with `$1` or `$&`.',
       ].join('\n'),
     )
@@ -240,7 +242,7 @@ describe('LLMS snippet resolution', () => {
         '<DeprecatedFeature what="Old" :reason="DeprecationReason.BOOTSTRAP_NATIVE" />',
       ),
     ).toBe(
-      '**Old is deprecated:** achievable using Bootstrap classes natively. [Learn more about deprecation reasons](/docs/migration-data/patterns/overview#deprecation)',
+      '**Old is deprecated:** achievable using Bootstrap classes natively. [Learn more about deprecation reasons](/docs/migration-guide/v1/patterns/overview#deprecation)',
     )
   })
 
@@ -305,7 +307,7 @@ describe('LLMS snippet resolution', () => {
 
       expect(output).toBe(
         [
-          '**Old is deprecated:** [Learn more about deprecation reasons](/docs/migration-data/patterns/overview#deprecation)',
+          '**Old is deprecated:** [Learn more about deprecation reasons](/docs/migration-guide/v1/patterns/overview#deprecation)',
           '',
           '- `a` → use b',
           '- `c` → use d',
@@ -333,7 +335,7 @@ describe('LLMS snippet resolution', () => {
 
       expect(output).toBe(
         [
-          '**Old is deprecated:** [Learn more about deprecation reasons](/docs/migration-data/patterns/overview#deprecation) – Use this instead:',
+          '**Old is deprecated:** [Learn more about deprecation reasons](/docs/migration-guide/v1/patterns/overview#deprecation) – Use this instead:',
           '',
           '```vue',
           '<BButton />',

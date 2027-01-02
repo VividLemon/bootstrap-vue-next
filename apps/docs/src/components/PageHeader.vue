@@ -32,6 +32,7 @@ import { useMarkdownRenderer } from '../composables/useMarkdownRenderer'
 import { data as migrationData } from '../data/migration.data'
 import { appInfoKey } from '../../.vitepress/theme/keys'
 import { kebabToTitleCase } from '../utils/dataLoaderUtils'
+import { migrationGuides, migrationGuideUrl } from '../utils/migrationGuide'
 import MarkdownActionsMenu from './MarkdownActionsMenu.vue'
 
 interface AppInfo {
@@ -57,16 +58,6 @@ function toPascalCase(str: string): string {
  */
 function toCamelCase(str: string): string {
   return str.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())
-}
-
-function getFallbackMigrationUrl(anchorName?: string | null): string {
-  const baseUrl = '/docs/migration-data/patterns/overview'
-
-  if (anchorName === 'deprecation') {
-    return withBase(`${baseUrl}#deprecation`)
-  }
-
-  return withBase(baseUrl)
 }
 
 defineSlots<{
@@ -132,47 +123,26 @@ const sourceHref = computed(() =>
 )
 
 /**
- * Derive the migration docs link from the current page path.
- * - Components: kebab filename → PascalCase → prepend B → lowercase anchor
- *   e.g. "form-checkbox" → "BFormCheckbox" → "bformcheckbox"
+ * Link a component page to its page in the v100 guide.
+ * - kebab filename → `v100-b…` id, e.g. "form-checkbox" → "v100-bformcheckbox"
+ * - a page without its own item links to the guide's overview
  *
  * Frontmatter `migrationGuide` overrides:
- *   - string value: used as the anchor fragment (e.g. `migrationGuide: 'grid'`)
- *   - `false`: suppresses the button entirely
+ *   - string value: the id of the item, for a renamed component (e.g. `migrationGuide: 'v100-bmodal'`)
+ *   - `false`: hides the button
  */
 const migrationHref = computed(() => {
-  const fmOverride = frontmatter.value?.migrationGuide
-  if (fmOverride === false) return null
+  const override = frontmatter.value?.migrationGuide
+  if (override === false || inferredBase.value !== 'githubComponentsDirectory') return null
 
-  const base = inferredBase.value
-  if (!base || !page.value?.relativePath) return null
-
-  const segments = page.value.relativePath.split('/')
-  const filename = segments[segments.length - 1]?.replace(/\.md$/i, '')
-  if (!filename) return null
-
+  const filename = page.value?.relativePath.split('/').pop()?.replace(/\.md$/i, '')
   // Skip partials (prefixed with _)
-  if (filename.startsWith('_')) return null
+  if (!filename || filename.startsWith('_')) return null
 
-  let anchor: string | null = null
-  let migrationId: string | null = null
-
-  if (base === 'githubComponentsDirectory') {
-    // Derive: kebab → PascalCase → prepend B → lowercase
-    anchor = `b${toPascalCase(filename)}`.toLowerCase()
-    migrationId = anchor
-  }
-
-  if (typeof fmOverride === 'string' && fmOverride) {
-    const overrideMigration = migrationData.find((item) => item.id === fmOverride)
-    if (overrideMigration) return withBase(overrideMigration.url)
-    return getFallbackMigrationUrl(fmOverride)
-  }
-
-  const migration = migrationId ? migrationData.find((item) => item.id === migrationId) : null
-
-  if (migration) return withBase(migration.url)
-  return anchor ? getFallbackMigrationUrl(anchor) : null
+  const id = override || `v100-b${toPascalCase(filename).toLowerCase()}`
+  return withBase(
+    migrationData.find((item) => item.id === id)?.url ?? migrationGuideUrl(migrationGuides[0]),
+  )
 })
 
 const markdownActionsAvailable = computed(() => Boolean(page.value?.relativePath))

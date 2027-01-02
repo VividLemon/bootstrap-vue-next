@@ -40,7 +40,7 @@ export enum DeprecationReason {
  * Path (without the site base) of the deprecation rationale that `DeprecatedFeature` links to.
  * Shared with the View as Markdown conversion so both link to the same place
  */
-export const DEPRECATION_LEARN_MORE_PATH = '/docs/migration-data/patterns/overview#deprecation'
+export const DEPRECATION_LEARN_MORE_PATH = '/docs/migration-guide/v1/patterns/overview#deprecation'
 
 /** Text of the link to the deprecation rationale */
 export const DEPRECATION_LEARN_MORE_TEXT = 'Learn more about deprecation reasons'

@@ -312,7 +312,7 @@ Every session was asked for questions that are still open. Checked against `f59d
 - `formOtp.data.ts`: list the exposed `focus`, `clear`, `blur` and `element`.
 - `table.md`: say that Ctrl/Cmd+Shift+click with no anchor on the page toggles the clicked row.
 - `app.data.ts`: wrong default for `teleportTo`; other data files list the string `'undefined'` as a default.
-- `BOOTSTRAP_V6_MIGRATION.md` still lists `data-bs-hash` as not ported; `migration-data` for `BAccordion` is outdated.
+- `BOOTSTRAP_V6_MIGRATION.md` still lists `data-bs-hash` as not ported.
 - `resolvers` types need `unplugin-vue-components`, which is not an optional peer dependency (both branches).
 - No spec covers the carousel's RTL arrows, and the popover's size near a screen edge was never checked in a browser.
 
@@ -368,4 +368,7 @@ Written 2026-12-30 from the answers. PRs in one round touch different components
 - Development warnings, after the global defaults: D2, D4, E3.
 - Hydration tests from #229 and their fixes: O14.
 - Phase 3 and release: O33 before the docs, O32 before the first release, O34 with the API docs, then the dependency upgrade (O4; VueUse 15 is done).
+- At the end, after every migration: update the docs to v100, fix their glitches and tour the whole site ([plan and known glitches](./BOOTSTRAP_V6_MIGRATION.md#post-migration-fix-up-and-tour-the-docs-site)).
+- After that, test the v100 migration skill: migrate the v1 docs from `origin/main` with only the skill and compare the result with the v100 docs ([plan](./BOOTSTRAP_V6_MIGRATION.md#post-migration-verify-the-migration-guide-and-skill-on-the-docs)).
+- Before v100 is released: publish the v1 docs next to the v100 docs, with a version dropdown in the navbar ([plan](./BOOTSTRAP_V6_MIGRATION.md#post-migration-publish-the-docs-of-more-than-one-version)).
 - Bootstrap bug reports: O40, N5. Both filed. The library ships no temporary fix, so `BDialog/_dialog.scss` is removed in its own PR. What to check in alpha.3 is in `BOOTSTRAP_V6_MIGRATION.md`.

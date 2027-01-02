@@ -95,7 +95,7 @@
             @click="sidebar = !sidebar"
           >
             <List aria-hidden />
-            {{ isMigrationPage ? 'Browse migrations' : 'Browse docs' }}
+            {{ migrationGuide ? 'Browse migrations' : 'Browse docs' }}
           </BButton>
         </div>
         <div class="px-3 ms-auto">
@@ -119,7 +119,7 @@
           id="sidebar-menu"
           v-model="sidebar"
           responsive="lg"
-          :title="isMigrationPage ? 'Browse migrations' : 'Browse docs'"
+          :title="migrationGuide ? 'Browse migrations' : 'Browse docs'"
           :body-attrs="{ class: 'flex-column' }"
           class="bd-drawer h-100"
         >
@@ -161,8 +161,8 @@
             </aside>
             <div class="doc-content-wrapper">
               <BButton
-                v-if="isMigrationEntry"
-                :to="withBase('/docs/migration-data/')"
+                v-if="migrationGuide && isMigrationEntry"
+                :to="withBase(migrationGuideUrl(migrationGuide))"
                 variant="link"
                 class="migration-back-link ps-0 mb-2"
               >
@@ -207,6 +207,7 @@ import { appInfoKey } from './keys'
 import { useMediaQuery, useMutationObserver } from '@vueuse/core'
 import PageContents from '../../src/components/PageContents.vue'
 import MigrationNav from '../../src/components/MigrationNav.vue'
+import { getMigrationGuide, migrationGuideUrl } from '../../src/utils/migrationGuide'
 import { type ContentsItem, type HeaderItem } from '../../src/types'
 import TableOfContentsNav from '../../src/components/TableOfContentsNav.vue'
 
@@ -298,7 +299,7 @@ const headerLinks = [
     label: 'Reference',
   },
   {
-    route: withBase('/docs/migration-data/'),
+    route: withBase(migrationGuideUrl('v100')),
     label: 'Migrate',
   },
 ]
@@ -388,14 +389,10 @@ const contents = computed(() => {
   return root.length > 0 ? root[0] : undefined
 })
 
-const isMigrationPage = computed(() => page.value.relativePath.startsWith('docs/migration-data/'))
-const isMigrationEntry = computed(
-  () =>
-    page.value.relativePath.startsWith('docs/migration-data/') &&
-    page.value.relativePath !== 'docs/migration-data/index.md',
-)
+const migrationGuide = computed(() => getMigrationGuide(page.value.relativePath))
+const isMigrationEntry = computed(() => !page.value.relativePath.endsWith('/index.md'))
 const sidebarNavigationComponent = computed(() =>
-  isMigrationPage.value ? MigrationNav : TableOfContentsNav,
+  migrationGuide.value ? MigrationNav : TableOfContentsNav,
 )
 
 watch(
@@ -484,6 +481,14 @@ watch(
     table {
       @extend .table;
       @extend .table-striped;
+    }
+
+    // Scroll a wide Markdown table by itself on a narrow screen, not the whole page
+    @media (max-width: 767.98px) {
+      table[tabindex='0'] {
+        display: block;
+        overflow-x: auto;
+      }
     }
   }
 

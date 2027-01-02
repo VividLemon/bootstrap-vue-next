@@ -85,8 +85,8 @@ export const demoContainer = (md: MarkdownRenderer, srcDir: string) => {
     const codeToken = state.push('fence', 'code', 0)
     codeToken.info = `${lang || extension}${lines ? `{${lines}}` : ''}${title ? `[${title}]` : ''}`
 
-    // @ts-expect-error - property 'src' does not exist on type 'Token'
-    codeToken.src = [resolvedPath, region.slice(1)]
+    // VitePress' snippet plugin reads the file and the region from `meta` when it renders the fence
+    codeToken.meta = { src: resolvedPath, region: region.slice(1) }
     codeToken.markup = '```'
     codeToken.map = [startLine, startLine + 1]
 

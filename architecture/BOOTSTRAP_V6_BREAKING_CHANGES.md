@@ -4,8 +4,8 @@ Every user-facing breaking change between bootstrap-vue-next **1.2.4** (the last
 
 This file is the source for:
 
-- the user-facing migration notes in `apps/docs/src/docs/migration-data/**`, and
-- the bootstrap-vue-next v1 → next migration skills (the follow-up to the BootstrapVue → BootstrapVueNext skill from [#180](https://github.com/VividLemon/bootstrap-vue-next/pull/180)).
+- the user-facing v100 migration guide in `apps/docs/src/docs/migration-guide/v100/**`, and
+- the `bootstrap-vue-next-v100` migration skill, which holds a copy of that guide (the follow-up to the BootstrapVue → BootstrapVueNext skill from [#180](https://github.com/VividLemon/bootstrap-vue-next/pull/180)).
 
 A change that is not in this file will not reach users. Write it down even when it seems obvious from the diff.
 
@@ -13,7 +13,7 @@ A change that is not in this file will not reach users. Write it down even when 
 
 ## Rules
 
-- **The PR that makes a breaking change adds its rows here, in the same PR.** A PR with only additive changes adds nothing (its new features belong in the docs, not here).
+- **The PR that makes a breaking change adds its rows here and to the v100 guide, in the same PR.** The steps are in [`MIGRATION_GUIDES.md`](./MIGRATION_GUIDES.md#adding-a-breaking-change). A PR with only additive changes adds nothing (its new features belong in the docs, not here).
 - **What counts:** a renamed, removed or newly required prop, slot, emit or exposed member; a changed type or value shape; a changed default; changed rendered markup or classes that users may target in CSS or tests; changed behavior or event order/timing; a removed or renamed component, composable, directive, type or export; a dependency or peer dependency change consumers must act on.
 - **What doesn't:** internal refactors with no user-facing effect (for example which library runs underneath a component). If it might look breaking but isn't, say so in the PR, not here.
 - **One row per change**, under the component it affects. Changes that apply to many components (color objects, `*Attrs`, transitions, breakpoints) get one row under [Global](#global) **and** a concrete row under each affected component, because the skill works per component.

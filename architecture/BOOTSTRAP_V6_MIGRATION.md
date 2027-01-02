@@ -9,7 +9,7 @@ It is the single source of truth for the migration: implementation work follows 
 - Breaking changes are allowed and expected. Do not add backwards-compatible aliases, mappings or deprecated shims unless a section below says so.
 - Verify every class and CSS variable against `packages/bootstrap-vue-next/node_modules/bootstrap/dist/css/bootstrap.css` before using it.
 - **Every breaking change is recorded in [`BOOTSTRAP_V6_BREAKING_CHANGES.md`](./BOOTSTRAP_V6_BREAKING_CHANGES.md)**, one old → new row per change, by the PR that makes it. That ledger is the source for the user-facing migration notes and for the bootstrap-vue-next v1 → next migration skills, so a change missing from it will be missing for users.
-- Breaking-change notes for users are written into `apps/docs/src/docs/migration-data/components/*.md` (v5→v6 notes are deliberately kept together with the BootstrapVue→BootstrapVueNext notes for now; they will be split out later by comparing the git history).
+- Breaking-change notes for users go into the v100 migration guide, `apps/docs/src/docs/migration-guide/v100/`, in the same PR as the ledger row. The v1 guide next to it only covers BootstrapVue → BootstrapVueNext v1. The rules for versions, prefixes and skills are in [`MIGRATION_GUIDES.md`](./MIGRATION_GUIDES.md).
 
 ## Status
 
@@ -36,22 +36,22 @@ It is the single source of truth for the migration: implementation work follows 
 
 Which part of the plan fixes each sub-issue of the Bootstrap 6 tracking issue. Update the state as PRs merge.
 
-| Issue                                                                                                                            | Fixed by                                                                                                                                                                                                                                    | State                   |
-| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| [#3370](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3370) MCP server → skills file                           | bv→bvn migration skills ([#180](https://github.com/VividLemon/bootstrap-vue-next/pull/180), merged). Still to do: the bvn v1→next skill set (end of migration) and archiving the MCP server on npm (not yet a plan item)                    | Partly done             |
-| [#1860](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/1860) Date picker                                        | G4 Datepicker: `BDatepicker` (`BMenu` + vanilla-calendar-pro, v6 API) replaces the six old date/time components ([#243](https://github.com/VividLemon/bootstrap-vue-next/pull/243))                                                         | PR open                 |
-| [#1871](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/1871) Time picker                                        | G4 Q4 = A: no time picker in v6; `BTimeField` / `BTimeRangeField` are removed and the docs show `<BFormInput type="time">` ([#243](https://github.com/VividLemon/bootstrap-vue-next/pull/243))                                              | PR open                 |
-| [#3360](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3360) Stacked modals lose z-index on exit                | G1 Dialog core [#183](https://github.com/VividLemon/bootstrap-vue-next/pull/183): native `<dialog>` in the top layer; the z-index math and `stack-position-*` classes are removed                                                           | Fixed on `bootstrap-v6` |
-| [#3357](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3357) Modals under the PWA status bar / notch            | Not covered: v6 has no `safe-area-inset` padding and #183 adds none. Candidate for G1 step 2 (Dialog / Drawer)                                                                                                                              | Not planned             |
-| [#3316](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3316) NuxtLink enhancements                              | [#185](https://github.com/VividLemon/bootstrap-vue-next/pull/185) (`RouterLink` / `NuxtLink` in `custom` mode, no `to` + `href` warning, prefetch) and [#188](https://github.com/VividLemon/bootstrap-vue-next/pull/188) (disabled links)   | Fixed on `bootstrap-v6` |
-| [#3355](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3355) `vBTooltip` / `vBPopover` `unbind` leaves the span | Moot on `bootstrap-v6`: [#195](https://github.com/VividLemon/bootstrap-vue-next/pull/195) removed the directives and `unbind`. Upstream fix [#3356](https://github.com/bootstrap-vue-next/bootstrap-vue-next/pull/3356) is in 1.5.0         | Open                    |
-| [#3263](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3263) Update CI workflows                                | Not part of the migration (CI only)                                                                                                                                                                                                         | Not planned             |
-| [#3212](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3212) `BFormInput` and other input types                 | Partly: [#191](https://github.com/VividLemon/bootstrap-vue-next/pull/191) moves range to `BFormRange`. Upstream [#3354](https://github.com/bootstrap-vue-next/bootstrap-vue-next/pull/3354) (behavior for non-text types) is open on `main` | Partly                  |
-| [#3100](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3100) `BFormTags` message props                          | [#201](https://github.com/VividLemon/bootstrap-vue-next/pull/201): `BFormTags` is replaced by `BFormChips`, which rejects silently; messages come from field feedback driven by the cancelable `add` event (G4 Q8)                          | PR open                 |
-| [#2989](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/2989) `BTabs` infinite recursion with slots              | [#181](https://github.com/VividLemon/bootstrap-vue-next/pull/181) (`BTabsNavItems` reads the tabs in its own render)                                                                                                                        | Fixed on `bootstrap-v6` |
-| [#2776](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/2776) `BTabs` index with tabs added later                | [#244](https://github.com/VividLemon/bootstrap-vue-next/pull/244) (id-only model; tabs added later get an active tab)                                                                                                                       | Fixed on `bootstrap-v6` |
-| [#2104](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/2104) Do not bundle external packages                    | Not in the plan                                                                                                                                                                                                                             | Not planned             |
-| [#1753](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/1753) Aliasing system                                    | Against the plan rule "no aliases or shims" (`BFormGroup` → `BFormField`, `BDropdown` → `BMenu` and other renames have no aliases). The bv→bvn skill covers renames                                                                         | Decided: not built      |
+| Issue                                                                                                                            | Fixed by                                                                                                                                                                                                                                                                            | State                   |
+| -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| [#3370](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3370) MCP server → skills file                           | bv→bvn migration skills ([#180](https://github.com/VividLemon/bootstrap-vue-next/pull/180), merged). The v1→v100 skill set is `skills/bootstrap-vue-next-v100` ([`MIGRATION_GUIDES.md`](./MIGRATION_GUIDES.md)). Still to do: archiving the MCP server on npm (not yet a plan item) | Partly done             |
+| [#1860](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/1860) Date picker                                        | G4 Datepicker: `BDatepicker` (`BMenu` + vanilla-calendar-pro, v6 API) replaces the six old date/time components ([#243](https://github.com/VividLemon/bootstrap-vue-next/pull/243))                                                                                                 | PR open                 |
+| [#1871](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/1871) Time picker                                        | G4 Q4 = A: no time picker in v6; `BTimeField` / `BTimeRangeField` are removed and the docs show `<BFormInput type="time">` ([#243](https://github.com/VividLemon/bootstrap-vue-next/pull/243))                                                                                      | PR open                 |
+| [#3360](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3360) Stacked modals lose z-index on exit                | G1 Dialog core [#183](https://github.com/VividLemon/bootstrap-vue-next/pull/183): native `<dialog>` in the top layer; the z-index math and `stack-position-*` classes are removed                                                                                                   | Fixed on `bootstrap-v6` |
+| [#3357](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3357) Modals under the PWA status bar / notch            | Not covered: v6 has no `safe-area-inset` padding and #183 adds none. Candidate for G1 step 2 (Dialog / Drawer)                                                                                                                                                                      | Not planned             |
+| [#3316](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3316) NuxtLink enhancements                              | [#185](https://github.com/VividLemon/bootstrap-vue-next/pull/185) (`RouterLink` / `NuxtLink` in `custom` mode, no `to` + `href` warning, prefetch) and [#188](https://github.com/VividLemon/bootstrap-vue-next/pull/188) (disabled links)                                           | Fixed on `bootstrap-v6` |
+| [#3355](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3355) `vBTooltip` / `vBPopover` `unbind` leaves the span | Moot on `bootstrap-v6`: [#195](https://github.com/VividLemon/bootstrap-vue-next/pull/195) removed the directives and `unbind`. Upstream fix [#3356](https://github.com/bootstrap-vue-next/bootstrap-vue-next/pull/3356) is in 1.5.0                                                 | Open                    |
+| [#3263](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3263) Update CI workflows                                | Not part of the migration (CI only)                                                                                                                                                                                                                                                 | Not planned             |
+| [#3212](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3212) `BFormInput` and other input types                 | Partly: [#191](https://github.com/VividLemon/bootstrap-vue-next/pull/191) moves range to `BFormRange`. Upstream [#3354](https://github.com/bootstrap-vue-next/bootstrap-vue-next/pull/3354) (behavior for non-text types) is open on `main`                                         | Partly                  |
+| [#3100](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/3100) `BFormTags` message props                          | [#201](https://github.com/VividLemon/bootstrap-vue-next/pull/201): `BFormTags` is replaced by `BFormChips`, which rejects silently; messages come from field feedback driven by the cancelable `add` event (G4 Q8)                                                                  | PR open                 |
+| [#2989](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/2989) `BTabs` infinite recursion with slots              | [#181](https://github.com/VividLemon/bootstrap-vue-next/pull/181) (`BTabsNavItems` reads the tabs in its own render)                                                                                                                                                                | Fixed on `bootstrap-v6` |
+| [#2776](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/2776) `BTabs` index with tabs added later                | [#244](https://github.com/VividLemon/bootstrap-vue-next/pull/244) (id-only model; tabs added later get an active tab)                                                                                                                                                               | Fixed on `bootstrap-v6` |
+| [#2104](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/2104) Do not bundle external packages                    | Not in the plan                                                                                                                                                                                                                                                                     | Not planned             |
+| [#1753](https://github.com/bootstrap-vue-next/bootstrap-vue-next/issues/1753) Aliasing system                                    | Against the plan rule "no aliases or shims" (`BFormGroup` → `BFormField`, `BDropdown` → `BMenu` and other renames have no aliases). The bv→bvn skill covers renames                                                                                                                 | Decided: not built      |
 
 ## Implementation progress
 
@@ -552,6 +552,75 @@ Decided 2026-12-23. Turn on type-aware rules in the root Vite+ lint config (`lin
 3. Pick the rules. Calls that ignore a promise on purpose (`show()`, `hide()`, `toggle()`) need a `void` in front.
 4. Fix or annotate the existing code and turn it on in its own PR. `vue-tsc` keeps doing the type check.
 
+## Post-migration: fix up and tour the docs site
+
+Decided 2026-12-31. This step comes after every component migration and after the two post-migration steps above, so the tour sees the final components and the generated API tables. Until then, docs glitches are collected here instead of being fixed one by one.
+
+1. **Update the content to v100.** Go through every page under `apps/docs/src/docs` and every demo. The text, code examples and links must describe the v100 API, with no v1 names, props, classes or markup left. The [v1 migration guide](./MIGRATION_GUIDES.md) is the exception: it describes v1 on purpose.
+2. **Fix the known glitches** in the list below.
+3. **Tour the whole site in a browser.** Open every page in light and dark mode, at desktop and phone width. Use each demo with the mouse and the keyboard, and check the navbar, sidebar, "On this page" list, search, copy button, StackBlitz button and "Migration Notes" button. Watch the console for errors and hydration warnings. Add what you find to the list, then fix it.
+4. **Check the built site with a script:** no broken internal link or anchor, no empty code block, and no page wider than a phone screen.
+
+### Known glitches
+
+Add to this list when you notice a docs problem during the migration.
+
+- [ ] **Info, tip and warning boxes are unreadable in dark mode.** The text keeps its light-mode color (`rgb(60, 60, 67)`) on a dark background. See `/docs/components/app`, which has all three. VitePress switches its colors on a `.dark` class on `<html>`, but the docs only set `data-bs-theme="dark"`. Either keep `.dark` in step with the color mode or map the variables under `[data-bs-theme='dark']`, without a flash on load.
+- [ ] **Code examples are hard to read in dark mode**, for the same reason: Shiki's `--shiki-light` colors are used instead of `--shiki-dark`. The `.vp-code-light` / `.vp-code-dark` rules in `Layout.vue` were written for an older VitePress.
+- [ ] **25 examples show their whole file** instead of only the template. Their pages asked for a `#template` region that the demo file doesn't have, which VitePress now rejects, so the region was removed from the page. Add the region to the demo and to the page where the short version reads better. Pages: app, button, combobox, form-file, placeholder, popover, spinner, tabs, tooltip, and the v1 guide's `v-b-tooltip`.
+- [ ] **Links to a missing anchor:** `button#comp-ref-b-close-button` in `drawer.md`, `#comp-ref--props` in `LinkExternal.vue`, and three on `/docs/components` (`#v-model-support`, `#simple-tables`, `#light-weight-tables`).
+- [ ] **"On this page" puts a nested entry beside its parent** instead of below it ("Overview" and "v-model Support" on `/docs/components/alert`), which can add a horizontal scrollbar.
+- [ ] **The navbar is collapsed behind its button on every screen width.** In 1.x it opens into a row at `lg`. `Layout.vue` got `:expand="false"` in [#226](https://github.com/VividLemon/bootstrap-vue-next/pull/226) and still holds its links in a `BCollapse`, which v6 never expands. Move the links to a `BNavbarDrawer` and set `expand="lg"`.
+- [ ] **The docs build prints "Unexpected header structure"** many times, with an empty header list. Find out which pages cause it and whether anything is missing from them.
+
+## Post-migration: verify the migration guide and skill on the docs
+
+Decided 2026-12-31. This is the last step of the migration guide. It comes after the docs fix-up above, because the finished v100 docs are the answer key.
+
+Goal: prove that the v100 skill is accurate. The docs app exists in both versions: on `main` for v1, and on `bootstrap-v6`, migrated by hand. Migrate the `main` version again using only the skill, then compare the two results. The skill's references are a copy of the guide, so this tests both at once.
+
+1. **Prepare the v1 docs.** Merge `origin/main` into `bootstrap-v6` first and note the `origin/main` commit. Copy `apps/docs` from exactly that commit, so that newer work on `main` doesn't show up as a difference. Check that it builds with v1.
+2. **Hide the answers.** Put the copy outside the repository, without its git history. Give it the built v100 package (`dist` with its types), not the library source. The agent that migrates it starts in a new session and gets the v100 skill as its only migration source: no ledger, architecture files, published v100 docs or `bootstrap-v6` checkout.
+3. **Migrate.** The agent follows the skill from start to finish, including its own checks, and lists every place where the skill was missing, unclear or wrong. Keep this first result unchanged. It is the one to compare.
+4. **Compare it with the v100 docs.** Format both the same way, then compare the demos, docs components, theme and code examples. Leave out what the skill doesn't cover: the build tools, the API data files, pages and demos for new components, rewritten prose and the migration guides themselves. Build both sites and compare the pages in a browser too, because **Behavior** rows don't show up in a code diff.
+5. **Sort every difference:**
+
+   | Cause                                                      | What to do                                                                                                     |
+   | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+   | The guide or skill is missing a change, or states it wrong | Fix the guide page and the ledger row, then run `sync-guide.mts`. Fix `SKILL.md` if its instructions caused it |
+   | The guide is right, but the agent missed it                | Make it easier to find: the search commands or "Mistakes to avoid" in `SKILL.md`, or the wording of the row    |
+   | The v100 docs are wrong or still use v1 code               | Fix the docs                                                                                                   |
+   | Both are valid, or the docs were redesigned on purpose     | Nothing                                                                                                        |
+
+6. **Repeat with a fresh copy and a new session** after the fixes, until no difference is left that the guide or skill caused.
+7. **List what the docs did not test.** Go through the ledger and mark the rows that the v1 docs never use. Check those rows against the library's code and types, or with a small v1 example.
+
+Record the commit, the number of runs and the untested rows in [`MIGRATION_GUIDES.md`](./MIGRATION_GUIDES.md).
+
+## Post-migration: publish the docs of more than one version
+
+Decided 2027-01-01. Must be live when v100 is released: v100 replaces the docs at the current address, and people who stay on v1 still need theirs. The v1 migration guide also links to v1 pages, and 9 of the 32 pages it links to don't exist in v100.
+
+Goal: a version dropdown in the navbar, like the one on the BootstrapVue site. GitHub Pages can do this, because each version is just a folder of static files.
+
+| Address                   | Docs            |
+| ------------------------- | --------------- |
+| `/bootstrap-vue-next/`    | Latest release  |
+| `/bootstrap-vue-next/v1/` | Last v1 release |
+
+The dropdown lists "Latest (v100.x.x)", "v1.x.x" and a link to the changelog. Like the migration guides, there is one entry per major version: v101 replaces v100 as the latest and gets no folder of its own.
+
+1. **Base path.** `baseUrl` in `apps/docs/.vitepress/config.mts` is fixed to `/bootstrap-vue-next/`. Read it from an environment variable, in v1 and v100, so that v1 can be built for `/bootstrap-vue-next/v1/`. Check links, images, search, the sitemap and the `llms.txt` files in that build.
+2. **Keep the built v1 docs.** v1 is built with pnpm and older tools, so don't rebuild it on every v100 release. Each 1.x release builds its docs once for `/v1/` and attaches them to its GitHub release as an archive.
+3. **Deploy all versions together.** A Pages deployment replaces the whole site. Every docs deployment (`release-main.yaml` and `docs-deploy.yaml`) must therefore put the latest docs at the root and the v1 archive in `v1/`. A 1.x release after v100 must not put v1 back at the root. Use the same `concurrency` group for all docs deployments, because the current one is per branch.
+4. **Dropdown.** Add it to the v1 and v100 docs. Both read the list from one `versions.json` at the root of the site, so older docs also learn about newer versions. Links to another version need a `target` attribute, such as `target="_self"`. Without it, VitePress looks for the page inside the current version and shows its 404 page.
+5. **Old docs say they are old.** The v1 docs show an alert that links to the latest version. The 404 page links to the v1 docs, for old links such as `/docs/components/modal`.
+6. **Pin the StackBlitz examples.** They use `templates/vite/package.json`, which asks for `"bootstrap-vue-next": "*"`, so the v1 examples would install v100. Give each version of the docs the range of its own major version, for Bootstrap too.
+7. **Point the v1 migration guide at `/v1/`.** Replace its links to the published docs, and do the same in the copy inside the v1 skill.
+8. **Test it on the fork's GitHub Pages** before the release: both versions, the dropdown in both directions, search, and a 1.x deployment after a v100 deployment.
+
+Steps 1, 2, 3, 4, 5 and 6 also need a PR for 1.x on `main`, released before v100.
+
 ## Final step: consolidate the library rules for agents
 
 The second-to-last step of the v6 migration, after everything above (including Post-migration) and before the [code comment audit](#absolute-last-step-audit-code-comments). Its goal is to consolidate the library-wide rules decided during the migration so they outlive this plan. Write rules, not reasoning: the reasoning stays in git history and the architecture docs.
@@ -564,7 +633,7 @@ The second-to-last step of the v6 migration, after everything above (including P
    | `bvn-show-hide`        | the `useShowHide` state machine, native CSS transitions with `noTransition`, `useCssTransition`, promise results, the `ShowHideSlotsData` scope                                                              |
    | `bvn-slots`            | typed `defineSlots`, the [slot `props`](#slot-props-for-elements-the-component-controls) convention, when a component also takes an element prop, [slot presence checks](#slot-presence-checks) in templates |
    | `bvn-styles`           | `@layer components`, v6 tokens, checking every class and CSS variable against `bootstrap.css`                                                                                                                |
-   | `bvn-breaking-changes` | no compatibility shims, a ledger row per change, `!` / `BREAKING CHANGE:` commits, migration-data pages                                                                                                      |
+   | `bvn-breaking-changes` | no compatibility shims, a ledger row per change, `!` / `BREAKING CHANGE:` commits, the v100 migration guide and its skill copy                                                                               |
 
    Merge or split them if the content suggests it; the table is a starting point. Sources: [Cross-cutting decisions](#cross-cutting-decisions), the component decisions above, the group plans, and any rules added later.
 
@@ -573,7 +642,7 @@ The second-to-last step of the v6 migration, after everything above (including P
 4. **Sort `architecture/`:**
    - Keep the durable design records (for example `ARIA_VISIBILITY.md`, `BOOTSTRAP_V6_SHOW_HIDE_STATE_MACHINE.md`).
    - Delete or move to `architecture/archive/` the finished working plans (this file and the `BOOTSTRAP_V6_*` group plans).
-   - Keep `BOOTSTRAP_V6_BREAKING_CHANGES.md` until the migration-data pages and the v1 → next migration skills are built from it. `bvn-breaking-changes` describes the same changes from the maintainer's side and can seed those skills.
+   - Keep `BOOTSTRAP_V6_BREAKING_CHANGES.md` until v100 is released. The v100 migration guide and the v100 migration skill are built from it ([`MIGRATION_GUIDES.md`](./MIGRATION_GUIDES.md)). `bvn-breaking-changes` describes the same changes from the maintainer's side and can seed those skills.
    - Leave undecided documents (`USE_TABLE_COMPOSABLE.md` and similar) in place.
 
 ## Absolute last step: audit code comments

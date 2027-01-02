@@ -12,14 +12,14 @@ BootstrapVueNext Model Context Protocol server for migration-focused docs access
 
 ## Migration capabilities
 
-- Fetch the migration knowledge-base overview.
+- Fetch the overview of a migration guide: `v100` (BootstrapVueNext v1 to v100, the default) or `v1` (BootstrapVue to BootstrapVueNext v1). Every tool takes an optional `guide` to use only one of them.
 - Fetch a migration entry by id or alias.
 - Search migration entries by component, directive, prop, or keyword.
 - Expand related migration entries for a topic.
 - Identify likely migrations from user-provided terms.
 - Generate upgrade checklists split into likely safe rewrites and manual-review work.
 
-The migration corpus is sourced from the docs build's LLM markdown output, including the structured migration frontmatter metadata already present in `apps/docs/src/docs/migration-data/**/*.md`.
+The migration corpus is sourced from the docs build's LLM markdown output, including the structured migration frontmatter metadata already present in `apps/docs/src/docs/migration-guide/**/*.md`.
 
 ## Development
 

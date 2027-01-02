@@ -1,6 +1,5 @@
 ---
 title: Placeholder
-migrationGuide: 'bskeleton'
 description: >
   Placeholders are components that allows you to display a loading state for
   several component types while your data is being fetched or computed.
@@ -10,13 +9,13 @@ description: >
 
 At the placeholder core, you have the `BPlaceholder` component:
 
-<<< DEMO ./demo/PlaceholderBasic.vue#template{vue-html}
+<<< DEMO ./demo/PlaceholderBasic.vue{vue-html}
 
 ## Width
 
 You can adjust the width using props `width` and `cols`. Cols is a number value 1-12, whereas width is a percentage. Width takes priority over cols.
 
-<<< DEMO ./demo/PlaceholderWidth.vue#template{vue-html}
+<<< DEMO ./demo/PlaceholderWidth.vue{vue-html}
 
 ## Placeholder Animations
 
@@ -26,13 +25,13 @@ Bootstrap supports two types of animations, `wave` and `pulse`. `glow` is Bootst
 When using `BPlaceholderCard`, the image does not inherit an animation
 :::
 
-<<< DEMO ./demo/PlaceholderAnimation.vue#template{vue-html}
+<<< DEMO ./demo/PlaceholderAnimation.vue{vue-html}
 
 ## Sizing
 
 You can adjust the sizing of a placeholder by using the `size` prop. Acceptable values are 'xs', 'sm', or 'lg'.
 
-<<< DEMO ./demo/PlaceholderSizing.vue#template{vue-html}
+<<< DEMO ./demo/PlaceholderSizing.vue{vue-html}
 
 ## Helper Components
 
@@ -48,19 +47,19 @@ The `BPlaceholderWrapper` is a renderless component that picks between a 'loadin
 
 You can easily render a placeholder that has the button styling by using `BPlaceholderButton`.
 
-<<< DEMO ./demo/PlaceholderButton.vue#template{vue-html}
+<<< DEMO ./demo/PlaceholderButton.vue{vue-html}
 
 ### Placeholder Cards
 
 Placeholders have built-in support for rendering a placeholder card with `BPlaceholderCard`.
 
-<<< DEMO ./demo/PlaceholderCard.vue#template{vue-html}
+<<< DEMO ./demo/PlaceholderCard.vue{vue-html}
 
 ### Placeholder Tables
 
 You can also render a full placeholder table with `BPlaceholderTable`.
 
-<<< DEMO ./demo/PlaceholderTable.vue#template{vue-html}
+<<< DEMO ./demo/PlaceholderTable.vue{vue-html}
 
 ### Advanced Helper Component Usage
 
@@ -74,7 +73,7 @@ Each section of the `BPlaceholderCard` exposes its slot elements, so you can eas
 
 The footer also exposes some props that you can use to adjust the behavior of a button. Most notably prop `noButton`. If set to true, it will convert it to a basic placeholder appearance. Alternatively, you can use the `noFooter` prop to remove it altogether.
 
-<<< DEMO ./demo/PlaceholderCardAdvanced.vue#template{vue-html}
+<<< DEMO ./demo/PlaceholderCardAdvanced.vue{vue-html}
 
 #### Advanced Tables
 
@@ -84,7 +83,7 @@ You can adjust the number of columns and rows using props `columns` and `rows` r
 
 Optionally, you can manually adjust any scope of the table using slots. The following slots are available: `thead`, `default`, and `tfoot`. Do note that the slots wrap the **entire** table scope, slot `thead` is the entire thead, and slot `default` is the entire tbody, so you will likely need to manually wrap your slot usages in these elements if you plan on using them.
 
-<<< DEMO ./demo/PlaceholderTableAdvanced.vue#template{vue-html}
+<<< DEMO ./demo/PlaceholderTableAdvanced.vue{vue-html}
 
 ## Accessibility
 
